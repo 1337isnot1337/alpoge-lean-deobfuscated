@@ -82,6 +82,7 @@ import RationalAbc.Lifts.SumDefect
 import RationalAbc.Lifts.CompareScales
 import RationalAbc.Lifts.LogScaleBounds
 import RationalAbc.UniformTransfer.Assembly
+import RationalAbc.SingleExchange
 
 /-!
 # Rational abc and the logarithmic gap

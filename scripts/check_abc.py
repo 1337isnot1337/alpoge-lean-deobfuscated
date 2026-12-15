@@ -313,7 +313,8 @@ run_cmd do
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_grids_and_rules,
-      ``abc_and_logGap_of_first_stage] do
+      ``abc_and_logGap_of_first_stage,
+      ``Preliminary.Exchange.single_exchange_le, ``Preliminary.Exchange.single_exchange] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do
@@ -2508,6 +2509,121 @@ end OriginalLevelAssembly
     ])
 
 
+def single_exchange_comparisons(directory):
+    """Compare the new definitions and the statement of w280393 with source text rewritten to the shared operations."""
+    def project(raw, rules):
+        for old, new in rules:
+            if old not in raw:
+                raise ValueError(f"Missing single exchange text {old}")
+            raw = raw.replace(old, new)
+        return raw
+
+    def example(module, start, end, head, proof, rules):
+        raw = original(directory, module, (start, end)).strip()
+        if not raw.startswith(head + " ") or not raw.endswith((":=", ":= by")):
+            raise ValueError(f"Unexpected header at {module}:{start}–{end}")
+        return project(raw, rules).removesuffix(":= by").removesuffix(":=") + ":=\n  " + proof
+
+    double = project(original(directory, "P.M54853", (69, 70)), [
+        ("w131897", "Ω"), ("v532100 E α γ s", "shear p n E α γ s"),
+        ("w023032 E α γ t", "shifted_value p n E α γ t"),
+    ])
+    combination = project(original(directory, "P.M89833", (64, 70)), [
+        ("def w090445.w389865 {n η Λ} (𝒥 : w090445 W n η Λ)", "def w389865 (𝒥 : LevelSystem G n η Λ)"),
+        ("w131897 → ZMod (p ^ n)", "A.Ω → ZMod ((Q : ℕ) ^ n)"),
+        ("OnePoint (ZMod p)", "OnePoint (ZMod (Q : ℕ))"), ("W.M.F", "A.Fibre Q"),
+        ("(s : ZMod p) =>", "(s : ZMod (Q : ℕ)) =>"),
+    ])
+    # Rewritten by substitution, not replayed: sets of residues and residue
+    # points (the point at infinity is excluded), with I.interpolate in place of
+    # the interpolation over the projective line. The source derives this
+    # instance from w576916 at P.M78494 lines 115–123; that step is not checked.
+    identity = project(original(directory, "P.M89833", (71, 79)), [
+        ("def w090445.w576916 {n η Λ} (𝒥 : w090445 W n η Λ) : Prop :=",
+         "def w576916 (I : Interpolation G) (𝒥 : LevelSystem G n η Λ) : Prop :="),
+        ("w131897 → ZMod (p ^ n)", "A.Ω → ZMod ((Q : ℕ) ^ n)"),
+        ("(N : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p))", "(N : Finset (ZMod (Q : ℕ))) (s : ZMod (Q : ℕ))"),
+        ("w369767", "A.uniform"), ("w926984 p (N.map (v343061 p))", "I.interpolate N"),
+        ("(fun v => (lo η l).toNNReal • 𝒥.w389865 l j E₁ E₂ (Function.invFun (v343061 p) v)) (v343061 p s)",
+         "(fun v => G.scale (lo η l).toNNReal (w389865 𝒥 l j E₁ E₂ v)) s"),
+        ("w225675 h", "G.norm h"),
+        ("dist h (((N.card : ℝ≥0) * (lo η l).toNNReal) • 𝒥.w389865 l j E₁ E₂ s)",
+         "A.distance Q h (G.scale ((N.card : ℝ≥0) * (lo η l).toNNReal) (w389865 𝒥 l j E₁ E₂ s))"),
+        ("v489123", "logRatio"), ("v579514", "levelHi"), ("lo η", "levelLo η"),
+    ])
+    test = example("P.M78494", 64, 70, "theorem w624827", "test hd h3 a r q h0 ξ hξ s", [
+        ("theorem w624827", "example (test : InterpolationTest I)"), ("ZMod p", "ZMod (Q : ℕ)"),
+        ("W.M.F", "A.Fibre Q"), ("(a v).v463997", "G.mean (a v)"), ("(r v).v463997", "G.mean (r v)"),
+        ("(q v).v463997", "G.mean (q v)"), ("v539520 T'", "I.interpolate T'"), ("v539520 T ", "I.interpolate T "),
+        ("dist (a v) (ξ⁻¹ • I.interpolate T' q v)", "A.distance Q (a v) (G.scale ξ⁻¹ (I.interpolate T' q v))"),
+        ("a v ⊞₂ r v", "G.add (a v) (r v)"), ("w903466.w225675", "G.norm"), ("w903466.w530770", "G.inner"),
+    ])
+    quadruple = example("P.M03765", 21, 22, "theorem w098123", "quad x x' y y'", [
+        ("theorem w098123", "example {X : Type*} [MetricSpace X] (quad : QuadrupleInequality X)"),
+    ])
+    pair = example("P.M54853", 30, 30, "theorem w644385", "pair hE w713276", [
+        ("theorem w644385", "example (pair : PairMarginalUniform A)"), ("w369767", "A.uniform"),
+    ])
+    # The header of w280393 with hK retyped to the rewritten w576916 above and
+    # the remaining hypotheses as section variables.
+    estimate = example("P.M78494", 217, 223, "theorem w280393",
+                       "single_exchange hlocal I 𝒥 cone quad test pair hK hE w713276 hη w018422 l j hl hc hR w221876 hT s", [
+        ("theorem w280393 (hK : 𝒥.w576916)", "example (hK : w576916 I 𝒥)"),
+        ("v579514", "levelHi"), ("lo η", "levelLo η"), ("w938749", "tailGap"), ("v054334", "pairWeight"),
+        ("ZMod p", "ZMod (Q : ℕ)"), ("+ 8 ≤ p)", "+ 8 ≤ (Q : ℕ))"), ("v539520 T", "I.interpolate T"),
+        ("v532100 E α γ v", "shear Q n E α γ v"), ("v532100 E α γ s", "shear Q n E α γ s"),
+        ("v489398", "levelGram"), ("v489123", "logRatio"), ("w903466.w225675", "G.norm"),
+        ("w903466.w530770", "G.inner"), ("/ p ≤", "/ (Q : ℕ) ≤"),
+    ])
+    return "\n".join([
+        """
+namespace OriginalSingleExchange
+open scoped NNReal BigOperators
+open Function RationalAbcReading.Lifts RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Exchange
+open RationalAbcReading.Preliminary.Selection (LocalComposition)
+
+section
+variable {σ : Type} [Fintype σ] [DecidableEq σ] {Ω : Type} {p n : ℕ}
+""",
+        double,
+        "example : ∀ (E : σ → Ω → ZMod (p ^ n)) α γ s t, v629579 E α γ s t = doubleShear p n E α γ s t :=",
+        "  fun _ _ _ _ _ => rfl",
+        """end
+
+section
+variable {A : ArithmeticData} {Q : Nat.Primes} {n : ℕ} {η : ℝ} {Λ : Finset ℝ} {G : Geometry A Q}
+""",
+        combination,
+        "example : @w389865 = @shiftedPairCombination := rfl",
+        identity,
+        "example (I : Interpolation G) (U : LevelSystem G n η Λ) :",
+        "    w576916 I U ↔ FibreInterpolationIdentity I U := Iff.rfl",
+        "variable (I : Interpolation G) in",
+        test,
+        "end",
+        quadruple,
+        """
+section
+variable {A : ArithmeticData} {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ} {R : Type} [CommRing R] [Fintype R]
+  {E : σ → A.Ω → R}
+""",
+        pair,
+        """end
+
+section
+variable {A : ArithmeticData} {Q : Nat.Primes} {n : ℕ} {η : ℝ} {Λ : Finset ℝ} {G : Geometry A Q}
+  (hlocal : LocalComposition A) (I : Interpolation G) (𝒥 : LevelSystem G n η Λ)
+  {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ} {E : σ → A.Ω → ZMod ((Q : ℕ) ^ n)}
+  (hE : A.uniform fun ω δ => E δ ω) (w713276 : α ≠ γ)
+  [MetricSpace (A.Fibre Q)] [MetricCone (A.Fibre Q)] [HadamardSpace (A.Fibre Q)] (cone : ConeOperations G)
+  (quad : QuadrupleInequality (A.Fibre Q)) (test : InterpolationTest I) (pair : PairMarginalUniform A)
+include hlocal hE w713276 cone quad test pair
+""",
+        estimate,
+        "end\nend OriginalSingleExchange",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -2545,7 +2661,8 @@ def comparisons(directory):
                       coordinate_experiment_comparisons(directory),
                       level_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory),
-                      stage_lift_comparisons(directory)])
+                      stage_lift_comparisons(directory),
+                      single_exchange_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
