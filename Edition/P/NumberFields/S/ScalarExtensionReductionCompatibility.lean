@@ -206,7 +206,7 @@ private theorem pair_reduction_block_sum {A : ArithmeticModel} {𝔽 : Type} [Fi
     simp only [SubmoduleModel.Sub.val_inf, Submodule.mem_inf, SubmoduleModel.Sub.mem_comap_reindex, SubmoduleModel.Sub.mem_prod2]
     rfl
   simp only [EquivariantScalarExtension.reduce2]
-  rw [hY, red_comap_reindex, A.pair_reduction_block_sum]
+  rw [hY, red_comap_reindex, A.red_add]
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩

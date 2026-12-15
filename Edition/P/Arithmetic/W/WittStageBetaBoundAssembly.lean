@@ -169,7 +169,7 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   have hb : ∀ q, WittWeightBound p K (m + 1) w g (z.b j f q) := fun q => hE (some j) f (Sum.inr (some q))
   have hASpan : ∀ i k, WittWeightBound p K (m + 1) w (g + g * g : ℕ) (a i k) := fun i k => by
     rw [ha]
-    exact weightedSpanBound_mono4 hL w (by exact_mod_cast Nat.add_le_add_left
+    exact weighted_span_bound_mono7 hL w (by exact_mod_cast Nat.add_le_add_left
                                                  (Nat.mul_le_mul_right g ((hσ j).2 k)) g)
       (weighted_span_bound_mul3 hL w (hb (i, k)) (weighted_span_bound_pow3 hL w hv' (P.σ j k)))
   have hPowMulPowOne : ∀ n : ℕ, z.v (P.shape f).real ^ n * v' ^ n = 1 := fun n => by
@@ -191,8 +191,8 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
     unfold Wiring.chart2
     rw [hinv]
     refine weighted_span_bound_mul3 hL w (hxE l).1 (weighted_span_bound_add3 hL w ?_ ?_)
-    · exact weightedSpanBound_mono4 hL w (by exact_mod_cast Nat.le_add_right g g) (hy _)
-    · have h := weighted_span_bound_mul3 hL w (weighted_span_bound_mul3 hL w (weightedSpanBound_intCast (K := K) hL w 0 ((P.shape f).e l))
+    · exact weighted_span_bound_mono7 hL w (by exact_mod_cast Nat.le_add_right g g) (hy _)
+    · have h := weighted_span_bound_mul3 hL w (weighted_span_bound_mul3 hL w (weighted_span_bound_int_cast3 (K := K) hL w 0 ((P.shape f).e l))
           (hy (none, i))) hu'
       simpa using h
   obtain ⟨M, hM, hM'⟩ := lin p m Γ K (Fin (s + r)) (Fin (s + r)) (by omega)
