@@ -103,6 +103,54 @@ Two costs remain.
 The inequality $d+A(28)d+A(d+28)\le A(d+29)$ in `P.M08018 29–38` pays for both.
 `P.M08018 232–270` joins the nonzero case to the four possible positions of a zero.
 
+### How Lean decides which term to split
+
+Write $P=c_px_p^N$, $Q=c_qx_q^N$ and $R=c_rx_r^N$. In
+`P.M08018 213–217`, the indices $p,q,r$ cover every nonzero
+coordinate, the three terms are nonzero and $P+Q+R=0$. The proof
+of `v918387` calls `v537254` with the term to split in the first
+position. Its hypotheses `hab` and `hae` say that this term differs
+from each of the other two (`P.M08018 150–156`).
+
+| Test in order | Indices passed to `v537254` | Term split | Source |
+| --- | --- | --- | --- |
+| $P=Q$ | $r,p,q$ | $R$ | `P.M08018 218–222` |
+| $P\ne Q$ and $P=R$ | $q,p,r$ | $Q$ | `P.M08018 223–227` |
+| $P\ne Q$ and $P\ne R$ | $p,q,r$ | $P$ | `P.M08018 228` |
+
+In the first row, either $R=P$ or $R=Q$ would force $3P=0$.
+The field has characteristic zero, so this contradicts `hp` ($P\ne0$).
+To read the two `linear_combination` calls, treat an equality as its
+left side minus its right side. The two expressions below are identically
+$3P$, and the corresponding hypotheses make every parenthesis zero.
+
+$$
+\begin{aligned}
+(P+Q+R)+(P-Q)-(R-P)&=3P,\\
+(P+Q+R)+2(P-Q)-(R-Q)&=3P.
+\end{aligned}
+$$
+
+Lean divides by three in each case. The second row exchanges $Q$ and
+$R$ in these calculations. In the last row $Q$ and $R$ may be equal.
+
+With the selected order $t,u,v$, `w814917` proves the conditions for
+$(2t,-t,u,v)$ (`P.M08018 122–136`). Its sum is $t+u+v=0$.
+Each entry is nonzero, including $2t$ since the field has characteristic
+zero. The six pair sums fall into three opposite pairs.
+
+$$
+\begin{aligned}
+2t+(-t)&=t,         & u+v&=-t,\\
+2t+u&=t-v,          & -t+v&=-(t-v),\\
+2t+v&=t-u,          & -t+u&=-(t-u).
+\end{aligned}
+$$
+
+Thus $t\ne0$, $t\ne u$ and $t\ne v$ suffice. In `P.M08018 159–164`,
+`v537254` rewrites the terms from $c'$ and $x'$ in precisely this order
+and applies `w814917`.
+
 ## Reading the source
 
 References give module names and inclusive lines in the Alpöge–Anonymous–Claude
