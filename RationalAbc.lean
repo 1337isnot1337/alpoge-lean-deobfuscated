@@ -58,6 +58,9 @@ import RationalAbc.LocalEstimate.FiltrationUltralimit
 import RationalAbc.LocalEstimate.NoiseWindows
 import RationalAbc.LocalEstimate.RegularWeights
 import RationalAbc.LocalEstimate.SpectralWords
+import RationalAbc.LocalEstimate.Amplification
+import RationalAbc.LocalEstimate.StepComparison
+import RationalAbc.LocalEstimate.ValuedUltraproduct
 import RationalAbc.LocalEstimate.TraceProducts
 import RationalAbc.LocalEstimate.DyadicLimits
 import RationalAbc.LocalEstimate.WittSymbols

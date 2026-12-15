@@ -133,6 +133,10 @@ import check_regular_weights
 import check_spectral_words
 import check_weak_moments
 import check_weight_support
+import check_amplification
+import check_step_comparison
+import check_system_ultraproduct
+import check_valued_ultraproduct
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -280,6 +284,10 @@ ABC_SUITES = (
     | check_spectral_words.SUITES
     | check_weak_moments.SUITES
     | check_weight_support.SUITES
+    | check_amplification.SUITES
+    | check_step_comparison.SUITES
+    | check_system_ultraproduct.SUITES
+    | check_valued_ultraproduct.SUITES
 )
 SUITES = ("szpiro-rationals", "abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

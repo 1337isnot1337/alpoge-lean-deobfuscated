@@ -2595,6 +2595,49 @@ The original predicate inside the replay retains its own name.
 | --- | --- |
 | P.M33755 | [Definition and agreement](RationalAbc/LocalEstimate/FiltrationUltralimit.lean#L34-L54) use the left limit of the classes for uniformly truncatable inputs and zero otherwise. [The algebraic identities](RationalAbc/LocalEstimate/FiltrationUltralimit.lean#L63-L90) pass through uniqueness of this limit. The final [existence statement](RationalAbc/LocalEstimate/FiltrationUltralimit.lean#L91-L99) extracts individual tail bounds from a common cutoff for each pair. |
 
+## Completing a stacked system
+
+The [15 declaration pairs](data/abc-system-ultraproduct.tsv) cover
+P.M24591 and P.M19928 over the shared submodule and measured-system
+operations. The extended cutoff comes from the lattice ultraproduct
+construction. The strict quotient uses the existing completion results.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M24591 | [A finite cutoff](RationalAbc/LocalEstimate/SystemUltraproduct.lean#L91-L108) takes the last available term, whereas the infinite cutoff uses completeness. The [coordinatewise choice](RationalAbc/LocalEstimate/SystemUltraproduct.lean#L110-L124) bounds every error eventually. [Rapid subsequences](RationalAbc/LocalEstimate/SystemUltraproduct.lean#L126-L158) then give completeness before passing to the strict quotient. |
+| P.M19928 | [Powers commute with stacking](RationalAbc/LocalEstimate/SystemUltraproduct.lean#L163-L168) by interchanging the two universal quantifiers in the membership condition. |
+
+## A compatible family of lattice ultraproducts
+
+The [21 indexed declarations](data/abc-valued-ultraproduct.tsv) cover
+P.M64110. The replay also compares the attributed class simplification
+at line 93. It converts the ultraproduct record in both directions,
+checking both round trips by reflexivity, before replaying the remaining
+declarations with the common record.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M64110 | [The strict quotient](RationalAbc/LocalEstimate/ValuedUltraproduct.lean#L29-L54) has finite mass by the eventual bound on total values. For a countably incomplete ultrafilter [the measured version](RationalAbc/LocalEstimate/ValuedUltraproduct.lean#L56-L73) works even when the factors need not be complete. The same homomorphism gives [all the lattice quotients](RationalAbc/LocalEstimate/ValuedUltraproduct.lean#L79-L118), preserving images, inverse images, block sums and powers. |
+
+## Finite powers of a valued space
+
+The [amplification table](data/abc-amplification.tsv) pairs the full
+module. Both power definitions are compared. Later uses in the replay
+refer to the corresponding shared definition to allow dot notation.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M21928 | [Flattening the two indices](RationalAbc/LocalEstimate/Amplification.lean#L21-L60) makes a repeated matrix act component by component. [The homomorphism](RationalAbc/LocalEstimate/Amplification.lean#L107-L142) imposes the same constraint independently on each copy. [The order isomorphism](RationalAbc/LocalEstimate/Amplification.lean#L145-L176) transports the directed relative value, strictness and completeness. Scaling to compensate for the extra copies is a later step. |
+
+## Length transport and comparisons at a threshold
+
+The `abc-step-comparison` replay checks all ten theorem types from P.M18360 and P.M26886 on the shared matrix and filtration definitions. The latter comparison concerns real step values and therefore permits two different lattices. Stepwise equality of these values yields equality of the limiting distributions even when the filtrations themselves live in different spaces.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M18360 | [Length under coordinate reindexing](RationalAbc/LocalEstimate/StepComparison.lean#L41) — Pull a subspace back along a selection matrix from an equivalence, then map it forward. The original subspace is recovered and the kernel vanishes. The general kernel criterion appears at [line 60](RationalAbc/LocalEstimate/StepComparison.lean#L60). |
+| P.M26886 | [Passing step values through two limits](RationalAbc/LocalEstimate/StepComparison.lean#L85) — Split the threshold difference in half and pay a squared distance error for each half. Take the limit in both filtrations before moving the lower threshold up to the test level. [Scaling and translation](RationalAbc/LocalEstimate/StepComparison.lean#L110) also control changing inputs. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2647,6 +2690,10 @@ python3 scripts/verification.py abc-joint-limits ARCHIVE_DIR
 python3 scripts/verification.py abc-limit-operations ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-ultralimit ARCHIVE_DIR
 python3 scripts/verification.py abc-noise-windows ARCHIVE_DIR
+python3 scripts/verification.py abc-system-ultraproduct ARCHIVE_DIR
+python3 scripts/verification.py abc-valued-ultraproduct ARCHIVE_DIR
+python3 scripts/verification.py abc-amplification ARCHIVE_DIR
+python3 scripts/verification.py abc-step-comparison ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

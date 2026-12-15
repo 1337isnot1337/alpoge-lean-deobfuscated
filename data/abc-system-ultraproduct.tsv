@@ -1,0 +1,16 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M24591	16	w357961.w708050.v163967	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.tendsto_limUnder	RationalAbc/LocalEstimate/SystemUltraproduct.lean	33
+project-11	P.M24591	19	w357961.w708050.w097824	def	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.relativeLimit	RationalAbc/LocalEstimate/SystemUltraproduct.lean	36
+project-11	P.M24591	22	w357961.w708050.w101538	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.tendsto_relativeLimit	RationalAbc/LocalEstimate/SystemUltraproduct.lean	39
+project-11	P.M24591	27	w357961.w708050.w546628	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.relativeLimit_laws	RationalAbc/LocalEstimate/SystemUltraproduct.lean	45
+project-11	P.M24591	53	w357961.w708050.pre	abbrev	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.pre	RationalAbc/LocalEstimate/SystemUltraproduct.lean	71
+project-11	P.M24591	55	w357961.w708050.sym	def	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.sym	RationalAbc/LocalEstimate/SystemUltraproduct.lean	74
+project-11	P.M24591	57	w357961.w708050.w582647	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.sym_triangle	RationalAbc/LocalEstimate/SystemUltraproduct.lean	76
+project-11	P.M24591	61	w357961.w708050.w292762	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.tendsto_sym	RationalAbc/LocalEstimate/SystemUltraproduct.lean	80
+project-11	P.M24591	65	w357961.w708050.w295088	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.sym_le_of_limit	RationalAbc/LocalEstimate/SystemUltraproduct.lean	84
+project-11	P.M24591	71	w357961.w708050.w578164	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.choose_limit	RationalAbc/LocalEstimate/SystemUltraproduct.lean	91
+project-11	P.M24591	89	w357961.w708050.w239695	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.diagonal_limit	RationalAbc/LocalEstimate/SystemUltraproduct.lean	110
+project-11	P.M24591	104	w357961.w708050.w781890	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.complete_of_rapid_sequences	RationalAbc/LocalEstimate/SystemUltraproduct.lean	126
+project-11	P.M24591	122	w357961.w708050.w403660	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.pre_complete	RationalAbc/LocalEstimate/SystemUltraproduct.lean	145
+project-11	P.M24591	130	w357961.w708050.w188710	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.exists_strict_quotient	RationalAbc/LocalEstimate/SystemUltraproduct.lean	153
+project-11	P.M19928	13	w357961.w708050.w817572	theorem	RationalAbcReading.LocalGeometry.LinearSystems.SystemUltraproduct.piSub_pow	RationalAbc/LocalEstimate/SystemUltraproduct.lean	166
