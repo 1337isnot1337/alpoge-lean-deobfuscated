@@ -284,6 +284,8 @@ run_cmd do
       ``Lifts.choose_fourth_term,
       ``Lifts.SupportedOn.pair,
       ``Lifts.extend_independence,
+      ``Lifts.sum_slotWeight,
+      ``Lifts.control_sum_defect,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_grids_and_rules,

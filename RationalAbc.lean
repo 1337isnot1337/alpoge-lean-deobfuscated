@@ -75,6 +75,7 @@ import RationalAbc.Elimination.GridExtensionCore
 import RationalAbc.Lifts.HalfScaleDistance
 import RationalAbc.Lifts.ScaleParameters
 import RationalAbc.Lifts.EquivariantChoice
+import RationalAbc.Lifts.SumDefect
 import RationalAbc.UniformTransfer.Assembly
 
 /-!
