@@ -122,6 +122,42 @@ $$
 
 Consequently a family exists at or below the threshold. The elementary argument at `P.M26877 12–34` observes that otherwise all the heights $J_0/2^k$ would still exceed a fixed positive number. The version passed to the projection step allows the larger bound $H^{[30]}(b)D'$.
 
+### The halving step, in detail
+
+The lemma behind the descent is stated for an arbitrary predicate
+$P:\mathbb R\to\mathrm{Prop}$ and a positive threshold $B$ (`P.M26877 12–34`).
+If $P(J)$ holds for some $J$ and, whenever $B\le J$ and $P(J)$ holds, then
+$P(J)$ also holds at $J/2$, then $P(J)$ holds for some $J\le B$. No property
+of integral bases is used in this implication itself.
+
+Its proof is an induction on $k$ with the following alternative: either a
+witness at or below $B$ has already appeared, or $P(J_0/2^k)$ holds, where
+$J_0$ is the first witness. At each successor step, if $J_0/2^k\le B$ the
+first alternative applies. Otherwise the halving hypothesis applies at that
+value and gives $P(J_0/2^{k+1})$.
+
+Termination is explicit. Choose a natural number $k>J_0/B$. The crude bound
+$k\le 2^k$ then gives $J_0/B\le 2^k$, hence $J_0/2^k\le B$. The second
+alternative at this $k$ is therefore the required witness. Positivity of $B$
+is what makes the choice of $k$ and the final division legitimate.
+
+Two facts connect this abstract step with integral spanning bases. First,
+`IsIntegralSpanningBasis` is monotone in its bound: the same family works at
+any larger parameter, since only the size estimate is being weakened
+(`P.M26877 36–38`). The span and the local unit-sublattice conditions do not
+change.
+
+Second, in `P.M07251 81–96` the predicate is
+$P(J)=(\exists e,\ \mathrm{IsIntegralSpanningBasis}\ J\ e)$ and the threshold
+is $H^{[24]}(b)D'$, in the notation above. For an input $J$ above that
+threshold, the uniform threshold hypothesis produces a controlled lattice
+pair at scale $J/(4C_0)$. Converting that pair back to generators gives a
+family at parameter $C_0(J/(4C_0)+D')=J/4+C_0D'$. Since $4C_0D'\le J$, the
+extra term satisfies $C_0D'\le J/4$, so the new parameter is at most $J/2$,
+as the halving hypothesis requires. Monotonicity then absorbs the slack
+$J/4+C_0D'\le J/2$ and, at the end, the passage from the threshold
+$H^{[24]}(b)D'$ to the looser bound $H^{[30]}(b)D'$ (`P.M07251 97–98`).
+
 ## Projecting to the plane and paying for the constants
 
 Take three linear combinations $s_0,s_1,s_2$ of the improved family, using integer coefficients in $[0,c]$. The two generators are $u=s_1/s_0$ and $v=s_2/s_0$. `P.M51870 118–135` constructs two triples with complementary local properties. The final extraction uses the first. Its monic equation in $Y$ has degree $[K:F(u)]=n$, and each nonzero coefficient of $X^iY^j$ satisfies $i+j\le n$ (`P.M09964 17–18`, `P.M09964 27–28`, `P.M09964 61–73`, `P.M09964 89–91` and `P.M51870 85–105`).
