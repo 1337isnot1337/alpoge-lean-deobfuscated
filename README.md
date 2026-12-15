@@ -6,7 +6,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 643 whole-file translations · [596 checked translations](VERIFICATION.md) · 47 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 643 whole-file translations · [597 checked translations](VERIFICATION.md) · 46 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
@@ -18,11 +18,11 @@ The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rati
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
-**Lean builds** · [5,166 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (11.71%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [5,305 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (12.02%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**Entry checks** · [9 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 8 of 41 statements.
+**Entry checks** · [10 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 9 of 41 statements.
 
 [Run a short proof](EXAMPLES.md) · [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
