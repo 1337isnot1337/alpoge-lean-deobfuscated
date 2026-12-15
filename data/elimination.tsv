@@ -100,3 +100,7 @@ project-11	P.M93701	10	w439130.w846084.w168226	theorem	RationalAbcReading.Elimin
 project-11	P.M93701	30	w439130.w846084.w256765	theorem	RationalAbcReading.Elimination.pow_mem_weightAtMost	RationalAbc/Elimination/OneSlotCriterion.lean	71
 project-11	P.M93701	38	w439130.w846084.w820979	theorem	RationalAbcReading.Elimination.pow_mem_weightAbove	RationalAbc/Elimination/OneSlotCriterion.lean	80
 project-11	P.M93701	46	w439130.w846084.w518375	theorem	RationalAbcReading.Elimination.one_slot_zero_criterion_of_reduction	RationalAbc/Elimination/OneSlotCriterion.lean	89
+project-11	P.M44118	272	w357961.w560388.w846893.w461848	theorem	RationalAbcReading.Elimination.translate_derivative	RationalAbc/Elimination/TranslatedDerivative.lean	28
+project-11	P.M28137	55	w357961.w560388.w846893.w946431	theorem	RationalAbcReading.Membership.indexWeight_mono	RationalAbc/Membership/Weights.lean	22
+project-11	P.M28137	154	w357961.w560388.w846893.w834211	theorem	RationalAbcReading.Certificates.weight_of_derivative_term	RationalAbc/Certificates/Derivative.lean	184
+project-11	P.M28137	209	w357961.w560388.w846893.w080979	theorem	RationalAbcReading.Elimination.derivative_vanishingAt	RationalAbc/Elimination/TranslatedDerivative.lean	40

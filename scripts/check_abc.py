@@ -44,6 +44,8 @@ run_cmd do
       ``Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift,
       ``Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero,
       ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
+      ``Elimination.translate_derivative, ``Membership.indexWeight_mono,
+      ``Certificates.weight_of_derivative_term, ``Elimination.derivative_vanishingAt,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -304,6 +306,22 @@ example : w470843 = LevelZeroReduction := rfl
 example : w180373 = OneSlotCriterionReduction := rfl
 example : w180373 := one_slot_zero_criterion_of_reduction
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
+section
+open w357961.w560388.w846893
+variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
+example (y : w300491 p ι K) (I : v174850 dep) (Q : v129527 K dep) :
+    v159054 dep K y (D p K I Q) = D p K I (v159054 dep K y Q) :=
+  translate_derivative y I Q
+example {ω ω' : ι → ℝ} (h : ∀ l, ω l ≤ ω' l) (a : v174850 dep) :
+    v957260 p ω a ≤ v957260 p ω' a := RationalAbcReading.Membership.indexWeight_mono h a
+variable [Fintype ι] [DecidableEq ι] {Q : v129527 K dep} {ω : ι → ℝ} {γ : ℝ}
+example {I a : v174850 dep} (ha : a ∈ (D p K I Q).support) (ω : ι → ℝ) :
+    ∃ b ∈ Q.support, v957260 p ω a = v957260 p ω b - v957260 p ω I :=
+  RationalAbcReading.Certificates.weight_of_derivative_term ha ω
+example {y : w300491 p ι K} (I : v174850 dep) (h : Q ∈ w084218 dep K y ω γ) :
+    D p K I Q ∈ w084218 dep K y ω (γ - v957260 p ω I) :=
+  derivative_vanishingAt I h
+end
 example : @v696127 = @ClosedCoordinateSupport := rfl
 example : w794885 = DerivativePreservesClosedSupport := rfl
 example : w794885 := derivative_preserves_closed_support
