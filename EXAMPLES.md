@@ -94,6 +94,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/SharedSelection` | [How does one prime-selection bound serve abc, Roth and the Subspace Theorem?](Notes/SharedSelection/README.md) |
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
+| `Notes/ConvexBodyFactor` | [Why does the exceptional set occupy less than half the fundamental domain?](Notes/ConvexBodyFactor/README.md) |
 | `Notes/CountingFields` | [How does restricting permutation indices improve the field count?](Notes/CountingFields/README.md) |
 | `Notes/SampledColors` | [How many interpolation nodes suffice to copy a color?](Notes/SampledColors/README.md) |
 | `Notes/CurveNorthcott` | [Why does a height bound give finitely many points on a plane curve?](Notes/CurveNorthcott/README.md) |
