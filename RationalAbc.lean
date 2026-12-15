@@ -110,6 +110,8 @@ import RationalAbc.Lifts.PrimeParameterBounds
 import RationalAbc.Lifts.NumericalErrorFull
 import RationalAbc.Lifts.SampleSelection
 import RationalAbc.Lifts.CoordinateShear
+import RationalAbc.Lifts.ShiftedBoxEstimate
+import RationalAbc.Lifts.LineAndBoxInit
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
