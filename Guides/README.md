@@ -7,6 +7,8 @@ For source line numbers, use the original project named in the guide. [Look up a
 | Published statement | Guide |
 | --- | --- |
 | `AbcInequalityRationals` | [How the rational abc argument fits together](../RATIONAL_ABC.md) |
+| `AbcInequalityFields` | [Number-field abc through a relative bound and a binary cubic](AbcInequalityFields.md) |
+| `AbcInequalityRelative` | [Relative abc and the two all-degree slopes](AbcInequalityRelative.md) |
 | `ArtinHolomorphy` | [Artin holomorphy and the sign of an order of vanishing](ArtinHolomorphy.md) |
 | `DedekindConjecture` | [Dedekind’s conjecture through two quotient representations](DedekindConjecture.md) |
 | `ExtendedRiemannHypothesis` | [How the extended Riemann hypothesis reaches the critical line](ERH.md) |
