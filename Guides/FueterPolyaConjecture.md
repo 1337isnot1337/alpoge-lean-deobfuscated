@@ -84,6 +84,76 @@ The remaining cases contradict injectivity, coverage or nonnegativity. Hence the
 For a hypothetical pairing on $\mathbb Z^2$, `07/P.M29229 22–67` uses the argument for **both $f$ and $-f$**, treating the positive and negative tails, then adds the preimages of the finite middle interval.
 An upper bound for values of a bounded-below polynomial alone could not exclude an image equal to $\mathbb Z$.
 
+### How the sublinear count rules out even one late gap
+
+<!-- passage-translation:start -->
+For project 07, let $L$ be a finite set of polynomial sections
+$\ell=(p,q)$ satisfying $f(p(X),q(X))=X$. Let $S$ be the first quadrant
+or the whole rational plane. Call a natural number **covered** if a section
+evaluated there gives an integer point of $S$ mapping to that number.
+
+#### Why a missed value repeats
+
+[The predicate and its reformulation](../Edition/P/Arithmetic/E/EventualPeriodicityOfSectionValues.lean#L92-L110)
+(`P.M06544:86–104`, `w886152` and `w497408`) reduce coverage of $n$ to
+two tests for some $\ell\in L$. Both coordinates must be integral and
+the pair must lie in $S$. The equation for $f$ then follows by evaluating
+the section identity at $n$.
+
+- **Integrality has a period from the start.** For each coordinate
+  polynomial, multiply the positive denominators of its coefficients
+  from degree zero through its natural degree. Take $D$ to be the product
+  of these products over both coordinates of every section. Then $D>0$.
+  Since each coefficient denominator divides $D$, the difference
+  $p(n+D)-p(n)$ is integral, and likewise for $q$ (lines 38–56 and 109–114).
+- **Signs stabilize eventually.** In the whole plane there is no sign
+  test. In the first quadrant each coordinate polynomial is eventually
+  nonnegative or eventually negative. Finiteness lets us choose one
+  threshold $n_1$ for all of them (lines 58–84 and 115–124).
+
+[The periodicity proof](../Edition/P/Arithmetic/E/EventualPeriodicityOfSectionValues.lean#L112-L140)
+(`w573707`, lines 106–134) combines these facts and inducts on $j$.
+For every $n\ge n_1$ and $j\ge0$, coverage of $n$ is equivalent to
+coverage of $n+jD$.
+
+#### Counting the missed values
+
+Let $M(N)$ count the uncovered integers from $0$ through $N$, inclusive.
+Surjectivity supplies a preimage $z_n$ of each missed $n$. Different
+values give different points. [The counting lemma](../Edition/P/Arithmetic/S/SublinearCountOfMissedSectionValues.lean#L19-L58)
+(`P.M22772:14–53`, `w171817`) splits them in two.
+
+- When $H(z_n)\ne0$, count **points** using the sparsity hypothesis.
+- When $H(z_n)=0$, count the **values** $n$ as rationals. No section
+  can produce $z_n$ at $n$, since that would witness coverage. This is
+  precisely the exclusion required by the square-root estimate.
+
+Adding the two bounds gives $M(N)\le C N^{1-\delta}+C'\sqrt N$ for
+$N\ge1$. [The limit argument](../Edition/P/Arithmetic/S/SublinearCountOfMissedSectionValues.lean#L60-L79)
+(`w357192`, lines 55–74) divides by $N$. For $\delta>0$, both
+$|C|N^{-\delta}$ and $|C'|N^{-1/2}$ tend to zero. Given any $P>0$, the
+bound is therefore strictly below $N/P$ for $N\ge1$ sufficiently large.
+
+#### The contradiction at a specific endpoint
+
+[The last theorem](../Edition/P/Arithmetic/S/SublinearCountOfMissedSectionValues.lean#L84-L127)
+(`w502141`, lines 79–122) assumes some missed $m\ge n_1+1$ and sets
+$P=m+D$. Let $x_0$ be the threshold for this particular $P$, take
+$k=\lceil x_0\rceil_+$ (the natural ceiling) and put $N=m+kD$.
+Since $D\ge1$, we have $N\ge k\ge x_0$. The $k+1$ distinct numbers
+$m,m+D,\ldots,m+kD$ are all missed, **including $N$ itself**.
+But then
+
+$$
+k+1\le M(N)<\frac{N}{m+D}=\frac{m+kD}{m+D}\le k+1.
+$$
+
+The last inequality is just $m+kD\le(k+1)(m+D)$. This contradiction
+gives eventual coverage. The argument has used surjectivity and the two
+counting hypotheses. Injectivity is needed only in the subsequent step
+that identifies a representative with the unique preimage.
+<!-- passage-translation:end -->
+
 ## Finding the two quadratics
 
 The input on the quadrant may have real coefficients. `07/P.M35860 35–60` chooses a $\mathbb Q$-linear map $\mathbb R\to\mathbb Q$ sending $1$ to $1$ and applies it coefficientwise.
