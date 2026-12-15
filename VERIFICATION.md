@@ -2069,6 +2069,23 @@ The `abc-filtration-symmetry` replay checks all 18 theorem statements in archive
 | --- | --- |
 | P.M58294 | [Control the filtration distance by the level distances](RationalAbc/LocalEstimate/FiltrationSymmetry.lean#L120) — Bounded levels give an integral over a finite interval. Truncation handles the two tails separately. The next lemma shows that each such tail distance depends only on the distribution. |
 
+## A rational determinant-one frame for the interpolation columns
+
+The [ten theorem pairs](data/abc-rational-frame.tsv) cover P.M19157.
+The theorem at line 76 uses the proposition-valued record from
+P.M87624 lines 18–22. The replay checks an equivalence in both
+directions by copying the three fields before aligning the record
+names. No other carrier is identified. The supporting
+[regularity tests](RationalAbc/LocalEstimate/FrameRegularity.lean#L26-L81)
+are excerpts from earlier modules.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M19157 | The rational matrix has determinant one after dividing by the common denominator. The regularity tests separate finite nodes from infinity. The checked comparison transports the three fields of the prescribed frame in both directions. |
+| P.M19157 lines 16–52 | [The inverse target frame](RationalAbc/LocalEstimate/RationalFrame.lean#L32-L71) puts the error in the second component. For a finite target this is the second polynomial minus the target times the first. At infinity it is the negative of the first. |
+| P.M19157 lines 54–107 | [The determinant is the square of the common denominator](RationalAbc/LocalEstimate/RationalFrame.lean#L75-L132). At a node the second component in target coordinates vanishes to order at least 2n before division. This pays for division by the denominator and then by the local factor. At infinity the two degree bounds give opposite shifts. |
+| P.M19157 lines 109–132 | [The primitive representative](RationalAbc/LocalEstimate/RationalFrame.lean#L136-L156) uses the stronger `primitive_pair` lemma even though this signature excludes the zero pair. Bézout supplies a polynomial second column and the upper triangular factorization yields a specialization at every finite query. This does not prove the action of the frame on vector-valued sections. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2249,6 +2266,7 @@ python3 scripts/verification.py abc-cell-cancellation ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-symmetry ARCHIVE_DIR
 python3 scripts/verification.py abc-spectral-evaluation ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-projectors ARCHIVE_DIR
+python3 scripts/verification.py abc-rational-frame ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

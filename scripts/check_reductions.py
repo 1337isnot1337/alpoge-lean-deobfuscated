@@ -594,6 +594,51 @@ def score_chart_comparisons(directory):
     ])
 
 
+def rational_frame_comparisons(directory):
+    """Replay the ten theorems of the rational frame construction."""
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-rational-frame.tsv", ("P.M19157",))
+    # The theorem at line 76 mentions the predicate imported from P.M87624.
+    # Compare all three fields in both directions, then align only that
+    # Prop-valued record name in the elaborated types.
+    bridge = """
+section
+variable {K : Type} [Field K] {k : ℕ}
+example (b : Fin k → K) (κ : Fin k → SpecialLinearGroup (Fin 2) K)
+    (n : Fin k → ℕ) (G : ℕ) (g : SpecialLinearGroup (Fin 2) (RatFunc K)) :
+    w357961.w080701.w755553.w891620 b κ n G g ↔
+    RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.PrescribedFrame b κ n G g := by
+  constructor
+  · intro h
+    exact ⟨h.node, h.off, h.infty⟩
+  · intro h
+    exact ⟨h.node, h.off, h.infty⟩
+end
+"""
+    align = """    let sourceType := source.type.replace fun
+      | .const n us => if n == `w357961.w080701.w755553.w891620 then
+        some (.const `RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.PrescribedFrame us) else none
+      | _ => none
+    unless ← same sourceType ty do"""
+    check = CHECK_PAIRS.replace("    unless ← same source.type ty do", align)
+    if check == CHECK_PAIRS:
+        raise ValueError("Missing rational frame type comparison")
+    return "\n".join([
+        "open Polynomial Matrix", "open scoped NNReal",
+        original(directory, "P.M64412", (9, 41)),
+        original(directory, "P.M01480", (10, 43), (81, 91)),
+        "variable {K : Type} [Field K]",
+        original(directory, "P.M28492", (24, 24)),
+        original(directory, "P.M33961", (38, 38)),
+        "end w357961.w080701",
+        original(directory, "P.M27062", (7, 97), (116, 136)),
+        original(directory, "P.M87624", (9, 22)),
+        "end w357961.w080701.w755553",
+        "attribute [local instance] EuclideanDomain.gcdMonoid",
+        original(directory, "P.M19157", (9, 134)),
+        bridge, check.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def score_limit_source(directory):
     return "\n".join([
         score_basis_source(directory),
@@ -716,6 +761,7 @@ SUITES = {
     "abc-score-bounds": score_bound_comparisons,
     "abc-score-basis": score_basis_comparisons,
     "abc-score-charts": score_chart_comparisons,
+    "abc-rational-frame": rational_frame_comparisons,
     "abc-score-limit": score_limit_comparisons,
     "abc-three-node": three_node_comparisons,
 }

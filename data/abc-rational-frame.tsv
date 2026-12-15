@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M19157	16	w357961.w080701.w755553.w681958	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.mul_entry	RationalAbc/LocalEstimate/RationalFrame.lean	32
+project-11	P.M19157	18	w357961.w080701.w755553.w868073	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.inverse_entries	RationalAbc/LocalEstimate/RationalFrame.lean	34
+project-11	P.M19157	21	w357961.w080701.w755553.w388689	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.scale_rows	RationalAbc/LocalEstimate/RationalFrame.lean	37
+project-11	P.M19157	26	w357961.w080701.w755553.w290967	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.scale_columns	RationalAbc/LocalEstimate/RationalFrame.lean	42
+project-11	P.M19157	33	w357961.w080701.w755553.w057505	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.modulus_square	RationalAbc/LocalEstimate/RationalFrame.lean	50
+project-11	P.M19157	37	w357961.w080701.w755553.w788034	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.second_row_dvd	RationalAbc/LocalEstimate/RationalFrame.lean	57
+project-11	P.M19157	54	w357961.w080701.w755553.w646094	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.regular_after_correction	RationalAbc/LocalEstimate/RationalFrame.lean	75
+project-11	P.M19157	76	w357961.w080701.w755553.w722993	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.rational_frame	RationalAbc/LocalEstimate/RationalFrame.lean	101
+project-11	P.M19157	109	w357961.w080701.w755553.v074849	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.primitive_from_nonzero	RationalAbc/LocalEstimate/RationalFrame.lean	136
+project-11	P.M19157	119	w357961.w080701.w755553.w188078	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.specialize_frame	RationalAbc/LocalEstimate/RationalFrame.lean	143

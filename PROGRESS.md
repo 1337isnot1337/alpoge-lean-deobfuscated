@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**600 whole-file translations** · **543 checked translations** · 57 drafts remaining
+**601 whole-file translations** · **544 checked translations** · 57 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **544** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **545** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -131,6 +131,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M18636 | [Prefix spans, adelic lattices and embedded vectors](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M18701 | [Box preimage volume and covolume bounds](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
 | P.M19065 | [Logarithmic sums over places and height bounds](EffectiveSubspace/SubspaceFiltrationCore.lean) · [Checked](VERIFICATION.md#effective-subspace) |
+| P.M19157 | [Rational interpolation frames and Bézout specialization](RationalAbc/LocalEstimate/RationalFrame.lean) · [Checked](VERIFICATION.md#a-rational-determinantone-frame-for-the-interpolation-columns) |
 | P.M19226 | [Saturation and independence of polynomial iterates](RationalAbc/Elimination/SaturatedIterateDeterminant.lean) · [Checked](VERIFICATION.md#polynomial-elimination) |
 | P.M19347 | [Where associativity holds](RationalAbc/Lifts/ConePairing.lean) · [Checked](VERIFICATION.md#cone-pairing-and-doubled-midpoints) |
 | P.M19375 | [Isometric translation by opposite points](RationalAbc/Lifts/OppositePoints.lean) · [Checked](VERIFICATION.md#opposite-points-and-box-translations) |
