@@ -24,7 +24,7 @@ private helper as well as each public result, follow the
 
 ## Rational abc and local estimates
 
-The [weighted-count table](data/weighted-count.tsv) maps all 441 declarations in the replay. Four modules with code in the optional integration still await a build with their own imports. The 42 below build as standalone translations.
+The [weighted-count table](data/weighted-count.tsv) maps all 460 declarations in the replay. [Gaussian slices](RationalAbc/LocalEstimate/FlatBoxes.lean) in P.M59107 remain a draft. Four modules with code in the optional integration still await a build with their own imports. The 42 below build as standalone translations.
 
 ### Witt coordinates and substitutions
 

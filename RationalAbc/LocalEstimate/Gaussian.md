@@ -41,3 +41,57 @@ $$
 The tail condition $6b\le\exp((a-1)^2/4)$ gives $bc\le v/2+3b/(2\sigma)$. The mass left is therefore at least $\mathrm{massLowerBound}-3b/(2\sigma)$. Passing from this measure estimate to the lengths of lifted cells still requires the algebraic part of P.M43350.
 
 The [integration](../../Integration/LocalGeometry.lean) supplies the slab and box estimates to [the original local assembly](../../Integration/LocalEstimate.lean). The source modules are P.M13835, P.M32309 and P.M38660 in project 11.
+
+## A positive probability at every large scale
+
+Project 11 also uses a second choice of box in P.M59107 and P.M21260.
+Here the aim is to find one positive lower bound that survives every
+sufficiently large rescaling. Write $b$ for the number of coordinates.
+
+In [FlatBoxes](FlatBoxes.lean), restrict each sum $x_\beta+z_\beta$ to the
+half-open interval $[A,A+\Delta)$. The other coordinate can be either $z_\beta$
+or $A+\Delta-x_\beta$. Each change of variables preserves volume. Thus a slice
+with base $G$ has volume $\Delta^b \operatorname{vol}(G)$ in either description.
+For $G$ inside $[0,4N]^b$, the Gaussian probability differs from
+$r \operatorname{vol}(G)$ by at most a fraction $10 b \varepsilon$ of that quantity.
+Here $r$ is the joint density at the center times $\Delta^b$.
+
+The [uniform choice](UniformBoxes.lean) uses the simplex $G$ of
+nonnegative vectors with sum strictly below $N$. Subtracting the outer
+tail from the outer region gives exactly the slice with $z$ in $G$.
+The open upper endpoints matter for this equality of sets. Since
+$100(b+1)\varepsilon ≤ 1$, the probability of this event is at least half of
+$r \operatorname{vol}(G)$.
+
+Why can the lower bound stay positive as $\sigma$ grows? The density at
+the rescaled center contributes $\sigma^{-2b}$. The strip width contributes
+$\sigma^b$ and the inscribed cube in the simplex contributes another $\sigma^b$.
+The three powers cancel. The proof also handles $b=0$ using empty
+products.
+
+The comparison with the probability is the measure calculation from
+P.M06566. The identification of this probability with a relative
+length in a geometric realization is a separate step. P.M19465 uses
+the same probability to control the errors for smaller weighted cuts.
+
+## Comparing a finite count with probability
+
+[CountedMass](CountedMass.lean) takes the cell length $\ell\ge 0$ and
+grid weights $w_\beta\ge 1$ as inputs. Suppose one cell satisfies
+
+$$
+\left|\left(\prod_\beta w_\beta\right)\ell-r\right|\le |C_0|\varepsilon r.
+$$
+
+For a cut with weights in $[0,1]$ and at least one weight at least
+$1/2$, count the grid points in the cut simplex and multiply by $\ell$.
+Rounding coordinates down bounds the count from below. In the other
+direction a grid cell can cross each cutoff by at most $b$. Enlarging
+both cutoffs by $4b\Delta$ covers this loss. The
+[volume comparison](BoxGrowth.lean) controls the extra volume.
+
+At a common cutoff the resulting count times $\ell$ differs from the
+Gaussian probability of the slice by at most $C\varepsilon$ times
+the probability of the retained region. The constant depends only on
+the coordinate set and $C_0$. In particular the estimate still makes
+sense when the cut has zero volume.

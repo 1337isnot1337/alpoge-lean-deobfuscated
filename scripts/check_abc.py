@@ -163,6 +163,13 @@ run_cmd do
       ``LocalEstimate.scale_from_normalization, ``LocalEstimate.normalize_relative_upper,
       ``LocalEstimate.normalize_relative_lower,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
+      ``LocalEstimate.BoxParameters.volume_secondCylinder, ``LocalEstimate.BoxParameters.volume_reflectedCylinder,
+      ``LocalEstimate.exists_flat_boxes, ``LocalEstimate.BoxParameters.retained_eq_cylinder,
+      ``LocalEstimate.BoxParameters.IsGood.mass_pos, ``LocalEstimate.BoxParameters.IsGood.cube_le_twice_mass,
+      ``LocalEstimate.BoxParameters.IsGood.cut_error, ``LocalEstimate.BoxParameters.exists_cut_growth_constant,
+      ``LocalEstimate.exists_uniform_boxes, ``LocalEstimate.BoxParameters.IsGood.cutMass_le_count,
+      ``LocalEstimate.BoxParameters.exists_count_upper_bound,
+      ``LocalEstimate.BoxParameters.exists_count_probability_bound,
       ``LocalEstimate.exists_simplex_growth_constant, ``LocalEstimate.scaled_volume_le_latticePoints,
       ``LocalEstimate.latticePoints_le_scaled_volume, ``LocalEstimate.exists_box_with_small_growth,
       ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
@@ -2543,7 +2550,7 @@ WEIGHT_MODULES = (
     "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
     "P.M48219", "P.M13441", "P.M30284",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
-    "P.M04207", "P.M89446",
+    "P.M04207", "P.M89446", "P.M59107",
 )
 
 # Resolve private declarations in both versions. Compare all types with
@@ -2658,6 +2665,38 @@ def checked_pairs(source, table, complete_modules=None):
     return pairs
 
 
+# P.M59107 quantifies over a box and its thirteen conditions. Match the
+# record declarations before sharing the types in this replay. The main
+# local-estimate comparison still checks the two distinct box types.
+BOX_FIELDS = {
+    "w421817": "ε_small", "w339360": "width_eq", "w641148": "width_lower",
+    "w722946": "A_pos", "w492416": "radius_lower", "w543108": "second_flat",
+    "w884229": "reflected_flat", "w356112": "s_nonneg", "w938749": "s_upper",
+}
+
+
+def share_box_records(directory, estimates):
+    def source(start, stop):
+        return original(directory, "P.M31764", (start, stop)).strip()
+
+    root = ROOT / "RationalAbc/LocalEstimate"
+    box = source(25, 32)
+    if box.replace("w478944", "BoxParameters") not in (root / "Parameters.lean").read_text(encoding="utf-8"):
+        raise SystemExit("The box record differs from P.M31764")
+    names = {**BOX_FIELDS, "v364617": "IsGood", "w733344": "gaussianPairs",
+             "w040854": "secondCylinder", "w533395": "reflectedCylinder"}
+    good = re.sub(r"\b\w+\b", lambda m: names.get(m[0], m[0]), source(43, 58))
+    if good not in (root / "FlatBoxes.lean").read_text(encoding="utf-8"):
+        raise SystemExit("The box conditions differ from P.M31764")
+    shared = "abbrev w478944 := RationalAbcReading.LocalEstimate.BoxParameters"
+    return estimates.replace(box, shared) + "\n".join([
+        "\nnamespace w357961.w560388.w779380", "open scoped NNReal",
+        source(17, 17), source(21, 21), source(34, 37), source(41, 42),
+        "abbrev v364617 (j : B → ℕ) (κ : ℝ) := RationalAbcReading.LocalEstimate.BoxParameters.IsGood P j κ",
+        "end w478944", "end w357961.w560388.w779380",
+    ])
+
+
 def all_weights(directory):
     """Replay the archived modules with just the supporting definitions and lemmas they use."""
     def excerpt(module, *ranges):
@@ -2671,7 +2710,7 @@ def all_weights(directory):
     parts = [
         "import RationalAbc\nimport Lean\nnoncomputable section",
         coordinate_definitions(directory),
-        local_estimate_comparisons(directory),
+        share_box_records(directory, local_estimate_comparisons(directory)),
         excerpt("P.M01690", (8, 9), (13, 13), (33, 50), (277, 277)),
         excerpt("P.M28137", (8, 26), (34, 47), (51, 85), (88, 88),
                 (90, 104), (109, 120), (436, 436)),
@@ -2693,6 +2732,24 @@ def all_weights(directory):
     (`w357961.w560388.w779380.w799124, `RationalAbcReading.LocalEstimate.cutSimplex),
     (`w357961.w560388.w779380.w790592, `RationalAbcReading.LocalEstimate.simplex),
     (`w357961.w560388.w779380.w088082, `RationalAbcReading.LocalEstimate.gridDepth)"""))
+        if module == "P.M59107":
+            # Constructor fields are named explicitly in the last theorem.
+            text = parts[-1].replace("open w322504 v747052\n", "")
+            # In the last two slice estimates the hypotheses now refer to
+            # the shared record's versions of pairSum and y.
+            text = text.replace("w340883, abs_le]", "RationalAbcReading.LocalEstimate.pairSum, abs_le]")
+            text = text.replace("w340883, w478944.y, abs_le]", "RationalAbcReading.LocalEstimate.pairSum, "
+                                "RationalAbcReading.LocalEstimate.BoxParameters.y, abs_le]")
+            parts[-1] = re.sub(r"\b\w+\b", lambda m: BOX_FIELDS.get(m[0], m[0]), text)
+            parts.append(CHECK_PAIRS.replace("PAIRS", """
+    (`w357961.w560388.w779380.v957874, `RationalAbcReading.LocalEstimate.weightedSum),
+    (`w357961.w560388.w779380.w478944.w178482, `RationalAbcReading.LocalEstimate.BoxParameters.outerRegion),
+    (`w357961.w560388.w779380.w478944.w179815, `RationalAbcReading.LocalEstimate.BoxParameters.outerTail),
+    (`w357961.w560388.w779380.w478944.w040854, `RationalAbcReading.LocalEstimate.BoxParameters.secondCylinder),
+    (`w357961.w560388.w779380.w478944.w533395, `RationalAbcReading.LocalEstimate.BoxParameters.reflectedCylinder)"""))
+            parts.append(excerpt("P.M21260", (14, 14), (23, 28)) + "\nend w357961.w560388")
+            parts.append(CHECK_PAIRS.replace("PAIRS", """
+    (`w357961.w560388.w865349, `RationalAbcReading.LocalEstimate.eventually_below_cube)"""))
         if module == "P.M35664":
             # Confine its `open Real` to the original file. The π notation
             # would otherwise mask the linear map named π in P.M62496.
