@@ -106,9 +106,9 @@ The first arrow of the assembly is [P.M09286 9–26](https://github.com/Deicyde/
 
 Let $C$ be the function supplied by the height dichotomy. The exact choices at lines 10–13 are
 
-$
+$$
 h=U(40,g+g),\qquad b=C(h)+h,\qquad B(g)=U(4,b).
-$
+$$
 
 Here $U(i,s)$ is the source's iterated growth function, not a new constant. The proof constructs the bound on $B(g)$ using [P.M69354 59–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L59-L61), namely $U(i,s)\le\operatorname{ackIterate}(7,21i,s)$, and the given bound on $C$. The indexed `Control` composition and addition rules yield the required bound $\operatorname{ackIterate}(19,100^2,g)$, without requiring monotonicity of $C$.
 
