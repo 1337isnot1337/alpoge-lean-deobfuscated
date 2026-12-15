@@ -204,9 +204,9 @@ theorem max_abv_aeval_le_of_nonarch {K : Type} [Field K] {v : AbsoluteValue K �
   rw [map_mul, eq_intCast]
   have hc : v ((P.coeff m : ℤ) : K) ≤ 1 := hWitness.apply_intCast_le_one (map_zero_le v 1) (map_one v)
     (fun a => map_neg_eq_map v a)
-  have hMon := abs_monomial_le_pow_degree v y B hB1 hB m (degree_sum_le_of_mem_support hP hm)
+  have hCoeffBound := abs_monomial_le_pow_degree v y B hB1 hB m (degree_sum_le_of_mem_support hP hm)
   calc v ((P.coeff m : ℤ) : K) * v (∏ i, y i ^ m i) ≤ 1 * B ^ e :=
-        mul_le_mul hc hMon (v.nonneg _) zero_le_one
+        mul_le_mul hc hCoeffBound (v.nonneg _) zero_le_one
     _ = B ^ e := one_mul _
 
 theorem max_abv_root_le_mul_prod {K : Type} [Field K] (v : AbsoluteValue K ℝ) {d : ℕ} (hd : 0 < d)

@@ -1,0 +1,90 @@
+/- Reading edition
+Combines the test family and half-scale estimates with a Gram upper bound to control the
+norm lost in a weighted combination.
+-/
+
+import P.Arithmetic.A.AllLevelsApproximationAssembly
+
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithmeticCore.E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+
+namespace normDefectOfTestAndHalf
+
+variable {X : Type*} [MetricSpace X] [MetricCone X]
+
+theorem norm_le_norm_add_dist (x y : X) : norm2 x ≤ norm2 y + dist x y := by
+  unfold norm2
+  linarith [dist_triangle x y 0]
+
+theorem gram_le_norm_mul_norm2 (x y : X) : pairing2 x y ≤ norm2 x * norm2 y := by
+  have h₁ := norm_le_norm_add_dist x y
+  have h₂ := norm_le_norm_add_dist y x
+  rw [dist_comm] at h₂
+  have h₃ : 0 ≤ (dist x y - (norm2 x - norm2 y)) * (dist x y + (norm2 x - norm2 y)) :=
+    mul_nonneg (by linarith) (by linarith)
+  unfold pairing2
+  nlinarith
+
+end normDefectOfTestAndHalf
+
+open normDefectOfTestAndHalf in
+theorem control_sum_defect : normDefectOfTestAndHalf := by
+  intro hT hH p _ _ V n t η l ν r e r₀ q y a σ hR hν hq he hSigma
+  obtain ⟨γ, μ, hγ⟩ := hT hR (by linarith) hq
+  have hTPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
+  have hThreeDivLe : 3 / t ≤ 1 := by rw [div_le_one hTPos]; linarith [hR.hundred_le_lam]
+  have hThreeDivNonneg : 0 ≤ 3 / t := by positivity
+  have hμ : ν - 3 / t ≤ μ := by
+    have h := norm_le_norm_add_dist (q σ) (γ σ)
+    rw [(hq σ).1, (hγ σ).1, dist_comm] at h
+    linarith [(hγ σ).2.1]
+  have hMuPos : 0 < μ := by linarith
+  have hS : ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) - scaleGapProduct η l / (ν - 1) ≤
+      norm2 (hDataZ p (branchSpace _) a σ) := by
+    have h := ((hγ σ).2.2 a fun v => (hSigma v).2.2.1).trans (gram_le_norm_mul_norm2 _ _)
+    rw [(hγ σ).1, mul_comm (norm2 _)] at h
+    exact le_of_mul_le_mul_left h hMuPos
+  have hNormDistLe : ∀ v, norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v)) ≤
+      if (v : ℕ) < 2 then 2 * e + 2 * r₀ else e ^ 2 / ν + 2 * r₀ := by
+    intro v
+    obtain ⟨hy, hYSpec, -, ha⟩ := hSigma v
+    obtain ⟨hGammaEq, hNodeMem, -⟩ := hγ (branchSpace _ v)
+    have hBranchBound := (hq (branchSpace _ v)).1
+    have hYDistGamma : dist (y v) (γ (branchSpace _ v)) ≤ e - 1 + 3 / t := by
+      linarith [dist_triangle (y v) (q (branchSpace _ v)) (γ (branchSpace _ v)), dist_comm (q (branchSpace _ v)) (γ (branchSpace _ v))]
+    have hay := norm_le_norm_add_dist (a v) (exists_rounded_average v • y v)
+    have hDistTriangle := dist_triangle (a v) (exists_rounded_average v • y v) (γ (branchSpace _ v))
+    unfold exists_rounded_average at hay hDistTriangle ha
+    split_ifs at hay hDistTriangle ha ⊢ with hVSpec3
+    · rw [one_smul] at hay hDistTriangle ha
+      have hr := norm_le_norm_add_dist (y v) (q (branchSpace _ v))
+      rw [hy, hBranchBound] at hr
+      rw [hy] at hay
+      linarith
+    · have hGammaYEstimate := hH (γ (branchSpace _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaEq]; linarith)
+      rw [MetricCone.normOf_smul, hy] at hay
+      rw [hy] at hGammaYEstimate
+      push_cast at hay hGammaYEstimate
+      linarith
+  have hsum : ∑ v : Fin (ceilSeventhPower t + 2), (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) ≤
+      2 * (2 * e + 2 * r₀) + ceilSeventhPower t * (e ^ 2 / ν + 2 * r₀) := by
+    refine (Finset.sum_le_sum fun v _ => hNormDistLe v).trans (le_of_eq ?_)
+    rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
+    simp only [Fin.val_zero, Fin.val_succ]
+    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    ring
+  have hsplit : ∑ v, norm2 (a v) - ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) =
+      ∑ v, (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun v _ => by ring
+  have hBoundExpansion : normDefectBound t η l ν e (2 * r₀) =
+      scaleGapProduct η l / (ν - 1) + (2 * (2 * e + 2 * r₀) + ceilSeventhPower t * (e ^ 2 / ν + 2 * r₀)) := by
+    unfold normDefectBound
+    ring
+  rw [hBoundExpansion]
+  linarith
+
+end ArithmeticCore.E.PrimeLifting

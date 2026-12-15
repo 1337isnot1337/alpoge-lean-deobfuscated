@@ -1,0 +1,84 @@
+/- Reading edition
+Converts tower bounds on radical cutoffs into a logarithmic gap estimate by comparing a
+power tower with the natural logarithm of c.
+-/
+
+import P.PolynomialCriteria.E.ExplicitPrimeSelectionRadicalCutoffs
+
+namespace ArithmeticCore.AbcCriteria
+
+private lemma tower_le_log_of_triple_logb_bound (n c : ℕ) (hc : 4 ≤ c)
+    (hx : (n : ℝ) + 1 ≤ Real.logb 2 (Real.logb 2 (Real.logb 2 c))) :
+    (StatementData.expTower 2 n : ℝ) ≤ Real.log c := by
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast (show 0 < c by omega)
+  have hTwoLeLogBaseTwo : (2 : ℝ) ≤ Real.logb 2 c := by
+    rw [Real.le_logb_iff_rpow_le one_lt_two hc0]
+    norm_num
+    exact_mod_cast hc
+  have hIteratedLogPos : 0 < Real.logb 2 (Real.logb 2 c) := Real.logb_pos one_lt_two (by linarith)
+  have h2 : (2 : ℝ) ^ (((n + 1 : ℕ) : ℝ)) ≤ Real.logb 2 (Real.logb 2 c) := by
+    rw [← Real.le_logb_iff_rpow_le one_lt_two hIteratedLogPos]
+    push_cast
+    exact hx
+  rw [Real.rpow_natCast] at h2
+  have h3 : (2 : ℝ) ^ (((2 ^ (n + 1) : ℕ) : ℝ)) ≤ Real.logb 2 c := by
+    rw [← Real.le_logb_iff_rpow_le one_lt_two (by linarith)]
+    push_cast
+    exact h2
+  rw [Real.rpow_natCast] at h3
+  have hM : StatementData.expTower 2 n = 2 ^ 2 ^ n := by simp [StatementData.expTower]
+  have hsq : (2 : ℝ) ^ 2 ^ (n + 1) = ((2 : ℝ) ^ 2 ^ n) ^ 2 := by
+    rw [pow_succ, pow_mul]
+  have hM2 : (2 : ℝ) ≤ (2 : ℝ) ^ 2 ^ n := by
+    calc (2 : ℝ) = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ 2 ^ n := pow_le_pow_right₀ (by norm_num) (Nat.one_le_two_pow)
+  have hLogChangeBase : Real.log c = Real.log 2 * Real.logb 2 c := by
+    rw [← Real.log_div_log]
+    field_simp
+  have hHalfLtLogTwo : (1 / 2 : ℝ) < Real.log 2 := by
+    have := Real.log_two_gt_d9
+    linarith
+  rw [hM, hLogChangeBase]
+  push_cast
+  rw [hsq] at h3
+  nlinarith [mul_le_mul_of_nonneg_left h3 (le_of_lt (lt_trans (by norm_num) hHalfLtLogTwo))]
+
+theorem log_gap_reduction : LogGapReduction := by
+  intro A C hA hC a b c ha hb hab habc hc hx
+  have hc1 : (1 : ℝ) < c := by exact_mod_cast (show 1 < c by omega)
+  have hLogCPos : 0 < Real.log c := Real.log_pos hc1
+  have hLogRadicalNonneg : 0 ≤ Real.log (StatementData.abcRadical (a * b * c)) := Real.log_natCast_nonneg _
+  have hA' : (0 : ℝ) < A := by exact_mod_cast hA
+  set x := Real.logb 2 (Real.logb 2 (Real.logb 2 (c : ℝ))) with hxDef
+  have hd : 0 < x - ((A + C + 1 : ℕ) : ℝ) := by linarith
+  rw [le_div_iff₀ hd]
+  set j := ⌊(x - C - 1) / A⌋₊ with hjInvDef
+  have hSubLtMulJ : x - ((A + C + 1 : ℕ) : ℝ) < A * j := by
+    have := (div_lt_iff₀ hA').1 (Nat.lt_floor_add_one ((x - C - 1) / A))
+    push_cast
+    linarith
+  rcases lt_or_ge j 2 with hj | hj
+  · have hj1 : (j : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.mp hj
+    have hxA : x - ((A + C + 1 : ℕ) : ℝ) ≤ A := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left hxA hLogCPos.le,
+      mul_le_mul_of_nonneg_right (show Real.log c - Real.log (StatementData.abcRadical (a * b * c)) ≤ Real.log c by linarith)
+        hd.le]
+  · obtain ⟨B, hB, hR⟩ := hC j hj
+    have hfl : (j : ℝ) ≤ (x - C - 1) / A := Nat.floor_le (div_nonneg (by push_cast at hx; linarith) hA'.le)
+    have hn : ((A * j + C : ℕ) : ℝ) + 1 ≤ x := by
+      have := (le_div_iff₀ hA').1 hfl
+      push_cast
+      linarith
+    have hBLeLogC : (B : ℝ) ≤ Real.log c :=
+      le_trans (by exact_mod_cast hB) (tower_le_log_of_triple_logb_bound (A * j + C) c hc hn)
+    have hR' := hR a b c ha hb hab habc hBLeLogC
+    have hJPos : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
+    have e : (1 - 1 / (j : ℝ)) * Real.log c * j = Real.log c * j - Real.log c := by
+      field_simp
+    have hLogGapMulJLtLogC : (Real.log c - Real.log (StatementData.abcRadical (a * b * c))) * j < Real.log c := by
+      nlinarith [mul_lt_mul_of_pos_right hR' hJPos]
+    rcases le_or_gt (Real.log c - Real.log (StatementData.abcRadical (a * b * c))) 0 with hD | hD
+    · nlinarith [mul_nonpos_of_nonpos_of_nonneg hD hd.le]
+    · nlinarith [mul_le_mul_of_nonneg_left hSubLtMulJ.le hD.le, mul_le_mul_of_nonneg_left hLogGapMulJLtLogC.le hA'.le]
+
+end ArithmeticCore.AbcCriteria

@@ -61,7 +61,7 @@ private theorem BoundedSupport.exists_uniform_bound_finite (h : BoundedSupport (
   obtain ⟨M, hM⟩ := Finite.exists_le fun i => B (c i)
   exact ⟨M, eventually_all.2 fun i => (hB (c i)).mono fun _ hσ => hσ.trans (hM i)⟩
 
-private theorem BoundedPairing.exists_uniform_bound_finite (h : BoundedPairing F (𝒱 : Filter S) u t) {ι κ : Type} [Fintype ι] [Fintype κ]
+private theorem BoundedPairing.exists_finite_pairing_bound (h : BoundedPairing F (𝒱 : Filter S) u t) {ι κ : Type} [Fintype ι] [Fintype κ]
     (c : ι → C) (r : κ → R) : ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in (𝒱 : Filter S), ∀ k i,
       (pair2 1 ((t (r k) σ).scale_transfer_props η) ((u (c i) σ).scale_transfer_props η)).ex F 1 ≤ B := by
   choose B hB using h
@@ -82,7 +82,7 @@ private theorem exists_val_bound (hu : BoundedSupport (𝒱 : Filter S) u) (ht :
     ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in (𝒱 : Filter S), val F u t b a m η σ ≤ B := by
   obtain ⟨uBound, hUBound⟩ := hu.exists_uniform_bound_finite fun i => (a i).c
   obtain ⟨tBound, hTBound⟩ := ht.exists_uniform_bound_finite fun k => (b k).c
-  obtain ⟨B, hB⟩ := hb.exists_uniform_bound_finite (fun i => (a i).c) fun k => (b k).c
+  obtain ⟨B, hB⟩ := hb.exists_finite_pairing_bound (fun i => (a i).c) fun k => (b k).c
   exact ⟨_, fun η hη => (hUBound.and (hTBound.and (hB η hη))).mono fun σ ⟨h1, h2, h3⟩ =>
     ScaledPairConvexity.scaledPair_ex_le_holder F _ _ _ _ m (R := max 0 (max uBound tBound)) hη (le_max_left ..)
       (fun k => le_max_of_le_right (le_max_of_le_right (h2 k)))

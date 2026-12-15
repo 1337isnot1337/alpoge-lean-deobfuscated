@@ -64,7 +64,7 @@ private lemma three_pow_aux_bound (D : ℕ) (hD : 0 < D) :
     (16 * D ^ 2 + 1) * 3 ^ (2 * D ^ 2) + 3 ≤ 3 ^ (1 + 16 * D ^ 2) := by
   have h1 : 14 * D ^ 2 < 3 ^ (14 * D ^ 2) := Nat.lt_pow_self (by norm_num)
   have h2 : 1 ≤ 3 ^ (2 * D ^ 2) := Nat.one_le_pow _ _ (by norm_num)
-  have hBoundD : 1 ≤ D ^ 2 := Nat.one_le_pow _ _ hD
+  have hOneLeDSq : 1 ≤ D ^ 2 := Nat.one_le_pow _ _ hD
   rw [show 1 + 16 * D ^ 2 = 1 + 2 * D ^ 2 + 14 * D ^ 2 by ring, pow_add, pow_add, pow_one]
   nlinarith [Nat.mul_le_mul_left (3 * 3 ^ (2 * D ^ 2)) h1]
 
@@ -72,13 +72,13 @@ private lemma sum_gaussian_exp_le_three_pow (D : ℕ) (hD : 0 < D) {a : ℝ}
     (ha : 1 / (2 * (D : ℝ) ^ 2) ≤ a) (t : Finset ℤ) :
     ∑ n ∈ t, Real.exp (-a * (n : ℝ) ^ 2 + 2 * |(n : ℝ)|) ≤ (3 : ℝ) ^ (1 + 16 * D ^ 2) := by
   have hD' : (0 : ℝ) < D := by exact_mod_cast hD
-  have hDLe : (0 : ℝ) < 2 * (D : ℝ) ^ 2 := by positivity
+  have hTwoDSqPos : (0 : ℝ) < 2 * (D : ℝ) ^ 2 := by positivity
   have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
-  have hA7 : 1 ≤ a * (2 * (D : ℝ) ^ 2) := by rwa [div_le_iff₀ hDLe] at ha
+  have hOneLeMulTwoDSq : 1 ≤ a * (2 * (D : ℝ) ^ 2) := by rwa [div_le_iff₀ hTwoDSqPos] at ha
   have hinv : 1 / a ≤ 2 * (D : ℝ) ^ 2 := by
     rw [div_le_iff₀ ha0]
     linarith
-  have hExp : Real.exp (2 * (D : ℝ) ^ 2) ≤ (3 : ℝ) ^ (2 * D ^ 2) := by
+  have hExpTwoDSqLe : Real.exp (2 * (D : ℝ) ^ 2) ≤ (3 : ℝ) ^ (2 * D ^ 2) := by
     rw [show 2 * (D : ℝ) ^ 2 = ((2 * D ^ 2 : ℕ) : ℝ) * 1 by push_cast; ring, Real.exp_nat_mul]
     exact pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le _
   rw [← sum_filter_add_sum_filter_not t (fun n : ℤ => |n| < 8 * (D : ℤ) ^ 2)]
@@ -92,17 +92,17 @@ private lemma sum_gaussian_exp_le_three_pow (D : ℕ) (hD : 0 < D) {a : ℝ}
       _ = 16 * D ^ 2 + 1 := by
           rw [Int.card_Icc, show 8 * (D : ℤ) ^ 2 + 1 - -(8 * (D : ℤ) ^ 2) = ((16 * D ^ 2 + 1 : ℕ) : ℤ) by
             push_cast; ring, Int.toNat_natCast]
-  have hUpper : ∑ n ∈ t.filter (fun n : ℤ => |n| < 8 * (D : ℤ) ^ 2),
+  have hInnerSum : ∑ n ∈ t.filter (fun n : ℤ => |n| < 8 * (D : ℤ) ^ 2),
       Real.exp (-a * (n : ℝ) ^ 2 + 2 * |(n : ℝ)|) ≤ ((16 * D ^ 2 + 1 : ℕ) : ℝ) * (3 : ℝ) ^ (2 * D ^ 2) := by
     calc _ ≤ ∑ n ∈ t.filter (fun n : ℤ => |n| < 8 * (D : ℤ) ^ 2), (3 : ℝ) ^ (2 * D ^ 2) := by
-          refine sum_le_sum fun n _ => le_trans (Real.exp_le_exp.mpr ?_) hExp
+          refine sum_le_sum fun n _ => le_trans (Real.exp_le_exp.mpr ?_) hExpTwoDSqLe
           have := neg_mul_sq_add_two_mul_le_inv |(n : ℝ)| ha0
           rw [sq_abs] at this
           linarith
       _ = (#(t.filter fun n : ℤ => |n| < 8 * (D : ℤ) ^ 2) : ℝ) * (3 : ℝ) ^ (2 * D ^ 2) := by
           rw [sum_const, nsmul_eq_mul]
       _ ≤ _ := by gcongr
-  have hPowLe : ∑ n ∈ t.filter (fun n : ℤ => ¬|n| < 8 * (D : ℤ) ^ 2),
+  have hTailSum : ∑ n ∈ t.filter (fun n : ℤ => ¬|n| < 8 * (D : ℤ) ^ 2),
       Real.exp (-a * (n : ℝ) ^ 2 + 2 * |(n : ℝ)|) ≤ 3 := by
     calc _ ≤ ∑ n ∈ t.filter (fun n : ℤ => ¬|n| < 8 * (D : ℤ) ^ 2), Real.exp (-2 * |(n : ℝ)|) := by
           refine sum_le_sum fun n hn => Real.exp_le_exp.mpr ?_
@@ -117,18 +117,18 @@ private lemma sum_gaussian_exp_le_three_pow (D : ℕ) (hD : 0 < D) {a : ℝ}
           nlinarith [mul_le_mul_of_nonneg_left h4 hx0]
       _ ≤ 3 := (sum_le_hasSum _ (fun _ _ => (Real.exp_pos _).le)
           hasSum_exp_neg_two_abs).trans exp_geometric_sum_le_three
-  have hEstimate20 : ((16 * D ^ 2 + 1 : ℕ) : ℝ) * (3 : ℝ) ^ (2 * D ^ 2) + 3 ≤ (3 : ℝ) ^ (1 + 16 * D ^ 2) := by
+  have hCombinedSumLe : ((16 * D ^ 2 + 1 : ℕ) : ℝ) * (3 : ℝ) ^ (2 * D ^ 2) + 3 ≤ (3 : ℝ) ^ (1 + 16 * D ^ 2) := by
     exact_mod_cast three_pow_aux_bound D hD
   linarith
 
 theorem tsum_lattice_gaussian_le (g D : ℕ) (hD : 0 < D) {a : ℝ} (ha : 1 / (2 * (D : ℝ) ^ 2) ≤ a) :
     ∑' k : Fin g → ℤ, Real.exp (-a * ∑ j, (k j : ℝ) ^ 2 + 2 * ∑ j, |(k j : ℝ)|) ≤
       (3 : ℝ) ^ (g + 16 * g * D ^ 2) := by
-  have hPointwise : ∀ k : Fin g → ℤ, Real.exp (-a * ∑ j, (k j : ℝ) ^ 2 + 2 * ∑ j, |(k j : ℝ)|) =
+  have hExpSumEq : ∀ k : Fin g → ℤ, Real.exp (-a * ∑ j, (k j : ℝ) ^ 2 + 2 * ∑ j, |(k j : ℝ)|) =
       ∏ j, Real.exp (-a * (k j : ℝ) ^ 2 + 2 * |(k j : ℝ)|) := by
     intro k
     rw [← Real.exp_sum, mul_sum, mul_sum, ← sum_add_distrib]
-  simp only [hPointwise]
+  simp only [hExpSumEq]
   refine Real.tsum_le_of_sum_le (fun k => prod_nonneg fun j _ => (Real.exp_pos _).le) fun s => ?_
   have hsub : s ⊆ Fintype.piFinset fun _ : Fin g => s.biUnion fun k => univ.image k := by
     intro k hk

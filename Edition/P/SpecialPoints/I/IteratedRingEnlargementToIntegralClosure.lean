@@ -101,23 +101,23 @@ theorem LevelFunction.haStep (i : ℕ) (a : A') (a0 : a ≠ 0) (x : L) (m : IsIn
     rw [enlargement_succ] at k ⊢
     intro y b
     have m' := m.mul (h.enlargement_le_integralClosure i b.1)
-    obtain ⟨k1_2, k2⟩ := k y b
-    refine ⟨ih _ m' (smul_mul_assoc (ι a) x y ▸ k1_2), fun w c => ?_⟩
+    obtain ⟨hMemY, hRest⟩ := k y b
+    refine ⟨ih _ m' (smul_mul_assoc (ι a) x y ▸ hMemY), fun w c => ?_⟩
     obtain ⟨s, e⟩ := h.hDecomp7 _ (m'.mul (h.enlargement_le_integralClosure i c))
-    obtain ⟨t, f⟩ := k2 w c
+    obtain ⟨t, f⟩ := hRest w c
     obtain ⟨v, rfl⟩ := (h.sat a a0 s).2 ⟨t, h.inj (by
       rw [map_mul, map_mul, e, ← Algebra.smul_def, ← Algebra.smul_def, f, smul_mul_assoc, smul_mul_assoc, smul_comm])⟩
     exact ⟨v, by rw [← e, map_mul, Algebra.smul_def]⟩
 theorem LevelFunction.top : Or 𝒟 d N = integralClosure S L := by
   classical
-  have normExponent : Monotone (Or 𝒟 d : ℕ → Subalgebra S L) := monotone_nat_of_le_succ fun i => by rw [enlargement_succ]; exact le_multiplierAlgebra
+  have hMono : Monotone (Or 𝒟 d : ℕ → Subalgebra S L) := monotone_nat_of_le_succ fun i => by rw [enlargement_succ]; exact le_multiplierAlgebra
   refine le_antisymm (h.enlargement_le_integralClosure N) (by_contra fun n => ?_)
   choose x x1 scaled_C_zero_add_beta_le_C_zero_aux using fun i : Fin (N + 1) => SetLike.not_le_iff_exists.1 fun e : Or 𝒟 d (i + 1) ≤ (Or 𝒟 d i : Subalgebra S L) =>
-    n ((h.perm_apply_eq_of_fixes_torsion (h.enlargement_le_integralClosure i) (by rwa [enlargement_succ] at e)).trans (normExponent (Nat.lt_succ_iff.1 i.2)))
+    n ((h.perm_apply_eq_of_fixes_torsion (h.enlargement_le_integralClosure i) (by rwa [enlargement_succ] at e)).trans (hMono (Nat.lt_succ_iff.1 i.2)))
   choose s hs using fun i => h.hDecomp7 _ (h.enlargement_le_integralClosure _ (x1 i))
   obtain ⟨c, c0, w, hw⟩ := h.rk s
-  obtain ⟨i, one_le_I_two, alpha_add_three_le_two_pow_I_two⟩ := Finset.exists_max_image (Finset.univ.filter (c · ≠ 0)) id (by simpa [Finset.Nonempty, funext_iff] using c0)
-  refine scaled_C_zero_add_beta_le_C_zero_aux i (h.haStep i _ (Finset.mem_filter.1 one_le_I_two).2 _ (h.enlargement_le_integralClosure _ (x1 i)) ?_)
+  obtain ⟨i, hIMem, hIMax⟩ := Finset.exists_max_image (Finset.univ.filter (c · ≠ 0)) id (by simpa [Finset.Nonempty, funext_iff] using c0)
+  refine scaled_C_zero_add_beta_le_C_zero_aux i (h.haStep i _ (Finset.mem_filter.1 hIMem).2 _ (h.enlargement_le_integralClosure _ (x1 i)) ?_)
   have e : ∑ j, ι (c j) • x j = algebraMap S L w := mul_left_cancel₀ h.algebraMap_ne_zero4 (by
     rw [← map_mul, ← hw, map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by rw [map_mul, hs, ← Algebra.smul_def, ← Algebra.smul_def, smul_comm])
@@ -125,7 +125,7 @@ theorem LevelFunction.top : Or 𝒟 d N = integralClosure S L := by
   refine sub_mem (Subalgebra.algebraMap_mem _ w) (sum_mem fun j m => ?_)
   by_cases z : c j = 0
   · rw [z, map_zero, zero_smul]; exact zero_mem _
-  · exact Subalgebra.smul_mem _ (normExponent (Nat.succ_le_of_lt (lt_of_le_of_ne (α := Fin (N + 1)) (alpha_add_three_le_two_pow_I_two j (by simpa using z))
+  · exact Subalgebra.smul_mem _ (hMono (Nat.succ_le_of_lt (lt_of_le_of_ne (α := Fin (N + 1)) (hIMax j (by simpa using z))
       (Finset.ne_of_mem_erase m))) (x1 j)) _
 end
 

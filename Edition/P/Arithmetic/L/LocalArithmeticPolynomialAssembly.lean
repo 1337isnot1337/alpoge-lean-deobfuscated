@@ -1,0 +1,59 @@
+/- Reading edition
+Combines Taylor identities, root nonvanishing, valuation estimates, and logarithmic ratio
+congruences to obtain a bounded family of integer polynomials for the local arithmetic
+theorem.
+-/
+
+module
+public import P.Arithmetic.P.PowerSeriesSimpleRootLifting
+public import P.Arithmetic.G.GenericCoefficientListBounds
+public import P.Arithmetic.R.RootSeparatedCoefficientBounds
+public import P.Arithmetic.C.CompanionCharpolyEvaluation
+public import P.Arithmetic.P.PowerSeriesLinearFactorSplitting
+public import P.Arithmetic.T.TaylorRootLogRatioIdentities
+public import P.Arithmetic.N.NonzeroRootConstantCoefficient
+public import P.Arithmetic.A.AffineRootAndCriticalPointNormalization
+public import P.Arithmetic.N.NearestCriticalShiftConstruction
+public import P.Arithmetic.I.InverseFactorialNormMonotonicity
+public import P.Arithmetic.P.PrimeIntegralRootValuation
+public import P.Arithmetic.N.NonarchimedeanRationalApproximation
+public import P.Arithmetic.P.PowerSeriesPolynomialInductionStep
+public import P.Arithmetic.U.UnitRootLogBoundInduction
+public import P.Arithmetic.R.RootValuationCongruenceInduction
+public import P.Arithmetic.C.ConjugateRootFactorization
+public import P.Arithmetic.N.NonarchimedeanAlgebraicClosureExtension
+public import P.Arithmetic.R.ResidueRatioPlaceBounds
+public import P.Arithmetic.N.NonzeroLogFactorMinor
+public import P.Arithmetic.P.PadicRowReductionDeterminant
+public import P.Arithmetic.R.ResidueRatioLinearity
+public import P.Arithmetic.R.ResidueRatioDeterminantTransformation
+public import P.Arithmetic.D.DeterminantValuationLowerBound
+public import P.Arithmetic.C.ComplexDeterminantColumnBound
+public import P.Arithmetic.L.LocalPlaceBoundsFromResidueRatios
+public import P.Arithmetic.L.LargePrimeDeterminantBound
+public import P.Arithmetic.S.SmallPrimeDeterminantBound
+public import P.Arithmetic.A.ArchimedeanDeterminantBoundPart2
+public import P.Arithmetic.H.HeightAverageFromLocalContributions
+public import P.Arithmetic.G.GaloisClosureEmbeddingEnumeration
+public import P.Arithmetic.H.HeightLowerBoundAssemblyPart3
+public import P.Arithmetic.I.IntegralPolynomialSymbolBounds
+public import P.Arithmetic.G.GaloisProductFormulaViaNorms
+public import P.Arithmetic.G.GaloisPrimeRestrictionCounting
+public import P.Arithmetic.H.HeightBoundByGaloisAverages
+public import P.Arithmetic.R.RamificationWeightsAndDiscriminant
+
+@[expose] public section
+
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
+open ArithmeticCore.One ArithmeticCore.UniformSelection.HeightDescent
+
+theorem rootInvariants2 : InvariantTangentHeightBound :=
+  invariant_tangent_height_bound_of_inputs power_series_simple_root_lifting reflected_auxiliary_list_properties coeff_bound_of_critical_points_away_from_one split_companion_aeval_charpoly splitting_from_root_lift_and_companion
+    (root_log_deriv_bounds_of_steps taylor_log_ratio_identity constant_coeff_ne_zero_of_nonzero_root rescaled_nearest_root shift_assembly max_one_inv_abs_factorial_mono root_valuation_of_coeff_valuations weighted_sum_log_deriv_congruence general_step
+      root_log_deriv_integral_step_of_aux_bounds root_valuation_step_of_auxiliary_bounds)
+    root_series_factorization_reduction (residue_ratio_place_reduction extend_nonarchimedean_absolute_value residue_ratio_place) transfer_from_auxiliary_estimate padic_row_reduction
+    (tangentBoundReduction_holds ⟨residue_ratio_linearity, residue_ratio_det_mul_of_linearity, det_order_bound, complex_det_column_bound, residue_ratio_valuation_of_tangent_bound, large_prime_det_assembly, small_prime_det_assembly, archimedean_det_assembly,
+      height_average_assembly, exists_galois_embedding_frame, height_lower_bound⟩ product_formula2 orbit_count_formula height_le_averaged_positive_part2 ramified_prime_sum_bound)
+    auxiliary_bounds_from_list_properties
+
+end ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound

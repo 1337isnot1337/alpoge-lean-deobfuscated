@@ -1,7 +1,7 @@
 /- Reading edition
-Defines one-variable function fields with algebraically closed constants, Laurent
-expansions at rational points, and statements relating curves, expansions, good reduction
-and uniform expansion bounds.
+Defines one-variable function fields in which the base field is relatively algebraically
+closed. States how regular differentials, genus, rational points, Laurent expansions and
+good reduction correspond to curve data.
 -/
 
 import P.GeometricBounds.F.FunctionFieldDifferentialBounds

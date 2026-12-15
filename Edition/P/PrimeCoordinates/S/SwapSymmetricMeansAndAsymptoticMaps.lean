@@ -141,7 +141,7 @@ private theorem IsEquidistantCenter.pythagorean_le_of_swap_fixed {p y : X} (hp :
   obtain ⟨f, hf, hs, hx⟩ := h j i
   exact (dist_eq_of_fixed_by_swap hf hx (hj f hf hs hx)).le
 
-private theorem IsEquidistantCenter.dist_inductive_mean_sq_le {p : X} (hp : IsEquidistantCenter x p) (h : IsSwapSymmetric x) (n : ℕ) :
+private theorem IsEquidistantCenter.dist_running_mean_center_sq_le {p : X} (hp : IsEquidistantCenter x p) (h : IsSwapSymmetric x) (n : ℕ) :
     dist (runningMean x n) p ^ 2 ≤ dist p (x 0) ^ 2 / (n + 1) := by
   refine dist_iterMean_sq_le_div n (fun i _ => ((dist_comm _ _).trans (hp.dist_eq i)).le) fun i _ => hp.pythagorean_le_of_swap_fixed h ?_
   filter_upwards [eventually_gt_atTop i] with j hj f hf _ hx
@@ -150,21 +150,21 @@ private theorem IsEquidistantCenter.dist_inductive_mean_sq_le {p : X} (hp : IsEq
   refine dist_iterMean_le i fun k hk => ?_
   rw [hx, Equiv.swap_apply_of_ne_of_ne (by omega) (by omega), dist_self]
 
-private theorem IsEquidistantCenter.tendsto_average {p : X} (hp : IsEquidistantCenter x p) (h : IsSwapSymmetric x) : Tendsto (runningMean x) atTop (𝓝 p) := by
+private theorem IsEquidistantCenter.running_mean_tendsto_center {p : X} (hp : IsEquidistantCenter x p) (h : IsSwapSymmetric x) : Tendsto (runningMean x) atTop (𝓝 p) := by
   have hSqrtTendsto : Tendsto (fun n : ℕ => √(dist p (x 0) ^ 2 / (n + 1))) atTop (𝓝 0) := by
     simpa only [mul_one_div, mul_zero, Real.sqrt_zero] using
       (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (dist p (x 0) ^ 2)).sqrt
   exact tendsto_iff_dist_tendsto_zero.2
-    (squeeze_zero (fun _ => dist_nonneg) (fun n => Real.le_sqrt_of_sq_le (hp.dist_inductive_mean_sq_le h n)) hSqrtTendsto)
+    (squeeze_zero (fun _ => dist_nonneg) (fun n => Real.le_sqrt_of_sq_le (hp.dist_running_mean_center_sq_le h n)) hSqrtTendsto)
 
 private theorem IsSwapSymmetric.limit_is_equidistant_center (h : IsSwapSymmetric x) : IsEquidistantCenter x (vertexProduct x) := by
   obtain ⟨p, hp⟩ := h.exists_equidistant_center
-  rwa [vertexProduct, (hp.tendsto_average h).limUnder_eq]
+  rwa [vertexProduct, (hp.running_mean_tendsto_center h).limUnder_eq]
 
 theorem IsSwapSymmetric.dist_inductive_mean_sq_le (h : IsSwapSymmetric x) (n : ℕ) :
     dist (runningMean x n) (vertexProduct x) ^ 2 ≤ dist (x 0) (vertexProduct x) ^ 2 / (n + 1) := by
   rw [dist_comm (x 0)]
-  exact h.limit_is_equidistant_center.dist_inductive_mean_sq_le h n
+  exact h.limit_is_equidistant_center.dist_running_mean_center_sq_le h n
 theorem IsSwapSymmetric.tendsto_average (h : IsSwapSymmetric x) : Tendsto (runningMean x) atTop (𝓝 (vertexProduct x)) := h.limit_is_equidistant_center.tendsto_average h
 theorem IsSwapSymmetric.limit_fixed_of_eventually_fixed (h : IsSwapSymmetric x) {f : X → X} (hf : Isometry f) (hx : ∀ᶠ i in atTop, f (x i) = x i) :
     f (vertexProduct x) = vertexProduct x := h.limit_is_equidistant_center.fixed_of_isometry hf hx

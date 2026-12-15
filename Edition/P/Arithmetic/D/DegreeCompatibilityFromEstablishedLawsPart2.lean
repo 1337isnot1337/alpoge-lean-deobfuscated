@@ -1,0 +1,69 @@
+/- Reading edition
+Combines established coordinate and limit laws with graded family and transfer results,
+then applies parameter estimates to obtain both degree compatibility conclusions.
+-/
+
+import P.Arithmetic.D.DegreeTransferLawAssembly
+import P.Arithmetic.W.WittCoordinateLawAssembly
+import P.Arithmetic.L.LimitEstimateLawsFromPrimeLifts
+import P.Arithmetic.G.GradedFamilyConstructionAndTransfer
+import P.Arithmetic.H.HeightTransferAtGoodPrimes
+import P.Arithmetic.P.PrimePowerCombinationDistanceEstimates
+import P.Arithmetic.B.BlockGramIdentitiesAndDistanceBounds
+import P.Arithmetic.P.PrimePowerCombinationActionLaws
+import P.Arithmetic.S.SingleWeightWittApproximation
+import P.Arithmetic.W.WeightedWittRepresentationConstruction
+import P.Arithmetic.A.ApproximationStabilityLaws
+import P.Arithmetic.T.TransferThroughCoordinateActions
+import P.Arithmetic.C.CoordinateTransferPrecondition
+import P.Arithmetic.P.PairedHeightTransferEstimates
+import P.Arithmetic.W.WittRepresentationTransformations
+import P.Arithmetic.W.WittIntegerCoordinateChanges
+import P.Arithmetic.G.GoodPrimeSelectionAndWittEstimates
+import P.Arithmetic.C.CenteredWittGramEstimate
+import P.Arithmetic.F.FunctionTransferOutsideExceptionalPrimes
+import P.Arithmetic.D.DegreeBoundsUnderActionsAndScaling
+import P.Arithmetic.G.GeodesicGradingAndWittMassEstimates
+
+namespace ArithmeticCore.E.DegreeCompatible
+
+theorem degree_compatibility_transfer_laws : DegreeTransferLaws :=
+  assemble_degree_transfer_laws witt_coordinate_laws limit_estimate_laws
+    isWindowWeight.StructuralData.graded_family_of_first_step
+    isWindowWeight.StructuralData.graded_family_of_core_laws
+    isWindowWeight.StructuralData.graded_family_of_homogeneity
+    isWindowWeight.HeightTransfer2.height_transfer_of_combined_laws
+    isWindowWeight.PrimePowerCombinationBounds.combination_bound_of_extension
+    isWindowWeight.AuxiliaryLemmas2.gram_identities_of_combined_laws
+    isWindowWeight.AuxiliaryLemmas2.gram_dist_bound_of_combined_laws
+    isWindowWeight.CombinationActionLaws.combination_action_of_combined_laws
+    isWindowWeight.RenamingCombinationConsequences.renaming_consequence_of_bounds
+    isWindowWeight.LogWeightedPrimeTransfer.transfer_of_log_weighted_estimate
+    isWindowWeight.ApproximationStability.approximation_mono_of_combined_laws
+    isWindowWeight.ApproximationStability.map_both_of_combined_laws
+    isWindowWeight.ActionTransfer.action_estimate_of_coordinate_laws
+    isWindowWeight.ActionTransfer.action_transfer_of_estimate
+    isWindowWeight.ApproximationStability.coordinate_approx_of_combined_laws
+    isWindowWeight.ApproximationStability.change_target_of_combined_laws
+    isWindowWeight.ApproximationStability.change_family_of_combined_laws
+    isWindowWeight.CoordinateTransferPrecondition.transfer_precondition_of_coord_laws
+    isWindowWeight.PairedHeightTransfer.paired_transfer_of_combined_laws
+    isWindowWeight.PairedHeightTransfer.paired_prime_bound_of_combined_laws
+    isWindowWeight.PrimeTransferConsequences.transfer_of_transformed_approximation
+    isWindowWeight.PrimeTransferConsequences.comparison_of_coordinate_laws
+    isWindowWeight.CoordinateLimitEstimates.supplement_of_coordinate_limit_laws
+    isWindowWeight.CoordinateLimitEstimates.aux_estimate_of_coordinate_limit_laws
+    isWindowWeight.CommonPrimeTransfer.paired_consequence_of_transfer
+    isWindowWeight.PrimeTransferConsequences.transfer_with_extra_parameter
+    isWindowWeight.CommonPrimeTransfer.joint_estimate_of_common_prime
+    isWindowWeight.CommonPrimeTransfer.single_estimate_of_common_prime
+    isWindowWeight.PrimeTransferConsequences.transfer_preserving_exceptions
+    isWindowWeight.FunctionTransfer.function_transfer_of_combined_laws
+    isWindowWeight.JointEstimateCombination.combine_joint_and_single_estimates
+    isWindowWeight.ActiveKeysBounded.modular_action_of_combined_laws
+    isWindowWeight.ActiveKeysBounded.nat_smul_of_combined_laws
+
+theorem degree_compatibility_conclusions : DegreeTransferConsequences :=
+  assemble_degree_conclusions witt_coordinate_laws limit_estimate_laws degree_compatibility_transfer_laws isWindowWeight.ParameterSet.orbit_estimate_of_combined_laws isWindowWeight.ParameterSet.mass_estimate_of_combined_laws
+
+end ArithmeticCore.E.DegreeCompatible

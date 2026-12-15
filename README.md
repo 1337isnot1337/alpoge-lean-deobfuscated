@@ -2,14 +2,14 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
+> **Work in progress.** [Complete source trees for 21 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 115 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 36,562 of 100,481 original paths (36.39%) · 6,616 reading modules · 197,583 proposed names
+**[Proof library drafts](Edition/)** · 66,243 of 100,481 original paths (65.93%) · 18,567 reading modules · 212,337 proposed names
 
-![36.39% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![65.93% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->

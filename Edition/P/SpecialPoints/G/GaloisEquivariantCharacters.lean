@@ -51,42 +51,42 @@ theorem exists_equivariant_multiplicative_map (Λ : Finset ℂ) (B : ℕ) (hΛ :
       refine (Nat.mul_le_mul_right _ ((card_filter_le _ _).trans_eq ?_)).trans hM
       rw [Fintype.card_piFinset, prod_const, card_univ, Fintype.card_coe, Int.card_Icc]
       congr 1; omega
-  have rho_inv_mul_rho : ∀ a a', a ≠ a' → ∃ b, m a b - m a' b ≠ 0 := fun a a' h => by_contra fun c => by
+  have hSeparates : ∀ a a', a ≠ a' → ∃ b, m a b - m a' b ≠ 0 := fun a a' h => by_contra fun c => by
     push Not at c
-    obtain ⟨φ, p1, p2, hStep16⟩ := sep a a' h
+    obtain ⟨φ, p1, p2, hSepNonzero⟩ := sep a a' h
     have : ∑ φ ∈ Φ, (φ a - φ a') ^ 2 = (m a a - m a' a) - (m a a' - m a' a') := by
       simp only [m, ← sum_sub_distrib]; exact sum_congr rfl fun φ _ => by ring
     rw [c, c, sub_zero, sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _] at this
-    exact hStep16 (sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (this φ ((hΦ φ).2 ⟨p1, p2⟩))))
-  have hBound2_2 : ∀ (σ : ℂ ≃+* ℂ) (e : Λ ≃ Λ), (∀ a, (e a : ℂ) = σ a) → ∀ φ ∈ Φ, φ ∘ e ∈ Φ := fun σ e h φ p => (hΦ _).2
+    exact hSepNonzero (sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (this φ ((hΦ φ).2 ⟨p1, p2⟩))))
+  have hGaloisStable : ∀ (σ : ℂ ≃+* ℂ) (e : Λ ≃ Λ), (∀ a, (e a : ℂ) = σ a) → ∀ φ ∈ Φ, φ ∘ e ∈ Φ := fun σ e h φ p => (hΦ _).2
     ⟨fun a b c k => ((hΦ φ).1 p).1 _ _ _ (by rw [h, h, h, k, map_add]), fun b => ((hΦ φ).1 p).2 _⟩
   have k : ∀ (e : Λ → ℕ) (x : ℂ), (∏ t : Λ, (X + C (t : ℂ)) ^ e t).eval x = ∏ t : Λ, (x + t) ^ e t := fun e x => by
     simp only [eval_prod, eval_pow, eval_add, eval_X, eval_C]
   have dg : ∀ e : Λ → ℤ, (∀ t, |e t| ≤ (M + M : ℕ)) → (∏ t : Λ, (X + C (t : ℂ)) ^ (e t).toNat).natDegree ≤ Λ.card * (M + M) := fun e h =>
     (natDegree_prod_le _ _).trans ((sum_le_card_nsmul _ _ (M + M) fun t _ => natDegree_pow_le.trans (by
       rw [natDegree_X_add_C, mul_one]; have := (le_abs_self _).trans (h t); omega)).trans_eq (by simp))
-  obtain ⟨u, u1, hLeMul3⟩ := exists_nat_not_root_of_degree_le univ (fun p : Λ × Λ => if p.1 = p.2 then X + C (p.1 : ℂ) else
+  obtain ⟨u, u1, hRoots⟩ := exists_nat_not_root_of_degree_le univ (fun p : Λ × Λ => if p.1 = p.2 then X + C (p.1 : ℂ) else
       ∏ t : Λ, (X + C (t : ℂ)) ^ (m p.1 t - m p.2 t).toNat - ∏ t : Λ, (X + C (t : ℂ)) ^ (-(m p.1 t - m p.2 t)).toNat)
     (d := Λ.card * (M + M) + 1) fun p _ => by
     split_ifs with h
     · exact ⟨X_add_C_ne_zero _, by simp⟩
     have b : ∀ t, |m p.1 t - m p.2 t| ≤ (M + M : ℕ) := fun t => (abs_sub _ _).trans (by push_cast; exact add_le_add (m1 _ _) (m1 _ _))
     refine ⟨fun e => ?_, (natDegree_sub_le _ _).trans ((max_le (dg _ b) (dg _ fun t => (abs_neg _).trans_le (b t))).trans le_self_add)⟩
-    obtain ⟨τ, h⟩ := rho_inv_mul_rho _ _ h
+    obtain ⟨τ, h⟩ := hSeparates _ _ h
     have z : ∀ e : Λ → ℕ, ∏ t : Λ, (-(τ : ℂ) + t) ^ e t = 0 ↔ e τ ≠ 0 := fun e => by
       simp only [prod_eq_zero_iff, mem_univ, true_and, pow_eq_zero_iff', neg_add_eq_zero, Subtype.val_inj, exists_eq_left']
     have := congrArg (eval (-(τ : ℂ)) · = 0) (sub_eq_zero.1 e)
     simp only [k, z, eq_iff_iff] at this
     omega
-  have x0 : ∀ t : Λ, (u : ℂ) + t ≠ 0 := fun t => by simpa using hLeMul3 (t, t) (mem_univ _)
+  have x0 : ∀ t : Λ, (u : ℂ) + t ≠ 0 := fun t => by simpa using hRoots (t, t) (mem_univ _)
   have c0 : ∀ e : Λ → ℤ, ∏ t : Λ, ((u : ℂ) + t) ^ e t ≠ 0 := fun e => prod_ne_zero_iff.2 fun t _ => zpow_ne_zero _ (x0 t)
   refine ⟨u, by simpa using u1, fun a => if h : a ∈ Λ then ∏ t : Λ, ((u : ℂ) + t) ^ m ⟨a, h⟩ t else 0, fun σ a h => ?_,
-    fun a (h : a ∈ Λ) a' (h' : a' ∈ Λ) e => by_contra fun n => hLeMul3 (⟨a, h⟩, ⟨a', h'⟩) (mem_univ _) ?_, fun a h => ?_⟩ <;> beta_reduce at *
+    fun a (h : a ∈ Λ) a' (h' : a' ∈ Λ) e => by_contra fun n => hRoots (⟨a, h⟩, ⟨a', h'⟩) (mem_univ _) ?_, fun a h => ?_⟩ <;> beta_reduce at *
   · let e : Λ ≃ Λ := σ.toEquiv.subtypeEquiv fun a => ⟨hΛ σ a, fun h => by simpa using hΛ σ.symm _ h⟩
     rw [dif_pos h, dif_pos (hΛ σ a h), map_prod]
     refine Fintype.prod_equiv e _ _ fun t => ?_
     rw [map_zpow₀, map_add, map_natCast]
-    exact congrArg (_ ^ ·) (sum_nbij' (· ∘ e) (· ∘ e.symm) (hBound2_2 σ e fun _ => rfl) (hBound2_2 σ.symm e.symm fun _ => rfl)
+    exact congrArg (_ ^ ·) (sum_nbij' (· ∘ e) (· ∘ e.symm) (hGaloisStable σ e fun _ => rfl) (hGaloisStable σ.symm e.symm fun _ => rfl)
       (fun φ _ => by ext; simp) (fun φ _ => by ext; simp) fun φ _ => rfl).symm
   · rw [dif_pos h, dif_pos h', ← div_eq_one_iff_eq (c0 _), ← prod_div_distrib] at e
     rw [if_neg fun c => n (congrArg Subtype.val c), eval_sub, k, k, sub_eq_zero, ← div_eq_one_iff_eq (prod_ne_zero_iff.2 fun t _ =>

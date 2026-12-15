@@ -1,0 +1,97 @@
+/- Reading edition
+Assembles the conditional power-free and squarefree counting and existence results, the
+density lower bound, the multivariate estimate, and computability of the associated
+thresholds.
+-/
+
+module
+public import P.Consequences.B.BoundedIntegerDerivativeBezoutIdentity
+public import P.Consequences.T.TranslatedPolynomialProductBounds
+public import P.Consequences.S.SeparabilityOfSpacedPolynomialShifts
+public import P.Consequences.P.PowerFreeEulerProductTailBound
+public import P.Consequences.S.SmallPrimePowerFreeSieve
+public import P.Consequences.L.LargePrimeSquaresInShiftedProducts
+public import P.Consequences.P.PowerFreeEulerProductLowerBound
+public import P.Consequences.S.ShiftedRootTailEstimate
+public import P.Consequences.T.TopLevelSquarefreeCountAssembly
+public import P.Consequences.C.ComputabilityOfPolynomialBoundConstants
+public import P.Consequences.L.LocalObstructionCountBound
+public import P.Consequences.S.SquarefreePositiveDensity
+public import P.Consequences.S.SquarefreeCountsFromPowerFreeValues
+public import P.Consequences.C.CorollaryChainAssembly
+public import P.Consequences.P.PrimePowerRootCountViaUniqueLifting
+public import P.Consequences.I.IntermediatePrimeSquareSieve
+public import P.Consequences.D.DoubleCountingArithmeticShifts
+public import P.Consequences.S.SquarefreeDensityEulerProduct
+public import P.Consequences.M.MultivariateProductCoefficientBounds
+public import P.Consequences.K.KroneckerSubstitutionFactorBoundsPart2
+public import P.Consequences.B.BoundedPairResultantElimination
+public import P.Consequences.B.BoundedEliminationForPolynomialFamilies
+public import P.Consequences.P.PolynomialZeroCountsInIntegerBoxes
+public import P.Consequences.L.LargePrimeDivisibilityInIntegerBoxes
+public import P.Consequences.Z.ZeroVariablePolynomialSieveBaseCase
+public import P.Consequences.C.CoefficientFamiliesAndBoxInduction
+public import P.Consequences.R.RenameFactorSizeBound
+public import P.Consequences.B.BoundedDerivativeBezoutElimination
+public import P.Consequences.F.FinitePlaceBoundsForConsecutiveShifts
+public import P.Consequences.P.PolynomialRootHeightFromCoefficients
+public import P.Consequences.G.GeneratingRootDiscriminantBound
+public import P.Consequences.F.FactorFieldsAndShiftedSquareBounds
+public import P.Consequences.S.ShiftAveragingForPolynomialSquareCounts
+public import P.Consequences.Z.ZeroVariableBaseCase
+public import P.Consequences.P.PolynomialBoxSieveInduction
+public import P.Consequences.M.MultivariateEulerTailFromSquareCounts
+public import P.Consequences.M.MultivariatePowerFreeSieveAssembly
+public import P.Consequences.C.ComputableRecursionWithChangingParameters
+public import P.Consequences.P.ParametricBoundsAssembly
+public import P.Consequences.S.SquareDivisibilityAtRootPlaces
+public import P.Consequences.P.PrimePlacesDetectingPolynomialRoots
+public import P.Consequences.C.ChineseRemainderPowerFreeCubeCounts
+public import P.Consequences.P.PeriodicPredicateCountsInIntegerBoxes
+
+@[expose] public section
+
+namespace ArithmeticResults.PolynomialSieveBounds
+
+theorem power_free_count_from_radical : PowerFreeCountFromRadical :=
+  assemble_parametric_bounds bounded_derivative_bezout prime_power_root_count_bound
+    (middle_prime_bound_of_root_count prime_power_root_count_bound) shift_hit_double_count_bound
+    translate_product_degree_and_norm shifted_product_separable shift_square_bound_of_product_bounds
+    product_tail_bound_of_bezout_roots powerfree_count_sieve_bound tail_count_bound
+    top_level_count_assembly
+
+theorem power_free_density_lower_bound : PowerFreeDensityLowerBound :=
+  separable_count_of_bezout bounded_derivative_bezout prime_power_root_count_bound
+    density_lower_bound_of_bezout_roots
+
+theorem dyadic_power_free_from_radical : DyadicExistenceFromRadical :=
+  local_bound_of_parametric power_free_count_from_radical
+    power_free_density_lower_bound local_condition_count_bound
+
+theorem squarefree_count_from_radical : SquarefreeCountFromRadical :=
+  squarefree_density_of_parametric power_free_count_from_radical
+    squarefree_density_eq_six_div_pi_sq squarefree_count_of_power_free_count
+
+theorem squarefree_existence_from_radical : SquarefreeExistenceFromRadical :=
+  final_corollary_of_density squarefree_count_from_radical
+    positive_density_from_bounds
+
+theorem univariate_thresholds_computable : UnivariateThresholdComputability :=
+  computable_derived_constants3
+
+theorem multivariate_parametric_bound : BoxDensityFromEffectiveIndex :=
+  main_theorem_of_components2 degree_height_bound_mul2 multivariate_factor_size_bound
+    pair_elimination_of_mul_bound family_elimination_of_pair_bounds polynomial_box_zero_count_bounds
+    large_prime_bound_of_fibre_estimate zero_variable_sieve_base_case
+    box_induction_step_of_elimination shift_height_bound_of_parametric_bound root_height_bound
+    field_discriminant_bound_of_root shift_bound_of_root_field_estimates square_count_bound_of_shift_averaging
+    (middle_prime_bound_of_root_count prime_power_root_count_bound) shift_hit_double_count_bound
+    root_sub_int_valuation_le_exp_neg_two exists_factor_with_root_place factor_size_bound_via_content
+    derivative_elimination_of_mul_bound zero_variable_base_case polynomial_box_sieve_induction
+    euler_tail_of_large_square_bound power_free_cube_count_eq_product periodic_box_count_bound
+    multivariate_bound_of_sieve_estimates
+
+theorem multivariate_threshold_computable : PowerFreeBoxThresholdComputable :=
+  computable_six_arg_bound
+
+end ArithmeticResults.PolynomialSieveBounds

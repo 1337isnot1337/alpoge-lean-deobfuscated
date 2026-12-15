@@ -12,9 +12,9 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2
 
-def equalDegreeTwentyFourSummand (n : ℕ) : ℕ := (4 * n + 5) ^ 2 ^ (2 * n + 2)
+def divisorBoundConstant (n : ℕ) : ℕ := (4 * n + 5) ^ 2 ^ (2 * n + 2)
 
-def DivisorCountPowerBound : Prop := ∀ n s : ℕ, 1 ≤ s →
-  (s.divisors.card : ℝ) ≤ equalDegreeTwentyFourSummand n * (s : ℝ) ^ (1 / (2 * n + 2) : ℝ)
+def DivisorCountBound2 : Prop := ∀ n s : ℕ, 1 ≤ s →
+  (s.divisors.card : ℝ) ≤ divisorBoundConstant n * (s : ℝ) ^ (1 / (2 * n + 2) : ℝ)
 
 end ArithmeticCore.IntegralPointCounting2

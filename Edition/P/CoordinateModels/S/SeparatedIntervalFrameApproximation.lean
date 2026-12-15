@@ -88,7 +88,7 @@ private theorem frame_approximation_of_scheme [W.IsDense] {D : WeightedSupportSy
   rw [S.schemeTensor_eq_window_comb hI 𝒥 link hE a]
   exact (S.dist_sq_comb_le ok.pf steps hE a).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point (by positivity))
 
-private theorem HasFrameApproximation.shiftIncrement (c : Core W) {𝒥 : CombinationSystem c.W' n η Λ} (h : HasFrameApproximation 𝒥) {targetSystem : CombinationSystem W n η Λ}
+private theorem HasFrameApproximation.transfer_along_core_comb (c : Core W) {𝒥 : CombinationSystem c.W' n η Λ} (h : HasFrameApproximation 𝒥) {targetSystem : CombinationSystem W n η Λ}
     (e : ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetSystem.comb E a = c.shiftIncrement (𝒥.comb E a)) :
     HasFrameApproximation targetSystem := by
   intro hNonzero hI lam hl
@@ -112,7 +112,7 @@ theorem exists_combination_with_frame_approx (W : ResidueClosureModel p) (n : �
   obtain ⟨𝒥, hK, e⟩ := exists_system_recovering_tower h hd T hp ⟨h0, h4⟩
   obtain ⟨targetSystem, hK', e'⟩ := c.exists_pushforward_combination_family 𝒥 hK
   have ex : HasFrameApproximation 𝒥 := frame_approximation_of_scheme S ⟨h, hd⟩ L 𝒥 fun l j E hE => by rw [e l j E hE, hT]
-  exact ⟨targetSystem, ⟨hK', ex.shiftIncrement c e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, towerConstantsOfData (T l) (h l l.2)⟩,
+  exact ⟨targetSystem, ⟨hK', ex.transfer_along_core_comb c e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, towerConstantsOfData (T l) (h l l.2)⟩,
     fun j E hE => (e' _ _).trans (congrArg c.shiftIncrement (e l j E hE))⟩⟩
 end Prime
 

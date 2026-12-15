@@ -44,14 +44,14 @@ theorem truncate_eq_of_coeff_eq3 {x y : WittVector p S} {j : ℕ} (h : ∀ i ≤
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate]
   exact h i (Nat.lt_succ_iff.mp i.2)
 
-theorem coeff_eq_of_truncate_eq {x y : WittVector p S} {j : ℕ}
+theorem coeff_eq_of_truncate_succ_eq2 {x y : WittVector p S} {j : ℕ}
     (h : WittVector.truncate (j + 1) x = WittVector.truncate (j + 1) y) : x.coeff j = y.coeff j := by
   have h' := congrArg (TruncatedWittVector.coeff (⟨j, Nat.lt_succ_self j⟩ : Fin (j + 1))) h
   rwa [WittVector.coeff_truncate, WittVector.coeff_truncate] at h'
 
 theorem eval_coeff_eq_of_coeff_eq2 (g : (WittVector p S)[X]) {x y : WittVector p S} {j : ℕ}
     (h : ∀ i ≤ j, x.coeff i = y.coeff i) : (g.eval x).coeff j = (g.eval y).coeff j := by
-  apply coeff_eq_of_truncate_eq
+  apply coeff_eq_of_truncate_succ_eq2
   rw [← eval₂_at_apply, ← eval₂_at_apply, truncate_eq_of_coeff_eq3 h]
 
 theorem prefix_add_shifted_teichmuller_coeff (x : WittVector p S) (t : S) (j i : ℕ) :
@@ -72,7 +72,7 @@ theorem prefix_add_shifted_teichmuller_coeff (x : WittVector p S) (t : S) (j i :
     · exact Or.inr (if_neg (by omega))
     · exact Or.inl (if_neg h)
 
-theorem add_iterate_verschiebung_coeff (x c : WittVector p S) (j : ℕ) :
+theorem coeff_add_iterate_verschiebung5 (x c : WittVector p S) (j : ℕ) :
     (x + (WittVector.verschiebung)^[j] c).coeff j = x.coeff j + c.coeff 0 := by
   set y := WittVector.mk p (fun k => if k < j then x.coeff k else 0)
   set V := (WittVector.verschiebung : WittVector p S →+ WittVector p S)
@@ -101,7 +101,7 @@ theorem add_iterate_verschiebung_coeff (x c : WittVector p S) (j : ℕ) :
       WittVector.truncate (j + 1) (y + V^[j] (WittVector.teichmuller p (x.coeff j + c.coeff 0))) := by
     rw [map_add, hx, hV c, map_add, add_assoc, ← map_add (WittVector.truncate (j + 1)),
       ← iterate_map_add, hs, ← map_add]
-  rw [coeff_eq_of_truncate_eq hStepError, prefix_add_shifted_teichmuller_coeff, if_neg (lt_irrefl j), if_pos rfl]
+  rw [coeff_eq_of_truncate_succ_eq2 hStepError, prefix_add_shifted_teichmuller_coeff, if_neg (lt_irrefl j), if_pos rfl]
 
 theorem iterate_verschiebung_mul3 (x w : WittVector p S) (j : ℕ) :
     (WittVector.verschiebung)^[j] x * w =
@@ -141,7 +141,7 @@ theorem eval_coeff_eq_prefix_add_derivative [CharP S p] (g : (WittVector p S)[X]
   have hd : ((derivative g).eval y).coeff 0 = (derivative (g.map WittVector.constantCoeff)).eval (θ.coeff 0) := by
     rw [← WittVector.constantCoeff_apply, ← eval₂_at_apply, derivative_map, eval_map,
       WittVector.constantCoeff_apply, hy, WittVector.coeff_mk, if_pos hj]
-  rw [h1, hk, add_assoc, hV, add_iterate_verschiebung_coeff, WittVector.add_coeff_zero,
+  rw [h1, hk, add_assoc, hV, coeff_add_iterate_verschiebung5, WittVector.add_coeff_zero,
     WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, WittVector.teichmuller_coeff_zero,
     iterate_frobenius_coeff_zero3, iterate_frobenius_coeff_zero3, WittVector.mul_coeff_zero, hhNonneg2, zero_mul, hd,
     zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), mul_zero, add_zero]
@@ -186,50 +186,50 @@ theorem weighted_homogeneous_of_witt_bind {σ : Type} (w : σ → ℕ) (e : ℕ)
   rw [MvPolynomial.coeff_C_mul]
   exact mul_ne_zero (pow_ne_zero _ (Int.natCast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)) hm
 
-def primePowerWeight (δ ε : ℕ) : Fin 2 × ℕ → ℕ := fun x => (if x.1 = 0 then δ else ε) * p ^ x.2
+def wittPairWeight (δ ε : ℕ) : Fin 2 × ℕ → ℕ := fun x => (if x.1 = 0 then δ else ε) * p ^ x.2
 
 omit [Fact p.Prime] in
-theorem weightedHomogeneous_rename_wittPoly (δ ε : ℕ) (b : Fin 2) (n : ℕ) :
-    IsWeightedHomogeneous (primePowerWeight p δ ε) (rename (Prod.mk b) (wittPolynomial p ℤ n))
+theorem renamed_witt_polynomial_weighted_homogeneous (δ ε : ℕ) (b : Fin 2) (n : ℕ) :
+    IsWeightedHomogeneous (wittPairWeight p δ ε) (rename (Prod.mk b) (wittPolynomial p ℤ n))
       ((if b = 0 then δ else ε) * p ^ n) := by
   rw [wittPolynomial_eq_sum_C_mul_X_pow, map_sum]
   apply IsWeightedHomogeneous.sum
   intro i hi
   have hi' : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   rw [map_mul, rename_C, map_pow (rename (Prod.mk b)), rename_X]
-  have h := (isWeightedHomogeneous_C (primePowerWeight p δ ε) ((p : ℤ) ^ i)).mul
-    ((isWeightedHomogeneous_X ℤ (primePowerWeight p δ ε) (b, i)).pow (p ^ (n - i)))
+  have h := (isWeightedHomogeneous_C (wittPairWeight p δ ε) ((p : ℤ) ^ i)).mul
+    ((isWeightedHomogeneous_X ℤ (wittPairWeight p δ ε) (b, i)).pow (p ^ (n - i)))
   convert h using 1
-  simp only [primePowerWeight]
+  simp only [wittPairWeight]
   rw [zero_add, smul_eq_mul, mul_left_comm, ← pow_add, Nat.sub_add_cancel hi']
 
 theorem is_weighted_homogeneous_witt_add (δ n : ℕ) :
-    IsWeightedHomogeneous (primePowerWeight p δ δ) (WittVector.wittAdd p n) (δ * p ^ n) := by
-  refine weighted_homogeneous_of_witt_bind p (primePowerWeight p δ δ) δ (WittVector.wittAdd p)
+    IsWeightedHomogeneous (wittPairWeight p δ δ) (WittVector.wittAdd p n) (δ * p ^ n) := by
+  refine weighted_homogeneous_of_witt_bind p (wittPairWeight p δ δ) δ (WittVector.wittAdd p)
     (fun n => rename (Prod.mk 0) (wittPolynomial p ℤ n) + rename (Prod.mk 1) (wittPolynomial p ℤ n))
     (fun n => ?_) (fun n => ?_) n
   · change bind₁ (wittStructureInt p (X 0 + X 1)) (wittPolynomial p ℤ n) = _
     rw [wittStructureInt_prop, map_add, bind₁_X_right, bind₁_X_right]
-  · have h0 := weightedHomogeneous_rename_wittPoly p δ δ 0 n
-    have h1 := weightedHomogeneous_rename_wittPoly p δ δ 1 n
+  · have h0 := renamed_witt_polynomial_weighted_homogeneous p δ δ 0 n
+    have h1 := renamed_witt_polynomial_weighted_homogeneous p δ δ 1 n
     rw [ite_self] at h0 h1
     exact h0.add h1
 
-theorem isWeightedHomogeneous_wittMul (δ ε n : ℕ) :
-    IsWeightedHomogeneous (primePowerWeight p δ ε) (WittVector.wittMul p n) ((δ + ε) * p ^ n) := by
-  refine weighted_homogeneous_of_witt_bind p (primePowerWeight p δ ε) (δ + ε) (WittVector.wittMul p)
+theorem witt_mul_weighted_homogeneous (δ ε n : ℕ) :
+    IsWeightedHomogeneous (wittPairWeight p δ ε) (WittVector.wittMul p n) ((δ + ε) * p ^ n) := by
+  refine weighted_homogeneous_of_witt_bind p (wittPairWeight p δ ε) (δ + ε) (WittVector.wittMul p)
     (fun n => rename (Prod.mk 0) (wittPolynomial p ℤ n) * rename (Prod.mk 1) (wittPolynomial p ℤ n))
     (fun n => ?_) (fun n => ?_) n
   · change bind₁ (wittStructureInt p (X 0 * X 1)) (wittPolynomial p ℤ n) = _
     rw [wittStructureInt_prop, map_mul, bind₁_X_right, bind₁_X_right]
-  · have h0 := weightedHomogeneous_rename_wittPoly p δ ε 0 n
-    have h1 := weightedHomogeneous_rename_wittPoly p δ ε 1 n
+  · have h0 := renamed_witt_polynomial_weighted_homogeneous p δ ε 0 n
+    have h1 := renamed_witt_polynomial_weighted_homogeneous p δ ε 1 n
     rw [if_pos rfl] at h0
     rw [if_neg (by decide)] at h1
     rw [add_mul]
     exact h0.mul h1
 
-theorem totalDegree_aeval_linear_le {τ σ k : Type} [CommRing k] (F : MvPolynomial τ ℤ) (f : τ → MvPolynomial σ k)
+theorem total_degree_aeval_le_of_weighted_homogeneous {τ σ k : Type} [CommRing k] (F : MvPolynomial τ ℤ) (f : τ → MvPolynomial σ k)
     (w : τ → ℕ) {D : ℕ} (hF : IsWeightedHomogeneous w F D) (hf : ∀ v, (f v).totalDegree ≤ w v) :
     (aeval f F).totalDegree ≤ D := by
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq]
@@ -256,21 +256,21 @@ theorem HasWittDegreeBound2.add {δ : ℕ} {x y : WittVector p (MvPolynomial σ 
     HasWittDegreeBound2 δ (x + y) := by
   intro i
   rw [WittVector.add_coeff]
-  refine totalDegree_aeval_linear_le _ _ (primePowerWeight p δ δ) (is_weighted_homogeneous_witt_add p δ i) ?_
+  refine total_degree_aeval_le_of_weighted_homogeneous _ _ (wittPairWeight p δ δ) (is_weighted_homogeneous_witt_add p δ i) ?_
   rintro ⟨b, l⟩
   fin_cases b
-  · simpa [primePowerWeight] using hx l
-  · simpa [primePowerWeight] using hy l
+  · simpa [wittPairWeight] using hx l
+  · simpa [wittPairWeight] using hy l
 
 theorem HasWittDegreeBound2.mul {δ ε : ℕ} {x y : WittVector p (MvPolynomial σ k)} (hx : HasWittDegreeBound2 δ x) (hy : HasWittDegreeBound2 ε y) :
     HasWittDegreeBound2 (δ + ε) (x * y) := by
   intro i
   rw [WittVector.mul_coeff]
-  refine totalDegree_aeval_linear_le _ _ (primePowerWeight p δ ε) (isWeightedHomogeneous_wittMul p δ ε i) ?_
+  refine total_degree_aeval_le_of_weighted_homogeneous _ _ (wittPairWeight p δ ε) (witt_mul_weighted_homogeneous p δ ε i) ?_
   rintro ⟨b, l⟩
   fin_cases b
-  · simpa [primePowerWeight] using hx l
-  · simpa [primePowerWeight] using hy l
+  · simpa [wittPairWeight] using hx l
+  · simpa [wittPairWeight] using hy l
 
 theorem witt_degree_bound_zero : HasWittDegreeBound2 0 (0 : WittVector p (MvPolynomial σ k)) := by
   intro i
@@ -312,20 +312,20 @@ noncomputable def universalWittCoefficient (l : ℕ) : WittVector p (MvPolynomia
 noncomputable def universalMonicPolynomial2 : (WittVector p (MvPolynomial (Option (Option (Fin r × Fin n))) (ZMod p)))[X] :=
   X ^ r + ∑ l ∈ Finset.range r, C (universalWittCoefficient p r n l) * X ^ l
 
-noncomputable def extendBasePolynomial : ℕ → MvPolynomial (Option (Option (Fin r × Fin n))) (ZMod p)
+noncomputable def universalWittRootCoeff : ℕ → MvPolynomial (Option (Option (Fin r × Fin n))) (ZMod p)
   | 0 => MvPolynomial.X (some none)
   | j + 1 => -MvPolynomial.X none ^ p ^ (j + 1) *
-      ((universalMonicPolynomial2 p r n).eval (WittVector.mk p fun i => if i < j + 1 then extendBasePolynomial i else 0)).coeff (j + 1)
+      ((universalMonicPolynomial2 p r n).eval (WittVector.mk p fun i => if i < j + 1 then universalWittRootCoeff i else 0)).coeff (j + 1)
 termination_by j => j
 decreasing_by all_goals assumption
 
 noncomputable def rootCoordinatePrefix (j : ℕ) : WittVector p (MvPolynomial (Option (Option (Fin r × Fin n))) (ZMod p)) :=
-  WittVector.mk p fun i => if i < j then extendBasePolynomial p r n i else 0
+  WittVector.mk p fun i => if i < j then universalWittRootCoeff p r n i else 0
 
 theorem extend_base_polynomial_succ (j : ℕ) :
-    extendBasePolynomial p r n (j + 1) = -MvPolynomial.X none ^ p ^ (j + 1) *
+    universalWittRootCoeff p r n (j + 1) = -MvPolynomial.X none ^ p ^ (j + 1) *
       ((universalMonicPolynomial2 p r n).eval (rootCoordinatePrefix p r n (j + 1))).coeff (j + 1) := by
-  rw [extendBasePolynomial, rootCoordinatePrefix]
+  rw [universalWittRootCoeff, rootCoordinatePrefix]
 
 theorem universal_witt_coeff_degree_bound (l : ℕ) : HasWittDegreeBound2 1 (universalWittCoefficient p r n l) := by
   intro i
@@ -345,12 +345,12 @@ theorem universal_monic_eval_degree_bound {B : ℕ} {y : WittVector p (MvPolynom
   have : l * B ≤ r * B := Nat.mul_le_mul_right _ this.le
   omega
 
-theorem extend_base_polynomial_degree_le (j : ℕ) : (extendBasePolynomial p r n j).totalDegree ≤ (2 * r + 2) ^ (j + 1) * p ^ j := by
+theorem extend_base_polynomial_degree_le (j : ℕ) : (universalWittRootCoeff p r n j).totalDegree ≤ (2 * r + 2) ^ (j + 1) * p ^ j := by
   induction j using Nat.strong_induction_on with
   | _ j ih =>
   cases j with
   | zero =>
-    rw [extendBasePolynomial, MvPolynomial.totalDegree_X]
+    rw [universalWittRootCoeff, MvPolynomial.totalDegree_X]
     simp
   | succ j =>
     set B := (2 * r + 2) ^ (j + 1) with hB
@@ -384,13 +384,13 @@ theorem root_coeff_eq_aeval_extend_base {S : Type} [CommRing S] [Algebra (ZMod p
     (hu : u * (derivative (g.map WittVector.constantCoeff)).eval a = 1) (ha : Θ.coeff 0 = a)
     (hWitness : ∀ j < n, (g.eval Θ).coeff j = 0) (j : ℕ) (hj : j < n) :
     Θ.coeff j = MvPolynomial.aeval (fun o : Option (Option (Fin r × Fin n)) =>
-        o.elim u fun o' => o'.elim a fun li => (g.coeff li.1).coeff li.2) (extendBasePolynomial p r n j) := by
+        o.elim u fun o' => o'.elim a fun li => (g.coeff li.1).coeff li.2) (universalWittRootCoeff p r n j) := by
   set φ := MvPolynomial.aeval (R := ZMod p) (fun o : Option (Option (Fin r × Fin n)) =>
     o.elim u fun o' => o'.elim a fun li => (g.coeff li.1).coeff li.2) with hφ
   induction j using Nat.strong_induction_on with
   | _ j ih =>
   cases j with
-  | zero => simp [hφ, extendBasePolynomial, ha]
+  | zero => simp [hφ, universalWittRootCoeff, ha]
   | succ j =>
     set y := WittVector.mk p fun i => if i < j + 1 then Θ.coeff i else 0 with hy
     have hMapEq12 : WittVector.map φ.toRingHom (rootCoordinatePrefix p r n (j + 1)) = y := by
@@ -421,7 +421,7 @@ theorem root_coeff_eq_aeval_extend_base {S : Type} [CommRing S] [Algebra (ZMod p
     have hG : φ (((universalMonicPolynomial2 p r n).eval (rootCoordinatePrefix p r n (j + 1))).coeff (j + 1)) = (g.eval y).coeff (j + 1) := by
       change φ.toRingHom _ = _
       rw [← WittVector.map_coeff, ← eval₂_at_apply, hMapEq12, ← eval_map]
-      exact coeff_eq_of_truncate_eq hStepError
+      exact coeff_eq_of_truncate_succ_eq2 hStepError
     have hKey5 := eval_coeff_eq_prefix_add_derivative g Θ (j := j + 1) (Nat.succ_pos j)
     rw [hWitness (j + 1) hj, ha] at hKey5
     have hq : u ^ p ^ (j + 1) * ((derivative (g.map WittVector.constantCoeff)).eval a) ^ p ^ (j + 1) = 1 := by
@@ -435,7 +435,7 @@ end Lift
 
 theorem universal_witt_root_coordinates : HenselLiftCoeffFormula := by
   intro p _ r n
-  refine ⟨extendBasePolynomial p r n, extend_base_polynomial_degree_le p r n, ?_⟩
+  refine ⟨universalWittRootCoeff p r n, extend_base_polynomial_degree_le p r n, ?_⟩
   intro S _ _ g a u Θ hg hr hu ha hWitness j hj
   cases subsingleton_or_nontrivial S with
   | inl h => exact Subsingleton.elim _ _

@@ -1,0 +1,33 @@
+/- Reading edition
+Packages several imported branch-configuration facts into the radical bound, the off-lines
+criterion, a curve-regime input and a transcendental-parameter input used later by the
+plane octic assembly.
+-/
+
+import P.Arithmetic.F.FourTermHeightBoundsOverNumberFields
+import P.Arithmetic.P.PlaneOcticReductionStatements
+
+namespace ArithmeticCore.PlaneOctic2
+open ArithmeticResults
+
+theorem pairing_radical_bound : PrimitiveSumRadicalBound := FourPointHypotheses.height_bound_number_field
+
+theorem off_lines_criterion : SignedSumProduct := fun _ _ _ N h7 hAuxBound c x p => FourPointHypotheses.exponent_mul_logHeight_le_ack N h7 hAuxBound c x p
+
+theorem low : ActiveKeysBounded := fun k L _ _ _ _ _ h g => FourPointHypotheses.integral_basis_criterion k L h g (QuadrilateralBound.CurveReduction2.curve_function_field_has_parameter h)
+
+theorem curve_regime_input : PadicCubicGrowth.QuadraticModelGenusFormula :=
+  FourPointHypotheses.quadratic_cover_case (Curves2.integral_basis_corollaries_reduction Curves2.exists_two_chart_integral_basis Curves2.trace_dual_denominator_bounds (Curves2.differential_basis_of_trace_duality Curves2.trace_dual_denominator_bounds)).1
+
+theorem transcendental_parameter_input : CurveSpaceFiniteDimensional := by
+  intro k L _ _ _ _ h
+  obtain ⟨t, ht, -⟩ := h.1
+  obtain ⟨B, -⟩ := Curves2.exists_two_chart_integral_basis k L h t ht
+  obtain ⟨-, h1, -, -, h2⟩ := Curves2.differential_basis_of_trace_duality Curves2.trace_dual_denominator_bounds k L B
+  let φ := (LinearMap.toSpanSingleton L _ (KaehlerDifferential.D k L B.t)).restrictScalars k
+  have := FiniteDimensional.span_of_finite k (Set.finite_range B.s)
+  refine Submodule.finiteDimensional_of_le (S₂ := (Submodule.span k (Set.range B.s)).map φ) fun ω hω => ?_
+  obtain ⟨s, rfl⟩ := h2.2 ω
+  exact ⟨s, h1 s hω, rfl⟩
+
+end ArithmeticCore.PlaneOctic2

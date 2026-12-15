@@ -40,7 +40,7 @@ theorem exists_approx_step_lift (x : S.X) (β : ℝ) {ϱ : ℝ} (hGammaLe10 : 0 
   have high := rep.scaled_step_le_class_of_lt (tendsto_sequence ha) (sub_le_self β hGammaLe10.le)
   have low := rep.copy_step_le_of_limit_lt (β := β + 2 * ϱ) (b := fun i => a i + k i)
     (by simpa only [add_div] using (tendsto_sequence ha).add (tendsto_sequence hk')) (by linarith)
-  obtain ⟨originalWittFamily, hm, hConv2⟩ := centeredMid_height_le_basePairing (k := k) (c := 2 * ϱ + 3) rep least a
+  obtain ⟨midPoint, hm, hHeightLe⟩ := centeredMid_height_le_basePairing (k := k) (c := 2 * ϱ + 3) rep least a
     (S.eventually_one_le_lam.mono fun i hi => by push_cast; linarith [(hk i).2])
   choose j hj hj' hWeightRelation2 using fun i => exists_step_degree_le_centered (a i) (k i) (rep.1.fin i) (component2 i) (pos i)
   have word := fun i => (rep.1.fin i).2 (j i)
@@ -50,11 +50,11 @@ theorem exists_approx_step_lift (x : S.X) (β : ℝ) {ϱ : ℝ} (hGammaLe10 : 0 
     (OrderHomClass.mono S.weightLevelSet fun i => (y i).anti (by exact_mod_cast (hj i).le)).trans high, fun z top e => ?_⟩
   have controlled_approx_of_same_point := (dist_centeredMid_step_le hm (fun i => ⟨hj i, hj' i⟩) hk' tm).trans (mul_le_mul_of_nonneg_left
     (Real.sqrt_le_sqrt (sub_le_sub (val_mono high) (val_mono low))) hGammaLe10.le)
-  have distBound2 := (basePairing_sub_le_dist_mul_norm originalWittFamily _ z).trans (mul_le_mul_of_nonneg_right controlled_approx_of_same_point dist_nonneg)
+  have distBound2 := (basePairing_sub_le_dist_mul_norm midPoint _ z).trans (mul_le_mul_of_nonneg_right controlled_approx_of_same_point dist_nonneg)
   rw [basePairing_smul_left] at distBound2
   refine le_of_mul_le_mul_left ?_ hGammaLe10
   rw [adjustedDegree]
-  linarith [hConv2 z top e]
+  linarith [hHeightLe z top e]
 
 private theorem AdmissibleSubspaceSequence.adjusted_degree_nonpos (h : S.AdmissibleSubspaceSequence T) (top : S.exists_geometric_base_change.Top (P₀ R) z) : S.adjustedDegree z T ≤ 0 := by
   have le : S.basePairing (S.valClosure T) z ≤ S.D (S.valClosure T) := top _
@@ -120,14 +120,14 @@ theorem exists_liftStep (x : S.X) {β : ℝ} (hc : ContinuousAt (fun c => val ((
   have psi : Tendsto (fun n => S.adjustedDegree z (T n)) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le (by simpa only [mul_zero, neg_zero] using (root.const_mul (norm2 z)).neg)
       tendsto_const_nhds (fun n => bound n z top e) fun n => (tm n).adjusted_degree_nonpos top
-  have busemannSlope : Tendsto (fun n => S.basePairing (S.valClosure (T n)) z) atTop (𝓝 (S.basePairing (S.valClosure V) z)) := by
+  have hTendsto : Tendsto (fun n => S.basePairing (S.valClosure (T n)) z) atTop (𝓝 (S.basePairing (S.valClosure V) z)) := by
     refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_)
       (by simpa only [zero_mul] using root.mul_const (norm2 z)))
     have close : dist (S.valClosure (T n)) (S.valClosure V) ≤ √(ε n) :=
       Real.le_sqrt_of_sq_le (((tm n).dist_sq_le_lattice_dist hAdmissible11).trans (cls ▸ controlled_approx_of_same_point n))
     have := mul_le_mul_of_nonneg_right close (dist_nonneg : 0 ≤ norm2 z)
     exact abs_sub_le_iff.2 ⟨(basePairing_sub_le_dist_mul_norm _ _ z).trans this, (basePairing_sub_le_dist_mul_norm _ _ z).trans (dist_comm (S.valClosure V) _ ▸ this)⟩
-  rw [adjustedDegree, deg _ (by simpa only [adjustedDegree, add_sub_cancel_right] using psi.sub busemannSlope), zero_sub, neg_add_cancel]
+  rw [adjustedDegree, deg _ (by simpa only [adjustedDegree, add_sub_cancel_right] using psi.sub hTendsto), zero_sub, neg_add_cancel]
 
 end FinitePlace2
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

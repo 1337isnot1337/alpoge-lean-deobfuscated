@@ -160,7 +160,7 @@ theorem FrobeniusFrameCondition.comap2 {p : ℕ} {ε' : R'} {δ' : B' → R'} {u
     φ.toMorphism2.FrobeniusFrameCondition p ε' (fun b => δ' (φ.onBase b)) uniformizer := by
   obtain ⟨η, hη, e⟩ := h
   refine ⟨fun v => η (φ.onRing v), ?_, fun b => ?_,
-    fun c v hWitness => hη.poleBound c _ (φ.onRingMem c v hWitness), fun v b => ?_⟩
+    fun c v hVMem => hη.poleBound c _ (φ.onRingMem c v hVMem), fun v b => ?_⟩
   · have := hη.isLift.comp φ.onRing
     rwa [show otherDatum.red.comp φ.onRing = φ.onFun.comp 𝒟.red from RingHom.ext φ.redOnRing] at this
   · simp only [φ.onRingAlgebraMap, hη.map_algebraMap]

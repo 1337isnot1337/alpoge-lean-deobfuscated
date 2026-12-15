@@ -14,7 +14,7 @@ theorem degree_le_twice_one_add_log_discr (F : Type) [Field F] [NumberField F] :
   have hD1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by
     have h := Int.one_le_abs (discr_ne_zero F)
     exact_mod_cast h
-  have hLogNonneg : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD1
+  have hLogDiscNonneg : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD1
   rcases Nat.lt_or_ge 1 d with hd | hd
   · have hM : (4 / 9 : ℝ) * (3 * Real.pi / 4) ^ d ≤ |(discr F : ℝ)| := by
       have h := abs_discr_ge hd

@@ -1,0 +1,39 @@
+/- Reading edition
+Combines the coordinate row-transform bound with ultraproduct foundation, chart, and
+evaluation packages to deduce the sharp discriminant pair height bound.
+-/
+
+module
+public import P.Vojta.A.AssembledLogJacobianBounds
+public import P.Vojta.H.HeightToPairAndSharpBoundSteps
+public import P.Vojta.T.TensorValuationExtensionAssembly
+public import P.Vojta.N.NormalizedTupleCoordinateHeight
+public import P.Vojta.G.GlobalComparisonOfPlaceLogSums
+public import P.Vojta.P.PlaceLogSumHeightMajorant
+public import P.Vojta.G.GeneratedFieldSpecializationHeights
+public import P.Vojta.U.UltraproductFoundationsPackage
+public import P.Vojta.E.EmbeddingExtensionBySubfieldClosure
+public import P.Vojta.U.UltraproductAlgebraicityOverRationals
+public import P.Vojta.T.TowerDerivationIndependence
+public import P.Vojta.F.FixedDegreeHeightCompatibility
+public import P.Vojta.P.PrimeNormalizationAndRowTransforms
+public import P.Vojta.L.LogDerivativeDeterminantCoordinates
+public import P.Vojta.L.LinearTransformAndDotProductTransfer
+public import P.Vojta.F.FinitePlaceRamificationAndDiscriminants
+public import P.Vojta.N.NonarchimedeanRankOneDeterminants
+public import P.Vojta.L.LocalDeterminantProductEstimates
+public import P.Vojta.P.PullbackMonicPolynomialIntegral
+
+@[expose] public section
+
+namespace ArithmeticCore.V.AbcCriteria.Compatibility
+open ArithmeticFoundations
+
+theorem sharp_discriminant_pair_height_bound2 (free : CoordinateRowTransformBound) : StatementData.SharpDiscriminantPairHeightBound :=
+  assemble_sharp_discriminant_bound LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis LogJacobianBounds.log_jacobian_point_bound importedCharts.additive_error_to_sharp_bound exists_extension_preserving_asymp.1 exists_extension_preserving_asymp.2.1 free
+    degree_estimates place_residue_properties (exists_ultraproduct_points place_residue_properties) exists_fg_transcendence_descent (RationalPlaces.rational_extension_reduction_holds exists_extension_preserving_asymp.2.1)
+    TensorValuationExtension.tensor_valuation_extension_results.2 SmallHeight.place_log_sum_comparison SmallHeight.generated_field_height_bound SmallHeight.coordinate_log_height_le_tuple
+    SmallHeight.place_log_sum_le_sum_heights finite_place_ramification_discriminant_bounds nonarchimedean_det_rank_one_update_bound ultraproduct_integral_over_rationals tower_estimate_of_det_coordinates tower_derivation_compatibility
+    row_estimates_of_coordinate_transform determinant_height_bound_reduction simple_root_tower_lift_reduction compatibility_reduction_of_packages log_jacobian_height_bound_reduction
+
+end ArithmeticCore.V.AbcCriteria.Compatibility

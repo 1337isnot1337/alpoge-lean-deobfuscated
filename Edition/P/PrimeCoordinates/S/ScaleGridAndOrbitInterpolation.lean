@@ -33,7 +33,7 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
     [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : c + 2 ≤ ArithmeticCore.Scales.logT.be) : ∃ C₁ : ℕ, C₁ = c + 52 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y G : A.M.F) (R D : ℝ),
     IsRat d y R D → IsRat d G ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) (s.lam ^ c) → R ≤ s.lam ^ 3 → D ≤ s.J →
     ∃ r z₀, ArithmeticCore.Scales.GridApproximation d C₀ s y G R (D + s.lam ^ C₁) r z₀) := by
-  obtain ⟨C', hConstPos, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCMem, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨c + C' + 2, by omega, ?_⟩
   filter_upwards [box,
     ArithmeticCore.Scales.eventually_le_log 5 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -43,13 +43,13 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s box ht hl hRange2 hIndexJ hJ₁ anti y G R D hy hG hR hD
-  clear hOffNe hConstPos
+  clear hOffNe hCMem
   have l₁ : 1 ≤ s.lam := by linarith
   have ϱ := ArithmeticCore.Scales.upperScaleNN_le_two_mul (zero_le_one.trans l₁) (by linarith)
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
   have hJLeCube : s.J ≤ s.J ^ 3 := le_self_pow₀ hJ₁ (by norm_num)
   have range : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) := by gcongr
-  have ResidueVector : 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ s.lam ^ 3 :=
+  have hLamBound : 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ s.lam ^ 3 :=
     calc 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ 2 * s.lam * s.lam := by gcongr; linarith
       _ ≤ s.lam * s.lam * s.lam := by gcongr; linarith
       _ = s.lam ^ 3 := by ring
@@ -57,7 +57,7 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
     rw [pow_succ', ← mul_assoc]
     gcongr
   obtain ⟨w, hw, controlled_approx_of_same_point, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)) (hR.trans (hLamMono (by norm_num)))
-    (range.trans (ResidueVector.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hIndexJ.trans hJLeCube))
+    (range.trans (hLamBound.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hIndexJ.trans hJLeCube))
   have pos : 0 < s.invLambdaPow 16 := anti.2.2.1 16
   have one : s.invLambdaPow 16 ≤ 1 := anti.2.2.2 (Nat.zero_le 16)
   have R₀ := IsRat.radius_nonneg3 hy

@@ -19,7 +19,7 @@ open MetricCone CompleteCATZeroSpace
 namespace LocalModels
 variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
-private theorem tendsto_gram_genericFiber (ξ η : ProjectiveFiltration Λ M) :
+private theorem tendsto_pairing_eval_cofinite (ξ η : ProjectiveFiltration Λ M) :
     Tendsto (fun s => pairing2 (ξ.eval2 s) (η.eval2 s)) cofinite (𝓝 (pairing2 ξ η)) :=
   Filtration2.tendsto_gram_map (L' := M.Sub Unit) (l := cofinite) ApproximableFamily.ev ApproximableFamily.val_apply2 ApproximableFamily.top_apply2
     (fun x y => ApproximableFamily.tendsto_val_inf_apply x y) ξ η
@@ -28,7 +28,7 @@ namespace SaturatedFiltration
 variable (c c' : SaturatedFiltration M) (f : ℕ)
 theorem genericFiber_generatedFiltration (s : OnePoint K) : (c.generatedFiltration Λ f).eval2 s = c.eval2 (point2 (Λ.exists_root_of_pow_eq f s)) := rfl
 theorem gram_generatedFiltration : pairing2 (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) = c.genericInner c' :=
-  tendsto_nhds_unique (tendsto_gram_genericFiber _ _)
+  tendsto_nhds_unique (tendsto_pairing_eval_cofinite _ _)
     ((c.tendsto_fiber_gram_generic_inner c').comp (Function.LeftInverse.injective (Λ.up_down2 f)).tendsto_cofinite)
 theorem localPairing_generatedFiltration (s : OnePoint K) (z : M.F) :
     ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) = c.localPairing (chartMatrix (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) / Λ.Q f := by
@@ -73,7 +73,7 @@ theorem gram_le_gram_genericFiber : pairing2 ξ η ≤ pairing2 (ξ.eval2 s) (η
 theorem dist_genericFiber_le : dist (ξ.eval2 s) (η.eval2 s) ≤ dist ξ η :=
   ((Filtration2.lipschitz_map (ApproximableFamily.ev s) (ApproximableFamily.val_apply2 s) (ApproximableFamily.top_apply2 s)).dist_le_mul ξ η).trans_eq (by simp)
 theorem tendsto_gram_genericFiber : Tendsto (fun s => pairing2 (ξ.eval2 s) (η.eval2 s)) cofinite (𝓝 (pairing2 ξ η)) :=
-  LocalModels.tendsto_gram_genericFiber ξ η
+  LocalModels.tendsto_pairing_eval_cofinite ξ η
 theorem genericFiber_box_of_gram_le (h : pairing2 (ξ.eval2 s) (η.eval2 s) ≤ pairing2 ξ η) : eval2 (ξ ⊞₂ η) s = ξ.eval2 s ⊞₂ η.eval2 s :=
   Filtration2.map_box_of_inner_eq _ _ _ ξ η (h.antisymm (gram_le_gram_genericFiber ξ η s))
 theorem ext_genericFiber (h : ∀ s, ξ.eval2 s = η.eval2 s) : ξ = η :=

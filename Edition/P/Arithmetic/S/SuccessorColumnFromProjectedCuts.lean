@@ -149,11 +149,11 @@ private theorem combined_scale_error_bounds {P Θ ε ρ t l J σ e d : ℝ} (ht 
   have hRhoPLeRhoPTSq : ρ * P ≤ ρ * P * t ^ 2 := le_mul_of_one_le_right (by positivity) hOneLeTSq
   have hA : 1 ≤ ρ * P := one_le_mul_of_one_le_of_one_le hρ hP
   have hOneLe23 : 1 ≤ l := by linarith
-  have hLowerBound : 0 ≤ l := by linarith
+  have hLamPos8 : 0 ≤ l := by linarith
   have hEpsCubeLeEps : ε ^ 3 ≤ ε := by
     have : ε ^ 2 ≤ 1 := by nlinarith
     nlinarith
-  have htPowSixLeEpsL : t ^ 6 ≤ ε * l := h6.trans (mul_le_mul_of_nonneg_right hEpsCubeLeEps hLowerBound)
+  have htPowSixLeEpsL : t ^ 6 ≤ ε * l := h6.trans (mul_le_mul_of_nonneg_right hEpsCubeLeEps hLamPos8)
   have hMillionLeTPowSix : 10 ^ 6 ≤ t ^ 6 := le_trans ht (le_self_pow₀ hOneLeT4 (by norm_num))
   have hEpsLLePEpsL : ε * l ≤ P * (ε * l) := le_mul_of_one_le_left (by linarith) hP
   subst he hd
@@ -206,8 +206,8 @@ private theorem combined_scale_error_bounds {P Θ ε ρ t l J σ e d : ℝ} (ht 
   have hEighteenPTSqLeL : 18 * P * t ^ 2 ≤ l := by linarith
   have hTwentyRhoPLeL : 20 * (ρ * P) ≤ l := by linarith
   have hNinePLeL : 9 * P ≤ l := by linarith
-  have hEighteenPTSqMulL := mul_le_mul_of_nonneg_right hEighteenPTSqLeL hLowerBound
-  have hlBoundMulL := mul_le_mul_of_nonneg_right hl hLowerBound
+  have hEighteenPTSqMulL := mul_le_mul_of_nonneg_right hEighteenPTSqLeL hLamPos8
+  have hlBoundMulL := mul_le_mul_of_nonneg_right hl hLamPos8
   have hTwentyRhoPMulLPow255 := mul_le_mul_of_nonneg_right hTwentyRhoPLeL (by positivity : 0 ≤ l ^ 255)
   have hNinePMulLPow255 := mul_le_mul_of_nonneg_right hNinePLeL (by positivity : 0 ≤ l ^ 255)
   have hAMulLTSq := mul_le_mul_of_nonneg_right hA (by positivity : 0 ≤ l * t ^ 2)
@@ -312,12 +312,12 @@ theorem successor_column (hPrimeParameterBounds2 : PrimeParameterBounds) (hScale
         _ ≤ _ := this
     · have hle : (s.budget n 10 (2 * n + 50 - k) : ℝ) ≤ (size n s 0 : ℕ) := by exact_mod_cast hBudgetMono (by omega)
       have hpos : (0 : ℝ) < s.budget n 10 (2 * n + 50 - k) := by exact_mod_cast (by omega : 0 < s.budget n 10 (2 * n + 50 - k))
-      have hLowerBound : 0 ≤ Real.log (size n s 0 : ℕ) := Real.log_nonneg (by
+      have hLamPos8 : 0 ≤ Real.log (size n s 0 : ℕ) := Real.log_nonneg (by
         exact_mod_cast le_trans (by norm_num : 1 ≤ 2) (s.two_le_budget n 10 (3 *       n + 51 - 0)))
       have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hadm.order
       have hLamLeJ : s.lam ≤ s.J := (le_self_pow₀ hOneLe23 (by norm_num)).trans hLamPowLeJ
       calc Real.log (s.budget n 10 (2 * n + 50 - k) : ℕ) ≤ Real.log (size n s 0 : ℕ) := Real.log_le_log hpos hle
-        _ ≤ 400 * n * Real.log (size n s 0 : ℕ) := le_mul_of_one_le_left hLowerBound (by linarith only [hn1])
+        _ ≤ 400 * n * Real.log (size n s 0 : ℕ) := le_mul_of_one_le_left hLamPos8 (by linarith only [hn1])
         _ ≤ s.J := by linarith only [hLogLt, hLevelScaleBound, hLamLeJ]
   have hShiftParams : ∀ p, ShiftModelParameters B.pointAtSix id (b p) (j + 1) (2 * (s.budget n 10 (2 * n + 49 - k) : ℝ)) s.J := fun p =>
     ⟨hPointAtSixNondegenerate.1, hPointAtSixNondegenerate, hbSpec p, hsize p⟩

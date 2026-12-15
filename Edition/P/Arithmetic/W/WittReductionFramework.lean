@@ -55,7 +55,7 @@ abbrev WittReductionVar (s m : ℕ) := (Option (Fin s) × Fin (m + 1)) ⊕ Fin s
 
 variable (p : ℕ) [Fact p.Prime]
 
-def wittVarWeight {s m : ℕ} : WittReductionVar s m → ℕ := Sum.elim (fun v => p ^ (v.2 : ℕ)) fun _ => 1
+def wittReductionWeight {s m : ℕ} : WittReductionVar s m → ℕ := Sum.elim (fun v => p ^ (v.2 : ℕ)) fun _ => 1
 
 def wittVarEval {s m : ℕ} {A : Type} [CommRing A] (u : WittVector p A) (u' : Fin s → WittVector p A)
     (t : Fin s → A) :
@@ -79,9 +79,9 @@ open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
 def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Submodule K R) (κ : ℕ)
-    (q : HasUniformTupleHeightBound R s m)
+    (q : ChartPolynomial R s m)
     (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ liftedSum : MvPolynomial (WittReductionVar s m) R, (∀ a, liftedSum.coeff a ∈ V) ∧ WeightedDegeneration (wittVarWeight p) κ liftedSum ∧
+  ∃ liftedSum : MvPolynomial (WittReductionVar s m) R, (∀ a, liftedSum.coeff a ∈ V) ∧ WeightedDegeneration (wittReductionWeight p) κ liftedSum ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (x u' : Fin s → WittVector p A)
         (u : WittVector p A)
       (x' t : Fin s → A), (∀ i, (x i).coeff 0 * x' i = 1) → IsUnit (u.coeff 0) →
@@ -91,18 +91,18 @@ def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Subm
           (x v.1).coeff (v.2 + 1) * x' v.1 ^ p ^ (v.2 + 1 : ℕ)) q =
         eval₂ f.toRingHom (wittVarEval p u u' t) liftedSum
 
-def TrivialExponentReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
-    (q : HasUniformTupleHeightBound R s m),
-  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (homogenizedWittCoeff p) W q → HasWittReduction p K V (2 * W) q 0 0 0
+def ZeroExponentWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
+    (q : ChartPolynomial R s m),
+  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → HasWittReduction p K V (2 * W) q 0 0 0
 
-def CoprimeExponentReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
-    (q : HasUniformTupleHeightBound R s m),
-  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (homogenizedWittCoeff p) W q → ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
+def PivotWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
+    (q : ChartPolynomial R s m),
+  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
     WeightedDegeneration (hHeightLe8 p i₀) N (wittPowerSubstitution p R m e i₀ q) → HasWittReduction p K V (4 * W) q e 0 (min N W)
 
-def UnitShiftReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
-    (q : HasUniformTupleHeightBound R s m),
-  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (homogenizedWittCoeff p) W q → ∀ e : Fin s → ℤ, HasWittReduction p K V (2 * W) q e 1 W
+def UnitShiftWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
+    (q : ChartPolynomial R s m),
+  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ e : Fin s → ℤ, HasWittReduction p K V (2 * W) q e 1 W
 
 def TruncatedWittNormalization : Prop := ∀ (A : Type) [CommRing A] [CharP A p] (m : ℕ) (e : ℤ)
     (x u u' : WittVector p A) (x' a : A),
@@ -120,11 +120,11 @@ def WeightedHomogenization2 : Prop := ∀ (R A ι κ : Type) [CommRing R] [CommR
       C (q.coeff b) * X i₀ ^ (N - Finsupp.weight d b) *
     ∏ v ∈ b.support, G v ^ b v)
 
-def TrivialReductionFromHomogenization : Prop := WeightedHomogenization2 → TrivialExponentReduction p K
+def ZeroReductionOfWeightedHomogenization : Prop := WeightedHomogenization2 → ZeroExponentWittReduction p K
 
-def CoprimeReductionFromLemmas : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → CoprimeExponentReduction p K
+def PivotReductionOfNormalization : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → PivotWittReduction p K
 
-def UnitReductionFromLemmas : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → UnitShiftReduction p K
+def ShiftReductionOfNormalization : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → UnitShiftWittReduction p K
 
 end ArithmeticCore.UniformSelection.Approximation3
 
@@ -136,7 +136,7 @@ section
 
 namespace ArithmeticCore.UniformSelection.Approximation3
 
-theorem coeff_eq_iff_truncate_eq {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A] (m : ℕ)
+theorem coeff_eq_iff_truncate_succ_eq {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A] (m : ℕ)
     (x y : WittVector p A) :
     (∀ j ≤ m, x.coeff j = y.coeff j) ↔ WittVector.truncate (m + 1) x =
         WittVector.truncate (m + 1) y := by
@@ -160,7 +160,7 @@ theorem to_nat_mod_pow_eq_residue_add_neg (e : ℤ) {p : ℕ} (hp : 0 < p) (m : 
   congr 1
   linarith
 
-theorem unit_twist_identity {R : Type} [CommRing R] {X u' v c a w y : R} {N P r : ℕ}
+theorem mul_eq_pow_mul_of_unit_power_eq {R : Type} [CommRing R] {X u' v c a w y : R} {N P r : ℕ}
     (h : X * (c * v) ^ N = (c * v) ^ P * u') (hWitness : v ^ P = v ^ (r + N)) (hc : c * a = 1)
     (hw : v * w = 1) :
     y * X = v ^ r * (y * c ^ P * a ^ N * u') := by
@@ -180,9 +180,9 @@ theorem truncated_witt_normalization : ∀ (p : ℕ) [Fact p.Prime], TruncatedWi
   generalize WittVector.teichmuller p a * u = v at key hTeichMulConstCoeff ⊢
   generalize u.coeff 0 = c at key hu ⊢
   subst key
-  rw [coeff_eq_iff_truncate_eq] at h ⊢
+  rw [coeff_eq_iff_truncate_succ_eq] at h ⊢
   simp only [map_mul, map_pow] at h ⊢
-  refine unit_twist_identity (w := WittVector.truncate (m + 1) v ^ (p ^ m - 1)) h ?_ ?_ ?_
+  refine mul_eq_pow_mul_of_unit_power_eq (w := WittVector.truncate (m + 1) v ^ (p ^ m - 1)) h ?_ ?_ ?_
   · rw [← map_pow, ← map_pow, WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff e.toNat,
         WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff (_ + _),
       to_nat_mod_pow_eq_residue_add_neg e hp m]
@@ -199,7 +199,7 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.Approximation3
 open MvPolynomial
 
-theorem weight_eq_sum_support2 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) :
+theorem weight_eq_sum_mul3 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) :
     Finsupp.weight d b = ∑ v ∈ b.support, d v * b v := by
   rw [Finsupp.weight_apply, Finsupp.sum]
   exact Finset.sum_congr rfl fun v _ => by rw [smul_eq_mul, mul_comm]
@@ -215,7 +215,7 @@ theorem ArithmeticCore.UniformSelection.Approximation3.weighted_homogenization :
   have hz : z i₀ ^ N = z i₀ ^ (N - Finsupp.weight d b) * ∏ v ∈ b.support, (z i₀ ^ d v) ^ b v := by
     rw [Finset.prod_congr rfl (fun v _ => (pow_mul (z i₀) (d v) (b v)).symm),
         Finset.prod_pow_eq_pow_sum,
-      ← ArithmeticCore.UniformSelection.Approximation3.weight_eq_sum_support2, ← pow_add, Nat.sub_add_cancel (hq b hb)]
+      ← ArithmeticCore.UniformSelection.Approximation3.weight_eq_sum_mul3, ← pow_add, Nat.sub_add_cancel (hq b hb)]
   have hG' : ∏ v ∈ b.support, eval₂ f z (G v) ^ b v =
       (∏ v ∈ b.support, (z i₀ ^ d v) ^ b v) * ∏ v ∈ b.support, y v ^ b v := by
     rw [← Finset.prod_mul_distrib]
@@ -249,11 +249,11 @@ theorem frobenius_substitution_eq_monomial {R : Type} [CommRing R] {s m : ℕ} (
     mul_one]
 
 theorem frobenius_substitution_weight {s m : ℕ} (v : Fin s × Fin m) :
-    Finsupp.weight (wittVarWeight p) (frobeniusSubstitutionExponent p v) = 2 * p ^ (v.2 + 1 : ℕ) := by
-  simp [frobeniusSubstitutionExponent, map_add, Finsupp.weight_apply, wittVarWeight, Fin.val_succ]
+    Finsupp.weight (wittReductionWeight p) (frobeniusSubstitutionExponent p v) = 2 * p ^ (v.2 + 1 : ℕ) := by
+  simp [frobeniusSubstitutionExponent, map_add, Finsupp.weight_apply, wittReductionWeight, Fin.val_succ]
   ring
 
-theorem bind_frobenius_eq_sum_monomials {R : Type} [CommRing R] {s m : ℕ} (q : HasUniformTupleHeightBound R s m) :
+theorem bind_frobenius_eq_sum_monomials {R : Type} [CommRing R] {s m : ℕ} (q : ChartPolynomial R s m) :
     bind₁ (frobeniusSubstitution p) q =
       ∑ b ∈ q.support, monomial (∑ v ∈ b.support, b v • frobeniusSubstitutionExponent p v) (q.coeff b) := by
   conv_lhs => rw [q.as_sum]
@@ -263,7 +263,7 @@ theorem bind_frobenius_eq_sum_monomials {R : Type} [CommRing R] {s m : ℕ} (q :
     C_mul_monomial, mul_one]
 
 theorem bind_frobenius_coeff_mem {K R : Type} [Field K] [CommRing R] [Algebra K R] {s m : ℕ}
-    (V : Submodule K R) (q : HasUniformTupleHeightBound R s m) (hq : ∀ b, q.coeff b ∈ V) (a : WittReductionVar s m →₀ ℕ) :
+    (V : Submodule K R) (q : ChartPolynomial R s m) (hq : ∀ b, q.coeff b ∈ V) (a : WittReductionVar s m →₀ ℕ) :
     (bind₁ (frobeniusSubstitution p) q).coeff a ∈ V := by
   rw [bind_frobenius_eq_sum_monomials, coeff_sum]
   refine Submodule.sum_mem _ fun b _ => ?_
@@ -272,9 +272,9 @@ theorem bind_frobenius_coeff_mem {K R : Type} [Field K] [CommRing R] [Algebra K 
   · exact hq b
   · exact V.zero_mem
 
-theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : HasUniformTupleHeightBound R s m)
-    (hW : WeightedDegeneration (homogenizedWittCoeff p) W q) :
-    WeightedDegeneration (wittVarWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
+theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : ChartPolynomial R s m)
+    (hW : WeightedDegeneration (chartVariableWeight p) W q) :
+    WeightedDegeneration (wittReductionWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
   intro a ha
   rw [bind_frobenius_eq_sum_monomials] at ha
   obtain ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp (support_sum ha)
@@ -282,7 +282,7 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : H
   refine le_trans ?_ (Nat.mul_le_mul_left 2 (hW b hb))
   rw [Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun v _ => ?_
-  rw [map_nsmul, frobenius_substitution_weight, smul_eq_mul, smul_eq_mul, homogenizedWittCoeff]
+  rw [map_nsmul, frobenius_substitution_weight, smul_eq_mul, smul_eq_mul, chartVariableWeight]
   calc b v * (2 * p ^ (v.2 + 1 : ℕ)) = 2 * (b v * (1 * p ^ (v.2 + 1 : ℕ))) := by ring
     _ ≤ 2 * (b v * ((v.2 + 1 : ℕ) * p ^ (v.2 + 1 : ℕ))) := by
       gcongr
@@ -291,7 +291,7 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : H
 end ArithmeticCore.UniformSelection.Approximation3
 
 theorem ArithmeticCore.UniformSelection.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
-    ArithmeticCore.UniformSelection.Approximation3.TrivialReductionFromHomogenization p K := by
+    ArithmeticCore.UniformSelection.Approximation3.ZeroReductionOfWeightedHomogenization p K := by
   intro p _ K _ _ _ R _ _ s m W V q hq hW
   refine ⟨MvPolynomial.bind₁ (ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution p) q,
     ArithmeticCore.UniformSelection.Approximation3.bind_frobenius_coeff_mem p V q hq,

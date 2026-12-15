@@ -1,0 +1,43 @@
+/- Reading edition
+Combines bounds for integral representatives, infinite places, shears and related
+arithmetic quantities to establish the factorization statement with an explicit height
+threshold.
+-/
+
+import P.Arithmetic.P.ProjectiveHeightFromNormFormula
+import P.Arithmetic.S.SmallIntegralRepresentativesFromHeight
+import P.Arithmetic.I.InfinitePlaceLowerBoundFromHeight
+import P.Arithmetic.B.BoundedShearSelection
+import P.Arithmetic.B.BinaryFormShearIdentities
+import P.Arithmetic.S.SquarefreenessUnderShearing
+import P.Arithmetic.S.ShearedFormCoefficientHouseBound
+import P.Arithmetic.B.BinaryDehomogenizationCoefficients
+import P.Arithmetic.S.SquarefreeDehomogenizationSeparability
+import P.Arithmetic.S.SeparablePolynomialBezoutHeight
+import P.Arithmetic.P.PowerBalancingViaInfinitePlaces
+import P.Arithmetic.B.BinaryFormEvaluationRadicalBound
+import P.Arithmetic.P.ProjectiveValuationLossInvariance
+import P.Arithmetic.S.ShearValuationLossInvariance
+import P.Arithmetic.H.HomogeneousEvaluationHouseBound
+import P.Arithmetic.S.ShearedFormReductionFromIntegralBounds
+import P.Arithmetic.B.BinaryFormBezoutHeightReduction
+import P.Arithmetic.B.BoundedRelationsFromShearEstimates
+import P.Arithmetic.S.ShearedFormRelationVanishing
+import P.Arithmetic.S.ShearedDataHeightThresholdBounds
+import P.Arithmetic.S.ShearedFormLogarithmicErrorBounds
+import P.Arithmetic.S.ShearedNumeratorLogNormLowerBound
+import P.Arithmetic.S.ShearedFormHeightThresholdEstimates
+import P.Arithmetic.F.FactorizationFromBoundedRelationData
+import P.Arithmetic.H.HeightFromNormAndFinitePlaces
+
+namespace ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.F
+
+theorem factorization_statement2 : IntegralTupleConstruction factorizationConstant :=
+  factorization_of_components (small_representatives_from_height minkowski_small_ideal_element (projective_height_of_quotient_formula height_norm_formula))
+    (place_lower_bound_from_height (projective_height_of_quotient_formula height_norm_formula)) exists_bounded_good_shear shear_identities (squarefree_shear_of_identities shear_identities) shear_coeff_log_house_bound
+    (binary_bezout_from_univariate_bounds dehomogenize_coeff_and_map dehomogenize_degree_and_separable separable_bezout_height_bound) loss_eq_of_cross_mul_eq (loss_shear_of_shear_identities shear_identities)
+    (power_balancing_from_ideal_bounds minkowski_small_ideal_element log_house_properties2) eval_radical_le_loss_add_log_norm homogeneous_eval_log_house_bound sheared_form_reduction_of_bounds bounded_relations_of_shear_estimates
+    sheared_constraint_vanishing shear_algebra sheared_error_bound_of_logHouse sheared_norm_bound_of_integral_size sheared_size_bounds_of_logHouse
+
+end ArithmeticCore.SquarefreeHomogeneousForm

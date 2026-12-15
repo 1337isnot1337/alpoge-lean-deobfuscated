@@ -1,0 +1,21 @@
+/- Reading edition
+Combines saturated filtration estimates with the block torus hypothesis to derive the row
+Gram bound under transport and action assumptions.
+-/
+
+import P.NumberFields.R.RowInterpolationWitnessReduction
+import P.NumberFields.P.PairedRowShearsAndTwoRowGramBounds
+import P.NumberFields.I.InterlacingTailGramReduction
+import P.NumberFields.R.RayCutDecompositionAndFrobenius
+import P.NumberFields.D.DepthWeightFiltrationTransport
+import P.NumberFields.D.DefectPowersAndIndexedOrbitWords
+
+namespace ArithmeticCore.NumberFields
+
+theorem row_gram_bound_of_block_torus : RowGramBoundOfBlockTorus :=
+  AuxiliaryEstimates.SaturatedFiltration.row_gram_bound_of_depth_reduction AuxiliaryEstimates.SaturatedFiltration.row_gram_bound_of_exact_inputs AuxiliaryEstimates.SaturatedFiltration.exact_row_bound_of_witness
+    AuxiliaryEstimates.SaturatedFiltration.saturated_filtration_additivity AuxiliaryEstimates.SaturatedFiltration.saturation_of_equal_paired_weights AuxiliaryEstimates.SaturatedFiltration.scaled_depth_witness_of_pair_witness
+        AuxiliaryEstimates.SaturatedFiltration.transvection_step_holds
+    AuxiliaryEstimates.SaturatedFiltration.depth_witness_of_identity_frame AuxiliaryEstimates.packed_of_teichmuller_word_congr
+
+end ArithmeticCore.NumberFields

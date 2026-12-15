@@ -34,7 +34,7 @@ def complexDimension2 : ℕ := (ad L ℝ J₀).rank / 2
 
 abbrev Frame2 := Fin n → Fin (complexDimension2 L J₀) → ℂ
 
-def IsFrame2 (J : Fin n → ℝ) (B : Frame2 L J₀) : Prop :=
+def IsAdaptedFrame2 (J : Fin n → ℝ) (B : Frame2 L J₀) : Prop :=
   J ∈ hermitianDomain2 L J₀ ∧ (ad L ℝ J).map ofReal * Matrix.of B = I • Matrix.of B ∧ (Matrix.of B).rank = complexDimension2 L J₀
 
 def act2 (γ : GL (Fin n) ℤ) (J : Fin n → ℝ) : Fin n → ℝ := (γ.1.map (Int.cast : ℤ → ℝ)) *ᵥ J
@@ -49,17 +49,17 @@ def IsArithmeticSubgroup (Γ : Subgroup (GL (Fin n) ℤ)) : Prop :=
 variable (Γ : Subgroup (GL (Fin n) ℤ))
 
 structure IsForm2 (k : ℕ) (f : Frame2 L J₀ → ℂ) : Prop where
-  holo : AnalyticOn ℂ f {B | ∃ J, IsFrame2 L J₀ J B}
-  wt : ∀ J B, IsFrame2 L J₀ J B → ∀ g : Matrix (Fin (complexDimension2 L J₀)) (Fin (complexDimension2 L J₀)) ℂ, g.det ≠ 0 →
+  holo : AnalyticOn ℂ f {B | ∃ J, IsAdaptedFrame2 L J₀ J B}
+  wt : ∀ J B, IsAdaptedFrame2 L J₀ J B → ∀ g : Matrix (Fin (complexDimension2 L J₀)) (Fin (complexDimension2 L J₀)) ℂ, g.det ≠ 0 →
     f (Matrix.of B * g) * g.det ^ k = f B
-  inv : ∀ γ ∈ Γ, ∀ J B, IsFrame2 L J₀ J B →
+  inv : ∀ γ ∈ Γ, ∀ J B, IsAdaptedFrame2 L J₀ J B →
     f (γ.1.map (Int.cast : ℤ → ℂ) * Matrix.of B) = f B
-  bdd : ∃ C : ℝ, ∀ J B, IsFrame2 L J₀ J B →
+  bdd : ∃ C : ℝ, ∀ J B, IsAdaptedFrame2 L J₀ J B →
     ‖f B‖ ^ 2 * ‖((Matrix.of B)ᴴ * killingMatrix2 L ℂ * Matrix.of B).det‖ ^ k ≤ C
 
 def Closed2 (W : Set (Fin n → ℝ)) : Prop :=
   ∃ T : Set (Frame2 L J₀ → ℂ), (∀ f ∈ T, ∃ k, IsForm2 L J₀ Γ k f) ∧
-    W = {J ∈ hermitianDomain2 L J₀ | ∀ f ∈ T, ∀ B, IsFrame2 L J₀ J B → f B = 0}
+    W = {J ∈ hermitianDomain2 L J₀ | ∀ f ∈ T, ∀ B, IsAdaptedFrame2 L J₀ J B → f B = 0}
 
 def Subvariety2 (W : Set (Fin n → ℝ)) : Prop :=
   Closed2 L J₀ Γ W ∧ W.Nonempty ∧

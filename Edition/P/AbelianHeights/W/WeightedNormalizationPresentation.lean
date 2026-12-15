@@ -164,10 +164,10 @@ private lemma component_zero_of_grading {τ A B : Type*} [CommRing A] [CommRing 
     (hG : G.comp f = ι.comp ((Polynomial.mapRingHom f).comp (weightGrading W).toRingHom))
     {P : MvPolynomial τ ℚ} (hP : f P = 0) (m : ℕ) :
     f (weightedHomogeneousComponent W m P) = 0 := by
-  have hG3 := DFunLike.congr_fun hG P
+  have hEvalP := DFunLike.congr_fun hG P
   simp only [RingHom.comp_apply, hP, map_zero, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-    Polynomial.coe_mapRingHom] at hG3
-  have : (weightGrading W P).map f = 0 := hι (by rw [← hG3, map_zero])
+    Polynomial.coe_mapRingHom] at hEvalP
+  have : (weightGrading W P).map f = 0 := hι (by rw [← hEvalP, map_zero])
   rw [← weightGrading_coeff, ← Polynomial.coeff_map, this, Polynomial.coeff_zero]
 
 section Presentation
@@ -213,9 +213,9 @@ private lemma presentation_ker_comap :
 private lemma exists_monic_in_presentation_ker (y : η) :
     ∃ q : Polynomial (MvPolynomial σ ℚ), q.Monic ∧
       q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ RingHom.ker (evalIntegralClosure 𝔭 gradedPiece) := by
-  obtain ⟨p, hpPow, hpe⟩ := (gradedPiece y).2
+  obtain ⟨p, hpLifts, hpe⟩ := (gradedPiece y).2
   obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
-    (Polynomial.mem_lifts_of_surjective Ideal.Quotient.mk_surjective p) hpPow
+    (Polynomial.mem_lifts_of_surjective Ideal.Quotient.mk_surjective p) hpLifts
   refine ⟨q, hqm, ?_⟩
   have hcomp : (evalIntegralClosure 𝔭 gradedPiece).comp (rename Sum.inl).toRingHom =
       (algebraMap _ _).comp (Ideal.Quotient.mk 𝔭) := RingHom.ext (presentation_rename_inl 𝔭 gradedPiece)
@@ -286,11 +286,11 @@ private lemma presentation_ker_homogeneous [𝔭.IsPrime] (w : σ → ℕ) (wt :
 end Presentation
 
 theorem weighted_normalization_presentation : NormalizationPresentationOfPrereqs := by
-  intro hfin hRatioBound σ _ w 𝔭 hPrime hhom
-  obtain ⟨hCongr3, -, hic, -⟩ := hfin ℚ (MvPolynomial σ ℚ ⧸ 𝔭)
+  intro hfin hRing σ _ w 𝔭 hPrime hhom
+  obtain ⟨hFinite, -, hic, -⟩ := hfin ℚ (MvPolynomial σ ℚ ⧸ 𝔭)
     (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭))
-  obtain ⟨coneGenerators, hInvGen⟩ := hCongr3.fg_top
-  choose h d hh hNotMem8 T s hs hsum hint using fun g : coneGenerators => hRatioBound σ w 𝔭 hhom (g : _) g.1.2
+  obtain ⟨coneGenerators, hInvGen⟩ := hFinite.fg_top
+  choose h d hh hNotMem8 T s hs hsum hint using fun g : coneGenerators => hRing σ w 𝔭 hhom (g : _) g.1.2
   let gradedPiece (y : Σ g : coneGenerators, T g) :
       integralClosure (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) :=
     ⟨quotientFractionMap2 𝔭 (s y.1 y.2) / quotientFractionMap2 𝔭 (h y.1), hint y.1 y.2 y.2.2⟩

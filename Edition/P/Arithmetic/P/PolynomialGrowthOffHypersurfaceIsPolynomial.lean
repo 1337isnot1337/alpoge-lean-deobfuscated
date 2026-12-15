@@ -30,10 +30,10 @@ private theorem finite_zeros_on_line {N : Type*} (P : MvPolynomial N ℂ) (b d :
     (h : MvPolynomial.eval (b + s₀ • d) P ≠ 0) :
     {s : ℂ | MvPolynomial.eval (b + s • d) P = 0}.Finite := by
   obtain ⟨Q, hQ⟩ := exists_poly_eval_on_line P b d
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rintro rfl
     exact h (by simpa using (hQ s₀).symm)
-  refine (Polynomial.finite_setOfPred_isRoot hQNonneg).subset fun s hs => ?_
+  refine (Polynomial.finite_setOfPred_isRoot hQNeZero).subset fun s hs => ?_
   simpa [Polynomial.IsRoot.def, hQ] using hs
 
 private theorem exists_polynomial_on_line_of_growth_bound {N : Type*} [Fintype N] {δ : MvPolynomial N ℂ}
@@ -47,7 +47,7 @@ private theorem exists_polynomial_on_line_of_growth_bound {N : Type*} [Fintype N
   have hD0 : D ≠ 0 := by
     rintro rfl
     exact hs₀ (by simpa using (hD s₀).symm)
-  have hDataZ : ∀ s, s ∉ D.roots.toFinset ↔ MvPolynomial.eval (b + s • u) δ ≠ 0 := by
+  have hNotRootIff : ∀ s, s ∉ D.roots.toFinset ↔ MvPolynomial.eval (b + s • u) δ ≠ 0 := by
     intro s
     simp [Polynomial.mem_roots hD0, ← hD]
   have hC : 0 ≤ C := by
@@ -58,11 +58,11 @@ private theorem exists_polynomial_on_line_of_growth_bound {N : Type*} [Fintype N
   have hSAux : Differentiable ℂ (fun s : ℂ => b + s • u) :=
     (differentiable_const b).add (differentiable_id.smul_const u)
   have hdiff : DifferentiableOn ℂ (fun s => e (b + s • u)) (↑D.roots.toFinset)ᶜ :=
-    he.comp hSAux.differentiableOn fun s hs => (hDataZ s).1 hs
+    he.comp hSAux.differentiableOn fun s hs => (hNotRootIff s).1 hs
   have hbound : ∀ s ∉ D.roots.toFinset,
       ‖e (b + s • u)‖ ≤ C * (1 + ‖b‖ + ‖u‖) ^ K * (1 + ‖s‖) ^ K := by
     intro s hs
-    refine (hb _ ((hDataZ s).1 hs)).trans ?_
+    refine (hb _ ((hNotRootIff s).1 hs)).trans ?_
     rw [mul_assoc, ← mul_pow]
     gcongr
     calc 1 + ‖b + s • u‖ ≤ 1 + (‖b‖ + ‖s‖ * ‖u‖) := by
@@ -71,7 +71,7 @@ private theorem exists_polynomial_on_line_of_growth_bound {N : Type*} [Fintype N
       _ ≤ (1 + ‖b‖ + ‖u‖) * (1 + ‖s‖) := by
           nlinarith [mul_nonneg (norm_nonneg b) (norm_nonneg s), norm_nonneg u, norm_nonneg s]
   obtain ⟨q, hq, hqBound2⟩ := eq_poly_off_finite_of_growth hdiff hbound
-  exact ⟨q, hq, fun s hs => hqBound2 s ((hDataZ s).2 hs)⟩
+  exact ⟨q, hq, fun s hs => hqBound2 s ((hNotRootIff s).2 hs)⟩
 
 private theorem update_eq_update_zero_add_single {N : Type*} [DecidableEq N] (w : N → ℂ) (j : N) (x : ℂ) :
     Function.update w j x = Function.update w j 0 + x • Pi.single j 1 := by
@@ -115,20 +115,20 @@ private theorem eq_lagrange_interpolation_coord {N : Type*} [DecidableEq N] {δ 
     e w = ∑ m, e (Function.update w j (t m)) * (Lagrange.basis Finset.univ t m).eval (w j) := by
   obtain ⟨q, hq, hqBound2⟩ := hl (Function.update w j 0) (Pi.single j 1) (w j)
     (by rwa [← update_eq_update_zero_add_single, Function.update_eq_self])
-  have hEvalAux8 : ∀ x, MvPolynomial.eval (Function.update w j x) δ ≠ 0 →
+  have hUpdateEval : ∀ x, MvPolynomial.eval (Function.update w j x) δ ≠ 0 →
       e (Function.update w j x) = q.eval x := fun x hx => by
     rw [update_eq_update_zero_add_single] at hx ⊢
     exact hqBound2 x hx
-  have hdeg : q.degree < ((Finset.univ : Finset (Fin (K + 1))).card : WithBot ℕ) := by
+  have hDegreeLtCard : q.degree < ((Finset.univ : Finset (Fin (K + 1))).card : WithBot ℕ) := by
     rw [Finset.card_univ, Fintype.card_fin]
     exact Polynomial.degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_of_le hq)
-  have key := congrArg (Polynomial.eval (w j)) (Lagrange.eq_interpolate (s := Finset.univ) ht.injOn hdeg)
+  have key := congrArg (Polynomial.eval (w j)) (Lagrange.eq_interpolate (s := Finset.univ) ht.injOn hDegreeLtCard)
   rw [Lagrange.interpolate_apply, Polynomial.eval_finsetSum] at key
-  have hw' := hEvalAux8 (w j) (by rwa [Function.update_eq_self])
+  have hw' := hUpdateEval (w j) (by rwa [Function.update_eq_self])
   rw [Function.update_eq_self] at hw'
   rw [hw', key]
   refine Finset.sum_congr rfl fun m _ => ?_
-  rw [Polynomial.eval_mul, Polynomial.eval_C, hEvalAux8 (t m) (hwt m)]
+  rw [Polynomial.eval_mul, Polynomial.eval_C, hUpdateEval (t m) (hwt m)]
 
 private theorem exists_poly_on_coordinate_slice {N : Type*} [DecidableEq N] {δ : MvPolynomial N ℂ}
     {e : (N → ℂ) → ℂ} {K : ℕ}
@@ -147,7 +147,7 @@ private theorem exists_poly_on_coordinate_slice {N : Type*} [DecidableEq N] {δ 
     rintro c ⟨w₀, hw₀, hδ₀⟩
     have hfin : {x : ℂ | MvPolynomial.eval (Function.update w₀ j 0 + x • Pi.single j 1) δ = 0}.Finite :=
       finite_zeros_on_line δ _ _ (s₀ := w₀ j) (by rwa [← update_eq_update_zero_add_single, Function.update_eq_self])
-    obtain ⟨t, ht, htLt⟩ : ∃ t : Fin (K + 1) → ℂ, Function.Injective t ∧
+    obtain ⟨t, ht, hSamples⟩ : ∃ t : Fin (K + 1) → ℂ, Function.Injective t ∧
         ∀ m, MvPolynomial.eval (Function.update w₀ j (t m)) δ ≠ 0 := by
       let f := hfin.infinite_compl.natEmbedding
       refine ⟨fun m => f m, fun a b h => Fin.val_injective (f.injective (Subtype.ext h)), fun m => ?_⟩
@@ -155,7 +155,7 @@ private theorem exists_poly_on_coordinate_slice {N : Type*} [DecidableEq N] {δ 
       rw [update_eq_update_zero_add_single]
       exact this
     choose P hP using fun m => ih (Function.update w₀ j (t m))
-      ⟨Function.update w₀ j (t m), fun _ _ => rfl, htLt m⟩
+      ⟨Function.update w₀ j (t m), fun _ _ => rfl, hSamples m⟩
     let R : MvPolynomial N ℂ := ∑ m, MvPolynomial.bind₁
       (Function.update MvPolynomial.X j (MvPolynomial.C (t m))) (P m) *
         Polynomial.aeval (MvPolynomial.X j) (Lagrange.basis Finset.univ t m)
@@ -163,7 +163,7 @@ private theorem exists_poly_on_coordinate_slice {N : Type*} [DecidableEq N] {δ 
         (Lagrange.basis Finset.univ t m).eval (w j) := by
       intro w
       simp only [R, map_sum, map_mul, eval_bind_update_const, eval_aeval_X]
-    have hSliceIff : ∀ w : N → ℂ, (∀ i ∉ insert j S, w i = c i) → ∀ m, ∀ i ∉ S,
+    have hUpdateCoords : ∀ w : N → ℂ, (∀ i ∉ insert j S, w i = c i) → ∀ m, ∀ i ∉ S,
         Function.update w j (t m) i = Function.update w₀ j (t m) i := by
       intro w hw m i hi
       by_cases hij : i = j
@@ -173,13 +173,13 @@ private theorem exists_poly_on_coordinate_slice {N : Type*} [DecidableEq N] {δ 
     have h1 : ∀ w : N → ℂ, (∀ i ∉ insert j S, w i = c i) → MvPolynomial.eval w δ ≠ 0 →
         (∀ m, MvPolynomial.eval (Function.update w j (t m)) δ ≠ 0) →
           e w = MvPolynomial.eval w R := by
-      intro w hw hDeltaStep hDeltaT
-      rw [eq_lagrange_interpolation_coord hl ht j hDeltaStep hDeltaT, hR]
+      intro w hw hDeltaStep hiNotMem
+      rw [eq_lagrange_interpolation_coord hl ht j hDeltaStep hiNotMem, hR]
       refine Finset.sum_congr rfl fun m _ => ?_
-      rw [hP m _ (hSliceIff w hw m) (hDeltaT m)]
+      rw [hP m _ (hUpdateCoords w hw m) (hiNotMem m)]
     refine ⟨R, fun w hw hDeltaStep => ?_⟩
     obtain ⟨d, hd⟩ : ∃ d, d = w₀ - w := ⟨_, rfl⟩
-    have hVariance : w + d = w₀ := by rw [hd]; abel
+    have hAddDirection : w + d = w₀ := by rw [hd]; abel
     have hSAux : ∀ s : ℂ, ∀ i ∉ insert j S, (w + s • d) i = c i := by
       intro s i hi
       simp [hd, hw i hi, hw₀ i hi]
@@ -187,22 +187,22 @@ private theorem exists_poly_on_coordinate_slice {N : Type*} [DecidableEq N] {δ 
       finite_zeros_on_line δ w d (s₀ := 0) (by simpa using hDeltaStep)
     have hB : ∀ m, {s : ℂ | MvPolynomial.eval
         (Function.update w j (t m) + s • Function.update d j 0) δ = 0}.Finite := fun m =>
-      finite_zeros_on_line δ _ _ (s₀ := 1) (by rw [← update_line_eq_line_update, one_smul, hVariance]; exact htLt m)
+      finite_zeros_on_line δ _ _ (s₀ := 1) (by rw [← update_line_eq_line_update, one_smul, hAddDirection]; exact hSamples m)
     obtain ⟨q, -, hq⟩ := hl w d 0 (by simpa using hDeltaStep)
     obtain ⟨Q, hQ⟩ := exists_poly_eval_on_line R w d
-    have hqLeQ : q = Q := by
+    have hqEqQ : q = Q := by
       refine Polynomial.eq_of_infinite_eval_eq q Q
         ((hB0.union (Set.finite_iUnion hB)).infinite_compl.mono fun s hs => ?_)
       simp only [Set.mem_compl_iff, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq, not_or,
         not_exists] at hs
-      obtain ⟨hs0, hOff2⟩ := hs
-      have hStep3 : ∀ m, MvPolynomial.eval (Function.update (w + s • d) j (t m)) δ ≠ 0 := fun m => by
-        rw [update_line_eq_line_update]; exact hOff2 m
+      obtain ⟨hs0, hsAvoid⟩ := hs
+      have hSampleEvalNeZero : ∀ m, MvPolynomial.eval (Function.update (w + s • d) j (t m)) δ ≠ 0 := fun m => by
+        rw [update_line_eq_line_update]; exact hsAvoid m
       show q.eval s = Q.eval s
-      rw [← hq s hs0, hQ, h1 _ (hSAux s) hs0 hStep3]
+      rw [← hq s hs0, hQ, h1 _ (hSAux s) hs0 hSampleEvalNeZero]
     have h0 := hq 0 (by simpa using hDeltaStep)
     simp only [zero_smul, add_zero] at h0
-    rw [h0, hqLeQ, hQ, zero_smul, add_zero]
+    rw [h0, hqEqQ, hQ, zero_smul, add_zero]
 
 theorem eq_poly_of_holomorphic_growth {N : Type*} [Fintype N] {δ : MvPolynomial N ℂ} (hδ : δ ≠ 0)
     {e : (N → ℂ) → ℂ} (he : DifferentiableOn ℂ e {w | MvPolynomial.eval w δ ≠ 0}) {C : ℝ} {K : ℕ}

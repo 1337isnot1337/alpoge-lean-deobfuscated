@@ -27,7 +27,7 @@ theorem exists_place_pow_ge_ideal_norm {F : Type*} [Field F] [NumberField F] {I 
       _ ≤ I⁻¹ * I := mul_le_mul_right hSI _
       _ = 1 := inv_mul_cancel₀ hI
   obtain ⟨J₀, hJ₀⟩ := FractionalIdeal.le_one_iff_exists_coeIdeal.mp hJ1
-  have hJZeroNonneg : J₀ ≠ ⊥ := by
+  have hJNeBot : J₀ ≠ ⊥ := by
     rintro rfl
     apply hS0
     rw [← hIJ, ← hJ₀, FractionalIdeal.coeIdeal_bot, mul_zero]
@@ -35,9 +35,9 @@ theorem exists_place_pow_ge_ideal_norm {F : Type*} [Field F] [NumberField F] {I 
     rw [← FractionalIdeal.absNorm_span_singleton (𝓞 F), ← hS, ← hIJ, map_mul, ← hJ₀,
       FractionalIdeal.coeIdeal_absNorm]
     have h1 : (1 : ℚ) ≤ (Ideal.absNorm J₀ : ℚ) := by
-      exact_mod_cast Nat.one_le_iff_ne_zero.mpr (fun h => hJZeroNonneg (Ideal.absNorm_eq_zero_iff.mp h))
+      exact_mod_cast Nat.one_le_iff_ne_zero.mpr (fun h => hJNeBot (Ideal.absNorm_eq_zero_iff.mp h))
     exact le_mul_of_one_le_right (FractionalIdeal.absNorm_nonneg I) h1
-  obtain ⟨v, -, hWitness⟩ := Finset.exists_max_image Finset.univ (fun w : InfinitePlace F => w b)
+  obtain ⟨v, -, hPlaceMax⟩ := Finset.exists_max_image Finset.univ (fun w : InfinitePlace F => w b)
     Finset.univ_nonempty
   refine ⟨v, ?_⟩
   calc ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ((|Algebra.norm ℚ b| : ℚ) : ℝ) := by
@@ -45,7 +45,7 @@ theorem exists_place_pow_ge_ideal_norm {F : Type*} [Field F] [NumberField F] {I 
     _ = ∏ w : InfinitePlace F, w b ^ mult w := by rw [prod_eq_abs_norm]
     _ ≤ ∏ w : InfinitePlace F, v b ^ mult w := by
         gcongr with w
-        exact hWitness w (Finset.mem_univ w)
+        exact hPlaceMax w (Finset.mem_univ w)
     _ = v b ^ finrank ℚ F := by rw [Finset.prod_pow_eq_pow_sum, sum_mult_eq]
 
 end ArithmeticCore.NumberFields

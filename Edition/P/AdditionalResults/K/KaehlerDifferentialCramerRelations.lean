@@ -24,7 +24,7 @@ theorem kaehler_eq_zero_of_derivations_vanish [Algebra.FormallySmooth A B] [Alge
     (d : ι → Derivation A B H) (hDetOne5 : (Matrix.of fun a j ↦ d a (x j)).det ≠ 0)
     (ω : Ω[B⁄A]) (hω : ∀ a, (d a).liftKaehlerDifferential ω = 0) : ω = 0 := by
   have : IsDomain B := hinj.isDomain (algebraMap B H)
-  obtain ⟨bas, transcendence_basis_scaled_coords⟩ := exists_kaehler_basis_of_etale (B := A)
+  obtain ⟨bas, hBasisSpec⟩ := exists_kaehler_basis_of_etale (B := A)
     (C := Localization.Away u) _ hx
   obtain ⟨s, hs⟩ := IsLocalization.exist_integer_multiples_of_finite (Submonoid.powers u)
     (fun j ↦ bas.repr (KaehlerDifferential.map A A B (Localization.Away u) ω) j)
@@ -35,7 +35,7 @@ theorem kaehler_eq_zero_of_derivations_vanish [Algebra.FormallySmooth A B] [Alge
     rw [map_smul, ← bas.sum_repr (KaehlerDifferential.map A A B (Localization.Away u) ω),
       Finset.smul_sum, map_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [map_smul, KaehlerDifferential.map_D, ← transcendence_basis_scaled_coords, ← smul_assoc, ← hb j, algebraMap_smul]
+    rw [map_smul, KaehlerDifferential.map_D, ← hBasisSpec, ← smul_assoc, ← hb j, algebraMap_smul]
   obtain ⟨t, ht⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers u) key
   rw [Submonoid.smul_def, Submonoid.smul_def] at ht
   have hw : (fun j ↦ algebraMap B H ((t : B) * b j)) = 0 := by
@@ -44,15 +44,15 @@ theorem kaehler_eq_zero_of_derivations_vanish [Algebra.FormallySmooth A B] [Alge
     simp only [map_smul, hω, Finset.smul_sum, map_sum,
       Derivation.liftKaehlerDifferential_comp_D, smul_smul, Algebra.smul_def, map_mul] at this
     simpa [Matrix.mulVec, dotProduct, mul_comm] using this.symm
-  have htSpec : ((t : B) * s) • ω = 0 := by
+  have hMulSmulOmegaZero : ((t : B) * s) • ω = 0 := by
     rw [mul_smul, ht, Finset.smul_sum]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
     rw [smul_smul, hinj.eq_iff.mp ((congrFun hw j).trans (map_zero _).symm), zero_smul]
-  have hNonzero : ((t : B) * s) ≠ 0 := by
+  have hMulNeZero : ((t : B) * s) ≠ 0 := by
     obtain ⟨_, m, rfl⟩ := t
     obtain ⟨_, n, rfl⟩ := s
     exact mul_ne_zero (pow_ne_zero _ hu) (pow_ne_zero _ hu)
-  exact (Module.IsTorsionFree.isSMulRegular (IsRegular.of_ne_zero' hNonzero)) (htSpec.trans (smul_zero _).symm)
+  exact (Module.IsTorsionFree.isSMulRegular (IsRegular.of_ne_zero' hMulNeZero)) (hMulSmulOmegaZero.trans (smul_zero _).symm)
 
 theorem cramer_kaehler_relation {Θ : Type*} [Algebra.FormallySmooth A B]
     (φ : B →ₐ[A] H) (hφ : Function.Injective φ) (θ : Θ → B) (W : (ι → Θ) → B)
@@ -68,7 +68,7 @@ theorem cramer_kaehler_relation {Θ : Type*} [Algebra.FormallySmooth A B]
   let d' : ι → Derivation A B H := fun i ↦ (d i).compAlgebraMap B
   set M : Matrix ι ι H := Matrix.of fun a' j ↦ d a' (φ (θ (f j))) with hM
   set v : ι → H := fun a' ↦ d a' (φ (θ a))
-  have hUpdate (i : ι) :
+  have hUpdateColEq (i : ι) :
       (Matrix.of fun a' j ↦ d a' (φ (θ (Function.update f i a j)))) = M.updateCol i v := by
     ext a' j
     by_cases h : j = i
@@ -80,14 +80,14 @@ theorem cramer_kaehler_relation {Θ : Type*} [Algebra.FormallySmooth A B]
   rw [← sub_eq_zero]
   refine kaehler_eq_zero_of_derivations_vanish (H := H) hφ (fun j ↦ θ (f₀ j)) u hu hx d' hDetOne5 _
     fun a' ↦ ?_
-  have hUpper2 : ∑ i, d a' (φ (θ (f i))) * (M.updateCol i v).det = M.det * d a' (φ (θ a)) := by
+  have hDetSumEq : ∑ i, d a' (φ (θ (f i))) * (M.updateCol i v).det = M.det * d a' (φ (θ a)) := by
     simpa [Matrix.mulVec, dotProduct, Matrix.cramer_apply, M, v] using
       congrFun (Matrix.mulVec_cramer M v) a'
   simp only [map_sub, map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D,
     Algebra.smul_def, RingHom.algebraMap_toAlgebra]
   simp only [d', Derivation.compAlgebraMap_apply, RingHom.algebraMap_toAlgebra, AlgHom.toRingHom_eq_coe,
-    RingHom.coe_coe, hW, hUpdate]
-  rw [sub_eq_zero, ← hM, mul_assoc, ← hUpper2, Finset.mul_sum]
+    RingHom.coe_coe, hW, hUpdateColEq]
+  rw [sub_eq_zero, ← hM, mul_assoc, ← hDetSumEq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 

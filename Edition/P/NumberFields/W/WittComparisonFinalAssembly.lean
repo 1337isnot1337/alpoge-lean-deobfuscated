@@ -1,0 +1,25 @@
+/- Reading edition
+Combines frame comparison, translated filtration, constraint evaluation and lifting
+results to establish the final reduction for the auxiliary estimate.
+-/
+
+import P.NumberFields.W.WittComparisonReductionChain
+import P.NumberFields.S.ScaledWittComparisonParameterChoice
+import P.NumberFields.W.WittComparisonByFrameInvariance
+import P.NumberFields.S.StandardFrameConstantStageEvaluation
+import P.NumberFields.T.TranslatedWittConstraintEvaluation
+import P.NumberFields.T.TranslatedWittDualityLiftConstruction
+import P.NumberFields.C.CurveImagesInTranslatedWittStages
+import P.NumberFields.W.WittShearDimensionInvariance
+import P.NumberFields.W.WittFrobeniusPreimages
+import P.NumberFields.F.FiniteTranslatedWittFiltrations
+import P.NumberFields.W.WittConstraintPlaneModels
+import P.NumberFields.S.StandardWittComparisonFromAtoms
+
+namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
+
+theorem final_glue_reduction : ScaledWittComparisonReduction :=
+  final_reduction_of_witt_comparisons scaled_comparison_of_frame_bound frame_comparison_of_standard standard_comparison_of_atom_models assemble_translated_filtrations standard_frame_evaluation translated_constraint_evaluation constraint_plane_model_of_filtration
+    exists_translated_duality_lift curve_image_le_translated_stage translated_stage_dimension_eq exists_lies_over
+
+end ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison

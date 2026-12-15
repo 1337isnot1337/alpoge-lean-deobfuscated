@@ -265,7 +265,7 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
       exact h
     · have h := (form_height_le_log_of_place_bounds β (fun v j => finite_place_le_one_of_integral v (hBetaIntegral j)) hB1
         (fun w j => hBeta14 w j)).trans hLogB
-      have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
       nlinarith
   let V : Matrix (Fin k) (Fin k) M := Matrix.of fun m j => β j ^ (m : ℕ)
   have hDetAux4 : V.det ≠ 0 := by

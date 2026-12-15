@@ -61,12 +61,12 @@ theorem exists_renaming_of_common_target : commonProfileRenamingCoupling := by
 
 theorem exists_sample_renaming : centeredCoordinateCoupling := by
   intro X x π hX hx
-  have relativeMass := ScaleAssembly.loc_sample x
-  have m0 := measurable_of_local relativeMass
-  have measurableSpace2 := measurable_of_local hX.1
+  have hXProp := ScaleAssembly.loc_sample x
+  have m0 := measurable_of_local hXProp
+  have hMeasProp := measurable_of_local hX.1
   haveI : IsProbabilityMeasure (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord x 0)) := is_probability_measure_map m0
-  haveI : IsProbabilityMeasure (pairConsistencyIndicator.map X) := is_probability_measure_map measurableSpace2
-  obtain ⟨g, hg⟩ := exists_renaming_coupling relativeMass hX.1
+  haveI : IsProbabilityMeasure (pairConsistencyIndicator.map X) := is_probability_measure_map hMeasProp
+  obtain ⟨g, hg⟩ := exists_renaming_coupling hXProp hX.1
   refine ⟨g, ?_⟩
   have ht : totalVariationDistance (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord x 0)) (pairConsistencyIndicator.map X) ≤ π := by
     refine (total_variation_triangle _ (box_estimate_of_components x) _).trans ?_

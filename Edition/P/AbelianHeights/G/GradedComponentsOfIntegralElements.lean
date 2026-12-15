@@ -41,10 +41,10 @@ private lemma gradedScaling_isIntegral (S : Subalgebra k A)
     (hS : ∀ x ∈ S, ∀ i, (decompose 𝒜 x i : A) ∈ S) {c : k} (hc : c ≠ 0) {x : A}
     (hx : IsIntegral S x) : IsIntegral S (gradedScaling 𝒜 hc x) := by
   classical
-  have hMapEq12 : ∀ s : S, gradedScaling 𝒜 hc s ∈ S := fun s ↦ by
+  have hMemS : ∀ s : S, gradedScaling 𝒜 hc s ∈ S := fun s ↦ by
     rw [gradedScaling_eq_sum]
     exact Subalgebra.sum_mem _ fun i _ ↦ Subalgebra.smul_mem _ (hS _ s.2 i) _
-  exact hx.map_of_comp_eq (((gradedScaling 𝒜 hc).comp S.val).codRestrict S hMapEq12 : S →+* S)
+  exact hx.map_of_comp_eq (((gradedScaling 𝒜 hc).comp S.val).codRestrict S hMemS : S →+* S)
     (gradedScaling 𝒜 hc : A →+* A) (RingHom.ext fun _ ↦ rfl)
 
 theorem integral_graded_components : gradedComponentsIntegralStatement := by
@@ -69,13 +69,13 @@ theorem integral_graded_components : gradedComponentsIntegralStatement := by
   swap
   · rw [DFinsupp.notMem_support_iff.1 hi₀]
     exact isIntegral_zero
-  have hPowBound8 (n : ℕ) : IsIntegral S (∑ i ∈ T, (c ^ i) ^ n • (decompose 𝒜 x i : A)) := by
+  have hIntegral (n : ℕ) : IsIntegral S (∑ i ∈ T, (c ^ i) ^ n • (decompose 𝒜 x i : A)) := by
     have := gradedScaling_isIntegral 𝒜 S hS (pow_ne_zero n hc0) hx
     rw [gradedScaling_eq_sum] at this
     convert this using 3 with i
     rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
   set p := Lagrange.basis T (fun i : ℤ ↦ c ^ i) i₀
-  have hComposite : ∑ n ∈ Finset.range (p.natDegree + 1),
+  have hSumEq : ∑ n ∈ Finset.range (p.natDegree + 1),
       p.coeff n • ∑ i ∈ T, (c ^ i) ^ n • (decompose 𝒜 x i : A) = decompose 𝒜 x i₀ := by
     simp_rw [Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm, Finset.sum_eq_single i₀]
@@ -83,8 +83,8 @@ theorem integral_graded_components : gradedComponentsIntegralStatement := by
     · intro i hi hNonzero
       rw [← Finset.sum_smul, ← eval_eq_sum_range, Lagrange.eval_basis_of_ne hNonzero.symm hi, zero_smul]
     · exact fun h ↦ absurd hi₀ h
-  rw [← hComposite]
+  rw [← hSumEq]
   exact Finset.sum_induction _ (IsIntegral S) (fun _ _ ↦ IsIntegral.add) isIntegral_zero
-    fun n _ ↦ (hPowBound8 n).smul _
+    fun n _ ↦ (hIntegral n).smul _
 
 end ArithmeticCore.AbelianHeights2.coefficientRing

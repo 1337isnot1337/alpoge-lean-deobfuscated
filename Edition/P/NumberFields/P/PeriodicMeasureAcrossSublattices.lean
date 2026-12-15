@@ -88,12 +88,12 @@ theorem lattice_translate_union_measure_le {E : Type*} [NormedAddCommGroup E] [N
     · rintro ⟨m, hm, hmLeT⟩
       exact ⟨(l : E) + m, L.add_mem l.2 hm, by convert hmLeT using 1; abel⟩
   have hU : ∀ l : L, l +ᵥ (Set.univ : Set E) = Set.univ := fun l => Set.vadd_set_univ
-  have hPAux2 : μ (P ∩ F) ≤ μ T := by
+  have hMeasLe : μ (P ∩ F) ≤ μ T := by
     rw [hF.measure_eq_tsum T]
     calc μ (P ∩ F) ≤ μ (⋃ l : L, (l +ᵥ T) ∩ F) := by
           apply measure_mono
-          rintro y ⟨⟨m, hm, hmLeT⟩, point_count_hypotheses_is_formula⟩
-          refine Set.mem_iUnion.mpr ⟨-⟨m, hm⟩, ?_, point_count_hypotheses_is_formula⟩
+          rintro y ⟨⟨m, hm, hmLeT⟩, hMem⟩
+          refine Set.mem_iUnion.mpr ⟨-⟨m, hm⟩, ?_, hMem⟩
           rw [Set.mem_vadd_set_iff_neg_vadd_mem]
           simpa [Submodule.vadd_def, add_comm] using hmLeT
       _ ≤ ∑' l : L, μ ((l +ᵥ T) ∩ F) := measure_iUnion_le _

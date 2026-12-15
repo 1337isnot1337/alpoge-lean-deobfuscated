@@ -1,0 +1,65 @@
+/- Reading edition
+Combines intermediate growth estimates, weighted matrix height monotonicity and system
+reduction to establish computable growth functions with the required eventual bounds.
+-/
+
+import P.Arithmetic.F.FinalBoundStageAssemblyPart2
+import P.Arithmetic.T.ThreeJumpBoxEstimatesProof
+import P.Arithmetic.T.ThreeJumpEffectiveConclusionProof
+import P.Arithmetic.F.FourJumpInputsProof
+import P.Arithmetic.S.SevenJumpCombinedHypothesisProof
+import P.Arithmetic.E.EightJumpTwoVarietyFromSevenJump
+import P.Arithmetic.S.SuccessiveJumpLiftsAndBoxEstimates
+import P.Arithmetic.E.EightJumpAllDegreeTransferProof
+import P.Arithmetic.E.EightJumpAuxiliaryEstimateProof
+import P.Arithmetic.E.EightJumpFieldGenusFromBoxes
+import P.Arithmetic.E.EightJumpFieldEstimateFromBoxes
+import P.Arithmetic.I.IteratedGrowthFromSizeBounds
+import P.Arithmetic.E.EightJumpSystemReductionProof
+import P.Arithmetic.E.EightJumpExplicitBounds
+import P.Arithmetic.E.EightJumpImplicitDerivativeHeight
+import P.Arithmetic.L.LangSumBoundFromBoxEstimates
+import P.Arithmetic.A.AckermannDominatesTowerBounds
+import P.Arithmetic.F.FinalBoundComputability
+import P.Arithmetic.F.FinalBoundDominatesBaseProof
+import P.Arithmetic.B.BaseAckermannGrowthHypotheses
+import P.Arithmetic.T.TwoJumpRationalExtensionProof
+import P.Arithmetic.F.FourJumpAuxiliaryBoundProof
+import P.Arithmetic.F.FourJumpCutoffFromCountingInputs
+import P.Arithmetic.E.EightJumpTangentFromFourJumpCutoff
+import P.Arithmetic.N.NineJumpHeightFromTangentExceptional
+import P.Arithmetic.T.TenJumpReductionInputFromNineJump
+import P.Arithmetic.T.TenJumpBoundFromHeightBounds
+import P.Arithmetic.T.TenJumpReductionConclusionProof
+import P.Arithmetic.T.TenJumpDiagonalLangBoundProof
+import P.Arithmetic.O.OneJumpPreliminaryBoundProof
+import P.Arithmetic.O.OneJumpAlgebraicRootSizeProof
+import P.Arithmetic.O.OneJumpAlgebraicEstimateProof
+import P.Arithmetic.O.OneJumpAuxiliaryEstimateProof
+import P.Arithmetic.O.OneJumpBoundedKernelProof
+import P.Arithmetic.O.OneJumpRegularRelationProof
+import P.Arithmetic.O.OneJumpRelationTransferProof
+import P.Arithmetic.W.WeightedMatrixHeightMonotonicity
+import P.Arithmetic.C.ComputableAckermannGrowthBound
+import P.Arithmetic.L.LangBoundsByAbsorbingHeightTerms
+
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
+open ArithmeticCore.V.HeightBounds3
+
+theorem intermediate_growth_bound : WeakExplicitBoundStatement :=
+  final_bound_of_stage_inputs three_jump_effective_conclusion_holds four_jump_inputs_hold seven_jump_combined_holds (of_seven_jump_combined seven_jump_combined_holds)
+    (eight_jump_bound_of_box_estimates three_jump_box_estimates_hold seven_jump_combined_holds) eight_jump_all_degree_transfer_holds eight_jump_auxiliary_estimate_holds (of_three_jump_box three_jump_box_estimates_hold)
+    (of_three_jump_box2 three_jump_box_estimates_hold) (combined_growth_of_size_bound three_jump_box_estimates_hold) eight_jump_system_reduction_holds eight_jump_explicit_bounds eight_jump_implicit_derivative_holds
+    (lang_sum_bound_of_box_estimates three_jump_box_estimates_hold seven_jump_combined_holds) final_bound_is_growth final_bound_computable_holds final_bound_dominates_base_holds
+
+theorem lift_bound_of_system_reduction : ShiftedBoundsOfSystemReduction := height_reduction_of_monotone matrix_height_bound_mono
+
+theorem combined_computable_growth_bound : StrongExplicitBoundStatement :=
+  combined_bound_of_stage_inputs (of_final_bound_weak intermediate_growth_bound) computable_explicit_growth two_jump_rational_extension_holds four_jump_auxiliary_bound_holds four_jump_cutoff_bound
+    (nine_jump_height_of_eight_tangent (of_four_jump_cutoff four_jump_cutoff_bound)) (of_nine_jump_height (nine_jump_height_of_eight_tangent (of_four_jump_cutoff four_jump_cutoff_bound)))
+    (ten_jump_bound_of_height_bounds (nine_jump_height_of_eight_tangent (of_four_jump_cutoff four_jump_cutoff_bound)))
+    (ten_jump_conclusion_of_inputs (nine_jump_height_of_eight_tangent (of_four_jump_cutoff four_jump_cutoff_bound)) lift_bound_of_system_reduction)
+    (ten_jump_diagonal_lang_of_nine_jump (nine_jump_height_of_eight_tangent (of_four_jump_cutoff four_jump_cutoff_bound)) lang_bound_of_height_estimates) one_jump_preliminary_bound_holds one_jump_root_size_holds one_jump_algebraic_estimate_holds
+    one_jump_auxiliary_estimate_holds one_jump_bounded_kernel_holds one_jump_regular_relation_holds one_jump_relation_transfer_holds
+
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

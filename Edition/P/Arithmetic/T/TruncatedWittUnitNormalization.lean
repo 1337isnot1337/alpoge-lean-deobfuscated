@@ -11,7 +11,7 @@ public import Q.AdditionalResults.T.TruncatedWittChartRepresentation
 
 namespace ArithmeticCore.UniformSelection.Approximation3
 
-theorem coeff_eq_iff_truncate_eq {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A] (m : ℕ) (x y : WittVector p A) :
+theorem coeff_eq_iff_truncate_succ_eq {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A] (m : ℕ) (x y : WittVector p A) :
     (∀ j ≤ m, x.coeff j = y.coeff j) ↔ WittVector.truncate (m + 1) x = WittVector.truncate (m + 1) y := by
   constructor
   · intro h
@@ -31,7 +31,7 @@ theorem to_nat_mod_pow_eq_residue_add_neg (e : ℤ) {p : ℕ} (hp : 0 < p) (m : 
   congr 1
   linarith
 
-theorem unit_twist_identity {R : Type} [CommRing R] {X u' v c a w y : R} {N P r : ℕ}
+theorem mul_eq_pow_mul_of_unit_power_eq {R : Type} [CommRing R] {X u' v c a w y : R} {N P r : ℕ}
     (h : X * (c * v) ^ N = (c * v) ^ P * u') (hWitness : v ^ P = v ^ (r + N)) (hc : c * a = 1) (hw : v * w = 1) :
     y * X = v ^ r * (y * c ^ P * a ^ N * u') := by
   have h1 : (c * a) ^ N = 1 := by rw [hc, one_pow]
@@ -49,9 +49,9 @@ theorem truncated_witt_normalization : ∀ (p : ℕ) [Fact p.Prime], TruncatedWi
   generalize WittVector.teichmuller p a * u = v at key hTeichMulConstCoeff ⊢
   generalize u.coeff 0 = c at key hu ⊢
   subst key
-  rw [coeff_eq_iff_truncate_eq] at h ⊢
+  rw [coeff_eq_iff_truncate_succ_eq] at h ⊢
   simp only [map_mul, map_pow] at h ⊢
-  refine unit_twist_identity (w := WittVector.truncate (m + 1) v ^ (p ^ m - 1)) h ?_ ?_ ?_
+  refine mul_eq_pow_mul_of_unit_power_eq (w := WittVector.truncate (m + 1) v ^ (p ^ m - 1)) h ?_ ?_ ?_
   · rw [← map_pow, ← map_pow, WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff e.toNat, WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff (_ + _),
       to_nat_mod_pow_eq_residue_add_neg e hp m]
   · rw [← map_mul, ← map_mul, hu, map_one, map_one]

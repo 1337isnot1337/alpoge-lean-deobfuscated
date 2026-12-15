@@ -12,7 +12,7 @@ namespace ArithmeticCore.IntegralPointCounting2.SumCubeCounting
 
 theorem count_mono_of_subset_holds : cubicCountMonotone := by
   intro I I' s c h
-  unfold repCount
+  unfold sumCubeFiberCard
   exact Finset.card_le_card
     (Finset.filter_subset_filter _ (Fintype.piFinset_subset _ _ fun _ => h))
 

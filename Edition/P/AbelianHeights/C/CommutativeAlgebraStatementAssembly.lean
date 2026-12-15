@@ -33,22 +33,22 @@ theorem height_one_statement_of_parts (h₁ : PrincipalMaximalOfAssociated)
 
 theorem regular_element_statement_of_parts (h₁ : AssociatedPrimeHeightOne)
     (h₂ : PrimeAvoidanceRegular) (h₃ : SubspaceAvoidance) : RegularElementInSpan := by
-  intro k A _ _ _ _ _ _ _ σ χ hKey17 factor2 hch₁ hNonzero
-  have hV : ∀ P ∈ associatedPrimes A (A ⧸ Ideal.span {factor2}),
+  intro k A _ _ _ _ _ _ _ σ χ hFieldProp factor hch₁ hPowNeZero
+  have hV : ∀ P ∈ associatedPrimes A (A ⧸ Ideal.span {factor}),
       ¬ ((Submodule.span k (Set.range χ) : Submodule k A) : Set A) ⊆ P := by
-    intro P hP hProdNe
-    have hP1 : P.height = 1 := h₁ A factor2 P hNonzero hP
+    intro P hP hPProp
+    have hP1 : P.height = 1 := h₁ A factor P hPowNeZero hP
     have hprime : P.IsPrime := IsAssociatedPrime.isPrime hP
     have hle : Ideal.span (Set.range χ) ≤ P :=
-      Ideal.span_le.mpr fun x hx => hProdNe (Submodule.subset_span hx)
-    have h2 := hKey17 P hprime hle
+      Ideal.span_le.mpr fun x hx => hPProp (Submodule.subset_span hx)
+    have h2 := hFieldProp P hprime hle
     rw [hP1] at h2
     exact absurd h2 (by decide)
-  obtain ⟨F, hF, hreg⟩ := h₂ k A (A ⧸ Ideal.span {factor2}) _ hV
+  obtain ⟨F, hF, hreg⟩ := h₂ k A (A ⧸ Ideal.span {factor}) _ hV
   have hbot : Submodule.span k (Set.range χ) ≠ ⊥ := fun h =>
-    hNonzero ((Submodule.mem_bot k).mp (h ▸ hch₁))
-  obtain ⟨c, hVAux4, hc0, hcF⟩ := h₃ k A _ F hbot hF
-  exact ⟨F, hF, hreg, c, hVAux4, hc0, hreg c hVAux4 hcF⟩
+    hPowNeZero ((Submodule.mem_bot k).mp (h ▸ hch₁))
+  obtain ⟨c, hcMem, hc0, hcF⟩ := h₃ k A _ F hbot hF
+  exact ⟨F, hF, hreg, c, hcMem, hc0, hreg c hcMem hcF⟩
 
 theorem localization_integrality_of_parts (h₁ : RegularPairDivisibility)
     (h₂ : LocalizationIntersectionOfDivisibility) : RegularPairLocalizationIntersection := by

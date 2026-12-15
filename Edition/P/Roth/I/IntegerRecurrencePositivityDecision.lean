@@ -1,6 +1,7 @@
 /- Reading edition
-Defines integer recurrence terms by iterating a list update and formulates two conditional
-computability statements for deciding whether every term is nonnegative.
+Updates a list by shifting and appending its dot product with the coefficient list in
+forward order. The simple input condition requires equal lengths and a separable
+characteristic polynomial with nonzero constant term.
 -/
 
 module

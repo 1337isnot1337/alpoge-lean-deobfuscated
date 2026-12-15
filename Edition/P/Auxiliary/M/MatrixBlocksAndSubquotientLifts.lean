@@ -49,7 +49,7 @@ theorem matrix_block_sup (Y Z : J → M.Sub ι) : matrixBlock (fun j => Y j ⊔ 
   exact mem_sup2.2 ⟨fun p => a p.2.2 p.1, mem_matrix_block_iff.2 ha, fun p => b p.2.2 p.1, mem_matrix_block_iff.2 hb,
     funext fun p => congrFun (e p.2.2) p.1⟩
 
-theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).importedIteratedJumpAckermannBound ι = matrixBlock fun j => (U j).pow ι :=
+theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).rowProductSubmodule ι = matrixBlock fun j => (U j).pow ι :=
   ext2 fun x => by
     simp only [mem_product_iff, mem_matrix_block_iff, mem_step_iff_fixed]
     exact (forall_congr' fun _ => Sub.mem_pi2).trans forall_comm
@@ -84,7 +84,7 @@ theorem drop_unit_sup (X Y : M.Sub (ι × Unit)) : dropUnit (X ⊔ Y) = dropUnit
   exact mem_sup2.2 ⟨fun i => a (i, ()), mem_drop_unit_iff.2 ha, fun i => b (i, ()), mem_drop_unit_iff.2 hb,
     funext fun i => congrFun e (i, ())⟩
 
-theorem drop_unit_power_eq_pow (U : M.Sub Unit) : dropUnit (U.importedIteratedJumpAckermannBound ι) = U.pow ι :=
+theorem drop_unit_power_eq_pow (U : M.Sub Unit) : dropUnit (U.rowProductSubmodule ι) = U.pow ι :=
   ext2 fun x => by simp only [mem_drop_unit_iff, mem_product_iff, mem_step_iff_fixed]
 
 theorem drop_unit_comap_insert_unit (S : M.Sub ι) : dropUnit (S.comap2 (selectionMatrix R fun i => (i, ()))) = S :=
@@ -115,21 +115,21 @@ theorem measure_matrix_block (Y : J → M.Sub ι) : size2 (M := M) (matrixBlock 
 theorem exists_limit_of_antitone (X : M.Sub (ι × Unit)) : size2 (M := M) (dropUnit X) = size2 X := dim_comap_selection_matrix (Equiv.prodPUnit ι) X
 
 variable {A B : M.Sub κ} {hBA : B ≤ A} {h : M.rel A B ≠ ∞}
-theorem lower_power_le_lift (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) : B.importedIteratedJumpAckermannBound ι ≤ StrictMeasuredSystem.lift S :=
+theorem lower_power_le_lift (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) : B.rowProductSubmodule ι ≤ StrictMeasuredSystem.lift S :=
   StrictMeasuredSystem.lift_bot2.symm.trans_le (StrictMeasuredSystem.lift_le_lift_iff.2 bot_le)
 
-theorem lift_le_upper_power (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) : StrictMeasuredSystem.lift S ≤ A.importedIteratedJumpAckermannBound ι :=
+theorem lift_le_upper_power (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) : StrictMeasuredSystem.lift S ≤ A.rowProductSubmodule ι :=
   (StrictMeasuredSystem.lift_le_lift_iff.2 le_top).trans_eq StrictMeasuredSystem.lift_top3
 
 theorem lift_map2 (t : Matrix J ι R) (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) :
-    StrictMeasuredSystem.lift (S.map t : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub J) = (StrictMeasuredSystem.lift S).map (kroneckerIdentity κ t) ⊔ B.importedIteratedJumpAckermannBound J := StrictMeasuredSystem.lift_map2 t S
+    StrictMeasuredSystem.lift (S.map t : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub J) = (StrictMeasuredSystem.lift S).map (kroneckerIdentity κ t) ⊔ B.rowProductSubmodule J := StrictMeasuredSystem.lift_map2 t S
 
 theorem lift_comap (t : Matrix J ι R) (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub J) :
-    StrictMeasuredSystem.lift (S.comap2 t : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) = (StrictMeasuredSystem.lift S).comap2 (kroneckerIdentity κ t) ⊓ A.importedIteratedJumpAckermannBound ι :=
+    StrictMeasuredSystem.lift (S.comap2 t : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) = (StrictMeasuredSystem.lift S).comap2 (kroneckerIdentity κ t) ⊓ A.rowProductSubmodule ι :=
   StrictMeasuredSystem.lift_comap t S
 
 theorem measure_eq_lift_sub_lower (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) :
-    size2 S = size2 (M := M) (StrictMeasuredSystem.lift S) - size2 (M := M) (B.importedIteratedJumpAckermannBound ι) :=
+    size2 S = size2 (M := M) (StrictMeasuredSystem.lift S) - size2 (M := M) (B.rowProductSubmodule ι) :=
   (StrictMeasuredSystem.dimension_eq_rel_lift_bot S).trans (rel_toReal_eq_dim_sub (lower_power_le_lift S))
 end DimensionTheory2
 end BlockSubquotient

@@ -19,7 +19,7 @@ theorem norm_det_mix_le_sup_det {ι κ : Type*} [Fintype ι] [DecidableEq ι] [F
   have hM : (Matrix.of fun i j => ∑ c, l i c * r c j) = fun i => ∑ c, l i c • r c := by
     funext i j
     simp [Finset.sum_apply]
-  have hExp : (Matrix.of fun i j => ∑ c, l i c * r c j).det =
+  have hDetMul : (Matrix.of fun i j => ∑ c, l i c * r c j).det =
       ∑ f : ι → κ, (∏ i, l i (f i)) * (Matrix.of fun i j => r (f i) j).det := by
     calc (Matrix.of fun i j => ∑ c, l i c * r c j).det
         = Matrix.detRowAlternating fun i => ∑ c, l i c • r c := by rw [hM]; rfl
@@ -28,7 +28,7 @@ theorem norm_det_mix_le_sup_det {ι κ : Type*} [Fintype ι] [DecidableEq ι] [F
             (fun i c => l i c • r c)
       _ = ∑ f : ι → κ, (∏ i, l i (f i)) * (Matrix.of fun i j => r (f i) j).det :=
           Finset.sum_congr rfl fun f _ => by rw [AlternatingMap.map_smul_univ, smul_eq_mul]; rfl
-  rw [hExp]
+  rw [hDetMul]
   set N := ‖fun f : ι → κ => (Matrix.of fun i j => r (f i) j).det‖
   calc ‖∑ f : ι → κ, (∏ i, l i (f i)) * (Matrix.of fun i j => r (f i) j).det‖
       ≤ ∑ f : ι → κ, ‖(∏ i, l i (f i)) * (Matrix.of fun i j => r (f i) j).det‖ := norm_sum_le _ _
@@ -47,8 +47,8 @@ theorem norm_det_mix_le_sup_det {ι κ : Type*} [Fintype ι] [DecidableEq ι] [F
 theorem exists_det_perturbation_radius {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) (hA : A.det ≠ 0) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ B : Matrix ι ι ℂ, (∀ i j, ‖B i j - A i j‖ ≤ δ) → ‖A.det‖ / 2 ≤ ‖B.det‖ := by
   have hc : Continuous fun M : ι → ι → ℂ => (Matrix.of M).det := Continuous.matrix_det continuous_id
-  have hMemA : ContinuousAt (fun M : ι → ι → ℂ => (Matrix.of M).det) A := hc.continuousAt
-  obtain ⟨δ, hδ, hDeltaAdjoin⟩ := Metric.continuousAt_iff.mp hMemA (‖A.det‖ / 2)
+  have hDetCont : ContinuousAt (fun M : ι → ι → ℂ => (Matrix.of M).det) A := hc.continuousAt
+  obtain ⟨δ, hδ, hDetClose⟩ := Metric.continuousAt_iff.mp hDetCont (‖A.det‖ / 2)
     (half_pos (norm_pos_iff.mpr hA))
   refine ⟨δ / 2, half_pos hδ, fun B hB => ?_⟩
   have hd : @dist (ι → ι → ℂ) _ B A < δ := by
@@ -56,7 +56,7 @@ theorem exists_det_perturbation_radius {ι : Type*} [Fintype ι] [DecidableEq ι
     refine (dist_pi_le_iff (half_pos hδ).le).mpr fun i => (dist_pi_le_iff (half_pos hδ).le).mpr fun j => ?_
     rw [dist_eq_norm]
     exact hB i j
-  have h := hDeltaAdjoin hd
+  have h := hDetClose hd
   change dist B.det A.det < ‖A.det‖ / 2 at h
   rw [dist_eq_norm, norm_sub_rev] at h
   have := norm_sub_norm_le A.det B.det
@@ -144,7 +144,7 @@ private lemma norm_prod_sub_prod_le2 {κ : Type*} (s : Finset κ) (a b : κ → 
     have hpa : ‖∏ j ∈ s, a j‖ ≤ 1 := by
       rw [norm_prod]
       exact Finset.prod_le_one₀ (fun j _ => norm_nonneg _) fun j hj => ha j (Finset.mem_insert_of_mem hj)
-    have hbIntegrable := hb i (Finset.mem_insert_self i s)
+    have hBi := hb i (Finset.mem_insert_self i s)
     have hAtInsert := hab i (Finset.mem_insert_self i s)
     have hx : (1 : ℝ) ≤ 2 ^ s.card := one_le_pow₀ (by norm_num)
     rw [Finset.prod_insert hi, Finset.prod_insert hi, Finset.card_insert_of_notMem hi]
@@ -180,8 +180,8 @@ theorem half_det_le_of_close_entries {ι : Type*} [Fintype ι] [DecidableEq ι] 
   have hDPos : 0 < D := lt_of_lt_of_le one_pos hD1
   have hDeltaNonneg : 0 ≤ δ := by rw [hδ]; positivity
   have hδ1 : δ ≤ 1 := by rw [hδ, div_le_one hDPos]; exact hD1
-  have hKey9 : δ * D = 1 := by rw [hδ]; exact one_div_mul_cancel hDPos.ne'
-  have hB5 : ∀ i j, ‖B i j‖ ≤ 2 := fun i j => by
+  have hDeltaMulD : δ * D = 1 := by rw [hδ]; exact one_div_mul_cancel hDPos.ne'
+  have hBEntryLe : ∀ i j, ‖B i j‖ ≤ 2 := fun i j => by
     calc ‖B i j‖ = ‖(B i j - A i j) + A i j‖ := by rw [sub_add_cancel]
       _ ≤ ‖B i j - A i j‖ + ‖A i j‖ := norm_add_le _ _
       _ ≤ 2 := by linarith [hB i j, hA i j]
@@ -193,12 +193,12 @@ theorem half_det_le_of_close_entries {ι : Type*} [Fintype ι] [DecidableEq ι] 
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
     rw [hs, one_mul]
     have h := norm_prod_sub_prod_le2 Finset.univ (fun i => A (σ i) i) (fun i => B (σ i) i) δ hDeltaNonneg
-      (fun i _ => hA _ _) (fun i _ => hB5 _ _) (fun i _ => hB _ _)
+      (fun i _ => hA _ _) (fun i _ => hBEntryLe _ _) (fun i _ => hB _ _)
     rwa [Finset.card_univ] at h
-  have hHalf2 : ∑ _σ : Equiv.Perm ι, (n : ℝ) * δ * 2 ^ n = 1 / 2 := by
+  have hSumEqHalf : ∑ _σ : Equiv.Perm ι, (n : ℝ) * δ * 2 ^ n = 1 / 2 := by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul]
     calc (n.factorial : ℝ) * (n * δ * 2 ^ n) = δ * D / 2 := by rw [hD]; ring
-      _ = 1 / 2 := by rw [hKey9]
+      _ = 1 / 2 := by rw [hDeltaMulD]
   have h := norm_sub_norm_le A.det B.det
   rw [norm_sub_rev] at h
   linarith

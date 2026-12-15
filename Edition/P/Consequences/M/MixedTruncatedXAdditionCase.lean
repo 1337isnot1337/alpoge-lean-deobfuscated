@@ -56,10 +56,10 @@ theorem mixed_addition_of_x_root_bounds : XRootBoundsImplyMixedCase := by
   rcases eq_or_ne P 0 with rfl | hP0
   · rw [zero_add, zero_sub, hpos (-Q), Affine.Point.xRep_neg, ← hpos]
     exact ⟨hQSize3, hQSize3⟩
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rintro rfl
     simp [Affine.Point.xRep_zero] at hQ
-  obtain ⟨hi, hii, -, -, -⟩ := hDegTau K v W hWitness P Q hP0 hQNonneg _ _ _ _ _ rfl rfl rfl rfl rfl
+  obtain ⟨hi, hii, -, -, -⟩ := hDegTau K v W hWitness P Q hP0 hQNeZero _ _ _ _ _ rfl rfl rfl rfl rfl
   set x := P.xRep 0
   set y := Q.xRep 0
   set a := v x

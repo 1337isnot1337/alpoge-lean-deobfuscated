@@ -1,0 +1,245 @@
+/- Reading edition
+Instantiates the effective Diophantine height pipeline with the closed-form computable
+bound g ↦ ack 12 (g + 5) and extracts its elimination, sum-radical, smooth hypersurface,
+and pair height consequences.
+-/
+
+import P.Vojta.T.TopLevelAssemblyOfImportedInputs
+import P.Vojta.A.AlgebraicSizeViaScaledEigenvalues
+import P.Vojta.W.WittDepthReductionByDerivatives
+import P.Vojta.H.HeightBoundToolkit
+import P.Vojta.D.DegreeOneHeightAssembly
+import P.Vojta.R.ReducedPeriodChartComplexity
+import P.Vojta.I.ImportedBaseBoundGrowth
+import P.Vojta.B.BoundedIntegerPolynomialClosure
+import P.Vojta.A.AlgebraicSizeOfPeriodCoordinates
+import P.Vojta.N.NormHeightsAndWittVanishing
+import P.Vojta.B.BoundedLabelCount
+import P.Vojta.A.AuxiliaryPeriodRepresentationFromLabels
+import P.Vojta.T.TaylorEliminationFamilyTransfer
+import P.Vojta.P.PeriodFamilyHeightTransfer
+import P.Vojta.P.PerturbedTowerFiltration
+import P.Vojta.G.GeometricWittLiftToTaylorBounds
+import P.Vojta.A.AuxiliaryHeightTransferProof
+import P.Vojta.E.ExtendingLogJacobianDerivationBases
+import P.Vojta.L.LogDerivativeAndIntegralLabelContraction
+import P.Vojta.B.BoundedDependenceByPowerReduction
+import P.Vojta.L.LocalUnitBoundAssembly
+import P.Vojta.B.BoundedLinearSystemSolutions
+import P.Vojta.C.CutOutInWeightShortProof
+import P.Vojta.P.PerturbationFamilyStepProof
+import P.Vojta.T.TranscendenceBoundsByCoefficientExtraction
+import P.Vojta.R.RelativeRelationsByPartialDifferentiation
+import P.Vojta.D.DerivationSizeViaPolynomialRelations
+import P.Vojta.D.DerivationSizesOverBaseGenerators
+import P.Vojta.E.ExplicitConstantTowerStep
+import P.Vojta.R.RegularityViaAugmentedJacobian
+import P.Vojta.L.LiftedCoordinateSizeBounds
+import P.Vojta.L.LogJacobianAndPolynomialChainRule
+import P.Vojta.F.FrobeniusDenominatorStep
+import P.Vojta.R.RegularSystemsFromSumProductData
+import P.Vojta.F.FrameBoundsFromSpecialisedRelations
+import P.Vojta.A.AuxiliaryWittTransferStepProof
+import P.Vojta.H.HomogeneousMapHeightFromRelations
+import P.Vojta.T.TangentSystemEstimateAssembly
+import P.Vojta.L.LogJacobianTreeFromColumnPermutations
+import P.Vojta.P.PlaceSumConclusionAssembly
+import P.Vojta.C.ChartTransferFromImportedModels
+import P.Vojta.C.ComputabilityOfImportedBounds
+import P.Vojta.W.WeightedEliminationFromSystemBounds
+import P.Vojta.G.GenericRegularPointViaAdjugate
+import P.Vojta.N.NonvanishingOfBlockHomogenization
+import P.Vojta.H.HomogeneousPolynomialHeightReduction
+import P.Vojta.S.SpecializationStepFromQuotient
+import P.Vojta.I.IntegralBoundsViaAdjoinAndSubstitution
+import P.Vojta.P.PrimitiveZeroSumRadicalReduction
+import P.Vojta.C.ComputabilityOfGrowthAmplification
+import P.Vojta.S.SmallResiduesAndIndependentLatticeRows
+import P.Vojta.R.RegularDescentToRecursiveStep
+import P.Vojta.R.RegularSystemRelationExtraction
+import P.Vojta.W.WittAndArithmeticLiftingBounds
+import P.Vojta.E.ExplicitUnitAdjustment
+import P.Vojta.S.SmallHeightTransferStep
+import P.Vojta.M.MonicRelationOverIndependentParameters
+import P.Vojta.B.BoundedPolynomialModelConstruction
+import P.Vojta.W.WittWeightTransferByGrowthIteration
+import P.Vojta.P.PrimitiveElementSizeBounds
+import P.Vojta.P.PolynomialDerivativesAndRegularSystems
+import P.Vojta.S.SumProductRegularDescent
+import P.Vojta.S.SumProductStateReduction
+import P.Vojta.P.PolynomialCoefficientSumCalculus
+import P.Vojta.C.CoordinateIntegralityFromIdealPowers
+import P.Vojta.E.EffectiveHomogeneousIdealRelations
+import P.Vojta.N.NormalizedSystemHeightReduction
+import P.Vojta.E.EffectiveNoetherNormalization
+import P.Vojta.U.UniformBoundsAcrossCompatibleLeads
+import P.Vojta.S.SpecialisationRelationsViaCoefficients
+import P.Vojta.R.RecursiveDescentToTangentException
+import P.Vojta.A.AbcStyleRadicalBoundReduction
+import P.Vojta.F.FrameHeightErrorAbsorption
+import P.Vojta.S.SpecialisationByCommonDenominator
+import P.Vojta.P.PolynomialDependenceViaFractionFields
+import P.Vojta.M.MonicRootBoundsByFourierExtraction
+import P.Vojta.P.PrimitiveGeneratorsBySeparatingEmbeddings
+import P.Vojta.B.BaseFieldQuotientsViaIntegralScaling
+import P.Vojta.T.TangentSystemsWithQuotientCoordinates
+import P.Vojta.H.HeightBoundForQuotientRepresentations
+import P.Vojta.Q.QuotientBoundsViaAlgebraicSpans
+import P.Vojta.S.SpecializationOfBoundedQuotients
+import P.Vojta.I.IteratedArithmeticBoundsForEvaluation
+import P.Vojta.I.IntegralRootBoundsFromScalarSupports
+import P.Vojta.H.HenselRootWeightBound
+import P.Vojta.S.SimpleRootRelationsByRepeatedDerivatives
+import P.Vojta.O.OptimalRelationHeightBounds
+import P.Vojta.S.SpanCoordinatesViaSeparableEmbeddings
+import P.Vojta.S.SplitVariablePolynomialSizeBounds
+import P.Vojta.B.BoundedSolutionsOverGeneratedFields
+import P.Vojta.S.SpanBoundFromAuxiliaryEstimates
+import P.Vojta.S.SpecializationDegreeAndHouseBounds
+import P.Vojta.M.MultiBlockFrobeniusRelations
+import P.Vojta.L.LiftedMultipointWeightEstimates
+import P.Vojta.M.MultiPointVanishingStep
+import P.Vojta.I.IteratedLiftRelationStep
+import P.Vojta.T.TangentSpecializationAtPlaces
+import P.Vojta.P.PeriodValueBoundFromCoordinates
+import P.Vojta.T.TangentBasisFromGeneratingCoordinates
+import P.Vojta.T.TangentMinorCramerRule
+import P.Vojta.Z.ZeroSumCoordinatesAndRatioDeterminants
+import P.Vojta.W.WeightedWittPolynomialEvaluation
+import P.Vojta.P.ProjectiveActionDegreeBounds
+import P.Vojta.L.LiftedSpecialisationHeightEstimate
+import P.Vojta.D.DualCoordinateBasisNormalization
+import P.Vojta.U.UniversalRootDerivativePowerSums
+import P.Arithmetic.E.EffectiveAbcFromExplicitVanishingBounds
+import P.Arithmetic.N.NumberFieldVanishingReductionAssembly
+import P.Vojta.A.ArithmeticConsequencesOfHouseBounds
+import P.Vojta.L.LogHouseAndIdealElementBounds
+import P.Vojta.T.TrivialChartGenericPointDescent
+import P.Vojta.W.WittFixedPointContraction
+import P.Vojta.W.WittVectorHenselLifting
+import P.Vojta.C.ClearingFromQuantitativeInputs
+import P.Vojta.W.WittFrameHomogenization
+import P.Vojta.A.AuxiliaryPlaceSumReduction
+import P.Vojta.F.FinitePlaceResiduePrimeBounds
+import P.Vojta.N.NaturalCastAndInverseHeights
+import P.Vojta.L.LocalTowerNormalization
+import P.Vojta.S.SelectedPlacePositiveLogBound
+import P.Vojta.R.RamifiedUniformizerConstruction
+import P.Vojta.F.FinitePlaceNormPowerFormula
+import P.Vojta.A.AssembledLogJacobianBounds
+import P.Vojta.D.DualDerivationsForTranscendenceBases
+import P.Vojta.D.DerivationsDeterminedByTranscendenceBases
+import P.Vojta.N.NonvanishingLogJacobianMinors
+import P.Vojta.L.LogJacobianMinorRatioIntegrality
+import P.Vojta.S.SeparatingValuationsForLogDerivatives
+import P.Vojta.N.NonsingularColumnExchange
+import P.Vojta.I.IndependentVariableRelationTransfer
+import P.Vojta.M.MonicRootRelationTransfer
+import P.Vojta.M.ModelIdentitySpecialization
+import P.Vojta.G.GlobalComparisonOfPlaceLogSums
+import P.Vojta.P.PlaceLogSumHeightMajorant
+import P.Vojta.E.EulerIdentityForMissingBlocks
+import P.Vojta.S.SummingLocalChartHeightBounds
+import P.Vojta.T.TruncatedCountFinitePlaceFormula
+import P.Vojta.W.WittInputsAndLatticeCore
+import P.Vojta.B.BihomogeneousQuotientRepresentation
+import P.Arithmetic.V.VanishingThresholdComputability
+import P.Arithmetic.C.ComputableDegreeAndHeightBounds
+import P.Arithmetic.C.ComputableIterationAndPowerTowers
+import P.Arithmetic.E.ExplicitComparisonBoundArithmetic
+import P.Vojta.F.FrameCriterionFromAuxiliaryPolynomials
+import P.Vojta.N.NormalizationPreservingNonintegrality
+import P.Vojta.L.LocalLogarithmicDerivativeBounds
+import P.Vojta.P.PrimeLocalizationDetectsNonintegrality
+import P.Vojta.A.AckermannBoundsForEffectiveGrowth
+
+namespace ArithmeticCore.EffectiveDiophantineBounds2.Closed2
+
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta
+
+theorem size_bounds_of_three_jumps : SizeBoundsOfThreeJumps := fun G G' h => iterated_lift_main_assembly
+  Size2.algebraic_arithmetic_bound_of_lift Size2.extended_size_bounds_of_iterated_lift Size2.uniform_power_four_mass_gap Size2.transcendence_bound_reduction Size2.relative_dependence_bound_of_lift Size2.monic_root_bound_of_lift
+  Size2.base_quotient_bound_of_root_bound Size2.bounded_linear_solution_of_lift Size2.span_coordinate_bound_of_lift Size2.quot_bound_of_span_and_base_bounds Size2.grid_extension_of_vanishing Size2.finite_degree_steps_holds Size2.derivation_bound_of_relation_estimates
+  Size2.specialisation_bound_of_relation Size2.polynomial_bound_of_lift Size2.base_homogeneous_lift_extraction Size2.coordinate_size_bounds_of_lift Size2.effective_noether_normalization
+  Size2.exists_bounded_monic_relation
+  Size2.integral_bound_of_span_and_norm Size2.primitive_generator_bound_of_lift G G' h
+
+theorem witt_auxiliary_poly_exists_of_prime : ∀ (p : ℕ) [Fact p.Prime], UniformSelection.Approximation3.ChartTreeReductionBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) :=
+  fun p _ => UniformSelection.Approximation3.auxiliary_from_reductions p _ (V.auxiliaryPolynomials_holds p _) (UniformSelection.Approximation3.approximation_field_condition p
+  _ UniformSelection.Approximation3.weighted_homogenization)
+    (UniformSelection.Approximation3.approximation_over_prime_characteristic p _ (UniformSelection.Approximation3.truncated_witt_normalization p) UniformSelection.Approximation3.weighted_homogenization)
+    (UniformSelection.Approximation3.prime_characteristic_approximation_property p _ (UniformSelection.Approximation3.truncated_witt_normalization p) UniformSelection.Approximation3.weighted_homogenization) (UniformSelection.Approximation3.filtered_space_exists
+    _)
+
+theorem separating_log_valuation : LogJacobianBounds.SeparatingLogValuation :=
+  LogJacobianBounds.separating_log_valuation_of_local LogJacobianBounds.dual_derivations_exist LogJacobianBounds.local_log_derivative_bound LogJacobianBounds.reduceSubspacePreservingImage
+  LogJacobianBounds.exists_pole_valuation
+
+theorem model_relation_of_prime_selection : ModelRelationOfPrimeSelection :=
+  analytic_inputs_assembly V.witt_polynomial_inputs_hold V.lattice_core_holds (QuotientClosure.hIndependent2 QuotientClosure.period_height_bounds
+  QuotientClosure.exists_ideal_element_place_upper_bound)
+    (QuotientClosure.small_height_existence_of_house_bounds QuotientClosure.period_height_bounds) PeriodRepresentation.coord_dual_of_trivial_polynomial WittConstruction.approx_fixed_point_exists
+    WittConstruction.PolynomialRootLifting.polynomial_root_lifting
+    (WittConstruction.clearing_of_quantitative_inputs V.witt_polynomial_inputs_hold) AuxiliaryTower.frame_construction witt_auxiliary_poly_exists_of_prime
+    (AuxiliaryTower.auxiliary_place_sum_reduction AuxiliaryTower.selected_place_height_bound AuxiliaryTower.finite_place_norm_power (AuxiliaryTower.ramified_uniformizer_reduction AuxiliaryTower.finite_place_residue_characteristic_bounds)
+      AuxiliaryTower.local_tower_normalization AuxiliaryTower.nat_cast_and_inverse_height_bound)
+    quot_height_bound_holds TransferCertificate.witt_vanishing_of_relation_bound TransferCertificate.explicit_constant_step_holds TransferCertificate.multi_point_vanishing_step
+    TransferCertificate.specialization_height_bound_of_lift TransferCertificate.residues_and_rows_of_lattice_indep TransferCertificate.iterated_lift_relation_step TransferCertificate.quantitative_step_holds
+    TransferCertificate.lifting_bound_of_transfer_ingredients
+    TransferCertificate.small_height_transfer_step TransferCertificate.bounded_quotient_of_degree_one TransferCertificate.specialization_step_holds TransferCertificate.degree_one_assembly_holds
+    TransferCertificate.hensel_root_step_holds
+    TransferCertificate.witt_evaluation_bound_of_span_laws TransferCertificate.root_derivative_power_sum_bound TransferCertificate.power_sum_auxiliary_of_lift TransferCertificate.auxiliary_witt_transfer_step_holds
+    TransferCertificate.auxiliary_height_transfer TransferCertificate.local_unit_bound_assembly_holds TransferCertificate.perturbation_family_step_holds TransferCertificate.taylor_bound_of_geometric_witt_lift
+    TransferCertificate.witt_elimination_of_clearing TransferCertificate.family_bound_of_taylor_elimination TransferCertificate.projective_action_step_holds
+    TransferCertificate.auxiliary_from_labels_of_lift TransferCertificate.unsigned_count_step_holds TransferCertificate.witt_weight_transfer_of_universal TransferCertificate.transfer_of_family_cover_count_product
+    TransferCertificate.place_sum_conclusion_of_auxiliaries
+
+theorem descent_alternatives_of_model_relation2 : DescentAlternativesOfModelRelation :=
+  frame_specialization_assembly LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis
+    (LogJacobianBounds.ratio_integral_of_separating_valuation separating_log_valuation) LogJacobianBounds.exists_nonzero_log_jacobian_minor FrameSpecialization.nonsingular_column_exchange
+    FrameSpecialization.independent_relations_specialize FrameSpecialization.frame_relations_specialize FrameSpecialization.model_identities_of_relations
+    SmallHeight.place_log_sum_comparison quot_height_bound_holds tangent_minor_bounds_of_lift Field.regular_system_generic_lift Field.regularity_of_specialisation
+    Field.sum_product_lift_of_regular_system Field.tangent_basis_of_dual_derivations Field.specialization_of_bounded_quotients Field.independence_of_quotient_bounds
+    Field.derivation_bound_of_basis_exchange Field.generator_bound_holds Field.log_jacobian_comparison_of_chain_rule Field.exchange_tree_of_column_exchange
+    Field.model_construction_of_field_estimates Field.chart_transfer_of_model_and_gate Field.basis_extension_of_dual_derivations Field.label_height_of_monic_relation
+    Field.contraction_of_deriv_and_label_height Field.relation_bound_holds Field.place_specialization_step
+
+theorem tangent_exception_of_state_descent3 : TangentExceptionOfStateDescent :=
+  QuantitativeMatrixDescent.tangent_exception_of_state_descent growth_closure_properties_hold QuantitativeMatrixDescent.depthIndex QuantitativeMatrixDescent.tangent_exception_of_recursive_step
+
+theorem height_bounds_of_tangent_exception : HeightBoundsOfTangentException :=
+  sum_product_inputs_assembly LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis SmallHeight.place_log_sum_le_sum_heights CenteredGaussianCombinations.coordinate_zero_of_missing_block
+    importedCharts.height_bound_from_local_estimates importedCharts.trunc_count_properties quot_height_bound_holds tangent_minor_bounds_of_lift Field.specialization_of_bounded_quotients
+    Field.independence_of_quotient_bounds ExplicitBoundsAndTwoVarietyInputs.tangent_bound_of_local_pair_estimates ExplicitBoundsAndTwoVarietyInputs.quotient_bound_of_tangent_estimates ExplicitBoundsAndTwoVarietyInputs.frame_height_bound_of_lift
+    ExplicitBoundsAndTwoVarietyInputs.system_exceptional_of_boundary ExplicitBoundsAndTwoVarietyInputs.system_height_bound_of_frame_bounds ExplicitBoundsAndTwoVarietyInputs.uniform_bounds_of_compatible_leads ExplicitBoundsAndTwoVarietyInputs.elimination_of_system_height ExplicitBoundsAndTwoVarietyInputs.zero_sum_height_bound_of_ratios
+    ExplicitBoundsAndTwoVarietyInputs.primitive_sum_bound_of_tuple_height ExplicitBoundsAndTwoVarietyInputs.homogeneous_relations_of_box_bounds ExplicitBoundsAndTwoVarietyInputs.map_height_of_homogeneous_relations ExplicitBoundsAndTwoVarietyInputs.homogeneous_bound_of_elimination
+    ExplicitBoundsAndTwoVarietyInputs.specialised_frame_bound_of_estimates ExplicitBoundsAndTwoVarietyInputs.period_cover_of_box_estimates ExplicitBoundsAndTwoVarietyInputs.specialised_height_of_frame_bounds ExplicitBoundsAndTwoVarietyInputs.period_height_of_dual_basis_bound
+
+def ackTwelveBound : ℕ → ℕ := fun g => ack 12 (g + 5)
+
+theorem ack_twelve_bounds_bundle : EffectiveHeightBounds2 ackTwelveBound :=
+  effective_statement_above_vojta_bound baseBound_properties state_reduction_of_lift size_bounds_of_three_jumps model_relation_of_prime_selection descent_alternatives_of_model_relation2 tangent_exception_of_state_descent3 height_bounds_of_tangent_exception uniform_integer_vanishing
+    number_field_vanishing_reduction _
+    imported_vojta_le_ack_twelve
+
+theorem computable_ack_twelve_bound : Computable ackTwelveBound :=
+  computable₂_ack.comp (Computable.const 12)
+    ((Primrec.nat_add.comp Primrec.id (Primrec.const 5)).to_comp)
+
+theorem ack_twelve_is_effective : WeightedHeightBounds.IsEffective :=
+  ⟨ackTwelveBound, growthValue ackTwelveBound, computable_ack_twelve_bound,
+    (computable_ack_twelve_bound.comp (Primrec.nat_add.to_comp)).to₂, ack_twelve_bounds_bundle.2.1⟩
+
+theorem ack_twelve_base_height_bound : TangentMinorHeightBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.1
+
+theorem ack_twelve_elimination_bound : WeightedHeightBounds.EliminationBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.1
+
+theorem ack_twelve_unit_sum_bound : TupleHeightConductorBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.2.1
+
+theorem ack_twelve_sum_radical_bound : AbcRadicalBound ackTwelveBound ackTwelveBound := ack_twelve_bounds_bundle.2.2.2.1
+
+theorem ack_twelve_hypersurface_bound : HomogeneousHypersurfaceHeightBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.2.2.2.1
+
+theorem ack_twelve_pair_height_bound : PeriodHeightTruncatedCountBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.2.2.2.2
+
+end ArithmeticCore.EffectiveDiophantineBounds2.Closed2

@@ -55,7 +55,7 @@ theorem lift {g : (n → ℝ) → ℂ} (h : IsPeriodic g) : ∃ G : UnitAddTorus
   let q : (n → ℝ) → UnitAddTorus n := fun y i => (y i : UnitAddCircle)
   have hq : IsOpenQuotientMap q :=
     IsOpenQuotientMap.piMap fun _ => QuotientAddGroup.isOpenQuotientMap_mk
-  have remaining_condition : ∀ y z, q y = q z → g y = g z := by
+  have hEqOfQEq : ∀ y z, q y = q z → g y = g z := by
     intro y z e
     have : ∀ i, ∃ m : ℤ, z i = y i + m := fun i => by
       obtain ⟨m, hn⟩ := AddSubgroup.mem_zmultiples_iff.1 (QuotientAddGroup.eq.1 (congrFun e i))
@@ -64,7 +64,7 @@ theorem lift {g : (n → ℝ) → ℂ} (h : IsPeriodic g) : ∃ G : UnitAddTorus
     rw [← h y m]
     exact congrArg g (funext hm).symm
   have e : ∀ y, g (Function.surjInv hq.surjective (q y)) = g y :=
-    fun y => remaining_condition _ _ (Function.surjInv_eq _ _)
+    fun y => hEqOfQEq _ _ (Function.surjInv_eq _ _)
   exact ⟨fun t => g (Function.surjInv hq.surjective t), e, fun hc => hq.continuous_comp_iff.1 (by
     rw [show (fun t => g (Function.surjInv hq.surjective t)) ∘ q = g from funext e]; exact hc)⟩
 
@@ -147,7 +147,7 @@ theorem hasDerivAt_weighted_cube_integral (hU : IsOpen U) (h : AnalyticOnNhd ℂ
     (hp : Continuous p) {w : (n → ℝ) → ℂ} (hw : Continuous w) {τ : ℂ} (hτ : τ ∈ U) :
     HasDerivAt (fun s => ∫ x in ResidueVector 0, w x * Φ (s, p x))
       (∫ x in ResidueVector 0, w x * fderiv ℂ Φ (τ, p x) (1, 0)) τ := by
-  obtain ⟨r, hrZeroCond, hr⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hτ)
+  obtain ⟨r, hrPos, hr⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hτ)
   have c1 : ∀ s ∈ U, Continuous fun x => w x * Φ (s, p x) := fun s hs =>
     hw.mul (h.continuousOn.comp_continuous (by fun_prop) fun _ => ⟨hs, trivial⟩)
   have c2 : ContinuousOn (fun z : ℂ × (n → ℝ) => w z.2 * fderiv ℂ Φ (z.1, p z.2) (1, 0))
@@ -159,7 +159,7 @@ theorem hasDerivAt_weighted_cube_integral (hU : IsOpen U) (h : AnalyticOnNhd ℂ
   have : IsFiniteMeasure (volume.restrict (ResidueVector (0 : n → ℝ))) := ⟨by simp [volume_unitCube2]⟩
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (ResidueVector 0))
     (F := fun s x => w x * Φ (s, p x)) (F' := fun s x => w x * fderiv ℂ Φ (s, p x) (1, 0))
-    (bound := fun _ => C) (Metric.closedBall_mem_nhds τ hrZeroCond)
+    (bound := fun _ => C) (Metric.closedBall_mem_nhds τ hrPos)
     (Filter.mem_of_superset (hU.mem_nhds hτ) fun s hs => (c1 s hs).aestronglyMeasurable)
     (int (c1 τ hτ)) (c2.comp_continuous (f := fun x => (τ, x)) (by fun_prop)
       fun _ => ⟨hτ, trivial⟩).aestronglyMeasurable
@@ -207,11 +207,11 @@ theorem summable_lattice_gaussian {Y : Matrix n n ℝ} (h : Y.PosDef) :
     rw [← le_div_iff₀ (by positivity)]
     refine this.trans_eq ?_
     field_simp
-  obtain ⟨b, prodB, hb⟩ : ∃ b : ℝ, 0 < b ∧ Fintype.card n * b ≤ c :=
+  obtain ⟨b, hbPos, hb⟩ : ∃ b : ℝ, 0 < b ∧ Fintype.card n * b ≤ c :=
     ⟨c / (Fintype.card n + 1), by positivity, by
       rw [← mul_div_assoc, div_le_iff₀ (by positivity)]; nlinarith⟩
   have s1 : Summable fun m : ℤ => Real.exp (-(b * |(m : ℝ)|)) := by
-    have := Real.summable_exp_nat_mul_iff.2 (neg_lt_zero.2 prodB)
+    have := Real.summable_exp_nat_mul_iff.2 (neg_lt_zero.2 hbPos)
     exact Summable.of_nat_of_neg (by simpa [mul_comm] using this) (by simpa [mul_comm] using this)
   have h2 (l : n → ℤ) : Real.exp (-(Real.pi * (progression2 l ⬝ᵥ Y *ᵥ progression2 l))) ≤
       ∏ i, Real.exp (-(b * |(l i : ℝ)|)) := by
@@ -221,7 +221,7 @@ theorem summable_lattice_gaussian {Y : Matrix n n ℝ} (h : Y.PosDef) :
       have a1 : |(l i : ℝ)| ≤ ‖progression2 l‖ := norm_le_pi_norm (progression2 l) i
       have a2 : |(l i : ℝ)| ≤ |(l i : ℝ)| ^ 2 := by
         exact_mod_cast Int.le_self_sq |l i|
-      exact mul_le_mul_of_nonneg_left (a2.trans (by gcongr)) prodB.le
+      exact mul_le_mul_of_nonneg_left (a2.trans (by gcongr)) hbPos.le
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc] at h3
     have h4 := h1 (progression2 l)
     have h5 : 0 ≤ c * ‖progression2 l‖ ^ 2 := by positivity

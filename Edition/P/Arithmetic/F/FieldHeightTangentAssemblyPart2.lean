@@ -1,0 +1,55 @@
+/- Reading edition
+Combines a height input and a tangent input with several field-level components to produce
+a combined field statement, recording only the assembly step.
+-/
+
+module
+public import P.Vojta.T.TopLevelAssemblyOfImportedInputs
+public import P.Vojta.A.AssembledLogJacobianBounds
+public import P.Vojta.L.LogJacobianMinorRatioIntegrality
+public import P.Vojta.S.SeparatingValuationsForLogDerivatives
+public import P.Vojta.L.LocalLogarithmicDerivativeBounds
+public import P.Vojta.N.NormalizationPreservingNonintegrality
+public import P.Vojta.P.PrimeLocalizationDetectsNonintegrality
+public import P.Vojta.N.NonvanishingLogJacobianMinors
+public import P.Vojta.D.DerivationsDeterminedByTranscendenceBases
+public import P.Vojta.D.DualDerivationsForTranscendenceBases
+public import P.Vojta.N.NonsingularColumnExchange
+public import P.Vojta.I.IndependentVariableRelationTransfer
+public import P.Vojta.M.MonicRootRelationTransfer
+public import P.Vojta.M.ModelIdentitySpecialization
+public import P.Vojta.G.GlobalComparisonOfPlaceLogSums
+public import P.Vojta.G.GenericLiftViaMinimalPrimeDerivations
+public import P.Vojta.R.RegularityViaDependentJacobian
+public import P.Vojta.S.SumProductSystemRegularityAndLifting
+public import P.Vojta.T.TangentDerivationsViaJacobianKernel
+public import P.Vojta.S.SpecializationWithCommonDenominator
+public import P.Vojta.S.SpecialisedHeightBoundsFromQuotients
+public import P.Vojta.D.DerivationBoundsByBasisExchange
+public import P.Vojta.B.BoundedMonicRelationsAndDenominators
+public import P.Vojta.L.LogJacobianCoordinateComparison
+public import P.Vojta.R.RankedLogJacobianExchangePaths
+public import P.Vojta.P.PolynomialAndLogJacobianSizeBounds
+public import P.Vojta.L.LiftedChartTransferHeightEstimates
+public import P.Vojta.B.BaseFieldGeneratorsAndJacobianScaling
+public import P.Vojta.A.AbsoluteValueBoundsForMonicRoots
+public import P.Vojta.C.ContractionViaVerticalDerivations
+public import P.Vojta.C.ChartTransferAndPlaceSumEstimates
+public import P.Vojta.E.EffectiveFieldReductionAssembly
+
+@[expose] public section
+
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field
+
+theorem descent_alternatives_of_model_relation (height : QuotientHeightBoundOfLift) (tangent : TangentBoundsOfLift) : DescentAlternativesOfModelRelation :=
+  frame_specialization_assembly LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis
+    (LogJacobianBounds.ratio_integral_of_separating_valuation (LogJacobianBounds.separating_log_valuation_of_local LogJacobianBounds.dual_derivations_exist LogJacobianBounds.local_log_derivative_bound
+      LogJacobianBounds.reduceSubspacePreservingImage LogJacobianBounds.exists_pole_valuation))
+    LogJacobianBounds.exists_nonzero_log_jacobian_minor FrameSpecialization.nonsingular_column_exchange FrameSpecialization.independent_relations_specialize FrameSpecialization.frame_relations_specialize
+    FrameSpecialization.model_identities_of_relations SmallHeight.place_log_sum_comparison height tangent regular_system_generic_lift regularity_of_specialisation sum_product_lift_of_regular_system
+    tangent_basis_of_dual_derivations specialization_of_bounded_quotients independence_of_quotient_bounds derivation_bound_of_basis_exchange generator_bound_holds log_jacobian_comparison_of_chain_rule
+    exchange_tree_of_column_exchange model_construction_of_field_estimates chart_transfer_of_model_and_gate basis_extension_of_dual_derivations label_height_of_monic_relation contraction_of_deriv_and_label_height
+    relation_bound_holds place_specialization_step
+
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field

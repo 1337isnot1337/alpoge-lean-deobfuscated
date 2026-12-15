@@ -118,7 +118,7 @@ theorem rel_stack {J : Type} [Fintype J] (A B : J → M.toSubmoduleModel.Sub ι)
   rw [← rel_stack_inf_on_finset, ← M.rel_refl, ← pi_inf]
   simp
 
-theorem rel_replicate (A B : M.toSubmoduleModel.Sub κ) : M.rel (A.importedIteratedJumpAckermannBound ι) (B.importedIteratedJumpAckermannBound ι) = Fintype.card ι * M.rel A B := by
+theorem rel_replicate (A B : M.toSubmoduleModel.Sub κ) : M.rel (A.rowProductSubmodule ι) (B.rowProductSubmodule ι) = Fintype.card ι * M.rel A B := by
   refine (rel_comap_selectionMatrix_equiv M (Equiv.prodComm κ ι) _ _).trans ?_
   rw [rel_stack, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 

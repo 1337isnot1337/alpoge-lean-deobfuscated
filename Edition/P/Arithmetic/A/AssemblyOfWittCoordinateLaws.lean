@@ -16,13 +16,13 @@ theorem coordinate_bound_mono2 : profileErrorMonotonicity := by
   exact ⟨h.1, h.2.trans le⟩
 
 theorem coordinate_multiplier_of_linear_map (hAddRelation : profileBoundedCoordinateShift) : profileCoordinateShear := by
-  intro σ _ _ Z z π h α γ hNonzero χ
+  intro σ _ _ Z z π h α γ hGammaCondition χ
   have key := hAddRelation Z z π h α (fun v => χ * v γ)
-    (fun x y hxy => by simp only [hxy γ (Set.mem_compl_singleton_iff.mpr hNonzero.symm)])
-    (|(χ : ℝ)| * Real.exp (z γ)) (fun v hWitness => by
+    (fun x y hxy => by simp only [hxy γ (Set.mem_compl_singleton_iff.mpr hGammaCondition.symm)])
+    (|(χ : ℝ)| * Real.exp (z γ)) (fun v hVMem => by
       push_cast
       rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left (hWitness γ) (abs_nonneg _))
+      exact mul_le_mul_of_nonneg_left (hVMem γ) (abs_nonneg _))
   have e1 : transvectionElem Z α γ 1 χ = Function.update Z α fun ω => Z α ω + (fun v : σ → ℤ => χ * v γ) fun β => Z β ω := by
     simp [transvectionElem]
   rw [e1, show π + 2 * |(χ : ℝ)| * Real.exp (z γ - z α) = π + 2 * (|(χ : ℝ)| * Real.exp (z γ)) / Real.exp (z α) by

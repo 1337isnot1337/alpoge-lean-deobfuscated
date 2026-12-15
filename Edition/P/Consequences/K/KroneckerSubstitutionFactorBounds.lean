@@ -124,12 +124,12 @@ theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR :
     rintro rfl
     rw [zero_mul] at hQ
     exact hRNonneg2 hQ
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hQ
     exact hRNonneg2 hQ
   have hPdeg : P.totalDegree ≤ b := by
-    have h1 := totalDegree_mul_of_isDomain hP0 hQNonneg
+    have h1 := totalDegree_mul_of_isDomain hP0 hQNeZero
     rw [← hQ] at h1
     have h2 : (R.map (Int.castRingHom ℚ)).totalDegree ≤ b := (Finset.sup_mono (support_map_subset _ _)).trans hR.1
     omega

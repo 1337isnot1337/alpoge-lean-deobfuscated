@@ -1,22 +1,245 @@
 projects	original	reading	layout	locals
+project-02 project-05	P.M33389	P.Periods.A.AbelianVarietyRealizationOfCertificates	-	w208862:ProjectiveLatticeUniformization w511621:HasProjectiveCoords w560990:mapPoints w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M17344	P.Periods.A.AbelianVarietyRigidityFromCoordinates	-	w492717:evalSection w511621:HasProjectiveCoords w687479:AlgebraicClosureRat w887413:exists_projective_coords_of_local_ring
 project-01 project-03	P.M40708	P.Periods.A.AdjoinedDegreesAndCoordinateRatios	-	-
+project-02 project-05	P.M94548	P.Periods.A.AdjointPairIntegralityRestated	-	w881019:integerRepresentatives
+project-01 project-03	P.M12394	P.Periods.A.AlgebraicThetaPointsInGenusOne	-	-
+project-02 project-05	P.M67743	P.Periods.A.AlgebraicThetaValuesAtEvenLevels	-	w881019:integerRepresentatives
+project-01 project-03	P.M70795	P.Periods.A.AlgebraicityFromThetaFourthPowers	-	-
+project-02 project-05	P.M68268	P.Periods.A.AnalyticThetaConjugationAndDescent	-	w208862:ProjectiveLatticeUniformization w261537:analytic_on_nhd_of_differentiable_on w511621:HasProjectiveCoords w560990:mapPoints w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w881019:integerRepresentatives
+project-02 project-05	P.M51582	P.Periods.A.ArithmeticThetaRealizationFromAffineCovers	-	w429632:integerLattice2 w560990:mapPoints w687479:AlgebraicClosureRat
+project-02 project-05	P.M52432	P.Periods.B.BihomogeneousThetaDeterminantSystem	-	w759223:fourierMonomial w885911:HasExponentialFormLowerBound
+project-02 project-05	P.M07836	P.Periods.B.BlockThetaProductsAndTorsionBounds	-	w429632:integerLattice2 w560990:mapPoints w687479:AlgebraicClosureRat
+project-01 project-03	P.M08303	P.Periods.B.BoundedFourierExpansionThetaMinors	-	v456241:int_cast2 w573381:hScaledCoordEq w759223:fourierMonomial
+project-02 project-05	P.M48856	P.Periods.B.BoundedHeightTorsionPresentation	-	w673185:exists_preimage_of_is_algebraic w687479:AlgebraicClosureRat
+project-02 project-05	P.M64153	P.Periods.B.BoundedPeriodEncodingEnumeration	-	w718459:boundedRationals3 w881019:integerRepresentatives
 project-02 project-05	P.M03834	P.Periods.B.BoundedPeriodKernelPredicate	-	w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M95444	P.Periods.B.BoundedRelationDescentAndCertificates	-	w512005:exists_bounded_extension_root_of_unity w673185:exists_preimage_of_is_algebraic w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M08785	P.Periods.C.CanonicalPeriodEncodingSelection	-	-
+project-02 project-05	P.M22199	P.Periods.C.CertificateCoordinatesAndInertia	-	w560990:mapPoints w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w881019:integerRepresentatives
+project-02 project-05	P.M70888	P.Periods.C.CertificateReductionAwayFromDivisors	-	w429632:integerLattice2 w560990:mapPoints w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w881019:integerRepresentatives
+project-02 project-05	P.M06581	P.Periods.C.CertificatesFromBoundedThetaValues	-	w687479:AlgebraicClosureRat w881019:integerRepresentatives
 project-02 project-05	P.M88681	P.Periods.C.CharpolyPositivityInverses	-	-
+project-02 project-05	P.M89450	P.Periods.C.ClosedConeOfProjectiveEmbedding	-	w261537:analytic_on_nhd_of_differentiable_on
 project-01	P.M83567	P.Periods.C.CompanionAlgebraArithmeticTests	-	-
+project-01	P.M29853	P.Periods.C.CompanionAlgebraPowerBasis	-	-
+project-02 project-05	P.M07152	P.Periods.C.CompanionMatrixEvaluationAndBasis	-	-
+project-02 project-05	P.M96222	P.Periods.C.CompanionPresentationEmbedding	-	w687479:AlgebraicClosureRat w718459:boundedRationals3
+project-01 project-03 project-zilber-pink	P.M55897	P.Periods.C.ComplexDeterminantEstimates	-	w823203:hDeltaLe
+project-02 project-05	P.M46559	P.Periods.C.ComplexStableSubspacesAndLatticeProjections	-	-
+project-01 project-03 project-zilber-pink	P.M51034	P.Periods.C.CompositionOfThetaCharacteristicChanges	-	w450000:hCastNeZero
+project-02 project-05	P.M16494	P.Periods.C.ComputableFactorialThetaLevels	-	-
+project-02 project-05	P.M23791	P.Periods.C.ComputableIdempotentBound	-	-
+project-02 project-05	P.M27288	P.Periods.C.ConjugateThetaSectionsAndTraces	-	-
+project-01	P.M73029	P.Periods.D.DenseThetaOrbitsAndHeightCriteria	-	-
+project-02 project-05	P.M97626	P.Periods.D.DiscreteSubgroupsAndThetaDimension	-	-
+project-02 project-05	P.M48344	P.Periods.D.DotProductSeparationAndEncodingUniqueness	-	-
+project-02 project-05	P.M02780	P.Periods.D.DuplicationFormulaAndGraphClosure	-	v930846:mul_ne_zero3 w881019:integerRepresentatives
+project-02 project-05	P.M67294	P.Periods.E.EffectiveEquivariantPolarizationBounds	-	w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M10775	P.Periods.E.EffectivePeriodHeightTransferCriteria	-	-
+project-02 project-05	P.M98510	P.Periods.E.EffectivePolarizationAndComputability	-	w032286:extensionDegreeBound w352827:discrExponentBound w571240:computable_discr_exponent_bound
+project-02 project-05	P.M16564	P.Periods.E.EffectivePolarizationComparisonBounds	-	w687479:AlgebraicClosureRat
+project-01 project-03	P.M05691	P.Periods.E.EffectiveThetaConstantLocusCriteria	-	w935068:ThetaCharacteristic
+project-02 project-05	P.M33792	P.Periods.E.EncodedCertificateComparison	-	w687479:AlgebraicClosureRat
+project-02 project-05	P.M62001	P.Periods.E.EncodingCertificateSoundnessVariant	-	w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-01 project-03	P.M41622	P.Periods.E.EntireFunctionZeroSets	-	-
+project-02 project-05	P.M87690	P.Periods.E.EquivariantComparisonOfIntegralForms	-	-
+project-02 project-05	P.M14940	P.Periods.E.ExplicitArithmeticAndThetaBoundFunctions	-	w032286:extensionDegreeBound w352827:discrExponentBound w649857:integersInSymmetricInterval
+project-02 project-05	P.M34665	P.Periods.E.ExplicitPeriodEncodingSearch	-	w718459:boundedRationals3 w852012:matrixLinearCombination2 w881019:integerRepresentatives
 project-01	P.M28204	P.Periods.E.ExplicitPresentationSizeBounds	-	-
+project-01 project-03	P.M68816	P.Periods.E.ExplicitThetaFrameHeightParameters	-	-
+project-01 project-03 project-zilber-pink	P.M27034	P.Periods.E.ExplicitThetaReductionParameters	-	-
+project-01 project-03 project-zilber-pink	P.M84876	P.Periods.E.ExponentialLatticeSumsAndThetaWeights	-	-
+project-01 project-03	P.M75242	P.Periods.E.ExtendedPeriodCoordinatesAndShiftBounds	-	-
 project-02 project-05	P.M87860	P.Periods.F.FinitePeriodCertificateTests	-	w718459:boundedRationals3 w742928:relationDegreeBound2 w852012:matrixLinearCombination2 w881019:integerRepresentatives
+project-01	P.M17821	P.Periods.F.FiniteThetaInterpolationRankCriterion	-	-
+project-02 project-05	P.M07315	P.Periods.F.FiniteThetaTranslationIdentities	-	w881019:integerRepresentatives
+project-02 project-05	P.M52677	P.Periods.F.FlatProjectiveModelsAndGoodReduction	-	w492717:evalSection w511621:HasProjectiveCoords w667821:chart_iff_is_unit_and_coords_eq w687479:AlgebraicClosureRat w892866:eval_section_from_spec
+project-01	P.M91107	P.Periods.F.FormalThetaProductInterpolation	-	-
+project-01 project-03 project-zilber-pink	P.M80863	P.Periods.F.ForwardThetaTransformationsAndJets	-	-
 project-02 project-05	P.M27928	P.Periods.F.FourfoldBlockDiagonalMatrices	-	-
+project-02 project-05	P.M44130	P.Periods.F.FourfoldPeriodLatticesAndPolarizations	-	-
+project-02 project-05	P.M50919	P.Periods.F.FourierBoundsForThetaJetDeterminants	-	v456241:int_cast2 w759223:fourierMonomial
+project-02 project-05	P.M58495	P.Periods.F.FourierExtractionAndThetaWronskianBounds	-	w512847:hNIntNeZero w823203:hDeltaLe
+project-01 project-03 project-zilber-pink	P.M55893	P.Periods.F.FourierExtractionOfThetaSubseries	-	w512847:hNIntNeZero
+project-01 project-03	P.M65540	P.Periods.F.FourierIntegralityOfThetaDeterminants	-	w573381:hScaledCoordEq w759223:fourierMonomial
+project-02 project-05	P.M09875	P.Periods.G.GaloisFormsAndCertificateGraphs	-	w687479:AlgebraicClosureRat w881019:integerRepresentatives w947869:IsIntegralOnKernel
+project-02 project-05	P.M55301	P.Periods.G.GaloisRepresentationOnThetaSections	-	w429632:integerLattice2
 project-02 project-05	P.M69560	P.Periods.G.GoodReductionIsomorphismBound	-	w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M20706	P.Periods.G.GoodReductionSearchSoundness	-	-
+project-02 project-05	P.M57593	P.Periods.G.GoodReductionStatementsOverAlgebraicClosure	-	w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M66251	P.Periods.G.GoodReductionTransportAndLawDescent	-	w511621:HasProjectiveCoords w560990:mapPoints w687479:AlgebraicClosureRat w887413:exists_projective_coords_of_local_ring
+project-02 project-05	P.M82967	P.Periods.G.GroupLawsAndSmoothnessOfProperModels	-	w492717:evalSection
+project-02 project-05	P.M01556	P.Periods.H.HeightBoundsForThetaRelations	-	w581994:hB2 w828684:hQMem
+project-02 project-05	P.M85104	P.Periods.H.HeightBoundsToUniformBounds	-	-
+project-02 project-05	P.M39048	P.Periods.H.HeightBoundsViaDenseSequences	-	w429632:integerLattice2
+project-01 project-03 project-zilber-pink	P.M43381	P.Periods.H.HermiteReductionOfPositiveForms	-	-
+project-01 project-03 project-zilber-pink	P.M17773	P.Periods.H.HomogeneousRelationsAndFreeCoordinates	-	-
+project-02 project-05	P.M92176	P.Periods.H.HomogeneousSeparationAndOrbitDescent	-	-
+project-02 project-05	P.M19408	P.Periods.I.ImportedModelExistence	-	-
+project-02 project-05	P.M83929	P.Periods.I.InertiaFromThreePowerTorsion	-	w316265:AlgebraicPoints2 w560990:mapPoints w667230:AbelianVariety4 w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w881019:integerRepresentatives
+project-02 project-05	P.M64476	P.Periods.I.InertiaThetaBoundsAndLatticeSpanning	-	w235671:exists_torsion_field_of_bounded_degree w316265:AlgebraicPoints2 w429632:integerLattice2 w512005:exists_bounded_extension_root_of_unity w667230:AbelianVariety4 w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M84457	P.Periods.I.InfinitesimalProductsAndInertia	-	w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-01 project-03	P.M52354	P.Periods.I.IntegerRelationsFromCyclotomicCoefficients	-	w958405:absolute_value_bounds
+project-02 project-05	P.M93233	P.Periods.I.IntegralGaloisDescentAndLocalModels	-	w429632:integerLattice2 w511621:HasProjectiveCoords w687479:AlgebraicClosureRat w756502:eval_smul_of_homogeneous12 w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M22913	P.Periods.I.IntegralHermiteReductionBySchurComplements	-	-
 project-01	P.M15167	P.Periods.I.IntegralMatrixPolynomialSquareIdentity	-	-
+project-01 project-03 project-zilber-pink	P.M64288	P.Periods.I.IntegralSiegelChangesAndThetaLaws	-	-
+project-02 project-05	P.M38883	P.Periods.I.IntegralThetaTransformationLaws	-	-
+project-01 project-zilber-pink	P.M79839	P.Periods.I.IntegralThueCorollaryAssembly	-	-
+project-02 project-05	P.M15424	P.Periods.I.IntegralityAndPowerBasisGenerators	-	w687479:AlgebraicClosureRat
 project-01 project-03	P.M28528	P.Periods.I.IntegralityOverCoordinateFunctions	-	-
+project-02 project-05	P.M88298	P.Periods.L.LatticeThetaGaloisTransport	-	-
+project-02 project-05	P.M26832	P.Periods.L.LevelThetaEmbeddingLatticeProperties	-	-
+project-02 project-05	P.M58607	P.Periods.L.LinearFiberBoundsAndSymplecticImages	-	-
+project-02 project-05	P.M52621	P.Periods.L.LocalCoincidenceOfProjectiveImages	-	w261537:analytic_on_nhd_of_differentiable_on
+project-02 project-05	P.M46351	P.Periods.L.LocalCriteriaForPeriodEnumeration	-	w687479:AlgebraicClosureRat w747074:is_integral_basis_element w758628:PadicEmbeddingAtPlace
 project-02 project-05	P.M73604	P.Periods.L.LocalModelsAtSpecialFiberPoints	-	w687479:AlgebraicClosureRat
-project-01 project-03 project-zilber-pink	P.M14374	P.Periods.L.LogarithmicHeightsOfKernelSeparators	-	-
+project-01	P.M29630	P.Periods.L.LocalRingExtensionsAndEmbeddings	-	-
+project-02 project-05	P.M35327	P.Periods.L.LocalRingExtensionsAndReduction	-	-
+project-01 project-03 project-zilber-pink	P.M14374	P.Periods.L.LogarithmicHeightsOfKernelSeparators	-	w581994:hB2
+project-01 project-03 project-zilber-pink	P.M84980	P.Periods.M.MinimalDiagonalUnderIntegralCongruence	-	-
 project-02 project-05	P.M43331	P.Periods.M.MinorRankAndOrthogonalAnnihilators	-	-
+project-01	P.M46383	P.Periods.M.MinorRankAndRowSpan	-	-
 project-02 project-05	P.M23831	P.Periods.M.MinorRankSpanCharacterization	-	-
+project-01	P.M54559	P.Periods.M.MinorRankTestsForEmbeddedSpans	-	-
+project-02 project-05	P.M38201	P.Periods.N.NodeTagEnumerationVariant	-	w687479:AlgebraicClosureRat w718459:boundedRationals3 w881019:integerRepresentatives
+project-01	P.M50732	P.Periods.N.NoetherNormalizationInLinearSpan	-	-
+project-02 project-05	P.M26511	P.Periods.N.NontrivialInertiaInEveryDimension	-	w208862:ProjectiveLatticeUniformization w673185:exists_preimage_of_is_algebraic w758628:PadicEmbeddingAtPlace w881019:integerRepresentatives
 project-01	P.M68165	P.Periods.N.NonzeroMinorOfInjectiveMatrix	-	-
+project-02 project-05	P.M21438	P.Periods.N.NumberFieldSplittingAndHeights	-	w687479:AlgebraicClosureRat w900934:mul_height_le_of_integral_mul
 project-01	P.M81736	P.Periods.O.OrbitSeparatorsAndInvariantSums	-	-
+project-02 project-05	P.M07739	P.Periods.P.PadicEmbeddingEqualityAndInertiaDetection	-	w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M98535	P.Periods.P.PadicNormDominationCriterion	-	w687479:AlgebraicClosureRat
+project-02 project-05	P.M24306	P.Periods.P.PadicThetaBalanceAndTorsionFixing	-	v074346:map_of_injective_and_smul w429632:integerLattice2 w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M39119	P.Periods.P.ParallelogramLawAndValuationDomination	-	-
+project-01 project-03 project-zilber-pink	P.M86725	P.Periods.P.PartialInversionOfSiegelMatrices	-	-
+project-01 project-03 project-zilber-pink	P.M03288	P.Periods.P.PartialInversionOfThetaSeries	-	w033666:hCompleteSquare w574061:hExEq
+project-02 project-05	P.M91664	P.Periods.P.PartialInversionThetaTransformation	-	w121944:dot_product_mul_vec_comm_of_symm w450000:hCastNeZero w658486:theta_term_norm_le_exp_decay
+project-02 project-05	P.M31445	P.Periods.P.PartialPeriodSearchAndDecoding	-	w687479:AlgebraicClosureRat
+project-02 project-05	P.M62131	P.Periods.P.PeriodActionsAndTorsionThetaHeights	-	w235671:exists_torsion_field_of_bounded_degree w316265:AlgebraicPoints2 w352827:discrExponentBound w560990:mapPoints w667230:AbelianVariety4 w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M67273	P.Periods.P.PeriodCompatibilityAndHeightComputation	-	w032286:extensionDegreeBound
+project-02 project-05	P.M90837	P.Periods.P.PeriodEnumerationCorrectnessDef	-	-
+project-02 project-05	P.M74238	P.Periods.P.PeriodEnumerationSoundCompleteVariant	-	-
+project-02 project-05	P.M53823	P.Periods.P.PeriodEnumerationUniqueness	-	-
+project-02 project-05	P.M97574	P.Periods.P.PeriodHeightsAndThetaModelRealization	-	w208862:ProjectiveLatticeUniformization w316265:AlgebraicPoints2 w388556:ht_map3 w492717:evalSection w511621:HasProjectiveCoords w560990:mapPoints w644862:ht_natCast_le5 w673185:exists_preimage_of_is_algebraic w687479:AlgebraicClosureRat
+project-02 project-05	P.M33326	P.Periods.P.PeriodLatticeFieldAndHeightBounds	-	w032286:extensionDegreeBound w235671:exists_torsion_field_of_bounded_degree w316265:AlgebraicPoints2 w352827:discrExponentBound w512005:exists_bounded_extension_root_of_unity
+project-02 project-05	P.M60709	P.Periods.P.PeriodMapsAndCertificateComparison	-	w560990:mapPoints w687479:AlgebraicClosureRat
+project-02 project-05	P.M29780	P.Periods.P.PeriodMatricesAndGaloisDescent	-	w316265:AlgebraicPoints2 w420814:IsNormalizedComplexUniformization w560990:mapPoints w667230:AbelianVariety4 w667821:chart_iff_is_unit_and_coords_eq w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w795208:baseChangePoint
+project-02 project-05	P.M50620	P.Periods.P.PeriodMatricesAndThetaTableCriterion	-	v686755:characteristicEquivFin w261537:analytic_on_nhd_of_differentiable_on w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M59292	P.Periods.P.PeriodMatrixTraceDualityTransfer	-	-
+project-02 project-05	P.M16011	P.Periods.P.PolarizationActionsAndCongruenceRigidity	-	-
+project-02 project-05	P.M49019	P.Periods.P.PolarizationBoundsAndLevelExtension	-	w291295:blockDiagonalMap w316265:AlgebraicPoints2 w429632:integerLattice2 w667230:AbelianVariety4
+project-02 project-05	P.M14781	P.Periods.P.PolarizationExistenceAndCovers	-	w420814:IsNormalizedComplexUniformization w687479:AlgebraicClosureRat
+project-02 project-05	P.M11068	P.Periods.P.PolarizedIntertwinersAndArithmeticBounds	-	w235671:exists_torsion_field_of_bounded_degree w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w800091:discr_le_pow_of_prime_support
+project-02 project-05	P.M18722	P.Periods.P.PolarizedPeriodMapsAndThetaProducts	-	w881019:integerRepresentatives
+project-02 project-05	P.M91796	P.Periods.P.PolarizedPeriodsAndGaloisPairings	-	w316265:AlgebraicPoints2 w560990:mapPoints w667230:AbelianVariety4 w687479:AlgebraicClosureRat w947869:IsIntegralOnKernel
 project-01 project-03	P.M41047	P.Periods.P.PolynomialDescentByCoefficientFunctionals	-	-
+project-02 project-05	P.M73708	P.Periods.P.PolynomialRootBoundsAndFieldDegrees	-	w687479:AlgebraicClosureRat
 project-01	P.M97631	P.Periods.P.PowerBasisCoordinateBounds	-	-
+project-02 project-05	P.M19951	P.Periods.P.PowerBasisCoordinateBoundsVariant	-	w718459:boundedRationals3
+project-02 project-05	P.M77996	P.Periods.P.ProjectiveChartsFromHomogeneousIdeals	-	w667821:chart_iff_is_unit_and_coords_eq
+project-02 project-05	P.M27302	P.Periods.P.ProjectiveEquationEncodingOfVarieties	-	w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-01	P.M50280	P.Periods.Q.QuadraticReflectionsAndLocalUnits	-	-
+project-01 project-03	P.M06344	P.Periods.Q.QuadraticRemaindersAndCompactBounds	-	-
+project-01 project-03	P.M02744	P.Periods.Q.QuadraticThetaJetsAndFrameDeterminants	-	w593078:thetaFrameDeterminant
+project-02 project-05	P.M90224	P.Periods.Q.QuadraticThetaJetsAndFrameFactorization	-	w593078:thetaFrameDeterminant
+project-01 project-zilber-pink	P.M39788	P.Periods.Q.QuantitativeThetaMatrixDescent	-	w976298:hPos22
+project-02 project-05	P.M98897	P.Periods.R.RationalSymplecticLabelsAndThetaSections	-	w429632:integerLattice2 w881019:integerRepresentatives
+project-02 project-05	P.M12442	P.Periods.R.RationalTorsionCountsAndBaseChange	-	w560990:mapPoints w687479:AlgebraicClosureRat
+project-02 project-05	P.M33319	P.Periods.R.RationalizationSubgroupsPublicEdition	-	-
+project-01 project-03 project-zilber-pink	P.M71038	P.Periods.R.ReducedPeriodMatrixQuadraticBounds	-	-
+project-02 project-05	P.M89735	P.Periods.R.ReducedSiegelThetaBounds	-	w272460:volume_unit_box_zero w848755:unitBox
+project-01 project-03 project-zilber-pink	P.M88327	P.Periods.R.ReducedThetaJetAndQuarterPointBounds	-	-
+project-02 project-05	P.M83851	P.Periods.R.RootsOfUnityHeightRescalingPublic	-	w019347:base_fibre_log_height_le_form w569378:normalized_log_height_map
+project-02 project-05	P.M69865	P.Periods.S.ScaledThetaRingMembership	-	w881019:integerRepresentatives
+project-01 project-03 project-zilber-pink	P.M76746	P.Periods.S.SchurComplementReduction	-	-
+project-01 project-03 project-zilber-pink	P.M82744	P.Periods.S.ShiftedThetaWronskianLowerBound	-	-
+project-01 project-03 project-zilber-pink	P.M00167	P.Periods.S.SiegelReductionDefinitions	-	-
+project-01 project-03 project-zilber-pink	P.M90061	P.Periods.S.SimultaneousThetaTorsionNonvanishing	-	-
+project-01 project-03 project-zilber-pink	P.M55780	P.Periods.S.SmallHeightThetaRelations	-	w828684:hQMem
+project-02 project-05	P.M82788	P.Periods.S.SmallRelationIntegralityVariant	-	w881019:integerRepresentatives
+project-02 project-05	P.M30736	P.Periods.S.SplitPresentationCodeSizeVariant	-	-
+project-02 project-05	P.M27730	P.Periods.S.SplitPresentationGaloisVariant	-	w687479:AlgebraicClosureRat w718459:boundedRationals3
+project-02 project-05	P.M24114	P.Periods.S.StandardCertificateBoundsVariant	-	w687479:AlgebraicClosureRat
+project-02 project-05	P.M30183	P.Periods.S.SubalgebraInertiaCriteria	-	w687479:AlgebraicClosureRat
+project-02 project-05	P.M84713	P.Periods.S.SubstitutionActionsAndBoundedRoots	-	w687479:AlgebraicClosureRat
+project-01 project-03 project-zilber-pink	P.M84038	P.Periods.S.SymmetricPeriodDomainGeometry	-	-
+project-01 project-03	P.M39170	P.Periods.S.SymmetricSquareMatrixDeterminant	-	-
+project-02 project-05	P.M47095	P.Periods.S.SymplecticAdjointsOfIntegralPeriodMaps	-	w121944:dot_product_mul_vec_comm_of_symm
+project-02 project-05	P.M40721	P.Periods.S.SymplecticBidualityAndThetaSeparation	-	w881019:integerRepresentatives
+project-02 project-05	P.M16882	P.Periods.S.SymplecticEquivalenceOfThetaPeriods	-	-
+project-02 project-05	P.M14432	P.Periods.S.SymplecticPeriodNormalForm	-	-
+project-02 project-05	P.M91982	P.Periods.S.SymplecticRestrictionOfPeriodLattices	-	-
+project-01 project-03 project-zilber-pink	P.M10557	P.Periods.S.SymplecticThetaTransformationData	-	-
+project-02 project-05	P.M23339	P.Periods.T.TangentHeightAndTorsionFieldBounds	-	w235671:exists_torsion_field_of_bounded_degree w316265:AlgebraicPoints2 w429632:integerLattice2 w512005:exists_bounded_extension_root_of_unity w560990:mapPoints w667230:AbelianVariety4
+project-02 project-05	P.M82983	P.Periods.T.ThetaCertificateValidityCriteria	-	w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M94749	P.Periods.T.ThetaCertificatesForPeriodRepresentations	-	w560990:mapPoints w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace w881019:integerRepresentatives w898583:PlaceDividesInt
+project-02 project-05	P.M81361	P.Periods.T.ThetaConstantConeCharacterization	-	w256622:scaledValue w332782:IsProjectiveImmersion w711510:exists_analytic_cone_parametrization w738919:vanishes_on_cone_iff_low_coeffs_eq_zero w742928:relationDegreeBound2 w759223:fourierMonomial w933115:mem_cone_of_homogeneous_relations w935068:ThetaCharacteristic
+project-01 project-03	P.M35693	P.Periods.T.ThetaConstantFourierExpansion	-	w759223:fourierMonomial w935068:ThetaCharacteristic
+project-01 project-03 project-zilber-pink	P.M64586	P.Periods.T.ThetaConstantsAsLineBundleSections	-	v930846:mul_ne_zero2
+project-02 project-05	P.M01928	P.Periods.T.ThetaCorrespondencesAndReductionChains	-	-
+project-02 project-05	P.M51710	P.Periods.T.ThetaCriterionWithExponentialRoots	-	v500185:eq_zero_of_represents_zero w881019:integerRepresentatives w935068:ThetaCharacteristic
+project-01 project-03 project-zilber-pink	P.M80576	P.Periods.T.ThetaDerivativeRigidityOnFiniteGrids	-	-
+project-02 project-05	P.M79863	P.Periods.T.ThetaDerivativesAndDivisionHeights	-	w658486:theta_term_norm_le_exp_decay w881019:integerRepresentatives
 project-01 project-03	P.M17244	P.Periods.T.ThetaDeterminantIntegralityConditions	-	w593078:thetaFrameDeterminant w935068:ThetaCharacteristic
+project-02 project-05	P.M53557	P.Periods.T.ThetaDiscriminantToPeriodBounds	-	w441119:log_abs_discr_nonneg46
 project-02 project-05	P.M44316	P.Periods.T.ThetaFibreDerivativeDeterminants	-	w935068:ThetaCharacteristic
+project-01 project-03	P.M03790	P.Periods.T.ThetaFramesAndCharacteristicTransforms	-	w593078:thetaFrameDeterminant
+project-02 project-05	P.M20217	P.Periods.T.ThetaGraphCompatibleLinearIsomorphism	-	-
+project-02 project-05	P.M00067	P.Periods.T.ThetaHeightAndNormalizedExponential	-	-
+project-01 project-03 project-zilber-pink	P.M55249	P.Periods.T.ThetaHeightAtDivisionPoints	-	w568087:hKappa
+project-02 project-05	P.M74813	P.Periods.T.ThetaHeightBoundsAndLatticeRealization	-	w208862:ProjectiveLatticeUniformization w649857:integersInSymmetricInterval w667230:AbelianVariety4 w673185:exists_preimage_of_is_algebraic w687479:AlgebraicClosureRat w726273:computable_iterate4 w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M10455	P.Periods.T.ThetaHeightComparisonAssembly	-	w588651:hOmegaInvR w908846:hNormGammaLeB w931902:hMCastPos
+project-02 project-05	P.M86472	P.Periods.T.ThetaIntegralityAndGoodReduction	-	v074346:map_of_injective_and_smul w429632:integerLattice2 w673185:exists_preimage_of_is_algebraic w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M52682	P.Periods.T.ThetaInterpolationCoefficientFormula	-	w881019:integerRepresentatives
+project-01 project-03 project-zilber-pink	P.M71594	P.Periods.T.ThetaJetAnalyticityAndDerivatives	-	-
+project-02 project-05	P.M31616	P.Periods.T.ThetaJetAnalyticityAndDerivativesPart2	-	w121944:dot_product_mul_vec_comm_of_symm w376869:hMulLeAbsMul w911673:hPiMulBound
+project-01 project-03	P.M76659	P.Periods.T.ThetaJetBoundsAndDerivativeRigidity	-	w976298:hPos22
+project-02 project-05	P.M13326	P.Periods.T.ThetaJetBoundsAndDerivativeRigidityPart2	-	-
+project-02 project-05	P.M51227	P.Periods.T.ThetaJetChangesAndReducedPointBounds	-	-
+project-01 project-03 project-zilber-pink	P.M09064	P.Periods.T.ThetaJetCoordinateHeightParameters	-	-
+project-01 project-03	P.M46320	P.Periods.T.ThetaJetDeterminantTransformationLaws	-	-
+project-01 project-03	P.M46641	P.Periods.T.ThetaJetFactorizationAndLowerBounds	-	-
+project-01 project-03	P.M34914	P.Periods.T.ThetaJetFramesAndReducedPeriods	-	-
+project-02 project-05	P.M08393	P.Periods.T.ThetaJetReindexingAndReduction	-	w881019:integerRepresentatives
+project-01 project-03 project-zilber-pink	P.M15100	P.Periods.T.ThetaJetSeriesConvergence	-	w376869:hMulLeAbsMul w911673:hPiMulBound
+project-02 project-05	P.M59200	P.Periods.T.ThetaJetTransformationAndComposition	-	w121944:dot_product_mul_vec_comm_of_symm w593078:thetaFrameDeterminant w881019:integerRepresentatives
+project-01 project-03	P.M95027	P.Periods.T.ThetaLevelExtensionDegree	-	w935068:ThetaCharacteristic
+project-01 project-03 project-zilber-pink	P.M90715	P.Periods.T.ThetaNormBoundsAndSiegelReduction	-	w907786:volume_unitCube2
+project-01 project-03 project-zilber-pink	P.M77659	P.Periods.T.ThetaNormsUnderPeriodReduction	-	-
 project-01 project-03 project-zilber-pink	P.M58505	P.Periods.T.ThetaNullHeightStatements	-	-
+project-02 project-05	P.M46058	P.Periods.T.ThetaNullRigidityAndPeriodFiniteness	-	w881019:integerRepresentatives
+project-02 project-05	P.M17830	P.Periods.T.ThetaPairingCompatibilityAndInduction	-	w429632:integerLattice2
+project-02 project-05	P.M69430	P.Periods.T.ThetaPointAndTangentHeightInequality	-	w019347:base_fibre_log_height_le_form
+project-02 project-05	P.M18191	P.Periods.T.ThetaProductIdentitiesAndGenerators	-	v930846:mul_ne_zero3 w881019:integerRepresentatives
+project-02 project-05	P.M93345	P.Periods.T.ThetaQuarticsAndNormalizedHeights	-	w569378:normalized_log_height_map w881019:integerRepresentatives
+project-02 project-05	P.M73971	P.Periods.T.ThetaReductionAndInertiaTorsion	-	v686755:characteristicEquivFin w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-02 project-05	P.M87789	P.Periods.T.ThetaReductionAndPeriodCoordinates	-	-
+project-01 project-03 project-zilber-pink	P.M75553	P.Periods.T.ThetaReductionAndTransformationCriteria	-	-
+project-02 project-05	P.M30058	P.Periods.T.ThetaRelationsAndHeightCounting	-	v930846:mul_ne_zero3 w429632:integerLattice2
+project-01 project-03 project-zilber-pink	P.M82021	P.Periods.T.ThetaRelationsAnnihilateJets	-	-
+project-01 project-03 project-zilber-pink	P.M88036	P.Periods.T.ThetaSectionGridNonvanishing	-	v930846:mul_ne_zero2 w006831:translate_smul
+project-02 project-05	P.M40162	P.Periods.T.ThetaSectionValuesAtRationalPoints	-	w881019:integerRepresentatives
+project-02 project-05	P.M16529	P.Periods.T.ThetaSectionsAndTorsionNonvanishing	-	v930846:mul_ne_zero3 w121944:dot_product_mul_vec_comm_of_symm w881019:integerRepresentatives
+project-01 project-03	P.M08914	P.Periods.T.ThetaSeriesDirectionalDerivatives	-	-
+project-02 project-05	P.M02113	P.Periods.T.ThetaTableRealizationAtDividingLevels	-	w687479:AlgebraicClosureRat w881019:integerRepresentatives
+project-01	P.M01284	P.Periods.T.ThetaTangentHeightInequality	-	-
+project-02 project-05	P.M42269	P.Periods.T.ThetaTangentMinorsCriterion	-	-
+project-02 project-05	P.M32696	P.Periods.T.ThetaTraceBoundsForFixedClasses	-	w569378:normalized_log_height_map
+project-01 project-03 project-zilber-pink	P.M78616	P.Periods.T.ThetaTransformationUnderSymplecticMaps	-	w976298:hPos22
+project-01 project-03	P.M65890	P.Periods.T.ThetaTranslateSeparationByDuality	-	-
+project-01	P.M12718	P.Periods.T.ThetaTranslationByFiniteSums	-	-
+project-02 project-05	P.M78913	P.Periods.T.TorsionBoundsFromWeightedTangentHeights	-	-
+project-02 project-05	P.M68579	P.Periods.T.TorsionCountViaThetaSystems	-	v452872:exists_restricted_galois_action w235671:exists_torsion_field_of_bounded_degree w316265:AlgebraicPoints2 w512005:exists_bounded_extension_root_of_unity
+project-02 project-05	P.M74480	P.Periods.T.TorsionReductionThroughThetaSystems	-	v452872:exists_restricted_galois_action w235671:exists_torsion_field_of_bounded_degree w291295:blockDiagonalMap w316265:AlgebraicPoints2 w429632:integerLattice2 w512005:exists_bounded_extension_root_of_unity w667230:AbelianVariety4
+project-02 project-05	P.M41102	P.Periods.T.TraceDualMinorAndProductHeights	-	-
+project-01 project-03	P.M75496	P.Periods.T.TransformationLawsForThetaJets	-	w976298:hPos22
+project-02 project-05	P.M00521	P.Periods.T.TransformedThetaCoordinateBounds	-	w881019:integerRepresentatives
+project-01 project-03	P.M27526	P.Periods.T.TriangularThetaDerivativeTransforms	-	w976298:hPos22
+project-02 project-05	P.M19377	P.Periods.U.UniformBoundsFromPeriodRepresentatives	-	w032286:extensionDegreeBound w352827:discrExponentBound w687479:AlgebraicClosureRat w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M69116	P.Periods.W.WeightedCoefficientPadicNorms	-	w687479:AlgebraicClosureRat
+project-01 project-03 project-zilber-pink	P.M02584	P.Periods.W.WeightedThetaFourierExpansions	-	v456241:int_cast2 w220495:hWeightedTermEq w573381:hScaledCoordEq w759223:fourierMonomial
+project-01 project-03 project-zilber-pink	P.M66835	P.Periods.W.WeightedThetaKernelEstimates	-	-
+project-02 project-05	P.M74614	P.Periods.W.WeightedThetaSeriesAndTailEstimates	-	-
+project-01 project-03 project-zilber-pink	P.M99654	P.Periods.W.WeightedThetaTailDecay	-	w595136:hNPos7

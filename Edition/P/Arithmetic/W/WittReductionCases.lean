@@ -15,9 +15,9 @@ open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
-def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Submodule K R) (κ : ℕ) (q : HasUniformTupleHeightBound R s m)
+def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Submodule K R) (κ : ℕ) (q : ChartPolynomial R s m)
     (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ liftedSum : MvPolynomial (WittReductionVar s m) R, (∀ a, liftedSum.coeff a ∈ V) ∧ WeightedDegeneration (wittVarWeight p) κ liftedSum ∧
+  ∃ liftedSum : MvPolynomial (WittReductionVar s m) R, (∀ a, liftedSum.coeff a ∈ V) ∧ WeightedDegeneration (wittReductionWeight p) κ liftedSum ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (x u' : Fin s → WittVector p A) (u : WittVector p A)
       (x' t : Fin s → A), (∀ i, (x i).coeff 0 * x' i = 1) → IsUnit (u.coeff 0) →
       (∀ i, t i * (u' i).coeff 0 = u.coeff 0 ^ ε) →
@@ -25,15 +25,15 @@ def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Subm
       u.coeff 0 ^ N * eval₂ f.toRingHom (fun v => (x v.1).coeff (v.2 + 1) * x' v.1 ^ p ^ (v.2 + 1 : ℕ)) q =
         eval₂ f.toRingHom (wittVarEval p u u' t) liftedSum
 
-def TrivialExponentReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : HasUniformTupleHeightBound R s m),
-  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (homogenizedWittCoeff p) W q → HasWittReduction p K V (2 * W) q 0 0 0
+def ZeroExponentWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : ChartPolynomial R s m),
+  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → HasWittReduction p K V (2 * W) q 0 0 0
 
-def CoprimeExponentReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : HasUniformTupleHeightBound R s m),
-  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (homogenizedWittCoeff p) W q → ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
+def PivotWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : ChartPolynomial R s m),
+  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
     WeightedDegeneration (hHeightLe8 p i₀) N (wittPowerSubstitution p R m e i₀ q) → HasWittReduction p K V (4 * W) q e 0 (min N W)
 
-def UnitShiftReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : HasUniformTupleHeightBound R s m),
-  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (homogenizedWittCoeff p) W q → ∀ e : Fin s → ℤ, HasWittReduction p K V (2 * W) q e 1 W
+def UnitShiftWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : ChartPolynomial R s m),
+  (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ e : Fin s → ℤ, HasWittReduction p K V (2 * W) q e 1 W
 
 def TruncatedWittNormalization : Prop := ∀ (A : Type) [CommRing A] [CharP A p] (m : ℕ) (e : ℤ) (x u u' : WittVector p A) (x' a : A),
   x.coeff 0 * x' = 1 → u.coeff 0 * a = 1 → (∀ j ≤ m, (x * u ^ (-e).toNat).coeff j = (u ^ e.toNat * u').coeff j) →
@@ -47,19 +47,19 @@ def WeightedHomogenization2 : Prop := ∀ (R A ι κ : Type) [CommRing R] [CommR
   z i₀ ^ N * eval₂ f y q = eval₂ f z (∑ b ∈ q.support, C (q.coeff b) * X i₀ ^ (N - Finsupp.weight d b) *
     ∏ v ∈ b.support, G v ^ b v)
 
-def FilteredSpaceExists : Prop := ∀ (s g ρ : ℕ) (R G : Type) [CommRing R] [Algebra K R] (T : Fin s → R) (gen : G → R)
+def GeneratorFiltrationBound : Prop := ∀ (s g ρ : ℕ) (R G : Type) [CommRing R] [Algebra K R] (T : Fin s → R) (gen : G → R)
   (δ : MvPolynomial (Fin s) K) (ω : Fin (ρ + 1) → R), ω 0 = 1 → IsUnit (aeval T δ) → δ.totalDegree ≤ g → 0 < g →
   (∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
     aeval T δ * gen x * ω a = ∑ b, aeval T (μ b) * ω b) →
   ∃ Φ : filtrationScore K R s ((ρ + 1) * g ^ s), ∀ D, Φ.F D = (restrictTotalDegree G K D).map (aeval gen).toLinearMap
 
-def AuxiliaryFromReductions : Prop := AuxiliaryPolynomials p K → TrivialExponentReduction p K → CoprimeExponentReduction p K → UnitShiftReduction p K →
-  FilteredSpaceExists K → WittAuxiliaryPolynomialExists p K
+def ChartReductionOfAuxiliaryBounds : Prop := AuxiliaryPolynomials p K → ZeroExponentWittReduction p K → PivotWittReduction p K → UnitShiftWittReduction p K →
+  GeneratorFiltrationBound K → ChartTreeReductionBound p K
 
-def TrivialReductionFromHomogenization : Prop := WeightedHomogenization2 → TrivialExponentReduction p K
+def ZeroReductionOfWeightedHomogenization : Prop := WeightedHomogenization2 → ZeroExponentWittReduction p K
 
-def CoprimeReductionFromLemmas : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → CoprimeExponentReduction p K
+def PivotReductionOfNormalization : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → PivotWittReduction p K
 
-def UnitReductionFromLemmas : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → UnitShiftReduction p K
+def ShiftReductionOfNormalization : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → UnitShiftWittReduction p K
 
 end ArithmeticCore.UniformSelection.Approximation3

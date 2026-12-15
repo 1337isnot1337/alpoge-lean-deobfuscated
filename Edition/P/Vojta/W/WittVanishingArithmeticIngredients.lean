@@ -1,0 +1,26 @@
+/- Reading edition
+Combines Witt determinant vanishing with auxiliary arithmetic bounds to establish the
+ingredients needed for the polynomial ratio estimate.
+-/
+
+module
+public import P.Arithmetic.H.HomogeneousRelationFromMonomialSum
+public import P.Arithmetic.W.WittConstantCoeffOfCoprimeNorm
+public import P.Arithmetic.A.AuxiliaryPolynomialNaturalityProof
+public import P.Arithmetic.N.NormBalancingMultiplierProof
+public import P.Arithmetic.S.SpecializedEvaluationNaturality
+public import P.Arithmetic.W.WittDenominatorFrobeniusNonvanishing
+public import P.Arithmetic.N.NormDivisibilityFromWittCriterion
+public import P.Arithmetic.C.ClearedSubstitutionSizeEstimates
+public import P.Arithmetic.A.AuxiliaryEstimatesAssembly
+
+@[expose] public section
+
+namespace ArithmeticCore.V.QuotientClosure
+open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+
+theorem ratio_ingredients_of_witt_vanishing : auxiliaryParameterReduction :=
+  auxiliary_parameter_reduction homogeneous_relation_of_monomial_sum witt_constant_coeff_of_norm_coprime_holds auxiliary_polynomial_naturality_holds norm_balancing_multiplier_reduction_holds specialization_evaluation_naturality denominator_frobenius_power_ne_zero
+    norm_divisibility_from_witt_criterion_holds auxiliary_point_bounds_of_inputs auxiliary_estimates_from_components_holds
+
+end ArithmeticCore.V.QuotientClosure

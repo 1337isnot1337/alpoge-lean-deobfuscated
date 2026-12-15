@@ -44,17 +44,17 @@ theorem exists_normalized_annihilator_matrix (weight_const_eq_mul_sum : K.comple
   by_cases z : x = 0
   · exact z ▸ zero_mem _
   obtain ⟨i, hi⟩ := Function.ne_iff.1 z
-  obtain ⟨y, ⟨one_le_y, y2, hCubeAux⟩, hTripleLeQuadruple⟩ := (weight_const_eq_mul_sum Unit (σ → ℂ) R b (n0 R) n1 (fun _ p => p.2 ∈ U ∧ p.2 i = 1 ∧ ∀ j, x j = 0 → p.2 j = 0)
+  obtain ⟨y, ⟨hYMemU, y2, hCubeAux⟩, hYWitnessBound⟩ := (weight_const_eq_mul_sum Unit (σ → ℂ) R b (n0 R) n1 (fun _ p => p.2 ∈ U ∧ p.2 i = 1 ∧ ∀ j, x j = 0 → p.2 j = 0)
     (fun w a w' a' q h => ⟨d w _ w' _ (eqv_snd q) h.1,
       eqv_coord_eq_of_bounded_const (eqv_snd q) (by simpa using of_int_cast_abs_le (K := ℂ) (c := 1) (by simpa using r1) r1) h.2.1,
       fun j k => eqv_coord_eq_of_bounded_const (eqv_snd q) (bounded_zero3 r1) (h.2.2 j k)⟩) () () ((x i)⁻¹ • x)
     ⟨U.smul_mem _ m, inv_mul_cancel₀ hi, fun j k => mul_eq_zero_of_right _ k⟩).1
   have y2 : y i = 1 := y2
   have hCubeAux : ∀ j, x j = 0 → y j = 0 := hCubeAux
-  have hAuxiliary : hasBoundedCoords ℂ (A 5 R) y := fun j => alg_bound_mono (mem_roots_map_of_eval_eq_zero.1 Unit (σ → ℂ) (A 2 R) (le_trans b (le_ack_iterate2 2 R)) (n0 _) (n1.trans (le_ack_iterate2 2 R)) () y
-    (fun j => Empty.elim j) hTripleLeQuadruple j) ((A_comp_eq_add 1 2 R).trans_le (monotone_A (by omega) R))
+  have hYCoordBound : hasBoundedCoords ℂ (A 5 R) y := fun j => alg_bound_mono (mem_roots_map_of_eval_eq_zero.1 Unit (σ → ℂ) (A 2 R) (le_trans b (le_ack_iterate2 2 R)) (n0 _) (n1.trans (le_ack_iterate2 2 R)) () y
+    (fun j => Empty.elim j) hYWitnessBound j) ((A_comp_eq_add 1 2 R).trans_le (monotone_A (by omega) R))
   rw [← sub_add_cancel x (x i • y)]
-  refine add_mem (ih _ ?_ _ (sub_mem m (U.smul_mem _ one_le_y)) rfl) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨one_le_y, hAuxiliary⟩))
+  refine add_mem (ih _ ?_ _ (sub_mem m (U.smul_mem _ hYMemU)) rfl) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨hYMemU, hYCoordBound⟩))
   subst e
   refine (Finset.ssubset_iff_of_subset fun j k => ?_).2 ⟨i, by simpa using hi, by simp [y2]⟩
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at k ⊢

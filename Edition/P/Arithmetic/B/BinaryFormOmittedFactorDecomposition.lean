@@ -51,21 +51,21 @@ theorem exists_omitted_factor_decomposition {q : ℕ} (e N : ℕ) (θ : Fin q �
   classical
   have : Nonempty (Fin q) := ⟨v₀⟩
   have hq : 1 ≤ q := Fin.pos v₀
-  have hqBound2 : (q - 1) * e + e = q * e := by
+  have hDegreeSum : (q - 1) * e + e = q * e := by
     conv_rhs => rw [show q = (q - 1) + 1 by omega]
     ring
   set L : Fin q → K[X] := fun w => (X - C (θ w)) ^ e
-  have hMon : ∀ w, (L w).Monic := fun w => (monic_X_sub_C _).pow _
-  have hDegLeOne : ∀ w, (L w).natDegree = e := fun w => by simp [L]
+  have hLMonic : ∀ w, (L w).Monic := fun w => (monic_X_sub_C _).pow _
+  have hLDegree : ∀ w, (L w).natDegree = e := fun w => by simp [L]
   have hcop : Pairwise (Function.onFun IsCoprime L) := fun a b hab =>
     (pairwise_coprime_X_sub_C hθ hab).pow
   obtain ⟨μ, hμ⟩ := exists_sum_eq_one_iff_pairwise_coprime'.mpr hcop
   set f : Fin q → K[X] := fun v => ∏ w ∈ univ.erase v, L w
   have hμ' : ∑ v, μ v * f v = 1 := by simpa [f, Finset.compl_singleton] using hμ
-  have hMonic4 : ∀ v, (f v).Monic := fun v => monic_prod_of_monic _ _ fun w _ => hMon w
-  have hfDegree : ∀ v, (f v).natDegree = (q - 1) * e := fun v => by
-    rw [natDegree_prod_of_monic _ _ fun w _ => hMon w]
-    simp [hDegLeOne, Finset.card_erase_of_mem]
+  have hFMonic : ∀ v, (f v).Monic := fun v => monic_prod_of_monic _ _ fun w _ => hLMonic w
+  have hFDegree : ∀ v, (f v).natDegree = (q - 1) * e := fun v => by
+    rw [natDegree_prod_of_monic _ _ fun w _ => hLMonic w]
+    simp [hLDegree, Finset.card_erase_of_mem]
   have hF : ∀ v, L v * f v = ∏ w, L w := fun v => Finset.mul_prod_erase _ _ (mem_univ v)
   set R : Fin q → K[X] := fun v => (p * μ v) %ₘ L v
   set Q : Fin q → K[X] := fun v => (p * μ v) /ₘ L v
@@ -87,16 +87,16 @@ theorem exists_omitted_factor_decomposition {q : ℕ} (e N : ℕ) (θ : Fin q �
             simp only [r, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul,
               Finset.sum_ite_eq', mem_univ, ite_true, S, ← hF v₀]
             ring
-  have hDegR : ∀ v, (R v).natDegree + (q - 1) * e ≤ N := fun v => by
+  have hDegreeSumLeN : ∀ v, (R v).natDegree + (q - 1) * e ≤ N := fun v => by
     by_cases h0 : R v = 0
     · rw [h0, natDegree_zero]; omega
-    · have := natDegree_lt_natDegree h0 (degree_modByMonic_lt (p * μ v) (hMon v))
-      rw [hDegLeOne] at this
+    · have := natDegree_lt_natDegree h0 (degree_modByMonic_lt (p * μ v) (hLMonic v))
+      rw [hLDegree] at this
       omega
   refine ⟨r, fun v => ?_, hsum⟩
   by_cases hWitness : v = v₀
   · subst hWitness
-    have hRest : r v * f v = p - ∑ w ∈ univ.erase v, R w * f w := by
+    have hTermEqSubSum : r v * f v = p - ∑ w ∈ univ.erase v, R w * f w := by
       rw [eq_sub_iff_add_eq]
       conv_rhs => rw [hsum]
       rw [← Finset.add_sum_erase _ _ (mem_univ v)]
@@ -104,17 +104,17 @@ theorem exists_omitted_factor_decomposition {q : ℕ} (e N : ℕ) (θ : Fin q �
       refine Finset.sum_congr rfl fun w hw => ?_
       simp [r, Finset.ne_of_mem_erase hw]
     have hle : (r v * f v).natDegree ≤ N := by
-      rw [hRest]
+      rw [hTermEqSubSum]
       refine (natDegree_sub_le _ _).trans (max_le hp ?_)
       refine natDegree_sum_le_of_forall_le _ _ fun w _ => ?_
-      exact (natDegree_mul_le).trans (by rw [hfDegree]; exact hDegR w)
+      exact (natDegree_mul_le).trans (by rw [hFDegree]; exact hDegreeSumLeN w)
     by_cases h0 : r v = 0
     · rw [h0, natDegree_zero]; exact Nat.zero_le _
-    · rw [natDegree_mul h0 (hMonic4 v).ne_zero, hfDegree] at hle
+    · rw [natDegree_mul h0 (hFMonic v).ne_zero, hFDegree] at hle
       omega
   · have : r v = R v := by simp [r, hWitness]
     rw [this]
-    have := hDegR v
+    have := hDegreeSumLeN v
     omega
 
 end OneVariable
@@ -170,11 +170,11 @@ theorem homogenize_dehomogenize3 {M : ℕ} {P : MvPolynomial (Fin 2) K} (hP : P.
     have := hP (mem_support_iff.mp hd)
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)] at this
     simpa [Fin.sum_univ_two] using this
-  have hMonomialDehom : dehomogenize (monomial d (P.coeff d)) =
+  have hMapMonomial : dehomogenize (monomial d (P.coeff d)) =
       Polynomial.C (P.coeff d) * Polynomial.X ^ (d 1) := by
     simp [dehomogenize, aeval_monomial, Finsupp.prod_fintype, Fin.prod_univ_two,
         Polynomial.C_eq_algebraMap]
-  rw [hMonomialDehom, homogenize_with_eq_sum, Finset.sum_eq_single (d 1)]
+  rw [hMapMonomial, homogenize_with_eq_sum, Finset.sum_eq_single (d 1)]
   · simp only [Polynomial.coeff_C_mul_X_pow, ite_true]
     rw [monomial_eq, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Fin.prod_univ_two,
       show M - d 1 = d 0 by omega, mul_assoc]
@@ -195,11 +195,11 @@ theorem dehomogenize_omitted_factor_product {q : ℕ} (g₀ : K) (θ : Fin q →
 
 theorem omitted_factor_product_is_homogeneous {q : ℕ} (g₀ : K) (θ : Fin q → K) (v : Fin q) :
     (omittedFactorProduct g₀ θ v).IsHomogeneous (q - 1) := by
-  have hLin2 : ∀ w, (X 1 - C (θ w) * X 0 : MvPolynomial (Fin 2) K).IsHomogeneous 1 := fun w =>
+  have hLinearHomogeneous : ∀ w, (X 1 - C (θ w) * X 0 : MvPolynomial (Fin 2) K).IsHomogeneous 1 := fun w =>
     (isHomogeneous_X K 1).sub (by simpa using (isHomogeneous_C (Fin 2) (θ w)).mul
                                     (isHomogeneous_X K 0))
   have := (isHomogeneous_C (Fin 2) g₀).mul (IsHomogeneous.prod (univ.erase v)
-      (fun w => X 1 - C (θ w) * X 0) (fun _ => 1) fun w _ => hLin2 w)
+      (fun w => X 1 - C (θ w) * X 0) (fun _ => 1) fun w _ => hLinearHomogeneous w)
   unfold omittedFactorProduct
   convert this using 1
   simp [Finset.card_erase_of_mem]
@@ -215,21 +215,21 @@ theorem homogeneous_factor_decomposition : HomogeneousFactorDecomposition := by
   refine ⟨h, fun v => homogenize_is_homogeneous7 _ _, ?_⟩
   have hIndexWeightEq : ∀ v, (Polynomial.C (g₀ ^ e)⁻¹ * r v).natDegree ≤ N - (q - 1) * e := fun v =>
     (Polynomial.natDegree_C_mul_le _ _).trans (hr v)
-  have hNAux3 : (∑ v, h v * omittedFactorProduct g₀ θ v ^ e).IsHomogeneous N := by
+  have hSumHomogeneous : (∑ v, h v * omittedFactorProduct g₀ θ v ^ e).IsHomogeneous N := by
     refine IsHomogeneous.sum _ _ _ fun v _ => ?_
     have := (homogenize_is_homogeneous7 (N - (q - 1) * e) (Polynomial.C (g₀ ^ e)⁻¹ * r v)).mul
       ((omitted_factor_product_is_homogeneous g₀ θ v).pow e)
     convert this using 1
     have : (q - 1) * e ≤ q * e := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
     omega
-  rw [← homogenize_dehomogenize3 hP, ← homogenize_dehomogenize3 hNAux3]
+  rw [← homogenize_dehomogenize3 hP, ← homogenize_dehomogenize3 hSumHomogeneous]
   congr 1
   rw [hsum, map_sum]
   refine Finset.sum_congr rfl fun v _ => ?_
-  have hNonzero : g₀ ^ e ≠ 0 := pow_ne_zero _ hg₀
+  have hGPowNonzero : g₀ ^ e ≠ 0 := pow_ne_zero _ hg₀
   rw [map_mul, map_pow, hh, dehomogenize_homogenize (hIndexWeightEq v), dehomogenize_omitted_factor_product, mul_pow,
     Finset.prod_pow, ← Polynomial.C_pow, mul_comm (Polynomial.C (g₀ ^ e)⁻¹) (r v), mul_assoc,
-    ← mul_assoc (Polynomial.C (g₀ ^ e)⁻¹), ← Polynomial.C_mul, inv_mul_cancel₀ hNonzero, Polynomial.C_1,
+    ← mul_assoc (Polynomial.C (g₀ ^ e)⁻¹), ← Polynomial.C_mul, inv_mul_cancel₀ hGPowNonzero, Polynomial.C_1,
     one_mul]
 
 end ArithmeticCore.SquarefreeHomogeneousForm

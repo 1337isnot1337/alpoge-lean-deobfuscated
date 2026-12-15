@@ -1,2 +1,7 @@
 projects	original	reading	layout	locals
+project-zilber-pink	P.M52891	P.SpecialSubvarieties.A.AbstractConstantGapBoundAssembly	-	w277002:hHeightNone w747348:hHeightSome
+project-zilber-pink	P.M59422	P.SpecialSubvarieties.C.CombinedInputWithConstant	-	-
+project-zilber-pink	P.M13951	P.SpecialSubvarieties.C.CoupledHeightInequalityBounds	-	w020316:hSQuarterMulLeG w080042:hUMulHPrimeAddOneLe w087246:cartanForm_map_one w209388:hMulDeltaSqLe w222759:hMulPMono w223984:hYLeWMulG w251368:hYLeUY w277002:hSumDivBetaNonneg w279962:hYNonneg w303567:hUYAddTermsLeZ w335341:hULeP w355749:hUMulNonneg w456038:hWeightedSumLeZ w462446:hMulSumDivBetaLe w475049:hYAddDeltaSqLeZ w512847:hZEq w563522:hSMulLeG w574720:hUYLeCubeWG w579066:hWMulGNonneg w583709:hBetaMulDivCancel w586492:hQMulDPowLe w617143:hCubeMulSumLe w623347:hUMulSumDivBetaNonneg w704652:hOneLeBeta w731638:hDLeSq w732818:hULeCube w744651:hHeightSumNonneg w747348:hCubeSumSigmaLe w778853:hOneLeX w810668:hMulRightLe w824431:hTwoUBetaZLeT w969539:hDeltaSqLeDSq w970999:hOneLeZ w979360:hOneLeG
+project-zilber-pink	P.M26614	P.SpecialSubvarieties.E.ExplicitBoundsAndTwoVarietyBundle	-	w363232:UniformPointCoordinateBounds
 project-zilber-pink	P.M50461	P.SpecialSubvarieties.U.UniformZetaAndFrobeniusHypotheses	-	-
+project-zilber-pink	P.M53917	P.SpecialSubvarieties.Z.ZeroFreeRegionFrobeniusInputs	-	-

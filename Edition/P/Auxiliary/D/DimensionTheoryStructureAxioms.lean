@@ -61,8 +61,8 @@ theorem structure_axioms_subquotient (M : StrictMeasuredSystem.{u} R) (A B : M.t
   complete :=
     { up S hS hb := by
         obtain ⟨X, h₀, lim⟩ := M.complete.up (fun n => quotientEmbed (S n)) (fun _ _ l => quotientEmbed_le_iff.2 (hS l)) hb
-        have low : B.importedIteratedJumpAckermannBound _ ≤ X := (lower_le_quotient_embed (S 0)).trans (M.strict (h₀ 0))
-        have high : X ≤ A.importedIteratedJumpAckermannBound _ := M.strict <| le_zero_iff.1 <|
+        have low : B.rowProductSubmodule _ ≤ X := (lower_le_quotient_embed (S 0)).trans (M.strict (h₀ 0))
+        have high : X ≤ A.rowProductSubmodule _ := M.strict <| le_zero_iff.1 <|
           ge_of_tendsto' lim fun n => M.rel_anti_right X (quotient_embed_le_upper (S n))
         refine ⟨quotientOf hBA X, ?_⟩
         change (∀ n, M.rel _ (quotientEmbed _) = 0) ∧ Tendsto (fun n => M.rel (quotientEmbed _) _) _ _
@@ -70,8 +70,8 @@ theorem structure_axioms_subquotient (M : StrictMeasuredSystem.{u} R) (A B : M.t
         exact ⟨h₀, lim⟩
       down S hS hb := by
         obtain ⟨X, h₀, lim⟩ := M.complete.down (fun n => quotientEmbed (S n)) (fun _ _ l => quotientEmbed_le_iff.2 (hS l)) hb
-        have high : X ≤ A.importedIteratedJumpAckermannBound _ := (M.strict (h₀ 0)).trans (quotient_embed_le_upper (S 0))
-        have low : B.importedIteratedJumpAckermannBound _ ≤ X := M.strict <| le_zero_iff.1 <|
+        have high : X ≤ A.rowProductSubmodule _ := (M.strict (h₀ 0)).trans (quotient_embed_le_upper (S 0))
+        have low : B.rowProductSubmodule _ ≤ X := M.strict <| le_zero_iff.1 <|
           ge_of_tendsto' lim fun n => M.rel_mono_left (lower_le_quotient_embed (S n)) X
         refine ⟨quotientOf hBA X, ?_⟩
         change (∀ n, M.rel (quotientEmbed _) _ = 0) ∧ Tendsto (fun n => M.rel _ (quotientEmbed _)) _ _

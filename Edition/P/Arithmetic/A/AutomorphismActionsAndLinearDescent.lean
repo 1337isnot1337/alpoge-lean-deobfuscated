@@ -94,7 +94,7 @@ theorem span_descended_eq_of_invariant (V : Submodule k L) (hV : ∀ s, ∀ u �
     { toFun g := (act g).toAddMonoidHom.toIntLinearMap
       map_one' := by ext; simp
       map_mul' _ _ := by ext; simp }
-  have key := coordinateData.V.construction σ ρ (fun g a w => act_smul hact g a w) (fun a => by
+  have key := coordinateData.V.galois_descent σ ρ (fun g a w => act_smul hact g a w) (fun a => by
       refine ((minpoly F a).rootSet k).toFinite.subset ?_
       rintro _ ⟨g, rfl⟩
       refine (Polynomial.mem_rootSet).2 ⟨minpoly.ne_zero (Algebra.IsIntegral.isIntegral a), ?_⟩

@@ -1,0 +1,45 @@
+/- Reading edition
+Combines specialization norm bounds and torsion estimates to control the large
+discriminant prime sum, then derives a conditional isogeny order bound using an additional
+hypothesis.
+-/
+
+import Mathlib
+import P.AdditionalResults.H.HeightRadicalsAndCyclicIsogenyBounds
+import P.AdditionalResults.P.PolynomialEliminationAndCoreReduction
+import P.AdditionalResults.S.SpecializationNormBoundAssembly
+import P.AdditionalResults.B.BoundedHomogeneousRatioRelation
+import P.AdditionalResults.K.KernelTestBoundsAfterTwoShears
+import P.AdditionalResults.T.TaylorRemainderValuationAssembly
+import P.AdditionalResults.B.BoundedTenVariablePolynomialData
+import P.AdditionalResults.L.LargeDiscriminantPrimeSumReduction
+import P.AdditionalResults.T.TorsionOrderFromTaylorSeries
+import P.AdditionalResults.D.DiscriminantBoundsFromPrimeSums
+import P.AdditionalResults.O.OrderOrHeightArithmeticReduction
+import P.AdditionalResults.E.EliminatingTheIsogenyHeightTerm
+import P.AdditionalResults.T.TwoTorsionFrameExistence
+import P.AdditionalResults.L.LocalSubgroupAndRadicalEstimates
+import P.AdditionalResults.A.AuxiliaryGaloisFieldAndSubgroupDescent
+import P.AdditionalResults.R.RadicalFormulaAndWittHenselDescent
+import P.AdditionalResults.J.JointHeightAndAdicAbsoluteValues
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 3
+
+namespace CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs
+
+theorem specialization_norm_bounds2 : CyclicIsogenyBounds.X.SpecializationNormBounds := CyclicIsogenyBounds.X.specialization_norm_bounds CyclicIsogenyBounds.M.taylor_remainder_valuation_bound CyclicIsogenyBounds.X.bounded_homogeneous_ratio_relation CyclicIsogenyBounds.X.bounded_kernel_test_construction2
+
+theorem core_of_specialization_bounds : CyclicIsogenyBounds.Core.Core := CyclicIsogenyBounds.X.core_of_presentation_and_bounds CyclicIsogenyBounds.E.exists_bounded_polynomial_data specialization_norm_bounds2
+
+theorem large_discriminant_prime_sum_bound2 : CyclicIsogenyBounds.F.LargeDiscriminantPrimeSumBound := CyclicIsogenyBounds.F.large_discriminant_prime_sum_bound core_of_specialization_bounds CyclicIsogenyBounds.L.torsion_order_estimates
+
+theorem lambda_discriminant_trichotomy (h2 : CyclicIsogenyBounds.F.BinaryField) : CyclicIsogenyBounds.F.LambdaDiscriminantTrichotomy :=
+  CyclicIsogenyBounds.F.discriminant_from_prime_sum large_discriminant_prime_sum_bound2 h2 CyclicIsogenyBounds.F.auxiliary_galois_field_properties CyclicIsogenyBounds.G.normalized_log_radical_formula CyclicIsogenyBounds.G.adic_absolute_value_properties
+
+theorem order_or_j_height_bound2 (h2 : CyclicIsogenyBounds.F.BinaryField) : CyclicIsogenyBounds.OrderOrJHeightBound :=
+  CyclicIsogenyBounds.F.exists_integral_scaling_height_bound CyclicIsogenyBounds.F.frame_exists CyclicIsogenyBounds.F.lambda_radical_bound (lambda_discriminant_trichotomy h2)
+
+theorem conditional_isogeny_order_bound2 (h2 : CyclicIsogenyBounds.F.BinaryField) : CyclicIsogenyBounds.ConditionalIsogenyOrderBound := CyclicIsogenyBounds.F.isogeny_order_of_order_or_j_height (order_or_j_height_bound2 h2)
+
+end CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs

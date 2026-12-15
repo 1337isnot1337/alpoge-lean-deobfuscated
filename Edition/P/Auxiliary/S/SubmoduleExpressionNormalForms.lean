@@ -142,7 +142,7 @@ private theorem LatticeExpr.exists_diagram_eval_eq {ι : Type} [Fintype ι] (w :
     exact ⟨(LinearPresentations.RankPresentation.pow none _).infComap t d, fun M U => by
       rw [LinearPresentations.RankPresentation.eval_interComap, LinearPresentations.RankPresentation.eval_pow2, Option.elim_none, SubmoduleModel.Sub.pow_top, top_inf_eq, LatticeExpr.eval, hd]⟩
 
-private theorem BlockExpr.exists_diagram_eval_eq {ι : Type} [Fintype ι] (e : BlockExpr R A ι) : ∃ d : LinearPresentations.RankPresentation R A ι, d.IsRightInvertible ∧
+private theorem BlockExpr.exists_presentation_of_block_expr {ι : Type} [Fintype ι] (e : BlockExpr R A ι) : ∃ d : LinearPresentations.RankPresentation R A ι, d.IsRightInvertible ∧
     ∀ (M : SubmoduleModel.{u} R) (U : A → M.Sub Unit), e.eval U = d.eval U := by
   induction e with
   | gen a => exact ⟨.gen a, LinearPresentations.RankPresentation.gen_rightInvertible a, fun M U => by rw [LinearPresentations.RankPresentation.eval_gen]; rfl⟩
@@ -169,7 +169,7 @@ theorem BlockExpr.exists_gaussian_dim {ι : Type} [Fintype ι] (e : BlockExpr R 
     ∃ (n m : ℕ) (a : Fin n → A) (k : Matrix (Fin m) (Unit × Fin n) R) (p : Matrix ι (Unit × Fin n) R),
       IsRightInvertible (Matrix.fromRows k p) ∧ ∀ (M : SubmoduleModel.{u} R) (U : A → M.Sub Unit),
         e.eval U = (SubmoduleModel.Sub.stack (fun j => U (a j)) ⊓ SubmoduleModel.Sub.comap2 k ⊥).map p :=
-  let ⟨d, jet_block_map_eq_top, hd⟩ := e.exists_diagram_eval_eq
+  let ⟨d, jet_block_map_eq_top, hd⟩ := e.exists_presentation_of_block_expr
   let ⟨n, m, a, k, p, surj, h⟩ := d.exists_normal_form
   ⟨n, m, a, k, p, isRightInvertible_iff_surjective.2 (surj jet_block_map_eq_top), fun M U => (hd M U).trans (h M U)⟩
 
