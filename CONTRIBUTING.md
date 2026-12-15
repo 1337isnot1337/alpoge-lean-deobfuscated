@@ -60,6 +60,13 @@ For the [weighted-count index](data/weighted-count.tsv), run `python3 scripts/ch
 
 For [lift length and low-weight projection](RationalAbc/LocalEstimate/Projection.md), run `python3 scripts/check_local_lifts.py ARCHIVE_DIR` on the same two parts. It replays both original proofs in a separate Lean process and compares the two [integration inputs](Integration/LowWeightProjection.lean) by definitional equality. Their standalone versions separate the operator and lattice hypotheses from the original lift records. These two comparisons are outside the weighted-count index.
 
+For [Effective Roth](EffectiveRoth.lean), use the same archives. The replay imports `Mathlib.Computability.Partrec` for the original excerpts. Omit `ARCHIVE_DIR` to build and inspect the standalone reductions alone.
+
+```sh
+lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' EffectiveRoth | cut -d' ' -f2 | sort -u)
+python3 scripts/check_roth.py ARCHIVE_DIR
+```
+
 Give the revision, commands and outcome in your pull request. If a build failed, include the first error. Clearly marked uncompiled drafts and documentation changes are welcome. A successful build of a conditional result still leaves its hypotheses to prove.
 
 Keep original author credit and link the exact upstream declaration. See [NOTICE](NOTICE) for the scope of Apache-2.0.

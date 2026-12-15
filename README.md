@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 21 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 125 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 130 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 66,243 of 100,481 original paths (65.93%) · 18,567 reading modules · 212,337 proposed names
@@ -15,6 +15,8 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 <!-- /edition-coverage -->
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
+
+**[Effective Roth](EffectiveRoth.lean#L41-L57)** · The standalone proof reduces the published statement to two inputs. One is a [lower bound on the value of a binary form](EffectiveRoth/Basic.lean#L67-L71) at positive coprime integers after a change of coordinates. The other says the resulting cutoff fits inside the published cutoff. [Follow the change of coordinates](EffectiveRoth/PositiveReduction.lean) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
 ## Rational abc progress
 
