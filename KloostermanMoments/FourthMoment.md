@@ -2,14 +2,13 @@
 
 First write the fourth power as the product of a square and its
 complex conjugate. Expanding each square gives **one ordered pair**.
-For those two pairs, the phase difference separates into two parts:
-the difference of the ordinary sums and the difference of the
-reciprocal sums. Summing over the first frequency kills nonzero
-ordinary-sum differences; summing over the second kills nonzero
-reciprocal-sum differences. Each surviving quadruple contributes
+The two pairs give a difference of ordinary sums and a difference
+of reciprocal sums. Summing over the first frequency kills terms with
+unequal ordinary sums. Summing over the second kills terms with
+unequal reciprocal sums. Each surviving quadruple contributes
 `n²`, giving the exact moment identity.
 
-This argument works for each nonzero modulus, not just primes. At
+This works for every nonzero modulus. At
 modulus 4, the units are 1 and −1, each its own inverse. The two
 pair-sum classes have two ordered pairs each, so eight quadruples
 survive. The total fourth moment is therefore `4² · 8 = 128`.
@@ -17,8 +16,8 @@ survive. The total fourth moment is therefore `4² · 8 = 128`.
 For prime modulus, the separate
 [reciprocal-sum count](README.md) bounds the number of quadruples by
 `3(p−1)²`. The final `primeFourthMomentBound` corollary simply feeds
-that already proved count into the exact identity. It is not the
-pointwise three-quarter-power estimate.
+that count into the exact identity. The [unit orbit](UnitOrbit.md)
+then turns this total into a bound at a single frequency pair.
 
 ## Source and scope
 
@@ -35,28 +34,15 @@ parts 6 and 5, respectively.
 
 The [Edition moment](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/2a30040c2b2cd43d7b3d98da236d97af922ce932/Edition/P/AdditionalResults/K/KloostermanFourthMomentIdentity.lean#L47-L59)
 is `ZMod.kloosterman_fourth_moment`. The source expansion groups the
-four factors by explicit reordering; the adapted proof groups two
+four factors by explicit reordering. The adapted proof groups two
 pairs at the start and isolates orthogonality as a two-frequency
 lemma. [P.M88689:41–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88689.lean#L41-L47)
-uses the identity and the counted quadruples. The adapted corollary
-only supplies their total-moment bound; the orbit argument for
-individual frequencies is left untouched.
+uses both the identity and the count.
 
-The exact Edition closure is three project modules
-(`P.M78138`, `P.M18736`, `P.M96949`) with selective Mathlib imports.
-Only the new checker imports the Edition. The adapted moment imports
-the merged teaching count, not the original moment or original count.
-
-Inspected upstream `2a30040`, full public claim #145 and
-other open claims, then the actual changed files of newly open #146
-(Skolem only). No duplicate P.M78138 work surfaced.
+[FourthMoment.lean](FourthMoment.lean) imports the teaching count.
+[CheckFourthMoment.lean](CheckFourthMoment.lean) compares it with the
+reading edition, using `P.M78138`, `P.M18736` and `P.M96949`.
 
 ## Replay
 
-From the repository root, with the pinned Lean 4.34.1 and Mathlib
-`d13f23b723b8a846827a245b89c10fc7d3f11612` cache, place the two files
-beside the merged reciprocal-sum example:
-
-```sh
-python3 scripts/check_examples.py KloostermanMoments --plan
-lake env python3 scripts/check_examples.py KloostermanMoments
+Run the [three linked checks](README.md#replay-the-three-arguments) together.

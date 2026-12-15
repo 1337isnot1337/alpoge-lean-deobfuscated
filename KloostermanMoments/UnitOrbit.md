@@ -4,8 +4,8 @@ Let `Sₙ(a,b)` be the modular Kloosterman sum in [the fourth-moment chapter](Fo
 For a unit `u`, the change of variable `x ↦ ux` gives
 `Sₙ(u·a,b) = Sₙ(a,u·b)`. If `h` is a unit and `t = hk`, then
 
-- `Sₙ(h,k) = Sₙ(1,t)`;
-- all pairs `(u,u⁻¹t)` have the same value `Sₙ(1,t)`;
+- `Sₙ(h,k) = Sₙ(1,t)`
+- all pairs `(u,u⁻¹t)` have the same value `Sₙ(1,t)`
 - distinct units give distinct pairs, by their first coordinates.
 
 For example, modulo 5 and with `t = 2`, the graph consists of
@@ -43,12 +43,11 @@ The later source conclusion `w483237` (P.M88689:67–88) is used by
 for the coprime-factor extension. Neither that real-power conclusion
 nor the composite-modulus estimate is asserted here.
 
-`CheckUnitOrbit.lean` checks the value of the sum definition; the exact
-types and binder modes of the two bounds and the two reindexing identities;
-and standard axioms only. It also checks that the public bound depends
-on the readable orbit, moment, and count and not on a proof from the
-original Edition files.
+[CheckUnitOrbit.lean](CheckUnitOrbit.lean) compares the sum definition,
+the two bounds and the two reindexing identities, including binder modes.
+It audits the axioms and verifies that [the proof](UnitOrbit.lean) uses
+the teaching versions of the orbit, moment and count.
 
-```sh
-python3 scripts/check_examples.py KloostermanMoments --plan
-lake env python3 scripts/check_examples.py KloostermanMoments
+## Replay
+
+Run the [three linked checks](README.md#replay-the-three-arguments) together.
