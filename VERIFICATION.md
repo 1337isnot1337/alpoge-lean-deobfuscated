@@ -1977,6 +1977,14 @@ The [source ledger](data/abc-prime-costs.tsv) covers all ten declarations of P.M
 | P.M22911 | [Costs over prime factors](RationalAbc/LocalEstimate/PrimeCosts.lean#L129). The single-place bounds are assumptions of `Places`. Multiplying by log ℓ and summing over prime factors gives the upper bound φ log m times the relative rank and a triangle inequality. |
 | P.M87996 | [Integer costs away from q](RationalAbc/LocalEstimate/PrimeCosts.lean#L166). At q the assumed height inequality cancels the q term of the degree defect. Pairwise coprimality keeps the remaining local losses disjoint, so their sum fits into one defect away from q. The replay specializes the degree bound to one coordinate and projects the shifted-index monotonicity after taking real values. |
 
+## Slot expansions from integer resolutions
+
+The `abc-slot-expansion` replay compares all 14 archive declarations of P.M71116, including the digit operators in [SlotTransport](RationalAbc/LocalEstimate/SlotTransport.lean). [ResolutionLaws](RationalAbc/LocalEstimate/SlotExpansion.lean#L36) uses the spectral stability theorem and three properties of the integer resolution from archive P.M39365:280,332–334. The upper-space identity is unused. The transport theorems assume compatibility at archive P.M39365:259. The digit and series calculations do not need this compatibility. [The expansion hypothesis](RationalAbc/LocalEstimate/SlotExpansion.lean#L165) of the one-slot approximation follows under the resolution and character laws. The [digit congruence](RationalAbc/LocalEstimate/SlotExpansion.lean#L133) and [transport identity](RationalAbc/LocalEstimate/SlotTransport.lean#L130) drop the unused primality assumption at archive P.M71116:113,116. The expansion does not require oddness. It is the two motion bounds at archive P.M90351:146,168 that assume p ≠ 2.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M71116 | [Expand the ordered digit product](RationalAbc/LocalEstimate/SlotExpansion.lean#L137) — Both sign operators are diagonal in their own resolutions. Matching lower spaces gives triangular blocks. Conjugate each digit, multiply the expansions and reverse the order for the inverse. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2147,6 +2155,7 @@ python3 scripts/verification.py abc-grid-assembly ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-motion ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-series ARCHIVE_DIR
 python3 scripts/verification.py abc-prime-costs ARCHIVE_DIR
+python3 scripts/verification.py abc-slot-expansion ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
