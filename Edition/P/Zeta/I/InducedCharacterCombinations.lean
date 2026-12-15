@@ -1,7 +1,13 @@
 /- Reading edition
-Proves identities for integer combinations of induced characters, including averages,
-half-trace values, nonvanishing of Euler factors and products of powers of the associated
-functions.
+Integer coefficients allow negative powers, so the product can have poles.
+The first construction uses positivity of weighted zero orders to extend the
+product to an entire function. The second keeps the negative powers in a
+separate denominator g. Positive powers and a reciprocal gamma correction
+form the numerator f. The character average m supplies the extra factor
+(s − 1)^m in the denominator. If all coefficients are nonnegative, g = 1.
+Both arguments assume the Dedekind zero-free input. In the quotient result
+all zeros of g lie on the critical line, while the assertion for f is
+restricted to Re s > 0.
 -/
 
 module
@@ -91,7 +97,7 @@ theorem prod_pow_eq_combined {ι : Type} [Fintype ι] (H : ι → Subgroup Gal(M
   rw [hCharSumExpansion, hm', zpow_natCast]
 
 theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation) (hR : galoisCharacterRealization) (hDataZ : dedekindZetaFunctionalEquation) (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
-    (hDescent5 : inducedPowerSum) (hAux37 : cyclicInducedOrthogonality) (hMI : inducedCharacterAverage)
+    (hInducedPowerSum : inducedPowerSum) (hCyclicOrthogonality : cyclicInducedOrthogonality) (hMI : inducedCharacterAverage)
     (hE : ∀ D : LogDerivDecomposition (ZeroEstimates.frobeniusShare M), ∑ σ, D.weightedZeroMultiplicity 0 σ = 0 →
       (∀ γ : ℝ, 0 ≤ (∑ σ, D.weightedZeroMultiplicity γ σ).re) → ∀ γ : ℝ, isPositiveType (D.weightedZeroMultiplicity γ))
     {ι : Type} [Fintype ι] (H : ι → Subgroup Gal(M/ℚ)) (ψ : ∀ i, H i →* ℂˣ) (n : ι → ℤ)
@@ -100,14 +106,14 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
     ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ (∀ s : ℂ, 0 < s.re → f s = 0 → s.re = 1 / 2) ∧
       ∀ s : ℂ, 1 < s.re → Complex.exp (artinLogSeries χ s) = f s / (s - 1) ^ m := by
   classical
-  obtain ⟨φ, τ, hτ, hTau13⟩ := exists_conj_involution (M := M)
+  obtain ⟨φ, τ, hτ, hConjugationSquaresToOne⟩ := exists_conj_involution (M := M)
   choose F hF hFEq _ using fun i => exists_entire_induced_euler hH hR (H i) (ψ i)
-  choose a b ha hb Ξ hXiDiff2 hXiEq2 using fun i =>
+  choose a b ha hb Ξ hCompletedEntire hXiEq2 using fun i =>
     exists_completed_induced_function hH hR (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ
   have hXiNe : ∀ i, ∀ s : ℂ, s.re ≠ 1 / 2 → Ξ i s ≠ 0 := fun i =>
-    completed_induced_ne_zero_off_line hH hR hDataZ hERHInput hDescent5 (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ (a i) (b i) (ha i)
-      (hb i) (Ξ i) (hXiDiff2 i) (hXiEq2 i)
-  obtain ⟨D⟩ := nonempty_log_deriv_decomposition (M := M) hH hR hDataZ hERHInput hDescent5 hAux37 hMI
+    completed_induced_ne_zero_off_line hH hR hDataZ hERHInput hInducedPowerSum (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ (a i) (b i) (ha i)
+      (hb i) (Ξ i) (hCompletedEntire i) (hXiEq2 i)
+  obtain ⟨D⟩ := nonempty_log_deriv_decomposition (M := M) hH hR hDataZ hERHInput hInducedPowerSum hCyclicOrthogonality hMI
   obtain ⟨pairedRowProduct, hProductSpec, hDescent, -⟩ := exists_entire_induced_euler hH hR (⊤ : Subgroup Gal(M/ℚ)) 1
   have hθ : ∀ γ : ℝ, ∑ σ, D.weightedZeroMultiplicity γ σ = (analyticOrderNatAt pairedRowProduct (1 / 2 + γ * Complex.I) : ℂ) := by
     intro γ
@@ -125,14 +131,14 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
   have hnn : ∀ γ : ℝ, 0 ≤ (∑ σ, D.weightedZeroMultiplicity γ σ).re := fun γ => by
     rw [hθ γ]
     simp
-  have hEAtD := hE D h0 hnn
+  have hMultiplicityPositiveType := hE D h0 hnn
   have hFNeZeroOfOneLtRe : ∀ i, ∀ s : ℂ, 1 < s.re → F i s ≠ 0 := fun i => ne_zero_of_euler_product (hFEq i)
-  have hSumRel3 := average_induced_combination hMI H ψ n χ hχ
-  rw [hm] at hSumRel3
-  have hSumEq29 : ∑ i, n i * (trivialIndicator (ψ i) : ℤ) = m := by exact_mod_cast hSumRel3.symm
+  have hCharacterAverage := average_induced_combination hMI H ψ n χ hχ
+  rw [hm] at hCharacterAverage
+  have hWeightedTrivialIndicator : ∑ i, n i * (trivialIndicator (ψ i) : ℤ) = m := by exact_mod_cast hCharacterAverage.symm
   have hA := induced_combination_half_sum H ψ n χ hχ τ 1 a (fun i => by rw [ha i, one_mul])
   have hB := induced_combination_half_sum H ψ n χ hχ τ (-1) b (fun i => by rw [hb i]; ring)
-  obtain ⟨hg1, hg2⟩ := positivity_half_trace_bounds χ hpos τ hTau13
+  obtain ⟨hg1, hg2⟩ := positivity_half_trace_bounds χ hpos τ hConjugationSquaresToOne
   have hWeightedBNonneg : 0 ≤ ∑ i, n i * (b i : ℤ) :=
     int_nonneg_of_cast_eq _ _ (by rw [hB]; ring) hg1
   have hWeightedASubMNonneg : 0 ≤ ∑ i, n i * (a i : ℤ) - m :=
@@ -150,8 +156,8 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [analytic_order_eq_sum_mul_induced_character hR hMI D (H i) (ψ i) (F i) (hF i) (hFEq i) γ, Finset.mul_sum]
         exact Finset.sum_congr rfl fun g _ => by ring
-      exact int_nonneg_of_cast_eq _ _ hsum (hpos _ (hEAtD γ))
-    · have key := fun i => order_of_completed_function_ne_zero (F i) (Ξ i) (trivialIndicator (ψ i)) (a i) (b i) (hF i) (hXiDiff2 i)
+      exact int_nonneg_of_cast_eq _ _ hsum (hpos _ (hMultiplicityPositiveType γ))
+    · have key := fun i => order_of_completed_function_ne_zero (F i) (Ξ i) (trivialIndicator (ψ i)) (a i) (b i) (hF i) (hCompletedEntire i)
         (hFNeZeroOfOneLtRe i) (hXiEq2 i) z (hXiNe i z hz)
       have hCA : z = 0 → ∃ k : ℕ, z = -(2 * k : ℂ) := fun h => ⟨0, by simp [h]⟩
       have hk : ∀ i, (analyticOrderNatAt (F i) z : ℤ) =
@@ -162,14 +168,14 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
         rw [key i]
         split_ifs <;> ring
       simp_rw [hk]
-      have hsum : ∀ coefA coefB coefC : ℤ, ∑ i, n i * (coefA * (a i : ℤ) + coefB * (b i : ℤ) - coefC * (trivialIndicator (ψ i) : ℤ)) =
-          coefA * ∑ i, n i * (a i : ℤ) + coefB * ∑ i, n i * (b i : ℤ) -
-            coefC * ∑ i, n i * (trivialIndicator (ψ i) : ℤ) := by
-        intro coefA coefB coefC
+      have hsum : ∀ evenWeight oddWeight originWeight : ℤ, ∑ i, n i * (evenWeight * (a i : ℤ) + oddWeight * (b i : ℤ) - originWeight * (trivialIndicator (ψ i) : ℤ)) =
+          evenWeight * ∑ i, n i * (a i : ℤ) + oddWeight * ∑ i, n i * (b i : ℤ) -
+            originWeight * ∑ i, n i * (trivialIndicator (ψ i) : ℤ) := by
+        intro evenWeight oddWeight originWeight
         rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
           ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun i _ => by ring
-      rw [hsum, hSumEq29]
+      rw [hsum, hWeightedTrivialIndicator]
       have hm0 : (0 : ℤ) ≤ m := by positivity
       have hNegEvenIndicatorNonneg : (0 : ℤ) ≤ if ∃ k : ℕ, z = -(2 * k : ℂ) then (1 : ℤ) else 0 := by
         split_ifs <;> norm_num
@@ -183,25 +189,25 @@ theorem exists_entire_factor_zeros_on_half_line (hH : heckeAnalyticContinuation)
       nlinarith [mul_nonneg hNegEvenIndicatorNonneg hWeightedASubMNonneg, mul_nonneg hNegOddIndicatorNonneg hWeightedBNonneg, mul_nonneg (sub_nonneg.mpr hIndLe) hm0]
   obtain ⟨f, hf, hfe⟩ := exists_entire_prod_zpow F n hF hFNeZeroOfOneLtRe hWeightedOrderNonneg
   refine ⟨f, hf, ?_, ?_⟩
-  · intro s hs hProdZero2
+  · intro s hs hNumeratorZero
     by_contra hReNe
     have hFs : ∀ i, F i s ≠ 0 := by
       intro i hIMem
       apply hXiNe i s hReNe
       rw [hXiEq2 i s hs, hIMem, mul_zero]
-    rw [hfe s hFs] at hProdZero2
-    exact (Finset.prod_ne_zero_iff.mpr fun i _ => zpow_ne_zero _ (hFs i)) hProdZero2
+    rw [hfe s hFs] at hNumeratorZero
+    exact (Finset.prod_ne_zero_iff.mpr fun i _ => zpow_ne_zero _ (hFs i)) hNumeratorZero
   · intro s hs
     have hs1 : (s - 1) ^ m ≠ 0 := by
       refine pow_ne_zero _ fun h => ?_
       have h1 : s = 1 := by linear_combination h
       rw [h1] at hs
       simp at hs
-    rw [hfe s fun i => hFNeZeroOfOneLtRe i s hs, prod_pow_eq_combined H ψ n χ hχ m hSumEq29 F hFEq s hs]
+    rw [hfe s fun i => hFNeZeroOfOneLtRe i s hs, prod_pow_eq_combined H ψ n χ hχ m hWeightedTrivialIndicator F hFEq s hs]
     field_simp
 
 theorem exists_quotient_of_induced_character_sum (hH : heckeAnalyticContinuation) (hR : galoisCharacterRealization) (hDataZ : dedekindZetaFunctionalEquation) (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
-    (hDescent5 : inducedPowerSum) (hMI : inducedCharacterAverage) {ι : Type} [Fintype ι] (H : ι → Subgroup Gal(M/ℚ))
+    (hInducedPowerSum : inducedPowerSum) (hMI : inducedCharacterAverage) {ι : Type} [Fintype ι] (H : ι → Subgroup Gal(M/ℚ))
     (ψ : ∀ i, H i →* ℂˣ) (n : ι → ℤ) (χ : Gal(M/ℚ) → ℂ)
     (hχ : ∀ g, χ g = ∑ i, (n i : ℂ) * inducedCharacter (H i) (ψ i) g) (m : ℕ)
     (hm : (Nat.card Gal(M/ℚ) : ℂ)⁻¹ * ∑ g, χ g = m)
@@ -212,17 +218,17 @@ theorem exists_quotient_of_induced_character_sum (hH : heckeAnalyticContinuation
       (∀ s : ℂ, 1 < s.re → Complex.exp (artinLogSeries χ s) = f s / (g s * (s - 1) ^ m)) ∧
       ((∀ i, 0 ≤ n i) → ∀ s, g s = 1) := by
   classical
-  obtain ⟨φ, τ, hτ, hTau13⟩ := exists_conj_involution (M := M)
-  obtain ⟨gammaExp, shiftedGammaExp, hMultiplicityA, hMultiplicityB, hmN⟩ := hN τ hTau13
+  obtain ⟨φ, τ, hτ, hConjugationSquaresToOne⟩ := exists_conj_involution (M := M)
+  obtain ⟨gammaExp, shiftedGammaExp, hMultiplicityA, hMultiplicityB, hmN⟩ := hN τ hConjugationSquaresToOne
   choose F hF hFEq _ using fun i => exists_entire_induced_euler hH hR (H i) (ψ i)
-  choose a b ha hb Ξ hXiDiff2 hXiEq2 using fun i =>
+  choose a b ha hb Ξ hCompletedEntire hXiEq2 using fun i =>
     exists_completed_induced_function hH hR (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ
   have hXiNe : ∀ i, ∀ s : ℂ, s.re ≠ 1 / 2 → Ξ i s ≠ 0 := fun i =>
-    completed_induced_ne_zero_off_line hH hR hDataZ hERHInput hDescent5 (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ (a i) (b i) (ha i)
-      (hb i) (Ξ i) (hXiDiff2 i) (hXiEq2 i)
-  have hSumRel3 := average_induced_combination hMI H ψ n χ hχ
-  rw [hm] at hSumRel3
-  have hSumEq29 : ∑ i, n i * (trivialIndicator (ψ i) : ℤ) = m := by exact_mod_cast hSumRel3.symm
+    completed_induced_ne_zero_off_line hH hR hDataZ hERHInput hInducedPowerSum (H i) (ψ i) (F i) (hF i) (hFEq i) φ τ hτ (a i) (b i) (ha i)
+      (hb i) (Ξ i) (hCompletedEntire i) (hXiEq2 i)
+  have hCharacterAverage := average_induced_combination hMI H ψ n χ hχ
+  rw [hm] at hCharacterAverage
+  have hWeightedTrivialIndicator : ∑ i, n i * (trivialIndicator (ψ i) : ℤ) = m := by exact_mod_cast hCharacterAverage.symm
   have hA := induced_combination_half_sum H ψ n χ hχ τ 1 a (fun i => by rw [ha i, one_mul])
   have hB := induced_combination_half_sum H ψ n χ hχ τ (-1) b (fun i => by rw [hb i]; ring)
   have hWeightedAEq : ∑ i, n i * (a i : ℤ) = gammaExp := by
@@ -235,10 +241,10 @@ theorem exists_quotient_of_induced_character_sum (hH : heckeAnalyticContinuation
       rw [hB, Int.cast_natCast, ← hMultiplicityB]
       ring
     exact_mod_cast h1
-  obtain ⟨W, hW, hWAux⟩ := exists_entire_inv_gamma_product m gammaExp shiftedGammaExp hmN
+  obtain ⟨W, hW, hReciprocalGammaSpec⟩ := exists_entire_inv_gamma_product m gammaExp shiftedGammaExp hmN
   have hdiff : ∀ k : ι → ℕ, Differentiable ℂ fun s => ∏ i, Ξ i s ^ k i := fun k =>
     by
-      convert Differentiable.finset_prod (u := Finset.univ) (fun i _ => (hXiDiff2 i).pow (k i)) using 1
+      convert Differentiable.finset_prod (u := Finset.univ) (fun i _ => (hCompletedEntire i).pow (k i)) using 1
       ext s
       simp [Finset.prod_apply]
   refine ⟨fun s => (∏ i, Ξ i s ^ (n i).toNat) * W s, fun s => ∏ i, Ξ i s ^ (-n i).toNat,
@@ -248,11 +254,11 @@ theorem exists_quotient_of_induced_character_sum (hH : heckeAnalyticContinuation
   · intro s hs
     by_contra hReNe
     exact Finset.prod_ne_zero_iff.mpr (fun i _ => pow_ne_zero _ (hXiNe i s hReNe)) hs
-  · intro s hs hProdZero2
+  · intro s hs hNumeratorZero
     by_contra hReNe
-    rcases mul_eq_zero.mp hProdZero2 with h | h
+    rcases mul_eq_zero.mp hNumeratorZero with h | h
     · exact Finset.prod_ne_zero_iff.mpr (fun i _ => pow_ne_zero _ (hXiNe i s hReNe)) h
-    · exact (hWAux s hs).2 h
+    · exact (hReciprocalGammaSpec s hs).2 h
   · intro s hs
     have hs0 : (0 : ℝ) < s.re := by linarith
     have hReNe : s.re ≠ 1 / 2 := by intro h; linarith
@@ -272,15 +278,15 @@ theorem exists_quotient_of_induced_character_sum (hH : heckeAnalyticContinuation
         ((s - 1) ^ m * Complex.exp (artinLogSeries χ s)) := by
       rw [Finset.prod_congr rfl fun i _ => by rw [hXiEq2 i s hs0],
         prod_three_pow_zpow_eq s (Complex.Gammaℝ s) (Complex.Gammaℝ (s + 1)) hSNeZero hGammaRealNeZero hGammaRealSuccNeZero (fun i => trivialIndicator (ψ i)) a b
-          (fun i => F i s) n, prod_pow_eq_combined H ψ n χ hχ m hSumEq29 F hFEq s hs]
+          (fun i => F i s) n, prod_pow_eq_combined H ψ n χ hχ m hWeightedTrivialIndicator F hFEq s hs]
       have e1 : ∑ i, (trivialIndicator (ψ i) : ℤ) * n i = m := by
-        rw [← hSumEq29]; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+        rw [← hWeightedTrivialIndicator]; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       have e2 : ∑ i, (a i : ℤ) * n i = gammaExp := by
         rw [← hWeightedAEq]; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       have hSumBMulNEq : ∑ i, (b i : ℤ) * n i = shiftedGammaExp := by
         rw [← hWeightedBEq]; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       rw [e1, e2, hSumBMulNEq]
-    have hWs := (hWAux s hs0).1
+    have hWs := (hReciprocalGammaSpec s hs0).1
     have hQ : ∏ i, Ξ i s ^ (-n i).toNat ≠ 0 :=
       Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _ (hXiNeZero i)
     simp only [zpow_natCast] at hfac
