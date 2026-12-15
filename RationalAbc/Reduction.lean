@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Rational abc from a logarithmic bound above a cutoff
@@ -9,7 +9,7 @@ give the published inequality for *all* c. Constructing the family is upstream.
 
 The two helper lemmas and the reduction proof follow P.M86911, lines 5–54.
 The final specialization adapts P.M12451, lines 31–35, with the cutoff made
-an explicit parameter. This edition has not been compiled.
+an explicit parameter.
 -/
 
 namespace RationalAbcReading

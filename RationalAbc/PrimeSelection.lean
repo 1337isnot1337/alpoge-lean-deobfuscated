@@ -1,3 +1,6 @@
+import Mathlib.Algebra.MvPolynomial.Degrees
+import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.RingTheory.Coprime.Basic
 import RationalAbc.LargeCase
 
 /-!
@@ -30,9 +33,9 @@ def PolynomialBound {ι : Type} (k Q : ℕ) (J : ℝ) (F : MvPolynomial ι ℤ) 
 recursively constructed submodule vanishes at a point obtained from z.
 We keep that test abstract and expose precisely which input data it sees. -/
 abbrev PrimeVanishing :=
-  ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ)
-    (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
-    (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (p : ℕ), Fact p.Prime → Prop
+  ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ],
+    (n s k : ℕ) → (z : ι → ℤ) → (ρ : κ → MvPolynomial ι ℤ) → (u : ℕ → φ → MvPolynomial ι ℤ) →
+    (g : ℕ → φ → ℕ) → (τ : ι → ℝ) → (γ : ℕ → ℝ) → (p : ℕ) → Fact p.Prime → Prop
 
 /-- P.M56484, lines 90–101, with the last three lines replaced by V.
 Select a prime greater than k that avoids the nonzero integer M and passes V. -/
@@ -52,7 +55,7 @@ def PrimeSelection (V : PrimeVanishing) (ι κ φ : Type) [Fintype ι] [Fintype 
 -- P.M98778, lines 16–22. The coefficient inequality is the only place Q enters.
 theorem primeSelection_mono (V : PrimeVanishing) : FiniteBoundMonotone (PrimeSelection V) := by
   intro ι κ φ _ _ _ n s k J₀ Q J₁ Q₁ hSelect hThreshold hQ
-  intro J z ρ u g τ γ M hJ hPoint hRelations hFactors hNonzero hHeight
+    J z ρ u g τ γ M hJ hPoint hRelations hFactors hNonzero hHeight
   have relax : ∀ {f : MvPolynomial ι ℤ}, PolynomialBound k Q₁ J f → PolynomialBound k Q J f :=
     fun hf => ⟨hf.1, fun a =>
       (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) (integerLogHeight_nonneg _)).trans (hf.2 a)⟩

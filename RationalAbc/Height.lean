@@ -1,3 +1,7 @@
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.Nat.Sqrt
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Zify
 import RationalAbc.Size
 
 /-!

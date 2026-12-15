@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 /-!
 # A harmonic estimate for dyadic depths

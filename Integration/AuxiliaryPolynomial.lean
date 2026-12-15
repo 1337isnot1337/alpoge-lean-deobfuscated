@@ -1,11 +1,4 @@
-import P.M96790
-import P.M70114
-import P.M76242
-import P.M74503
-import P.M35664
-import P.M48633
-import P.M03202
-import P.M66244
+import RationalAbc.Weights
 import P.M84377
 import P.M68349
 import P.M42692
@@ -15,6 +8,12 @@ import P.M55483
 # Constructing the auxiliary polynomial
 
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M29792.
+
+The standalone proof in RationalAbc.Weights supplies the first eight
+arguments of the original assembly theorem. They include the weighted
+dimension bound, the estimates on Witt coordinates and the construction
+of a polynomial with prescribed support. The remaining four arguments
+still come from the original project.
 
 The harmonic inequality makes the weighted count of the constraints smaller
 than the weighted count of available monomials. The linear change of variables
@@ -40,22 +39,25 @@ open w439130.w286904 renaming
   w995894 → certificateDegreeBound,
   w278427 → assemblePolynomialAndCertificates
 
--- The twelve inputs in the order used by the assembly theorem.
+-- Keep P.M29792's argument order and names at this boundary.
+open RationalAbcReading.WeightedCount renaming
+  mean_lower_bound → weightedMeanLowerBound,          -- P.M96790, line 145, w887614
+  tail_bound → tailEstimate,                          -- P.M70114, line 115, w356209
+  excess_of_tail → tailToExcessBound,                  -- P.M76242, line 112, w170845
+  dimension_of_mean_and_excess → weightedDimensionCount, -- P.M74503, line 162, w307041
+  certificate_scale_balance → explicitHarmonicInequality -- P.M35664, line 50, w574448
+open RationalAbcReading.WeightedCount.Support renaming
+  frame_weights → linearChangeWeights,                -- P.M48633, line 39, w776384
+  substitution_support → substitutionSupport,         -- P.M03202, line 122, w285464
+  polynomial_of_dimension → existsPolynomialWithSupport -- P.M66244, line 282, w154520
 open w439130.w286904 renaming
-  w887614 → weightedMeanLowerBound,          -- P.M96790, line 145
-  w356209 → tailEstimate,                    -- P.M70114, line 115
-  w170845 → tailToExcessBound,               -- P.M76242, line 112
-  w307041 → weightedDimensionCount,          -- P.M74503, line 162
-  w574448 → explicitHarmonicInequality,      -- P.M35664, line 50
-  w776384 → linearChangeWeights,             -- P.M48633, line 39
-  w285464 → substitutionSupport,             -- P.M03202, line 122
-  w154520 → existsPolynomialWithSupport,     -- P.M66244, line 282
   w361381 → supportToDivisibility,           -- P.M84377, line 289
   w312812 → derivativeDivisibilityLoss,      -- P.M68349, line 137
   w250288 → supportToVanishing,              -- P.M42692, line 76
   w701910 → eliminationToCertificates        -- P.M55483, line 40
 
--- Project 11 · P.M29792 · lines 16–19
+-- Project 11 · P.M29792 · lines 16–19 · adapted
+-- Supply the eight translated lemmas through the local aliases above.
 private theorem polynomial_and_certificates :
     AuxiliaryPolynomialExists ∧ (Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound) :=
   assemblePolynomialAndCertificates

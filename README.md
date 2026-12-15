@@ -2,9 +2,9 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc library draft covers all 2,511 source files. The separate teaching draft remains conditional. Neither has been compiled. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
+> **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc library draft covers all 2,511 source files and remains uncompiled. The [contributor’s build](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) of the teaching draft retains three explicit hypotheses. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 81 whole-file drafts · 0 checked
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 95 whole-file drafts · 0 checked
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 28,016 of 100,481 original paths (27.88%) · 2,788 reading modules · 66,863 proposed names
@@ -36,14 +36,25 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 | 4. Bound the explicit cutoff by a double exponential | Draft | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
 | 5. Establish the harmonic inequality at powers of two | Draft | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
-| 7. Construct the homogeneous polynomial certificate | Open | Supply `build` for the original certificate predicate |
+| 7. Construct the homogeneous polynomial certificate | Open | [Polynomial support](RationalAbc/Weights.lean) is proved. Vanishing and elimination remain for `build` |
 | 8. Derive the radical bound from the certificate and prime selection | Open | Supply `deduce` by evaluating the polynomial at the chosen prime |
 | 9. Prove uniform prime selection with the original vanishing condition | Open | Supply `uniform` at the explicit height bound |
 | 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
 
 The [entry theorem](RationalAbc.lean) states all three outstanding hypotheses explicitly. Its two abstract predicates stand in for the original certificate and vanishing conditions. A complete solution must instantiate those predicates and prove all three hypotheses.
 
-The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [prime-exponent factorization](RationalAbc/Factorization.lean), [construction of the weighted point](Integration/PointWeights.lean), [certificate construction](Integration/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,485 upstream modules. Its build is pending.
+The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [prime-exponent factorization](RationalAbc/Factorization.lean), [construction of the weighted point](Integration/PointWeights.lean), [certificate construction](Integration/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,476 upstream modules. Its build is pending.
+
+## How do we find the auxiliary polynomial?
+
+Fix the total degree. Each available monomial gives one unknown coefficient. In every frame, certain coefficients must vanish before and after a power substitution. Each forbidden coefficient gives a linear equation. There are infinitely many possible powers, so a finite dimension count needs justification.
+
+1. The [mean](RationalAbc/Weights/Mean.lean) and [tail](RationalAbc/Weights/Tail.lean) estimates give a [strict weighted inequality](RationalAbc/Weights/Dimension.lean) between the mass of the equations and the mass of the unknowns.
+2. The [frame](RationalAbc/Weights/Frame.lean) and [substitution](RationalAbc/Weights/Substitution.lean) bounds show that a column can affect only rows of at most its weight.
+3. The [kernel argument](RationalAbc/Weights/Kernel.lean) finds a weight cutoff with more columns than rows. A finite selection of columns already suffices. Extending the solution by zero solves all equations.
+4. [Reconstruct the polynomial](RationalAbc/Weights/Support.lean) from this vector. Distinct columns give distinct monomials, so at least one coefficient survives.
+
+The standalone theorem [`WeightedCount.polynomial_with_support`](RationalAbc/Weights.lean) proves P.M53904, lines 43–46, using only Mathlib and the reading edition. The [integration](Integration/AuxiliaryPolynomial.lean) still uses original results to turn support into divisibility, control derivatives and obtain vanishing. Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11.
 
 ## Where does the exponent come from?
 
@@ -60,7 +71,7 @@ Below the cutoff, $c < e^B \le 4^B$. The second estimate bounds $B$ by a double 
 
 Both factors are at least one, so their product works in both cases. The [walkthrough](RATIONAL_ABC.md) traces how the proof obtains **both estimates for the same cutoff**.
 
-**Try $1+8=9$ with $n=0$.** The distinct primes are $2$ and $3$, so $R=6$. We get $j=2$, exponent $2$ and top argument $12n+90=90$. Here $R^2=36$ already exceeds $9$. The [case split in Lean](RationalAbc/Reduction.lean#L74-L82) tests $\log 9$ against the cutoff. The [outer square](RationalAbc/Height.lean#L17-L19) alone gives $B_2\ge10^8$ since $k\ge1$. Thus the proof takes the small case. For a triple where the large-case radical estimate actually fails, see [$1+80=81$](RATIONAL_ABC.md#4-a-small-test-case-for-contributors).
+**Try $1+8=9$ with $n=0$.** The distinct primes are $2$ and $3$, so $R=6$. We get $j=2$, exponent $2$ and top argument $12n+90=90$. Here $R^2=36$ already exceeds $9$. The [case split in Lean](RationalAbc/Reduction.lean#L74-L82) tests $\log 9$ against the cutoff. The [outer square](RationalAbc/Height.lean#L21-L23) alone gives $B_2\ge10^8$ since $k\ge1$. Thus the proof takes the small case. For a triple where the large-case radical estimate actually fails, see [$1+80=81$](RATIONAL_ABC.md#4-a-small-test-case-for-contributors).
 
 Why does the cutoff contain $12j+65$? Set $q=\lfloor j/11\rfloor$ and $h=4j-q-2$. Bounding a cubic polynomial over blocks of eleven costs $3q$ in the exponent. The depth contributes $3h$. These floor terms cancel, leaving $54+15+1+3q+3h=12j+64$, one below the published upper bound. See [the calculation](RationalAbc/Cutoff.lean).
 
@@ -81,6 +92,7 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 ## Source indexes
 
 - [Name evidence](data/name-evidence.tsv) records 3,590 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
+- [The weighted-count index](data/weighted-count.tsv) maps all 181 declarations in 14 project 11 modules to their reading names, files and lines. Source checks cover all 181 mappings. The [contributor’s Lean comparison](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) covered 179. The two additional private definitions are `levelRatio` and `meanContribution`. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.

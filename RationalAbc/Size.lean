@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Bounding the size of the auxiliary problem

@@ -1,0 +1,223 @@
+"""Build and audit rational abc, optionally comparing the original project 11 statements."""
+import argparse
+import csv
+from functools import cache
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# The conditional theorem assumes a certificate construction. Audit the
+# independent work on its inputs as well as the final deduction.
+AUDIT = """
+open RationalAbcReading
+
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for decl in [``abc_and_logGap_of_prime_selection, ``factorization_data, ``intermediateScaleBound,
+      ``WeightedCount.weighted_dimension_bound, ``WeightedCount.certificate_scale_balance,
+      ``WeightedCount.polynomial_with_support] do
+    let axioms ← Lean.collectAxioms decl
+    let unexpected := axioms.filter fun ax => !allowed.contains ax
+    unless unexpected.isEmpty do
+      throwError "{decl} depends on unexpected axioms {unexpected}"
+    Lean.logInfo m!"{decl} uses {axioms}"
+"""
+
+COMPARE_WEIGHTS = """
+open w439130.w286904
+
+example : w930770 := WeightedCount.mean_lower_bound
+example : w888298 := WeightedCount.tail_bound
+example : w305050 := WeightedCount.excess_of_tail
+example : w251090 := WeightedCount.dimension_of_mean_and_excess
+example : w430389 := WeightedCount.weighted_dimension_bound
+example : w576128 := WeightedCount.certificate_scale_balance
+example : w387725 := WeightedCount.Support.polynomial_of_dimension
+example : w380513 := WeightedCount.Support.frame_weights
+example : w362693 := WeightedCount.Support.substitution_support
+example : w811957 := WeightedCount.polynomial_with_support
+"""
+
+COMPARE_ABC = """
+set_option smartUnfolding false in
+example : AbcInequalityRationals.AbcStatement.naturalRadical = naturalRadical ∧
+    AbcInequalityRationals.AbcStatement.NaturalInequalityAt = NaturalInequalityAt ∧
+    AbcInequalityRationals.AbcStatement.tower = tower ∧
+    AbcInequalityRationals.AbcStatement.AbcInequality = AbcInequality ∧
+    AbcInequalityRationals.Statement = AbcInequality :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+example (V : PrimeVanishing) {cert : Certificate}
+    (build : CertificateFromBalance cert)
+    (deduce : LogBoundFromCertificate cert (PrimeSelection V))
+    (uniform : UniformFiniteBound (PrimeSelection V) (heightEnvelope explicitGrowth)) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_prime_selection V build deduce uniform
+"""
+
+
+@cache
+def read_source(directory, module):
+    """Read a digest-checked module once, even when comparing many declarations."""
+    return subprocess.check_output(
+        [sys.executable, ROOT / "scripts/inventory.py", "--read", directory, "project-11", module],
+        encoding="utf-8",
+    )
+
+
+def original(directory, module, *ranges):
+    """Select inclusive source lines. Keep the original line numbers for the map."""
+    source = read_source(directory, module)
+    if not ranges:
+        return source
+    lines = source.splitlines(keepends=True)
+    return "".join("".join(lines[start - 1:end]) for start, end in ranges)
+
+
+def comparisons(directory):
+    # Recreate just the original definitions in their own namespaces. Omit the
+    # imports and unused sections, leaving the mathematical statements unchanged.
+    coordinates = original(directory, "P.M36453", (7, 41), (45, 45), (47, 47), (55, 63),
+                           (68, 70), (93, 95), (106, 106))
+    depth = original(directory, "P.M01690", (8, 11)) + "end w357961.w560388.w846893\n"
+    frame = original(directory, "Q.M32042", (7, 9), (32, 33), (48, 56), (83, 83)) + "end w548559\n"
+    support = original(directory, "P.M53904", (14, 25), (28, 46), (61, 61), (72, 72))
+    # This unused namespace opening would require importing number field theory.
+    target = original(directory, "Statements.AbcInequalityRationals").removeprefix("import Mathlib\n").replace(
+        "open NumberField Height IsDedekindDomain Real Module\n", "", 1
+    )
+    return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"), coordinates, depth, frame, support,
+                      COMPARE_WEIGHTS, target, COMPARE_ABC])
+
+
+# The imports and module headers are replaced by the reading edition's
+# standalone imports. These modules are in dependency order.
+WEIGHT_MODULES = (
+    "P.M82031", "P.M60500", "P.M96790", "P.M70114", "P.M76242", "P.M74503", "P.M35664",
+    "Q.M49862", "Q.M31110", "Q.M54411", "P.M09440", "P.M48633", "P.M03202", "P.M66244",
+)
+
+# Resolve private declarations in both versions. Compare all types with
+# matching universe parameters. For definitions, also compare the terms.
+CHECK_PAIRS = """
+open Lean Meta in
+set_option maxHeartbeats 8000000 in
+run_meta do
+  let env ← getEnv
+  let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
+    if let some n' := privateToUserName? n then r.insert n' n else r)
+  let names : Array (Name × Name) := #[PAIRS]
+  for (a, b) in names do
+    let a := (priv.find? a).getD a
+    let b := (priv.find? b).getD b
+    let source ← getConstInfo a
+    let reading ← getConstInfo b
+    let params := source.levelParams.map Level.param
+    let ty := reading.type.instantiateLevelParams reading.levelParams params
+    unless ← isDefEq source.type ty do
+      throwError "Different types for {a} and {b}"
+    if source.isDefinition then
+      unless ← isDefEq (mkConst a params) (mkConst b params) do
+        throwError "Different values for {a} and {b}"
+  logInfo m!"Matched {names.size} declaration types and all definitions"
+"""
+
+
+def declaration_pairs(source):
+    """Check the file and line references before looking up fully qualified Lean names."""
+    pairs = []
+    seen, readings = set(), set()
+    with (ROOT / "data/weighted-count.tsv").open(encoding="utf-8") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            module, line = row["source_module"], int(row["source_line"])
+            if row["project"] != "project-11" or module not in WEIGHT_MODULES:
+                raise SystemExit(f"Unknown source in weighted-count index: {module}")
+            src = source(module).splitlines()[line - 1]
+            path = ROOT / row["reading_file"]
+            dst = path.read_text(encoding="utf-8").splitlines()[int(row["reading_line"]) - 1]
+            a, b = row["source_name"], row["reading_name"]
+            for text, name in [(src, a), (dst, b)]:
+                head = DECLARATION.match(text)
+                if not head or head[1] != row["kind"] or not name.endswith("." + head[2]):
+                    raise SystemExit(f"Check the reference to {name} in data/weighted-count.tsv")
+            if b in readings:
+                raise SystemExit(f"Repeated reading declaration in weighted-count index: {b}")
+            readings.add(b)
+            seen.add((module, line))
+            pairs.append(f"(`{a}, `{b})")
+    expected = {(mod, i) for mod in WEIGHT_MODULES
+                for i, line in enumerate(source(mod).splitlines(), 1)
+                if DECLARATION.match(line)}
+    if seen != expected or len(pairs) != len(expected):
+        raise SystemExit("Missing, extra or duplicate source rows in data/weighted-count.tsv")
+    return pairs
+
+
+DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev) ([\w.']+)")
+
+
+def all_weights(directory):
+    """Replay the archived modules with just the supporting definitions and lemmas they use."""
+    def excerpt(module, *ranges):
+        return original(directory, module, *ranges)
+
+    # A second structure declaration would create a distinct Lean type. Share
+    # the translated one only after checking that its text differs by a rename.
+    structure = excerpt("Q.M32042", (17, 20)).replace("w560912", "Filtration")
+    if structure not in (ROOT / "RationalAbc/Weights/Filtration.lean").read_text(encoding="utf-8"):
+        raise SystemExit("The filtration structure differs from Q.M32042")
+    parts = [
+        "import RationalAbc\nimport Lean\nnoncomputable section",
+        excerpt("P.M36453", (8, 41), (45, 45), (47, 47), (55, 63), (68, 70), (93, 95), (106, 106)),
+        excerpt("P.M01690", (8, 11), (277, 277)),
+        excerpt("P.M28137", (8, 11), (88, 88), (92, 92), (94, 94), (436, 436)),
+        excerpt("P.M14500", (7, 22), (43, 43)),
+        excerpt("P.M90144", (8, 8), (76, 76), (113, 113)),
+        excerpt("Q.M32042", (7, 9)),
+        "abbrev w560912 (S : Type*) [CommRing S] := RationalAbcReading.WeightedCount.Support.Filtration S",
+        excerpt("Q.M32042", (32, 39), (48, 56), (83, 83), (114, 114)),
+        excerpt("Q.M18194", (7, 34), (230, 260), (275, 316), (325, 325)),
+        excerpt("Q.M15210", (7, 11), (23, 28), (36, 54), (67, 75), (81, 86), (109, 121), (247, 247)),
+    ]
+    for module in WEIGHT_MODULES:
+        parts.append(re.sub(r"^(?:module|(?:public )?import [\w.]+|@\[expose\] public section)\n",
+                            "", original(directory, module), flags=re.M))
+        if module == "P.M82031":
+            parts.append(excerpt("P.M53904", (14, 25), (28, 46), (61, 61), (72, 72)))
+    pairs = declaration_pairs(lambda module: original(directory, module))
+    parts.append(CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)))
+    return "\n".join(parts)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", nargs="?", type=Path,
+                        help="directory containing Arithmetic parts 10 and 11")
+    parser.add_argument("--all-weights", action="store_true",
+                        help="also replay all 14 weighted-count modules and check the declaration map")
+    args = parser.parse_args()
+    if args.all_weights and not args.directory:
+        parser.error("--all-weights requires the directory containing parts 10 and 11")
+    code = "import RationalAbc\nimport Lean.Util.CollectAxioms\n" + AUDIT
+    if args.directory:
+        code += comparisons(args.directory)
+    subprocess.run(["lake", "build", "RationalAbc"], cwd=ROOT, check=True)
+    subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
+                   cwd=ROOT, check=True)
+    if args.all_weights:
+        subprocess.run(["lake", "env", "lean", "--stdin"], input=all_weights(args.directory),
+                       encoding="utf-8", cwd=ROOT, check=True)
+    if args.directory:
+        print("Matched project 11 weighted counts, polynomial support and the public abc conclusion.")
+    else:
+        print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
