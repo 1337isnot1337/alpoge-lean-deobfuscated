@@ -1,4 +1,7 @@
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -104,3 +107,41 @@ class ExamplePlanTests(unittest.TestCase):
             helper.write_text("import Mathlib\n")
             _, files = plan(folder)
             self.assertEqual(files[0], (helper, folder))
+
+
+@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+class ReplayTest(unittest.TestCase):
+    def test_incomplete_proofs_cannot_replace_a_successful_record(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for directory in ("scripts", "data", "Example"):
+                (root / directory).mkdir()
+            for path in ("scripts/check_examples.py", "scripts/inventory.py",
+                         "lean-toolchain", "lakefile.toml", "lake-manifest.json"):
+                shutil.copyfile(check_examples.ROOT / path, root / path)
+            ledger = root / "data/example-checks.tsv"
+            ledger.write_text("example\tinputs_sha256\n")
+            proof = root / "Example/Proof.lean"
+            check = root / "Example/Check.lean"
+            proof.write_text("-- set_option warn.sorry false\nexample : True := trivial\n")
+            check.write_text("import Example.Proof\n")
+            command = ["lake", "env", sys.executable, str(root / "scripts/check_examples.py"),
+                       "Example", "--record"]
+
+            def run():
+                return subprocess.run(command, cwd=check_examples.ROOT, capture_output=True, text=True)
+
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            before = ledger.read_bytes()
+            self.assertIn(b"Example\t", before)
+            for code in ("example : True := sorry", "example : True := by admit",
+                         "set_option warn.sorry false in\nexample : True := sorry",
+                         "set_option maxHeartbeats 0 in set_option warn.sorry false in\n"
+                         "example : True := sorry"):
+                with self.subTest(code=code):
+                    proof.write_text(code + "\n")
+                    result = run()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("sorry", result.stdout + result.stderr)
+                    self.assertEqual(ledger.read_bytes(), before)

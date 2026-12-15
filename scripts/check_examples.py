@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 from graphlib import TopologicalSorter
 import os
+import re
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -67,10 +68,15 @@ def replay(files):
         env = os.environ.copy()
         env["LEAN_PATH"] = directory + os.pathsep + env["LEAN_PATH"]
         for file, root in files:
+            # Lean can otherwise turn a missing proof into a successful replay.
+            text = file.read_text(encoding="utf-8")
+            if "warn.sorry" in text and re.search(
+                    r"(?:^|\bin)\s*set_option\s+warn\.sorry\s+false\b", strip_comments(text), re.M):
+                raise ValueError(f"{file.relative_to(ROOT)} disables warn.sorry")
             output = Path(directory) / file.relative_to(root).with_suffix(".olean")
             output.parent.mkdir(parents=True, exist_ok=True)
             print("Checking", file.relative_to(ROOT), flush=True)
-            subprocess.run(["lean", "-R", str(root), "-DautoImplicit=false",
+            subprocess.run(["lean", "--error=hasSorry", "-R", str(root), "-DautoImplicit=false",
                             "-DrelaxedAutoImplicit=false", "-DmaxSynthPendingDepth=3",
                             "-o", str(output), str(file)],
                            cwd=ROOT, env=env, check=True)
