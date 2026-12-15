@@ -93,6 +93,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/SkolemPeriod` | [How does a list of progressions give a periodic zero set?](Notes/SkolemPeriod/README.md) |
 | `Notes/CubicDiscriminantBound` | [Why does a generating tuple give a cubic discriminant bound?](Notes/CubicDiscriminantBound/README.md) |
 | `Notes/MahlerDiscriminant` | [How can one product cancellation prove the Mahler discriminant bound?](Notes/MahlerDiscriminant/README.md) |
+| `Notes/PowerSumRoots` | [How do small power sums keep every root small?](Notes/PowerSumRoots/README.md) |
 | `Notes/MahlerHeightBalance` | [How can a root-height bound give an explicit Mahler cap?](Notes/MahlerHeightBalance/README.md) |
 | `Notes/RootFreeMahler` | [How do two root-free blocks force a Mahler obstruction?](Notes/RootFreeMahler/README.md) |
 | `Notes/ConsecutiveSquareRigidity` | [How can a powerful-value obstruction force consecutive squares?](Notes/ConsecutiveSquareRigidity/README.md) |
