@@ -1,6 +1,16 @@
 /- Reading edition
-Identifies k-derivations with ℚ-derivations of K when k is a number field, and uses finite
-rank of Kähler differentials to obtain a derivation basis of matching size.
+P.M84208 · A K-basis of ℚ-derivations from relative differentials
+
+Let K be a field of characteristic zero containing a number field k. For c ∈ k
+with minimal polynomial f over ℚ, applying a ℚ-derivation δ to f(c) = 0 gives
+f′(c) δ(c) = 0. Separability gives f′(c) ≠ 0, so δ kills k (source lines 12–22).
+The product rule now gives δ(cx) = c δ(x). Restriction of scalars from k to ℚ
+therefore gives a K-linear equivalence of derivation spaces (lines 24–39).
+
+If Ω[K⁄k] has rank n over K, take the dual of a basis. Each K-linear functional
+φ on Ω[K⁄k] gives the derivation x ↦ φ(dx). This transports the dual basis to a
+K-basis of ℚ-derivations (lines 41–46). For K = k(s,t) with independent variables,
+the basis ds, dt gives ∂/∂s, ∂/∂t. P.M60355 uses such a basis to evaluate wedges.
 -/
 
 module
