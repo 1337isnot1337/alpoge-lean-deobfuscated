@@ -18,7 +18,7 @@ run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for decl in [``abc_and_logGap_of_prime_selection, ``factorization_data, ``intermediateScaleBound,
       ``WeightedCount.weighted_dimension_bound, ``WeightedCount.certificate_scale_balance,
-      ``WeightedCount.polynomial_with_support] do
+      ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do
@@ -39,6 +39,10 @@ example : w387725 := WeightedCount.Support.polynomial_of_dimension
 example : w380513 := WeightedCount.Support.frame_weights
 example : w362693 := WeightedCount.Support.substitution_support
 example : w811957 := WeightedCount.polynomial_with_support
+example : w441839 := Auxiliary.support_to_divisibility
+example : w397761 := Auxiliary.derivative_divisibility
+example : w260038 := Auxiliary.support_to_vanishing
+example : w506519 := Auxiliary.auxiliary_polynomial
 """
 
 COMPARE_ABC = """
@@ -77,27 +81,36 @@ def original(directory, module, *ranges):
     return "".join("".join(lines[start - 1:end]) for start, end in ranges)
 
 
+def coordinate_definitions(directory):
+    """Shared definitions of the variables, derivatives and three test points."""
+    return "\n".join([
+        original(directory, "P.M36453", (7, 41), (43, 43), (45, 45), (47, 47),
+                 (55, 78), (93, 95), (106, 106)),
+        original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
+        original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
+        original(directory, "P.M01690", (8, 24), (277, 277)),
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
-    coordinates = original(directory, "P.M36453", (7, 41), (45, 45), (47, 47), (55, 63),
-                           (68, 70), (93, 95), (106, 106))
-    depth = original(directory, "P.M01690", (8, 11)) + "end w357961.w560388.w846893\n"
-    frame = original(directory, "Q.M32042", (7, 9), (32, 33), (48, 56), (83, 83)) + "end w548559\n"
-    support = original(directory, "P.M53904", (14, 25), (28, 46), (61, 61), (72, 72))
+    frame = original(directory, "Q.M32042", (7, 9), (32, 33), (48, 56), (83, 83), (114, 114))
+    support = original(directory, "P.M53904", (14, 62), (72, 72))
     # This unused namespace opening would require importing number field theory.
     target = original(directory, "Statements.AbcInequalityRationals").removeprefix("import Mathlib\n").replace(
         "open NumberField Height IsDedekindDomain Real Module\n", "", 1
     )
-    return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"), coordinates, depth, frame, support,
-                      COMPARE_WEIGHTS, target, COMPARE_ABC])
+    return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
+                      coordinate_definitions(directory), frame, support, COMPARE_WEIGHTS, target, COMPARE_ABC])
 
 
 # The imports and module headers are replaced by the reading edition's
 # standalone imports. These modules are in dependency order.
 WEIGHT_MODULES = (
-    "P.M82031", "P.M60500", "P.M96790", "P.M70114", "P.M76242", "P.M74503", "P.M35664",
+    "P.M14500", "P.M82031", "P.M60500", "P.M96790", "P.M70114", "P.M76242", "P.M74503", "P.M35664",
     "Q.M49862", "Q.M31110", "Q.M54411", "P.M09440", "P.M48633", "P.M03202", "P.M66244",
+    "P.M84377", "P.M68349", "P.M42692",
 )
 
 # Resolve private declarations in both versions. Compare all types with
@@ -110,6 +123,7 @@ run_meta do
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
     if let some n' := privateToUserName? n then r.insert n' n else r)
   let names : Array (Name × Name) := #[PAIRS]
+  let mut definitions : Nat := 0
   for (a, b) in names do
     let a := (priv.find? a).getD a
     let b := (priv.find? b).getD b
@@ -120,9 +134,10 @@ run_meta do
     unless ← isDefEq source.type ty do
       throwError "Different types for {a} and {b}"
     if source.isDefinition then
+      definitions := definitions + 1
       unless ← isDefEq (mkConst a params) (mkConst b params) do
         throwError "Different values for {a} and {b}"
-  logInfo m!"Matched {names.size} declaration types and all definitions"
+  logInfo m!"Matched {names.size} declaration types and {definitions} definitions and abbreviations"
 """
 
 
@@ -166,22 +181,31 @@ def all_weights(directory):
         raise SystemExit("The filtration structure differs from Q.M32042")
     parts = [
         "import RationalAbc\nimport Lean\nnoncomputable section",
-        excerpt("P.M36453", (8, 41), (45, 45), (47, 47), (55, 63), (68, 70), (93, 95), (106, 106)),
-        excerpt("P.M01690", (8, 11), (277, 277)),
-        excerpt("P.M28137", (8, 11), (88, 88), (92, 92), (94, 94), (436, 436)),
-        excerpt("P.M14500", (7, 22), (43, 43)),
+        coordinate_definitions(directory),
+        excerpt("P.M01690", (8, 9), (13, 13), (33, 37), (277, 277)),
+        excerpt("P.M28137", (8, 11), (15, 21), (34, 44), (51, 51), (59, 72), (88, 88),
+                (90, 90), (92, 92), (94, 94), (436, 436)),
         excerpt("P.M90144", (8, 8), (76, 76), (113, 113)),
         excerpt("Q.M32042", (7, 9)),
         "abbrev w560912 (S : Type*) [CommRing S] := RationalAbcReading.WeightedCount.Support.Filtration S",
         excerpt("Q.M32042", (32, 39), (48, 56), (83, 83), (114, 114)),
-        excerpt("Q.M18194", (7, 34), (230, 260), (275, 316), (325, 325)),
+        excerpt("Q.M18194", (7, 34), (230, 260), (275, 323), (325, 325)),
         excerpt("Q.M15210", (7, 11), (23, 28), (36, 54), (67, 75), (81, 86), (109, 121), (247, 247)),
     ]
     for module in WEIGHT_MODULES:
         parts.append(re.sub(r"^(?:module|(?:public )?import [\w.]+|@\[expose\] public section)\n",
                             "", original(directory, module), flags=re.M))
         if module == "P.M82031":
-            parts.append(excerpt("P.M53904", (14, 25), (28, 46), (61, 61), (72, 72)))
+            parts.append(excerpt("P.M53904", (14, 62), (72, 72)))
+        if module == "P.M66244":
+            # Additional lemmas used in the passage from support to vanishing.
+            parts.extend([
+                excerpt("Q.M43683", (7, 27), (38, 38), (184, 184)),
+                excerpt("Q.M97701", (7, 12), (24, 34), (38, 46), (61, 67)),
+                excerpt("P.M44118", (8, 35), (41, 53), (78, 84), (108, 140), (358, 358)),
+                excerpt("P.M81211", (7, 22), (33, 41), (90, 94), (174, 174)),
+                excerpt("P.M34780", (8, 37), (106, 111), (126, 126)),
+            ])
     parts.append(CHECK_PAIRS.replace("PAIRS", declaration_pairs(directory)))
     return "\n".join(parts)
 
@@ -191,7 +215,8 @@ def main():
     parser.add_argument("directory", nargs="?", type=Path,
                         help="directory containing Arithmetic parts 10 and 11")
     parser.add_argument("--all-weights", action="store_true",
-                        help="also replay all 14 weighted-count modules and check the declaration map")
+                        help="also replay the weighted-count and auxiliary polynomial modules "
+                             "and check the declaration map")
     args = parser.parse_args()
     if args.all_weights and not args.directory:
         parser.error("--all-weights requires the directory containing parts 10 and 11")
@@ -205,7 +230,8 @@ def main():
         subprocess.run(["lake", "env", "lean", "--stdin"], input=all_weights(args.directory),
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
-        print("Matched project 11 weighted counts, polynomial support and the public abc conclusion.")
+        print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial "
+              "and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

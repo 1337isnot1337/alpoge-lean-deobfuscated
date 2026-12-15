@@ -85,10 +85,22 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 
 The [harmonic estimate](RationalAbc/Harmonic.lean#L18-L26) uses $q=3$, $i=5t$ and $T=20t/\log 2$.
 It controls the [weighted count of constraints](RationalAbc/Weights.lean#L21-L31) in the
-[auxiliary polynomial construction](Integration/AuxiliaryPolynomial.lean#L42-L73).
+[auxiliary polynomial construction](RationalAbc/Auxiliary.lean).
 For each eligible prime $p>\max(r,\kappa)$, work over the algebraic closure of the field with $p$ elements.
 P.M53904 lines 56–59 give a nonzero Witt-coordinate polynomial of exact weight $N$, with separate
 coordinate bounds $N-D-i$ and simultaneous vanishing conditions.
+
+Write $a=U^e V$ in Witt coordinates. The [three frames](RationalAbc/Auxiliary/Frames.lean)
+send $(a,A)$ to $(a,A)$, $(A,a)$ and $(a-A,A)$. For every $e$ prime to $p$, the
+[support gap](RationalAbc/Auxiliary/Divisibility.lean) forces divisibility by $U_0^{(e-1)D p^m}$
+in each frame. Here $U_0$ is the zeroth coefficient of $U$.
+If a [coefficient derivative](RationalAbc/Auxiliary/Calculus.lean) has normalized weight $w$,
+the [derivative estimate](RationalAbc/Auxiliary/Derivative.lean) costs at most $(e+m)w$ in
+normalized order. This gives the [required lower bound](RationalAbc/Auxiliary/Vanishing.lean)
+$(e-1)D-(e+m+1)w$ because $w$ is nonnegative.
+
+The [original assembly](Integration/AuxiliaryPolynomial.lean#L42-L73) then uses the polynomial
+in the passage to certificates.
 
 [Elimination](Integration/Elimination.lean#L88-L108) produces a nonzero homogeneous binary form $f$ of degree $\delta\le\kappa$.
 [Construction](Integration/Construction.lean#L58-L103) checks the stronger claim about its lift required by the

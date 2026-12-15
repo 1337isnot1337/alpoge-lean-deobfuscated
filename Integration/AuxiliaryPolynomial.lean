@@ -1,7 +1,4 @@
-import RationalAbc.Weights
-import P.M84377
-import P.M68349
-import P.M42692
+import RationalAbc.Auxiliary
 import P.M55483
 
 /-!
@@ -9,21 +6,24 @@ import P.M55483
 
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M29792.
 
-The standalone proof in RationalAbc.Weights supplies the first eight
-arguments of the original assembly theorem. They include the weighted
-dimension bound, the estimates on Witt coordinates and the construction
-of a polynomial with prescribed support. The remaining four arguments
-still come from the original project.
+P.M53904, lines 65–70, combines twelve arguments into a pair of
+conclusions. RationalAbc.Weights and RationalAbc.Auxiliary now supply
+the first eleven arguments.
 
-The harmonic inequality makes the weighted count of the constraints smaller
-than the weighted count of available monomials. The linear change of variables
-and the substitution preserve the bounds needed to find a nonzero polynomial.
-A divisibility estimate then controls how much vanishing can be lost under
-differentiation.
+The harmonic inequality makes the weighted count of constraints smaller
+than the weighted count of available monomials. After the frame change
+and power substitution this gives a nonzero polynomial with gaps in its
+support. Each gap gives divisibility by a power of the head variable.
+The derivative estimate bounds how much of this power can be lost.
 
-P.M53904, lines 65–70, assembles these steps and returns two conclusions.
-The rational abc argument uses the first. The second additionally assumes
-elimination to obtain a family of homogeneous certificates.
+For the first conclusion, use the identity, the swap and the shear.
+This choice gives one polynomial with all three vanishing properties.
+The standalone theorem RationalAbcReading.Auxiliary.auxiliary_polynomial
+proves this conclusion without importing any upstream modules.
+
+For the second conclusion, P.M55483 applies the elimination hypothesis
+to obtain a family of homogeneous certificates. This is the only argument
+of the assembly theorem still supplied by the original project.
 -/
 
 namespace RationalAbcReading.Original.Auxiliary
@@ -50,14 +50,14 @@ open RationalAbcReading.WeightedCount.Support renaming
   frame_weights → linearChangeWeights,                -- P.M48633, line 39, w776384
   substitution_support → substitutionSupport,         -- P.M03202, line 122, w285464
   polynomial_of_dimension → existsPolynomialWithSupport -- P.M66244, line 282, w154520
-open w439130.w286904 renaming
-  w361381 → supportToDivisibility,           -- P.M84377, line 289
-  w312812 → derivativeDivisibilityLoss,      -- P.M68349, line 137
-  w250288 → supportToVanishing,              -- P.M42692, line 76
-  w701910 → eliminationToCertificates        -- P.M55483, line 40
+open RationalAbcReading.Auxiliary renaming
+  support_to_divisibility → supportToDivisibility,      -- P.M84377, line 289, w361381
+  derivative_divisibility → derivativeDivisibilityLoss, -- P.M68349, line 137, w312812
+  support_to_vanishing → supportToVanishing             -- P.M42692, line 76, w250288
+open w439130.w286904 renaming w701910 → eliminationToCertificates -- P.M55483, line 40
 
 -- Project 11 · P.M29792 · lines 16–19 · adapted
--- Supply the eight translated lemmas through the local aliases above.
+-- Supply the eleven translated lemmas through the local aliases above.
 private theorem polynomial_and_certificates :
     AuxiliaryPolynomialExists ∧ (Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound) :=
   assemblePolynomialAndCertificates
