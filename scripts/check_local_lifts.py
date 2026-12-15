@@ -89,7 +89,8 @@ def comparisons(directory):
         source("P.M38138", (8, 8), (13, 13), (48, 50), close="end w439130.G"),
         source("P.M67108", (18, 18), (25, 26), (29, 31), (52, 52), (99, 99)),
         source("P.M31216", (10, 15), (19, 29), (42, 53), (60, 126), (131, 154)),
-        source("P.M57609", (3, 8), (27, 41), (51, 55), (71, 75), (91, 97),
+        source("P.M52671", (11, 17), close="end w357961.w560388.w779380"),
+        source("P.M57609", (3, 8), (27, 41), (51, 62), (71, 75), (91, 97), (107, 107),
                (110, 110), (130, 130)),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
@@ -105,8 +106,10 @@ def comparisons(directory):
         projection_check.replace("PAIRS", ",\n    ".join(pairs)),
         source("P.M76083"),
         source("P.M45432"),
+        source("P.M83716"),
         source("P.M79791"),
         integration_proof("GridShifts"),
+        integration_proof("LiftWordBounds"),
         integration_proof("LocalArithmetic"),
         integration_proof("LowWeightProjection"),
         """
@@ -115,6 +118,7 @@ run_cmd do
   for decl in [``RationalAbcReading.Original.constructCoefficientProjections,
       ``RationalAbcReading.Original.monomialShiftAndUnits,
       ``RationalAbcReading.Original.liftLengthBounds,
+      ``RationalAbcReading.Original.liftWordBounds,
       ``RationalAbcReading.Original.lowWeightProjectionVanishes] do
     let axioms ← Lean.collectAxioms decl
     unless axioms.all allowed.contains do
@@ -124,6 +128,10 @@ run_cmd do
         CHECK_PAIRS.replace("PAIRS", """
     (`w439130.w873140.w227058, `RationalAbcReading.Original.monomialShiftAndUnits),
     (`w439130.w873140.w923424, `RationalAbcReading.Original.liftLengthBounds),
+    (`w439130.w873140.w725146, `RationalAbcReading.Original.distance_sup_le),
+    (`w439130.w873140.w191230, `RationalAbcReading.Original.distance_inf_le),
+    (`w439130.w873140.w385863, `RationalAbcReading.Original.distance_eq_relative_of_le),
+    (`w439130.w873140.w203591, `RationalAbcReading.Original.liftWordBounds),
     (`w439130.w873140.w133101, `RationalAbcReading.Original.lowWeightProjectionVanishes)"""),
     ])
     return "\n".join(parts)
@@ -138,7 +146,7 @@ def main():
                    cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                    cwd=ROOT, check=True)
-    print("Matched the coefficient construction and three other lift inputs to the original local estimate.")
+    print("Matched the coefficient construction and four other lift inputs to the original local estimate.")
 
 
 if __name__ == "__main__":

@@ -408,8 +408,8 @@ w004418	importedKappa35	alias	project-05	Statements.FueterPolyaConjectureProvedB
 w004418	kappa35	block	project-05	P.M48583	32	Statements.FueterPolyaConjecture	258
 w005394	hjLeExponent	body	project-11	P.M58480	56	RationalAbc/Size.lean	92
 w005648	hxLower	body	project-11	P.M74499	35	RationalAbc/Growth.lean	58
-w006023	liftWeightBounds	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	62
-w006023	liftWeightBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	78
+w006023	liftWeightBounds	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	64
+w006023	liftWeightBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	79
 w006603	logarithmic_correction_bound	body	project-11	P.M12122	62	RationalAbc/Harmonic.lean	88
 w006603	logarithmic_correction_bound	declaration	project-11	P.M12122	47	RationalAbc/Harmonic.lean	71
 w006672	hLogRadical	body	project-11	P.M53227	174	RationalAbc/WeightedPoint/PointWeights.lean	202
@@ -590,8 +590,8 @@ w079555	corrections_commute	declaration	project-11	P.M34782	72	Integration/Proje
 w080250	gaussianPairs_eq_withDensity	declaration	project-11	P.M32309	35	RationalAbc/LocalEstimate/Density.lean	48
 w080576	fixedPoint	body	project-11	P.M98521	73	Integration/Lifts.lean	170
 w080981	hBalance	body	project-11	P.M58921	42	RationalAbc/Certificates/Construction.lean	120
-w081014	combineLocalBounds	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	69
-w081014	combineLocalBounds	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	82
+w081014	combineLocalBounds	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	70
+w081014	combineLocalBounds	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	83
 w081103	SerreLargeImageProof	declaration	project-06	Statements.SerreUniformityQuestionProvedWA	19	EntryPoints/project-06/SerreUniformityQuestionWA.lean	46
 w081103	SerreLargeImageProof	namespace	project-06	Statements.SerreUniformityQuestionProvedWA	8	EntryPoints/project-06/SerreUniformityQuestionWA.lean	31
 w081103	SerreLargeImageProof	namespace	project-06	Statements.SerreUniformityQuestionProvedWA	16	EntryPoints/project-06/SerreUniformityQuestionWA.lean	41
@@ -779,7 +779,7 @@ w118672	uniformModelStatementIff	body	project-08	Statements.UniformMordellCountS
 w118672	uniformModelStatementIff	declaration	project-08	Statements.UniformMordellCountSharpProvedM	53	EntryPoints/project-08/UniformMordellCountSharpM.lean	97
 w118672	uniformMordellCountStatementIff	body	project-08	Statements.UniformMordellCountProved	19	EntryPoints/project-08/UniformMordellCount.lean	44
 w118672	uniformMordellCountStatementIff	declaration	project-08	Statements.UniformMordellCountProved	14	EntryPoints/project-08/UniformMordellCount.lean	34
-w119621	transferCongruentPoints	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	81
+w119621	transferCongruentPoints	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	82
 w119621	transferCongruentPoints	declaration	project-11	P.M13441	8	Integration/LocalArithmetic.lean	59
 w119621	transfer_congruent_points	declaration	project-11	P.M13441	8	RationalAbc/LocalEstimate/Transfer.lean	29
 w119823	IsNeron	block	project-03	P.M02850	50	Statements.HeightConjecture	284
@@ -822,7 +822,7 @@ w128829	projectiveLevelWithIff	declaration	project-04	Statements.BombieriLangHei
 w131799	importedSubspaceConstant	alias	project-05	Statements.FueterPolyaConjectureProvedB	178	EntryPoints/project-05/FueterPolyaConjectureB.lean	18
 w131799	subspaceConstant	block	project-05	P.M48583	32	Statements.FueterPolyaConjecture	258
 w132213	massLowerBound	declaration	project-11	P.M31216	127	RationalAbc/LocalEstimate/Parameters.lean	40
-w133101	lowWeightProjectionVanishes	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	79
+w133101	lowWeightProjectionVanishes	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	80
 w133101	lowWeightProjectionVanishes	declaration	project-11	P.M79791	311	Integration/LowWeightProjection.lean	56
 w133101	low_weight_projection_vanishes	declaration	project-11	P.M79791	311	RationalAbc/LocalEstimate/LowWeightProjection.lean	63
 w133511	FewOptimal	block	project-zilber-pink	P.M76228	65	Statements.ZilberPinkHeights	245
@@ -851,7 +851,7 @@ w141026	SubstitutionWeightBounds	declaration	project-11	P.M41697	67	RationalAbc/
 w141269	importedDominantIndices	alias	project-03	Statements.SkolemPositivityProved	18	EntryPoints/project-03/SkolemPositivity.lean	30
 w141269	importedDominantIndices	body	project-03	Statements.SkolemPositivityProved	18	EntryPoints/project-03/SkolemPositivity.lean	78
 w143099	isCanonicallyPolarised_iff_imported	body	project-01	Statements.ShafarevichVarietiesProvedB	42	EntryPoints/project-01/ShafarevichVarietiesB.lean	96
-w143408	explicitHeightBounds	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	82
+w143408	explicitHeightBounds	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	83
 w143408	explicitHeightBounds	declaration	project-11	P.M84465	71	Integration/LocalParameters.lean	26
 w143408	explicit_height_bounds	declaration	project-11	P.M84465	71	RationalAbc/LocalEstimate/Height.lean	95
 w143865	hSquareNonneg	body	project-11	P.M53227	209	RationalAbc/WeightedPoint/PointWeights.lean	238
@@ -876,8 +876,8 @@ w148855	importedNormFormConstant	alias	project-05	Statements.EffectiveFaltingsCo
 w148855	importedNormFormConstant	alias	project-05	Statements.FueterPolyaConjectureProvedB	37	EntryPoints/project-05/FueterPolyaConjectureB.lean	37
 w148855	normFormConstant	block	project-05	P.M44652	16	Statements.EffectiveFaltingsCosets	367
 w149138	hDepth	body	project-11	P.M74499	83	RationalAbc/Cutoff.lean	41
-w150068	traceOfCellSets	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	59
-w150068	traceOfCellSets	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	74
+w150068	traceOfCellSets	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	61
+w150068	traceOfCellSets	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	75
 w150186	translate_add	declaration	project-11	P.M44118	254	RationalAbc/LocalEstimate/Translation.lean	73
 w150651	dualWeight_eq_sum	declaration	project-11	P.M79791	14	RationalAbc/LocalEstimate/DualWeights.lean	39
 w150834	derivativePreservesClosedSupport	alias	project-11	P.M85002	35	Integration/Elimination.lean	69
@@ -1065,6 +1065,7 @@ w190998	ImportedUniformPoints	alias	project-03	Statements.UniformMordellCountSha
 w190998	ImportedUniformPoints	body	project-03	Statements.UniformMordellCountSharpProvedC	30	EntryPoints/project-03/UniformMordellCountSharpC.lean	58
 w190998	importedUniformPoints	alias	project-08	Statements.UniformMordellCountSharpProvedM	30	EntryPoints/project-08/UniformMordellCountSharpM.lean	20
 w190998	importedUniformPoints	body	project-08	Statements.UniformMordellCountSharpProvedM	30	EntryPoints/project-08/UniformMordellCountSharpM.lean	68
+w191230	distance_inf_le	declaration	project-11	P.M83716	20	Integration/LiftWordBounds.lean	41
 w192256	factor	declaration	project-11	P.M34782	29	Integration/ProjectionFactors.lean	54
 w192991	importedWithoutComplexMultiplication	alias	project-06	Statements.SerreUniformityQuestionProvedWA	11	EntryPoints/project-06/SerreUniformityQuestionWA.lean	18
 w192991	importedWithoutComplexMultiplication	body	project-06	Statements.SerreUniformityQuestionProvedWA	11	EntryPoints/project-06/SerreUniformityQuestionWA.lean	34
@@ -1133,8 +1134,8 @@ w203157	importedHyperbolicAlgorithmTheorem	body	project-09	Statements.BombieriLa
 w203289	hPowPos	body	project-11	P.M58480	89	RationalAbc/Size.lean	126
 w203391	line_average_distance	alias	project-11	P.M98521	71	Integration/Lifts.lean	102
 w203391	line_average_distance	body	project-11	P.M98521	71	Integration/Lifts.lean	167
-w203591	liftWordBounds	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	64
-w203591	liftWordBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	78
+w203591	liftWordBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	79
+w203591	liftWordBounds	declaration	project-11	P.M83716	31	Integration/LiftWordBounds.lean	53
 w205797	smoothPlaneProof	alias	project-03	Statements.EffectiveMordellSharpProvedA	20	EntryPoints/project-03/EffectiveMordellSharpA.lean	13
 w205797	smoothPlaneProof	body	project-03	Statements.EffectiveMordellSharpProvedA	20	EntryPoints/project-03/EffectiveMordellSharpA.lean	39
 w205981	ModelBound	block	project-zilber-pink	P.M97678	22	Statements.ZilberPinkHeights	290
@@ -1195,7 +1196,7 @@ w221412	importedSharpConstant	alias	project-05	Statements.SzpiroConjectureProved
 w221412	importedSharpConstant	body	project-05	Statements.SzpiroConjectureProvedA	24	EntryPoints/project-05/SzpiroConjectureA.lean	57
 w221478	indexWeight_single	body	project-11	P.M12917	48	RationalAbc/Membership/FactorMembership.lean	100
 w221478	indexWeight_single	declaration	project-11	P.M28137	16	RationalAbc/Auxiliary/Vanishing.lean	62
-w221840	pointInTranslatedSpan	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	80
+w221840	pointInTranslatedSpan	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	81
 w221840	pointInTranslatedSpan	declaration	project-11	P.M30284	33	Integration/TranslatedSpan.lean	16
 w221840	point_in_translated_span	declaration	project-11	P.M30284	33	RationalAbc/LocalEstimate/TranslatedSpan.lean	59
 w221876	hRadPos	body	project-11	P.M86911	26	RationalAbc/Reduction.lean	65
@@ -1210,7 +1211,7 @@ w225197	weilTerm	block	project-06	P.M92435	49	Statements.VojtaConjecture	334
 w225906	importedLogarithmicGeneralBound	alias	project-04	Statements.BombieriLangHeightsProvedA	96	EntryPoints/project-04/BombieriLangHeightsA.lean	63
 w225906	importedProjectiveGeneralBound	alias	project-04	Statements.BombieriLangHeightsProvedA	96	EntryPoints/project-04/BombieriLangHeightsA.lean	54
 w226411	monomialShift_self	declaration	project-11	P.M76083	41	RationalAbc/LocalEstimate/GridAction.lean	93
-w227058	monomialShiftAndUnits	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	76
+w227058	monomialShiftAndUnits	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	77
 w227058	monomialShiftAndUnits	declaration	project-11	P.M76083	213	Integration/GridShifts.lean	22
 w227058	monomial_shift_and_units	declaration	project-11	P.M76083	213	RationalAbc/LocalEstimate/GridShifts.lean	188
 w227842	ImportedSumProductWith	alias	project-03	Statements.ErdosSzemerediProved	9	EntryPoints/project-03/ErdosSzemeredi.lean	21
@@ -1281,8 +1282,8 @@ w248574	coefficient_linear	declaration	project-11	P.M76710	85	Integration/Coeffi
 w248940	importedKappa26	alias	project-05	Statements.FueterPolyaConjectureProvedB	136	EntryPoints/project-05/FueterPolyaConjectureB.lean	65
 w248940	kappa26	block	project-05	P.M95391	135	Statements.FueterPolyaConjecture	170
 w249072	DegreeBelow	block	project-01	P.M19365	44	Statements.LangSilvermanConjecture	334
-w250036	coordinateKernelBound	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	65
-w250036	coordinateKernelBound	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	79
+w250036	coordinateKernelBound	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	66
+w250036	coordinateKernelBound	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	80
 w250215	simplePositivityProof	alias	project-03	Statements.SkolemPositivityProved	51	EntryPoints/project-03/SkolemPositivity.lean	60
 w250215	simplePositivityProof	body	project-03	Statements.SkolemPositivityProved	51	EntryPoints/project-03/SkolemPositivity.lean	113
 w250215	simplePositivityProof	body	project-03	Statements.SkolemPositivityProved	64	EntryPoints/project-03/SkolemPositivity.lean	127
@@ -1413,7 +1414,7 @@ w278581	variableWeight	body	project-11	P.M77618	53	RationalAbc/Membership/Coordi
 w278581	variableWeight	declaration	project-11	P.M28137	286	RationalAbc/Membership/Evaluation.lean	65
 w281062	formsLe	block	project-zilber-pink	P.M26472	21	Statements.ZilberPinkConjecture	290
 w281522	remainingWeight	declaration	project-11	P.M10111	247	Integration/GridBlocks.lean	282
-w281775	boxMeasureBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	77
+w281775	boxMeasureBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	78
 w281775	boxMeasureBounds	declaration	project-11	P.M38660	242	Integration/LocalGeometry.lean	33
 w281775	box_bounds_of_scale	declaration	project-11	P.M38660	242	RationalAbc/LocalEstimate/Boxes.lean	268
 w282232	EnergyStep	alias	project-11	P.M98521	72	Integration/Lifts.lean	86
@@ -1463,7 +1464,7 @@ w295084	importedConstantH	alias	project-05	Statements.FueterPolyaConjectureProve
 w295491	simpleDominantPositivityProof	alias	project-03	Statements.SkolemPositivityProved	48	EntryPoints/project-03/SkolemPositivity.lean	57
 w295491	simpleDominantPositivityProof	body	project-03	Statements.SkolemPositivityProved	48	EntryPoints/project-03/SkolemPositivity.lean	110
 w295491	simpleDominantPositivityProof	body	project-03	Statements.SkolemPositivityProved	61	EntryPoints/project-03/SkolemPositivity.lean	124
-w295783	constructCoefficientProjections	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	76
+w295783	constructCoefficientProjections	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	77
 w295783	constructCoefficientProjections	declaration	project-11	P.M76710	335	Integration/CoefficientProjections.lean	379
 w295832	importedPositivityOrderFive	alias	project-03	Statements.SkolemPositivityProved	39	EntryPoints/project-03/SkolemPositivity.lean	51
 w295832	importedPositivityOrderFive	body	project-03	Statements.SkolemPositivityProved	39	EntryPoints/project-03/SkolemPositivity.lean	99
@@ -1478,8 +1479,8 @@ w296494	correction_degree_ge_two	declaration	project-11	P.M76710	172	Integration
 w297038	explicitInequalities_iff_imported	alias	project-02	Statements.SharpMordellConjectureProved	40	EntryPoints/project-02/SharpMordellConjecture.lean	47
 w297038	explicitInequalities_iff_imported	body	project-02	Statements.SharpMordellConjectureProved	40	EntryPoints/project-02/SharpMordellConjecture.lean	93
 w297938	sourceAllFieldsAt	alias	project-02	Statements.AbcInequalityRelativeProvedB	12	EntryPoints/project-02/AbcInequalityRelativeB.lean	15
-w298438	uniformLiftScale	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	58
-w298438	uniformLiftScale	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	74
+w298438	uniformLiftScale	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	60
+w298438	uniformLiftScale	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	75
 w300133	IsNodal	block	project-02	P.M80946	46	Statements.SharpMordellConjecture	495
 w300223	rescaleConstraint	declaration	project-11	P.M67108	29	RationalAbc/LocalEstimate/Constraints.lean	65
 w300491	WittFamily	alias	project-11	P.M41697	41	Integration/Predicates.lean	39
@@ -1524,8 +1525,8 @@ w307933	SzpiroNumberFieldProof	namespace	project-05	Statements.SzpiroConjectureP
 w307933	SzpiroNumberFieldProof	namespace	project-05	Statements.SzpiroConjectureProvedA	40	EntryPoints/project-05/SzpiroConjectureA.lean	81
 w308194	indicatorWeight_mono	declaration	project-11	P.M81580	16	RationalAbc/LocalEstimate/Congruence.lean	48
 w309385	relFaltingsHeight	block	project-01	P.M19365	44	Statements.LangSilvermanConjecture	334
-w309904	lowerRelativeBound	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	68
-w309904	lowerRelativeBound	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	80
+w309904	lowerRelativeBound	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	69
+w309904	lowerRelativeBound	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	81
 w311124	OperatorPolynomial	declaration	project-11	P.M34782	14	Integration/ProjectionFactors.lean	39
 w311478	importedNonsingularPoints	alias	project-10	Statements.SzpiroConjectureSharpProvedQ	26	EntryPoints/project-10/SzpiroConjectureSharpQ.lean	31
 w311490	importedIsLogOn	alias	project-01	Statements.BombieriLangConjectureProvedB	12	EntryPoints/project-01/BombieriLangConjectureB.lean	23
@@ -1775,6 +1776,7 @@ w383236	exponentSum	declaration	project-11	P.M34782	145	Integration/ProjectionFa
 w384056	HeightAtMost	block	project-zilber-pink	P.M08830	15	Statements.ZilberPinkHeights	360
 w384539	swap_factors_twice	declaration	project-11	P.M42316	113	RationalAbc/Membership/BinaryForms.lean	141
 w385146	vojtaBoundAgrees	declaration	project-05	Statements.EffectiveFaltingsCosetsProved	150	EntryPoints/project-05/EffectiveFaltingsCosets.lean	252
+w385863	distance_eq_relative_of_le	declaration	project-11	P.M83716	26	Integration/LiftWordBounds.lean	47
 w389237	importedIsStableClass	alias	project-03	Statements.SkolemPositivityProved	23	EntryPoints/project-03/SkolemPositivity.lean	35
 w389237	importedIsStableClass	body	project-03	Statements.SkolemPositivityProved	23	EntryPoints/project-03/SkolemPositivity.lean	83
 w390513	HeightConjectureProof	namespace	project-03	Statements.HeightConjectureProved	5	EntryPoints/project-03/HeightConjecture.lean	28
@@ -1969,7 +1971,7 @@ w457337	importedKappa16	alias	project-05	Statements.FueterPolyaConjectureProvedB
 w457810	importedGeneralHeightTheorem	alias	project-04	Statements.BombieriLangHypersurfaceProved	54	EntryPoints/project-04/BombieriLangHypersurface.lean	39
 w457810	importedGeneralHeightTheorem	body	project-04	Statements.BombieriLangHypersurfaceProved	54	EntryPoints/project-04/BombieriLangHypersurface.lean	107
 w457810	importedGeneralHeightTheorem	body	project-04	Statements.BombieriLangHypersurfaceProved	59	EntryPoints/project-04/BombieriLangHypersurface.lean	114
-w457980	local_estimate	declaration	project-11	P.M02305	28	Integration/LocalEstimate.lean	72
+w457980	local_estimate	declaration	project-11	P.M02305	28	Integration/LocalEstimate.lean	73
 w459056	equivJoin	body	project-zeros	Statements.DedekindConjectureProvedE	74	EntryPoints/project-zeros/DedekindConjectureE.lean	83
 w460811	stepProduct_shifts	declaration	project-11	P.M34782	169	Integration/ProjectionFactors.lean	201
 w461042	fF	block	project-11	P.M47247	35	Statements.EffectiveSubspace	38
@@ -2009,8 +2011,8 @@ w468242	constantSizeC	block	project-05	P.M44363	9	Statements.EffectiveFaltingsCo
 w468242	importedConstantSizeC	alias	project-05	Statements.EffectiveFaltingsCosetsProved	110	EntryPoints/project-05/EffectiveFaltingsCosets.lean	54
 w468242	importedConstantSizeC	alias	project-05	Statements.FueterPolyaConjectureProvedB	9	EntryPoints/project-05/FueterPolyaConjectureB.lean	24
 w468562	sourceAtMost	alias	project-11	Statements.ClassGroupsAndFieldsProved	8	EntryPoints/project-11/ClassGroupsAndFields.lean	22
-w468892	upperRelativeBound	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	67
-w468892	upperRelativeBound	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	80
+w468892	upperRelativeBound	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	68
+w468892	upperRelativeBound	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	81
 w472919	importedComparisonConstant	alias	project-05	Statements.EffectiveFaltingsCosetsProved	112	EntryPoints/project-05/EffectiveFaltingsCosets.lean	56
 w472919	importedComparisonConstant	alias	project-05	Statements.FueterPolyaConjectureProvedB	11	EntryPoints/project-05/FueterPolyaConjectureB.lean	26
 w473788	LogForms	block	project-05	P.M62209	24	Statements.EffectiveFaltingsCosets	248
@@ -2141,8 +2143,8 @@ w513902	ImportedBombieriLangWith	body	project-05	Statements.BombieriLangConjectu
 w514445	componentCount	block	project-10	P.M72228	23	Statements.SzpiroConjecture	105
 w514551	firstIndexInstance	body	project-05	Statements.EffectiveFaltingsCosetsProved	87	EntryPoints/project-05/EffectiveFaltingsCosets.lean	178
 w514551	firstIndexInstance	body	project-05	Statements.EffectiveFaltingsCosetsProved	100	EntryPoints/project-05/EffectiveFaltingsCosets.lean	193
-w514697	extendWithThresholds	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	57
-w514697	extendWithThresholds	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	74
+w514697	extendWithThresholds	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	59
+w514697	extendWithThresholds	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	75
 w514716	step_powers_commute	declaration	project-11	P.M34782	148	Integration/ProjectionFactors.lean	180
 w515211	compare_approximation_to_model	alias	project-11	P.M98521	76	Integration/Lifts.lean	114
 w515211	compare_approximation_to_model	body	project-11	P.M98521	76	Integration/Lifts.lean	179
@@ -2576,8 +2578,8 @@ w662225	swap_factors	declaration	project-11	P.M42316	111	RationalAbc/Membership/
 w662277	ImportedLangSilverman	alias	project-01	Statements.LangSilvermanConjectureProved	113	EntryPoints/project-01/LangSilvermanConjecture.lean	39
 w662277	ImportedLangSilverman	body	project-01	Statements.LangSilvermanConjectureProved	113	EntryPoints/project-01/LangSilvermanConjecture.lean	172
 w662277	LangSilverman	block	project-01	P.M19365	56	Statements.LangSilvermanConjecture	354
-w662427	constructCellRepresentation	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	61
-w662427	constructCellRepresentation	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	75
+w662427	constructCellRepresentation	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	63
+w662427	constructCellRepresentation	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	76
 w662709	importedKappa39	alias	project-05	Statements.FueterPolyaConjectureProvedB	168	EntryPoints/project-05/FueterPolyaConjectureB.lean	78
 w662709	kappa39	block	project-05	P.M48583	32	Statements.FueterPolyaConjecture	258
 w662836	On	block	project-05	P.M62209	24	Statements.EffectiveFaltingsCosets	248
@@ -2858,6 +2860,7 @@ w724631	weight_of_totalDegree	declaration	project-11	P.M04901	19	RationalAbc/Mem
 w724769	pair_action	declaration	project-11	P.M79791	158	RationalAbc/LocalEstimate/CoefficientPolynomial.lean	123
 w724987	auxiliaryInequalities_iff_imported	alias	project-02	Statements.SharpMordellConjectureProved	45	EntryPoints/project-02/SharpMordellConjecture.lean	52
 w724987	auxiliaryInequalities_iff_imported	body	project-02	Statements.SharpMordellConjectureProved	45	EntryPoints/project-02/SharpMordellConjecture.lean	98
+w725146	distance_sup_le	declaration	project-11	P.M83716	14	Integration/LiftWordBounds.lean	35
 w725267	second_coordinate_tail	declaration	project-11	P.M32309	138	RationalAbc/LocalEstimate/Density.lean	160
 w725456	card_coordinates	declaration	project-11	P.M84465	15	RationalAbc/LocalEstimate/Height.lean	34
 w725609	ImportedSharpInequalityAt	alias	project-13	Statements.AbcInequalityFieldsProved	12	EntryPoints/project-13/AbcInequalityFields.lean	22
@@ -3069,8 +3072,8 @@ w776944	importedIsGeneralType	body	project-05	Statements.BombieriLangConjectureP
 w778835	hCubic	body	project-11	P.M74499	42	RationalAbc/Growth.lean	66
 w778835	hDepthCube	body	project-11	P.M74499	84	RationalAbc/Cutoff.lean	42
 w779380	AuxiliaryEstimate	alias	project-11	P.M95433	14	Integration/UniformSelection.lean	29
-w779380	LocalEstimateAt	alias	project-11	P.M02305	28	Integration/LocalEstimate.lean	51
-w779380	LocalEstimateAt	body	project-11	P.M02305	28	Integration/LocalEstimate.lean	72
+w779380	LocalEstimateAt	alias	project-11	P.M02305	28	Integration/LocalEstimate.lean	53
+w779380	LocalEstimateAt	body	project-11	P.M02305	28	Integration/LocalEstimate.lean	73
 w779398	HasPlaneModel	block	project-02	P.M07611	7	Statements.EffectiveShafarevich	93
 w780044	importedKappa4	alias	project-05	Statements.FueterPolyaConjectureProvedB	49	EntryPoints/project-05/FueterPolyaConjectureB.lean	43
 w780137	importedComparisonConstantDiagonal	alias	project-05	Statements.EffectiveFaltingsCosetsProved	114	EntryPoints/project-05/EffectiveFaltingsCosets.lean	57
@@ -3168,8 +3171,8 @@ w807624	choose_intermediate_model	body	project-11	P.M98521	80	Integration/Lifts.
 w807993	dualWeightAtLeast	declaration	project-11	P.M62496	22	RationalAbc/LocalEstimate/Duality.lean	35
 w809924	importedSpecialise	alias	project-05	Statements.EffectiveFaltingsCosetsProved	23	EntryPoints/project-05/EffectiveFaltingsCosets.lean	39
 w809924	importedSpecialise	body	project-05	Statements.EffectiveFaltingsCosetsProved	23	EntryPoints/project-05/EffectiveFaltingsCosets.lean	100
-w810608	assembleLocalEstimate	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	53
-w810608	assembleLocalEstimate	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	73
+w810608	assembleLocalEstimate	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	55
+w810608	assembleLocalEstimate	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	74
 w810712	split_off_Y	declaration	project-11	P.M42316	12	RationalAbc/Membership/BinaryForms.lean	30
 w814634	polynomial_bounds	declaration	project-11	P.M94397	78	RationalAbc/WeightedPoint/PolynomialBounds.lean	90
 w815061	remainingWeight_one	declaration	project-11	P.M76710	187	Integration/CoefficientProjections.lean	219
@@ -3215,10 +3218,10 @@ w823236	importedNormalizedLogAbs	alias	project-01	Statements.LangSilvermanConjec
 w823236	importedNormalizedLogAbs	body	project-01	Statements.LangSilvermanConjectureProved	12	EntryPoints/project-01/LangSilvermanConjecture.lean	57
 w823957	importedKappa20	alias	project-05	Statements.FueterPolyaConjectureProvedB	114	EntryPoints/project-05/FueterPolyaConjectureB.lean	59
 w823957	kappa20	block	project-05	P.M90737	40	Statements.FueterPolyaConjecture	154
-w824233	boxKernelLowerBound	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	66
-w824233	boxKernelLowerBound	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	79
-w825460	assembleApproximateLifts	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	60
-w825460	assembleApproximateLifts	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	75
+w824233	boxKernelLowerBound	alias	project-11	P.M02305	31	Integration/LocalEstimate.lean	67
+w824233	boxKernelLowerBound	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	80
+w825460	assembleApproximateLifts	alias	project-11	P.M02305	29	Integration/LocalEstimate.lean	62
+w825460	assembleApproximateLifts	body	project-11	P.M02305	29	Integration/LocalEstimate.lean	76
 w825663	killingMatrix	block	project-zilber-pink	P.M57602	45	Statements.ZilberPinkConjecture	53
 w826426	hExponentBudget	body	project-11	P.M58480	80	RationalAbc/Size.lean	117
 w826989	PrimeParameterBounds	alias	project-11	P.M98521	68	Integration/Lifts.lean	82
@@ -3242,7 +3245,7 @@ w834351	CertificateFromBalance	declaration	project-11	P.M41697	52	Integration/Pr
 w834680	HeightAt	block	project-02	P.M70414	52	Statements.SharpMordellConjecture	574
 w836729	weightBound_sum	declaration	project-11	P.M10111	137	Integration/GridBlocks.lean	166
 w837281	supported_power	declaration	project-11	P.M76083	153	RationalAbc/LocalEstimate/GridShifts.lean	120
-w837317	slabMeasureBound	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	77
+w837317	slabMeasureBound	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	78
 w837317	slabMeasureBound	declaration	project-11	P.M13835	72	Integration/LocalGeometry.lean	18
 w837317	slab_measure_bound	declaration	project-11	P.M13835	72	RationalAbc/LocalEstimate/Slab.lean	85
 w838303	CutOutOverIntegers	block	project-zilber-pink	P.M08830	35	Statements.ZilberPinkHeights	380
@@ -3256,7 +3259,7 @@ w838412	homogeneousCertificate	declaration	project-11	P.M41697	48	RationalAbc/Ce
 w840199	hbcHeight	body	project-11	P.M03901	53	RationalAbc/WeightedPoint/Selection.lean	56
 w840648	constant_indexWeight	body	project-11	P.M34862	54	RationalAbc/Membership/SecondStage.lean	72
 w840648	constant_indexWeight	declaration	project-11	P.M67784	42	RationalAbc/Membership/Weights.lean	48
-w843778	scaleInequalities	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	77
+w843778	scaleInequalities	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	78
 w843778	scaleInequalities	declaration	project-11	P.M50915	49	Integration/LocalParameters.lean	19
 w843778	scale_inequalities	declaration	project-11	P.M50915	49	RationalAbc/LocalEstimate/Scale.lean	68
 w843908	gridWeight_indicator	declaration	project-11	P.M79791	91	RationalAbc/LocalEstimate/DualWeights.lean	116
@@ -3431,8 +3434,8 @@ w885786	auxiliaryHeight	body	project-11	P.M06157	94	RationalAbc/Height.lean	139
 w885786	auxiliaryHeight	body	project-11	P.M67108	9	RationalAbc/Height.lean	31
 w885786	auxiliaryHeight	declaration	project-11	P.M67108	7	RationalAbc/Height.lean	28
 w885786	chosenHeight	alias	project-11	P.M95433	14	Integration/UniformSelection.lean	30
-w885786	originalAuxiliaryHeight	alias	project-11	P.M02305	28	Integration/LocalEstimate.lean	52
-w885786	originalAuxiliaryHeight	body	project-11	P.M02305	28	Integration/LocalEstimate.lean	72
+w885786	originalAuxiliaryHeight	alias	project-11	P.M02305	28	Integration/LocalEstimate.lean	54
+w885786	originalAuxiliaryHeight	body	project-11	P.M02305	28	Integration/LocalEstimate.lean	73
 w885852	fromImportedProjVariety	body	project-04	Statements.BombieriLangHypersurfaceProved	37	EntryPoints/project-04/BombieriLangHypersurface.lean	81
 w885852	fromImportedProjVariety	body	project-04	Statements.BombieriLangHypersurfaceProved	51	EntryPoints/project-04/BombieriLangHypersurface.lean	103
 w885852	ofImportedProjVariety	body	project-05	Statements.BombieriLangConjectureProvedA	36	EntryPoints/project-05/BombieriLangConjectureA.lean	74
@@ -3576,7 +3579,7 @@ w921537	planeCurveBound	body	project-11	Statements.MordellPlaneCurvesProved	17	E
 w922211	IndependentSumSplit	alias	project-11	P.M98521	66	Integration/Lifts.lean	80
 w922211	IndependentSumSplit	body	project-11	P.M98521	66	Integration/Lifts.lean	158
 w922451	hlog_x	body	project-11	P.M63695	97	RationalAbc/Factorization.lean	115
-w923424	liftLengthBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	76
+w923424	liftLengthBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	77
 w923424	liftLengthBounds	declaration	project-11	P.M45432	6	Integration/LowWeightProjection.lean	28
 w923424	lift_length_bounds	declaration	project-11	P.M45432	6	RationalAbc/LocalEstimate/LiftLength.lean	20
 w924622	ZilberPinkHolds	block	project-zilber-pink	P.M14332	27	Statements.ZilberPinkConjecture	147
@@ -3690,8 +3693,8 @@ w950833	dualWeight_nonneg	declaration	project-11	P.M79791	23	RationalAbc/LocalEs
 w951422	lower_bound_coordWeight	declaration	project-11	P.M48219	12	RationalAbc/LocalEstimate/Division.lean	30
 w951485	importedKappa21	alias	project-05	Statements.FueterPolyaConjectureProvedB	118	EntryPoints/project-05/FueterPolyaConjectureB.lean	60
 w951485	kappa21	block	project-05	P.M90737	40	Statements.FueterPolyaConjecture	154
-w951539	liftThresholdBounds	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	63
-w951539	liftThresholdBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	78
+w951539	liftThresholdBounds	alias	project-11	P.M02305	30	Integration/LocalEstimate.lean	65
+w951539	liftThresholdBounds	body	project-11	P.M02305	30	Integration/LocalEstimate.lean	79
 w952297	homogeneous_lift_exactWeight	body	project-11	P.M34862	47	RationalAbc/Membership/SecondStage.lean	65
 w952297	homogeneous_lift_exactWeight	body	project-11	P.M58921	46	RationalAbc/Certificates/Construction.lean	130
 w952297	homogeneous_lift_exactWeight	declaration	project-11	P.M58801	56	RationalAbc/Certificates/Lift.lean	159
@@ -3714,7 +3717,7 @@ w963279	importedDerivativeConstant	alias	project-05	Statements.EffectiveFaltings
 w963279	importedDerivativeConstant	alias	project-05	Statements.FueterPolyaConjectureProvedB	27	EntryPoints/project-05/FueterPolyaConjectureB.lean	33
 w963490	hFourLeSize	body	project-11	P.M53227	88	RationalAbc/WeightedPoint/PointWeights.lean	109
 w964687	slotWeight_nonneg	declaration	project-11	P.M76710	51	Integration/CoefficientProjections.lean	79
-w965133	localDivision	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	81
+w965133	localDivision	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	82
 w965133	localDivision	declaration	project-11	P.M48219	56	Integration/LocalArithmetic.lean	22
 w965133	local_division	declaration	project-11	P.M48219	56	RationalAbc/LocalEstimate/Division.lean	78
 w965347	leadingFactor_bound	declaration	project-11	P.M34782	318	Integration/ProjectionFactors.lean	356
