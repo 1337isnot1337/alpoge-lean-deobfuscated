@@ -108,6 +108,22 @@ run_cmd do
       ``Elimination.translate_dualCoefficientPolynomial,
       ``Elimination.derivative_dualCoefficientPolynomial,
       ``Elimination.operator_representation_convolution,
+      ``Elimination.finite_normalized_weight_sublevel,
+      ``Elimination.derivative_weightBelow_one,
+      ``Elimination.derivative_preserves_truncatedSpace,
+      ``Elimination.derivative_zero_above_truncatedSpace,
+      ``Elimination.strictDerivative_apply,
+      ``Elimination.strictDerivative_pow_apply,
+      ``Elimination.strictOperatorValue_apply,
+      ``Elimination.strict_operator_representation,
+      ``Elimination.exists_truncatedSpace,
+      ``Elimination.WittMultiplicativePolynomial.derivative_eigen,
+      ``Elimination.WittMultiplicativePolynomial.mul_mem_coefficientDegreeSpan,
+      ``Elimination.WittOperatorRepresentation.coefficients_commute,
+      ``Elimination.WittOperatorRepresentation.mul_mem_operatorDegreeSpan,
+      ``Elimination.WittOperatorRepresentation.exists_multiplicative_polynomial,
+      ``Elimination.exists_strict_operator_representation,
+      ``Elimination.witt_derivative_prime_shift,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -988,6 +1004,187 @@ def saturation_comparisons(directory):
     ])
 
 
+def coordinate_isolation_comparisons(directory):
+    """Replay P.M64897 after coordinate_definitions, including the determinant proof."""
+    with (ROOT / "data" / "elimination.tsv").open(encoding="utf-8") as stream:
+        pairs = [(r["source_name"], r["reading_name"]) for r in csv.DictReader(stream, delimiter="\t")
+                 if r["source_module"] == "P.M64897"]
+    # The reading of line 99 no longer needs primality. Check the original
+    # header by application instead of comparing two different binder lists.
+    adapted = ("w357961.w560388.w846893.w425627.w636129",
+               "RationalAbcReading.Elimination.monomial_mem_exactWeight_of_eq")
+    pairs.remove(adapted)
+    if len(pairs) != 18 or len(set(pairs)) != 18:
+        raise ValueError("Expected 18 direct matches and one adaptation for P.M64897")
+    return "\n".join([
+        "section",
+        original(directory, "P.M28137", (8, 11), (51, 51), (87, 88), (94, 100), (117, 120)),
+        "end ring\nend w357961.w560388.w846893",
+        original(directory, "P.M64897", (8, 135)),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(f"(`{a}, `{b})" for a, b in pairs)),
+        original(directory, "P.M64897", (8, 9), (92, 92), (98, 98)),
+        original(directory, "P.M64897", (99, 99)).replace("theorem w636129", "example").rstrip()
+            + "\n  exact " + adapted[1] + " h c",
+        "end w357961.w560388.w846893.w425627\nend",
+    ])
+
+
+def representation_comparisons(directory):
+    """Apply the reading proofs at the archived headers after coordinate_definitions."""
+    def at(module, first, last, proof):
+        text = original(directory, module, (first, last)).strip()
+        head, sep, body = text.partition(" :=")
+        if not sep or not head.startswith("theorem ") or body.strip() not in {"", "by", "fun I hI => by"}:
+            raise ValueError(f"Unexpected header at {module}:{first}")
+        return "example " + head.split(" ", 2)[2] + " :=\n  " + proof
+
+    # Preserve the private coefficient symmetry header, including all
+    # section parameters. Resolve only the helper from its actual module.
+    params = original(directory, "P.M44118", (12, 12)).strip().removeprefix("variable ")
+    header = original(directory, "P.M44118", (199, 199)).strip()
+    if not header.startswith("private theorem w303987 ") or not header.endswith(" := by"):
+        raise ValueError("Expected the private coefficient symmetry header")
+    header = header.removeprefix("private theorem w303987 ").removesuffix(" := by")
+    binders, prop = header.rsplit(" : ", 1)
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination",
+        "namespace w357961.w560388.w846893\nopen MvPolynomial",
+        f"def originalCoefficientSymmetry : Prop := ∀ {params} {binders}, {prop}",
+        """
+open Lean Meta in
+run_meta do
+  let n := mkPrivateNameCore `RationalAbc.Elimination.WittRepresentationConvolution
+    `RationalAbcReading.Elimination.derivative_coefficient_symmetry
+  let info ← getConstInfo n
+  unless ← isDefEq info.type (mkConst ``originalCoefficientSymmetry) do
+    throwError "Different coefficient symmetry statement for {n}"
+""",
+        original(directory, "P.M44118", (12, 12)),
+        at("P.M44118", 228, 228, "witt_derivative_commute (p := p) (R₀ := K) I J"),
+        "end w357961.w560388.w846893",
+        # P.M81871. Include the shared span lemma, so all 12 declarations are covered.
+        original(directory, "P.M81871", (7, 13)),
+        "example (I J L : v174850 dep) : v081207 p I J L = integerDerivativeCoefficient p I J L := rfl",
+        at("P.M81871", 15, 15, "monomial_derivative_integer_coefficient (p := p) (A := A) I J L"),
+        at("P.M81871", 21, 21, "integer_derivative_coefficient_degree (p := p) h"),
+        at("P.M81871", 26, 26, "integer_derivative_coefficient_symmetry (p := p) I J L"),
+        at("P.M81871", 31, 32, "derivative_coeff_integer_sum (p := p) I J Q hs"),
+        original(directory, "P.M81871", (42, 45)),
+        at("P.M81871", 46, 47, "eval_polynomial_sum z Q hs"),
+        at("P.M81871", 52, 53, "eval_monomial_map_family (B := B) (S := S) y I"),
+        at("P.M81871", 56, 56, "eval_zero_family_constantCoeff (p := p) (S := S) Q"),
+        at("P.M81871", 64, 66, "derivative_eigen_of_witt_multiplicativity (p := p) (T := T) h I"),
+        at("P.M81871", 81, 82, "witt_multiplicativity_of_derivative_eigen (T := T) h x y"),
+        "end points",
+        at("P.M81871", 91, 93, "mul_mem_span_of_generators h hx hy"),
+        at("P.M81871", 100, 102, "integer_derivative_sum_mem (p := p) (t := t) I J s h"),
+        "end w357961.w560388.w846893.w769929",
+        # P.M62496. Compare the values pointwise because the API rearranges
+        # implicit binders. Transfer the original representation in both directions.
+        original(directory, "P.M62496", (7, 10), (25, 38)),
+        """
+omit [DecidableEq ι] in
+example (t : v174850 dep →₀ E) (y : w300491 p ι K) :
+    val t y = operatorValue (p := p) (K := K) t y := rfl
+example (t : v174850 dep →₀ E) (S : (ι → ℕ) → Prop) :
+    w189907 p K t S = operatorDegreeSpan p K t S := rfl
+omit [DecidableEq ι] in
+private theorem representationEquiv (t : v174850 dep →₀ E) :
+    w710721 p K t ↔ WittOperatorRepresentation p K t :=
+  ⟨fun h => ⟨h.zero, h.add⟩, fun h => ⟨h.zero, h.add⟩⟩
+end w357961.w560388.w846893
+""",
+        # P.M21505. Only the last three statements need the record conversion.
+        original(directory, "P.M21505", (8, 13)),
+        at("P.M21505", 14, 14, "polynomial_eq_of_witt_evaluations (p := p) (P := P) (Q := Q) h"),
+        original(directory, "P.M21505", (25, 28)),
+        "example (φ : Module.Dual K E) : w455305 t φ = dualCoefficientPolynomial t φ := rfl",
+        at("P.M21505", 30, 30, "coeff_dualCoefficientPolynomial (t := t) φ I"),
+        at("P.M21505", 38, 38, "support_dualCoefficientPolynomial (t := t) φ"),
+        original(directory, "P.M21505", (42, 42)),
+        at("P.M21505", 43, 43, "eval_dualCoefficientPolynomial (t := t) φ y"),
+        at("P.M21505", 47, 47, "mapFamily_algebraMap_self y"),
+        at("P.M21505", 52, 53, "exists_coefficient_polynomial t f hf h"),
+        original(directory, "P.M21505", (65, 65)),
+        at("P.M21505", 67, 68, "translate_dualCoefficientPolynomial ((representationEquiv (p := p) (K := K) t).mp h) φ y"),
+        at("P.M21505", 73, 74, "derivative_dualCoefficientPolynomial ((representationEquiv (p := p) (K := K) t).mp h) φ J"),
+        at("P.M21505", 79, 79, "operator_representation_convolution ((representationEquiv (p := p) (K := K) t).mp h) I J"),
+        "end rep\nend w357961.w560388.w846893.w769929\nend",
+    ])
+
+
+def strict_operator_comparisons(directory):
+    """Use the P.M62496 representation and its equivalence from representation_comparisons."""
+    def at(module, start, end, proof, *, keep_name=False):
+        text = original(directory, module, (start, end)).strip()
+        head, sep, body = text.partition(" := ")
+        if text.endswith(" where"):
+            head = text.removesuffix(" where")
+        elif not sep or body not in {"by", "rfl"}:
+            raise ValueError(f"Unexpected header at {module}:{start}")
+        if not keep_name:
+            head = "example " + head.split(" ", 2)[2]
+        return head + " :=\n  " + proof
+
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination",
+        original(directory, "P.M28137", (8, 11)),
+        at("P.M28137", 73, 73, "finite_normalized_weight_sublevel (p := p) (dep := dep) γ",
+           keep_name=True),
+        "end w357961.w560388.w846893",
+        original(directory, "P.M21505", (8, 11), (90, 91)),
+        at("P.M21505", 93, 94, "derivative_weightBelow_one (p := p) I h"),
+        # Retain these names to check the archived finite-support construction verbatim.
+        at("P.M21505", 104, 104, "derivative_preserves_truncatedSpace (p := p) I Q h",
+           keep_name=True),
+        at("P.M21505", 110, 111, "derivative_zero_above_truncatedSpace (p := p) (I := I) hI h",
+           keep_name=True),
+        original(directory, "P.M21505", (118, 123)),
+        "example : @v675756 = @strictDerivativeOperators := rfl",
+        at("P.M21505", 125, 125, "strictDerivative_apply (p := p) I Q"),
+        at("P.M21505", 127, 128, "strictDerivative_pow_apply (p := p) I k Q"),
+        at("P.M21505", 133, 134, "strictOperatorValue_apply (p := p) y Q"),
+        at("P.M21505", 143, 143,
+           "(representationEquiv (p := p) (K := K) _).mpr (strict_operator_representation N)"),
+        original(directory, "P.M21505", (147, 147)),
+        at("P.M21505", 148, 148, "exists_truncatedSpace (p := p) Q"),
+        "end regular\nend w357961.w560388.w846893.w769929",
+        # Also exercise the two adjacent coefficient identities and span lemma
+        # already used in the strict representation argument.
+        original(directory, "P.M62172", (10, 25)),
+        """
+private theorem multiplicativeEquiv (F : v129527 A dep) :
+    w190906 p F ↔ WittMultiplicativePolynomial p F :=
+  ⟨fun h => ⟨h.zero, h.add⟩, fun h => ⟨h.zero, h.add⟩⟩
+example (R : Type) [CommRing R] [Algebra R A] (w : ι → ℕ) :
+    w322549 p R T w = coefficientDegreeSpan p R T w := rfl
+""",
+        at("P.M62172", 27, 27, "((multiplicativeEquiv (p := p) T).mp h).derivative_eigen I"),
+        at("P.M62172", 30, 31,
+           "WittMultiplicativePolynomial.mul_mem_coefficientDegreeSpan K "
+           "((multiplicativeEquiv (p := p) T).mp h) hx hy"),
+        at("P.M62172", 39, 40,
+           "WittMultiplicativePolynomial.coeff_frobenius_shift hp "
+           "((multiplicativeEquiv (p := p) T).mp h) l i s hi"),
+        at("P.M62172", 48, 49,
+           "WittMultiplicativePolynomial.coeff_top_frobenius_zero hp "
+           "((multiplicativeEquiv (p := p) T).mp h) v w573381 hs"),
+        original(directory, "P.M62172", (54, 56)),
+        at("P.M62172", 58, 58, "((representationEquiv (p := p) (K := K) t).mp h).coefficients_commute I J"),
+        at("P.M62172", 62, 63, "((representationEquiv (p := p) (K := K) t).mp h).mul_mem_operatorDegreeSpan hS hx hy"),
+        at("P.M62172", 69, 71, """by
+    obtain ⟨A, g, a, f, T, hf, hT, hcoeff, heval⟩ :=
+      ((representationEquiv (p := p) (K := K) t).mp h).exists_multiplicative_polynomial
+    exact ⟨A, g, a, f, T, hf, (multiplicativeEquiv (p := p) T).mpr hT, hcoeff, heval⟩"""),
+        at("P.M62172", 91, 92, """by
+    obtain ⟨t, ht, happ, hval⟩ := exists_strict_operator_representation (p := p) (dep := dep) (K := K) N
+    exact ⟨t, (representationEquiv (p := p) (K := K) t).mpr ht, happ, hval⟩"""),
+        at("P.M62172", 95, 97, "witt_derivative_prime_shift (p := p) (K := K) (dep := dep) l i s hi"),
+        at("P.M62172", 106, 107, "derivative_pow_mem_slot_span (p := p) (K := K) I k"),
+        "end w357961.w560388.w846893\nend",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1001,6 +1198,9 @@ def comparisons(directory):
                       saturation_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
+                      coordinate_isolation_comparisons(directory),
+                      representation_comparisons(directory),
+                      strict_operator_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
