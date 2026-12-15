@@ -98,6 +98,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/ConsecutiveSquareRigidity` | [How can a powerful-value obstruction force consecutive squares?](Notes/ConsecutiveSquareRigidity/README.md) |
 | `Notes/TensorPowers` | [Why does a polynomial degeneration give a valuation inequality?](Notes/TensorPowers/README.md) |
 | `Notes/RationalBoxes` | [How can one polynomial encode a tuple of rationals?](Notes/RationalBoxes/README.md) |
+| `Notes/GaussianByParts` | [How does one integration by parts identity identify a Gaussian?](Notes/GaussianByParts/README.md) |
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
