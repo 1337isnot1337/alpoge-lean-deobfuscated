@@ -18,7 +18,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 **[Effective Roth](EffectiveRoth.lean#L168-L177)** · The teaching proof derives the published bound from the same two open inputs as rational abc. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
-**[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [conditional proof](MordellPlaneCurves.lean#L49-L59) turns five geometric inputs and one arithmetic height bound into the published estimate for both coordinates. The [arithmetic table](data/mordell-arithmetic.tsv) maps 159 declarations to the original proofs.
+**[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [geometric change of model](MordellPlaneCurves.lean#L108-L120) is proved. The [reduction for both coordinates](MordellPlaneCurves.lean#L125-L127) now has one remaining input, the [arithmetic height bound](MordellPlaneCurves/README.md#why-two-cutoffs-matter). The [arithmetic table](data/mordell-arithmetic.tsv) maps 159 declarations to the original proofs.
 
 ## Rational abc progress
 

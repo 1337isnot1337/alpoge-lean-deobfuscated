@@ -69,10 +69,10 @@ lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' 
 python3 scripts/check_roth.py ARCHIVE_DIR
 ```
 
-For [Effective Mordell on plane curves](MordellPlaneCurves/README.md), the archive replay checks the reductions, four record comparisons and the arithmetic declaration table. Omit `ARCHIVE_DIR` for a standalone build and axiom check.
+For [Effective Mordell on plane curves](MordellPlaneCurves/README.md), the archive replay checks the reductions, six record comparisons and the arithmetic declaration table. Omit `ARCHIVE_DIR` for a standalone build and axiom check.
 
 ```sh
-lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' MordellPlaneCurves | cut -d' ' -f2 | sort -u)
+lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' MordellPlaneCurves RationalAbc | cut -d' ' -f2 | sort -u)
 python3 scripts/check_mordell.py ARCHIVE_DIR
 ```
 

@@ -20,6 +20,21 @@ THEOREMS = [
     "pole_clearing_of_local_derivative",
     "weighted_model_of_auxiliary_results",
     "data_of_norm_denominator_bound",
+    "function_field_over_places",
+    "diff_op_poly_approx",
+    "derivative_expansion",
+    "algebraic_relation",
+    "good_element_reduction",
+    "integral_model_existence",
+    "genus_derivative",
+    "model_ramification",
+    "change_of_model",
+    "single_place_witt_auxiliary",
+    "Arith.product_witt_auxiliary",
+    "Arith.homogeneousArithmeticHeightBound_of_numberFieldPrimeSelection",
+    "Arith.uniformHomogeneousArithmeticHeightBound_of_primeSelection",
+    "Arith.superellipticModelSpec_holds",
+    "Arith.smoothPlaneModelSpec_holds",
     "Arith.homogenize_dvd_of_dvd_dehomogenize",
     "Arith.nat_degree_gcd_dehomogenize_add_lt",
     "Arith.differential_equation_of_product",
@@ -32,8 +47,25 @@ THEOREMS = [
     "Arith.exists_homogeneous_pow_decomposition",
     "Arith.witt_add_carry_is_homogeneous",
     "Arith.pderiv_one_witt_add_carry",
+    "Arith.resultantNorm_isHomogeneous",
+    "Arith.wronskian_and_syzygy_rank_dichotomy",
+    "Arith.dvd_sub_const_mul_derivative",
+    "Arith.irreducible_map_superellipticForm",
+    "Arith.totalDegree_eq_zero_of_dvd_superelliptic_resultants",
+    "Arith.weightedDegCalculus_holds",
+    "Arith.weightedDegFactor_holds",
+    "Arith.jacobianBracket_nonvanishing",
+    "Arith.wittLiftCongruence_one",
+    "Arith.absoluteLogHeight_ratio_le_or_exists_shear_root",
+    "Arith.irreducible_liftBivariateForm_normalizedShear",
+    "Arith.bivariatePolyHeight_normalizedShear_le",
+    "Arith.depthTwoNonvanishing_holds",
+    "Arith.mulLeftDimensionBound_holds",
+    "Arith.exists_wittLiftCongruence_eval_ne_zero",
+    "Arith.exists_integral_fiveVar_witness_of_infinitePlaces_le_two",
     "mordell_plane_curves_of_model_and_arithmetic",
     "mordell_plane_curves_of_geometry_and_arithmetic",
+    "mordell_plane_curves_of_arithmetic",
 ]
 
 AUDIT = (
@@ -128,6 +160,9 @@ example (hInt : w403962.w578840.w016441) (hRam : w403962.w578840.w970938)
     (hGen : w403962.w578840.v269328) (hArith : w439130.w180618.v406768) :
     MordellPlaneCurves.Statement :=
   mordell_plane_curves_of_geometry_and_arithmetic hInt hRam hGood hRel hGen hArith
+
+example (hArith : w439130.w180618.v406768) : MordellPlaneCurves.Statement :=
+  mordell_plane_curves_of_arithmetic hArith
 
 example : w403962.w180618.m09518Statement = MordellPlaneCurves.Statement := rfl
 
@@ -294,17 +329,111 @@ def arithmetic_comparisons(directory):
 def geometry_comparisons(directory):
     """Check the public headers against the archived theorem names and obligations."""
     examples = []
+    proofs = {}
     for module, line, name, proof in [
         ("P.M57201", 157, "w542308", "pole_clearing_of_local_derivative"),
         ("P.M09888", 306, "w762389", "data_of_norm_denominator_bound"),
         ("P.M96308", 133, "w549000", "weighted_model_of_auxiliary_results"),
+        ("P.M64199", 45, "w654141", "function_field_over_places"),
+        ("P.M82995", 14, "w374670", "diff_op_poly_approx"),
+        ("P.M70179", 27, "w389273", "derivative_expansion"),
+        ("P.M70076", 235, "w146727", "algebraic_relation"),
+        ("P.M17647", 30, "w571678", "good_element_reduction"),
+        ("P.M27072", 43, "w148654", "integral_model_existence"),
+        ("P.M62953", 31, "v796865", "genus_derivative"),
+        ("P.M36400", 42, "w495891", "model_ramification"),
+        ("P.M00823", 20, "w415927", "change_of_model"),
     ]:
+        proofs[name] = f"MordellPlaneCurvesReading.{proof}"
         header = original(directory, module, (line, line)).strip()
-        match = re.fullmatch(rf"theorem {name} : (\w+) := by", header)
+        match = re.fullmatch(rf"theorem {name} : (\w+) :=(?: by)?", header)
         if not match:
             raise SystemExit(f"Unexpected theorem header in {module}:{line}")
         examples.append(f"example : w403962.w578840.{match[1]} := MordellPlaneCurvesReading.{proof}")
+    # Check that the application spine from the archive also works in the reading.
+    spine = original(directory, "P.M00823", (21, 23))
+    examples.append("example : w403962.w578840.w632277 :=\n" +
+                    re.sub(r"\b[vw]\d{6}\b", lambda m: proofs[m[0]], spine))
     return "\n".join(examples)
+
+
+def model_comparisons(directory):
+    """Replay the model, Witt and prime-selection interfaces with the original constants."""
+    return "\n".join([
+        strip_imports(original(directory, "P.M02387")), "end",
+        original(directory, "P.M36453", (7, 41), (43, 46), (55, 64), (68, 70), (88, 89), (93, 93),
+                 (106, 106)),
+        original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
+        original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
+        original(directory, "P.M56484", (9, 10), (13, 13), (78, 121)),
+        original(directory, "P.M98778", (6, 6), (11, 13), (24, 24)),
+        original(directory, "P.M23309", (6, 6), (9, 13)), "end w439130", "end",
+        original(directory, "P.M58935", (8, 24)),
+        "namespace OriginalModelRecords",
+        original(directory, "P.M58935", (25, 39)),
+        """
+open MordellPlaneCurvesReading.Arith
+example {R : Type} [CommRing R] {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} :
+    w603371 a N G ↔ IsCommRingBivariateForm a N G :=
+  ⟨fun h => ⟨h.monic, h.natDegree_eq, h.w607557⟩,
+   fun h => ⟨h.monic, h.natDegree_eq, h.hom⟩⟩
+example {K : Type} [Field K] {a N : ℕ} {G : (w387038 K)[X]} {α β : K} {lam : w387038 K} :
+    w037869 a N G α β lam ↔ FieldModelData a N G α β lam :=
+  ⟨fun h => ⟨h.one_le, h.two_le, h.w981559, h.w486456, h.irreducible, h.w852237⟩,
+   fun h => ⟨h.one_le, h.two_le, h.form, h.lamHom, h.irreducible, h.gcdDegLt⟩⟩
+end OriginalModelRecords
+abbrev w603371 {R : Type} [CommRing R] (a N : ℕ) (G : (MvPolynomial (Fin 2) R)[X]) : Prop :=
+  MordellPlaneCurvesReading.Arith.IsCommRingBivariateForm a N G
+abbrev w037869 {K : Type} [Field K] (a N : ℕ) (G : (w387038 K)[X]) (α β : K)
+    (lam : w387038 K) : Prop := MordellPlaneCurvesReading.Arith.FieldModelData a N G α β lam
+""",
+        original(directory, "P.M58935", (41, 155)), "end",
+        """
+section
+open MordellPlaneCurvesReading MordellPlaneCurvesReading.Arith
+open w403962.w180618 w403962.w897473 w439130 w439130.D
+set_option smartUnfolding false
+example : @v374654 = @IsSmoothPlaneCurve := rfl
+example : @v374654 = @IsSmoothTernaryForm := rfl
+example : w652405 = SuperellipticModelSpec := rfl
+example : w479620 = SmoothPlaneModelSpec := rfl
+example : @w263850 = @evalFiveVarForm := rfl
+example : @w611698 = @fiveVarRelation := rfl
+example : w127343 = wittAuxBoundBase := rfl
+example : w687239 = wittWeightedThreshold := rfl
+example : w427858 = wittTotalWeightBound := rfl
+example : w231904 = wittPrimeCutoff := rfl
+example : w303618 = fiveVarWeight := rfl
+example : w501759 = depthTwo := rfl
+example : @w186276 = @wittConstCoeff := rfl
+example : w331805 = SinglePlaceWittAuxiliaryProp := rfl
+example : w502628 = ProductWittAuxiliaryProp := rfl
+example : w060578 = NumberFieldModelReductionProp := rfl
+example : w040487 = SuperellipticModelReductionProp := rfl
+example : w669579 = SmoothTernaryModelReductionProp := rfl
+example : @w763284 = @NumberFieldPrimeSelectionBound := rfl
+example : w109773 = SingleScaleUniformPrimeSelection := rfl
+example : w872128 = NumberFieldBridgeProp := rfl
+example : w745676 = HomogeneousArithmeticHeightBound := rfl
+example : w151421 = UniformHomogeneousArithmeticHeightBound := rfl
+example : w331805 := single_place_witt_auxiliary
+example : w040487 (fun _ m => m + 2) := superellipticModelReductionProp_holds
+example : w669579 (fun N => 100 * (N + 1) ^ 6) := smoothTernaryModelReductionProp_holds
+""",
+        original(directory, "P.M30392", (20, 20)).replace("theorem w174230", "example")
+            .replace(":= by", ":= superellipticModelSpec_holds"),
+        original(directory, "P.M93694", (47, 47)).replace("theorem w836797", "example")
+            .replace(":= by", ":= smoothPlaneModelSpec_holds"),
+        original(directory, "P.M88021", (244, 244)).replace("theorem w874211", "example")
+            .replace(":= by", ":= product_witt_auxiliary"),
+        original(directory, "P.M95459", (53, 54)),
+        "example : w272355 = wittArithmeticFactor := rfl",
+        original(directory, "P.M95459", (31, 33)).replace("theorem w108470", "example")
+            .replace(":= by", ":= homogeneousArithmeticHeightBound_of_numberFieldPrimeSelection hF hA hP hO"),
+        original(directory, "P.M95459", (56, 57)).replace("theorem w706350", "example")
+            .replace(":= by", ":= uniformHomogeneousArithmeticHeightBound_of_primeSelection hB hO hF hA hP"),
+        "end",
+    ])
 
 
 def comparisons(directory):
@@ -391,6 +520,7 @@ def comparisons(directory):
         stmt,
         DEFINITION_RFL_CHECKS,
         geometry_comparisons(directory),
+        model_comparisons(directory),
         arithmetic_comparisons(directory),
         CHECK_PAIRS.replace("PAIRS", pair_literals),
     ])
@@ -411,8 +541,8 @@ def main():
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                    cwd=ROOT, check=True)
     if args.directory:
-        print("Checked four independent record transports, downstream definitions with shared "
-              "record types, selected theorem headers, the public conditional reductions and all "
+        print("Checked six independent record transports, downstream definitions with shared "
+              "record types, geometry, model and Witt theorem headers, the public conditional reductions and all "
               "declarations of the eight arithmetic modules. No remaining hypothesis was discharged "
               "by these comparisons.")
     else:
