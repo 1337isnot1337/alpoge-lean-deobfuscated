@@ -11,7 +11,7 @@ absorbs the unit action rewrite via P.M94311:198–200. We transport
 both errors and take the larger constant for a common tolerance.
 
 The archived block P.M30832:62–84 has scale κ in its pairing laws.
-BlockMotion keeps only its line, common negative half (P.M61352:26)
+BlockMotion permits any line with common down part (P.M61352:26)
 and the two bounds proved at P.M90351:146,168. These become inputs.
 The scale disappears because those conclusions use no explicit κ.
 -/

@@ -4,7 +4,7 @@ import RationalAbc.LocalEstimate.GridInputs
 # Assembling a grid action from one-slot approximations
 
 Project 11, P.M83425. Take a single ordered product over the slots.
-Between floor cells k and k′ each slot contributes degree
+From cell k to k′, P.M13836:87–89 gives the slot degree
 (k β − k′ β) p^(j β) in its own coordinate. The inverse has the same
 degree constraint, since the one-slot hypothesis controls both actions.
 
@@ -16,7 +16,7 @@ card σ · ⌈C⌉₊ at every sufficiently fine resolution.
 
 The archive applies P.M64368:29–37 to each block under p ≠ 2.
 GridInputs.eventual carries that conclusion as a hypothesis here.
-MovesSteps already expands the two inequalities of P.M94311:198–200.
+In SlotEstimates, MovesSteps pairs both bounds of P.M94311:198–200.
 The final pt uses Y_eq to expose the source's definitional equality.
 -/
 
