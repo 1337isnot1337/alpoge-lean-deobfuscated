@@ -52,20 +52,33 @@ def source_path(row):
     return f"Arithmetic/{row['project']}/src/{path}.lean"
 
 
-def read_module(directory, row):
-    archive = directory / row["archive"]
-    path = source_path(row)
-    if not archive.is_file():
-        raise SystemExit(f"Download {archive.name} to {directory} to read {path}")
-    with tarfile.open(archive, "r|gz") as tar:
-        for member in tar:
-            if member.name == path and member.isfile():
+def indexed_rows():
+    with gzip.open(INDEX, "rt") as stream:
+        yield from csv.DictReader(stream, delimiter="\t")
+
+
+def verified_sources(directory, rows):
+    """Stream each relevant archive once. Check each requested file before yielding it."""
+    pending = {}
+    for row in rows:
+        pending.setdefault(row["archive"], {})[source_path(row)] = row
+    for name, paths in pending.items():
+        archive = directory / name
+        if not archive.is_file():
+            raise SystemExit(f"Download {name} to {directory} to read {next(iter(paths))}")
+        with tarfile.open(archive, "r|gz") as tar:
+            for member in tar:
+                if member.name not in paths or not member.isfile():
+                    continue
+                row = paths.pop(member.name)
                 source = tar.extractfile(member).read()
                 if hashlib.sha256(source).hexdigest() != row["sha256"]:
-                    raise SystemExit(f"Checksum mismatch for {path}")
-                sys.stdout.buffer.write(source)
-                return
-    raise SystemExit(f"Missing {path} in {archive}")
+                    raise SystemExit(f"Checksum mismatch for {member.name}")
+                yield row, source
+                if not paths:
+                    break
+        if paths:
+            raise SystemExit(f"Missing {next(iter(paths))} in {archive}")
 
 
 def main():
@@ -91,15 +104,16 @@ def main():
             if not found:
                 parser.error(f"No recorded comparisons for {args.name}")
         return
-    with gzip.open(INDEX, "rt") as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))
+    rows = list(indexed_rows())
     if args.copies or args.read:
         project, module = args.copies or args.read[1:]
         matches = [r for r in rows if (r["project"], r["module"]) == (project, module)]
         if not matches:
             parser.error(f"Unknown module {project} {module}")
         if args.read:
-            return read_module(Path(args.read[0]), matches[0])
+            for _, source in verified_sources(Path(args.read[0]), matches):
+                sys.stdout.buffer.write(source)
+            return
         for row in rows:
             if row["sha256"] == matches[0]["sha256"]:
                 print(row["archive"], source_path(row))
