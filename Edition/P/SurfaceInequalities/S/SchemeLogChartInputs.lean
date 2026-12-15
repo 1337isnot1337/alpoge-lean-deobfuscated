@@ -30,7 +30,7 @@ structure SchemeInputs : Prop where
   local_parameter_exists : LocalPluriformParameterExistence
   separable2 : SeparatingDifferentialBasis
   standard : IntegralClosureChartProperties
-  mainInput2 : DedekindOverringProperties
+  span_mem : DedekindOverringProperties
   familyData : FunctionFieldBaseChangeProperties
   commonExt : CommonExtension
   rank : WeightedCopyFamily.IndependentDerivationsAtDualisingZero

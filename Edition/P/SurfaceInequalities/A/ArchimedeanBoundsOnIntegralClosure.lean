@@ -25,7 +25,7 @@ lemma chart2 (point_bound_inputs : CurveFoundationInputs) [NumberField E] (hK : 
     exact ⟨c, by rw [← hc]; rfl⟩
   · intro W hW
     have hOver : Over E W := fun c => hW (Subalgebra.algebraMap_mem _ c)
-    obtain ⟨z, hz, hZProp, hiff⟩ := point_bound_inputs.exists_separating_point2 E K hK.1 (integralClosureAdjoin E u) W hA hW
+    obtain ⟨z, hz, hZProp, hiff⟩ := point_bound_inputs.local_parameter_exists E K hK.1 (integralClosureAdjoin E u) W hA hW
     have hDZNe : d z ≠ 0 := by
       intro h0
       have h1 : D E K z = 0 := by rw [hD, h0, zero_smul]
