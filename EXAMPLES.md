@@ -62,6 +62,8 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/NearRootFromSmallValue` | [Why does a small polynomial value force a nearby root?](Notes/NearRootFromSmallValue/README.md) |
 | `Notes/NonzeroPolynomialNeighborhood` | [Why does a nonzero polynomial take a nonzero value in every neighborhood?](Notes/NonzeroPolynomialNeighborhood/README.md) |
 | `Notes/AbelianIrreducibleCharacter` | [Why is the character of an irreducible abelian representation one-dimensional?](Notes/AbelianIrreducibleCharacter/README.md) |
+| `Notes/CyclicCharacterOrthogonality` | [How do cyclic induced characters count a conjugator fibre?](Notes/CyclicCharacterOrthogonality/README.md) |
+| `Notes/CyclicClassFunctionInversion` | [How do induced cyclic characters recover a class-function value?](Notes/CyclicClassFunctionInversion/README.md) |
 | `Notes/SkolemCutoffComputability` | [How can the Skolem period and both cutoffs be computed from A and C?](Notes/SkolemCutoffComputability/README.md) |
 | `Notes/ExplicitSkolemTowerCutoff` | [How do both internal Skolem cutoffs fit under the published tower bound?](Notes/ExplicitSkolemTowerCutoff/README.md) |
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
