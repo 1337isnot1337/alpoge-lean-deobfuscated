@@ -65,6 +65,7 @@ Use the name in the first column in place of `Doubling`.
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
 | `Notes/BoundedVariationShift` | [How does bounded variation control vertical Laplace decay?](Notes/BoundedVariationShift/README.md) |
+| `Notes/ViscosityBarrier` | [Why add a small bowl to prove a maximum principle?](Notes/ViscosityBarrier/README.md) |
 | `Notes/LogJacobianRatios` | [Why does a ratio of log Jacobians survive a change of derivations?](Notes/LogJacobianRatios/README.md) |
 | `Notes/MinorCoordinates` | [How many minor ratios must we check?](Notes/MinorCoordinates/README.md) |
 | `Notes/PolynomialFieldGenerator` | [How can two polynomials share a parameter that their new coordinates recover rationally?](Notes/PolynomialFieldGenerator/README.md) |
