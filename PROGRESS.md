@@ -73,21 +73,21 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | AbcInequalityFields | [13](EntryPoints/project-13/AbcInequalityFields.lean) | Open |
 | [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [Conditional draft](RationalAbc.lean) |
 | AbcInequalityRelative | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | Open |
-| ArtinHolomorphy | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
+| [ArtinHolomorphy](Guides/ArtinHolomorphy.md) | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
 | BogomolovMiyaokaYau | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | Open |
 | BombieriLangConjecture | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | Open |
 | BombieriLangHeights | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | Open |
 | BombieriLangHypersurface | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | Open |
 | ClassGroupsAndFields | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | Open |
-| DedekindConjecture | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
+| [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
 | EffectiveFaltings | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
 | EffectiveFaltingsCosets | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
 | EffectiveMordell | [03](EntryPoints/project-03/EffectiveMordell.lean) | Open |
 | EffectiveMordellSharp | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | Open |
 | EffectiveRidout | [03](EntryPoints/project-03/EffectiveRidout.lean) | Open |
-| EffectiveRoth | [11](EntryPoints/project-11/EffectiveRoth.lean) | Open |
+| [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | Open |
 | EffectiveShafarevich | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | Open |
-| EffectiveSubspace | [11](EntryPoints/project-11/EffectiveSubspace.lean) | Open |
+| [EffectiveSubspace](Guides/EffectiveSubspace.md) | [11](EntryPoints/project-11/EffectiveSubspace.lean) | Open |
 | ErdosSzemeredi | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | Open |
 | [ExtendedRiemannHypothesis](Guides/ERH.md) | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
 | FourTermEquation | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | Open |

@@ -6,7 +6,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 81 whole-file drafts · 0 checked
 
-[Walk through rational abc](RATIONAL_ABC.md) · [Follow the extended Riemann hypothesis](Guides/ERH.md) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
+[Walk through rational abc](RATIONAL_ABC.md) · [Read the mathematical guides](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
 ## Rational abc progress
 

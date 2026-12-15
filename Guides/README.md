@@ -1,0 +1,14 @@
+# Guides to the proofs
+
+These notes trace the original Lean arguments. Each starts from a published statement and points to the assumptions, estimates and constructions worth unpacking. The [progress table](../PROGRESS.md) tracks the separate work of translating the code.
+
+For source line numbers, use the original project named in the guide. [Look up a module](../CONTRIBUTING.md#trace-the-mathematics) to read it without unpacking an archive. The [MIT verification records](https://math.mit.edu/~drew/alpoge-anon-claude/) apply to the original Lean projects. The explanations here are drafts and welcome corrections.
+
+| Published statement | Guide |
+| --- | --- |
+| `AbcInequalityRationals` | [How the rational abc argument fits together](../RATIONAL_ABC.md) |
+| `ArtinHolomorphy` | [Artin holomorphy and the sign of an order of vanishing](ArtinHolomorphy.md) |
+| `DedekindConjecture` | [Dedekind’s conjecture through two quotient representations](DedekindConjecture.md) |
+| `ExtendedRiemannHypothesis` | [How the extended Riemann hypothesis reaches the critical line](ERH.md) |
+| `EffectiveRoth` | [Effective Roth through a lower bound for binary forms](EffectiveRoth.md) |
+| `EffectiveSubspace` | [Effective Subspace and the height of a hyperplane](EffectiveSubspace.md) |
