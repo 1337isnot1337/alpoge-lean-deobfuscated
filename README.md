@@ -53,7 +53,7 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 
 The [entry theorem](RationalAbc.lean) `abc_and_logGap_of_elimination_and_selection` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). Its two hypotheses are elimination (`eliminate`) and uniform prime selection (`uniform`).
 
-The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,424 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
+The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,334 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
 
 ## How do we find the auxiliary polynomial?
 

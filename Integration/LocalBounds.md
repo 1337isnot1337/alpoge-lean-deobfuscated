@@ -559,3 +559,25 @@ to obtain uniform selection. For the explicit growth function, this
 leaves a single input to the conditional abc and log gap statement,
 the raw rule estimate for these same lengths. The concrete application
 needs the original geometric imports and is outside the replay.
+
+### Carrying the rules across
+
+The direction changes twice in [RawRules](RawRules.lean). We start
+with a rule system in the reading edition. To invoke the original
+estimate, write each factor as its slot, its coefficient and its
+converted word. Keep the order of each list, even when two factors
+have the same slot. The join forming the target of a rule therefore
+has the same number of leaves, and pairwise coprimality still refers
+to the same pairs of integers.
+
+The estimate gives an inequality for each converted rule. Read this
+inequality back by identifying the target join and the two lengths
+contributed by each factor. The coefficient sum, error term and
+denominator are unchanged.
+
+[UniformSelection](UniformSelection.lean) now supplies this raw
+estimate from the lifts via P.M77876 and P.M35315. The scale comes
+from the [standalone growth proof](../RationalAbc/Growth.lean).
+The replay checks the two conversions together with both grid
+extensions as hypotheses. The actual choice of geometric data and
+the supply of lifts still belong to the optional integration.

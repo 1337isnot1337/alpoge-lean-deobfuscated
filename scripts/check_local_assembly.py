@@ -174,8 +174,30 @@ def comparison_helpers(directory):
         part("P.M52671", (11, 11), (14, 17), close="end w357961.w560388.w779380"),
         "open w357961.w080701 (w702044)",
         part("P.M67108", (18, 18), (25, 26), (37, 52), (99, 99)),
+        # Read the original factor lists, well-formedness and data.
+        # Their inductive types differ from the standalone types.
+        part("P.M56484", (9, 10), (13, 13), (37, 76), (121, 121)),
+        part("P.M44363", (10, 10), (14, 23), close="end w439130.E"),
+        part("P.M64596", (4, 6), (59, 66), close="end w439130.E.w541061"),
+        part("P.M67108", (18, 18), (25, 26), (35, 35), (52, 52), (63, 68), (84, 84), (99, 99)),
+        part("P.M69332", (4, 6), close="end w403962"),
+        part("P.M54950", (9, 9), (15, 15), close="end w439130.E.w969710"),
+        part("P.M12451", (5, 7), (10, 11), (17, 18), close="end w439130.w873140"),
         integration_proof("LocalWords") + "\nend",
         integration_proof("LengthBounds") + "\nend",
+        integration_proof("RawRules") + "\nend",
+        """
+namespace RationalAbcReading.Original
+open Preliminary UniformTransfer
+example : w439130.w873140.w257939 = explicitGrowth := rfl
+example : w439130.w873140.w675897 := intermediateScaleBound
+example (D : WordLengthModel) (bounds : D.Estimate) (rules : D.RuleEstimate w439130.w873140.w257939)
+    (hRec : GridExtension recursiveGridBound) (hGrid : GridExtension factorialGridBound) :
+    UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing) (heightEnvelope explicitGrowth) :=
+  uniform_prime_selection_of_rules D.toReading (D.read_estimate bounds) (D.read_ruleEstimate rules)
+    hRec hGrid pointwise_transfer_holds
+end RationalAbcReading.Original
+""",
         """
 namespace RationalAbcReading.Original
 open w439130 w439130.w873140
@@ -227,6 +249,10 @@ run_cmd do
       ``RationalAbcReading.Original.read_lengthBounds,
       ``RationalAbcReading.Original.read_scaled_lengthBounds,
       ``RationalAbcReading.Original.WordLengthModel.read_estimate,
+      ``RationalAbcReading.Original.write_wellFormed,
+      ``RationalAbcReading.Original.write_admissible,
+      ``RationalAbcReading.Original.read_ruleInequalities,
+      ``RationalAbcReading.Original.WordLengthModel.read_ruleEstimate,
       ``RationalAbcReading.LocalEstimate.pair_threshold_tail,
       ``RationalAbcReading.LocalEstimate.normalization_parameters,
       ``RationalAbcReading.LocalEstimate.scale_from_normalization,
