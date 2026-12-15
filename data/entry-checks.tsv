@@ -1,4 +1,5 @@
 project	entry	sha256	review
+project-03	SkolemPositivity	80519819ec62c3de2a4079f030178d1505a8a14f69f8691fb103de43bb2020fe	The ten conjuncts agree in order, from the class form through the positivity decisions. The separate implication restricting a decision procedure to simple lists is outside the ten-part assembly.
 project-11	AbcInequalityRationals	ec2a194da72f26da768bb61f2231d0bb39df06976ff39b27ec1b096653e5a6a5	The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement.
 project-11	ClassGroupsAndFields	e63964442cc3514d65a12b1e60ed8bb57310377d503f8a233fa83d96e6d8668f	The five-exponential and six-exponential estimates are separate conclusions. The two sets of definitions agree with their public counterparts, and the final conjunction supplies both bounds.
 project-11	EffectiveRoth	b82d8663450d74c317561909ce4d7e416c598d08b2de714e2bbfe2be9339b4eb	The explicit denominator threshold agrees by reduction. The internal approximation theorem has the entire published type, including its quantifiers.

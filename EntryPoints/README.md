@@ -72,7 +72,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [ShafarevichVarieties.Hypersurfaces](project-01/ShafarevichVarietiesA.lean) | project-01 | `Statements.ShafarevichVarietiesProvedA` | Draft |
 | [ShafarevichVarieties.Varieties](project-01/ShafarevichVarietiesB.lean) | project-01 | `Statements.ShafarevichVarietiesProvedB` | Draft |
 | [SharpMordellConjecture.Statement](project-02/SharpMordellConjecture.lean) | project-02 | `Statements.SharpMordellConjectureProved` | Draft |
-| [SkolemPositivity.Statement](project-03/SkolemPositivity.lean) | project-03 | `Statements.SkolemPositivityProved` | Draft |
+| [SkolemPositivity.Statement](project-03/SkolemPositivity.lean) | project-03 | `Statements.SkolemPositivityProved` | **Checked** · The ten conjuncts agree in order, from the class form through the positivity decisions. The separate implication restricting a decision procedure to simple lists is outside the ten-part assembly. |
 | [SkolemProblem.Statement](project-03/SkolemProblem.lean) | project-03 | `Statements.SkolemProblemProved` | Draft |
 | [SzpiroConjecture.OverField ∧ SzpiroConjecture.ConstantComputable](project-05/SzpiroConjectureA.lean) | project-05 | `Statements.SzpiroConjectureProvedA` | Draft |
 | [SzpiroConjecture.OverRationals](project-10/SzpiroConjectureB.lean) | project-10 | `Statements.SzpiroConjectureProvedB` | Draft |

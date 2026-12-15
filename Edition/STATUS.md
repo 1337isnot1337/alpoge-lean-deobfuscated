@@ -40,8 +40,8 @@ A statement split across several projects needs every part. Follow a statement l
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 406 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
 | [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 2,571 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
 | [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 2,549 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
-| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 2,707 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
-| [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 2,772 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
+| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 2,708 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
+| [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 2,773 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 6,211 / 6,211 | 2,584 / 6,211 | [Read Lean](Statements/HeightConjectureProved.lean) |
 | [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 9,943 / 9,943 | 2,597 / 9,943 | [Read Lean](Statements/LangSilvermanConjectureProved.lean) |
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,696 / 2,696 | 2,696 / 2,696 | [Read Lean](Statements/MordellPlaneCurvesProved.lean) |
@@ -54,8 +54,8 @@ A statement split across several projects needs every part. Follow a statement l
 | [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 5,781 / 5,781 | 2,589 / 5,781 | [Read Lean](Statements/ShafarevichVarietiesProvedA.lean) |
 | [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 7,391 / 7,391 | 2,607 / 7,391 | [Read Lean](Statements/ShafarevichVarietiesProvedB.lean) |
 | [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 2,606 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
-| [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,869 / 2,869 | 2,840 / 2,869 | [Read Lean](Statements/SkolemPositivityProved.lean) |
-| [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 3,109 / 3,109 | 2,861 / 3,109 | [Read Lean](Statements/SkolemProblemProved.lean) |
+| [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,869 / 2,869 | 2,869 / 2,869 | [Read Lean](Statements/SkolemPositivityProved.lean) |
+| [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 3,109 / 3,109 | 2,870 / 3,109 | [Read Lean](Statements/SkolemProblemProved.lean) |
 | [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 4,558 / 4,558 | 2,586 / 4,558 | [Read Lean](Statements/SzpiroConjectureProvedA.lean) |
 | [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 4,074 / 4,074 | 2,580 / 4,074 | [Read Lean](Statements/SzpiroConjectureProvedB.lean) |
 | [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 4,466 / 4,466 | 2,583 / 4,466 | [Read Lean](Statements/SzpiroConjectureSharpProvedF.lean) |
