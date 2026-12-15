@@ -2,8 +2,7 @@ import Statements.FourTermEquation
 import P.Arithmetic.P.PlaneOcticMainAssembly
 
 /-!
-For N ≥ 7 with N ≠ 8, identify the height bound for a four-term sum whose terms
-have no cancelling pair. A single coordinate may vanish.
+For N ≥ 7 with N ≠ 8, the bound excludes cancelling pairs and allows one zero coordinate.
 
 Source · project-12 · Statements.FourTermEquationProvedA · lines 1–18
 -/
