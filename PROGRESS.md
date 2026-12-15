@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**643 whole-file translations** · **597 checked translations** · 46 drafts remaining
+**652 whole-file translations** · **606 checked translations** · 46 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **581** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **590** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -139,6 +139,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M17783 | [Minimization with quadratic growth](RationalAbc/Lifts/GeodesicMeans.lean) · [Checked](VERIFICATION.md#products-projections-and-barycenters) |
 | P.M17840 | [A product over Witt coordinates](RationalAbc/LocalEstimate/WittCharacter.lean) · [Checked](VERIFICATION.md#an-integral-witt-character) |
 | P.M18003 | [Restricting grid tests](RationalAbc/Product/GridTransfers.lean) and [applying the full-grid transfers](RationalAbc/ChosenTransfers.lean) · [Checked](VERIFICATION.md#restricting-transfers-to-selected-points) |
+| P.M18057 | [Preserve a grading by one shear](RationalAbc/LocalEstimate/WeightChanges.lean) · [Checked](VERIFICATION.md#changes-of-weighted-coordinates) |
 | P.M18636 | [Prefix spans, adelic lattices and embedded vectors](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M18701 | [Box preimage volume and covolume bounds](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
 | P.M19065 | [Logarithmic sums over places and height bounds](EffectiveSubspace/SubspaceFiltrationCore.lean) · [Checked](VERIFICATION.md#effective-subspace) |
@@ -180,6 +181,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M23878 | [Counting primes by a central binomial coefficient](RationalAbc/PrimeWindow.lean) · [Checked](VERIFICATION.md#prime-selection) |
 | P.M23981 | [Place product and logarithmic factorial estimates](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M24328 | [Reduction to unit sums via linear forms](EffectiveSubspace/SubspaceSeparation.lean) · [Checked](VERIFICATION.md#effective-subspace) |
+| P.M24690 | [Restrict regularity to a coordinate hyperplane](RationalAbc/LocalEstimate/WeightRestriction.lean) · [Checked](VERIFICATION.md#removing-a-coordinate-from-a-periodic-estimate) |
 | P.M25147 | [Coupling an additional filtration to L²](RationalAbc/LocalEstimate/CellFiltrations.lean) · [Checked](VERIFICATION.md#from-measurable-cells-to-joint-laws) |
 | P.M25686 | [Multiply operators on different slots](RationalAbc/LocalEstimate/SlotProducts.lean) · [Checked](VERIFICATION.md#ordered-products-and-oneslot-errors) |
 | P.M26432 | [Approximating with prescribed steps](RationalAbc/LocalEstimate/FiltrationApproximation.lean) · [Checked](VERIFICATION.md#finite-approximations-and-addition) |
@@ -278,6 +280,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M44334 | [Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
 | P.M44363 | [Square threshold](RationalAbc/SelectionPredicates.lean), [admissible data](RationalAbc/PreliminaryRules.lean) and [preliminary selection](RationalAbc/UniformTransfer.lean) · [Checked](VERIFICATION.md#selection-predicates) |
 | P.M44472 | [Weighted power sums and shifted frame polynomials](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#loss-of-weight-under-differentiation) |
+| P.M44548 | [Reduce periodic spectral tests to binomial estimates](RationalAbc/LocalEstimate/PeriodicBounds.lean) · [Checked](VERIFICATION.md#periodic-bounds-on-opposite-pairs) |
 | P.M44549 | [Product and rescaled geodesics](RationalAbc/Lifts/GeodesicMeans.lean) · [Checked](VERIFICATION.md#products-projections-and-barycenters) |
 | P.M44585 | [Opposite filtrations and cancellation](RationalAbc/LocalEstimate/FiltrationCone.lean) · [Checked](VERIFICATION.md#the-cone-of-realindexed-filtrations) |
 | P.M44698 | [Hadamard space and its midpoint inequality](RationalAbc/Lifts/MetricCone.lean) · [Checked](VERIFICATION.md#metric-ingredients-for-the-lift-estimates) |
@@ -383,6 +386,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M62246 | [The metric quotient](RationalAbc/LocalEstimate/LatticeUltraproduct.lean) · [Checked](VERIFICATION.md#ultraproducts-for-lattice-distance) |
 | P.M62496 | [Four conditions on a Witt operator lift](RationalAbc/LocalEstimate/WittLiftData.lean) · [Checked](VERIFICATION.md#witt-operator-lift-data) |
 | P.M62557 | [Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
+| P.M62710 | [Compute the intersection with the spare plane](RationalAbc/LocalEstimate/AxisLift.lean) · [Checked](VERIFICATION.md#copy-two-coordinates-into-a-fresh-plane) |
 | P.M63074 | [Descend the certificate to the base field](RationalAbc/Elimination/BaseFieldElimination.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
 | P.M63154 | [Submodule transport](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M63685 | [Discriminant bounds and bounded monomial spans](EffectiveSubspace/BranchB1.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
@@ -456,6 +460,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M75506 | [Alternative witness assemblies](EffectiveRoth/AlternativeBounds.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M75652 | [Choosing a uniform bound](RationalAbc/LocalEstimate/UniformGrid.lean) · [Checked](VERIFICATION.md#one-tolerance-for-every-finite-grid) |
 | P.M75696 | [Half-scale distance in a metric cone](RationalAbc/Lifts/HalfScaleDistance.lean) · [Checked](VERIFICATION.md#metric-ingredients-for-the-lift-estimates) |
+| P.M75790 | [Scale the second coordinate of a two-level span](RationalAbc/LocalEstimate/TwoCoordinates.lean) · [Checked](VERIFICATION.md#two-coordinate-vectors-and-their-plane) |
 | P.M76041 | [Reduce the pivot level by one](RationalAbc/LocalEstimate/FrameCovers.lean) · [Checked](VERIFICATION.md#one-cover-of-a-framed-prefix) |
 | P.M76083 | [Shifts and units](RationalAbc/LocalEstimate/RelativeMonomials.lean) · [Checked](VERIFICATION.md#monomial-shifts-and-lowweight-coefficients) |
 | P.M76110 | [Upper comparison from polynomial spans](RationalAbc/LocalEstimate/RelativeUpper.lean) · [Checked](VERIFICATION.md#comparing-relative-lengths-through-the-gaussian-grid) |
@@ -503,6 +508,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M82554 | [Height identities and volume filtered normalized reduction](EffectiveSubspace/SubspaceBranchB.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M82888 | [Vanishing of ordinary partials throughout a slot](RationalAbc/Elimination/LevelZeroStrict.lean) · [Support](RationalAbc/Elimination/TopCoordinateSupport.lean) · [Exponents](RationalAbc/Elimination/FrobeniusObstruction.lean) · [Checked](VERIFICATION.md#eliminating-levels) |
 | P.M83101 | [Locating the boundary by weight](RationalAbc/LocalEstimate/RelativeWeights.lean) · [Checked](VERIFICATION.md#weights-and-thresholds-after-lifting) |
+| P.M83263 | [Delete one coordinate by projection](RationalAbc/LocalEstimate/WeightProjection.lean) · [Checked](VERIFICATION.md#projection-along-a-coordinate-line) |
 | P.M83340 | [Definitions](RationalAbc/SizeWindow.lean) · [Geometric sums](RationalAbc/SizeMass.lean#L22) · [Level and mass estimates](RationalAbc/SizeMass.lean#L39) · [Checked](VERIFICATION.md#prime-selection) |
 | P.M83421 | [Shifting a union of blocks](RationalAbc/LocalEstimate/PointedShifts.lean) · [Checked](VERIFICATION.md#shift-operators-for-the-pointed-lift) |
 | P.M83425 | [Assemble the grid action](RationalAbc/LocalEstimate/GridAssembly.lean) · [Checked](VERIFICATION.md#eventual-grid-approximations) |
@@ -549,6 +555,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M92145 | [The duality data](RationalAbc/LocalEstimate/WittDuality.lean) · [Checked](VERIFICATION.md#choosing-duality-and-lifting-together) |
 | P.M92319 | [Height and successive minima properties](EffectiveSubspace/SpineB.lean) · [Checked](VERIFICATION.md#adelic-frames-and-transfer-specifications) |
 | P.M92571 | [Finite-range filtrations](RationalAbc/LocalEstimate/LatticeFiltrations.lean) · [Checked](VERIFICATION.md#real-filtrations-of-a-valued-lattice) |
+| P.M92575 | [Transport the pair determined by an integer weight](RationalAbc/LocalEstimate/WeightPairs.lean) · [Checked](VERIFICATION.md#spectral-pairs-of-integer-weights) |
 | P.M92882 | [Replace all upper cuts while keeping the lower cuts](RationalAbc/LocalEstimate/ResolutionChanges.lean) · [Checked](VERIFICATION.md#changing-complementary-upper-spaces) |
 | P.M93497 | [Surjectivity on every finite power](RationalAbc/LocalEstimate/MeasuredCompletion.lean) · [Checked](VERIFICATION.md#completing-measured-systems) |
 | P.M93701 | [Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) · [Checked](VERIFICATION.md#grid-reductions) |
@@ -565,6 +572,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M95557 | [Diagonal cutoffs](RationalAbc/LocalEstimate/LatticeUltraproduct.lean) · [Checked](VERIFICATION.md#ultraproducts-for-lattice-distance) |
 | P.M95651 | [Witt-adic completeness and lifting simple roots](EffectiveRoth/WittHensel.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M95757 | [The triangle inequality](RationalAbc/LocalEstimate/FiltrationMetric.lean) · [Checked](VERIFICATION.md#the-filtration-metric) |
+| P.M95957 | [Recover the remainder from periodic grid tests](RationalAbc/LocalEstimate/PeriodicSteps.lean) · [Checked](VERIFICATION.md#periodic-step-tests) |
 | P.M96122 | [Specifications for unit sum reduction and parameters](EffectiveSubspace/SubspaceFiltrationCore.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M96138 | [Product formula estimates and frame transfer constants](EffectiveSubspace/SubspaceBranchB.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M96151 | [Real-valued length](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
@@ -579,6 +587,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M98036 | [Decomposing homogeneous binary forms](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) · [Checked](VERIFICATION.md#mordell-arithmetic) |
 | P.M98171 | [Two-slot shifts and complement coefficient extraction](EffectiveSubspace/EliminationWittLift.lean) · [Checked](VERIFICATION.md#elimination-through-two-selected-coordinates) |
 | P.M98521 | [Prime lifts and radius doubling](WorkedExamples/PrimeLifts.lean) · [Checked](VERIFICATION.md#prime-lifts-from-the-triangular-induction) |
+| P.M98863 | [Extend the step bound to measurable compositions](RationalAbc/LocalEstimate/IndicatorSpan.lean) · [Checked](VERIFICATION.md#extending-spectral-tests) |
 | P.M98918 | [Correcting the ray quotient](RationalAbc/Lifts/GeodesicEstimates.lean) · [Checked](VERIFICATION.md#ray-limits-boolean-cubes-and-mean-bounds) |
 | P.M99057 | [Unit weight embedding](RationalAbc/ProductCutoff.lean), [Lifted factor and relation weights](RationalAbc/ProductWeights.lean) · [Checked](VERIFICATION.md#weight-bounds-for-the-lifted-inputs) |
 | P.M99130 | [Generators of the l-torsion classes](ClassGroupsAndFields/TorsionClasses.lean) · [Checked](VERIFICATION.md#counting-number-fields) |

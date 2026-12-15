@@ -1,0 +1,12 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M83263	17	w357961.w560388.w354077.w814697	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.join_projection	RationalAbc/LocalEstimate/WeightProjection.lean	26
+project-11	P.M83263	21	w357961.w560388.w354077.w788490	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.meet_projection	RationalAbc/LocalEstimate/WeightProjection.lean	30
+project-11	P.M83263	27	w357961.w560388.w354077.w895972	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.ideal_eq_prime_power	RationalAbc/LocalEstimate/WeightProjection.lean	36
+project-11	P.M83263	39	w357961.w560388.w354077.w874673	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.submodule_of_line	RationalAbc/LocalEstimate/WeightProjection.lean	48
+project-11	P.M83263	46	w357961.w560388.w354077.w803625	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.levelSpan_le	RationalAbc/LocalEstimate/WeightProjection.lean	55
+project-11	P.M83263	49	w357961.w560388.w354077.w170315	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.disjoint_of_le_hyperplane	RationalAbc/LocalEstimate/WeightProjection.lean	58
+project-11	P.M83263	52	w357961.w560388.w354077.w113902	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.other_line_le_hyperplane	RationalAbc/LocalEstimate/WeightProjection.lean	61
+project-11	P.M83263	55	w357961.w560388.w354077.w818459	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.isCompl_basis_hyperplane	RationalAbc/LocalEstimate/WeightProjection.lean	64
+project-11	P.M83263	57	w357961.w560388.w354077.w843013	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.image_eraseCoordinate	RationalAbc/LocalEstimate/WeightProjection.lean	66
+project-11	P.M83263	73	w357961.w560388.w354077.w272689	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.gradedBy_single	RationalAbc/LocalEstimate/WeightProjection.lean	82
+project-11	P.M83263	82	w357961.w560388.w354077.w411773	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightProjection.off_coordinate	RationalAbc/LocalEstimate/WeightProjection.lean	91

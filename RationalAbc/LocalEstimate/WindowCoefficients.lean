@@ -6,14 +6,14 @@ import RationalAbc.LocalEstimate.ValuedSubspaces
 # Evaluating a column of coefficients at one
 
 Think of f as the coefficient vector of a polynomial in X. The two
-opposite flags constrain its entries from either end. The third flag
+opposite flags constrain its entries from either end. A third family
 constrains the coefficients in powers of X − 1. Evaluation at one
 reads the constant coefficient in this last expansion.
 
 If f(1) = 0, the strict tail sums give the coefficients of f/(X − 1).
 This injects the kernel of evaluation into a shorter column and lowers
 the required level at one by one. Iterating the length estimate gives
-a sum of dimensions of attainable values, one per shorter column.
+a sum of lengths of attainable values at widths e+t down to e+1.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11. P.M39329 lines
 14–16 use slotSubspace, slot_mem and slot_mono from SectionTransfer

@@ -51,6 +51,9 @@ import RationalAbc.LocalEstimate.SymbolMotion
 import RationalAbc.LocalEstimate.WindowCoefficients
 import RationalAbc.LocalEstimate.WordMotion
 import RationalAbc.LocalEstimate.WordProjections
+import RationalAbc.LocalEstimate.AxisLift
+import RationalAbc.LocalEstimate.TwoCoordinates
+import RationalAbc.LocalEstimate.WeightRestriction
 import RationalAbc.LocalEstimate.TraceProducts
 import RationalAbc.LocalEstimate.DyadicLimits
 import RationalAbc.LocalEstimate.WittSymbols

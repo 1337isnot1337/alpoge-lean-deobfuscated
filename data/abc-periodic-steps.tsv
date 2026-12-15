@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M95957	15	w357961.w560388.w307823.w978511	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.expand_periodic_binomial	RationalAbc/LocalEstimate/PeriodicSteps.lean	27
+project-11	P.M95957	45	w357961.w560388.w307823.w728945	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.floorIndex_refine	RationalAbc/LocalEstimate/PeriodicSteps.lean	57
+project-11	P.M95957	53	w357961.w560388.w307823.w265994	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.periodicSteps	RationalAbc/LocalEstimate/PeriodicSteps.lean	65
+project-11	P.M95957	56	w357961.w560388.w307823.w384171	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.periodic_div_pow	RationalAbc/LocalEstimate/PeriodicSteps.lean	68
+project-11	P.M95957	63	w357961.w560388.w307823.w533974	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.periodicSteps_mul	RationalAbc/LocalEstimate/PeriodicSteps.lean	75
+project-11	P.M95957	70	w357961.w560388.w307823.w601304	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.floorIndex_remainder	RationalAbc/LocalEstimate/PeriodicSteps.lean	82
+project-11	P.M95957	78	w357961.w560388.w307823.w416971	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.tendsto_floorIndex_div	RationalAbc/LocalEstimate/PeriodicSteps.lean	90
+project-11	P.M95957	94	w357961.w560388.w307823.w780361	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.measurable_remainder_of_steps	RationalAbc/LocalEstimate/PeriodicSteps.lean	106

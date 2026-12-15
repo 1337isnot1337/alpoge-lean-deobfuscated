@@ -2440,6 +2440,78 @@ test are shared with the reading edition of the jet argument.
 | --- | --- |
 | P.M39329 | [Tail sums](RationalAbc/LocalEstimate/WindowCoefficients.lean#L46-L88) shift the Taylor coefficients at one and determine a polynomial together with its total sum. When that sum vanishes, writing a tail as minus the corresponding prefix [preserves both flags](RationalAbc/LocalEstimate/WindowCoefficients.lean#L122-L142). [Additivity of length](RationalAbc/LocalEstimate/WindowCoefficients.lean#L144-L165) then bounds a column by evaluations on successively shorter columns. |
 
+## Extending spectral tests
+
+The `abc-indicator-span` replay compares all declarations of P.M98863 on the cell operators of [SpectralEvaluation](RationalAbc/LocalEstimate/SpectralEvaluation.lean#L119).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M98863 | [Extend the step bound to measurable compositions](RationalAbc/LocalEstimate/IndicatorSpan.lean#L78) — Closure under multiplication gives a ring of indicator sets, and the span preserves the same step bound. The generating-ring theorem applies to measurable pullbacks of individual fibers. |
+
+## Periodic step tests
+
+The `abc-periodic-steps` replay compares all declarations of P.M95957. It uses [chooseWeight](RationalAbc/LocalEstimate/BinomialShears.lean#L29) for the binomial function of P.M33961:40.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M95957 | [Recover the remainder from periodic grid tests](RationalAbc/LocalEstimate/PeriodicSteps.lean#L106) — Taking residues of the refined floor index gives the floor index of the real remainder. Divide by the grid scale and let the precision tend to infinity. |
+
+## Periodic bounds on opposite pairs
+
+The `abc-periodic-bounds` replay compares all of P.M44548 using [the cell calculus](RationalAbc/LocalEstimate/SpectralEvaluation.lean) and [step errors](RationalAbc/LocalEstimate/StepErrors.lean). The binomial criterion assumes the bounds for every pair of natural indices j and i. The final uniform estimates retain the eventual quantifier in D.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M44548 | [Reduce periodic spectral tests to binomial estimates](RationalAbc/LocalEstimate/PeriodicBounds.lean#L156) — At each finer grid use the finite binomial expansion, then extend to measurable functions of the remainder. The estimate is independent of the finer precision. |
+
+## Spectral pairs of integer weights
+
+The `abc-weighted-frames` replay compares all declarations of P.M92575. [WeightedFrame](RationalAbc/LocalEstimate/WeightedFrame.lean) retains the P.M30832:81–89 frame data including the extension property and takes [FrameLaws](RationalAbc/LocalEstimate/FrameProperties.lean) with arbitrary interpolation operations. The proof does not construct these data. It also checks both round trips of the five frame fields with the common FrameLaws. Eight reused declarations are the vector span from [FrameSystem](RationalAbc/LocalEstimate/FrameSystem.lean) and the shear calculus from [FrameShears](RationalAbc/LocalEstimate/FrameShears.lean).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M92575 | [Transport the pair determined by an integer weight](RationalAbc/LocalEstimate/WeightPairs.lean#L232) — A frame carrying the weight spaces to those of a second grading carries both filtrations to those of the second pair. First prove this for single nonzero levels, then add them with their integer coefficients. |
+
+## Projection along a coordinate line
+
+The `abc-weight-projection` replay compares the eleven theorems of P.M83263. The first two hold in any bounded modular lattice. The remaining results use the finite-support vector model over ℤ/p^(m+1)ℤ.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M83263 | [Delete one coordinate by projection](RationalAbc/LocalEstimate/WeightProjection.lean#L66) — The image of B under coordinate deletion equals the join of B with the coordinate line intersected with the complementary hyperplane. Every submodule of that line is given by a level span. |
+
+## Changes of weighted coordinates
+
+The `abc-weight-changes` replay compares all of P.M18057, using the finite initial changes from P.M05139 and the grading data of P.M92575. No primality assumption is needed for these linear identities.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M18057 | [Preserve a grading by one shear](RationalAbc/LocalEstimate/WeightChanges.lean#L50) — On the pivot weight space both vector and correction have the same weight. On the other spaces the pivot coordinate vanishes, so the correction vanishes. |
+
+## Removing a coordinate from a periodic estimate
+
+The `abc-weight-restriction` comparison covers all of P.M24690 on the five-field frame model. It reuses [the constant-family definition and reindexing](RationalAbc/LocalEstimate/BasisTori.lean#L32). These declarations are independent of the normalized-line assumption in the same file. The extension at P.M30832:86–89 is essential for removing the summand in the operator estimate.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M24690 | [Restrict regularity to a coordinate hyperplane](RationalAbc/LocalEstimate/WeightRestriction.lean#L178) — Replace B by a split submodule with the same join and meet with the relevant summand. First erase the weight on the distinguished axis and then use the model extension to remove the remaining level of that axis. |
+
+## Two coordinate vectors and their plane
+
+The `abc-two-coordinates` comparison uses all declarations of P.M75790. The weight-one description and coordinate reflection require distinct indices. Both span generators remain in the ambient plane at every level, even when one or both vanish.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M75790 | [Scale the second coordinate of a two-level span](RationalAbc/LocalEstimate/TwoCoordinates.lean#L59) — The first generator changes slope. The second is multiplied by a unit and still generates the same submodule. |
+
+## Copy two coordinates into a fresh plane
+
+The `abc-axis-lift` replay checks P.M62710 with the original definitions of both scaledPlane and copyPair. The six inequalities in FourDistinct are compared through the independently elaborated constructor. Coordinate operations and the underlying frame type come from the shared frame modules. No analytic assumptions on a weighted frame enter here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M62710 | [Compute the intersection with the spare plane](RationalAbc/LocalEstimate/AxisLift.lean#L206) — The two coordinates remaining after erasure must vanish. Annihilation by p^i forces divisibility by p^(m+1−i), which gives the precise scale of the intersection. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2475,6 +2547,15 @@ python3 scripts/verification.py abc-box-shear ARCHIVE_DIR
 python3 scripts/verification.py abc-binomial-period ARCHIVE_DIR
 python3 scripts/verification.py abc-weight-window ARCHIVE_DIR
 python3 scripts/verification.py abc-window-columns ARCHIVE_DIR
+python3 scripts/verification.py abc-indicator-span ARCHIVE_DIR
+python3 scripts/verification.py abc-weight-restriction ARCHIVE_DIR
+python3 scripts/verification.py abc-axis-lift ARCHIVE_DIR
+python3 scripts/verification.py abc-periodic-steps ARCHIVE_DIR
+python3 scripts/verification.py abc-periodic-bounds ARCHIVE_DIR
+python3 scripts/verification.py abc-weighted-frames ARCHIVE_DIR
+python3 scripts/verification.py abc-weight-projection ARCHIVE_DIR
+python3 scripts/verification.py abc-weight-changes ARCHIVE_DIR
+python3 scripts/verification.py abc-two-coordinates ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

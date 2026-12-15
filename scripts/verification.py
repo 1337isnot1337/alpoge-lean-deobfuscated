@@ -116,6 +116,15 @@ import check_shear_presentation
 import check_weight_window
 import check_window_columns
 import check_word_projections
+import check_axis_lift
+import check_indicator_span
+import check_periodic_bounds
+import check_periodic_steps
+import check_two_coordinates
+import check_weight_changes
+import check_weight_projection
+import check_weight_restriction
+import check_weighted_frames
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -246,6 +255,15 @@ ABC_SUITES = (
     | check_weight_window.SUITES
     | check_window_columns.SUITES
     | check_word_projections.SUITES
+    | check_axis_lift.SUITES
+    | check_indicator_span.SUITES
+    | check_periodic_bounds.SUITES
+    | check_periodic_steps.SUITES
+    | check_two_coordinates.SUITES
+    | check_weight_changes.SUITES
+    | check_weight_projection.SUITES
+    | check_weight_restriction.SUITES
+    | check_weighted_frames.SUITES
 )
 SUITES = ("szpiro-rationals", "abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

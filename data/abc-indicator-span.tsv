@@ -1,0 +1,15 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M98863	13	w357961.w560388.w307823.w593591	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.indicatorSets	RationalAbc/LocalEstimate/IndicatorSpan.lean	24
+project-11	P.M98863	15	w357961.w560388.w307823.w710340	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.span_mul_closed	RationalAbc/LocalEstimate/IndicatorSpan.lean	26
+project-11	P.M98863	23	w357961.w560388.w307823.w921758	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.indicatorSets_ring	RationalAbc/LocalEstimate/IndicatorSpan.lean	34
+project-11	P.M98863	48	w357961.w560388.w307823.w648243	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.mapsSteps_of_span	RationalAbc/LocalEstimate/IndicatorSpan.lean	59
+project-11	P.M98863	67	w357961.w560388.w307823.w263713	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.mapsSteps_comp_measurable	RationalAbc/LocalEstimate/IndicatorSpan.lean	78
+project-11	P.M98863	83	w357961.w560388.w307823.w049869	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.measurable_of_indicator_mem	RationalAbc/LocalEstimate/IndicatorSpan.lean	94
+project-11	P.M98863	87	w357961.w560388.w307823.w519623	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.inverse_cellEval_units	RationalAbc/LocalEstimate/IndicatorSpan.lean	98
+project-11	P.M98863	95	w357961.w560388.w307823.w064203	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.measurable_floorIndex	RationalAbc/LocalEstimate/IndicatorSpan.lean	106
+project-11	P.M98863	97	w357961.w560388.w307823.w117665	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.countable_floorIndex	RationalAbc/LocalEstimate/IndicatorSpan.lean	108
+project-11	P.M98863	99	w357961.w560388.w307823.w126143	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.floorIndex_add_period	RationalAbc/LocalEstimate/IndicatorSpan.lean	110
+project-11	P.M98863	103	w357961.w560388.w307823.v040221	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.periodRemainder	RationalAbc/LocalEstimate/IndicatorSpan.lean	114
+project-11	P.M98863	105	w357961.w560388.w307823.w622362	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.measurable_periodRemainder	RationalAbc/LocalEstimate/IndicatorSpan.lean	116
+project-11	P.M98863	108	w357961.w560388.w307823.w295067	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.periodic_periodRemainder	RationalAbc/LocalEstimate/IndicatorSpan.lean	119
+project-11	P.M98863	116	w357961.w560388.w307823.w047138	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.PeriodTests.periodic_apply_remainder	RationalAbc/LocalEstimate/IndicatorSpan.lean	127

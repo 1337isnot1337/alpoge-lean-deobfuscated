@@ -8,8 +8,8 @@ Compare the diagonal action on a sum of vectors with multiplying
 each summand by a prescribed scalar. Outside [−T,T) we pay for
 the tails. At weight i inside the window, a summand either projects
 to zero, projects into the boundary, or already has the right scalar.
-Thus the discrepancy lies in a fixed subspace whose length is bounded
-by the sum of two tails and finitely many boundary lengths.
+The length bound sums two tails and the intersections of each upper
+cut with its boundary. We assume the boundary inclusions for all i.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/
