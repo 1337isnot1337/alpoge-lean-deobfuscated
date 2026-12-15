@@ -3748,6 +3748,370 @@ The growth computation is not a comparison of $C_i$ with one another. At each ca
 
 The separate variable-count estimate in P.M14100 32–38 uses $n\le C_1(s)$ and $N\le s$ to get $|\sigma|\le s+C_1(s)s$ for the combined parameter and row type. The next presentation has $|\sigma|+1$ ratio slots. The budget $g_0=3(s+C_1(s)s)+C_1(s)+4$ gives $3|\sigma|+1\le g_0\le g_4$, which covers the joint variable count in `fin`. The inequalities $g_0\le U(25,g_0)\le g_2\le U(35,g_2)\le g_4\le U(71,g_4)$ follow from the definitions and the lower bound for $U$. They allow the final number of rows, already at most $C_1(s)\le g_0$, to share the same bound as the polynomial size. This establishes both bound clauses in `PolynomialObstructionOnFiberPower`, not merely the estimate for total degree. See [reading indexed growth argument](../Edition/P/UniformPoints/D/DefectIdealsAndBoundedVanishing.lean#L189-L203).
 
+### The degree-generated projection and transcendental-adjunction clauses
+
+The other two clauses of the tuple-and-ideal closure input
+[P.M89610 54–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L54-L55) concern coordinate projection and transcendental adjunction.
+The projection clause is used in P.M53525 69–73. Both clauses differ from the bounded rational-expression
+clause used in the lattice argument. For the projection clause
+only the degree of the ideal generators is bounded: there is no
+initial restriction on their coefficients beyond belonging to
+$k_0=\overline{\mathbb Q}$.
+
+**A fixed array of equations for a degree-generated ideal.**
+In [P.M80827 33–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L33-L53), the lemma
+`v513519` takes a field extension $K/k$, a finite index set
+$\sigma$, and a family $T\subseteq k[X_\sigma]$ of polynomials
+of total degree at most $g$.
+Put $D=\sigma\to\operatorname{Fin}(g+1)$, the box of exponent
+vectors with individual exponents at most $g$.
+Define the linear map
+$$
+\Phi:k^D\longrightarrow k[X_\sigma],\qquad
+\Phi(c)=\sum_{m\in D}c_m\prod_{s\in\sigma}X_s^{m_s}.
+$$
+Every member of $T$ belongs to its range: write it as a sum
+over its support, and for each exponent vector in the support
+use the total-degree bound to realize it as a member of $D$.
+The box may contain exponents whose total degree is greater
+than $g$; this is permitted in the construction.
+
+Let $J=(T)$ and let $W=\Phi^{-1}(J)$, considered as a
+$k$-linear subspace of $k^D$.
+The inclusion $W\hookrightarrow k^D$ is injective.
+The linear left-inverse theorem gives a linear map
+$\pi:k^D\to W$ whose restriction to $W$ is the identity.
+For the coordinate unit vector $u_i$ at $i\in D$,
+write $e_i=\pi(u_i)\in W$, viewed as a coefficient vector.
+The polynomial $\Phi(e_i)$ belongs to $J$ by construction.
+The evaluation formula in lines 38–39 is
+$$
+\operatorname{ev}_z\Phi(c)
+=\sum_{m\in D}c_m\prod_{s\in\sigma}z_s^{m_s},
+$$
+where the coefficients on the right are embedded into $K$.
+
+If $J$ lies in the evaluation kernel at $z$, every one of
+the polynomials $\Phi(e_i)$ vanishes there.
+Conversely suppose that all these polynomials vanish.
+For $P\in T$ choose $c$ with $\Phi(c)=P$ using the range
+argument above. Then $c\in W$.
+Applying $\pi$ to the coordinate decomposition of $c$
+and using its left-inverse property gives
+$$
+c=\sum_{i\in D}c_i e_i.
+$$
+Consequently $\Phi(c)$ is a linear combination of the
+$\Phi(e_i)$ and its evaluation at $z$ is zero.
+All members of $T$ vanish, so $J$ is contained in the kernel.
+Thus the source obtains a fixed $D\times D$ matrix
+$e=(e_{i,m})$ of coefficients over $k$ with the exact equivalence
+$$
+J\subseteq I_k(z)
+\quad\Longleftrightarrow\quad
+\forall i\in D,\
+\sum_{m\in D}e_{i,m}\prod_{s\in\sigma}z_s^{m_s}=0.
+$$
+This does not bound the arithmetic sizes of the entries of $e$.
+They will instead be put into the parameter tuple of a
+bounded polynomial test. The number of rows is $|D|$,
+even if the original defining family is infinite.
+
+**Coefficient functionals and ideal membership.**
+For [P.M80827 54–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L54-L65), a $k$-linear
+functional $\ell:K\to k$ defines a polynomial over $k$ by
+$$
+\Lambda_\ell(F)=
+\sum_{m\in\operatorname{supp}F}\ell(F_m)X^m
+\qquad(F\in K[X_\kappa]).
+$$
+The coefficient identity `w852079` holds also outside
+the support: there the coefficient of $F$ is zero,
+and $\ell(0)=0$.
+In particular $\Lambda_\ell$ does not enlarge support.
+For $x$ over $k$, evaluating each monomial and using
+$k$-linearity gives
+$$
+\operatorname{ev}_x\Lambda_\ell(F)
+=\ell\big(\operatorname{ev}_{\bar x}F\big),
+$$
+where $\bar x$ is the coordinatewise image in $K$.
+This is `w488643`; the identity concerns tuples over $k$,
+not arbitrary tuples of $K$.
+
+The stronger membership lemma `v467982`
+([P.M80827 66–87](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L66-L87))
+takes an ideal $A\subseteq k[X_\kappa]$ and a family
+$T\subseteq K[X_\kappa]$, assuming
+$\Lambda_\ell(F)\in A$ for every $F\in T$ and every $\ell$.
+It proves the same assertion for every $F\in(T)$.
+For this, first note the additivity of $\Lambda_\ell$
+by the coefficient identity.
+The source uses induction over the ideal span: a member
+of $T$ is covered by the hypothesis, zero maps to zero,
+and addition is handled by closure of $A$ under addition.
+
+For closure under multiplication by an arbitrary polynomial $G$
+over $K$, use polynomial induction on $G$.
+For a constant $C(c)$, the identity is
+$$
+\Lambda_\ell(C(c)F)=\Lambda_{\ell\circ(c\cdot-)}(F).
+$$
+Multiplication by $c$ is a $k$-linear map on $K$,
+so the functional on the right is an admissible functional.
+This is why the induction hypothesis quantifies over all
+functionals, rather than one fixed functional.
+The sum case follows from distribution and additivity.
+For multiplication by a variable the coefficient shift gives
+$$
+\Lambda_\ell(X_j GF)=X_j\Lambda_\ell(GF).
+$$
+For any exponent vector not containing $X_j$, both
+coefficients are zero; otherwise both use the same
+coefficient at the exponent decreased in the $j$-th slot.
+Closure under multiplication in the ideal $A$ completes
+this polynomial-induction case.
+The argument proves the needed assertion for all elements
+of the extended ideal without claiming that $\Lambda_\ell$
+itself is multiplicative.
+
+Now if $P\in k[X_\kappa]$ and its coefficient extension
+$\bar P$ belongs to $(T)$, choose a $k$-linear left inverse
+$\ell_0$ of the embedding $k\to K$.
+It exists by injectivity of the corresponding linear map.
+For every coefficient, $\ell_0(\bar P_m)=P_m$, so
+$\Lambda_{\ell_0}(\bar P)=P$.
+The preceding ideal-span conclusion therefore gives $P\in A$.
+This is the membership assertion of `v467982`, which will
+descend the full ideal rather than just its zero locus.
+
+**Descending the ideal of a coordinate projection.**
+In [P.M80827 88–102](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L88-L102),
+`v105279` assumes $k$ algebraically closed, finite $\sigma$,
+a prime ideal $\mathfrak p\subseteq k[X_\sigma]$, and a
+coordinate map $f:\kappa\to\sigma$.
+Let $S\subseteq K^\kappa$ be exactly the image, by restriction
+along $f$, of tuples $z$ with $\mathfrak p\subseteq I_k(z)$.
+Suppose the vanishing ideal of $S$ over $K$ is generated by
+a family $T$ of polynomials of total degree at most $h$.
+Define
+$$
+T_0=\{\Lambda_\ell(F): F\in T,\ \ell\in\operatorname{Hom}_k(K,k)\}.
+$$
+The goal is equality of ideals over $k$:
+$$
+(\operatorname{rename}_f)^{-1}(\mathfrak p)=(T_0).
+$$
+For the first inclusion, take $P$ in the comap ideal.
+At any $x\in S$ choose a witness $z$ with $x=z\circ f$.
+Evaluating $\bar P$ at $x$ is evaluating
+$\operatorname{rename}_f P$ at $z$.
+This is zero because the renamed polynomial belongs to
+$\mathfrak p$. Thus $\bar P\in I_K(S)=(T)$.
+Use `v467982` with $A=(T_0)$; its hypothesis holds
+by the definition of $T_0$, giving $P\in(T_0)$.
+
+For the reverse inclusion it suffices to treat a generator
+$P=\Lambda_\ell(F)$ with $F\in T$.
+Take any $z\in k^\sigma$ on the zero locus of $\mathfrak p$.
+The embedded tuple $\bar z$ still annihilates $\mathfrak p$,
+by compatibility of algebra maps with evaluation.
+Hence $\bar z\circ f\in S$, and $F(\bar z\circ f)=0$.
+The coefficient-functional evaluation identity gives
+$P(z\circ f)=0$, which is
+$(\operatorname{rename}_f P)(z)=0$.
+The Nullstellensatz over $k$ identifies the vanishing ideal
+of the zero locus of $\mathfrak p$ with $\mathfrak p$ itself,
+since the ideal is prime.
+It follows that $\operatorname{rename}_f P\in\mathfrak p$,
+as required.
+Finally $\operatorname{supp}\Lambda_\ell(F)\subseteq
+\operatorname{supp}F$, so each member of $T_0$ has total
+degree at most $h$.
+This descent uses no finiteness assumption on $K/k$ and
+does not require the set $S$ to be Zariski closed.
+
+**Producing the bounded generators of the projected ideal.**
+In [P.M53478 83–120](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53478.lean#L83-L120),
+`w314679` takes $a:\sigma\to K$, $f:\kappa\to\sigma$,
+$|\sigma|+|\kappa|\le g$, and the hypothesis that
+$I_{k_0}(a)$ is generated in degree at most $g$.
+The common-field input supplies an uncountable algebraically
+closed extension $L$ with algebra maps from $K$ and $k_0$.
+Use the array lemma for the family of all degree-at-most-$g$
+members of $I_{k_0}(a)$, with points taken over $L$.
+By the given degree-generation hypothesis their span is the
+entire kernel. Let $e$ be the resulting $D\times D$ array,
+where $D=\sigma\to\operatorname{Fin}(g+1)$.
+For arbitrary arrays $v$ and target coordinates $x$ in $L$,
+form the condition that there exists $z:\sigma\to L$ such that
+$$
+\forall i\in D,\ \sum_{m\in D}v_{i,m}\prod_s z_s^{m_s}=0,
+\qquad \forall l\in\kappa,\ x_l=z_{f(l)}.
+$$
+The parameters of this existential condition are the
+$D\times D$ array entries; the target variables are indexed
+by $\kappa$, and the witness variables by $\sigma$.
+In particular, this uses $|D|^2$ parameter entries, rather
+than treating the coefficients of the generators as fixed
+bounded coefficients.
+
+The numerical preparation in lines 89–101 gives
+$|D|\le N=(g+1)^g$ and
+$$
+N^2+N+(g+1)^2+(g+1)\le U(1,g).
+$$
+The first inequality uses $|\sigma|\le g$ and the exact
+cardinality of the exponent box.
+For the second, the tower-control calculation starts with
+$g$ at level zero, bounds $g+1$ at level one and
+$(g+1)^g$ at level three.
+It bounds the two sums of squares and first powers at
+a common level and applies the level-six comparison
+with $U(1,g)$ (lines 90–95).
+In addition, $|\sigma|g+1\le(g+1)^2$.
+The estimates imply
+$$
+|D|^2+|\kappa|+|\sigma|+|D|+2\le U(1,g).
+$$
+The extra $|D|$ is needed for the sum-closure input;
+the last two slots absorb the elementary equality tests.
+
+Each summand in a universal row equation is represented by
+$$
+X_{(i,m)}\prod_{s\in\sigma}X_s^{m_s}.
+$$
+The precise monomial identity and degree estimate are
+[P.M80827 9–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L9-L16):
+the exponent is the sum of the single coefficient exponent
+and the single exponents of the remaining variables.
+The degree is $1+\sum_s m_s\le1+|\sigma|g$,
+and the coefficient is $1$.
+Thus the bounded-monomial lemma applies at $U(1,g)$.
+The variable-count inequality above permits the sum closure
+for the $|D|$ summands of each row.
+The resulting row polynomial satisfies the size predicate at
+$U(1,U(1,g))\le U(2,g)$.
+No coefficient of the original matrix $e$ appears as a
+coefficient of these universal equations.
+
+For the equations $x_l=z_{f(l)}$, the polynomial is
+$X_{x_l}-X_{z_{f(l)}}$.
+The equality test of
+[P.M80827 17–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L17-L18)
+identifies its vanishing with the desired coordinate equality.
+The two-term closure estimate gives size at most $U(2,g)$
+for this polynomial as well.
+Therefore the relation on the full array/target/witness tuple
+is invariant under bounded agreement at $U(2,g)$.
+This is exactly the verification in lines 103–114.
+
+The projection lemma `proj` (P.M53478 45–47) now implies
+that the existential condition on the array and target
+is invariant at $U(9,U(2,g))$:
+extend bounded agreement by the old witness and transfer
+the row equations and equality tests.
+Fix the parameters to be the actual array $e$ embedded in $L$.
+The resulting fibre is the set $S$ of projections of all tuples
+annihilating $I_{k_0}(a)$.
+The fibre-ideal input bounds the defining degree of its
+vanishing ideal over $L$ by
+$$
+h=U(9,U(9,U(2,g))).
+$$
+The source uses the clause for the vanishing ideal itself
+among the ideal and its minimal primes, not just the
+bound on a minimal prime.
+There is no need to select a component of the projected set.
+
+Apply the coefficient-functional descent `v105279` to
+$\mathfrak p=I_{k_0}(a)$, which is prime as an evaluation
+kernel, with the field extension $L/k_0$.
+It supplies generators of
+$(\operatorname{rename}_f)^{-1}(I_{k_0}(a))$ of degree at most $h$.
+For every polynomial $P$ in the target variables,
+$$
+P(a\circ f)=0
+\quad\Longleftrightarrow\quad
+(\operatorname{rename}_f P)(a)=0.
+$$
+Hence the comap ideal is exactly $I_{k_0}(a\circ f)$.
+The growth composition rule gives $h\le U(20,g)$.
+The degree-generation lemma and its monotonicity
+([P.M99259 19–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99259.lean#L19-L22))
+turn the constructed family into the asserted degree-generated
+predicate at $U(20,g)$.
+The argument bounds the degree of generators of the
+full projected kernel, not the exceptional-number size
+of their coefficients.
+
+**Adjoining a transcendental coordinate.**
+The final clause uses `opt` in
+[P.M80827 103–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L103-L118).
+Let $a:\sigma\to K$ be a tuple over $k$ and assume $t\in K$
+is transcendental over $E=k(a)$.
+In the option-indexed polynomial ring let $Y=X_{\mathrm{none}}$;
+the other variables are indexed by `some`.
+The source proves
+$$
+I_k(t,a)=I_k(a).\,\operatorname{map}(\operatorname{rename}_{\mathrm{some}}).
+$$
+One inclusion follows directly from the evaluation identity
+for renaming: a polynomial vanishing at $a$ still vanishes
+after its variables are included in the larger ring.
+Thus the mapped ideal is contained in the enlarged kernel.
+
+For the converse take $P$ vanishing at $(t,a)$.
+By the option-variable equivalence, write it as
+$$
+P=\sum_{i\in\operatorname{supp}Q}
+\operatorname{rename}_{\mathrm{some}}(Q_i)\,Y^i,
+\qquad Q\in k[X_\sigma][Y].
+$$
+This is the expansion at lines 106–109 obtained from the
+univariate support formula.
+Lift $a$ to the tuple $b$ inside $E$; the inclusion $E\to K$
+takes $b$ to $a$.
+For each $R\in k[X_\sigma]$, evaluation of $R$ at $b$
+followed by inclusion equals its evaluation at $a$.
+Map the coefficients of $Q$ by evaluation at $b$, obtaining
+a univariate polynomial $\widetilde Q\in E[Y]$.
+The original vanishing of $P$ says precisely
+$\widetilde Q(t)=0$ in $K$, by evaluating the displayed
+expansion term by term.
+If $\widetilde Q$ were nonzero, it would give an algebraic
+relation of $t$ over $E$, contrary to transcendence.
+Thus $\widetilde Q=0$ as a polynomial.
+Taking every coefficient gives $Q_i(b)=0$, hence
+$Q_i(a)=0$ after inclusion.
+Each $\operatorname{rename}_{\mathrm{some}}(Q_i)$ belongs
+to the mapped ideal, and multiplication by $Y^i$ and
+summation preserve ideal membership.
+Therefore $P$ lies in that mapped ideal.
+No additional generator involving the new variable is
+needed.
+
+In the final assembly [P.M53478 125–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53478.lean#L125-L128),
+take $k=k_0$. Assume that $t$ is transcendental over $k_0(a)$ and that $a$ satisfies the bounded-defect predicate at $g$.
+The latter gives $|\sigma|\le g$ and generation of $I_{k_0}(a)$
+by its size-$g$ members.
+The preceding identity and the map-of-span identity show
+that the new evaluation kernel is generated by the images
+of those members under `rename some`.
+Each has size at most $g+1$: enlarge the original budget
+by one, then use the size-preserving injective-renaming
+lemma for `some` with its positive budget.
+The new tuple has $|\operatorname{Option}(\sigma)|=|\sigma|+1$
+coordinates, at most $g+1$.
+These two conclusions give the bounded-defect predicate
+at $g+1$, which is the fifth clause of the closure input.
+Unlike the degree-only projection conclusion, this clause
+preserves a bound on both degree and coefficient size.
+
+See the [reading array and coefficient-functional proofs](../Edition/P/AdditionalResults/P/PolynomialProjectionAndKernelDescent.lean#L39-L93),
+[ideal projection and transcendental adjunction](../Edition/P/AdditionalResults/P/PolynomialProjectionAndKernelDescent.lean#L94-L124),
+and [degree-generated projection and the final closure assembly](../Edition/P/AdditionalResults/C/ClosureBoundsForTuplesAndIdeals.lean#L89-L134).
+
 ### From an obstruction on a fibre power to a single-point separator
 
 The last invocation in the preceding argument is [P.M73481 155–173](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73481.lean#L155-L173), original `v537254`, reading `normalize_with_positions`. Let $F=\overline{\mathbb Q}$, let $k$ be algebraically closed of characteristic zero, and let $K/k$ be the ambient field extension with the compatible $F$-algebra structures in the statement. Write $I(z)$ for the kernel of polynomial evaluation at a tuple $z$ over $F$. For actual parameters $\kappa\in k^\iota$ with coordinates in $\Omega=\mathbb Q(t)$, put
