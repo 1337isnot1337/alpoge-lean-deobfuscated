@@ -21,7 +21,7 @@ A separate check, `python3 scripts/check_local_lifts.py ARCHIVE_DIR`, replays P.
 
 The same command checks all [110 declarations](../data/coefficient-projections.tsv) from P.M10111, P.M34782 and P.M76710, including the 17 definition and abbreviation values. It checks eleven assembly inputs for unexpected axioms. The original proof replay uses the additive group of the ring for subtraction. Five tactic lines in the first two source files use explicit distributivity, cancellation or `erw` because the standalone imports expose different typeclass paths to the same operations. The [replay script](../scripts/check_local_lifts.py) verifies each affected line before applying these changes in memory. All statements and definitions are preserved. When the elaborator stops at the two different recursion helpers for the ordered product, the checker asks the Lean kernel directly for definitional equality.
 
-The script also checks [all 39 declarations](../data/local-bounds.tsv) in six local estimates. It replays the relevant cell, length and image lemmas. The [guide](LocalBounds.md) explains the geometry of the bounds.
+The script also checks [all 39 declarations](../data/local-bounds.tsv) in six local estimates. It replays the relevant cell, length and image lemmas. The [guide](LocalBounds.md) explains the geometry of the bounds. P.M76110 and P.M79791 both use the private name `w843908` for an indicator formula. The one-file replay gives the helper in P.M79791 a distinct name at its declaration and its only use.
 
 | Original | Reading edition |
 | --- | --- |

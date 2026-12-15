@@ -59,9 +59,22 @@ def projection_source(module, text):
     return "".join(lines)
 
 
+def projection_bound_source(text):
+    """Keep P.M79791's private indicator formula separate from the one in P.M76110."""
+    # Lean normally distinguishes these helpers by their module. In a single stdin
+    # replay they have the same private name. Rename the declaration and its only use.
+    pattern = r"\bw843908\b"
+    lines = [i for i, line in enumerate(text.splitlines(), 1) if re.search(pattern, line)]
+    if lines != [91, 266] or "private theorem w843908 " not in text:
+        raise ValueError("Unexpected private indicator formula in P.M79791")
+    return re.sub(pattern, "w843908_projection", text)
+
+
 def comparisons(directory):
     def source(module, *ranges, close=""):
         text = original(directory, module, *ranges)
+        if module == "P.M79791":
+            text = projection_bound_source(text)
         if module in PROJECTION_MODULES:
             text = projection_source(module, text)
         text = re.sub(r"^(?:module|(?:public )?import [\w.]+|@\[expose\] public section|"
