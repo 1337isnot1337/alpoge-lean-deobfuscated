@@ -88,7 +88,7 @@ $$
 
 The first inequality retains all prime factors of $m$ as an upper bound.
 The factors of $x,y$ over $S$ cancel via $\log P_S$.
-See `P.M61493 19–23` and `P.M95698 30–53`. Apply this with $m=F(x,y)$.
+See `P.M61493 19–23` and `P.M95698 30–84`. Apply this with $m=F(x,y)$.
 
 ## Recovering the exponent
 

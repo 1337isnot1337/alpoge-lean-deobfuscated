@@ -48,7 +48,7 @@ $$
 +A_4(g+d)(1+\log|\operatorname{disc}F|).
 $$
 
-`P.M60515 27–43, 46–65` combines the equations with `Sum.elim`, takes the given coefficients $c$ and an identity matrix for the form representation, and applies `w290243`. Restricting to the right summand gives the coset conclusion for $\sigma$. Splitting the coefficient sum gives the displayed formula. The group laws contribute no separate coefficient cost here. In the abelian version at lines 293–316 of the statement the cost is instead the sum for $\sigma$ and the law entries.
+`P.M60515 27–43, 46–65` combines the equations with `Sum.elim`, takes the given coefficients $c$ and an identity matrix for the form representation, and applies the assumed estimate `hG`. `P.M74759 22` supplies `w290243` as that estimate. Restricting to the right summand gives the coset conclusion for $\sigma$. Splitting the coefficient sum gives the displayed formula. The group laws contribute no separate coefficient cost here. In the abelian version at lines 293–316 of the statement the cost is instead the sum for $\sigma$ and the law entries.
 
 ## One controlled representative for each point
 

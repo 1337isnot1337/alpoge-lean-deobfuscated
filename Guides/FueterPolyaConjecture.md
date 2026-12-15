@@ -57,7 +57,7 @@ Values represented on the curve at a point missed by every such pair at that val
 
 For the bounded-below case this estimate already controls the entire contribution of the curve.
 If even one pair gave integral coordinates at some rational $r$, then clearing denominators would keep both coordinates integral along an arithmetic progression of parameters tending to $-\infty$.
-Since $f(p(t),q(t))=t$, this would violate the lower bound (`07/P.M45988 58–86` and `07/P.M45988 89–100`).
+Since $f(p(t),q(t))=t$, this would violate the lower bound (`07/P.M45988 58–87` and `07/P.M45988 89–159`).
 
 Assume every natural number is attained in the chosen domain, either the quadrant or the whole lattice.
 `07/P.M22772 14–23` bounds the number of integers from zero through $N$ with no valid representative on the list by
@@ -90,9 +90,9 @@ The input on the quadrant may have real coefficients. `07/P.M35860 35–60` choo
 It preserves the values at natural pairs because those values are natural. The projected polynomial, mapped back to $\mathbb R$, agrees with the original on a product of infinite sets, hence is identical to it.
 
 For the rational polynomial of degree at most two write the homogeneous quadratic part of $2f$ as $ax^2+2bxy+cy^2$.
-Second differences of the integer values show $a,b,c$ are integers. The proof obtains $a,c\ge1$ and excludes nonsquare $b^2-ac$ by completing the square and using the sparse value estimate for norm forms (`07/P.M97034 49–132`).
+Second differences of the integer values show $a,b,c$ are integers. The proof obtains $a,c\ge1$ and excludes nonsquare $b^2-ac$ by completing the square and using the sparse value estimate for norm forms (`07/P.M97034 45–132`).
 For a square discriminant it rules out $b\le0$ and $b\ge2$. The latter case uses a count along diagonals under the lower bound
-$2f(x,y)\ge(x+y)^2+2xy-K(x+y)-K$ (`07/P.M68396 16–28` and `07/P.M68396 99–118`).
+$2f(x,y)\ge(x+y)^2+2xy-K(x+y)-K$ (`07/P.M68396 16–118`).
 Then $b=1$ forces $a=c=1$ (`07/P.M97034 133–173`).
 
 It remains to solve $2f=(x+y)^2+dx+ey+g$.
@@ -106,7 +106,7 @@ $$
 If $H\ge2$ or $c_0\le0$, put $t=|c_0|$ and $m=(H-1)t-c_0\ge0$.
 Then $(t,m)$ and $(0,t+m+1)$ have equal values. Injectivity forces $H=1$ and $c_0\ge1$.
 Surjectivity at $G+1$ forces $c_0\le1$, and surjectivity at $0$ forces $G=0$.
-See `07/P.M68029 19–87`.
+See `07/P.M68029 19–100`.
 Thus the two possibilities are $s(s+1)/2+x$ and $s(s+1)/2+y$.
 For $s=2$ the first gives $3,4,5$ as $x$ runs from zero to two. The second reverses that order.
 
