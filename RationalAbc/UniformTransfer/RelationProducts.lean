@@ -7,8 +7,12 @@ import RationalAbc.UniformTransfer.ProductWeights
 /-!
 # Substituted relations times bounded polynomials
 
-A relation times a polynomial of weight at most k is sent by the
-substitution into the extended relation space times a bounded space.
+Assume each τ_l lies in [0, 1/4], each relation has degree at most k and
+n ≤ k. Let c lie in the relation space and A have unit weight at most k.
+The substitution of c A has weight at most the extended degree bound for
+the coordinate weights. Its homogenization to that bound lies in the
+extended relation space times the polynomials of unit weight at most
+twice the bound.
 -/
 
 open MvPolynomial

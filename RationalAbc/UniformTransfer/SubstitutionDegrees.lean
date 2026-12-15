@@ -4,7 +4,12 @@ import RationalAbc.UniformTransfer.WeightSpaces
 # Degrees after the substitution
 
 The substitution multiplies each old variable by a truncated inverse
-power series. It raises weights by a controlled amount.
+power series in the homogenizing coordinate. Its image has
+factor-coordinate weight zero. Let n > 0 and suppose P has unit weight at most d and
+weight at most e for the rounded weights. Then its image has weight at
+most e + (n - 1) d for the coordinate weights, and unit weight at most
+n d. The substitution sends the lift of an integer polynomial U to the
+lift of U in the old coordinates of the extended system.
 -/
 
 open MvPolynomial

@@ -3,9 +3,15 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Homogenizing in the extended coordinates
 
-Homogenization to a fixed weighted degree is linear, multiplicative on
-weighted pieces and lands in the expected weight spaces. Setting the
-homogenizing coordinate to one undoes it.
+Homogenization to weighted degree N is additive and K-linear. It sends
+1 to the N-th power of the homogenizing coordinate. It is multiplicative
+on polynomials of weighted degree at most N and N'. It sends a polynomial
+of weighted degree at most N to one of weighted degree exactly N. It
+raises the unit weight by at most N / p^(n-1) and does not raise the
+factor-coordinate weight. A polynomial has weight at most E for the
+coordinate weights exactly when its weighted degree is at most p^(n-1) E.
+Homogenizing after setting the homogenizing coordinate to one recovers
+any polynomial of weighted degree exactly N.
 -/
 
 open MvPolynomial

@@ -3,16 +3,19 @@ import RationalAbc.UniformTransfer.ExtendedSystem
 /-!
 # From factor values back to factor polynomials
 
-Prime selection for the extended system of factor values implies prime
-selection for the original polynomial system. The price is a larger
-size parameter 1000 k⁸, a height scaled by 4k, a coefficient bound one
-larger, and a minimum height at least (10⁴ k⁸ (Q + 1))².
+The preliminary bound for the extended system at size 1000 k⁸, with
+thresholds J₀ and Q, implies prime selection for the original system at
+size k. The minimum height becomes max(J₀, (10⁴ k⁸ (Q + 1))²) and the
+coefficient bound becomes Q + 1. Inside the proof the preliminary bound
+is applied at height 4kJ.
 
 Given the original data at height J, apply the extended bound at height
 4kJ to the factor values. This gives an auxiliary prime q. The extended
-point satisfies the hypotheses at q, so we obtain a prime p avoiding q
-and M. Finally every lift of the extended point modulo p^n passes the
-extended vanishing test, and this implies the original test at z.
+point satisfies the hypotheses at q, so we obtain a prime p avoiding q,
+M and every factor value, since p does not divide q times the extended
+modulus. Every z' with q^(e_l) z'_l ≡ y_l modulo p^n, where y is the
+extended point, passes the extended vanishing test. This implies the
+original test at z.
 
 Four estimates are used. The first bounds the extended weights, factor
 values and modulus. The second bounds the exponents of q at each extended
@@ -56,8 +59,9 @@ def ExtendedInputBounds : Prop :=
       integerLogHeight (extendedModulus s z u M) ≤ (extendedSize k : ℝ) * (heightScale k * J)
 
 -- Project 11 · P.M65297 · lines 307–315
--- At a prime q ≤ 2 (4kJ)^10, each extended coordinate has an admissible
--- exponent of q and a quotient of bounded height.
+-- Let J ≥ (10⁴ k⁸ (Q + 1))², Q + 1 ≤ Q₀ and q a prime with q ≤ 2 (4kJ)^10.
+-- For each extended coordinate l, e_l log q ≤ w_l · 4kJ and
+-- Q (h(y_l) - e_l log q) ≤ 4kJ, where h is the logarithmic height.
 def ExtendedPointAdmissible : Prop :=
   ∀ {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ},
     Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
@@ -86,8 +90,9 @@ def ExtendedRelationsVanish : Prop :=
         (extendedRelations n k τ ρ u i) = 0
 
 -- Project 11 · P.M20350 · lines 27–36
--- If every lift of the extended point modulo p^n passes the extended
--- vanishing test, then z passes the original test.
+-- If every z' with q^(e_l) z'_l ≡ y_l modulo p^n passes the extended
+-- vanishing test, where y is the extended point and p does not divide q,
+-- then z passes the original test.
 def VanishingTransfer : Prop :=
   ∀ {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ},
     Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →

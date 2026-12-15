@@ -8,10 +8,12 @@ factor gives two new relations: the homogenized factor equals the value
 coordinate times the power coordinate, and the remainder and quotient
 coordinates satisfy a division identity. All of them have degree at most
 1000 k⁸, and Q times the logarithmic height of each coefficient is at
-most 4kJ. Only the division identity has the smaller bound of twice
-log 2 on the height of its coefficients. All the relations vanish at the
-rational point whose coordinates are the extended point divided by
-powers of q.
+most 4kJ. The proof bounds these heights as follows. Homogenized old
+relations keep their coefficients. The product relation adds at most
+log 2 to the height of a coefficient of the factor. The division
+relation has coefficients of height at most 2 log 2. All the relations
+vanish at the rational point whose coordinates are the extended point
+divided by powers of q.
 -/
 
 open MvPolynomial

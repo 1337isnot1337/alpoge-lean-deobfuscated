@@ -3,8 +3,15 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # A Bézout identity for the lifted factors
 
-The division relation writes one as a combination of the homogenizing
-coordinate and the lifted factor value, with bounded weights.
+Let H be homogenizingPower, V the lift of the value coordinate of a
+factor, and R the p^(n-1)-th power of coefficient 0 of the lifted
+division relation. For all a and G,
+
+  1 = H^a α + V^G β + R γ,
+
+where the multipliers α, β and γ have unit weight at most 2 (a + G). The file also shows
+that the p^(n-1)-th power of the head of each lifted extended relation
+is the lift of that relation. It lies in the extended relation space.
 -/
 
 open MvPolynomial

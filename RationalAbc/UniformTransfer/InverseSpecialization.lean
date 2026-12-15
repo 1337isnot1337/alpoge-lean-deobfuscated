@@ -3,8 +3,12 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Specializing the truncated inverse
 
-Specializing the homogenizing tail inverts the truncated binomial series
-and returns the substituted relations to the extended relations.
+Below level n, the coefficients of a substituted old relation agree with
+those of the truncated inverse power series times the homogenized
+relation evaluated at the specialized variables. There the homogenizing
+variable becomes one plus the tail. Setting the homogenizing coordinate
+to one in the corresponding extended relation gives the same
+coefficients as the homogenized relation at the specialized variables.
 -/
 
 open MvPolynomial

@@ -3,8 +3,12 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Weight filtrations on the extended coordinates
 
-Filtrations by the auxiliary weight and by the coordinate weights,
-and the degree bounds of Witt vector operations with respect to them.
+Weight filtrations on the extended coordinates give two degree bounds.
+For j < n, coefficient j of the truncated inverse power series has
+weighted degree at most (n - 1) p^j. It involves only the homogenizing
+coordinates of positive level. Coefficient j of each lifted homogenized
+old relation has weighted degree exactly p^j times the maximal rounded
+weight of that relation.
 -/
 
 open MvPolynomial

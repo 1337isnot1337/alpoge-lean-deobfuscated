@@ -4,12 +4,13 @@ import RationalAbc.UniformTransfer.Pointwise
 # Descending vanishing from the extended system
 
 The original test asks that every polynomial in the last space of the
-null filtration vanish at the Witt point of z. The filtration is a sum
-of stages, so it suffices to treat one element P of stage j.
+null filtration vanish at the Witt point of z. Stage j + 1 is stage j
+plus stageIncrement … j, so by induction it suffices to treat an element
+P of the stage-(j + 1) increment, stageIncrement … j, for j < s.
 
 Substitute each old variable by itself times a truncated inverse power
-series in the homogenizing coordinate, and homogenize to a degree fixed
-by the stage. The image lies in stage j + 1 of the extended filtration.
+series in the homogenizing coordinates, and homogenize to the degree
+p^(n-1) E_j for the stage degree bound E_j. The image lies in stage j + 1 of the extended filtration.
 It therefore vanishes at every compatible representative of the extended
 point modulo p^n. Such a representative exists because p does not divide
 q. Its vanishing gives vanishing of P at z.
@@ -67,7 +68,7 @@ def homogenizeToStage (n k : ℕ) (hn : 0 < n) (τ : ι → ℝ) (E : ℕ)
 -- Project 11 · P.M69338 · lines 36–47
 -- The Witt vector with zero head and the higher homogenizing coordinates as
 -- tail, the truncated series for (1 + tail)^(-m), and the substitution of
--- each old variable by itself times that series.
+-- each old variable l by itself times that series with m its rounded weight.
 def homogenizingTail (n : ℕ) : WittVector p (WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n)) :=
   WittVector.mk p fun j => if h : 0 < j ∧ j < n then X ⟨(homogenizingVariable, j), h.2⟩ else 0
 
@@ -131,9 +132,9 @@ def dehomogenize (n : ℕ) (hn : 0 < n) :
   aeval fun v => if v = homogenizingCoordinate n hn then 1 else X v
 
 -- Project 11 · P.M69338 · lines 87–96
--- Weight one on the factor coordinates, the power of the homogenizing
--- coordinate of each stage, and the variables with the homogenizing
--- coordinate replaced by one plus the tail.
+-- Weight one on the factor coordinates, the p^(n-1)-th power of the head
+-- homogenizing coordinate, and the variables with the homogenizing
+-- variable replaced by one plus the tail.
 def factorCoordinateWeight : ExtendedVariables ι φ s → ℝ
   | Sum.inr (Sum.inr _) => 1
   | _ => 0
@@ -163,8 +164,9 @@ def stageIncrement {ι κ φ : Type} (p : ℕ) [Fact p.Prime] (n k : ℕ)
       weightAtMost p _ _ 1 k
 
 -- Project 11 · P.M39741 · lines 60–73
--- The substituted element of a stage has bounded weighted degree, and
--- its homogenization lies in the next stage of the extended filtration.
+-- For P in the stage-(i + 1) increment (stageIncrement … i) with i < s, its
+-- substitution has weight at most E_i for the coordinate weights, and its
+-- homogenization at E_i lies in stage i + 1 of the extended filtration.
 def StageLift : Prop :=
   ∀ {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} (hn : 0 < n),
     Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → n ≤ k → s ≤ k →
@@ -181,8 +183,9 @@ def StageLift : Prop :=
           (extendedWeights (s := s) n k τ u) (extendedThreshold k γ) (extendedFactorPowers (s := s) p n g) (i + 1)
 
 -- Project 11 · P.M69435 · lines 158–168
--- If the homogenized substitution of P vanishes at a compatible
--- representative of the extended point, then P vanishes at z.
+-- Suppose p does not divide q and the substitution of P has weight at most
+-- E for the coordinate weights. If its homogenization at E vanishes at
+-- one compatible representative of the extended point, then P vanishes at z.
 def SubstitutionDescent : Prop :=
   ∀ {ι φ : Type} {s n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z : ι → ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) (τ : ι → ℝ) {q p : ℕ} [Fact p.Prime], ¬ (p : ℤ) ∣ q →

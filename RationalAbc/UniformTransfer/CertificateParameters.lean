@@ -3,8 +3,14 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Parameter bounds for the stage lift
 
-The rounded weights, the stage degree bounds and the enlarged size
-satisfy the inequalities needed at every stage.
+Under the selection input, each τ_l lies in [0, 1/4]. Its rounded weight
+is at most D τ_l + 1 and at most (n + 1) k², where D = 4 (n + 1) k². For
+i < s, γ_i lies in [0, k²/4] and the stage degree bound E_i satisfies
+
+  D γ_i + n k ≤ E_i,  n k + E_i ≤ 3 D k³,
+
+and E_i times the unit weight is at most the extended threshold. Finally
+4 · 3 D k³ + 2k ≤ 1000 k⁸.
 -/
 
 open MvPolynomial

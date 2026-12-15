@@ -5,8 +5,13 @@ import RationalAbc.UniformTransfer.BezoutIdentities
 /-!
 # Substituted factor powers
 
-The substitution of a lifted factor power, homogenized, is a multiple
-of the corresponding extended factor power up to the extended relations.
+Assume each τ_l lies in [0, 1/4], n ≤ k, the factor has degree at most
+k and its exponent is at most k. Let A have unit weight at most k. The
+substitution of the lifted factor power times A has weight at most the
+extended degree bound for the coordinate weights. Its homogenization to
+that bound lies in the product of two spaces. The first is spanned by
+the extended factor power and the extended relation space. The second
+consists of the polynomials of unit weight at most twice the bound.
 -/
 
 open MvPolynomial

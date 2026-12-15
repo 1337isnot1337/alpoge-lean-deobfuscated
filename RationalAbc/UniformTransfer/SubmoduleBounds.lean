@@ -3,8 +3,10 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Monotonicity of weight spaces
 
-Weight spaces grow with the bound, products of the unit-weight spaces
-add bounds, and the null filtration unfolds one stage at a time.
+Weight spaces grow with the bound. A product of polynomials of weight at
+most x and at most y, for the same weights, has weight at most x + y.
+Each stage of the null filtration is the previous stage plus the stage
+increment.
 -/
 
 open MvPolynomial

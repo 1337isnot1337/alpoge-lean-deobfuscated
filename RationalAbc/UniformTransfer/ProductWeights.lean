@@ -3,8 +3,10 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Weights of products of Witt vectors
 
-Coordinate weights of sums and products of Witt vectors, used to bound
-the weight of a product of substituted relations.
+Count the level-i variable of a Witt vector with weight p^i. Every
+monomial of the j-th Witt multiplication polynomial then has weight
+exactly p^j in each of the two inputs, and it involves no variable of
+level above j.
 -/
 
 open MvPolynomial

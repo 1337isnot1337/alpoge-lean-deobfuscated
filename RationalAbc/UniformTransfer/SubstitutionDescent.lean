@@ -4,16 +4,18 @@ import RationalAbc.UniformTransfer.Descent
 # Vanishing of the substituted element gives vanishing of P
 
 Let z' be a compatible representative of the extended point. Its
-homogenizing coordinate c is a unit modulo p, since q^E c ≡ 1. Rescale
-each coordinate of the Witt point of z' by a Teichmüller power of c⁻¹
-so that the homogenizing coordinate has head one. The homogenized
-substitution then evaluates to c^(-N) times its value at the original
-point, so it still vanishes.
+homogenizing coordinate c satisfies q^E c ≡ 1 modulo p^n with n ≥ 1, so
+c is nonzero modulo p. Multiply coordinate v of the Witt point of z' by the
+Teichmüller representative of c^(-d_v), where d_v is its coordinate
+degree. The homogenizing coordinate then has head one. A polynomial
+homogenized at weighted degree N takes c^(-N) times its value at the
+Witt point of z'. Its value at the rescaled point is therefore zero.
+Since the head is one, the homogenization can be dropped there.
 
-After this rescaling the substituted variables are congruent to the
-coordinates of z modulo p^n. The truncated series inverts
-(1 + tail)^m, because the tail is a Verschiebung and its n-th power
-truncates to zero. Hence P vanishes at z.
+At the rescaled point, the truncations to length n of the substituted
+variables equal those of the Witt vectors of z. The truncated series
+inverts (1 + tail)^m after truncation, because the tail is a
+Verschiebung and its n-th power truncates to zero. Hence P vanishes at z.
 -/
 
 open MvPolynomial
@@ -25,8 +27,9 @@ noncomputable section
 namespace RationalAbcReading.UniformTransfer
 
 -- Project 11 · P.M51259 · lines 7–80
--- Powers of a Verschiebung truncate to zero, congruent integers have equal
--- truncations, and the truncated binomial series inverts (1 + m)^k when m^n = 0.
+-- In characteristic p, the n-th power of a Verschiebung truncates to zero at
+-- length n, and integers congruent modulo p^n have equal truncations at length n.
+-- The truncated binomial series inverts (1 + m)^k when m^n = 0.
 section CharacteristicP
 variable {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R]
 

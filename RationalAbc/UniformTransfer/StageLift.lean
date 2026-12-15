@@ -6,8 +6,10 @@ import RationalAbc.UniformTransfer.SubmoduleBounds
 /-!
 # Lifting a stage to the extended filtration
 
-An element of a stage of the original filtration is sent by the
-homogenized substitution into the next stage of the extended filtration.
+Let P lie in the stage-(i + 1) increment (stageIncrement … i) of the
+original null filtration, with i < s. The substitution of P has weight at most the stage degree
+bound for the coordinate weights. Its homogenization to that bound lies
+in stage i + 1 of the extended null filtration.
 -/
 
 open MvPolynomial

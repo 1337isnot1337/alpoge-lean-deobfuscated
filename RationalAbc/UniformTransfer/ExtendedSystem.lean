@@ -3,21 +3,25 @@ import RationalAbc.UniformTransfer
 /-!
 # The extended system behind the pointwise transfer
 
-Uniform prime selection is first proved for a simpler problem. Its input
-is a list of factor values, not polynomials. Its conclusion lets the
-caller choose the point, but only modulo a power of the selected prime
-and after dividing by powers of an auxiliary prime q.
+The preliminary problem takes factor values, not factor polynomials.
+It first gives an auxiliary prime q avoiding M. Then take an integer
+point y and exponents e. The point must satisfy the height bounds and
+carry the factor values, and the relations must vanish at y / q^e. For
+these it gives a prime p > k avoiding q M. The vanishing test then holds
+at every z with q^(e_l) z_l ≡ y_l modulo p^n.
 
 To reach the original problem, each factor polynomial u j f gets four new
 coordinates and two new relations. The first coordinate stores its value
-at z. The second stores the largest power of q at most that value. The
-remaining two record a division with remainder. Together with the
-homogenizing coordinate they satisfy c · h + d · v = 1, the relation
-that scales the value against a power of q. This identity does not make
-v a unit modulo the selected prime p. Instead p avoids v because p does
-not divide q times the extended modulus, which contains the product of
-all factor values. One more coordinate homogenizes the polynomials with
-respect to rounded weights.
+v at z. For prime q, the second stores q^d with d = ⌊log_q v⌋, the
+largest power of q at most v. The remaining two store the remainder r
+and quotient t of q^(E + d + 1) divided by v. The homogenizing coordinate
+is 1. With exponents d, d + 1, E + 1 and E, the rational point has
+coordinates v / q^d, r / q^(d+1), t / q^(E+1) and 1 / q^E. The second new
+relation evaluates there to (r + t v) / q^(E+d+1) - 1 = 0. This identity
+does not make v a unit modulo the selected prime p. Instead p avoids v
+because p does not divide q times the extended modulus, which contains
+the product of all factor values. The homogenizing coordinate
+homogenizes the polynomials for the rounded weights.
 
 This file only states the data, P.M44798 lines 8–85. The index types
 and size bound are in the uniform transfer module.
@@ -30,7 +34,8 @@ noncomputable section
 namespace RationalAbcReading.UniformTransfer
 
 -- Project 11 · P.M35199 · lines 18–24
--- The hypotheses of prime selection at height J and coefficient bound Q.
+-- The hypotheses of prime selection at height J, degree bound k and
+-- coefficient bound Q.
 def SelectionInput {ι κ φ : Type} [Fintype φ] (s k Q : ℕ) (J : ℝ)
     (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) : Prop :=
@@ -61,8 +66,10 @@ def weightSlack (k : ℕ) : ℝ := 1 / (40 * (k : ℝ) ^ 6)
 def heightScale (k : ℕ) : ℕ := 4 * k
 
 -- Project 11 · P.M44798 · lines 28–34
--- Round each weight up to an integer multiple of 1 / weightDenominator.
--- Homogenize U for the rounded weights by a power of the new variable.
+-- The integer ⌈D τ_l⌉₊ with D = weightDenominator, so that for τ_l ≥ 0 the
+-- weight τ_l is rounded up to a multiple of 1 / D.
+-- Homogenize U to weight E for the rounded weights by a power of the
+-- homogenizing variable. The exponent E - weight uses truncated subtraction.
 def roundedWeight (n k : ℕ) (τ : ι → ℝ) (l : ι) : ℕ := ⌈(weightDenominator n k : ℝ) * τ l⌉₊
 
 def maxWeight (w : ι → ℕ) (U : MvPolynomial ι ℤ) : ℕ := U.support.sup fun a => Finsupp.weight w a
@@ -90,21 +97,22 @@ def factorSlot (s : ℕ) (j : ℕ) (f : φ) : ExtendedVariables ι φ s :=
   if h : j < s then factorVariable ⟨j, h⟩ f 0 else homogenizingVariable
 
 -- Project 11 · P.M44798 · lines 51–52
--- M times all factor values, so that q avoids each of them.
+-- M times the values of all active factors, so that both q and p avoid
+-- each of them.
 def extendedModulus [Fintype φ] (s : ℕ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (M : ℤ) : ℤ :=
   M * ∏ j : Fin s, ∏ f, eval z (u j f)
 
 -- Project 11 · P.M44798 · lines 54–57
--- The common q-adic exponent, and ⌊log_q v⌋ for a positive factor value v,
--- which is one less than its number of q-adic digits.
+-- The common q-adic exponent E, and Nat.log q v. For q ≥ 2 and a positive
+-- factor value v this is ⌊log_q v⌋, one less than its number of q-adic digits.
 def exponentScale (n k q : ℕ) (J : ℝ) : ℕ := ⌈J / ((weightDenominator n k : ℝ) * Real.log q)⌉₊
 
 def factorDigits (q : ℕ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (j : ℕ) (f : φ) : ℕ :=
   Nat.log q (eval z (u j f)).toNat
 
 -- Project 11 · P.M44798 · lines 59–68
--- The new coordinates: the value v, the power q^d below it, and the
--- remainder and quotient of q^(E + d + 1) by v.
+-- The new coordinates: the value v, q^d with d = Nat.log q v, and the
+-- remainder and quotient of q^(E + d + 1) divided by v.
 def extendedPoint (n k q : ℕ) (J : ℝ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
     ExtendedVariables ι φ s → ℤ
   | Sum.inl l => z l
@@ -130,7 +138,8 @@ def extendedExponents (n k q : ℕ) (J : ℝ) (τ : ι → ℝ) (z : ι → ℤ)
 -- Project 11 · P.M44798 · lines 78–85
 -- Homogenize the old relations. For each factor, the first new relation
 -- says the homogenized factor is the product of the first two coordinates.
--- The second is the division identity c · h + d · v = 1.
+-- The second is X₂ X_h + X₃ X₀ - 1, which vanishes at the rational point
+-- by the division identity.
 def extendedRelations (n k : ℕ) (τ : ι → ℝ) (ρ : κ → MvPolynomial ι ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) : ExtendedRelations κ φ s → MvPolynomial (ExtendedVariables ι φ s) ℤ
   | Sum.inl i => homogenize (roundedWeight n k τ) (maxWeight (roundedWeight n k τ) (ρ i)) (ρ i)
