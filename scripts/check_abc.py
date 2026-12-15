@@ -156,6 +156,8 @@ run_cmd do
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
+      ``LocalEstimate.gaussian_upper_tail, ``LocalEstimate.residual_product_law,
+      ``LocalEstimate.joint_gaussian_tail, ``LocalEstimate.map_flattenPairs,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
       ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
       ``LocalEstimate.local_division, ``LocalEstimate.congruent_point_mono,
@@ -1575,6 +1577,7 @@ WEIGHT_MODULES = (
     "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
     "P.M48219", "P.M13441", "P.M30284",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
+    "P.M04207",
 )
 
 # Resolve private declarations in both versions. Compare all types with
