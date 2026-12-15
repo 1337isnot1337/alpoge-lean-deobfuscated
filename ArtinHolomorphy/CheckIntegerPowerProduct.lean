@@ -30,6 +30,15 @@ run_cmd do
       throwError "Unexpected axiom set for {declaration}: extra {extra}; missing {missing}"
     logInfo m!"Checked exact standard axioms for {declaration}: {axioms}"
   let env ← getEnv
+  let some sourceIndex := env.getModuleIdxFor? original
+    | throwError "Missing source module for {original}"
+  let some index := env.getModuleIdx? `ArtinHolomorphy.IntegerPowerProduct
+    | throwError "Missing teaching module"
+  let some moduleData := env.header.moduleData[index.toNat]?
+    | throwError "Missing teaching module import data"
+  for imported in moduleData.imports do
+    unless [`Init, `Mathlib].contains imported.module.getRoot do
+      throwError "Unexpected teaching import {imported.module}"
   let mut seen : NameSet := {}
   let mut pending : Array Name := #[translated]
   while !pending.isEmpty do
@@ -37,8 +46,8 @@ run_cmd do
     pending := pending.pop
     unless seen.contains name do
       seen := seen.insert name
-      if name == original || name == archivedSpelling then
-        throwError "Translation delegates to the original theorem {name}"
+      if env.getModuleIdxFor? name == some sourceIndex || name == archivedSpelling then
+        throwError "Translation delegates to a source declaration {name}"
       if let some info := env.find? name then
         for dependency in info.getUsedConstantsAsSet do
           unless seen.contains dependency do

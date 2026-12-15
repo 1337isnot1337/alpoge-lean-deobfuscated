@@ -70,10 +70,10 @@ lake env bash -c '
 
 This builds one Edition module and checks the standalone translation; no
 downstream module is built. The checker compares all three full types by
-`rfl`, requires exactly `propext`, `Classical.choice`, and `Quot.sound`
+definitional equality (`rfl`), requires exactly `propext`, `Classical.choice`, and `Quot.sound`
 on both sides, and checks that no reachable teaching declaration, including
 the two private helpers, refers to a declaration of the Edition source module.
-Local Lean 4.35.0 / Mathlib `56a0058` passed. The pinned 4.34.1 / Mathlib
-`d13f23b7` replay remains pending.
+The contributor also tested Lean 4.35.0 with Mathlib `56a0058`.
+The pinned toolchain uses Lean 4.34.1 with Mathlib `d13f23b7`.
 
 The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49504435913) passed the exact type comparisons, standard-axiom audit, and proof-dependency checks.

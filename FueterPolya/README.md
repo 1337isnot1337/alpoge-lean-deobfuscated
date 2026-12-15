@@ -16,10 +16,10 @@ the later tower cutoff.
 | 205–300 | `CollisionCases` | Treat all four zero-coordinate cases with one three-term argument; in the four-term case, rule out the three pairs containing the first term. |
 | 302–360 | `RationalInjection` | First divide out the gcd of integer coordinates, then clear the four rational denominators; both passages use homogeneity. |
 
-The only reading-edition import in the proof is `P.M89084`, which
-supplies the predicates and facts they depend on. The checker imports
-`P.M15143` separately to compare the original statements and proofs'
-dependencies. Neither the checker nor the teaching modules replace the
+The proof gets its predicates and supporting facts from
+`P.Arithmetic.R.RationalPolynomialBijectionReductions` (archive `P.M89084`).
+The checker separately imports `P.Arithmetic.I.InjectivityFromRadicalBounds`
+(archive `P.M15143`) to compare statements and audit proof dependencies. Neither the checker nor the teaching modules replace the
 archive.
 
 [mirror]: https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/e8ce989f6900c425d5b8cb79a92552e5a9976729/Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean

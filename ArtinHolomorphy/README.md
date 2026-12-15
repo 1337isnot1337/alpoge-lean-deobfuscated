@@ -39,8 +39,9 @@ lake env bash -c '
 python3 scripts/check.py
 ```
 
-The teaching module imports only Mathlib. The checker compares the full
-types, audits the exact three standard axioms for both proofs, and rejects
-any transitive call to the original theorem. The source checks do not run Lean.
+The checker limits direct teaching imports to Mathlib and Lean’s `Init`.
+It compares the full types by definitional equality, audits the exact
+three standard axioms for both proofs, and rejects transitive dependencies
+on any declaration from the original proof module. The source checks do not run Lean.
 
 The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49500373042) passed the exact type and dependency check.

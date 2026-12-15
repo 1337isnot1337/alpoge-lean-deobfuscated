@@ -5,7 +5,9 @@ P.M78042 lines 143–166 (`w689819`).
 
 The [Frobenius decomposition](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L255)
 takes the logarithmic derivative of F times a correction E. Near s,
-F(z) = (z − 1)^t exp(L(z)). The logarithmic derivative is the quotient
+F(z) = (z − 1)^t exp(L(z)). The hypotheses `HasDerivAt L L' s` and
+`DifferentiableAt ℂ E s` justify differentiating the two factors involving
+L and E at s. The logarithmic derivative is the quotient
 of a derivative by its function value. It needs no choice of complex logarithm.
 
 | Factor | Contribution at s | Why division is valid |
@@ -33,4 +35,6 @@ lake env lean EulerDerivative/Check.lean
 ```
 
 The proof imports only Mathlib. The checker compares the specialized type
-with the reading draft by definitional equality and checks both axiom sets.
+with the reading edition by definitional equality. It checks the axioms of
+`split`, `eulerProduct`, and the archived theorem under its reading name
+`log_deriv_euler_product` against `propext`, `Classical.choice`, and `Quot.sound`.

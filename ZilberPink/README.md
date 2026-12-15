@@ -3,11 +3,12 @@
 Why could there be finitely many covering pieces even if there are
 infinitely many atypical components? Enlarge a component inside the
 given subvariety, choosing the largest dimension at no higher defect.
-That makes the enlargement optimal. Then its own least special
-superset witnesses that the enlargement is still atypical: a strictly
-larger component of that intersection would have smaller defect.
-The finite optimal family therefore supplies a cover by containment,
-not a finite list of all atypical components.
+That makes the enlargement optimal. Intersect the given subvariety with
+the least special superset of the enlargement. Any strictly larger
+subvariety of this intersection containing the enlargement would have
+smaller defect, contradicting optimality. So the enlargement is a
+component and is still atypical. Each original component lies in one
+of these finitely many optimal components.
 
 The teaching proof isolates those two arguments as separate lemmas.
 It assumes finiteness of optimal subvarieties, along with the abstract

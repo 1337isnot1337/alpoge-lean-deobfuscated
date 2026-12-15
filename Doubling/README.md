@@ -31,5 +31,6 @@ lake env lean -o .lake/build/lib/lean/Doubling/Steps.olean Doubling/Steps.lean
 lake env lean Doubling/Check.lean
 ```
 
-Only the checker imports the reading draft. It compares the theorem types
-by definitional equality and checks the axioms of the teaching proof.
+Only the checker imports the reading draft. It compares the full theorem
+types by definitional equality and checks the axioms of both proofs against
+the standard list of `propext`, `Classical.choice`, and `Quot.sound`.
