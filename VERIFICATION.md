@@ -1383,6 +1383,57 @@ The [ledger](data/abc-filtration-operations.tsv) maps all 69 theorems in [Filtra
 | P.M06609 | [Truncation and discretization](RationalAbc/LocalEstimate/FiltrationOperations.lean#L339) — Truncating levels to [−A,A] costs the integral of the squared excess in squared distance. Domination by the second moment gives convergence. Rounding down on a mesh δ costs at most δ times the square root of the total value in distance. |
 | P.M99878 | [From midpoint geometry to order](RationalAbc/LocalEstimate/FiltrationOperations.lean#L368) — Half the order-theoretic sum satisfies both midpoint bounds. Uniqueness identifies the doubled midpoint with the sum, giving its step and distribution formulas, and superadditivity of the integrated degree on finite-step inputs under the stated degree conditions. |
 
+## Indicators and the greatest maximizing step
+
+The [ledger](data/abc-filtration-indicators.tsv) maps 68 declarations in [FiltrationIndicators](RationalAbc/LocalEstimate/FiltrationIndicators.lean). The [replay](scripts/check_filtration_indicators.py) compares all types and the body of the private signed step function after transporting the isolated lattice and filtration constants.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M71103 | [Indicators and a bounded integral](RationalAbc/LocalEstimate/FiltrationIndicators.lean#L210) — The joint measure computes the pairing of two indicators as the value of the meet. For a filtration constant at top by level −R and bottom above R, integrating the step indicator pairing on [−R,R] adds R times the other first moment to the original pairing. |
+| P.M03773 | [From a pairing to a degree](RationalAbc/LocalEstimate/FiltrationIndicators.lean#L368) — Center the step pairing by subtracting the other first moment on nonpositive levels. Fubini turns its integral over the real line into the cone pairing, with no boundedness restriction. The degree on a lattice element is its indicator pairing. |
+| P.M81167 | [Extremal characterization of each step](RationalAbc/LocalEstimate/FiltrationIndicators.lean#L441) — The step at level a is the greatest maximizer of the indicator pairing minus a times the lattice value. At zero, equality of integrals forces the competing element below almost every negative step. Left continuity gives inclusion in the zero step, and translation handles a. |
+
+## Opposition, images and cancellation
+
+The [ledger](data/abc-filtration-opposition.tsv) maps all 37 theorems in [FiltrationOpposition](RationalAbc/LocalEstimate/FiltrationOpposition.lean). The [replay](scripts/check_filtration_opposition.py) compares their types on the isolated lattice and filtration objects, including the private steps in the image and cancellation arguments.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M83562 | [Complements at atoms](RationalAbc/LocalEstimate/FiltrationOpposition.lean#L93) — For opposite filtrations the joint measure is supported on pairs (s,−s). Matching steps at a and −a meet in the mass at a. Joining the second steps strictly above −a gives a complement even at atoms. |
+| P.M20991 | [Equality after a map](RationalAbc/LocalEstimate/FiltrationOpposition.lean#L198) — A monotone map preserving value and top can only increase the pairing. If the pairing also does not increase, equality of the centered integrals and two applications of left continuity give the whole joint measure. The image description adds preservation of meets. |
+| P.M66584 | [Splitting a lattice element](RationalAbc/LocalEstimate/FiltrationOpposition.lean#L330) — Cancellation of the two indicator pairings for S is equivalent to S being the join of its meets with the two corresponding steps at every level where the first distribution has no atom. The class of such elements is closed under meets, joins and limits in lattice distance. |
+| P.M39259 | [First moment on an interval](RationalAbc/LocalEstimate/FiltrationOpposition.lean#L431) — The valuation on [b,a] subtracts the value at b. Integrating the corresponding identity for meets expresses the restricted first moment as the difference of the indicator pairings at a and b. |
+
+## Ultraproducts for lattice distance
+
+The [ledger](data/abc-lattice-ultraproduct.tsv) maps 57 declarations in [LatticeUltraproduct](RationalAbc/LocalEstimate/LatticeUltraproduct.lean). The [replay](scripts/check_lattice_ultraproduct.py) compares all types, 13 values and the constructor of the ultraproduct record. It assigns explicit names to the four anonymous instances. The internal quotient construction has its own namespace.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M95557 | [Diagonal cutoffs](RationalAbc/LocalEstimate/LatticeUltraproduct.lean#L91) — For countably many eventual conditions choose an extended natural number at each index so that all earlier conditions hold there. Each fixed natural is eventually below the cutoff. Countable incompleteness allows a finite cutoff tending to infinity. |
+| P.M62246 | [The metric quotient](RationalAbc/LocalEstimate/LatticeUltraproduct.lean#L272) — Identify families whose lattice distance tends to zero. Choose monotone representatives for increasing sequences, then take componentwise joins below diagonal cutoffs. Their class is an upper bound whose value is the limiting value. Decreasing sequences use meets. |
+| P.M97898 | [Lifting maps between ultraproducts](RationalAbc/LocalEstimate/LatticeUltraproduct.lean#L373) — Under an eventual bound on total values the construction yields a surjective lattice homomorphism with the prescribed valuation. The relative value detects order. This lets eventually monotone maps satisfying a common bound on value differences descend to the quotients. |
+
+## Cancellation and nonexpanding maps
+
+The [ledger](data/abc-filtration-identities.tsv) maps all 55 named theorems and both anonymous Fact instances in [FiltrationIdentities](RationalAbc/LocalEstimate/FiltrationIdentities.lean). The [replay](scripts/check_filtration_identities.py) compares their types using the verified cone interfaces and the isolated filtration constructions. The imported ultraproduct file supplies no premise here. The replay names both endpoint instances explicitly, resolves the external undo lemma separately from the public cancellation lemma and uses the test-point specialization of scaling.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M17602 | [Undoing a cone shift](RationalAbc/LocalEstimate/FiltrationIdentities.lean#L125) — For opposite n and n′, cancellation against each step of x is equivalent to a zero sum of the two pairings with x. Adding n and then n′ recovers x under this hypothesis. A separate argument proves that a monotone map preserving top and value gives a 1-Lipschitz map of filtrations, with equality for every pair if meets are preserved. |
+
+## Finite approximations and addition
+
+The [ledger](data/abc-filtration-approximation.tsv) covers 57 declarations in [FiltrationApproximation](RationalAbc/LocalEstimate/FiltrationApproximation.lean). The [replay](scripts/check_filtration_approximation.py) compares their types, the constructor of the cutoff predicate and the private signed step function. It distinguishes the private relative bound in P.M49428 from its public counterpart here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M26432 | [Approximating with prescribed steps](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L232) — For two filtrations bounded at R ≥ 0, bounding both directed relative values by ε bounds distance by √(16 R² ε). This gives density of finite filtrations taking steps in a dense family containing the endpoints and closed under binary joins. |
+| P.M65838 | [The area between the levels](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L395) — Compute the product measure of the region between the second and first coordinates in two orders. The integral of the positive difference equals the integral of the relative value. Equal first moments convert it to half the integral of the absolute difference. |
+| P.M20347 | [Detecting the sum distribution](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L468) — A candidate sum whose steps dominate all required meets dominates the cone sum. The opposite first moment inequality forces equality of their distributions. |
+| P.M95519 | [Recovering pairing equality level by level](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L589) — The signed-step approach also appears in P.M03773. Here the nonnegative superadditivity gap integrates to zero, and left continuity turns almost everywhere equality into equality at every level. |
+| P.M77897 | [A sufficient condition for associativity](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L636) — The distributivity bound for meeting a particular finite join with a third step gives a step comparison. The first moments agree, proving the two parenthesizations equal under this hypothesis. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1489,6 +1540,11 @@ python3 scripts/verification.py abc-cone-pairing ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-cone ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-operations ARCHIVE_DIR
 python3 scripts/verification.py abc-witt-lift-data ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-indicators ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-opposition ARCHIVE_DIR
+python3 scripts/verification.py abc-lattice-ultraproduct ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-identities ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-approximation ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

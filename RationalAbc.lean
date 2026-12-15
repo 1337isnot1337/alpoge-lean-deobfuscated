@@ -19,7 +19,7 @@ import RationalAbc.LocalEstimate.Pairing
 import RationalAbc.LocalEstimate.GridShifts
 import RationalAbc.LocalEstimate.LiftLength
 import RationalAbc.LocalEstimate.FiltrationMetric
-import RationalAbc.LocalEstimate.FiltrationOperations
+import RationalAbc.LocalEstimate.FiltrationApproximation
 import RationalAbc.LocalEstimate.WittLiftData
 import RationalAbc.LocalEstimate.GeometryLifts
 import RationalAbc.LocalEstimate.MeasuredCompletion

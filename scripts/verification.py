@@ -21,6 +21,11 @@ import check_cone_pairing
 import check_filtration_cone
 import check_filtration_operations
 import check_witt_lift_data
+import check_filtration_indicators
+import check_filtration_opposition
+import check_lattice_ultraproduct
+import check_filtration_identities
+import check_filtration_approximation
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -56,6 +61,11 @@ ABC_SUITES = (
     | check_filtration_cone.SUITES
     | check_filtration_operations.SUITES
     | check_witt_lift_data.SUITES
+    | check_filtration_indicators.SUITES
+    | check_filtration_opposition.SUITES
+    | check_lattice_ultraproduct.SUITES
+    | check_filtration_identities.SUITES
+    | check_filtration_approximation.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
