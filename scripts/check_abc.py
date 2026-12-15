@@ -486,6 +486,11 @@ run_meta do
   let env ← getEnv
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
     if let some n' := privateToUserName? n then r.insert n' n else r)
+  -- The elaborator can stop at distinct recursive helpers even when their
+  -- bodies reduce to the same term. Let the kernel decide such closed pairs.
+  let same (a b : Expr) : MetaM Bool := do
+    if ← isDefEq a b then return true
+    return Lean.Kernel.isDefEqGuarded env {} a b
   let names : Array (Name × Name) := #[PAIRS]
   let mut definitions : Nat := 0
   for (a, b) in names do
@@ -495,17 +500,17 @@ run_meta do
     let reading ← getConstInfo b
     let params := source.levelParams.map Level.param
     let ty := reading.type.instantiateLevelParams reading.levelParams params
-    unless ← isDefEq source.type ty do
+    unless ← same source.type ty do
       throwError "Different types for {a} and {b}"
     if source.isDefinition then
       definitions := definitions + 1
-      unless ← isDefEq (mkConst a params) (mkConst b params) do
+      unless ← same (mkConst a params) (mkConst b params) do
         throwError "Different values for {a} and {b}"
   logInfo m!"Matched {names.size} declaration types and {definitions} definitions and abbreviations"
 """
 
 
-DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev) ([\w.']+)")
+DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure) ([\w.']+)")
 SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|section|end)(?: ([\w.']+))?")
 
 
