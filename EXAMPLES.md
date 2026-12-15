@@ -79,6 +79,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/HyperplaneCover` | [Why can a finite set of hyperplanes work for every exponent loss?](Notes/HyperplaneCover/README.md) |
 | `Notes/CopyCost` | [What does it cost to copy a common color?](Notes/CopyCost/README.md) |
 | `Notes/SkolemPeriod` | [How does a list of progressions give a periodic zero set?](Notes/SkolemPeriod/README.md) |
+| `Notes/SkolemResiduePeriodicity` | [How does zero periodicity return from residue indices to integer indices?](Notes/SkolemResiduePeriodicity/README.md) |
 | `Notes/CubicDiscriminantBound` | [Why does a generating tuple give a cubic discriminant bound?](Notes/CubicDiscriminantBound/README.md) |
 | `Notes/MahlerDiscriminant` | [How can one product cancellation prove the Mahler discriminant bound?](Notes/MahlerDiscriminant/README.md) |
 | `Notes/TensorPowers` | [Why does a polynomial degeneration give a valuation inequality?](Notes/TensorPowers/README.md) |
