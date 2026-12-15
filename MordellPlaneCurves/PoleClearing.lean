@@ -10,9 +10,9 @@ import MordellPlaneCurves.Basic
 # Local differential pole clearing on function field charts
 
 Reading edition of project 11, `P.M57201` (lines 8–207).
-Uses the local derivative estimate `DerivativeExpansionProp` to show that the iterated
-weighted differential operator `diffOp` clears bounded poles at simple
-roots of `R` and preserves valuations of integral elements (`DiffOpSpecProp`).
+Assume `DerivativeExpansionProp`. At a place `v` over a simple root of `R` with
+ramification index `0 < e ≤ N`, the iterated operator `diffOp` clears poles of
+order at most `M` and preserves the valuation of integral elements (`DiffOpSpecProp`).
 -/
 
 noncomputable section
@@ -203,8 +203,8 @@ private lemma val_descending_foldl_le_one (v : Place Ω) (f : Ω → ℕ × ℕ 
 end PoleClearing
 
 -- Project 11 · P.M57201 · lines 157–205
-/-- The iterated weighted differential operator clears poles of order at most `M` at simple
-roots of `R` (under `DerivativeExpansionProp`) and preserves valuations of integral elements. -/
+/-- Assume `DerivativeExpansionProp` and `C.Over v b e` with `e ≤ N` at a simple root `b` of `R`.
+The operator clears poles of order at most `M` at `v` and preserves `v` on integral elements. -/
 theorem pole_clearing_of_local_derivative : DiffOpSpecProp := by
   intro hL Ω _ _ C v b e N M R w hWitness heN hR hR'
   obtain ⟨R₁, rfl⟩ : ∃ R₁, R = (X - Polynomial.C b) * R₁ :=

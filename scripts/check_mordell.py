@@ -520,8 +520,8 @@ example (hs : archivedSplitSelection) : MordellPlaneCurves.Statement :=
     ])
 
 
-def comparisons(directory):
-    """Replay original project-11 MordellPlaneCurves declarations and compare with MordellPlaneCurvesReading."""
+def geometry_sources(directory):
+    """Shared geometric prerequisites and transports for both replays."""
 
     m71087 = strip_imports(original(directory, "P.M71087")) + "\nend\n"
     m10993 = strip_imports(original(directory, "P.M10993")) + "\nend\n"
@@ -559,6 +559,52 @@ def comparisons(directory):
         m39105_body = re.sub(rf"\bC\.{fn}\b", f"(w569116.{fn} C)", m39105_body)
     m39105_body = re.sub(r"\bM\.w597018\b", "(v827334.w597018 M)", m39105_body)
 
+    return "\n".join([
+        m71087, m10993, m40876, independent_records(directory), m97649, m92723, m39105_body,
+    ])
+
+
+GEOMETRY_MODULES = ("P.M10993", "P.M57201", "P.M09888", "P.M96308")
+
+
+def whole_geometry(directory):
+    """Check four whole sources, including private degree and valuation lemmas."""
+    def source(module):
+        return original(directory, module)
+
+    pairs = checked_pairs(source, "mordell-geometry.tsv", GEOMETRY_MODULES)
+    # That common prelude already contains all of P.M10993 and checks
+    # both directions of the original data-record transports.
+    chunks = [geometry_sources(directory)]
+    for module in GEOMETRY_MODULES[1:]:
+        text = source(module)
+        if not text.startswith("import P.M39105\n"):
+            raise SystemExit(f"Unexpected import header in {module}")
+        body = strip_imports(text)
+        # Explicit applications avoid resolving dot notation on the
+        # underlying reading record. Its last field is now dtEqOne.
+        for fn in ("v838020", "Over", "w332782"):
+            body = re.sub(rf"\bC\.{fn}\b", f"(w569116.{fn} C)", body)
+        body = re.sub(r"\bC\.w503969\b", "C.dtEqOne", body)
+        # The original automatic nonnegativity step and the two
+        # resultant rewrites rely on the archived instance/record setup.
+        # Supply the bottom bound and expose definitionally equal
+        # resultants in the divisibility witnesses for the shared record.
+        if module == "P.M57201":
+            body = body.replace("by gcongr; exact w460565 v a",
+                                "by gcongr; exact w460565 v a; exact bot_le")
+        if module == "P.M09888":
+            body = body.replace("    have w870431 := hΔ", """    change v163401 G (derivative G) = h * k at hk
+    change v163401 G (w900527 G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))) = h * m at hm
+    have w870431 := hΔ""")
+        chunks.extend((body, "end"))
+    chunks.append(CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)))
+    return "\n".join(chunks)
+
+
+def comparisons(directory):
+    """Replay project-11 declarations and compare with MordellPlaneCurvesReading."""
+
     # P.M10611 transfer helpers (lines 19-28, 34-59, 194-206)
     m10611_transfer = "\n".join([
         "noncomputable section",
@@ -592,13 +638,7 @@ def comparisons(directory):
     stmt = "section\n" + strip_imports(original(directory, "Statements.MordellPlaneCurves")) + "\nend\n"
     pair_literals = ",\n    ".join(f"(`{a}, `{b})" for a, b in PAIRS)
     return "\n".join([
-        m71087,
-        m10993,
-        m40876,
-        independent_records(directory),
-        m97649,
-        m92723,
-        m39105_body,
+        geometry_sources(directory),
         m10611_transfer,
         m09518_stmt,
         stmt,

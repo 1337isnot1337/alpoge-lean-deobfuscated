@@ -20,7 +20,7 @@ from check_abc import ROOT
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
 ABC_SUITES = check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
-SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", "effective-subspace", *ABC_SUITES)
+SUITES = ("mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
 HELPERS = {
@@ -135,6 +135,13 @@ def replay(suite, directory, write):
                           for mapped in table.values() for r in mapped})
         code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
         code += check_mordell.arithmetic_comparisons(directory)
+    elif suite == "mordell-geometry":
+        # Import only the mapped geometry files. Other Mordell modules
+        # also have private lemmas named val_aeval_le_one.
+        imports = sorted({r["reading_file"][:-5].replace("/", ".")
+                          for mapped in table.values() for r in mapped})
+        code = "\n".join("import " + m for m in imports + ["Lean", "Mathlib.Computability.Partrec"])
+        code += "\n" + check_mordell.whole_geometry(directory)
     elif suite == "effective-subspace":
         imports = ["EffectiveSubspace"]
         code = check_subspace.whole_modules(directory, table)

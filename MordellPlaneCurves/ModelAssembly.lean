@@ -360,7 +360,7 @@ end ChartChainRule
 geometric irreducibility and the resultant common-divisor degree bound
 `h.totalDegree + 2 * N < a * N * (N - 1)`. -/
 theorem data_of_norm_denominator_bound : ResultantDegreeBoundProp := by
-  intro K _ _ i Ω _ _ C s a l G ha h2 hF hGSpec hs hR
+  intro K _ _ i Ω _ _ C s a l G ha h2 hF hAdjoinTop hs hR
   have : FiniteDimensional AlgebraicNumbers⟮C.t⟯ Ω := C.finite
   let baseHom : BivariatePoly K →+* AlgebraicNumbers⟮C.t⟯ :=
     MvPolynomial.eval₂Hom ((algebraMap AlgebraicNumbers AlgebraicNumbers⟮C.t⟯).comp i)
@@ -374,7 +374,7 @@ theorem data_of_norm_denominator_bound : ResultantDegreeBoundProp := by
   have hAevalMapEq : ∀ P : (BivariatePoly K)[X], aeval s (P.map baseHom) = P.eval₂ ψ s :=
     fun P => by rw [aeval_def, eval₂_map, hψ]
   have htop : AlgebraicNumbers⟮C.t⟯⟮s⟯ = ⊤ :=
-    restrictScalars_eq_top_iff.1 (by rw [adjoin_adjoin_left, Set.singleton_union]; exact hGSpec)
+    restrictScalars_eq_top_iff.1 (by rw [adjoin_adjoin_left, Set.singleton_union]; exact hAdjoinTop)
   have hsi : IsIntegral AlgebraicNumbers⟮C.t⟯ s := .of_finite _ s
   have hMapEqMinpoly : G.map baseHom = minpoly AlgebraicNumbers⟮C.t⟯ s := by
     refine eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hsi) (hF.monic.map baseHom)
@@ -453,9 +453,9 @@ theorem data_of_norm_denominator_bound : ResultantDegreeBoundProp := by
     have hirr : Irreducible (G.map baseHom) := hMapEqMinpoly ▸ minpoly.irreducible hsi
     have key : ∀ P : (BivariatePoly (AlgebraicClosure K))[X],
         IsUnit P.leadingCoeff → IsUnit (P.map closureEval) → IsUnit P := by
-      intro P hu hPolySpec
+      intro P hu hMappedUnit
       have h0 : closureEval P.leadingCoeff ≠ 0 := (hu.map closureEval).ne_zero
-      have hP := natDegree_eq_zero_of_isUnit hPolySpec
+      have hP := natDegree_eq_zero_of_isUnit hMappedUnit
       rw [natDegree_map_of_leadingCoeff_ne_zero _ h0] at hP
       have hc : P.coeff 0 = P.leadingCoeff := by rw [leadingCoeff, hP]
       rw [eq_C_of_natDegree_eq_zero hP, hc]

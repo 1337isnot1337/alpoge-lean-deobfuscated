@@ -10,10 +10,10 @@ import MordellPlaneCurves.Basic
 # Branch locus bound and explicit height-bound assembly
 
 Reading edition of project 11, `P.M96308` (lines 8–189).
-Bounds the branch locus `S` of finite ramified places (`S.card ≤ 2 * δ ^ 3`) via the roots of `M.Δ`,
-bounds the resulting norm shift parameter `l ≤ 2 * δ ^ 4`, and combines the bounded integral
-model, adapted generator, integral quotient equation, and norm denominator estimates into
-`ChangeOfModelProp` (`ChangeOfModelReductionProp`).
+The set `S` of roots of the mapped polynomial `M.Δ` contains every finite branch value.
+Its size is at most `2 * δ ^ 3`, giving the shift bound `l ≤ 2 * δ ^ 4`.
+The proof of `ChangeOfModelReductionProp` derives `ChangeOfModelProp` from six inputs
+on the integral model, ramification, generator, equation, norm denominators and resultants.
 -/
 
 noncomputable section
@@ -140,12 +140,12 @@ private lemma sixth_power_height_le_two_hundredth_power (x d h : ℝ) (hx : 2 �
     (pow_le_pow_right₀ (by linarith) (by norm_num))
 
 private lemma height_with_parameter_le (x d h t : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ d) (hh : 0 ≤ h)
-    (ht0 : 0 ≤ t) (absoluteLogHeight : t ≤ (x * d + 2) ^ 14 * (h + 1) + 1) :
+    (ht0 : 0 ≤ t) (htLe : t ≤ (x * d + 2) ^ 14 * (h + 1) + 1) :
     (x + 2) ^ 6 * (h + 1 + t) ≤ (x * d + 2) ^ 200 * (h + 1) := by
   obtain ⟨hXAddTwoLe, hFourLe⟩ := scaled_base_lower_bounds x d hx hd
-  generalize x * d + 2 = X at hXAddTwoLe hFourLe absoluteLogHeight ⊢
+  generalize x * d + 2 = X at hXAddTwoLe hFourLe htLe ⊢
   have hΛ := power_fourteen_add_one_le X h (by linarith) hh
-  have hOneLeH : h + 1 ≤ X ^ 15 * (h + 1) :=
+  have hHeightLeScaled : h + 1 ≤ X ^ 15 * (h + 1) :=
     le_mul_of_one_le_left (by linarith) (one_le_pow₀ (by linarith))
   have hTwoMul : 2 * (X ^ 15 * (h + 1)) ≤ X * (X ^ 15 * (h + 1)) := by gcongr; linarith
   have e : X * (X ^ 15 * (h + 1)) = X ^ 16 * (h + 1) := by ring
@@ -160,9 +160,9 @@ private lemma height_with_parameter_le (x d h t : ℝ) (hx : 2 ≤ x) (hd : 1 �
 end HeightBounds
 
 -- Project 11 · P.M96308 · lines 133–187
-/-- Assembles the bounded integral model, adapted generator, integral quotient equation, and
-norm-denominator bounds into `ChangeOfModelProp`, bounding the branch locus
-cardinality `S.card ≤ 2 * δ ^ 3` and the data height by `(δ * finrank ℚ K + 2) ^ 200 * (H + 1)`. -/
+/-- Given the six hypotheses of `ChangeOfModelReductionProp`, construct the weighted model.
+The root bound `S.card ≤ 2 * δ ^ 3` controls the shift. The resulting data height is
+at most `(δ * finrank ℚ K + 2) ^ 200 * (H + 1)`. -/
 theorem weighted_model_of_auxiliary_results : ChangeOfModelReductionProp := by
   intro hInitialModelExists hU hAdaptedGeneratorExists hCF hShiftedNormDenominators
     hDataOfNormDenominators δ K _ _ i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
