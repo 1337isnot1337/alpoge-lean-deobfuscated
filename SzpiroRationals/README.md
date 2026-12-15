@@ -8,7 +8,9 @@ inequality as a hypothesis. A separate [application](#use-the-published-abc-proo
 places these steps in the source proof. A [separate comparison](#the-conductor-comparison)
 relates the weighted radical used here to the conductor defined in the source (`P.M72228`). Its
 identification with the conductor of the statement is not translated. No declaration of the
-comparison uses abc. It takes three local facts about Tate forms as hypotheses.
+comparison uses abc. It takes three local facts about Tate forms as hypotheses. A
+[last file](#the-bound-in-terms-of-the-conductor) bounds the invariants by the conductor under
+the abc inequality and the comparison.
 
 For an integral Weierstrass equation `W`, write `c₄`, `c₆` and `Δ` for its invariants, so that
 `c₄³ − c₆² = 1728 Δ`. For integers `x` and `k`, `weightedRadical x k` is the product over primes
@@ -168,8 +170,8 @@ factor is `∏ p ^ v_p(1728)`, which divides 1728
 declaration. It composes the two steps with `OggFormula`, `TateNormalFormExists` and
 `AdditiveDiscValuationBound` as hypotheses. The source makes the same composition in
 `P.M64755`, lines 67–74, after proving the three hypotheses by Tate's algorithm, which is not
-translated. Replacing the weighted radical by `N` in the bound above is done in the rest of
-`P.M75345` (line 21 on). That module part is also not translated here.
+translated. The [next section](#the-bound-in-terms-of-the-conductor) replaces the weighted
+radical by `N` in the bound of [the result](#the-result).
 
 ### Worked examples
 
@@ -191,6 +193,67 @@ For `y² = x³ − x`, with `c₄ = 48`, `c₆ = 0` and `Δ = 64 = 2⁶`, the on
 `a¹²` must divide `2⁶`. Under the three hypotheses, the bounds only give
 `2 ≤ f₂ ≤ 2 + v₂(1728) = 8`, so `4 ∣ N ∣ 1728 · 4 = 6912 = 2⁸ · 27`. They do not determine `f₂`.
 
+## The bound in terms of the conductor
+
+[ConductorBound.lean](ConductorBound.lean) imports the root module and
+`SzpiroRationals.ConductorComparison`. The root module does not import it.
+
+[`sizeRoot ε K N`](ConductorBound.lean#L34-L35) (`P.M66928`, lines 14–15) is
+`6 · (K · (36 N)^(1+ε))^(1/(2(1−5ε)))`, the same expression as `sizeRoot` in the statement file.
+Three lemmas of `P.M75345` describe it.
+
+* [`sizeRoot_mono`](ConductorBound.lean#L39-L47) (lines 21–30): for `0 < ε < 1/5` and
+  `1 ≤ K`, `a ≤ b` implies `sizeRoot ε K a ≤ sizeRoot ε K b`.
+* [`sizeRoot_pos`](ConductorBound.lean#L51-L56) (lines 32–38): for `1 ≤ K` and `1 ≤ a`,
+  `0 < sizeRoot ε K a`.
+* [`sizeRoot_pow_twelve`](ConductorBound.lean#L61-L70) (lines 40–49): for `ε < 1/5` and
+  `1 ≤ K`, `sizeRoot ε K a ^ 12 = 6¹² · (K · (36 a)^(1+ε))^(6/(1−5ε))`, the right side of
+  [the result](#the-result) with `a` in place of the weighted radical.
+
+[`invariantBound_of_abc_of_conductor`](ConductorBound.lean#L78-L89) assumes
+`WeightedRadicalDividesConductor`, `0 < ε`, `ε < 1/5`, `1 ≤ K` and `NaturalInequalityAt ε K`.
+For every globally minimal integral `W` with `Δ ≠ 0` and every `N` equal to
+`conductor (W.baseChange ℚ)`, it proves
+
+    max(|c₄|³, c₆², 1728 |Δ|) ≤ sizeRoot ε K N ^ 12 = 6¹² · (K · (36 N)^(1+ε))^(6/(1−5ε)).
+
+The comparison gives `1 ≤ N` and `curveWeightedRadical W ∣ N`, so
+`1 ≤ curveWeightedRadical W ≤ N`. By `sizeRoot_pow_twelve`, the bound of
+[the result](#the-result) is `sizeRoot ε K (curveWeightedRadical W) ^ 12`, and `sizeRoot_pos` and
+`sizeRoot_mono` give `sizeRoot ε K (curveWeightedRadical W) ^ 12 ≤ sizeRoot ε K N ^ 12`.
+
+This theorem is adapted. In the source, `P.M75345`, lines 63–97, `w689739` proves three
+conclusions under the comparison and a bound for the Tamagawa product (`w093067`). Lines 65–75
+prove the first one and do not use the Tamagawa bound, so the adaptation drops that hypothesis
+and the other two conclusions. Its hypotheses keep the order of the source. The comparison stays
+a hypothesis. Under `OggFormula`, `TateNormalFormExists` and `AdditiveDiscValuationBound`,
+`(conductorComparison_of_tateData hOgg hTate hAdd).1` provides it.
+
+The first conclusion is the part of `w689739` that the published statement uses.
+`P.M04824`, lines 15–25, specializes all three conclusions through `w322033` (lines 9–10), which
+applies `w190578` (`P.M56423`, lines 9–11), which applies `w689739`. Then
+`Statements.SzpiroConjectureProvedB`, lines 70–78 in the numbering of the archive, takes the
+first projection `.1` to obtain `OverRationals`. This reading does not prove `OverRationals`.
+The three local hypotheses, abc and the identification of `conductor` with the conductor of the
+statement remain separate.
+
+**For `[0, −1, 1, −10, −20]`.** Take the curve of the [worked examples](#worked-examples), with
+`max(|c₄|³, c₆², 1728 |Δ|) = max(122023936, 400320064, 278296128) = c₆² = 400320064`. Assume
+`0 < ε < 1/5`, `1 ≤ K`, `NaturalInequalityAt ε K` and the three local hypotheses. Then
+`conductorComparison_of_tateData` gives the comparison, and the worked example above argues
+that the equation is globally minimal and that `N = 11` under the same three hypotheses (both in
+this guide, not in Lean). So the theorem gives
+
+    400320064 ≤ sizeRoot ε K 11 ^ 12 = 6¹² · (K · 396^(1+ε))^(6/(1−5ε)).
+
+For `ε = 1/6` the right side is `6¹² · K³⁶ · 396⁴²`. Here `N` equals the weighted radical, so this
+is the bound of [the result](#the-result). It shows only the shape of the bound: for every
+`N ≥ 1`, `1 ≤ K` and `0 < ε < 1/5` the right side is at least `6¹² = 2176782336`, which already
+exceeds `400320064`. For `y² = x³ − x`, globally minimal by the argument above, and under the
+same hypotheses, the comparison gives `1 ≤ N` and `4 ∣ N`, hence `4 ≤ N` and
+`sizeRoot ε K 4 ≤ sizeRoot ε K N`: the bound in terms of `N` is at most as strong as the one with
+the weighted radical 4.
+
 ## Replay from the repository root
 
 ```sh
@@ -199,24 +262,26 @@ python3 scripts/check_szpiro.py ARCHIVE_DIR
 ```
 
 `ARCHIVE_DIR` contains `Arithmetic_part10of14.tar.gz`. The replay imports all of Mathlib because
-`P.M07174` does. The script compiles the six files of the four steps and the three conductor
-files with `lake env lean`, as for
+`P.M07174` does. The script compiles the six files of the four steps, the three conductor
+files and `ConductorBound.lean` with `lake env lean`, as for
 [LogGrowth](../LogGrowth/README.md), and checks that every theorem uses only `propext`,
-`Classical.choice` and `Quot.sound`. After checking all fifteen source files against the
+`Classical.choice` and `Quot.sound`. After checking all sixteen source files against the
 inventory, it replays:
 
 1. the eight source files `P.M07174`, `P.M71087`, `P.M24050`, `P.M44073`, `P.M86726`, `P.M72165`,
    `P.M15763` and `P.M63382`;
-2. lines 16–19 of `P.M75345`;
-3. lines 13–78 of `P.M72228`;
-4. lines 16–22 and 58–65 of `P.M47790`;
-5. lines 64–67 of `P.M38960`;
-6. lines 55–64 of `P.M60503`;
-7. the two source files `P.M15595` and `P.M93117`.
+2. lines 14–15 of `P.M66928`;
+3. lines 16–19 and 21–49 of `P.M75345`;
+4. lines 13–78 of `P.M72228`;
+5. lines 16–22 and 58–65 of `P.M47790`;
+6. lines 64–67 of `P.M38960`;
+7. lines 55–64 of `P.M60503`;
+8. the two source files `P.M15595` and `P.M93117`.
 
 Each excerpt is replayed in the namespace and with the open commands of its module. Line 9 of
-`P.M38960` also opens `w387988.w304991`. That namespace is not part of this replay and lines
-64–67 do not use it.
+`P.M38960` also opens `w387988.w304991`, and line 11 of `P.M66928` also opens
+`w439130.w759970`. These namespaces are not part of this replay, and the replayed lines do not
+use them.
 
 The Kodaira symbols are an inductive type, so a second declaration in the replay would be a
 different type. The script checks `P.M72228`, lines 13–21, against `KodairaSymbol` twice.
@@ -244,16 +309,20 @@ alone cannot establish that elaboration in the original project was identical.
 The text check only guards the inductive declaration and the specified words
 in `Conductor.lean`.
 
-Lean compares 67 of the 68 rows of the
-[declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 33 definitions by type and
-value, and 34 theorems by type. The 68th row, the inductive, is established by the comparison of
+Lean compares 71 of the 72 rows of the
+[declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 34 definitions by type and
+value, and 37 theorems by type. The 72nd row, the inductive, is established by the comparison of
 the two inductive declarations described above. The map covers every
 declaration of `P.M86726`, `P.M72165`, `P.M15763`, `P.M63382`, `P.M15595` and `P.M93117`.
 Without `ARCHIVE_DIR` the script checks the map against the teaching proof and runs the axiom
-audit.
+audit. The three compositions that are not source declarations,
+`explicitInvariantPowerBound_of_abcInequality`, `conductorComparison_of_tateData` and
+`invariantBound_of_abc_of_conductor`, are checked by the axiom audit only.
 
 The private lemmas of the source are public here so that their types can be compared.
-Of `P.M75345` only lines 16–19 are translated. The rest of that module (line 21 on) is not part
-of this draft. Neither are the proofs of the three local hypotheses (Tate's algorithm), the
+Of `P.M75345` lines 16–19 and 21–49 are translated, and
+`invariantBound_of_abc_of_conductor` adapts the first conclusion of `w689739`. Lines 51–97, the
+lemma `w467298` and the theorem `w689739` with its second and third conclusions, are not part of
+this draft. Neither are the proofs of the three local hypotheses (Tate's algorithm), the
 identification of `conductor` with the conductor of the statement
 (`Statements.SzpiroConjectureProvedB`, lines 29–68), the sharp statement and part A.
