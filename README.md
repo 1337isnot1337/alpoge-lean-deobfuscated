@@ -12,7 +12,7 @@
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [8,674 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (19.66%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [8,970 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (20.33%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
@@ -63,7 +63,7 @@ Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean
 
 ![Eight of ten rational abc milestones checked in Lean](.github/abc-progress.svg)
 
-The [standalone proof](RationalAbc.lean#L420-L424) still assumes uniform prime selection. The remaining work is to prove that estimate inside the teaching version and check the result against the published statement. The milestones differ greatly in size.
+The [standalone proof](RationalAbc.lean#L426-L430) still assumes uniform prime selection. The remaining work is to prove that estimate inside the teaching version and check the result against the published statement. The milestones differ greatly in size.
 
 [See all ten steps](RATIONAL_ABC_NOTES.md#standalone-teaching-draft) · [Try the example $1+8=9$](RATIONAL_ABC_NOTES.md#where-does-the-exponent-come-from) · [Trace the original modules](RATIONAL_ABC_NOTES.md#follow-the-source)
 

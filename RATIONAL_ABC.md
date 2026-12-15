@@ -23,7 +23,7 @@ apply to the original project.
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L420-L424) | Uniform prime selection implies both estimates with the original vanishing test. |
+| [The standalone theorem](RationalAbc.lean#L426-L430) | Uniform prime selection implies both estimates with the original vanishing test. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies both inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -89,7 +89,7 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 
 ## 3. From the certificate and prime selection to the radical bound
 
-The [standalone theorem](RationalAbc.lean#L420-L424) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L438-L442) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
+The [standalone theorem](RationalAbc.lean#L426-L430) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L444-L448) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
 The [membership proof](RationalAbc/Membership.lean) connects them to the radical estimate.
 
 ### Build a certificate
@@ -151,7 +151,7 @@ submodule to vanish at the Witt point determined by the integer data.
 
 ### The conditional rule estimate for one arithmetic model
 
-The [conditional moving-grid theorem](RationalAbc.lean#L467-L473) gives both the rational abc bound and the logarithmic gap. Its inputs still include an arithmetic model, a compatible unit space, the local level laws, a size construction and a grid. None of these is an existence conclusion of that theorem.
+The [conditional moving-grid theorem](RationalAbc.lean#L473-L479) gives both the rational abc bound and the logarithmic gap. Its inputs still include an arithmetic model, a compatible unit space, the local level laws, a size construction and a grid. None of these is an existence conclusion of that theorem.
 
 At one prime, take a pair of lattice expressions. The [rank calculation](RationalAbc/LocalEstimate/RankWords.lean#L79) and [evaluation identity](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L104) identify their values in the two models. Applying the same relative length function to both values gives [the same length](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L112). The models use [one residue experiment](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L83).
 

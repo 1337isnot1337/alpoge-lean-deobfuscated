@@ -1,7 +1,18 @@
 /- Reading edition
-Bounds roots of monic polynomials at each absolute value by the coefficient maximum,
-doubled in the archimedean case, and combines places to bound the height of a root by the
-coefficient height plus degree times log 2.
+P.M46334 · Why the root height bound costs [F : ℚ] log 2
+
+Divide a nonzero polynomial by its leading coefficient. This preserves both its roots
+and the projective height of its coefficient tuple (lines 167–185).
+
+At a place v write M for the largest coefficient absolute value and r for v(α).
+Monicity gives M ≥ 1. If r > 1, move the leading term to the other side of the
+degree n relation. The triangle inequality gives rⁿ ≤ M(1 + r + ⋯ + rⁿ⁻¹),
+so r − 1 < M and r ≤ 2M. The positive root of X² − X − 1 already exceeds M = 1
+at the real place. At a nonarchimedean place one term bounds the sum, giving
+rⁿ ≤ M rⁿ⁻¹ and hence r ≤ M (lines 28–82).
+
+Only the archimedean factors contribute a 2. Their total weight is the field
+degree [F : ℚ], so taking logs adds [F : ℚ] log 2 (lines 111–165).
 -/
 
 module
@@ -13,7 +24,7 @@ namespace ArithmeticCore.V.Bounded2
 
 open Height Finset Module
 
-section IndexSet
+section LocalRootBounds
 
 variable {K : Type*} [Field K]
 
@@ -60,7 +71,7 @@ theorem root_le_two_mul_iSup_abs_coeff (v : AbsoluteValue K ℝ) {N : ℕ} {c : 
     linarith
   linarith
 
-theorem nonarch_root_le_iSup_abs_coeff (v : AbsoluteValue K ℝ) (hWitness : IsNonarchimedean v)
+theorem nonarch_root_le_iSup_abs_coeff (v : AbsoluteValue K ℝ) (hNonarch : IsNonarchimedean v)
     {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K} (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) :
     max (v α) 1 ≤ ⨆ i : Fin (N + 1), v (c i) := by
   have hM := one_le_iSup_abs_coeff_of_monic v hc
@@ -69,16 +80,16 @@ theorem nonarch_root_le_iSup_abs_coeff (v : AbsoluteValue K ℝ) (hWitness : IsN
   · rw [max_eq_right hr]
     exact hM
   rw [max_eq_left hr.le]
-  have hCoeffEstimate := pow_eq_neg_sum_of_monic_relation hc h
+  have hLeadingPower := pow_eq_neg_sum_of_monic_relation hc h
   set r := v α
   rcases N with _ | N
-  · simp at hCoeffEstimate
+  · simp at hLeadingPower
   obtain ⟨i, hi, hle⟩ :=
-    hWitness.finset_image_add_of_nonempty (fun i => c i * α ^ i) (s := range (N + 1)) ⟨0, by simp⟩
+    hNonarch.finset_image_add_of_nonempty (fun i => c i * α ^ i) (s := range (N + 1)) ⟨0, by simp⟩
   have hi' : i ≤ N := by simp at hi; omega
   have hbound : r ^ (N + 1) ≤ M * r ^ N :=
     calc r ^ (N + 1) = v (α ^ (N + 1)) := (v.map_pow α _).symm
-      _ = v (∑ i ∈ range (N + 1), c i * α ^ i) := by rw [hCoeffEstimate, v.map_neg]
+      _ = v (∑ i ∈ range (N + 1), c i * α ^ i) := by rw [hLeadingPower, v.map_neg]
       _ ≤ v (c i * α ^ i) := hle
       _ = v (c i) * r ^ i := by rw [v.map_mul, v.map_pow]
       _ ≤ M * r ^ N := mul_le_mul (abs_coeff_le_iSup v c (by omega))
@@ -87,9 +98,9 @@ theorem nonarch_root_le_iSup_abs_coeff (v : AbsoluteValue K ℝ) (hWitness : IsN
   rw [pow_succ] at hbound
   nlinarith
 
-end IndexSet
+end LocalRootBounds
 
-section PrimeUnder
+section ProductOverPlaces
 
 variable {K : Type*} [Field K] [AdmissibleAbsValues K]
 
@@ -123,7 +134,7 @@ theorem mul_height_root_le_of_monic_relation {N : ℕ} {c : ℕ → K} (hc : c N
   rw [mulHeight₁_eq, mulHeight_eq hb]
   have hnn : ∀ v : AbsoluteValue K ℝ, 0 ≤ ⨆ i : Fin (N + 1), v (c i) := fun v =>
     zero_le_one.trans (one_le_iSup_abs_coeff_of_monic v hc)
-  have hMaxProd : (Multiset.map (fun v : AbsoluteValue K ℝ => max (v α) 1)
+  have hArchProduct : (Multiset.map (fun v : AbsoluteValue K ℝ => max (v α) 1)
       AdmissibleAbsValues.archAbsVal).prod ≤ 2 ^ totalWeight K *
       (Multiset.map (fun v : AbsoluteValue K ℝ => ⨆ i : Fin (N + 1), v (c i))
         AdmissibleAbsValues.archAbsVal).prod :=
@@ -148,11 +159,11 @@ theorem mul_height_root_le_of_monic_relation {N : ℕ} {c : ℕ → K} (hc : c N
   calc _ ≤ (2 ^ totalWeight K * (Multiset.map (fun v : AbsoluteValue K ℝ => ⨆ i : Fin (N + 1), v (c i))
           AdmissibleAbsValues.archAbsVal).prod) *
         ∏ᶠ v : AdmissibleAbsValues.nonarchAbsVal (K := K), ⨆ i : Fin (N + 1), (v : AbsoluteValue K ℝ) (c i) :=
-        mul_le_mul hMaxProd hnon (finprod_nonneg fun v => zero_le_one.trans (le_max_right _ _))
+        mul_le_mul hArchProduct hnon (finprod_nonneg fun v => zero_le_one.trans (le_max_right _ _))
           (mul_nonneg (by positivity) hCoeffSupProdNonneg)
     _ = _ := mul_assoc _ _ _
 
-end PrimeUnder
+end ProductOverPlaces
 
 theorem log_height_root_le_of_monic_relation {F : Type*} [Field F] [NumberField F] {N : ℕ} {c : ℕ → F}
     (hc : c N = 1) {α : F} (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) :

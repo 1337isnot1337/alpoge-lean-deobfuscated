@@ -58,12 +58,15 @@ Use the name in the first column in place of `Doubling`.
 | `ArtinHolomorphy` | [When can a product with negative powers be extended across its singularities?](ArtinHolomorphy/README.md) |
 | `SkolemZero` | [Remove a trailing zero](SkolemZero/README.md), [evaluate a padded recurrence](SkolemZero/ComputePaddedRecurrenceTerms.md) and [describe periodic zeros](SkolemZero/DescribePeriodicZeros.md). [Combine all three under explicit arithmetic bounds](SkolemZero/ReadableZeroSetRoute.md), or [decide whether any zero exists by bounded search](SkolemZero/ReadableBoundedDecisionRoute.md). For the inputs, see the [exponent bound from height estimates](SkolemZero/ExponentialZeroHeightBound.md) and [computability of the cubic coefficient](SkolemZero/CubicDiscriminantCoefficient.md). |
 | `Notes/SkolemOrderInduction` | [How can a periodic zero-set bound survive a drop in recurrence order?](Notes/SkolemOrderInduction/README.md) |
+| `Notes/SkolemCutoffComputability` | [How can the Skolem period and both cutoffs be computed from A and C?](Notes/SkolemCutoffComputability/README.md) |
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
 | `Notes/SkolemResidueGrouping` | [How are recurrence terms grouped on a residue class?](Notes/SkolemResidueGrouping/README.md) |
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
 | `Notes/BoundedVariationShift` | [How does bounded variation control vertical Laplace decay?](Notes/BoundedVariationShift/README.md) |
+| `Notes/LogJacobianRatios` | [Why does a ratio of log Jacobians survive a change of derivations?](Notes/LogJacobianRatios/README.md) |
 | `Notes/PolynomialFieldGenerator` | [How can two polynomials share a parameter that their new coordinates recover rationally?](Notes/PolynomialFieldGenerator/README.md) |
+| `Notes/CofiniteIntegralParametrization` | [How can integer curve points be recovered by integer parameters outside a finite exception?](Notes/CofiniteIntegralParametrization/README.md) |
 | `FueterPolya` | [How can a radical bound rule out a collision of weighted odd powers?](FueterPolya/README.md) |
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
 | `ZilberPink` | [How do finitely many optimal subvarieties give a finite cover of atypical ones?](ZilberPink/README.md) |
@@ -71,6 +74,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/DominantTermLowerBound` | [Why does the dominant-term lower bound use the generated field?](Notes/DominantTermLowerBound/README.md) |
 | `Notes/ProjectiveTriples` | [How can a matrix send three projective points to three prescribed targets?](Notes/ProjectiveTriples/README.md) |
 | `Notes/FiniteIntegralFibres` | [How can a finite integral fibre be separated by one element?](Notes/FiniteIntegralFibres/README.md) |
+| `Notes/UnitDerivatives` | [Why is the logarithmic derivative bounded by one?](Notes/UnitDerivatives/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
 | `Notes/SharedSelection` | [How does one prime-selection bound serve abc, Roth and the Subspace Theorem?](Notes/SharedSelection/README.md) |
@@ -87,11 +91,13 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/CubicDiscriminantBound` | [Why does a generating tuple give a cubic discriminant bound?](Notes/CubicDiscriminantBound/README.md) |
 | `Notes/MahlerDiscriminant` | [How can one product cancellation prove the Mahler discriminant bound?](Notes/MahlerDiscriminant/README.md) |
 | `Notes/RootFreeMahler` | [How do two root-free blocks force a Mahler obstruction?](Notes/RootFreeMahler/README.md) |
+| `Notes/ConsecutiveSquareRigidity` | [How can a powerful-value obstruction force consecutive squares?](Notes/ConsecutiveSquareRigidity/README.md) |
 | `Notes/TensorPowers` | [Why does a polynomial degeneration give a valuation inequality?](Notes/TensorPowers/README.md) |
 | `Notes/RationalBoxes` | [How can one polynomial encode a tuple of rationals?](Notes/RationalBoxes/README.md) |
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
+| `Notes/NumberFieldHeightExtension` | [How does logarithmic tuple height scale under a field extension?](Notes/NumberFieldHeightExtension/README.md) |
 | `Notes/PathHeight` | [How much height can a detour add?](Notes/PathHeight/README.md) |
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
 | `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |

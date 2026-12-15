@@ -215,6 +215,9 @@ import RationalAbc.Lifts.NormalizedAverage
 import RationalAbc.Lifts.RationalApproxStep
 import RationalAbc.Lifts.ResidueCongruenceStep
 import RationalAbc.Lifts.ModelComparison
+import RationalAbc.Lifts.EnergyStepCore
+import RationalAbc.Lifts.InitialBoxComparison
+import RationalAbc.Lifts.TowerEquivariance
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
@@ -326,6 +329,9 @@ import RationalAbc.LocalEstimate.SlopeWindows
 import RationalAbc.LocalEstimate.DefectProducts
 import RationalAbc.LocalEstimate.SourceMotion
 import RationalAbc.LocalEstimate.MovedEndpoints
+import RationalAbc.LocalEstimate.DoubleTransfer
+import RationalAbc.LocalEstimate.ResidueJetLimits
+import RationalAbc.LocalEstimate.ResidueIntegrals
 import RationalAbc.ThreeNodeResponse
 
 /-!
