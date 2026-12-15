@@ -12,7 +12,7 @@ The normal form agrees with the raw product where every factor is nonzero.
 At a zero of a factor the raw value can be wrong: $z z^{-1}$ evaluates
 to $0$ at zero in Lean, but its analytic extension is $1$.
 
-Source: Alpöge, Anonymous and Claude, project-zeros,
+Source: published archive, project-zeros,
 [P.M30959](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html),
 lines 15–58 (`w725925`). The [reversible proof](../Edition/P/Zeta/E/EntireIntegerPowerProduct.lean)
 names it `exists_entire_prod_zpow`. The theorem type is unchanged;
@@ -42,3 +42,5 @@ python3 scripts/check.py
 The teaching module imports only Mathlib. The checker compares the full
 types, audits the exact three standard axioms for both proofs, and rejects
 any transitive call to the original theorem. The source checks do not run Lean.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49500373042) passed the exact type and dependency check.
