@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the scale, residual, budget and tower error terms from a nonexceptional valuation
-bound and combines these estimates with order sums to prove the lift combination step.
+Use the lift parameter conditions to bound the box error and the cost of transferring the lift. Combine
+these bounds with the log house estimate and the order sums to prove the lift combination step.
 -/
 
 import P.NumberFields.B.BoundedSlopeProofDependencies
@@ -52,14 +52,14 @@ private theorem cubic_residual_eta_le_one (hN : L.ParameterConditions) : 8 * (L.
   unfold IntervalDimensionModel.translateWitt at h
   nlinarith [Real.sqrt_nonneg (8 * (L.S.depth5 : ℝ) * L.S.η)]
 
-private theorem ten_le_J (hN : L.ParameterConditions) : (L.U : ℝ) ^ 36 * (1 + L.U) ≤ L.J :=
+private theorem scale_pow_mul_one_add_le_J (hN : L.ParameterConditions) : (L.U : ℝ) ^ 36 * (1 + L.U) ≤ L.J :=
   le_trans (mul_le_mul_of_nonneg_left (by linarith [hN.size.2.2.1, hN.size.2.2.2])
     (pow_nonneg (by linarith [hundred_le_scale hN]) 36)) hN.size.1
 
 private theorem one_le_J (hN : L.ParameterConditions) : 1 ≤ L.J := by
   have hu := hundred_le_scale hN
   have h₁ : (1 : ℝ) ≤ (L.U : ℝ) ^ 36 := one_le_pow₀ (by linarith)
-  nlinarith [ten_le_J hN]
+  nlinarith [scale_pow_mul_one_add_le_J hN]
 
 private theorem top_nonneg (hN : L.ParameterConditions) : 0 ≤ L.top := by
   have := one_le_J hN
@@ -226,7 +226,7 @@ private theorem top_add_house_errors_le_pow_mul_top (hN : L.ParameterConditions)
 private theorem log_house_add_pow_add_one_le_three_mul_J (hN : L.ParameterConditions) {s : A.CoordPolynomial} (hs : logHouse s ≤ 2 * L.J) :
     logHouse s + (L.U : ℝ) ^ 13 + 1 ≤ 3 * L.J := by
   have hu := hundred_le_scale hN
-  have hIndexJ := ten_le_J hN
+  have hIndexJ := scale_pow_mul_one_add_le_J hN
   have h₁ : (L.U : ℝ) ^ 13 ≤ (L.U : ℝ) ^ 36 := pow_le_pow_right₀ (by linarith) (by norm_num)
   have h₂ : (1 : ℝ) ≤ (L.U : ℝ) ^ 36 := one_le_pow₀ (by linarith)
   have h₃ : 0 ≤ (L.U : ℝ) ^ 36 * L.U := by positivity

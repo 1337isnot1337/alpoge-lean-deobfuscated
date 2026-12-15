@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that the product Gauss valuation condition for two embeddings into a valued field is
-symmetric, transfers Gauss unit families, and yields linear disjointness when the
-valuation is suitably normalized.
+For compatible valuations, prove that preservation of orthonormality is
+symmetric and that Gauss tuples transfer to the other field. Given a sharp
+frame, apply the compositum criterion to deduce linear disjointness.
 -/
 
 module
@@ -58,7 +58,7 @@ private theorem symm (hw : isValueCompatible s w) (f : PreservesOrthonormality s
   rw [map_smul, hSmulEq, map_inv₀, hd, inv_mul_cancel₀ d₀.ne'] at this
   exact this.false
 
-private theorem orthonormal_map_of_scalar_extension (f : PreservesOrthonormality s w a b) {g : ℕ} {T : Fin g → F} (h : IsGaussValuation s.v (segmentPoint w a) T) :
+private theorem isGaussUnitVia_of_preservesOrthonormality (f : PreservesOrthonormality s w a b) {g : ℕ} {T : Fin g → F} (h : IsGaussValuation s.v (segmentPoint w a) T) :
     isGaussUnitVia b w (a ∘ T) := by
   classical
   let _ := (b : E →+* Ω).toAlgebra
@@ -88,12 +88,12 @@ private theorem orthonormal_map_of_scalar_extension (f : PreservesOrthonormality
 
 public theorem gauss_product_properties_hold : GaussSymmetryStep := by
   intro _ hD F E Ω _ _ _ _ _ _ a b s w hw f
-  refine ⟨symm hw f, fun _ _ => orthonormal_map_of_scalar_extension f, fun g ⟨T, h⟩ => ?_⟩
+  refine ⟨symm hw f, fun _ _ => isGaussUnitVia_of_preservesOrthonormality f, fun g ⟨T, h⟩ => ?_⟩
   let _ := (b : E →+* Ω).toAlgebra
   have := IsScalarTower.of_algebraMap_eq (R := AlgebraicNumbers3) (S := E) (A := Ω) fun c => (b.commutes c).symm
   have := h.frame.basis.2
   refine hD AlgebraicNumbers3 F E Ω a g T inferInstance (algebraicIndependent_iff.2 fun P hP => ?_)
-  have := orthonormal_map_of_scalar_extension f h.auxiliaryValue2 P
+  have := isGaussUnitVia_of_preservesOrthonormality f h.auxiliaryValue2 P
   rw [hP, map_zero, eq_comm, ← bot_eq_zero, Finset.sup_eq_bot_iff] at this
   exact MvPolynomial.ext _ _ fun d => by_contra fun ne => ne (by simpa using this d (MvPolynomial.mem_support_iff.2 ne))
 

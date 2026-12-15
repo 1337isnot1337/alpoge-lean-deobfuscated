@@ -1,7 +1,7 @@
 /- Reading edition
-Compares generic fibres of integral support data with their reductions modulo primes.
-Bounds the squared distance by volume differences of sections, then assembles the fibre
-reduction estimates.
+Compare generic fibres with their reductions. A bound on relative evaluation in
+each row gives a bound on the squared distance in terms of the increases in the
+dimensions of the section spaces after reduction.
 -/
 
 import P.NumberFields.A.ArithmeticJetReductionStatementsPart2

@@ -1,6 +1,6 @@
 /- Reading edition
-Uses approximate shift units and conjugation between depths to bound the discrepancy
-between inverse Frobenius tensor words at depths D′ ≥ D by c/pᴰ.
+Conjugate inverse Frobenius tensor words between depths using approximate shift units.
+For each word, the error is at most c/pᴰ for all sufficiently large D and every D′ ≥ D.
 -/
 
 import P.NumberFields.O.OddPrimeOrbitWordEstimateConditionsPart2
