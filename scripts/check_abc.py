@@ -31,6 +31,15 @@ run_cmd do
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.extract_irreducible_factor,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
+      ``Elimination.irreducible_has_nonzero_partial,
+      ``Elimination.homogeneous_lift_from_level_zero,
+      ``Elimination.coeff_restrictToCoordinate, ``Elimination.prime_nsmul_singleCoordinateFamily,
+      ``Elimination.eval_singleCoordinate_expand, ``Elimination.multiplicative_eval_nsmul,
+      ``Elimination.coeff_prime_shift, ``Elimination.eval_above_depth,
+      ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
+      ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
+      ``Elimination.finite_weight_sublevel,
       ``Elimination.le_saturation,
       ``Elimination.mem_saturation_of_smul,
       ``Elimination.exists_dependent_iterate,
@@ -240,8 +249,18 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (43, 46), (70, 73), (86, 86), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (64, 68), (70, 73), (86, 86), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        # Compare original theorem headers, not the archived proof bodies.
+        "section",
+        original(directory, "P.M19582", (13, 13)),
+        original(directory, "P.M19582", (15, 15)).replace("theorem w453686", "example").strip()
+            + " RationalAbcReading.Elimination.finite_weight_sublevel hw T",
+        original(directory, "P.M19582", (18, 20)).replace("theorem w574760", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.weighted_simplex_lower_bound hw hT",
+        original(directory, "P.M19582", (26, 28)).replace("theorem v708517", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.weighted_simplex_upper_bound hw hT",
+        "end",
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -286,6 +305,11 @@ example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+example : @v696127 = @ClosedCoordinateSupport := rfl
+example : w794885 = DerivativePreservesClosedSupport := rfl
+example : w794885 := derivative_preserves_closed_support
+example : w560482 = HomogeneousLiftFromLevelZero := rfl
+example : w560482 := homogeneous_lift_from_level_zero
 end
 """,
     ])
