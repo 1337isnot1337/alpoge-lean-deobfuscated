@@ -201,6 +201,20 @@ run_cmd do
       ``Lifts.HadamardSpace.exists_geodesic, ``Lifts.HadamardSpace.cn_inequality,
       ``Lifts.MetricCone.coneInner_le_mul_coneNorm, ``Lifts.MetricCone.coneInner_smul_left,
       ``Lifts.four_mul_dist_half_sq, ``Lifts.dist_half_smul_le, ``Lifts.half_scale_distance,
+      ``Lifts.stepDecay_bounds,
+      ``Lifts.inverse_fifth_le_one_div_sixteen,
+      ``Lifts.stepDecay_error_bounds,
+      ``Lifts.stepDecay_residual_bound,
+      ``Lifts.two_mul_le_tenth_pow,
+      ``Lifts.scale_width_bounds,
+      ``Lifts.prime_scale_bounds,
+      ``Lifts.scale_count_le_lam,
+      ``Lifts.scale_count_ratio_bounds,
+      ``Lifts.scale_inverse_weight_le,
+      ``Lifts.scale_ceiling_error_le,
+      ``Lifts.scale_sqrt_ratio_bounds,
+      ``Lifts.scale_ratio_bounds,
+      ``Lifts.scale_ratio_bounds_of_pow,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_grids_and_rules,
@@ -1528,6 +1542,29 @@ end
     ])
 
 
+def lift_scale_comparisons(directory):
+    """Test the arithmetic at the archived decay, count and total weight."""
+    return "\n".join([
+        "noncomputable section\nnamespace LiftScaleComparison",
+        "open scoped NNReal\nopen RationalAbcReading.Lifts",
+        original(directory, "P.M54950", (21, 23), (27, 27)),
+        original(directory, "P.M19989", (11, 11)).replace("private theorem w727832", "example")
+            .strip().removesuffix("by") + " (stepDecay_bounds ht).1",
+        original(directory, "P.M19989", (18, 18)).replace("private theorem w750115", "example")
+            + "  (stepDecay_bounds ht).2",
+        """
+example {t lam : ℝ} (ht : 4 ≤ t) (h : t ^ 20 ≤ lam) :
+    ((w124642 t + 2 : ℕ) : ℝ) ≤ lam := scale_count_le_lam ht h
+
+example (t : ℝ) : 1 ≤ ((w124642 t : ℝ) + 2) / (v333875 t : ℝ) ∧
+    ((w124642 t : ℝ) + 2) / (v333875 t : ℝ) ≤ 2 := by
+  simpa [v333875] using scale_count_ratio_bounds (w124642 t)
+end LiftScaleComparison
+end
+""",
+    ])
+
+
 def metric_lifts_comparisons(directory):
     """Check both metric structures, then the geodesic, radial and half-scale declarations.
 
@@ -1645,7 +1682,7 @@ def comparisons(directory):
     )
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       saturation_comparisons(directory),
-                      metric_lifts_comparisons(directory),
+                      metric_lifts_comparisons(directory), lift_scale_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       coordinate_isolation_comparisons(directory),
