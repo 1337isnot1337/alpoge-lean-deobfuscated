@@ -1,6 +1,18 @@
 /- Reading edition
-Combines the discriminant bound on norms of nonzero codifferent elements with the house
-bound on the field norm to obtain a house lower bound.
+P.M70444 · Why can a nonzero element of the codifferent not be small?
+
+Let x ≠ 0 and let Tr(x·a) be an integer for every algebraic integer a of F. Then x lies in
+the codifferent, the inverse of the different 𝔇 (source lines 7–14). So x·𝔇 is contained in
+the ring of integers and is a nonzero integral ideal J (lines 23–33). The norm of 𝔇 is |Δ|,
+the absolute discriminant, and taking norms gives |N(x)|·|Δ| = N(J) ≥ 1 (lines 34–39).
+
+On the other side |N(x)| is a product of d absolute values |σ(x)|, hence at most
+house(x)^d (lines 41–53). Together house(x)^d ≥ 1/|Δ|. Taking logarithms and dividing by d
+gives house(x) ≥ e^(−L) with L = log|Δ|/d (lines 64–74).
+
+For F = ℚ(√5) and x = 1/√5 both sides are equal: Δ = 5, d = 2, and e^(−L) = 1/√5.
+
+P.M00156 uses this as a gap: an element of the codifferent with house below e^(−L) is 0.
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2

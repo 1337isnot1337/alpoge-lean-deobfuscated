@@ -1,6 +1,31 @@
 /- Reading edition
-Formulates house, ideal counting and trace approximation bounds and combines them with a
-multiplier ideal criterion to obtain a bounded multiplier.
+P.M89471 · One multiplier that detects every good approximation to a trace dual lattice
+
+Notation for this chain. F is a number field of degree d with discriminant Δ, and
+L = log|Δ|/d. The house of x is the largest |σ(x)| over the embeddings σ of F in ℂ. For
+algebraic integers b₁, …, b_d let b* be the set of g with Tr(g·bᵢ) ∈ ℤ for all i. Taking all
+algebraic integers in place of the bᵢ gives the codifferent, which lies in b*.
+
+The goal is traceDualMultiplierStatement, stated in P.M67895. Its hypotheses are G ≥ 1,
+house bᵢ ≤ 2G, a dual basis b'ⱼ for the trace form with G · house b'ⱼ ≤ 4, the bound
+D ≥ 2 log(2dG) + 2(log(3c) + L) + 5 with c = 2d²·e^L, and 0 < ε ≤ e^(−9D).
+
+It gives one algebraic integer s of house at most R = e^(7D) with this property. Whenever g
+lies in b* and s·g is within ε of b* (the distance is measured by the house), there is a y in
+F for which the algebraic integers x with x·y in the codifferent form a nonzero ideal I, and
+log N(I) + Σ m_w log⁺(R |g − y|_w / ε) ≤ d·D. Here w runs over the infinite places, and m_w
+is 1 for a real and 2 for a complex place.
+
+Six inputs are stated here (source lines 7–40), each proved in its own module:
+- a nonzero element of the codifferent has house at least e^(−L) (P.M70444);
+- hence all small s with s·g near the codifferent share one y and one ideal (P.M00156);
+- approximations to b* are counted by approximations to the codifferent (P.M16530);
+- an ideal has few elements in a box (P.M10523);
+- b* is covered by few cosets of the codifferent (P.M65762);
+- there are many algebraic integers of bounded house (P.M34405).
+
+P.M28774 compares the two sides of the count and finds s. The theorem of this file only
+applies that result to the six inputs (lines 45–48).
 -/
 
 import P.NumberFields.I.IntegralPresentationsAndPolynomialJets

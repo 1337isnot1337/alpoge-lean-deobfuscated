@@ -1,6 +1,29 @@
 /- Reading edition
-Establishes closure properties of trace integrality and bounds the number of small
-algebraic integers satisfying an approximation condition using finite representatives.
+P.M28774 · Comparing two counts to find the multiplier
+
+This module proves the last step of the chain described in P.M89471, with R = e^(7D) and the
+notation from there. Let T be the set of at most A^d coset representatives from P.M65762,
+A = 2dG. Call t in T bad if it has no y and I with
+log N(I) + Σ m_w log⁺(R |t − y|_w / ε) ≤ d·D.
+
+Few multipliers for one bad t (source lines 116–184). Count the s of house at most R/2 for
+which s·t is within ε of b*. By P.M16530 there are at most |T| times as many as s of house at
+most R with s·t within 2ε of the codifferent. By P.M00156 all of the latter lie in one ideal
+I and satisfy |s|_w·|t − y|_w ≤ 2ε. This needs 8Rε < e^(−L), which follows from ε ≤ e^(−9D)
+and D ≥ 2L + 5 (lines 56–65). With |s|_w ≤ R one gets
+|s|_w ≤ ρ_w = 2R·exp(−log⁺(R |t − y|_w / ε)) (lines 44–54). Since t is bad, the product of
+the ρ_w^(m_w) divided by N(I) is at most (2e^(6D))^d (lines 151–173), and P.M10523 leaves at
+most (1 + 8e^(6D))^d values of s.
+
+Many candidates (lines 201–248). All bad t together exclude at most
+|T|²·(1 + 8e^(6D))^d ≤ (A²(1 + 8e^(6D)))^d multipliers. By P.M34405 at least (R/(8c))^d
+algebraic integers have house at most R/2, where c = 2d²·e^L. The second number is larger:
+the lower bound for D gives e^D ≥ e⁵·A²·(3c)² (lines 67–92), and R = e^D·e^(6D). So some s
+has s·t farther than ε from b* for every bad t.
+
+From T to all of b* (lines 249–271). Let g lie in b* with s·g within ε of b*, and choose t in
+T with g − t in the codifferent. Then s·(g − t) lies in b*, so s·t is within ε of b* and t is
+not bad. Its approximation y, moved to y + (g − t), serves g with the same ideal I.
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2
