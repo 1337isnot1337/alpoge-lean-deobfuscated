@@ -50,3 +50,5 @@ The checker compares the original predicate by definitional equality, the
 entire statement by `rfl`, and the proof's standard axioms and independence
 from the original theorem. This builds a single Edition target for comparison
 (25 Edition modules in its closure), not the overall height theorem.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49505553697) passed the exact type, standard-axiom and proof-dependency checks.
