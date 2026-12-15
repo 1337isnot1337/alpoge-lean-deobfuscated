@@ -39,7 +39,8 @@ import P.M71915
 import P.M41983
 import P.M79209
 import P.M56764
-import P.M75696
+import P.M54950
+import RationalAbc.Lifts.HalfScaleDistance
 import P.M46390
 import P.M40305
 import P.M87242
@@ -132,7 +133,6 @@ open w439130.E.w999802 renaming
 open w439130.E.w969710 renaming
   w734085 → LiftFamily,
   w554582 → assemble_lifts,
-  w775235 → half_scale_distance,
   w108575 → choose_test_family,
   w164158 → tail_distance,
   v094498 → line_estimates,
@@ -150,6 +150,16 @@ open w439130.E.w969710 renaming
   w354107 → small_size_lifts,
   w908942 → induct_on_size,
   w199827 → conclude_lift_family
+
+-- Project 11 · P.M54950 · lines 47–48
+-- Specialize the metric bound to the filtration space. The two instances
+-- come from P.M44585, lines 17–32, with precisely the same zero and action.
+theorem half_scale_distance : w439130.E.w969710.w753329 := by
+  intro p _ _ V x y e c hd hc hx
+  letI : Lifts.HadamardSpace V.M.F := ⟨w357961.v767560.w323410⟩
+  letI : Lifts.MetricCone V.M.F :=
+    ⟨w357961.w903466.zero_smul', w357961.w903466.w889043, w357961.w903466.w373261⟩
+  exact Lifts.half_scale_distance x y e c hd hc hx
 
 -- Project 11 · P.M98521 · lines 65–84
 theorem provide_lifts : LiftFamily := by

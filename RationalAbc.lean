@@ -54,6 +54,7 @@ import RationalAbc.Elimination.TopCoordinateSupport
 import RationalAbc.Elimination.NegativeDigitFiltration
 import RationalAbc.Elimination.GridVanishingTransport
 import RationalAbc.Elimination.GridExtensionCore
+import RationalAbc.Lifts.HalfScaleDistance
 import RationalAbc.UniformTransfer
 
 /-!
