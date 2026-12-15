@@ -18,7 +18,7 @@ theorem radical_bound_of_uniform_selection : RadicalBoundOfUniformSelection := b
       (PolynomialElimination.certificateDegreeBound 2 (depth j) (ambientDegree j)) :=
     cert _ _ _ (5 * scaleParameter j) _ _ hT hDepthPos (by omega) (by unfold ambientDegree; omega)
       (params (depthExponent j) (scaleParameter j) hunit)
-  have hBAtDepthSucc := hB (PointIndex (rankParameter j)) (Fin 3) (IndexSet (rankParameter j)) (depth j + 1) 2
+  have hBAtDepthSucc := hB (PointIndex (rankParameter j)) (Fin 3) (StageFactorIndex (rankParameter j)) (depth j + 1) 2
     (3 * rankParameter j + 5) (size j)
     (by simp [Fintype.card_sum, Fintype.card_prod]; omega)
     (by simp)

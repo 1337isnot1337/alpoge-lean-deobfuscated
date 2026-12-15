@@ -25,7 +25,7 @@ private theorem ev_frobenius_lift_integer_witt_point {ι : Type} (p : ℕ) [Fact
 private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : PointAndWeightBounds) (hKBound21 : SecondStageMembership)
     {j r m D N κ k B a b c : ℕ} (hj : 0 < j) (hr : 0 < r) (hm : 1 ≤ m) (hDN : 2 * D ≤ N) (hG : DegreeBalance j r m D N)
     (hk : minimumSize r N κ ≤ k) (hB : 2 ≤ B) (hC : HasCertificate r m D N κ)
-    (hSmallPoint : PrimeSelectionBound (PointIndex r) (Fin 3) (IndexSet r) (m + 1) 2 k B B)
+    (hSmallPoint : PrimeSelectionBound (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B)
     (ha : 0 < a) (hab : a ≤ b) (hCoprime29 : a.Coprime b) (hc : a + b = c) (hBc : (B : ℝ) ≤ Real.log c)
     (hLogUpperBound : Real.log (StatementData.abcRadical (a * b * c)) ≤ (1 - 1 / j) * Real.log c) : False := by
   have hL : 2 ≤ Real.log c := le_trans (by exact_mod_cast hB) hBc
