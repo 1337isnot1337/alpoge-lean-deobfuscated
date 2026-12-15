@@ -3,7 +3,7 @@ import Integration.LocalParameters
 import Integration.LocalGeometry
 import Integration.LocalArithmetic
 import Integration.CellRepresentation
-import P.M77216
+import Integration.CombineLocalBounds
 import Integration.LiftWeightBounds
 import Integration.ThresholdExtension
 import Integration.ApproximateLifts
@@ -55,7 +55,8 @@ composes the trace with a finite grid lift. Integration.UniformLiftScale
 chooses a scale independently of the space and the cell grid. Integration.CellRepresentation
 groups the fine labels and constructs the Witt polynomial action on cells.
 Integration.ThresholdExtension adds the threshold filtration and its tail
-bound. The final comparison comes from project 11.
+bound. Integration.CombineLocalBounds applies the two relative
+length estimates at the common scale and checks the normalized bounds.
 -/
 
 namespace RationalAbcReading.Original
@@ -64,10 +65,6 @@ open w439130.w873140 renaming
   w779380 → LocalEstimateAt,
   w885786 → originalAuxiliaryHeight,
   w810608 → assembleLocalEstimate
-
--- Source references follow the argument order of the constructor.
-open w439130.w873140 renaming
-  w081014 → combineLocalBounds             -- P.M77216, line 86
 
 -- Project 11 · P.M02305 · lines 28–31
 theorem local_estimate : LocalEstimateAt originalAuxiliaryHeight :=
