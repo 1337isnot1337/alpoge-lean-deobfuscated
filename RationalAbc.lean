@@ -116,6 +116,8 @@ import RationalAbc.Lifts.LineAndBoxInit
 import RationalAbc.Lifts.PreScalingAndIter
 import RationalAbc.Lifts.NormalizedAverageDistance
 import RationalAbc.Lifts.NormalizedAverage
+import RationalAbc.Lifts.RationalApproxStep
+import RationalAbc.Lifts.ResidueCongruenceStep
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
