@@ -35,6 +35,16 @@ class EvidenceTest(unittest.TestCase):
         self.mapped[0]["source_line"] = "4"
         self.assertNotEqual(before, digest())
 
+    def test_transitive_helper_requires_replay(self):
+        (self.root / "Reading.lean").write_text("import Helper\nimport Mathlib\n")
+        (self.root / "Helper.lean").write_text("import Detail.Lemma\n")
+        (self.root / "Detail").mkdir()
+        leaf = self.root / "Detail/Lemma.lean"
+        leaf.write_text("theorem result : True := trivial")
+        before = verification.fingerprint("source", self.mapped, "review")
+        leaf.write_text("theorem result : True := by trivial")
+        self.assertNotEqual(before, verification.fingerprint("source", self.mapped, "review"))
+
     def test_duplicate_reviews_cannot_inflate_progress(self):
         note = "| P.M12345 | A proof note |\n"
         (self.root / "VERIFICATION.md").write_text(note * 2)

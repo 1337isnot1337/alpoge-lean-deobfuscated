@@ -85,7 +85,7 @@ theorem evalWitt_single {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] [Algebr
   exact DFunLike.congr_fun h Q
 
 -- Shows by induction on the exponent multi-index that retargeting a monomial
--- preserves weighted homogeneity and total weight.
+-- sends a monomial to zero or to a homogeneous monomial of the same weight.
 theorem retarget_monomial_exactWeight (p : ℕ) [Fact p.Prime] (j : Fin 2) (v : Fin 3)
     (I : WittMultiIndex (constantDepth 2 (m + 1))) :
     singleCoordHom (K := K) m j v (monomial I 1) ∈ exactWeight p (fun _ : Fin 3 => m + 1) K 1 (indexWeight p 1 I) := by
@@ -113,9 +113,9 @@ open SingleCoordinate
 
 
 -- Project 11 · P.M12917 · lines 62–148
--- Proves that a bounded-weight polynomial with sufficient vanishing order lies in
--- the product of the lifted factor-plus-relations submodule and the degree-k weight
--- space.
+-- Assuming the coordinate substitution and evaluation bounds, sufficient vanishing
+-- puts the bounded-weight polynomial in the product of the lifted factor-plus-relations
+-- submodule and the degree-k weight space.
 theorem factor_membership : FactorMembershipReduction := by
   classical
   intro hparam_sub hev_bounds p _ K _ r m N G k v e g P hk hP hvanish hg

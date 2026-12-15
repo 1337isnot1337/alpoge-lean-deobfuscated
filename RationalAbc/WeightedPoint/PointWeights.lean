@@ -7,7 +7,7 @@ import RationalAbc.WeightedPoint.Basic
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M53227.
 
 Assume the ordered coprime triple a + b = c violates the strict logarithmic
-bound. For each entry xᵥ, a factorization lemma gives a remainder Wᵥ and
+bound. For each entry xᵥ, assume the factorization provides a remainder Wᵥ and
 pairwise coprime bases Uᵥₑ with xᵥ = Wᵥ ∏ₑ Uᵥₑ^(e+1). Together with a and b
 these coordinates make all three relation polynomials vanish.
 

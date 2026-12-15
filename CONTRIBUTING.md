@@ -45,7 +45,7 @@ To reproduce the 360 block comparisons, run `python3 scripts/align.py ARITHMETIC
 
 Start with a whole source module in the [teaching table](PROGRESS.md#teaching-translations-by-source-module). Check the explanation against the hypotheses and proof, including the private lemmas. Add a short note to [the verification guide](VERIFICATION.md) describing the main step. Only list modules covered by a complete comparison table.
 
-Run the matching replay, for example `python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR --record`. This builds the translations, compares their declarations and checks every mapped axiom dependency before writing [the results](data/checked.tsv). Mark each reviewed row in the teaching table and update both progress counts. If a checked file changes, review the affected explanations and rerun its replay. A passing source-only check confirms the recorded inputs still match. Lean runs separately.
+Run the matching replay, for example `python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR --record`. This builds the translations, compares their declarations and checks every mapped axiom dependency before writing [the results](data/checked.tsv). Run `python3 scripts/update_progress.py` to mark the reviewed rows, update the counts and redraw the teaching progress bar. Run this command whenever you add a whole-file translation, too. If a checked file changes, review the affected explanations and rerun its replay. A passing source-only check confirms the recorded inputs still match. Lean runs separately.
 
 ## Report what you checked
 
