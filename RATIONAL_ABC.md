@@ -8,7 +8,11 @@ The hardest inputs concern what the polynomial can do and what the prime must av
 
 This guide follows project 11 of the Alpöge–Anonymous–Claude release.
 [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved)
-apply to the original project. The standalone teaching proof now [reduces both conclusions to the sampled rule estimate](RationalAbc/RuleRescaling.md#two-estimates-must-use-the-same-lengths). Its local length theorem assumes a witness. Constructing witnesses that meet the arithmetic rules remains open. The full renamed project and the optional integration draft are tracked separately.
+apply to the original project.
+
+**The renamed proof passed Lean.** All 2,511 modules compiled. The [entry check](EntryPoints/README.md#checking-an-entry) compared both the renamed theorem and the reader’s entry to the published statement and found only the three standard axioms. This check leaves the interpretation of the statement open.
+
+**The standalone teaching proof is in progress.** It now [reduces both conclusions to the sampled rule estimate](RationalAbc/RuleRescaling.md#two-estimates-must-use-the-same-lengths). Its local length theorem assumes a witness. Constructing witnesses that meet the arithmetic rules remains open. The full renamed project and the optional integration draft are tracked separately.
 
 ## Three ways to enter the proof
 
