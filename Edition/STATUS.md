@@ -16,12 +16,12 @@ A statement split across several projects needs every part. Follow a statement l
 | [AbcInequalityRelative · B](../Guides/AbcInequalityRelative.md) | project-02 | 2,096 / 3,475 | In progress |
 | [ArtinHolomorphy](../Guides/ArtinHolomorphy.md) | project-zeros | 6 / 6,392 | In progress |
 | BogomolovMiyaokaYau | project-02 | 2,071 / 8,257 | In progress |
-| BombieriLangConjecture · A | project-05 | 2,069 / 3,503 | In progress |
-| BombieriLangConjecture · B | project-01 | 2,063 / 3,418 | In progress |
-| BombieriLangHeights · A | project-04 | 2,092 / 6,203 | In progress |
-| BombieriLangHeights · C | project-05 | 2,069 / 3,503 | In progress |
-| BombieriLangHeights · D | project-09 | 2,069 / 4,235 | In progress |
-| BombieriLangHypersurface | project-04 | 2,088 / 5,859 | In progress |
+| [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 2,069 / 3,503 | In progress |
+| [BombieriLangConjecture · B](../Guides/BombieriLangConjecture.md) | project-01 | 2,063 / 3,418 | In progress |
+| [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 2,092 / 6,203 | In progress |
+| [BombieriLangHeights · C](../Guides/BombieriLangHeights.md) | project-05 | 2,069 / 3,503 | In progress |
+| [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 2,069 / 4,235 | In progress |
+| [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 2,088 / 5,859 | In progress |
 | [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 2,512 / 3,011 | In progress |
 | [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6 / 6,402 | In progress |
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6 / 6,402 | In progress |
@@ -32,7 +32,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 2,098 / 4,263 | In progress |
 | EffectiveRidout | project-03 | 2,095 / 3,003 | In progress |
 | [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,510 / 2,564 | In progress |
-| EffectiveShafarevich | project-02 | 2,066 / 3,268 | In progress |
+| [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 2,066 / 3,268 | In progress |
 | [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,510 / 2,716 | In progress |
 | ErdosSzemeredi | project-03 | 2,100 / 3,736 | In progress |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 6 / 3,707 | In progress |
@@ -49,8 +49,8 @@ A statement split across several projects needs every part. Follow a statement l
 | SerreUniformityQuestion · WB | project-04 | 2,101 / 3,993 | In progress |
 | SerreUniformityQuestion · WC | project-08 | 2,103 / 3,446 | In progress |
 | SerreUniformityQuestion · WD | project-07 | 2,101 / 3,480 | In progress |
-| ShafarevichVarieties · A | project-01 | 2,153 / 5,781 | In progress |
-| ShafarevichVarieties · B | project-01 | 2,166 / 7,391 | In progress |
+| [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 2,153 / 5,781 | In progress |
+| [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 2,166 / 7,391 | In progress |
 | [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 2,103 / 7,575 | In progress |
 | [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,065 / 2,869 | In progress |
 | [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 2,097 / 3,109 | In progress |
