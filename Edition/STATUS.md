@@ -16,7 +16,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [AbcInequalityRationals](../RATIONAL_ABC.md) | project-11 | 2,511 / 2,511 | 2,511 / 2,511 | [Read Lean](Statements/AbcInequalityRationalsProved.lean) |
 | [AbcInequalityRelative · A](../Guides/AbcInequalityRelative.md) | project-13 | 3,163 / 3,163 | 2,059 / 3,163 | [Read Lean](Statements/AbcInequalityRelativeProvedA.lean) |
 | [AbcInequalityRelative · B](../Guides/AbcInequalityRelative.md) | project-02 | 3,475 / 3,475 | 2,090 / 3,475 | [Read Lean](Statements/AbcInequalityRelativeProvedB.lean) |
-| [ArtinHolomorphy](../Guides/ArtinHolomorphy.md) | project-zeros | 6,392 / 6,392 | 153 / 6,392 | [Read Lean](Statements/ArtinHolomorphyProved.lean) |
+| [ArtinHolomorphy](../Guides/ArtinHolomorphy.md) | project-zeros | 6,392 / 6,392 | 403 / 6,392 | [Read Lean](Statements/ArtinHolomorphyProved.lean) |
 | [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 8,257 / 8,257 | 2,073 / 8,257 | [Read Lean](Statements/BogomolovMiyaokaYauProved.lean) |
 | [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 3,503 / 3,503 | 2,060 / 3,503 | [Read Lean](Statements/BombieriLangConjectureProvedA.lean) |
 | [BombieriLangConjecture · B](../Guides/BombieriLangConjecture.md) | project-01 | 3,418 / 3,418 | 2,058 / 3,418 | [Read Lean](Statements/BombieriLangConjectureProvedB.lean) |
@@ -25,8 +25,8 @@ A statement split across several projects needs every part. Follow a statement l
 | [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 4,235 / 4,235 | 2,060 / 4,235 | [Read Lean](Statements/BombieriLangHeightsProvedD.lean) |
 | [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 5,859 / 5,859 | 2,060 / 5,859 | [Read Lean](Statements/BombieriLangHypersurfaceProved.lean) |
 | [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 3,011 / 3,011 | 2,515 / 3,011 | [Read Lean](Statements/ClassGroupsAndFieldsProved.lean) |
-| [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 153 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedC.lean) |
-| [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 153 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
+| [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 403 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedC.lean) |
+| [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 403 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
 | [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,060 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
 | [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,060 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
 | [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 2,104 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
@@ -37,7 +37,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 3,268 / 3,268 | 2,073 / 3,268 | [Read Lean](Statements/EffectiveShafarevichProved.lean) |
 | [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,716 / 2,716 | 2,566 / 2,716 | [Read Lean](Statements/EffectiveSubspaceProved.lean) |
 | [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 3,736 / 3,736 | 2,091 / 3,736 | [Read Lean](Statements/ErdosSzemerediProved.lean) |
-| [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 153 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
+| [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 403 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
 | [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 2,060 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
 | [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 2,060 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
 | [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 2,065 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
@@ -66,8 +66,8 @@ A statement split across several projects needs every part. Follow a statement l
 | [UniformMordellCountSharp · C](../Guides/UniformMordellCountSharp.md) | project-03 | 4,249 / 4,249 | 2,091 / 4,249 | [Read Lean](Statements/UniformMordellCountSharpProvedC.lean) |
 | [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 3,739 / 3,739 | 2,060 / 3,739 | [Read Lean](Statements/UniformMordellCountSharpProvedM.lean) |
 | [VojtaConjecture](../Guides/VojtaConjecture.md) | project-06 | 5,087 / 5,087 | 2,092 / 5,087 | [Read Lean](Statements/VojtaConjectureProved.lean) |
-| [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 12,518 / 12,518 | 106 / 12,518 | [Read Lean](Statements/ZilberPinkConjectureProvedC.lean) |
-| [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 12,525 / 12,525 | 106 / 12,525 | [Read Lean](Statements/ZilberPinkHeightsProvedC.lean) |
+| [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 12,518 / 12,518 | 356 / 12,518 | [Read Lean](Statements/ZilberPinkConjectureProvedC.lean) |
+| [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 12,525 / 12,525 | 356 / 12,525 | [Read Lean](Statements/ZilberPinkHeightsProvedC.lean) |
 
 ## All archived files
 

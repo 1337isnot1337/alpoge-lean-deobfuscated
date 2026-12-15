@@ -1,7 +1,9 @@
 /- Reading edition
-Shows the iterated box sum over a finite set stays in a flat subcone, is zero on the empty
-set, splits over disjoint unions, commutes with embeddings, and decomposes over product
-index types.
+Closure keeps every partial sum in the flat subcone, where box addition
+is associative. Inserting one index at a time then splits the sum across
+a disjoint union and transports it along an embedding. For a product of
+finite types, split off one fiber at a time. The embedding identifies its
+sum with the inner sum over the first coordinate.
 -/
 
 module
@@ -24,8 +26,8 @@ theorem boxSum_mem (h : FlatSubcone K) {σ : Type} (s : Finset σ) {u : σ → X
     induction l with
     | nil => intro _; exact h.zero
     | cons a l ih =>
-      intro hAllMem
-      exact h.box _ (hAllMem a (List.mem_cons_self ..)) _ (ih fun x hx => hAllMem x (List.mem_cons_of_mem _ hx))
+      intro hListInCone
+      exact h.box _ (hListInCone a (List.mem_cons_self ..)) _ (ih fun x hx => hListInCone x (List.mem_cons_of_mem _ hx))
   unfold coneSum
   apply hl
   intro x hx
@@ -42,7 +44,7 @@ theorem boxSum_union (h : FlatSubcone K) {σ : Type} [DecidableEq σ] {s s' : Fi
   | empty => rw [Finset.empty_union, boxSum_empty, zero_box]
   | @insert a s ha ih =>
     have hd' : Disjoint s s' := Finset.disjoint_of_subset_left (Finset.subset_insert a s) hd
-    have haNotMemRight : a ∉ s' := Finset.disjoint_left.mp hd (Finset.mem_insert_self a s)
+    have hInsertedOutsideRight : a ∉ s' := Finset.disjoint_left.mp hd (Finset.mem_insert_self a s)
     have hu' : ∀ i ∈ s ∪ s', u i ∈ K := fun i hi => hu i (by
       rcases Finset.mem_union.mp hi with hi | hi
       · exact Finset.mem_union_left _ (Finset.mem_insert_of_mem hi)
@@ -51,7 +53,7 @@ theorem boxSum_union (h : FlatSubcone K) {σ : Type} [DecidableEq σ] {s s' : Fi
       intro hm
       rcases Finset.mem_union.mp hm with hm | hm
       · exact ha hm
-      · exact haNotMemRight hm
+      · exact hInsertedOutsideRight hm
     rw [Finset.insert_union, finset_box_sum_insert_of_flat h hna (fun i hi => hu i (by rw [Finset.insert_union]; exact hi)),
       ih hd' hu', finset_box_sum_insert_of_flat h ha (fun i hi => hu i (Finset.mem_union_left _ hi))]
     have hua : u a ∈ K := hu a (Finset.mem_union_left _ (Finset.mem_insert_self a s))
@@ -64,8 +66,8 @@ theorem boxSum_map (h : FlatSubcone K) {σ τ : Type} [DecidableEq σ] [Decidabl
   induction s using Finset.induction_on with
   | empty => rw [Finset.map_empty, boxSum_empty, boxSum_empty]
   | @insert a s ha ih =>
-    have hImageNotMem : e a ∉ s.map e := by simpa using ha
-    rw [Finset.map_insert, finset_box_sum_insert_of_flat h hImageNotMem (fun i hi => hu i (by rwa [Finset.map_insert])),
+    have hImageOutsideMap : e a ∉ s.map e := by simpa using ha
+    rw [Finset.map_insert, finset_box_sum_insert_of_flat h hImageOutsideMap (fun i hi => hu i (by rwa [Finset.map_insert])),
       ih (fun i hi => hu i (by rw [Finset.map_insert]; exact Finset.mem_insert_of_mem hi)),
       finset_box_sum_insert_of_flat h ha (fun i hi => by
         obtain rfl | hi := Finset.mem_insert.mp hi
