@@ -1,6 +1,26 @@
 /- Reading edition
-Excludes squares of three-term geometric sums and compares exponents to derive the
-geometric sum bound from natural abc with ε = 1/17.
+P.M94984 · When is 1 + x + ⋯ + xⁿ⁻¹ a perfect power?
+
+Let x, y, q ≥ 2 and n ≥ 3 be integers with 1 + x + ⋯ + xⁿ⁻¹ = y^q. Assume the abc inequality for
+coprime positive integers at ε = 1/17 with constant K. The result is xⁿ ≤ (4K)¹⁷.
+
+Multiplying the equation by x − 1 gives (x − 1) y^q + 1 = xⁿ, and abc applies to this triple
+(source lines 30–35). Powers do not change a radical, so its radical R is at most
+(x − 1) · y · x ≤ x² y (lines 36–48). The 17th power of abc has integer exponents:
+  (xⁿ)¹⁷ ≤ K¹⁷ R¹⁸ ≤ K¹⁷ (x² y)¹⁸
+(lines 55–59). To remove y, use x y^q ≤ 2(x − 1) y^q ≤ 2xⁿ, where x ≥ 2 is needed (lines 60–66).
+Raise the previous inequality to the power q and multiply it by x¹⁸. The right side becomes
+  K^(17q) x^(36q) (x y^q)¹⁸ ≤ 2¹⁸ K^(17q) x^(36q + 18n)
+(lines 73–78).
+
+The left side is x^(17nq + 18). Lines 18–24 show
+  17nq + 18 ≥ nq + 36q + 18n for n ≥ 3 and q ≥ 2, except for n = 3, q = 2.
+So a factor x^(nq) is left over, and (xⁿ)^q ≤ 2¹⁸ K^(17q) ≤ ((4K)¹⁷)^q. The q-th root is the
+result (lines 79–85). For n = q = 3 both sides of the exponent inequality are 171.
+
+The excluded case has no solutions: x² < 1 + x + x² < (x + 1)² lies between two consecutive
+squares (lines 10–16). Solutions do exist for other exponents, for example 1 + 18 + 18² = 7³
+and 1 + 7 + 7² + 7³ = 20².
 -/
 
 module
@@ -29,7 +49,7 @@ private theorem geometric_sum_exponent_bound {n q : ℕ} (hn : 3 ≤ n) (hq : 2 
       Nat.sub_add_cancel hnLarge2, Nat.sub_add_cancel hq]
 
 theorem geometric_sum_bound_of_natural_abc : GeometricSumBoundOfNaturalAbc := by
-  rintro ⟨hmul, hProp, hle, -⟩ K hK x y n q hx hy hn hq hS
+  rintro ⟨hmul, hRadicalPow, hle, -⟩ K hK x y n q hx hy hn hq hS
   have hIneq : n * q + (36 * q + 18 * n) ≤ 17 * n * q + 18 :=
     geometric_sum_exponent_bound hn hq fun h ↦ three_term_geometric_sum_ne_square (by omega) y (h.1 ▸ h.2 ▸ hS)
   have hsum : (x - 1) * y ^ q + 1 = x ^ n := by
@@ -42,7 +62,7 @@ theorem geometric_sum_bound_of_natural_abc : GeometricSumBoundOfNaturalAbc := by
     rw [mul_one]
     calc abcRadical ((x - 1) * y ^ q * x ^ n) ≤ abcRadical ((x - 1) * y ^ q) * abcRadical (x ^ n) := hmul _ _
       _ ≤ abcRadical (x - 1) * abcRadical (y ^ q) * abcRadical (x ^ n) := Nat.mul_le_mul_right _ (hmul _ _)
-      _ = abcRadical (x - 1) * abcRadical y * abcRadical x := by rw [hProp y q (by omega), hProp x n (by omega)]
+      _ = abcRadical (x - 1) * abcRadical y * abcRadical x := by rw [hRadicalPow y q (by omega), hRadicalPow x n (by omega)]
       _ ≤ x * y * x := Nat.mul_le_mul (Nat.mul_le_mul ((hle _ (by omega)).trans (by omega))
           (hle y (by omega))) (hle x (by omega))
   set R : ℝ := (abcRadical ((x - 1) * y ^ q * 1 * x ^ n) : ℝ)

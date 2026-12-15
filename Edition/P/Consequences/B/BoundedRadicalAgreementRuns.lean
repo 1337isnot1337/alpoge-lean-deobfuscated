@@ -1,6 +1,14 @@
 /- Reading edition
-Shows that a quadratic bound on shared radical triples forbids long runs of consecutive
-integers with matching radicals, giving a uniform bound on such runs.
+P.M20522 · How many consecutive radicals determine a positive integer?
+
+The hypothesis is the bound of P.M75139 with some K: if 0 < x < y and rad(x + i) = rad(y + i)
+for i = 0, 1, 2, then y ≤ K². The conclusion gives one k for all positive integers x and y. If
+rad(x + i) = rad(y + i) for every i ≤ k, then x = y.
+
+Let T be K² rounded up and take k = T + 2 (source line 23). Suppose x < y and the radicals agree
+for all i ≤ T + 2. The hypothesis can be applied at the end of this run, to x + T and y + T
+(lines 13–15). It gives y + T ≤ K² ≤ T, which is impossible because y > 0 (lines 16–19). If
+y < x, exchange x and y (line 27).
 -/
 
 module

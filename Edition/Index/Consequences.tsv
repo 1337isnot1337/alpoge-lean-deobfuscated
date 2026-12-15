@@ -549,7 +549,7 @@ project-04	P.M13376	P.Consequences.C.ConjugationOfModularApproximationValues	-	w
 project-04	P.M75605	P.Consequences.C.ConjugationOfPeriodLatticeInvariants	-	w133265:hLSpec w214667:hDelta2 w740072:hTauNeZero
 project-06	P.M75605	P.Consequences.C.ConjugationOfPeriodLatticeInvariantsPart2	-	w133265:hLSpec w214667:hDelta2 w740072:hTauNeZero
 project-07	P.M75605	P.Consequences.C.ConjugationOfPeriodLatticeInvariantsPart3	-	w133265:hLSpec w214667:hDelta2 w740072:hTauNeZero
-project-05	P.M86338	P.Consequences.C.ConsecutivePowerfulTriples	-	w036682:hSqLeRad w062432:hRadFactorLe w157207:hAbcApp w266954:hRadRpowLe w462571:hAddProp w491845:hKFullBound2 w767582:hNRootLeK w947525:hRadical18
+project-05	P.M86338	P.Consequences.C.ConsecutivePowerfulTriples	-	w036682:hSqLeRad w062432:hRadFactorLe w157207:hAbcApp w266954:hRadRpowLe w462571:hRadicalPow w491845:hKFullBound2 w767582:hNRootLeK w947525:hRadical18
 project-05	P.M33644	P.Consequences.C.ConsecutiveProductNotPerfectPower	-	w487474:hpLeSum w527694:hpLe
 project-05	P.M98660	P.Consequences.C.ConsecutiveRootPolynomialProperties	-	-
 project-05	P.M98195	P.Consequences.C.ConsecutiveSquareSequenceEncoding	-	w860464:hu1
@@ -1009,7 +1009,7 @@ project-04	P.M64748	P.Consequences.E.EqualJInvariantTorsionComparison	-	w044020:
 project-04	P.M22939	P.Consequences.E.EqualModularJValuesDetermineOrbits	-	-
 project-06	P.M22939	P.Consequences.E.EqualModularJValuesDetermineOrbitsPart2	-	-
 project-07	P.M22939	P.Consequences.E.EqualModularJValuesDetermineOrbitsPart3	-	-
-project-05	P.M90947	P.Consequences.E.EqualRadicalBoundFromNaturalAbc	-	w062432:hABCondition w157207:hAbcReduced w306385:hReducedRadicalBound w535100:hRadALeG w878976:hReducedBPos w916769:hReducedAPos w947525:hRadicalProperties
+project-05	P.M90947	P.Consequences.E.EqualRadicalBoundFromNaturalAbc	-	w062432:hRadicalEq w157207:hAbcReduced w306385:hReducedRadicalBound w535100:hRadALeG w878976:hReducedBPos w916769:hReducedAPos w947525:hRadicalProperties
 project-04	P.M40911	P.Consequences.E.EquivariantIndexingOfGoodApproximations	-	v633342:coeff_unique w056674:hGammaC w076961:ModularExpansionData w480332:hInjIff w861936:eq_of_common_q_expansion w940981:exists_extension_of_coeff_permutation
 project-05	P.M37855	P.Consequences.E.EuclideanPlaneComplexTransfer	-	w118625:BoundedPointConfiguration w573381:hvSpan
 project-04	P.M63858	P.Consequences.E.EulerOperatorOnLaurentSeries	-	v692861:coeff_pow_neg_and_vanish_below w548430:le_of_mem_support_of_coeff_eq_zero w632629:hJNeZero w842588:pair24
@@ -1568,7 +1568,7 @@ project-03 project-08	P.M69077	P.Consequences.G.GenusLowerBoundAssembly	-	v35405
 project-07	P.M84479	P.Consequences.G.GenusOneCubicModelsAtSmoothPoints	-	v801307:QuotientClosure w000881:hEvalConstants w045661:poleSubmodule w057364:hEvalFactorization w157548:hEval w332046:hNotMemFilter w353514:hCubeLe w434634:hBEvalNe w491196:hConstEval w552476:hBEvalNeZero w619321:hDegBound w624136:pole_cleared_mem_or_div_mem w665042:hAEq w672386:hcMonic w728137:heRel w769954:hEvalFactor w795580:hParam w973709:evalEval_map_mapRingHom w976453:genusOneCubicPresentation_of_reductions
 project-07	P.M66760	P.Consequences.G.GenusZeroFromASingleGenerator	-	v801307:QuotientClosure w005232:hNotAlg w146028:poleBoundSubmodule w199792:hPoleDim w291274:mem_poleBoundSubmodule_iff w592256:hsTrans
 project-05	P.M97415	P.Consequences.G.GeometricPowerSumFiniteness	-	-
-project-05	P.M94984	P.Consequences.G.GeometricSumBoundFromNaturalAbc	-	w062432:hRadLe w137697:hPowQ w221876:hRNonneg w299581:hPow17 w354342:hIneq w415551:hXYLe w462571:hProp w551013:hRLe w591984:hEqPow
+project-05	P.M94984	P.Consequences.G.GeometricSumBoundFromNaturalAbc	-	w062432:hRadLe w137697:hPowQ w221876:hRNonneg w299581:hPow17 w354342:hIneq w415551:hXYLe w462571:hRadicalPow w551013:hRLe w591984:hEqPow
 project-04 project-06 project-07 project-08 project-10	P.M82802	P.Consequences.G.GeometricTorsionValuationDescent	-	w401770:hRhoNeZero w462571:hValPow w573381:hqGt w620968:projectiveVanishingOrder_zero w657095:hClosedB w684110:jInv_baseChange w703701:hDeltaW w740289:hClosedA w855606:hBase
 project-07	P.M14001	P.Consequences.G.GlobalAuxiliaryNormViaHeckeEstimates	-	w085651:hDeltaNonneg w167635:hHk w220495:hTermBound w248103:scaled_summed_coeff_to_nat_le w328581:hPosLogNonneg w441559:hELe w503105:hImLe9 w557112:hDet29 w559025:lift_error_le_mul_log_cube w578897:hkPos w588651:hImPos11 w632629:hPosLogNonneg2 w634509:exists_ball_point_weighted_norm_bound w635701:transport7 w643367:hLogLeCube w649101:exists_many_bounded_modular_lifts w728137:hProdNormLe w795422:hCenterRe w800715:hExpBound w831488:hLogPGe w910986:pos_log_norm_prod_le_of_mem_fd_im_le_two w935909:HasShiftedQExpansion w938871:mdiff_and_bounded_mul_discriminant_pow w974735:hDeltaBound
 project-04 project-08	P.M02321	P.Consequences.G.GlobalConductorEstimateFromHeightBounds	-	v491841:valuation_eq_one_iff_order_eq_zero w004267:hLogNine w029086:logCFour w040570:order_1728_nonneg_and_le w055743:hValSpec w060483:hC4Ne w112245:hMinLe w132172:hJSubEq w144128:exists_model_not_div_at_succ w144229:hSixBound w159584:hJAux w159613:hMinimal17 w164545:hConvSecond w181343:hSetEq w201609:logDisc2 w209615:one_le_order_nat_cast_of_valuation_ne_one w217643:hOrdC6Nonneg w217862:hCZero3 w224350:hInts w241310:projective_vanishing_order_mul2 w243946:hLogNineEighth w245098:hOrdNonneg w274997:hL2 w322000:h1728Bound w323015:hZNonneg w353514:hOrd27Nonneg w372449:hFinrankPos w399263:logCSix w413218:hC4Bound w463900:hLogConst2 w518427:hC6Ne w534402:hDeltaChange w552858:hHeightLe52 w599581:hLogTwoLeSix w659517:hConvFirst w665457:hOrdC4Nonneg w667311:hLogTwoPos w728137:hSupport w783065:hWEquiv w783453:hOrdUnif w790517:hHeightEq w792005:hUInv w845218:hUnifNe w857313:hCSixNe w870431:hDeltaNe12 w907638:finite_valuation_ne_one4 w939991:hC6Bound w978745:projective_vanishing_order_pow
@@ -3106,7 +3106,7 @@ project-04	P.M02651	P.Consequences.R.RelativeRamificationUnderEmbedding	-	w10297
 project-05	P.M71127	P.Consequences.R.RenameFactorSizeBound	-	w479041:squarefree_content_decomposition w554030:hc0 w841495:DegreeHeightBound
 project-05	P.M76292	P.Consequences.R.RepeatedPrimeContributionToHeight	-	w463900:hLogLe
 project-10	P.M99788	P.Consequences.R.RepeatedRootCoefficientImprovements	-	-
-project-05	P.M86829	P.Consequences.R.RescaledEpsilonBoundTransfer	-	w055743:hBNonneg w062432:hABRel w354342:hHalfSubDelta
+project-05	P.M86829	P.Consequences.R.RescaledEpsilonBoundTransfer	-	w055743:hBNonneg w062432:hRadicalEq w354342:hHalfSubDelta
 project-10	P.M52311	P.Consequences.R.ResidueClassFourierProjection	-	w088499:has_sum_q_expansion_of_coefficients w220495:hHasSum4 w235069:q_param_pow_rat_vadd_eq_mul_std_add_char w239453:hTranslate
 project-10	P.M61615	P.Consequences.R.ResidueClassLatticeCountsInIntervals	-	w160820:discriminantForm
 project-10	P.M66728	P.Consequences.R.ResidueClassProjectionOfCuspForms	-	w206190:hGammaOne w229801:hhSqDvdM w240610:hxRel w557112:hDet w701588:hMDvdLower w754179:hGammaLower w783849:hGammaZero w932646:hMDvdSub w944736:hLowerEq

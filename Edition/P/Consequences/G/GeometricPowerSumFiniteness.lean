@@ -1,6 +1,15 @@
 /- Reading edition
-Deduces finiteness of solutions to a geometric sum equal to a perfect power by bounding
-all four parameters by xⁿ and applying a uniform estimate.
+P.M97415 · Why does a bound for xⁿ leave only finitely many (x, y, n, q)?
+
+Consider 1 + x + ⋯ + xⁿ⁻¹ = y^q with x, y, q ≥ 2 and n ≥ 3. The hypothesis is the bound
+xⁿ ≤ (4K)¹⁷ of P.M94984 for some K and for all these solutions.
+
+Each of the four unknowns is at most xⁿ (source lines 10–16). For x this is clear. Since x ≥ 2,
+the sum is smaller than the next power, so y ≤ y^q < xⁿ. The exponents are bounded by powers of
+2: n < 2ⁿ ≤ xⁿ, and q < 2^q ≤ y^q < xⁿ because y ≥ 2.
+
+So x, y, n and q all lie between 0 and (4K)¹⁷ rounded down, and there are finitely many
+quadruples (lines 20–25).
 -/
 
 module
