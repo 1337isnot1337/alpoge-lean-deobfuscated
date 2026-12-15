@@ -58,7 +58,7 @@ private theorem basis_vector_line_homogeneous (r m : ℕ) (α : Fin (r + 1)) (i 
   exact Submodule.span_le.2 (Set.singleton_subset_iff.2 (Submodule.smul_mem _ _ (basis_vector_mem_neg_level_set r m α)))
 
 private theorem is_primitive_basis_vector2 (m : ℕ) (a : ℕ) : IsPrimitive2 (basisVector a : LevelVector p m) := by
-  rw [isPrimitive_iff]
+  rw [CoordinateModels.isPrimitive_iff]
   intro h
   have h1 := congrArg (fun b => b a) h
   simp [reduceCoeffs, basisVector, slotCompression] at h1

@@ -32,19 +32,19 @@ theorem weighted_prime_pairing_bound (hI : AdaptedPathDistanceIdentity w.A) {Γ 
       γ P ≤ (w.A.pl P).b (evalMap8 X) ((w.A.pl P).nu2 (t P (pair2 X Rx) ⊞₂ r P G)))
     (hGammaLe10 : ∀ P ∈ Ps, ∀ (X : SampleDomain → Γ) (Rx : SampleDomain → Index8) (G : SampleDomain → Θ P), Uniform2 (pair2 (pair2 X Rx) G) →
       norm2 (t P (pair2 X Rx) ⊞₂ r P G) ≤ ϱ P ∧ norm2 (r P G) ≤ ϱ P)
-    {N : ℕ} (hN : 1 ≤ N) (variables : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index8)
-    (hU : Uniform2 fun ω i => (variables i ω, auxVar2 i ω))
-    (I : Fin N → Finset CoordSlot) (hIn : ∀ i, DependsOn (pair2 (variables i) (auxVar2 i)) (I i : Set CoordSlot))
+    {N : ℕ} (hN : 1 ≤ N) (inputVars : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index8)
+    (hU : Uniform2 fun ω i => (inputVars i ω, auxVar2 i ω))
+    (I : Fin N → Finset CoordSlot) (hIn : ∀ i, DependsOn (pair2 (inputVars i) (auxVar2 i)) (I i : Set CoordSlot))
     (hId : Pairwise fun i j => Disjoint (I i) (I j)) (ν : ArithmeticModel.LocalPointData w.A) (hν : ν.supp = Ps)
-    (hNuEq7 : ∀ P ∈ Ps, ν.n P = (w.A.pl P).nu2 (coneSum Finset.univ fun i => t P (pair2 (variables i) (auxVar2 i)))) :
+    (hNuEq7 : ∀ P ∈ Ps, ν.n P = (w.A.pl P).nu2 (coneSum Finset.univ fun i => t P (pair2 (inputVars i) (auxVar2 i)))) :
     let S : ℝ := N * (R + 2)
     let errorTerm : ℝ := N * 2000 * S * Real.log (2 * S / δ)
     ∃ y : w.A.M.F, IsRat w.d y (2 * S) (N * D + errorTerm) ∧
-      dist y (coneSum Finset.univ fun i => evalMap8 (variables i)) ≤ √N * ε' + 4 * N * δ ∧
+      dist y (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ≤ √N * ε' + 4 * N * δ ∧
       w.d.adjustedD ν y ≤ N * D - ∑ P ∈ Ps, Real.log P *
         (N * (γ P - ε' * ϱ P) - (√N * (ζ + ε') + 16 * N ^ 2 * δ) * ϱ P) + errorTerm := by
   obtain ⟨y, x, hYProp, hy, hyb, hb, hx0, hxb, hxn, hXAux⟩ := exists_local_approximants_with_norm_bounds w hI Θ Ps evalMap8 hEquivariant4 hMeanZero9 hy₀ hζ t ht
-    htp r hr hr0 γ ϱ hγ hGammaLe10 hN variables auxVar2 hU I hIn hId ν hNuEq7
+    htp r hr hr0 γ ϱ hγ hGammaLe10 hN inputVars auxVar2 hU I hIn hId ν hNuEq7
   exact local_point_approximation_of_is_rat w hN Ps ν hν hR hδ hδ1 γ ϱ hYProp _ y hy hyb hb x hx0 hxb hxn hXAux
 
 end ZeroEstimates
