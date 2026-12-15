@@ -1,5 +1,5 @@
-import RationalAbc.Elimination.OneSlotCriterion
-import RationalAbc.Elimination.GridSubstitution
+import RationalAbc.Elimination.MultislotCriterion
+import RationalAbc.Elimination.GridVanishingTransport
 import RationalAbc.Elimination.TranslatedDerivative
 import RationalAbc.PreliminaryRules
 
@@ -70,5 +70,17 @@ theorem grid_extension_of_vanishing_transport (vanish : GridSubstitutionVanishin
       (mem_weightAtMost_iff.1 (grid_substitution_weight (Ξ := Ξ) hn hΞ hUpper) a ha).trans hN
   have h0 := grid d n M p hp K θ _ hθ hSub fun ω h => vanish p d n K ι dep Ξ hn ω (hInd ω h)
   rw [← grid_substitution_eval (Ξ := Ξ) hn z, h0, map_zero]
+
+-- The original commutative-ring transport has now been proved.
+-- Project 11 · P.M78561 · lines 9–23
+theorem grid_extension : GridExtensionReduction :=
+  grid_extension_of_vanishing_transport (by
+    intro p _ d n K _ _ ι _ _ dep Ξ
+    exact grid_substitution_vanishing (Ξ := Ξ))
+
+-- Supply the original dimension induction; the earlier reduction is explicit.
+theorem grid_extension_from_level_zero (reduce : LevelZeroReduction) :
+    RationalAbcReading.Preliminary.GridExtension gridBound :=
+  grid_extension (multislot_zero_criterion reduce)
 
 end RationalAbcReading.Elimination
