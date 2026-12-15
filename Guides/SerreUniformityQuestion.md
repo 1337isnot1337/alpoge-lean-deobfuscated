@@ -117,7 +117,8 @@ In the second case every $g\in G$ also has a scalar power $g^e$ with $1\le e\le5
 The proof counts fixed points. Let $H$ be $G$ modulo scalars, with $n>1$ elements,
 acting on the projective line over $\mathbb F_{p^2}$. Every $h\ne1$ in $H$ fixes exactly
 two points, because a nonscalar matrix of order prime to $p$ has two eigenlines there
-([lines 29–33](../Edition/P/Consequences/C/CoprimeGL2SubgroupDichotomy.lean#L35-L39)).
+([lines 29–33](../Edition/P/Consequences/C/CoprimeGL2SubgroupDichotomy.lean#L35-L39),
+with the proof [explained below](#why-a-matrix-of-order-prime-to-p-has-two-fixed-points)).
 
 1. **Count the fixed points by orbits.** An orbit of $d$ points has stabilizers of order
    $n/d$, so it accounts for $d(n/d-1)=n-d$ pairs $(h,x)$ with $h\ne1$ and $hx=x$. Each
@@ -147,6 +148,48 @@ If every element of $G$ is scalar, $J=\operatorname{diag}(1,-1)$ works.
 adds the case $p\mid|G|$. The result is containment of $\mathrm{SL}_2(\mathbb F_p)$, at most 60
 elements modulo scalars with $p\nmid|G|$, or a nonzero trace-zero matrix $\psi$ for which
 each $g\psi$ is a multiple of $\psi g$.
+
+### Why a matrix of order prime to p has two fixed points
+
+Let $g\in\mathrm{GL}_2(\mathbb F_p)$ be nonscalar, of order $n$ prime to $p$.
+[`P.M21101 14–41`](../Edition/P/Consequences/P/ProjectiveLineFixedPointsOverFp2.lean#L19-L46)
+shows that $g$ fixes exactly two points of the projective line over $\mathbb F_{p^2}$.
+Put $t=\operatorname{tr}g$, $\delta=\det g$ and $N=2g-tI$. A point is fixed when a vector
+spanning it is an eigenvector of $g$, and the eigenvalues are the roots of $x^2-tx+\delta$.
+The discriminant of this polynomial is $t^2-4\delta=-\det N$.
+
+1. **The order condition makes the discriminant nonzero.** Suppose $\det N=0$ and $p$ is odd.
+   Since $N$ also has trace zero, the Cayley–Hamilton identity gives $N^2=0$. Since $g$ is not
+   scalar, $N\ne0$. Now expand the $n$-th power of $2g=tI+N$. Because $g^n=I$ and $N^2=0$,
+
+   $$
+   2^nI=t^nI+n t^{n-1}N.
+   $$
+
+   Multiplying by $N$ gives $2^nN=t^nN$, so $t^n=2^n$ and in particular $t\ne0$. What is left is
+   $n t^{n-1}N=0$, which forces $p\mid n$, a contradiction. For $p=2$ the condition $\det N=0$ only
+   says $t=0$. The proof then uses $g-\delta I$ in place of $N$. It has trace zero, its
+   determinant is zero because $\delta^2=\delta$, and the same expansion applies to $g=\delta I+(g-\delta I)$
+   ([`P.M06485 47–112`](../Edition/P/Consequences/N/NoncentralMatrixTraceFreeDeterminant.lean#L52-L117), with
+   the expansion in [lines 15–43](../Edition/P/Consequences/N/NoncentralMatrixTraceFreeDeterminant.lean#L20-L48)).
+2. **Over $\mathbb F_{p^2}$ the polynomial has a root.** An irreducible factor over $\mathbb F_p$ has
+   degree 1 or 2, so it has a root in $\mathbb F_{p^2}$
+   ([`P.M31141 11–34`](../Edition/P/Consequences/Q/QuadraticRootsInFp2.lean#L16-L39)).
+   If $z$ is a root, so is $t-z$. The two are different because
+   $(2z-t)^2=t^2-4\delta\ne0$
+   ([`P.M17360 81–87`](../Edition/P/Consequences/S/SplitMatrixProjectiveFixedPoints.lean#L86-L92)).
+3. **Each root gives one point.** A root has an eigenvector, and every eigenvalue is $z$ or $t-z$.
+   If two vectors with the same eigenvalue $c$ were not proportional, then $g$ would be $cI$ and
+   the discriminant would be zero
+   ([`P.M17360 29–72`](../Edition/P/Consequences/S/SplitMatrixProjectiveFixedPoints.lean#L34-L77)).
+   So each root has one eigenline. The lines for $z$ and $t-z$ are different, since a
+   nonzero vector has only one eigenvalue
+   ([`P.M17360 88–120`](../Edition/P/Consequences/S/SplitMatrixProjectiveFixedPoints.lean#L93-L125)).
+
+For example, the matrix with rows $(0,-1)$ and $(1,0)$ has order 4 over $\mathbb F_3$. It fixes no
+point over $\mathbb F_3$, where $-1$ is not a square. Over $\mathbb F_9$, with $i^2=-1$, it fixes the lines
+spanned by $(1,-i)$ and $(1,i)$. The matrix with rows $(1,1)$ and $(0,1)$ has order $p$, so the
+theorem does not apply. It fixes only the line spanned by $(1,0)$.
 
 ## WC · Project 08 · Keeping a logarithm of the discriminant
 
