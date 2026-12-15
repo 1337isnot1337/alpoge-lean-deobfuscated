@@ -63,6 +63,8 @@ See `P.M76827 16–38`. This implication is enough for the upper bound.
 
 The matrix assertion `P.M74371 85–86` says that for **each** $n>0$ there is **one** $N_n$ with $0<N_n\le X$ killing **every** vector satisfying that equality. Here $X$ is independent of $n$. The proof of this implication in `P.M58824` is worth reading separately.
 
+See the line-anchored passage translation below for `P.M58824` read in full.
+
 Suppress $r$ in the notation. Double the representation, using $\rho$ on the first copy and $\rho\circ c$ on the second. Their real complex structures are $J$ and $-J$ with $J^2=-1$ (`P.M74371 38–48` and `P.M74371 57–59`). Let $H$ be the subgroup of pairs $(p,p)$ satisfying the equality. It is stable under the doubled action. For stability of the equality after applying $s$, apply the original equality at both $s$ and $ts$ (`P.M58824 13–15` and `P.M58824 35–51`).
 
 Let $\Lambda$ be the inverse image of $H$ in the doubled integer lattice. The substantial input is a bounded projection for the trace pairing (`P.M74371 66–70` and `P.M90018 27–32`). It gives $0<N_n\le X$ such that whenever $x\Lambda\subseteq n\Lambda$ there is an integral matrix $y$ commuting with $\operatorname{diag}(J,-J)$, with $y\Lambda\subseteq n\Lambda$, and
@@ -83,6 +85,108 @@ For $(u,v)\in\Lambda$, the difference $u_k-v_k$ is divisible by $n$ and $(q,q)\i
 3. Commutation with the complex structure gives $CJ=-JC$. Therefore $JCJ=C$, whereas cyclicity gives $\operatorname{tr}(JCJ)=\operatorname{tr}(CJ^2)=-\operatorname{tr}C$. Hence $\operatorname{tr}C=0$ (`P.M58824 75–91`).
 
 This proves $N_np_k=0$ for every $k$ (`P.M58824 146–150`).
+
+### Line-anchored passage translation: the matrix assertion (`P.M58824`)
+
+<!-- passage-translation:start -->
+`P.M58824` (project-01, 150 lines) proves the implication the guide uses: if a
+bounded-projection hypothesis `hA` holds for the doubled representation, then
+the common multiplier `N` kills every vector satisfying the equality. The
+bounded projection itself is a hypothesis here. Its proof (through
+`P.M98369` and `P.M35410`) is claimed separately in issue #162 and is a black
+box in this passage. Every citation `P.Mxxxxx:a–b` refers to lines `a–b` of
+the original obfuscated module in project-01, recoverable byte-for-byte
+(SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-01 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w305434` | `P.M58824:10–11` | `theorem w305434 (n : ℕ+) (a b) : w293067 n (a * b) = w293067 n a * w293067 n b` | reduction mod `n` is a ring hom on matrices: reading name `reduce_matrix_mul` |
+| `w357067` | `P.M58824:13–29` | `def w357067 (L) (c) (n) : AddSubgroup (ι ⊕ ι → ZMod n)` with carrier `{v \| (∀ i, v (inl i) = v (inr i)) ∧ ∀ s, ρₙ (c s) *ᵥ (v ∘ inl) = ρₙ (s) *ᵥ (v ∘ inl)}` | the equalizer subgroup `H`: reading name `diagonalEqualizer` |
+| `w545224` | `P.M58824:31–33` | `theorem w545224 : v ∈ w357067 L c n ↔ (∀ i, ...) ∧ ∀ s, ... := Iff.rfl` | membership, definitionally |
+| `w006465` | `P.M58824:35–51` | `theorem w006465 (L) (c) (n) : Stab (L.v078602 (L.w199037 c)) n (w357067 L c n)` | stability under the doubled action |
+| `w647514` | `P.M58824:53–59` | `theorem w647514 (q) (k) : ∃ x, (∀ m, x *ᵥ m = (m (inl k) - m (inr k)) • elim q q) ∧ ∑ i, x (inl i) (inl i) = q k` | the test matrix `x(u,v) = (u_k − v_k)(q,q)`: reading name `exists_difference_matrix_with_trace` |
+| `w073096` | `P.M58824:61–63` | `theorem w073096 (A) : (A * fromBlocks 1 0 0 0).trace = ∑ i, A (inl i) (inl i)` | trace against the first-copy projection picks the upper-left block trace |
+| `w049706` | `P.M58824:65–73` | `theorem w049706 (L) (c) : fromBlocks 1 0 0 0 ∈ Hom (doubled) (doubled) ⊥` | the first-copy projection lies in the commuting class |
+| `v034485` | `P.M58824:75–91` | `theorem v034485 (hj : J * J = -1) (y) (commutes) : ∑ i, y (inr i) (inl i) = 0` (lower-left block trace) | `tr C = 0` from `CJ = −JC`: reading name `lower_left_trace_eq_zero` |
+| `w872523.P.tor` | `P.M58824:96–150` | `theorem ... : w872523.w804198` (the matrix assertion conclusion) | the common multiplier kills every equalizer vector |
+
+#### The equalizer and its stability (`P.M58824:13–51`)
+
+Fix a representation datum `L` with group `Γ`, index type `ι`, and an
+automorphism `c` of `Γ` (conjugation). At level `n`, the subgroup
+`w357067 L c n` of `(ι ⊕ ι → ZMod n)` consists of vectors whose two halves
+agree coordinatewise and whose first half is fixed by the equality
+`ρₙ (c s) *ᵥ v = ρₙ (s) *ᵥ v` for every `s` (lines 14–15). This is the guide's
+`H`. Membership is `Iff.rfl` (`w545224`). Stability under the doubled action
+`L.v078602 (L.w199037 c)` is `w006465`: the block form of the doubled
+representation is `fromBlocks ρₙ(s) 0 0 ρₙ(c s)` (line 43), so stability at
+`s` uses the equalizer property at `s` for the first half and, for the second
+half, applies it at `t * s` and at `t` and cancels with `w305434` (lines
+47–51). This is the formal content of the guide's instruction to apply the
+original equality at both `s` and `ts`.
+
+#### The test matrix and the trace steps (`P.M58824:53–91`)
+
+`w647514` builds, for a lift `q` of the vector `p` and a fixed index `k`, the
+matrix `x` with `x *ᵥ m = (m (inl k) − m (inr k)) • Sum.elim q q`: exactly the
+guide's `x(u,v) = (u_k − v_k)(q,q)`. Its upper-left diagonal sums to `q k`
+(second component). The projection hypothesis is applied with two test
+matrices. `w049706` puts the projection onto the first copy in the commuting
+class, and `w073096` extracts from the trace orthogonality
+`tr((N•x − y) z) = 0` the identity `∑ i, y (inl i) (inl i) = N * q k` (the
+guide's `tr A₀ = N_n q_k`, lines 61–73). Separately, `v034485` proves that the
+lower-left block `C` of any commuting `y` has trace zero: commutation with
+`diag(J, −J)` gives `C * J = − J * C` in block form, hence `J * C * J = C`,
+and cyclicity gives `tr C = tr (J C J) = tr (C J²) = −tr C` since `J² = −1`
+(lines 75–91, hypothesis `hj`).
+
+#### The main assembly (`P.M58824:96–150`)
+
+The theorem `w872523.P.tor` intros the bounded-projection hypothesis `hA` and
+obtains, at level `n` for the equalizer with its stability `w006465`, the
+multiplier `N` with `0 < N ≤ X` and the projection property `hN` (lines
+98–103). For a vector `p` in the equalizer it lifts `p` to an integral vector
+`q` (`ZMod.intCast_surjective`, lines 104–107), takes the test matrix `x` from
+`w647514`, and checks `w646443 n (w357067 L c n) x`: for `m` in the equalizer,
+`m (inl k) − m (inr k)` vanishes mod `n` since the halves agree, so it is
+divisible by `n`, say by `t`; then `x *ᵥ m = t • Sum.elim q q`, which lies in
+the equalizer because the cast of `t • Sum.elim q q` reduces to `t • (p,p)`
+and `p` satisfies the equality (`hp s`, lines 110–120). Applying `hN` gives
+`y` commuting with the complex structure, with `y` preserving the lattice
+condition and `tr((N•x − y) z) = 0` for all commuting `z`. Two conclusions are
+extracted. First (`h3`, lines 121–130): testing against the first-copy
+projection (`w049706`, via `w073096`) gives `(N : ℤ) * q k = ∑ i, y (inl i)
+(inl i)`, the trace of the upper-left block `A₀` from the guide. Second
+(`h1`, lines 131–145): applying the lattice condition for `y` to `n` times
+each first-copy basis vector shows the `(inl i, inl i)` and `(inr i, inl i)`
+entries of `y` agree mod `n` (the vector `n • e_{inl i}` casts to `0` mod `n`,
+so `y *ᵥ (n • e)` is `n` times the `inl i` column and lies in the lattice
+inverse image). Summing, `tr A₀ = tr C (mod n)` as integers cast to `ZMod n`.
+Since `tr C = 0` by `v034485`, the cast of `N * q k` to `ZMod n` is `0`, i.e.
+`N • p k = 0` (lines 146–150). Every coordinate vanishes, so `N • p = 0`. This
+is the guide's three-step summary, verified line by line.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The bounded-projection hypothesis `hA` at `P.M58824:98–103`. Its proof
+  through the trace pairing (`P.M74371`, `P.M90018`, `P.M98369`, `P.M35410`)
+  is outside this passage and is claimed separately (#162).
+- The representation datum types `w911996`, `w603599`, `w293067`, and the
+  doubled-action construction `L.v078602 (L.w199037 c)`. Used at their types
+  only.
+- The statements `w872523.w804198` (the conclusion) and `w646443` (the
+  lattice-qualification predicate at `P.M58824:110`). Used at their types
+  only.
+<!-- passage-translation:end -->
 
 ## Why the factorial disappears
 

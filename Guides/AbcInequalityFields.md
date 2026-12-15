@@ -93,6 +93,111 @@ The difficult implication is `w024765` at `P.M84219 72–249`. The proof assumes
 * **Keep one coordinate invertible.** Lines 172–237 check the hypotheses of a reduction result for auxiliary equations. Its content is in `P.M47063 26–44`. For a prescribed nonzero product of controlled size, it supplies a prime $p>k$ and a ring map $\sigma:\mathcal O_F\to W(\overline{\mathbb F}_p)$ under which that product is a unit. Here $k$ is a numerical cutoff. The Witt-vector type and residue field are given in `P.M47063 10` and `P.M13756 20`. In particular, the factor $\sigma(z_{\mathrm{inl}\,0})$ is a unit.
 * **Force a contradiction.** At lines 238–249 the certificate supplies a transformed coordinate power belonging to the collection of polynomials guaranteed to evaluate to zero. The equality `hρ` transports that membership to the actual mapped equations. But evaluation of this transformed power at a unit is nonzero by `P.M47644 24–27` and `P.M70271 95–99`. This is where the choice of product matters.
 
+See the line-anchored passage translation below for the statement and assumption setup and for the certificate close read line by line.
+
 The reduction theorem and certificate are substantial inputs. One route into the former goes from `P.M30189 22–29` through `P.M23577 7–10` to `P.M74154 36–47`, where two **distinct** primes occur. The auxiliary prime there is bounded by $2J^{10}$. It has a different role from the final prime $p$ and from the degree $q$ of a binary form.
 
 Part 4 of the same archive series offers a useful comparison with `project-02 P.M83202 77–83`. Its slope-one estimate implies the third bound simply by enlarging the coefficient of $D$ from $B_t$ to $C_t$. The public Fields wrapper uses the direct `project-13` proof described above.
+
+## Line-anchored passage translation: statement, setup, and certificate close
+
+<!-- passage-translation:start -->
+The three phases above are traced at the level of their mathematical content.
+What they omit is the exact logical skeleton: what is assumed, in what order,
+with what names bound to what expressions, and how the final contradiction is
+assembled term by term. This passage reads the two ends of `w024765`
+(`P.M84219:72–249`, project-13): the statement and the first twenty lines of
+the proof, and the last fourteen lines. The middle (construction and
+invertibility checks, lines 92–235) is already traced in the bullets above and
+is a black box here. Every citation `P.Mxxxxx:a–b` refers to lines `a–b` of
+the original obfuscated module in project-13, recoverable byte-for-byte
+(SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-13 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w024765` | `P.M84219:72–78` | `theorem w024765 {e₀} (he : 1 ≤ e₀) (w184031 : w072961) (B : ℕ → ℕ) (s) (w187845 kf : ℕ → ℕ) (q n) (hq : 3 ≤ q) (w632393 : w316428 q s w187845 kf) (hB : w213642 ... B) : w074723 q (1 / (n + 1)) e₀ (w242830 B s w187845 kf q n)` | the binary-form implication: reading name `binary_form_bound_of_witt_vanishing` |
+| `w072961` | `P.M84219:72–73` | hypothesis `(w184031 : w072961)` | the witness-system existence package: reading name `WitnessSystemExistence` |
+| `w098952` | `P.M84219:81–83` | `obtain ⟨hgk, -, w810295, w053627, w062960, w795580, w367731, w356582, w492424⟩ := w098952 s (w187845 (w246861 s q n)) (kf (w246861 s q n)) 1 q n le_rfl hq` | supplies the nine data components the construction consumes |
+| `hC` | `P.M84219:236–237` | `obtain ⟨p, hp, σ, w934598, hkp, w225853⟩ := hC z (w597723 r (w182598 q m) G' s₀ n₀ M) (w771717 r) (w752526 q s l m κ) τ γ _ w845335 w472424 w443195 w006960 w508389` | the certificate: prime `p`, map `σ`, unit product, and the vanishing-collection membership `w225853` |
+| `hρ` | `P.M84219:244–247` | `have hρ : (fun i => MvPolynomial.map σ (w597723 ... i)) = w597723 ... (w328949 (σ (eval ![0,1] G')) θ) (σ s₀) (σ n₀) (σ M)` | transport of the mapped equations to the transformed data |
+
+### The statement and setup (`P.M84219:72–90`)
+
+The theorem is parametric in everything that the guide's phases consume.
+`e₀ ≥ 1` sets the exponent scale. `w184031 : w072961` is the witness-system
+existence package. `B : ℕ → ℕ` is the bound function, `s` the stage, and
+`w187845, kf : ℕ → ℕ` the two parameter functions of the construction, with
+profile hypothesis `w632393 : w316428 q s w187845 kf`. The degree satisfies
+`hq : 3 ≤ q`. The size hypothesis `hB` is a `w213642` package at the cutoffs
+`w187845 (w246861 s q n) + 1` and `max (w265872 q n ^ 2 + 11) (w187845 (w246861
+s q n) + 1)`. The conclusion is `w074723 q (1 / (n + 1)) e₀ (w242830 B s
+w187845 kf q n)`: the third bound with slope `1 / (n + 1)` and the assembled
+constant. In the reading edition this is
+`binary_form_bound_of_witt_vanishing` at
+`Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean:77`.
+
+The proof begins by introducing the field data and the putative counterexample
+(`intro F _ _ G H hG hsq hH hHG a b hb hy w125360`, line 79), then negates the
+conclusion (`by_contra hcon`, line 80) and unfolds `w242830` and `w131092` in
+the threshold hypothesis `w125360` (line 81). The nine data components are
+obtained from `w098952` at lines 81–83 with arguments
+`s, w187845 (w246861 s q n), kf (w246861 s q n), 1, q, n`. Then the proof binds
+the abbreviations used throughout the middle: `l := w246861 s q n`,
+`m := w187845 l`, `κ := kf l`, `r := w265872 q n`, `k := w160667 s m κ 1 q n`,
+`Q := B k`, the explicit constant
+`Φ := 100 * (q + r) ^ 5 * (3 * w701306 q s l m + 9 + Q) + Q` (line 89), and
+`hgt := ht ((a : F) / b)`, the height of the putative counterexample ratio
+(line 90). Everything after this is the construction traced in the bullets
+above, ending with the numerical verification that closes the
+invertibility hypotheses at lines 228–235.
+
+### The certificate close (`P.M84219:236–249`)
+
+Line 236 applies the certificate `hC` to the auxiliary equations
+`w597723 r (w182598 q m) G' s₀ n₀ M`, the side data `(w771717 r)`,
+`(w752526 q s l m κ)`, and eight further components (`τ γ _ w845335 w472424
+w443195 w006960 w508389`). It returns the prime `p`, the ring map `σ`, the
+unit statement `w934598` for the prescribed product, the cutoff bound `hkp`,
+and `w225853`, membership of the transformed coordinate data in the vanishing
+collection. Line 238 splits the unit product with `IsUnit.mul_iff` after
+`map_mul`, and line 239 destructures it into its factors: `us`, `un` (the two
+unit factors), `w338154`, `w026888` (the factor that will matter), `w371046`,
+and `w552569`. Line 240 obtains `θ` with `hθ` and the evaluation identity
+`w628723` from `w948340`, applied to `σ (eval ![0, 1] G')`. Lines 241–243
+obtain `E` with `hE` from `w851393.w944140`, the certificate's transformed
+power statement, fed `w632393 l`, `w367731`, `w356582`, `p`, `hkp`, the mapped
+data `σ (eval ![0, 1] G'), θ, σ s₀, σ n₀, σ M`, and the unit data
+`w371046 hθ us un w338154` with the weight side condition
+`(fun x => (hwt x).2.2)`. Lines 244–247 prove `hρ` by `funext` and rewriting
+with `w592411` and `w628723`: mapping by `σ` the original auxiliary equations
+gives exactly the equations built from the transformed data. Line 248 rewrites
+`hE` backwards along `hρ`, and line 249 closes by
+`w308051 p (m + 1) (fun x => σ (z x)) (.inl 0) E (Nat.succ_pos m) w026888
+(w225853 _ hE)`: the nonzero-evaluation lemma applied to the unit factor
+`σ (z (inl 0))` (that is `w026888`) against the vanishing membership
+`w225853 _ hE`. This is the formal content of the guide's third bullet: the
+evaluation of the transformed power at the unit is nonzero, by
+`P.M47644 24–27` and `P.M70271 95–99` inside `w308051`, exactly contradicting
+the membership supplied by the certificate.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The middle of the proof (`P.M84219:92–235`): the construction of `G'`, the
+  two numerical constraints, and the invertibility-hypothesis verification
+  ending at lines 228–235. Already traced in the guide bullets above.
+- The packages `w072961`, `w316428`, `w213642`, `w074723`, `w242830`, and
+  `w131092`. Used at their types only.
+- The components `w098952`, `hC`, `w948340`, and `w851393.w944140`, including
+  the definition of the vanishing collection behind `w225853`.
+- The nonzero-evaluation lemma `w308051` and the transport components
+  `w592411`, `w628723` (the latter obtained at `P.M84219:240`).
+<!-- passage-translation:end -->
