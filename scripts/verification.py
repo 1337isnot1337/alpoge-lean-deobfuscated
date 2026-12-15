@@ -67,6 +67,7 @@ import check_residue_selectors
 import check_gaussian_couplings
 import check_character_duality
 import check_pointed_action
+import check_scale_comparison
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -148,6 +149,7 @@ ABC_SUITES = (
     | check_gaussian_couplings.SUITES
     | check_character_duality.SUITES
     | check_pointed_action.SUITES
+    | check_scale_comparison.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

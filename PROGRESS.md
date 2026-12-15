@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**573 whole-file translations** · **512 checked translations** · 61 drafts remaining
+**575 whole-file translations** · **514 checked translations** · 61 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **517** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **519** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -46,6 +46,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M03765 | [Isometries, convex subsets and Hilbert spaces](RationalAbc/Lifts/GeodesicInequalities.lean) · [Checked](VERIFICATION.md#geodesic-inequalities-limits-and-isometries) |
 | P.M03773 | [From a pairing to a degree](RationalAbc/LocalEstimate/FiltrationIndicators.lean) · [Checked](VERIFICATION.md#indicators-and-the-greatest-maximizing-step) |
 | P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
+| P.M04007 | [Proof of scale compatibility](RationalAbc/LocalEstimate/ScaleComparison.lean) · [Checked](VERIFICATION.md#matching-the-discrete-and-gaussian-scales) |
 | P.M04207 | [Gaussian regression and threshold events](RationalAbc/LocalEstimate/GaussianRegression.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M04381 | [Unit form witness data and stage cutoffs](EffectiveSubspace/SpineA.lean) · [Checked](VERIFICATION.md#witness-records-and-the-volume-reduction) |
 | P.M04806 | [Recover a homogeneous certificate over an algebraically closed field](RationalAbc/Elimination/ClosedFieldElimination.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
@@ -331,6 +332,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M60512 | [The distance as a second moment](RationalAbc/LocalEstimate/FiltrationMetric.lean) · [Checked](VERIFICATION.md#the-filtration-metric) |
 | P.M60514 | [Maximizers and Frobenius expansion](RationalAbc/ScoreExpansion.lean) · [Checked](VERIFICATION.md#the-normalized-score-and-the-selected-map) |
 | P.M60539 | [Splitting a projection](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
+| P.M60705 | [Five scale compatibility laws](RationalAbc/LocalEstimate/ScaleCompatibility.lean) · [Checked](VERIFICATION.md#matching-the-discrete-and-gaussian-scales) |
 | P.M61187 | [One sequence for every target ring](RationalAbc/LocalEstimate/WittCharacter.lean) · [Checked](VERIFICATION.md#an-integral-witt-character) |
 | P.M61223 | [Constructing the four fields](RationalAbc/LocalEstimate/CharacterLift.lean) · [Checked](VERIFICATION.md#existence-of-the-operator-lift) |
 | P.M62161 | [Lattice order bounds for the box and the rule target](RationalAbc/SelectionOrder.lean) · [Checked](VERIFICATION.md#rule-selection) |

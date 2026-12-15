@@ -35,6 +35,7 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.ScaleComparison
 import RationalAbc.LocalEstimate.PointedLift
 import RationalAbc.LocalEstimate.GaussianCouplings
 import RationalAbc.LocalEstimate.GaussianData

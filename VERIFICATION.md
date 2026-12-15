@@ -1857,6 +1857,15 @@ The [pointed action ledger](data/abc-pointed-action.tsv) checks all 28 declarati
 | --- | --- |
 | P.M72799 | [The pointed lift](RationalAbc/LocalEstimate/PointedLift.lean#L19). The [grid argument](RationalAbc/LocalEstimate/PointedAction.lean#L418) coarsens labels by p^D and proves the required support bounds. The common lifting theorem chooses the maps before the approximate action is specified. |
 
+## Matching the discrete and Gaussian scales
+
+The [ledger](data/abc-scale-comparison.tsv) pairs one structure with its 23 supporting results. The [replay](scripts/check_scale_comparison.py) compares the structure constructor and all theorem types. Both sides use the same Gaussian data interface. Its evaluation identity is explicit in this edition. The source uses the construction of the data to reduce the same identity by definition.
+
+| Source | Proof review |
+| --- | --- |
+| P.M60705 | [Five compatibility laws](RationalAbc/LocalEstimate/ScaleCompatibility.lean#L31). The two envelope and two atom identities rescale the parameters. The fifth says that reducing an integer modulo pⁿ preserves all translated weight spaces of depth at most n. |
+| P.M04007 | [Proof of compatibility](RationalAbc/LocalEstimate/ScaleComparison.lean#L266). Finite intersections become meets and unions become joins. Substituting the twisted steps identifies the two evaluations. Congruent representatives have identical truncated Witt points, so the polynomial constraint survives reduction. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2014,6 +2023,7 @@ python3 scripts/verification.py abc-residue-selectors ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-couplings ARCHIVE_DIR
 python3 scripts/verification.py abc-character-duality ARCHIVE_DIR
 python3 scripts/verification.py abc-pointed-action ARCHIVE_DIR
+python3 scripts/verification.py abc-scale-comparison ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
