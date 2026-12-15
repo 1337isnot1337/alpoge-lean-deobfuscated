@@ -1812,6 +1812,16 @@ The [ledger](data/abc-quotient-metric.tsv) covers all seven declarations of P.M8
 | --- | --- |
 | P.M83693 | [Distances in small filtration quotients](RationalAbc/LocalEstimate/QuotientMetric.lean#L35) — At bounded levels, each directed error integrates over a rectangle of area 4R². Summing the two directions and doubling bounds the loss of squared distance by 16R² times the value of the subspace removed. Truncating both inputs controls the four tails since restriction is nonexpansive. The final CAT(0) estimate bounds the squared error in a homogeneous contraction’s preservation of the doubled midpoint by the loss of squared distance. |
 
+## Step constraints and first moments
+
+The [ledger](data/abc-filtration-bounds.tsv) covers 33 declarations in [FiltrationBounds](RationalAbc/LocalEstimate/FiltrationBounds.lean). The [replay](scripts/check_filtration_bounds.py) checks their types and the constructor of the closed-family predicate after the lattice and filtration transport. The source name `w927538` denotes the closure theorem in this group and the earlier formula for the steps of a nonzero multiple. The replay distinguishes those uses explicitly.
+
+| Original module | Proof review |
+| --- | --- |
+| P.M47387 | [Closed step constraints](RationalAbc/LocalEstimate/FiltrationBounds.lean#L34) — A gap of at least r between the two joint coordinates bounds the corresponding tail probability by squared distance divided by r². Two such bounds plus left continuity approximate a step of the limit by an allowed step. |
+| P.M00188 | [Sampling on a uniform grid](RationalAbc/LocalEstimate/FiltrationBounds.lean#L138) — A right-endpoint sum costs at most the mesh times a total variation term plus the accumulated cell allowances. Applying this to bounded finite-step filtrations yields the quadrature bound. The last three estimates assume total value one. |
+| P.M81629 | [Ordered filtrations and first moments](RationalAbc/LocalEstimate/FiltrationBounds.lean#L301) — The shifted-step estimate passes order inequalities through limits. For bounded ordered filtrations, the joint coordinates are ordered almost everywhere, so the mean absolute gap equals the difference of first moments. For the final indicator inequality, a nonnegative gap has integral zero and vanishes everywhere by left continuity. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1964,6 +1974,7 @@ python3 scripts/verification.py abc-character-reversal ARCHIVE_DIR
 python3 scripts/verification.py abc-character-lift ARCHIVE_DIR
 python3 scripts/verification.py abc-dual-dimensions ARCHIVE_DIR
 python3 scripts/verification.py abc-quotient-metric ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-bounds ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
