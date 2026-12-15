@@ -160,6 +160,17 @@ def check_reading_bindings(library):
         local = dict(source.aliases)
         return {word for word in names if local.get(word, library.inverse.get(word)) == code}
 
+    # The premise bounds 100 (card B + 1) ε. The local lemma drops
+    # the cardinality factor and proves ε ≤ 1 / 100.
+    for project, uses in [
+        ("project-11", (52, 95, 104)),
+        ("project-zilber-pink", (60, 118, 137)),
+    ]:
+        scaled = argument_names(project, "P.M31764", 45, b"w421817")
+        for line in uses:
+            check(scaled and scaled == argument_names(project, "P.M06566", line, b"w421817"),
+                  f"{project} P.M06566:{line} needs the cardinality factor")
+
     # P.M23717 assigns a field using a private lemma with the same
     # archive spelling. Check both sides of the assignment in order.
     for project, lemma, assignment in [
