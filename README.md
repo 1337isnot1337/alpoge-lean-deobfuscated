@@ -2,11 +2,11 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. The [rational abc entry](EntryPoints/README.md#results) has passed Lean and the comparison with the published statement. Independent review of the mathematics and the proposed names is ongoing. The [rational abc teaching draft](RationalAbc.lean) still assumes uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
+> **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. [Rational abc and effective Roth](EntryPoints/README.md#results) have passed Lean and the comparison with their published statements. Independent review of the mathematics and the proposed names is ongoing. The [rational abc teaching draft](RationalAbc.lean) still assumes uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 603 whole-file translations · [548 checked translations](VERIFICATION.md) · 55 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 603 whole-file translations · [549 checked translations](VERIFICATION.md) · 54 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
@@ -18,11 +18,11 @@ The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rati
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
-**Lean builds** · [2,620 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (5.94%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [2,678 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (6.07%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**Entry checks** · [1 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 1 of 41 statements.
+**Entry checks** · [2 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 2 of 41 statements.
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
