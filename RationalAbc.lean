@@ -100,6 +100,8 @@ import RationalAbc.Lifts.Busemann
 import RationalAbc.Lifts.TwoPointIdentities
 import RationalAbc.Lifts.TailDistance
 import RationalAbc.Lifts.PreOperator
+import RationalAbc.Lifts.SampleSelection
+import RationalAbc.Lifts.CoordinateShear
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
