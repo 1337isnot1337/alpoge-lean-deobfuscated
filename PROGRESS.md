@@ -108,8 +108,8 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | SharpMordellConjecture | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
 | [SkolemPositivity](Guides/SkolemPositivity.md) | [03](EntryPoints/project-03/SkolemPositivity.lean) | Open |
 | [SkolemProblem](Guides/SkolemProblem.md) | [03](EntryPoints/project-03/SkolemProblem.lean) | Open |
-| SzpiroConjecture | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | Open |
-| SzpiroConjectureSharp | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | Open |
+| [SzpiroConjecture](Guides/SzpiroConjecture.md) | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | Open |
+| [SzpiroConjectureSharp](Guides/SzpiroConjectureSharp.md) | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | Open |
 | TorsionConjecture | [01](EntryPoints/project-01/TorsionConjecture.lean) | Open |
 | UniformBombieriLang | [04](EntryPoints/project-04/UniformBombieriLang.lean) | Open |
 | [UniformMordellCount](Guides/UniformMordellCount.md) | [08](EntryPoints/project-08/UniformMordellCount.lean) | Open |

@@ -22,6 +22,8 @@ For source line numbers, use the original project named in the guide. [Look up a
 | `MordellPlaneCurves` | [How genus enters the height bound for plane curves](MordellPlaneCurves.md) |
 | `SkolemPositivity` | [Skolem positivity and the sign of a residue class](SkolemPositivity.md) |
 | `SkolemProblem` | [Skolem’s problem and the first zero](SkolemProblem.md) |
+| `SzpiroConjecture` | [Szpiro’s conjecture over number fields and over the rationals](SzpiroConjecture.md) |
+| `SzpiroConjectureSharp` | [Sharp Szpiro bounds for curves, heights and local indices](SzpiroConjectureSharp.md) |
 | `UniformMordellCount` | [Uniform Mordell count and the role of the field discriminant](UniformMordellCount.md) |
 | `UniformMordellCountSharp` | [Uniform Mordell Count Sharp and the model threshold](UniformMordellCountSharp.md) |
 | `ZilberPinkConjecture` | [Zilber–Pink through optimal subvarieties](ZilberPinkConjecture.md) |

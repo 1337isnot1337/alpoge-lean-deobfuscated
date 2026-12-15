@@ -54,10 +54,10 @@ A statement split across several projects needs every part. Follow a statement l
 | SharpMordellConjecture | project-02 | 2,095 / 7,575 | In progress |
 | [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,060 / 2,869 | In progress |
 | [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 2,091 / 3,109 | In progress |
-| SzpiroConjecture · A | project-05 | 2,093 / 4,558 | In progress |
-| SzpiroConjecture · B | project-10 | 2,093 / 4,074 | In progress |
-| SzpiroConjectureSharp · F | project-01 | 2,092 / 4,466 | In progress |
-| SzpiroConjectureSharp · Q | project-10 | 2,093 / 4,074 | In progress |
+| [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 2,093 / 4,558 | In progress |
+| [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 2,093 / 4,074 | In progress |
+| [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 2,092 / 4,466 | In progress |
+| [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 2,093 / 4,074 | In progress |
 | TorsionConjecture | project-01 | 2,133 / 6,566 | In progress |
 | UniformBombieriLang | project-04 | 2,069 / 6,043 | In progress |
 | [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 2,063 / 3,740 | In progress |

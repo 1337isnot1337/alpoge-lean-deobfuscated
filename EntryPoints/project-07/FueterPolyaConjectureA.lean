@@ -4,7 +4,7 @@ import P.M03983
 /-!
 The proof checks that the binary polynomial evaluations and the three integer pairing
 predicates agree definitionally with their imported counterparts. The imported proofs of
-pairing uniqueness, failure of surjectivity onto the natural numbers and nonexistence of
+pairing uniqueness, exclusion of exactly ℕ as the image of ℤ² and nonexistence of
 an integer pairing then form the required conjunction.
 
 Source · project-07 · Statements.FueterPolyaConjectureProvedA · lines 1–22
