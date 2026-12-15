@@ -77,6 +77,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/OmittedFactors` | [Why does omitting one factor give unique linear coefficients for a cubic?](Notes/OmittedFactors/README.md) |
 | `Notes/CofiniteIntegralParametrization` | [How can integer curve points be recovered by integer parameters outside a finite exception?](Notes/CofiniteIntegralParametrization/README.md) |
 | `Notes/BinaryCurveElimination` | [Why can two plane equations leave only finitely many integer points?](Notes/BinaryCurveElimination/README.md) |
+| `Notes/ParametrizedCurveValueCounts` | [When does a polynomial section replace a square-root counting bound?](Notes/ParametrizedCurveValueCounts/README.md) |
 | `FueterPolya` | [How can a radical bound rule out a collision of weighted odd powers?](FueterPolya/README.md) |
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
 | `ZilberPink` | [How do finitely many optimal subvarieties give a finite cover of atypical ones?](ZilberPink/README.md) |
