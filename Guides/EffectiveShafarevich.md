@@ -41,6 +41,80 @@ The public genus is the dimension of the intersection, over the points of $C$, o
 
 One subtlety in the transfer is the genus comparison. For a nonconstant $\phi$ and sufficiently large $m$, a space of functions integral over $k[\phi]$ and, after division by $\phi^m$, integral over $k[\phi^{-1}]$ has dimension $m[L:k(\phi)]+1-g$ (`P.M37681 13–18`). `P.M07611 14–46` identifies this space with the divisor space for $m$ times the pole divisor of $\phi$. Comparing the two large-degree dimension formulas identifies the genera.
 
+See the line-anchored passage translation below for the identification read in full.
+
+### Line-anchored passage translation: identifying the two dimension formulas
+
+<!-- passage-translation:start -->
+The genus comparison is the theorem `w985665` at `P.M07611:14–46`
+(project-02): if `L` has Riemann-Roch genus `g` in the sense of `w782387`,
+then the chart genus of `L` equals `g`. The proof identifies the pole-power
+space of `w146028` with a divisor space, applies the Riemann-Roch dimension
+formula to the divisor space, and compares constants. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-02, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-02 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w146028` | `P.M37681:13–15` | `def w146028 (φ) (m) : Submodule k K := span k {f \| IsIntegral (adjoin k {φ}) f ∧ IsIntegral (adjoin k {φ⁻¹}) (f / φ ^ m)}` | functions integral over `k[φ]`, and after division by `φ^m` integral over `k[φ⁻¹]`: reading name `polePowerSpace` |
+| `w782387` | `P.M37681:17–20` | `def w782387 (g) : Prop := (∃ φ ∉ k) ∧ ∀ φ ∉ k, Transcendental k φ ∧ FiniteDimensional k⟮φ⟯ K ∧ ∀ᶠ m in atTop, finrank k (w146028 k φ m) + g = m * finrank k⟮φ⟯ K + 1` | Riemann-Roch genus `g`: reading name `HasRiemannRochGenus` |
+| `w985665` | `P.M07611:14–46` | `theorem w985665 (w739279) (h : w782387 k L g) : w563048.V.w236986 k L = g` | the chart genus equals the Riemann-Roch genus: reading name `genus_eq_of_has_genus` |
+| `w169090` | `P.M07611:35` | `eq : w146028 k φ m = w169090 (m • (w269440 k φ)⁻)` | the divisor space for `m` times the pole divisor of `φ`, at the `ℚ`-divisor `w269440 k φ` |
+
+#### The identification (`P.M07611:14–46`)
+
+Fix `φ` transcendental over `k` with `L` finite over `k ⟮φ⟯`, and `m` large
+enough for the dimension formula in `w782387` and for the divisor-space
+formula `hN` (`P.M07611:22–26`). The degree of the pole divisor is
+`m * finrank k⟮φ⟯ L` (`deg`, line 28, by `w674317`). The key step is the space
+identity `eq : w146028 k φ m = w169090 (m • (w269440 k φ)⁻)` (line 35). A
+function `f` lies in the divisor space exactly when at every place `P` its
+valuation is at most `exp` of the divisor evaluated at `P` (`key`, lines
+29–34, translating between valuation subrings and absolute values). For the
+pole divisor, that bound is `max 1 (valuation φ)^m` raised appropriately:
+integrality over `k[φ]` controls the places where `φ` is small, and
+integrality of `f / φ^m` over `k[φ⁻¹]` controls the places where `φ` is
+large. The two inclusions are the two directions of `ext f` at lines 36–44:
+one direction feeds the integrality hypotheses into `key`. The other splits
+into the trivial valuation and a prime place `P.1.valuationSubring`, and
+applies `key` backwards. The integrality-to-divisor translation inside
+`w739279` (the chart package hypothesis) is a black box here.
+
+Then the arithmetic closes in four lines (lines 45–46 plus the final `omega`
+at the end of the proof): the divisor-space dimension formula `hN` at degree
+`m * finrank` says the divisor space has dimension
+`(m * finrank) − (genus of the chart) + 1` in the normalization of `hN`; the
+pole-power formula from `w782387` says the same space, rewritten by `eq`, has
+dimension `(m * finrank) + 1 − g`. The rewrite `rw [deg, v750528, ← eq] at
+this` identifies the two left-hand sides, and `omega` cancels the common
+terms to give `w236986 k L = g`. This is the precise sense of the guide's
+sentence: comparing the two large-degree dimension formulas identifies the
+genera. The same comparison, applied to both fields in the transfer, is what
+`genus_eq_of_has_genus` is used for at
+`Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean:20`.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The chart package hypothesis `w739279` and its integrality translations
+  (`P.M07611:36–37`), including `w459524` and `w394388`.
+- The divisor-space dimension formula `hN` and the normalization component
+  `v750528` (`P.M07611:45–46`).
+- The divisor `w269440 k φ`, the place machinery `v921748`, `w866371`,
+  `w719894`, `w621130`, and the valuation-absolute-value comparison
+  `Valuation.isEquiv_valuation_valuationSubring`. Used at their types only.
+- The definition of the chart genus `w563048.V.w236986` itself. Only the
+  equality to `g` is read here.
+<!-- passage-translation:end -->
+
 ## A family whose products have controlled coefficients
 
 Here is the path through `P.M89177 30–41`. First enlarge $S$ to $S'$ by adding primes dividing $c!$, where $c=8n^4$. Outside $S'$ all integers from $1$ through $c$ are units locally. The cost is

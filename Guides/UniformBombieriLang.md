@@ -35,9 +35,92 @@ For **Uniform**, choose a generic tuple for $X$. Every covering piece has a defi
 
 For **Count**, choose a generic tuple for each piece $Z$. If its coordinate field were larger than $k$, the coordinate polynomials and denominator $1$ would witness `Dominates N Z` by the count hypothesis. Thus each generic coordinate equals some scalar $c_i\in k$. Each equation $X_i-c_i=0$ holds on all of $Z$. This forces any two of its points to coincide, giving the bound $a$ in `P.M93769 85–110`.
 
+See the line-anchored passage translation below for both deductions read in full.
+
 Use parts 5 and 6 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to follow the two deductions and the recursion.
 
 ```sh
 python3 scripts/inventory.py --read . project-04 P.M93769 | cat -n | sed -n '72,120p'
 python3 scripts/inventory.py --read . project-04 P.M24442 | cat -n | sed -n '43,101p'
 ```
+
+## Line-anchored passage translation: the two short deductions
+
+<!-- passage-translation:start -->
+Both deductions are single theorems in `P.M93769` (project-04). The first
+(`v879284`, lines 72–84) multiplies one polynomial per cover piece. The second
+(`v655071`, lines 85–110) shows each piece is a single point. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-04, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-04 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `v879284` | `P.M93769:72–84` | `theorem v879284 (h : w775528 c d P X) (g : ∃ e, w685947 e X) : ∃ A, A.totalDegree ≤ c * d ∧ (∃ x ∈ X, eval x A ≠ 0) ∧ ∀ x ∈ P, eval x A = 0` | the product polynomial for **Uniform**: reading name `exists_vanishing_polynomial2` |
+| `v655071` | `P.M93769:86–110` | `theorem v655071 (h : w775528 c d P X) (hg : ∀ L ξ, (∀ P, (∀ x ∈ X, eval x P = 0) → aeval ξ P = 0) → w909576 k (adjoin k (range ξ))) : P.encard ≤ c` | the count for **Count**: reading name `count2` |
+| `w775528` | `P.M93769:72, 86` | hypothesis `(h : w775528 c d P X)` | the finite cover package: at most `c` pieces, degree bound `d`: reading name `ApproximableFamily` |
+
+### The product polynomial (`P.M93769:72–84`)
+
+The cover package `h` gives a finite family `𝒵` of at most `c` pieces
+covering `P`, each piece `Z` irreducible in `X`, cut out in weight `d`, and
+with no dominance witness. For each piece, the proof chooses a polynomial
+`A Z` of total degree at most `d` vanishing on `Z` but with
+`aeval ξ A ≠ 0` at the generic point `ξ` of `Z`. Existence is by contradiction:
+if every weight-`d` polynomial vanishing on `Z` also vanished at `ξ`, then
+`Z = X` (the piece's defining data `b` would transfer the vanishing to all of
+`X`), and the dominance witness from `g` would transport to `Z`,
+contradicting the hypothesis on pieces (lines 76–79). The product
+`A := ∏ Z ∈ 𝒵, A Z` then has total degree at most `c * d` (sum of `c` terms
+each at most `d`, lines 80–82), vanishes on every piece hence on `P`
+(`Finset.prod_eq_zero`, line 84), and is nonzero at some point of `X`: if
+`A` vanished on all of `X`, then in particular the generic point of `X` would
+satisfy `eval`, forcing one factor `A Z` to vanish at that generic point,
+hence at `ξ` by the piece characterization, contradicting the choice
+(lines 81–83). This is the guide's product argument, with the degree bound
+`c * d` (the guide's `ab` in the uniform count) coming from
+`totalDegree_finsetProd` and `Finset.sum_le_card_nsmul`.
+
+### The count (`P.M93769:86–110`)
+
+`v655071` assumes the count hypothesis in the form: for every field extension
+`L` and tuple `ξ : Fin N → L` which is generic for `X` (every polynomial
+vanishing on `X` vanishes at `ξ`), the adjoint field `adjoin k (range ξ)` has
+no transcendental element over `k` (`w909576`). Fix a piece `Z` with generic
+point `ξ`, obtained from `w803620.w254386.gen`. The piece data include `hd`:
+no dominance witness for `Z` at any parameter. The claim is
+`adjoin k (range ξ) = ⊥` (line 96: the coordinate field is `k` itself, here
+`⊥` is the bottom intermediate field). Otherwise `hd` applies with the tuple
+`ξ`, the coordinate polynomials `X i` (total degree `1`), denominator `1`,
+and transcendence from `hb : adjoin ≠ ⊥`, producing a dominance witness for
+`Z`. The hypothesis `hg` is fed through the inclusion `Z ⊆ X`, so `ξ` is
+generic for `X` as well, and `w909576` says the adjoint field has no
+transcendental element, contradicting dominance (lines 97–104). Hence every
+`ξ i` lies in `⊥`, i.e. `ξ i = c_i` for a scalar `c_i ∈ k`
+(`IntermediateField.mem_bot`, line 106). The polynomial `X i − C c_i` vanishes
+at `ξ`, hence on all of `Z` by genericity (lines 107–109). So for any two
+points `x, y ∈ Z` and every coordinate `i`, `x i = c_i = y i`: the piece is a
+singleton. Summing over at most `c` pieces (`w803620.w254386.w361913`)
+gives `P.encard ≤ c`, the guide's bound `a`. In the guide's wording: each
+equation `X_i − c_i = 0` holds on all of `Z`, forcing any two points to
+coincide.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The cover package `w775528` and its piece characterization (`h Z m` at
+  `P.M93769:77–79`), including irreducibility and the no-dominance field.
+- The generic-point construction `w803620.w254386.gen` and the counting
+  assembly `w803620.w254386.w361913` (`P.M93769:91–93`).
+- The dominance predicate `w685947` and its transport lemma inside the
+  contradiction at `P.M93769:76–79`.
+- The definitions `w909576` (no transcendental element) and the piece data
+  destructured at `P.M93769:93–95`. Used at their types only.
+<!-- passage-translation:end -->
