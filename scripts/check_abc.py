@@ -24,6 +24,8 @@ run_cmd do
       ``Elimination.weighted_remainder_bound,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
+      ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
+      ``LocalEstimate.choose_local_parameters,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -269,6 +271,56 @@ end
     ])
 
 
+def integration_proof(bridge):
+    """Replay a bridge after supplying its original dependencies in the current environment."""
+    text = (ROOT / f"Integration/{bridge}.lean").read_text(encoding="utf-8")
+    return re.sub(r"^import [\w.]+\n", "", text, flags=re.M)
+
+
+def local_estimate_comparisons(directory):
+    """Keep both original records distinct and test the conversion at the assembly inputs."""
+    # The four inequalities on s precede the prime-dependent conclusion.
+    # Stop at this conjunction, keeping the order of the original quantifiers.
+    prefix = original(directory, "P.M67108", (54, 56)).strip()
+    if not prefix.startswith("def w779380 ") or not prefix.endswith("* s.N ∧"):
+        raise ValueError("Expected the project 11 local parameter conditions")
+    parameter_bounds = prefix.replace("def w779380 ", "def originalParameterBounds ", 1).removesuffix(" ∧")
+    return "\n".join([
+        original(directory, "P.M41727", (11, 11), (147, 156), (170, 172)),
+        original(directory, "P.M31764", (11, 11), (25, 32), (167, 167)),
+        original(directory, "P.M67108", (5, 8), (14, 14)),
+        original(directory, "P.M31216", (13, 13)),
+        "open w357961.w560388.w779380 (w478944)",
+        "open w357961.w560388.w846893 (v973332)",
+        original(directory, "P.M31216", (125, 136), (154, 154)),
+        original(directory, "P.M57609", (6, 6)),
+        "open w357961.w560388.w779380 (w478944)",
+        "open w357961.w560388.w846893 (v973332)",
+        original(directory, "P.M57609", (39, 41), (98, 101), (130, 130)),
+        integration_proof("LocalParameters"),
+        """
+section
+open w439130.w873140 RationalAbcReading RationalAbcReading.LocalEstimate
+open w357961.w560388 (w816080)
+""",
+        parameter_bounds,
+        """
+example : originalParameterBounds w885786 := by
+  intro ι _ _ dep n c E hι hd hc hE
+  obtain ⟨s, hA, hε, hN, hF, _⟩ := choose_local_parameters dep n c E hι hd hc hE
+  exact ⟨⟨s.A, s.ε, s.A_pos, s.ε_pos⟩, hA, hε, hN, hF⟩
+
+example : w879222 = logRadius := rfl
+example : w885786 = auxiliaryHeight := rfl
+example : @w132213 = @massLowerBound := rfl
+example : w147890 = ExplicitHeightBounds := rfl
+example : w147890 := Original.explicitHeightBounds
+example : w344962 := Original.scaleInequalities
+end
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -281,7 +333,8 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory)])
+                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      local_estimate_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
@@ -292,6 +345,7 @@ WEIGHT_MODULES = (
     "P.M26744", "P.M84377", "P.M68349", "P.M42692", "P.M21827", "P.M29515",
     "P.M55483", "P.M29792", "P.M58921",
     "P.M63695", "P.M94397", "P.M53227", "P.M03901",
+    "P.M50915", "P.M84465",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
 )
 
@@ -405,6 +459,7 @@ def all_weights(directory):
     parts = [
         "import RationalAbc\nimport Lean\nnoncomputable section",
         coordinate_definitions(directory),
+        local_estimate_comparisons(directory),
         excerpt("P.M01690", (8, 9), (13, 13), (33, 50), (277, 277)),
         excerpt("P.M28137", (8, 26), (34, 47), (51, 72), (88, 88),
                 (90, 90), (92, 92), (94, 104), (117, 120), (436, 436)),
@@ -449,8 +504,7 @@ def all_weights(directory):
     for bridge in ("AuxiliaryPolynomial", "Construction", "PolynomialBounds", "PointWeights", "Contradiction",
                    "WeightTransfer", "SubstitutionWeights", "CoordinateSubstitution", "FactorMembership",
                    "FirstStage", "SecondStage"):
-        text = (ROOT / f"Integration/{bridge}.lean").read_text(encoding="utf-8")
-        parts.append(re.sub(r"^import [\w.]+\n", "", text, flags=re.M))
+        parts.append(integration_proof(bridge))
     # Check the original order of the six arguments in P.M51623, line 29.
     parts.append("""
 open RationalAbcReading.Original in
@@ -484,8 +538,8 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "elimination inputs, certificates, weighted point, both membership stages, "
-              "radical bound and public abc conclusion.")
+              "local scale and height, elimination inputs, certificates, weighted point, "
+              "both membership stages, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **113 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **57** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **115 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **59** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -49,6 +49,7 @@ There are **113 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M42316 | [Two decompositions of a binary form](RationalAbc/Membership/BinaryForms.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
+| P.M50915 | [Separation and truncation at the local scale](RationalAbc/LocalEstimate/Scale.lean) |
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
 | P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
 | P.M55483 | [Certificates at dyadic depths](RationalAbc/Certificates/Family.lean) |
@@ -69,6 +70,7 @@ There are **113 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M77618 | [Witt coordinate substitution](RationalAbc/Membership/CoordinateSubstitution.lean) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |
+| P.M84465 | [Explicit height for the local estimate](RationalAbc/LocalEstimate/Height.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |

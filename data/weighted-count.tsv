@@ -105,6 +105,8 @@ project-11	P.M48633	10	w439130.w286904.w633747	theorem	RationalAbcReading.Weight
 project-11	P.M48633	17	w439130.w286904.w381594	theorem	RationalAbcReading.WeightedCount.Support.frame_degree_bound	RationalAbc/Weights/Frame.lean	94
 project-11	P.M48633	26	w439130.w286904.w313155	theorem	RationalAbcReading.WeightedCount.Support.frame_level_bound	RationalAbc/Weights/Frame.lean	105
 project-11	P.M48633	39	w439130.w286904.w776384	theorem	RationalAbcReading.WeightedCount.Support.frame_weights	RationalAbc/Weights/Frame.lean	121
+project-11	P.M50915	5	w439130.w873140.w222364	theorem	RationalAbcReading.LocalEstimate.bounds_of_large_scale	RationalAbc/LocalEstimate/Scale.lean	21
+project-11	P.M50915	49	w439130.w873140.w843778	theorem	RationalAbcReading.Original.scaleInequalities	Integration/LocalParameters.lean	19
 project-11	P.M53227	9	w403962.w233010.w854193.w758172	lemma	RationalAbcReading.WeightedPoint.radical_mul_of_coprime	RationalAbc/WeightedPoint/PointWeights.lean	24
 project-11	P.M53227	14	w403962.w233010.w854193.w688113	lemma	RationalAbcReading.WeightedPoint.radical_pos	RationalAbc/WeightedPoint/PointWeights.lean	29
 project-11	P.M53227	17	w403962.w233010.w854193.w154764	lemma	RationalAbcReading.WeightedPoint.integerLogHeight_of_pos	RationalAbc/WeightedPoint/PointWeights.lean	32
@@ -277,6 +279,14 @@ project-11	P.M84377	240	w439130.w286904.w895247.w974649	theorem	RationalAbcReadi
 project-11	P.M84377	252	w439130.w286904.w895247.w240777	theorem	RationalAbcReading.Auxiliary.Lift.evaluateVariable_mem	RationalAbc/Auxiliary/Divisibility.lean	349
 project-11	P.M84377	273	w439130.w286904.w895247.w871960	theorem	RationalAbcReading.Auxiliary.Lift.eval_mem_of_support	RationalAbc/Auxiliary/Divisibility.lean	371
 project-11	P.M84377	289	w439130.w286904.w361381	theorem	RationalAbcReading.Auxiliary.support_to_divisibility	RationalAbc/Auxiliary/Divisibility.lean	389
+project-11	P.M84465	9	w439130.w873140.w246293	def	RationalAbcReading.LocalEstimate.coordinateEquiv	RationalAbc/LocalEstimate/Height.lean	28
+project-11	P.M84465	15	w439130.w873140.w725456	theorem	RationalAbcReading.LocalEstimate.card_coordinates	RationalAbc/LocalEstimate/Height.lean	34
+project-11	P.M84465	20	w439130.w873140.w908070	theorem	RationalAbcReading.LocalEstimate.sum_over_levels	RationalAbc/LocalEstimate/Height.lean	39
+project-11	P.M84465	26	w439130.w873140.w822198	theorem	RationalAbcReading.LocalEstimate.harmonic_le_log_two_add_two	RationalAbc/LocalEstimate/Height.lean	46
+project-11	P.M84465	40	w439130.w873140.w490405	theorem	RationalAbcReading.LocalEstimate.exp_half_le_two_pow	RationalAbc/LocalEstimate/Height.lean	61
+project-11	P.M84465	48	w439130.w873140.w217594	theorem	RationalAbcReading.LocalEstimate.two_pow_le_exp	RationalAbc/LocalEstimate/Height.lean	69
+project-11	P.M84465	53	w439130.w873140.w753255	theorem	RationalAbcReading.LocalEstimate.tail_bound_of_logRadius	RationalAbc/LocalEstimate/Height.lean	76
+project-11	P.M84465	71	w439130.w873140.w143408	theorem	RationalAbcReading.LocalEstimate.explicit_height_bounds	RationalAbc/LocalEstimate/Height.lean	95
 project-11	P.M94397	8	w403962.w233010.w854193.w396755	lemma	RationalAbcReading.WeightedPoint.logHeight_le_two_of_abs_le_three	RationalAbc/WeightedPoint/PolynomialBounds.lean	17
 project-11	P.M94397	18	w403962.w233010.w854193.w976522	lemma	RationalAbcReading.WeightedPoint.polyBound_of_degree_and_coeff	RationalAbc/WeightedPoint/PolynomialBounds.lean	28
 project-11	P.M94397	24	w403962.w233010.w854193.w157955	lemma	RationalAbcReading.WeightedPoint.abs_coeff_X_le_one	RationalAbc/WeightedPoint/PolynomialBounds.lean	34

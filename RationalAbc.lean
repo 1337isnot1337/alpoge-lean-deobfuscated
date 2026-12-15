@@ -2,6 +2,7 @@ import RationalAbc.Membership
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
+import RationalAbc.LocalEstimate.Choice
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.IdealPowerDerivative
