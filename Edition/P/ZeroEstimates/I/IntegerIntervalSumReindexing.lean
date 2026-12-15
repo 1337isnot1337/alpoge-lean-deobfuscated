@@ -1,6 +1,8 @@
 /- Reading edition
-Reindexes shifted integer sums over half-open intervals, combines consecutive blocks, and
-extends summation intervals when the summand vanishes outside the original range.
+The shift j ↦ c + j identifies the first L natural numbers with [c, c + L).
+Appending one block of b terms at a time flattens T blocks into a single
+sum of length T · b. A larger interval gives the same sum if all added
+terms vanish. For integer endpoints, (−R, R] becomes [1 − R, R + 1).
 -/
 
 module

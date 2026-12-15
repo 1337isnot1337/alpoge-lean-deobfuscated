@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds a grid count involving ceilings and floors by an explicit multiple of ζ raised to
-the negative power d + 1, independently of the positive scale.
+The common scale Y₀^(1/d) cancels from the ratio of box radius to mesh size.
+Since 2^(1/d) ≤ 2, that ratio is at most 4C/(m₀ζ). Counting both signs and
+the origin gives at most (8C/m₀ + 3)/ζ choices per coordinate, including
+rounding. The extra factor ⌊2/ζ⌋ + 1 ≤ 3/ζ supplies the final power of 1/ζ.
 -/
 
 module
@@ -16,23 +18,23 @@ theorem box_grid_cardinality_le {d m₀ : ℕ} (hd : 0 < d) (hm : 0 < m₀) {C �
     (((2 * ⌈C * (2 * Y₀) ^ ((1 : ℝ) / d) / (m₀ * ζ * Y₀ ^ ((1 : ℝ) / d) / 2)⌉₊ + 1) ^ d *
       (⌊2 / ζ⌋₊ + 1) : ℕ) : ℝ) ≤ 3 * (8 * C / m₀ + 3) ^ d / ζ ^ (d + 1) := by
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-  have hMCastPos : (0 : ℝ) < m₀ := by exact_mod_cast hm
+  have hMeshFactorRealPos : (0 : ℝ) < m₀ := by exact_mod_cast hm
   set t : ℝ := Y₀ ^ ((1 : ℝ) / d) with htDef
   have ht : 0 < t := Real.rpow_pos_of_pos hY _
   have hmul : (2 * Y₀) ^ ((1 : ℝ) / d) = (2 : ℝ) ^ ((1 : ℝ) / d) * t :=
     Real.mul_rpow (by norm_num) hY.le
-  have hOneDivDLeOne : (1 : ℝ) / d ≤ 1 := by
+  have hReciprocalDimensionLeOne : (1 : ℝ) / d ≤ 1 := by
     rw [div_le_one hdR]; exact_mod_cast hd
   have h2 : (2 : ℝ) ^ ((1 : ℝ) / d) ≤ 2 := by
     calc (2 : ℝ) ^ ((1 : ℝ) / d) ≤ (2 : ℝ) ^ (1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le (by norm_num) hOneDivDLeOne
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) hReciprocalDimensionLeOne
       _ = 2 := Real.rpow_one 2
   have hTwoRootPos : 0 < (2 : ℝ) ^ ((1 : ℝ) / d) := Real.rpow_pos_of_pos (by norm_num) _
   set x : ℝ := C * (2 * Y₀) ^ ((1 : ℝ) / d) / (m₀ * ζ * t / 2) with hxDef3
   have hxe : x = 2 * (2 : ℝ) ^ ((1 : ℝ) / d) * C / (m₀ * ζ) := by
     rw [hxDef3, hmul, div_eq_div_iff (by positivity) (by positivity)]; ring
   have hx0 : 0 ≤ x := by rw [hxe]; positivity
-  have hXLeFourCDiv : x ≤ 4 * C / (m₀ * ζ) := by
+  have hRadiusMeshRatioLe : x ≤ 4 * C / (m₀ * ζ) := by
     rw [hxe, div_le_div_iff_of_pos_right (by positivity)]
     have := mul_le_mul_of_nonneg_right h2 hC
     linarith
