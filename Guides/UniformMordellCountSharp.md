@@ -85,6 +85,46 @@ The comparison in `P.M69241 187–214` bounds this by $G'(g+d)(1+L)$ and the deg
 
 The function `w347205` in `P.M51912 92–95` is bounded by $A_4^{[5]}$ for the chosen parameters (`P.M12325 77–89`). The model route uses seven jumps for the arithmetic input and one more to pass to fixed parameters (`P.M83583 8–28` and `P.M51103 39–43`). The five-jump comparison for the model then gives the index $4+(5+8)+1=18$ (`P.M51103 31–37`, `P.M51103 47–49` and `P.M33361 35–41`). This is a separate application of the growth estimate from the one used for the point count.
 
+The base function is `w347205`, namely `importedBaseBound B importedBlockSize` (`P.M51912 92–93`):
+$$k\mapsto (k+2)^{k+2}+\sum_{j<k+1}(B(\mathrm{importedBlockSize}\ j)+1)(\mathrm{importedBlockSize}\ j+1).$$
+Its seven-jump output is `importedVojtaBound B importedBlockSize` $=\mathrm{jump2}^{[7]}(\mathrm{importedBaseBound}\ B\ \mathrm{importedBlockSize})$ (`P.M51912 95`).
+
+`imported_base_tower_bound` bounds the base by a tower of height $6$ at shift $k+20$, with excess $170$ (`P.M12325 62–75`).
+`tower_le_ack_four` gives $\mathrm{expTower}\ h\ y\le A_4(h+y)$ (`P.M12325 51–60`); applied with $h=8$ and $y=k+20+170$,
+it leaves $A_4(k+198)\le A_4^{[5]}(k)$. Unfolding one iterate reduces this to $k+198\le A_4^{[4]}(k)$,
+from $k+5\le A_4(k)$ and $8\cdot2^x\le A_4(x)+3$ (`P.M12325 14–18`, `P.M12325 77–89`).
+Hence the base is at most $A_4^{[5]}(k)$ for the chosen parameters.
+
+One jump raises the Ackermann index by one and keeps five iterates.
+`iterate_ack_le_ack_succ` gives $(A_m)^{[n]}(b)\le A_{m+1}(n+b)$ (`P.M12325 7–12`).
+If $G(b)\le A_m^{[5]}(b)$ for $m\ge4$, then $G^{[n]}(b)\le A_{m+1}(5n+b)$ (`P.M12325 20–25`).
+For $n=99$, the argument $5\cdot99+b$ is then absorbed into further applications of $A_{m+1}$,
+using $8\cdot2^x\le A_{m+1}(x)+3$ (`P.M12325 14–18`, `P.M12325 20–42`).
+This gives $\mathrm{jump2}\ G\ b\le A_{m+1}^{[5]}(b)$ (`P.M12325 20–42`).
+Induction on the number of jumps gives $\mathrm{jump2}^{[i]}G\ b\le A_{4+i}^{[5]}(b)$ from a base bounded by $A_4^{[5]}$ (`P.M12325 44–49`).
+At $i=7$ this is $A_{11}^{[5]}$; collapsing the five iterates gives
+$\mathrm{importedVojtaBound}\ \ldots\ g\le A_{12}(g+5)$ (`P.M12325 91–93`).
+Index $12$ is the arithmetic stage, not yet the model index.
+
+In `P.M69241`, the passage from $G$ to a dominating $G'$ adds no Ackermann index.
+`twelve_mul_cube_le_growth` gives $12g^3\le G(g)$ for $g\ge2$ (`P.M69241 81–86`).
+`nested_growth_sum_le_iterate` bounds $G(n+G(G(n)))+G(n+2G(n)+G(G(n+2G(n))))$ by $G^{[99]}(b)$ (`P.M69241 88–102`):
+its steps reach $G^{[2]}(b)$, $G^{[4]}(b)$, $G^{[5]}(b)$, $G^{[6]}(b)$, $G^{[7]}(b)$ and $G^{[8]}(b)$ before widening to $99$.
+`nested_growth_bound_le_iterate` bounds
+$2+G(G(n)+d)+2\,G(n)G(G(n+2G(n))+d)+2G(n+2G(n))$ by $G^{[99]}(b)$ (`P.M69241 104–127`),
+with the product term already at $G^{[9]}(b)$ before the final widening.
+Domination by $G'$ turns these into bounds by $G'(g)$ and $G'(g+d)$ (`P.M69241 147–148`, `P.M69241 190–193`).
+
+The height comparison has the same shape. With $a=G(n)$, $b=G(n+2a)$, $e_1=G(a+d)(1+L)$ and $\Lambda=a(1+h+e_1)$,
+`exists_model_height_near_inf` supplies $h\le h'+1$ for a second model (`P.M69241 19–39`, `P.M69241 185–186`), and
+$\Lambda/(2a+1)\le(1+h+e_1)/2$ (`P.M69241 202–205`).
+Rearrangement gives the displayed bound for $h'$ (`P.M69241 206–210`); the final comparison is by $G'(g+d)(1+L)$
+(`P.M69241 211–214`), with degrees by $G'(g)$ (`P.M69241 187–189`).
+
+So the increments are: base index $4$; $+8$ for the seven arithmetic jumps and the one further jump to fixed parameters
+in the preceding paragraph; $+5$ for the five-stage model comparison there; and $+1$ to collapse $A_{17}^{[5]}(b)$
+to $A_{18}(b+5)$ by `iterate_ack_le_ack_succ` (`P.M12325 7–12`). That is $4+8+5+1=18$, with composed shift $b+5$.
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the growth calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 and the model argument in part 9 for the projects used here.
 
 ```sh
