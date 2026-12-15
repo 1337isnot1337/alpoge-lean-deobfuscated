@@ -56,6 +56,8 @@ run_cmd do
       ``Elimination.map_integer_aeval, ``Elimination.integer_witt_aeval,
       ``Elimination.grid_scaled_slot_sum, ``Elimination.grid_digit_weight_sum,
       ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
+      ``Membership.digitWeight_eq,
       ``Membership.intCast_degreeBound, ``Membership.weight_of_totalDegree,
       ``Elimination.variable_mem_coordinateComplement,
       ``Elimination.isolateCoordinate_X_self,
