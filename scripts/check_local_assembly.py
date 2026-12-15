@@ -99,7 +99,12 @@ def check_application(source):
     entry, = [row for row in rows if row["basis"] == "declaration"]
     before = declaration(source("P.M02305"), int(entry["line"]))
     after = declaration((ROOT / file).read_text(encoding="utf-8"), int(entry["comparisonLine"]))
-    if before.split() != restore(after, inverse).split() or len(before.split("@w810608")[1].split()) != 24:
+    check_arguments(before, after, inverse)
+
+
+def check_arguments(before, after, inverse):
+    _, constructor, arguments = before.partition("@w810608")
+    if not constructor or len(arguments.split()) != 24 or before.split() != restore(after, inverse).split():
         raise SystemExit("The local constructor arguments differ from P.M02305")
 
 

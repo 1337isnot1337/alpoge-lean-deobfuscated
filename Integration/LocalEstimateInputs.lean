@@ -48,10 +48,10 @@ def ThresholdExtensionInput : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W
 -- Project 11 · P.M57609 · lines 15–23
 -- First choose a uniform scale for finite grids. The trace on cell sets
 -- then identifies the subspaces to which the approximation applies.
-def UniformScaleInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B →
-    ℕ) (c : ℕ)
-  (η : ℝ), 0 < η → ∃ s : ℕ, ∀ (M : ValuedSpace.{0} (ResidueField p)) (w : GridApproximation M j c), Nonempty
-    (FiniteGridLift w s η)
+def UniformScaleInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B]
+  (j : B → ℕ) (c : ℕ)
+  (η : ℝ), 0 < η → ∃ s : ℕ, ∀ (M : ValuedSpace.{0} (ResidueField p)) (w : GridApproximation M j c),
+    Nonempty (FiniteGridLift w s η)
 
 def TraceInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
   (Ω : ValuedSpace.{0} (ResidueField p)) (κ : ℝ) (X : GeometricPoint p Ω j κ) (P : BoxParameters) (D : ℕ)
@@ -81,8 +81,8 @@ def ShiftAndUnits : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι
     ∀ ω : ι → ℝ, gridWeight p ω u = gridWeight p ω t + dualWeight p ω a) ∧
   ∀ φ, MvPolynomial.constantCoeff φ = 1 → IsUnit (Z.ϱ φ)
 
-def ProjectionConstruction : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι →
-    ℕ)
+def ProjectionConstruction : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι]
+  (dep : ι → ℕ)
   (Z : Grid p dep) (h : ℕ), Nonempty (Z.w507421 h)
 
 -- Project 11 · P.M57609 · lines 33–38
@@ -109,10 +109,10 @@ def SlabBound : Prop := ∀ (B : Type) [Fintype B] (j : B → ℕ) (σ c w : ℝ
     T.Nonempty →
   (gaussianPairs j (σ ^ 2)).real {ω | c ≤ ∑ β ∈ T, (ω β).1 ∧ ∑ β ∈ T, (ω β).1 ≤ c + w} ≤ 2 / 5 * w / σ
 
-def BoxMeasureBounds : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι →
-    ℕ) (n : ℕ) (a e σ : ℝ) (P : BoxParameters),
-  (∀ l, dep l ≤ n) → SizeHypotheses (Fintype.card (WittCoordIdx dep)) n a e σ → P = boxParameters
-    (Fintype.card (WittCoordIdx dep)) n a e σ →
+def BoxMeasureBounds : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι]
+  (dep : ι → ℕ) (n : ℕ) (a e σ : ℝ) (P : BoxParameters),
+  (∀ l, dep l ≤ n) → SizeHypotheses (Fintype.card (WittCoordIdx dep)) n a e σ → P =
+    boxParameters (Fintype.card (WittCoordIdx dep)) n a e σ →
   ∃ v : ℝ, 2 * massLowerBound dep n a e ≤ v ∧
     v ≤ (gaussianPairs (level dep) (σ ^ 2)).real (P.w682062 ∩ {ω | ∀ β, P.Δ + 6 ≤ P.y ω β ∧
       P.y ω β < 2 * P.Δ}) ∧
@@ -135,8 +135,8 @@ def LiftedThresholdBounds : Prop := ForLocalData fun _ _ _ _ _ _ _ _ _ σ S b P 
     w919496.rel (S.Z.L.lift (originalAtom S.X.tow207321 P (.t z T θ))) (S.Z.v452872 (.t z T θ)) ≤
       (18 / 5 * b + 3 / 4) / σ
 
-def LiftedWordBounds : Prop := ForLocalData fun _ _ ι _ _ _ _ _ _ σ S b P => ∀ K : Word (Constraint ι (ι →
-    ℤ)), K.v783589 admissible →
+def LiftedWordBounds : Prop := ForLocalData fun _ _ ι _ _ _ _ _ _ σ S b P =>
+  ∀ K : Word (Constraint ι (ι → ℤ)), K.v783589 admissible →
   (S.X.v129527 P ≤ K.eval (originalAtom S.X.tow207321 P) ∧ K.eval (originalAtom S.X.tow207321 P) ≤ S.X.M P) ∧
   K.eval S.Z.v452872 ≤ S.Z.L.lift (K.eval (originalAtom S.X.tow207321 P)) ∧
     w919496.rel (S.Z.L.lift (K.eval (originalAtom S.X.tow207321 P))) (K.eval S.Z.v452872) ≤ leafCount K *
@@ -169,8 +169,8 @@ def LowWeightVanishing : Prop := ForLocalData fun p _ ι _ _ dep _ _ e _ S _ P =
 -- Project 11 · P.M57609 · lines 76–81
 -- A common vanishing hypothesis puts the selected point in a
 -- translated span up to the high-weight subspace.
-def TranslatedSpanInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι →
-    ℕ) π E,
+def TranslatedSpanInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι]
+  (dep : ι → ℕ) π E,
   PointDuality p dep (ResidueField p) π E → ∀ (N x : ℝ) (z : ι → ℤ) (ws : List (ι → ℤ)) (T : Finset ι), 0 < N →
     N ≤ p →
   (∀ F ∈ truncatedSpace p dep (ResidueField p) 1 N, (∀ w ∈ ws, F ∈ vanishingSpace dep (ResidueField p)
@@ -201,8 +201,8 @@ def RelativeLowerBound : Prop := ForLocalData fun p _ ι _ _ dep n a e σ S b P 
 -- Project 11 · P.M57609 · lines 91–101
 -- Local division, congruence transfer and the explicit size of F
 -- are the remaining inputs to the comparison.
-def LocalDivisionInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι →
-    ℕ) (z : ι → ℤ)
+def LocalDivisionInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι]
+  (dep : ι → ℕ) (z : ι → ℤ)
   (F G : WittPolynomial (ResidueField p) dep) (x : ℝ), ev (ResidueField p) dep (integerPoint p
     (ResidueField p) z) F ≠ 0 →
   ∃ H ∈ weightAtMost p dep (ResidueField p) 1 x, G - F * H ∈ vanishingSpace dep (ResidueField p)
@@ -253,11 +253,11 @@ def UpperBoundInput : Prop :=
 
 def LowerBoundInput : Prop := ScaleInequalities → ShiftAndUnits → LiftLengthInput → LiftedWeightBounds →
     ProjectionConstruction → LiftedThresholdBounds → LiftedWordBounds →
-  BoxKernelEstimate → LowWeightVanishing → RelativeLowerBound
+    BoxKernelEstimate → LowWeightVanishing → RelativeLowerBound
 
 def FinalComparisonInput : Prop := ScaleInequalities → ThresholdExtensionInput → ApproximateLiftsExist →
     CellRepresentationInput → RelativeUpperBound →
-  RelativeLowerBound → LocalDivisionInput → CongruentPointsTransfer → ExplicitHeightBounds →
+    RelativeLowerBound → LocalDivisionInput → CongruentPointsTransfer → ExplicitHeightBounds →
     LocalEstimateAt originalAuxiliaryHeight
 
 -- Project 11 · P.M57609 · lines 118–128

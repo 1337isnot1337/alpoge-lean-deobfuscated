@@ -458,3 +458,40 @@ the prime and the final theorem. The comparison of source text for
 the latter stops at its statement because the numerical arguments
 were factored out. The evaluation at the geometric point and the
 final application still need the full integration build.
+
+## Assembling the local estimate
+
+The first 23 definitions in [LocalEstimateInputs](LocalEstimateInputs.lean)
+state the individual results. The next eleven record implications between
+them and the desired estimate. For instance, `BoxMeasureBounds` is a
+claim about Gaussian mass. The proof supplied to the constructor has
+type `BoxReduction`, so it first needs the scale inequalities.
+
+The [application](LocalEstimate.lean) supplies 24 arguments in the order
+of P.M02305, lines 28–31. To follow the proof, start with the final
+argument `combineLocalBounds` and trace its inputs backwards.
+
+| Arguments | Role in P.M57609 |
+| --- | --- |
+| 1–5 | Extend the filtration, use the uniform scale and the trace to construct approximate lifts, and realize the cell action. |
+| 6–8 | Shift weights, construct coefficient projections and control lengths under the lift. |
+| 9–11 | Choose the scale and bound the mass of slabs and boxes. |
+| 12–14 | Prove the lifted weight, threshold and word bounds once for both sides. |
+| 15–18 | Bound the coordinate and box kernels, prove low-weight vanishing and use the translated span. |
+| 19–20 | Deduce the upper and lower relative length bounds. |
+| 21–24 | Use local division, congruence transfer and the explicit height to finish the comparison. |
+
+The [source map](../data/local-assembly.tsv) records all 35 declarations
+of P.M57609, including the constructor. The assembly checker restores
+the names in the proof and checks the argument order in P.M02305.
+In Lean it quantifies over the first 23 propositions and the target,
+retains the eleven implications as local notation, and compares the
+two constructor types. This checks the logic independently of the
+particular geometric realization.
+
+The weighted-count and local lift replays compare the types and bodies
+of 32 distinct concrete predicates in Lean. Some occur in both replays.
+`ThresholdExtensionInput` requires the original coordinate data and
+`FinalComparisonInput` refers to this extension and the full local
+statement. Their text is compared against the source. Elaborating these
+two definitions and the complete application still requires project 11.

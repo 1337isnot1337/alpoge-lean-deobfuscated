@@ -43,6 +43,8 @@ The third replay checks the [cell representation](CellRepresentation.lean), P.M7
 
 [ThresholdExtension](ThresholdExtension.lean), P.M86419, adds an extra threshold to each pair. Its [probability calculation](../RationalAbc/LocalEstimate/ThresholdRegression.lean) builds independently. Run `python3 scripts/check_local_assembly.py ARCHIVE_DIR` to compare the two definitions and two arithmetic lemmas in Lean. The [source map](../data/local-assembly.tsv) also covers [the final comparison](CombineLocalBounds.lean), P.M77216. Lean checks seven of its helpers and the [normalization inequalities](../RationalAbc/LocalEstimate/Normalization.lean). The [guide](LocalBounds.md#the-final-comparison) explains both estimates. The proof that realizes the joint law on the lattice still needs the original imports. See the [threshold guide](LocalBounds.md#thresholds-on-a-pair).
 
+[LocalEstimateInputs](LocalEstimateInputs.lean) gives the 34 predicates and constructor of P.M57609. See [how the 24 arguments fit together](LocalBounds.md#assembling-the-local-estimate). The same assembly command checks the argument order in P.M02305 and replays the constructor with its base predicates as variables. The weighted-count and local lift replays compare 32 of the concrete predicates. The two remaining predicates depend on the original geometric data and the full local statement.
+
 Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
 
 ```sh
@@ -53,7 +55,7 @@ mkdir -p "$out/Integration"
 export LEAN_PATH="$out:$PWD/.lake/build/lib/lean:${PROJECT11_LEAN_PATH:?set the original project search path}"
 for unit in AuxiliaryPolynomial Elimination WittCoordinates Vanishing Predicates CoordinateSubstitution FactorMembership \
             Construction Contradiction FirstStage SecondStage PointWeights PolynomialBounds \
-            LocalParameters LocalGeometry LocalArithmetic TranslatedSpan LowWeightProjection GridShifts \
+            LocalEstimateInputs LocalParameters LocalGeometry LocalArithmetic TranslatedSpan LowWeightProjection GridShifts \
             GridBlocks ProjectionFactors CoefficientProjections LiftWeightBounds LiftThresholdBounds \
             LiftWordBounds CoordinateKernel BoxKernel \
             RelativeUpperBound RelativeLowerBound CellTrace UniformLiftScale ApproximateLifts \
