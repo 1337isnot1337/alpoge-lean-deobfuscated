@@ -172,10 +172,10 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
     obtain ⟨hGeneric16, hij⟩ := hNotMem i hi
     have h0 := (hEvalNeZero40 i hi).1
     have hEvalA1Mem := (hRatioMem a₁ i h0).1
-    have m768693 := (hInvMem33 a₀ i h0).1
+    have hInvA0Mem := (hInvMem33 a₀ i h0).1
     have ms : normalizedFactor2 P j o a₀ a₁ i ∈ z.A := by
       rw [normalizedFactor2, div_eq_mul_inv]
-      exact mul_mem (hz.bounded_images_form_sublattice _ _ hEvalA1Mem) m768693
+      exact mul_mem (hz.bounded_images_form_sublattice _ _ hEvalA1Mem) hInvA0Mem
     refine ⟨ms, ?_⟩
     have e := congrArg z.val (hNormNe7 i hGeneric16 hij (ne_zero_of_val_ne_zero z h0)
       (ne_zero_of_val_ne_zero z (hEvalNe57 a₁))

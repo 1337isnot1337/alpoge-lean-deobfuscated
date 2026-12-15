@@ -17,9 +17,9 @@ variable {p : ℕ} [Fact p.Prime]
 
 private lemma has_sum_nat_prod_fintype {ι E : Type*} [Fintype ι] [DecidableEq ι] [AddCommMonoid E]
     [TopologicalSpace E] [ContinuousAdd E] {F : ι → ℕ → E} {s : ι → E}
-    (h : ∀ i, HasSum (F i) (s i)) : HasSum (fun m768693 : ℕ × ι => F m768693.2 m768693.1) (∑ i, s i) := by
-  have hF : (fun m768693 : ℕ × ι => F m768693.2 m768693.1) = fun m768693 => ∑ i, if m768693.2 = i then F i m768693.1 else 0 := by
-    funext m768693
+    (h : ∀ i, HasSum (F i) (s i)) : HasSum (fun idx : ℕ × ι => F idx.2 idx.1) (∑ i, s i) := by
+  have hF : (fun idx : ℕ × ι => F idx.2 idx.1) = fun idx => ∑ i, if idx.2 = i then F i idx.1 else 0 := by
+    funext idx
     simp
   rw [hF]
   refine hasSum_sum fun i _ => ?_

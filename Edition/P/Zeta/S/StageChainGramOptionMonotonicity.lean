@@ -130,7 +130,7 @@ theorem chain_gram_restrict_some_le (hH : Quantitative2.BandApproximantExists L)
     (fun z => fix z (hSizeRight z)) (fun z => fix z (hSizeRight z))
   have hApplyLeft := h₁ E hEFirst m (fun z => E.weightLevelSet (F (t z).1)) q X hcard hSizeF hX
   have hApplyRight := h₁ E hEFirst m (fun z => E.weightLevelSet (F' (t z).2)) q X hcard hSizeRight hX
-  have n746359 := h₃ E hEMono m (q none) (E.weightLevelSet (F (t none).1)) (X none) (hSizeF none) (hU none)
+  have hNoneNormSqLe := h₃ E hEMono m (q none) (E.weightLevelSet (F (t none).1)) (X none) (hSizeF none) (hU none)
   have hNormLeft := h₂ E hESecond m (fun z => E.weightLevelSet (F (t z).1)) q X hcard hSizeF hU
   have hNormRight := h₂ E hESecond m (fun z => E.weightLevelSet (F' (t z).2)) q X hcard hSizeRight hU
   have hab := RealizationSystem.gram_gather_gather_lower_bound E.ℛ (by omega : 1 ≤ E.depth6) (hSizeImp (hSizeF none)) (hSizeImp (hSizeRight none)) (hadm none)
@@ -165,7 +165,7 @@ theorem chain_gram_restrict_some_le (hH : Quantitative2.BandApproximantExists L)
     rw [hbV] at this
     nlinarith
   have hab' : -(E.sc.e * E.sc.T ^ 2) ≤ pairing2 a b := hab
-  have hNormSqLe : norm2 a ^ 2 ≤ E.Z ^ 2 := n746359
+  have hNormSqLe : norm2 a ^ 2 ≤ E.Z ^ 2 := hNoneNormSqLe
   have hNormA : norm2 (E.S.reduce2 a) ≤ E.Z := by
     rw [ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S a]
     exact (pow_le_pow_iff_left₀ dist_nonneg (by linarith) two_ne_zero).1 hNormSqLe

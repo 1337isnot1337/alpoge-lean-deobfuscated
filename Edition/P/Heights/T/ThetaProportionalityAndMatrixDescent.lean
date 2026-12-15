@@ -21,14 +21,14 @@ theorem exists_const_smul_of_torsion_lifts (k : Submodule.span ℝ (Λ : Set (Fi
   obtain ⟨⟨C, c1, c2⟩, de⟩ := ThetaRelation.localShiftPoint k
   have a := differentiable_pi.1 dA
   have b := differentiable_pi.1 hBDiff
-  have m768693 : ∀ i j z, A z i * B z j = A z j * B z i := fun i j => congrFun (Continuous.ext_on de ((a i).continuous.mul (b j).continuous)
+  have hCrossEq : ∀ i j z, A z i * B z j = A z j * B z i := fun i j => congrFun (Continuous.ext_on de ((a i).continuous.mul (b j).continuous)
     ((a j).continuous.mul (b i).continuous) fun z ⟨m, m0, h⟩ => by
       obtain ⟨c, e⟩ := t z m m0 h
       simp only [e, Pi.smul_apply, smul_eq_mul]
       ring)
   choose j hj using fun z => Function.ne_iff.1 (n z)
   obtain ⟨c, e⟩ : ∃ c : (Fin g → ℂ) → ℂ, ∀ z i, A z i = c z * B z i :=
-    ⟨fun z => A z (j z) / B z (j z), fun z i => by rw [div_mul_eq_mul_div, eq_div_iff (hj z), m768693]⟩
+    ⟨fun z => A z (j z) / B z (j z), fun z i => by rw [div_mul_eq_mul_div, eq_div_iff (hj z), hCrossEq]⟩
   have hcDiff : Differentiable ℂ c := fun z => (((a (j z)) z).mul (((b (j z)) z).inv (hj z))).congr_of_eventuallyEq
     (((b (j z)).continuous.continuousAt.eventually_ne (hj z)).mono fun y o => ((mul_inv_eq_iff_eq_mul₀ o).2 (e y _)).symm)
   have pc : ∀ l ∈ Λ, ∀ z, ‖c (z + l)‖ = ‖c z‖ := fun l m z => by

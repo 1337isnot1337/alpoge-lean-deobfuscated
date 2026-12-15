@@ -98,7 +98,7 @@ theorem exists_derivation_stable_valuation_subring [Fintype τ] {η : τ → K} 
     ∃ O : ValuationSubring K, IsDiscreteValuationRing O ∧ (∀ a : MvPolynomial τ k, aeval η a ∈ O) ∧ (η i)⁻¹ ∉ O ∧
       (∀ a : MvPolynomial τ k, eval q a ≠ 0 → aeval η a ≠ 0 ∧ (aeval η a)⁻¹ ∈ O) ∧ ∀ δ : Derivation k K K, (∀ j ≠ o, δ (η j) ∈ O) → ∀ x ∈ O, δ x ∈ O := by
   classical
-  obtain ⟨P, hP, hPSpec, m768693, hEvalZero66, ψ, hPsiAux, hψ⟩ := exists_prime_locally_generated_by_pair hONeI q0 hPderivNeZero hQiZero
+  obtain ⟨P, hP, hPSpec, hXiMem, hEvalZero66, ψ, hPsiAux, hψ⟩ := exists_prime_locally_generated_by_pair hONeI q0 hPderivNeZero hQiZero
   have ne : ∀ b ∉ P, aeval η b ≠ 0 := fun b n z => n (P.mem_of_dvd (ker b z) hPSpec)
   obtain ⟨R, hNoeth, hR⟩ : ∃ R : Subring K, IsNoetherianRing R ∧ ∀ x, x ∈ R ↔ ∃ a, ∃ b ∉ P, x = aeval η a / aeval η b := by
     have u : ∀ b : P.primeCompl, IsUnit ((aeval η : MvPolynomial τ k →ₐ[k] K).toRingHom b) := fun b => (ne b b.2).isUnit
@@ -115,7 +115,7 @@ theorem exists_derivation_stable_valuation_subring [Fintype τ] {η : τ → K} 
   have hInvMem : ∀ b ∉ P, (aeval η b)⁻¹ ∈ R := fun b n => (hR _).2 ⟨1, b, n, by rw [map_one, one_div]⟩
   have hEtaInvNot : (η i)⁻¹ ∉ R := fun m => by
     obtain ⟨a, b, n, e⟩ := (hR _).1 m
-    refine n ((P.sub_mem_iff_left (P.mul_mem_right a m768693)).1 (by_contra fun p => ne _ p ?_))
+    refine n ((P.sub_mem_iff_left (P.mul_mem_right a hXiMem)).1 (by_contra fun p => ne _ p ?_))
     rw [eq_div_iff (ne b n)] at e
     rw [map_sub, map_mul, aeval_X, ← e, mul_inv_cancel_left₀ hEtaNe, sub_self]
   obtain ⟨O, hO, hOSpec⟩ := exists_dvr_of_uniformizer R (π := η i) (by simpa using m1 (X i)) hEtaInvNot (fun x m => by

@@ -159,8 +159,8 @@ theorem fin (hExtension31 : equivalenceExtension) (hTupleBounds2 : tupleAndIdeal
   have l1 := le_U 25 g
   have hLeUSixty := le_U 60 g
   have hLeUSixtyNine := le_U 69 g
-  have m768693 := (hTupleBounds2 K σ μ g (by omega)).2.1 I hI
-  have scaleChain : BoundedDefectTuple (U 60 g) (Sum.elim z w) := ((hTupleBounds2 K σ (σ ⊕ μ) (U 25 g) (by omega)).1 z _ ⟨by omega, m768693 _ mp⟩ fun l => by
+  have hMinPrimeKernel := (hTupleBounds2 K σ μ g (by omega)).2.1 I hI
+  have scaleChain : BoundedDefectTuple (U 60 g) (Sum.elim z w) := ((hTupleBounds2 K σ (σ ⊕ μ) (U 25 g) (by omega)).1 z _ ⟨by omega, hMinPrimeKernel _ mp⟩ fun l => by
     cases l with
     | inl i => exact boundedRational_coord z (by omega) i
     | inr i => exact ⟨_, _, (ha _).mono l1, (ha _).mono l1, a0, hw i⟩).mono (uniform_comp_le le_rfl)
@@ -171,7 +171,7 @@ theorem fin (hExtension31 : equivalenceExtension) (hTupleBounds2 : tupleAndIdeal
     exact n ((map_mul (aeval y) A B).trans (by rw [e, zero_mul]))
   have : (defectIdeal Qbar y).IsPrime := RingHom.ker_isPrime _
   obtain ⟨q, hQMinimal, lq⟩ := Ideal.exists_minimalPrimes_le l
-  have s : Condition (U 69 g) z y := (FrameworkConditions.self z).scaleChain ⟨(mp.2 hQMinimal.1 ((m768693 q hQMinimal).le fun A u v => gp A (v.mono uniform_mono) (lq u))).trans lq, gp⟩
+  have s : Condition (U 69 g) z y := (FrameworkConditions.self z).scaleChain ⟨(mp.2 hQMinimal.1 ((hMinPrimeKernel q hQMinimal).le fun A u v => gp A (v.mono uniform_mono) (lq u))).trans lq, gp⟩
   obtain ⟨w', s'⟩ := (hExtension31 Qbar σ μ (U 60 g) (by omega) inferInstance).1 K z y w (s.lower_left_trace_eq_zero (uniform_comp_le le_rfl))
   have le : defectIdeal Qbar (Sum.elim z w) ≤ defectIdeal Qbar (Sum.elim y w') := scaleChain.2.le fun A u v => (s' A v).1 u
   have hEvalNoneNeZero : aeval y (a none) ≠ 0 := fun e => a0 ((s _ ((ha _).mono hLeUSixtyNine)).2 e)

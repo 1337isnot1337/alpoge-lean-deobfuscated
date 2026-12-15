@@ -103,9 +103,9 @@ theorem exists_kernel_vector_field [FiniteDimensional ℝ X] [FiniteDimensional 
     simp [A, f, LinearMap.toMatrix_apply]
   have hAs : ∀ x l i j, A x l (Fin.succ i) j = co B' i (L x (B j)) := fun x l i j => by
     simp [A, f, LinearMap.toMatrix_apply, coord_eq_repr]
-  let m768693 : X → Fin (m + 1) → ℝ := fun x j =>
+  let cofactor : X → Fin (m + 1) → ℝ := fun x j =>
     (-1) ^ (j : ℕ) * (Matrix.of fun i k => co B' i (L x (B (j.succAbove k)))).det
-  let t : X → X := fun x => ∑ j, m768693 x j • B j
+  let t : X → X := fun x => ∑ j, cofactor x j • B j
   have hlt : ∀ x (l : X →ₗ[ℝ] ℝ), l (t x) = (A x l).det := by
     intro x l
     rw [Matrix.det_succ_row_zero]
@@ -114,9 +114,9 @@ theorem exists_kernel_vector_field [FiniteDimensional ℝ X] [FiniteDimensional 
     have : (A x l).submatrix Fin.succ j.succAbove =
         Matrix.of fun i k => co B' i (L x (B (j.succAbove k))) := by
       ext i k; exact hAs x l i _
-    rw [this, hAZero]; simp only [m768693]; ring
+    rw [this, hAZero]; simp only [cofactor]; ring
   refine ⟨t, fun l => ?_, fun x => ⟨?_, ?_, ?_⟩⟩
-  · refine .congr (g := fun x => l (t x)) (f := fun x => ∑ j, l (B j) * m768693 x j) (fun x _ => ?_)
+  · refine .congr (g := fun x => l (t x)) (f := fun x => ∑ j, l (B j) * cofactor x j) (fun x _ => ?_)
       (chart_fn_finset_sum _ fun j => chart_fn_const_mul (chart_fn_const_mul (.mono ?_ (chart_fn_det
         (fun x => Matrix.of fun i k => co B' i (L x (B (j.succAbove k))))
         fun i k => hL (B (j.succAbove k)) (co B' i))) ((-1) ^ (j : ℕ))) (l (B j)))

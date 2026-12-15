@@ -75,8 +75,8 @@ theorem ev {A : Type} [CommRing A] [Algebra A K] {O : ValuationSubring K} (h : �
 theorem exists_aeval_eq_zero_coeff_eq_one (O : ValuationSubring K) {a : K} (ha : IsAlgebraic k a) :
     ∃ p : (O.comap (algebraMap k K))[X], aeval a p = 0 ∧ ∃ i, p.coeff i = 1 := by
   obtain ⟨p, p0, e⟩ := ha
-  obtain ⟨i, m768693, hi⟩ := Finset.exists_max_image p.support (fun i => O.valuation (algebraMap k K (p.coeff i))) (support_nonempty.2 p0)
-  have c0 : p.coeff i ≠ 0 := mem_support_iff.1 m768693
+  obtain ⟨i, hiSupp, hi⟩ := Finset.exists_max_image p.support (fun i => O.valuation (algebraMap k K (p.coeff i))) (support_nonempty.2 p0)
+  have c0 : p.coeff i ≠ 0 := mem_support_iff.1 hiSupp
   have v0 : 0 < O.valuation (algebraMap k K (p.coeff i)) := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero _).2 c0))
   have : C (p.coeff i)⁻¹ * p ∈ lifts (algebraMap (O.comap (algebraMap k K)) k) := by
     refine (lifts_iff_coeff_lifts _).2 fun j => ⟨⟨(C (p.coeff i)⁻¹ * p).coeff j, ?_⟩, rfl⟩

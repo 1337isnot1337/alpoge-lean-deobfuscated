@@ -98,15 +98,15 @@ theorem Scheme2.base_proof {lam : ℝ≥0} {ι : ℕ ↪ ℕ} (ok : withinBounds
   rw [one_smul] at eL
   simp only [ζ, eL, span_two_eq_diagonal, S.block_filtration_diagonal_pair hγ lam ι g le_rfl, S.block_filtration_span_singleton hγ lam ι (basis_isPrimitive g _),
     fun s => (S.block_filtration_shear_and_line hγ lam ι g s).1, one_mul, zero_mul, add_zero] at core ⊢
-  obtain ⟨n746359, hCoreLeft, hCoreRight⟩ := core
+  obtain ⟨hNormSqLe, hCoreLeft, hCoreRight⟩ := core
   have lc := S.nondegenerate_pair_shear_result hU hI (X := coordForm ι (PrimeCoordinates.survives g 0)) (Y := coordForm ι (PrimeCoordinates.survives g 1))
     (Locality.nondegenerate_comp_equiv (coord_forms_nondegenerate (ι := ι) g 2) (finTwoArrowEquiv _))
   simp only [middleShiftedTriple, firstShiftedTriple, finiteSlopeSum] at lc
   have fib (s : ZMod p) ξ hξ (hn : norm2 ξ ^ 2 ≤ _) := TensorConstruction.eq_of_norm_sq_le_gram
     (by rw [LocalModels.ProjectiveFiltration.normFromZero_genericFiber]; exact hn.trans (hCoreRight _).ge) ((hCoreRight _).trans_le (lc s ξ hξ))
-  refine ⟨TensorConstruction.eq_of_mid_norm_sq_ge n746359 hCoreLeft ?_, fun s => by rw [← generic_fiber_projective_limit p, fib s _ (.inl rfl) n746359]⟩
+  refine ⟨TensorConstruction.eq_of_mid_norm_sq_ge hNormSqLe hCoreLeft ?_, fun s => by rw [← generic_fiber_projective_limit p, fib s _ (.inl rfl) hNormSqLe]⟩
   rw [← LocalModels.ProjectiveFiltration.normFromZero_genericFiber _ (embed2 p ((0 : ZMod p) : OnePoint (ZMod p))),
-    fib 0 _ (.inr (.inr rfl)) (TensorConstruction.mid_norm_sq_le n746359 hCoreLeft)]
+    fib 0 _ (.inr (.inr rfl)) (TensorConstruction.mid_norm_sq_le hNormSqLe hCoreLeft)]
   exact (hCoreRight _).ge
 
 end AuxiliaryTheory.CoordinateModels

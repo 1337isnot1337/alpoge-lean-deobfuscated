@@ -62,7 +62,7 @@ private theorem point_bound_of_line_estimate (b : WeightedCopyFamily.BaseIngredi
     rw [hDerivEq31, pow_smul2, mul_smul]
   have key {s a} (h : PluriformTangentCondition x (Set.range y) m t s a) : ∃ (p : F[X]) (N : ℕ),
       s * d ^ m * aeval T (den (fun l => α l - α i) ^ N) = aeval T p ∧ p.coeff 0 = a * ε ^ m := by
-    obtain ⟨p, N, f670928⟩ := exists_pow_mem (g := s * d ^ m) (q := den fun l => α l - α i) hT hg fun W hW hWProp => by
+    obtain ⟨p, N, hScaledEvalEq⟩ := exists_pow_mem (g := s * d ^ m) (q := den fun l => α l - α i) hT hg fun W hW hWProp => by
       obtain ⟨z, hz⟩ := e.surjective ⟨W, hW⟩
       obtain rfl : (e z).1 = W := congrArg _ hz
       by_cases c : z ∈ Set.range y
@@ -73,7 +73,7 @@ private theorem point_bound_of_line_estimate (b : WeightedCopyFamily.BaseIngredi
         obtain ⟨c, hc, hValLt22⟩ := exists_coeff_pluriform hg hW hWProp
           (by rwa [show ((e z).1 : Set C.field) = localRing2 z from Set.ext (he z)])
         exact .inl (inj.1 ((eq s).symm.trans hValLt22) ▸ hc)
-    exact ⟨p, N, f670928, coeff_zero_eq_of_valuation_lt_one hW hBaseFact f670928 (valuation_mul_pow_sub_lt_one hW ((hEBound _ _).1 h.2.1) hε m)⟩
+    exact ⟨p, N, hScaledEvalEq, coeff_zero_eq_of_valuation_lt_one hW hBaseFact hScaledEvalEq (valuation_mul_pow_sub_lt_one hW ((hEBound _ _).1 h.2.1) hε m)⟩
   have d0 : d ≠ 0 := by
     rintro rfl
     obtain ⟨c, hc, hValLt22⟩ := (par T).1 ((hEBound _ _).2 hBaseFact)
@@ -94,15 +94,15 @@ private theorem point_bound_of_line_estimate (b : WeightedCopyFamily.BaseIngredi
       ring
     rw [h2, add_right_comm]
     exact add_le_add_left main _
-  · obtain ⟨p, N', f670928, e0⟩ := key (hs v).1
+  · obtain ⟨p, N', hScaledEvalEq, e0⟩ := key (hs v).1
     have := line v.embedding T _ n N' _ p R hT hg hR (fun l => (v.norm_embedding_eq _).trans_le (le l))
-      (by rw [← f670928]; simp [den, map_prod]) (((hs v).2 _ v.mk_embedding).move d0 hDerivEq31)
+      (by rw [← hScaledEvalEq]; simp [den, map_prod]) (((hs v).2 _ v.mk_embedding).move d0 hDerivEq31)
     rw [v.norm_embedding_eq, e0] at this
     change v (a v / κ * ε ^ m) ≤ _
     rwa [div_mul_eq_mul_div, map_div₀, hPlaceKappa, div_le_iff₀' hKappaPos]
-  · obtain ⟨p, N, f670928, e0⟩ := key (hs' v).1
+  · obtain ⟨p, N, hScaledEvalEq, e0⟩ := key (hs' v).1
     rw [← e0]
-    exact coeff_zero_le_pow hT hg v.add_le hR le f670928 inj.1 (by rw [← eq]; exact (hs' v).2)
+    exact coeff_zero_le_pow hT hg v.add_le hR le hScaledEvalEq inj.1 (by rw [← eq]; exact (hs' v).2)
 
 theorem line_estimate_implies_point_bound : CopyFamilyHypotheses → RationalCoefficientBound → GenusZeroSectionBound := by
   intro hK line n hn m M N hm

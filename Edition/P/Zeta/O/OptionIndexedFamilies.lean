@@ -17,25 +17,25 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-def optionModulus2 {ι : Type} (n746359 secondMod hEquivariant6 : ℕ) : Option (Option ι) → ℕ
-  | none => n746359
+def optionModulus2 {ι : Type} (firstMod secondMod hEquivariant6 : ℕ) : Option (Option ι) → ℕ
+  | none => firstMod
   | some none => secondMod
   | some (some _) => hEquivariant6
 
-instance neZero_optionModulus {ι : Type} {n746359 secondMod hEquivariant6 : ℕ} [NeZero n746359] [NeZero secondMod] [NeZero hEquivariant6] :
-    ∀ i : Option (Option ι), NeZero (optionModulus2 n746359 secondMod hEquivariant6 i)
+instance neZero_optionModulus {ι : Type} {firstMod secondMod hEquivariant6 : ℕ} [NeZero firstMod] [NeZero secondMod] [NeZero hEquivariant6] :
+    ∀ i : Option (Option ι), NeZero (optionModulus2 firstMod secondMod hEquivariant6 i)
   | none => ‹_›
   | some none => ‹_›
   | some (some _) => ‹_›
 
-def optionFamily {D ι : Type} {n746359 secondMod hEquivariant6 : ℕ} (U : SampleDomain → ResidueVector D n746359) (Y : SampleDomain → ResidueVector D secondMod) (T : ι → SampleDomain → ResidueVector D hEquivariant6) :
-    ∀ i : Option (Option ι), SampleDomain → ResidueVector D (optionModulus2 n746359 secondMod hEquivariant6 i)
+def optionFamily {D ι : Type} {firstMod secondMod hEquivariant6 : ℕ} (U : SampleDomain → ResidueVector D firstMod) (Y : SampleDomain → ResidueVector D secondMod) (T : ι → SampleDomain → ResidueVector D hEquivariant6) :
+    ∀ i : Option (Option ι), SampleDomain → ResidueVector D (optionModulus2 firstMod secondMod hEquivariant6 i)
   | none => U
   | some none => Y
   | some (some z) => T z
 
-def prodEquivPiOptionOption (D ι : Type) (n746359 secondMod hEquivariant6 : ℕ) :
-    (ResidueVector D n746359 × ResidueVector D secondMod × (ι → ResidueVector D hEquivariant6)) ≃ ∀ i : Option (Option ι), ResidueVector D (optionModulus2 n746359 secondMod hEquivariant6 i) where
+def prodEquivPiOptionOption (D ι : Type) (firstMod secondMod hEquivariant6 : ℕ) :
+    (ResidueVector D firstMod × ResidueVector D secondMod × (ι → ResidueVector D hEquivariant6)) ≃ ∀ i : Option (Option ι), ResidueVector D (optionModulus2 firstMod secondMod hEquivariant6 i) where
   toFun p i := match i with
     | none => p.1
     | some none => p.2.1
@@ -44,10 +44,10 @@ def prodEquivPiOptionOption (D ι : Type) (n746359 secondMod hEquivariant6 : ℕ
   left_inv _ := rfl
   right_inv c := by funext i; rcases i with _ | _ | _ <;> rfl
 
-theorem nondegenerate_optionFamily {D ι : Type} [Fintype D] [DecidableEq D] [Fintype ι] [DecidableEq ι] {n746359 secondMod hEquivariant6 : ℕ}
-    [NeZero n746359] [NeZero secondMod] [NeZero hEquivariant6] (U : SampleDomain → ResidueVector D n746359) (Y : SampleDomain → ResidueVector D secondMod) (T : ι → SampleDomain → ResidueVector D hEquivariant6)
+theorem nondegenerate_optionFamily {D ι : Type} [Fintype D] [DecidableEq D] [Fintype ι] [DecidableEq ι] {firstMod secondMod hEquivariant6 : ℕ}
+    [NeZero firstMod] [NeZero secondMod] [NeZero hEquivariant6] (U : SampleDomain → ResidueVector D firstMod) (Y : SampleDomain → ResidueVector D secondMod) (T : ι → SampleDomain → ResidueVector D hEquivariant6)
     (h : Uniform2 fun ω => (U ω, Y ω, fun z => T z ω)) : Uniform2 fun ω i => optionFamily U Y T i ω := by
-  have h' := nondegenerate_comp_equiv h (prodEquivPiOptionOption D ι n746359 secondMod hEquivariant6)
+  have h' := nondegenerate_comp_equiv h (prodEquivPiOptionOption D ι firstMod secondMod hEquivariant6)
   convert h' using 2 with ω
   funext i
   rcases i with _ | _ | _ <;> rfl

@@ -19,10 +19,10 @@ theorem top : UniformPoints2.uniformFromCore := fun ⟨D, hD, chartData⟩ ⟨c,
   · exact ⟨1, totalDegree_one.trans_le (Nat.zero_le _), nz 1 (by simp), fun x m => (o.le m).elim⟩
   obtain ⟨x, hxMem, hx⟩ := exists_interpolating_family o (b := N + 2) (by simp) (by omega)
   obtain ⟨e, he⟩ := exists_pair_coeffs_of_span κ x fun i j => Submodule.span_mono s (a _ ((hxMem i).2 j))
-  have f670928 : ∀ i, point2 N κ (algebraMap (adjoin ℚ t) k ∘ e) i = x i := fun i => funext (he i)
+  have hPointEq : ∀ i, point2 N κ (algebraMap (adjoin ℚ t) k ∘ e) i = x i := fun i => funext (he i)
   obtain ⟨n, ln, P, p, d, z⟩ := core (4 * σ + D σ) k K L j m _ N σ r κ ξ η f trivial (by omega) hfSpec (adjoin ℚ t) (algebraMap _ k) e
     (fun S => (nonempty_algHom_to_rat (algebraMap (adjoin ℚ t) k) ht Subtype.prop S).map fun f => f.toRingHom.toRatAlgHom) fun i P p => by
-      rw [f670928]
+      rw [hPointEq]
       exact (g P).1 p _ (hxMem i).1
-  exact ⟨P, d.trans ln, nz P p, (hx n P d).1 (Set.forall_mem_image.2 fun i w => f670928 i ▸ z i w)⟩
+  exact ⟨P, d.trans ln, nz P p, (hx n P d).1 (Set.forall_mem_image.2 fun i w => hPointEq i ▸ z i w)⟩
 end UniformPoints2.FieldTransfer

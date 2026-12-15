@@ -121,7 +121,7 @@ theorem family_criterion_countable_cover (a : OptimalSubvarietyInputs) (y : LieA
   have hWSub : W ⊆ B.X r := by obtain ⟨⟨T, -, rfl⟩, -⟩ := w; exact fun _ h => h.1
   obtain ⟨x₁, h₁⟩ := w.2.1
   obtain ⟨𝔭, p1, p2⟩ := (a.l.hMatrixInput g r).2.1
-  obtain ⟨_, ⟨⟨l, x, n, u, rfl⟩, hWSubS⟩, m768693⟩ := (a.G.f.hFieldInput _ _ _ _ _ normExponent).1.wf {S | uniformAuxiliaryCoordinateData M 𝔲 S ∧ W ⊆ S}
+  obtain ⟨_, ⟨⟨l, x, n, u, rfl⟩, hWSubS⟩, hMinimal⟩ := (a.G.f.hFieldInput _ _ _ _ _ normExponent).1.wf {S | uniformAuxiliaryCoordinateData M 𝔲 S ∧ W ⊆ S}
     ⟨_, ⟨(𝔭, ⊤), x₁, ⟨(p2 _ (hWSub h₁).1).1.left_combined_of_linear_input a.l, MixedShimura3.L.paired_point_mem_domain (hWSub h₁), fun _ _ _ _ => trivial, fun _ _ => PureShimura2.L.mem_realSpan_top⟩,
       fun A h => (p1 A).2 (((l1 g r B).1 𝔲 𝒟.symm x₁ (hWSub h₁)).2.1.1.2.1 A h), rfl⟩,
       fun v h => mem_orbit_hull ⟨(p2 _ (hWSub h₁).1).2.1.ge (hWSub h).1, MixedShimura3.L.paired_point_mem_domain (hWSub h), PureShimura2.L.mem_realSpan_top⟩⟩ fun S h => (hSubvariety2 S h.1).1
@@ -147,7 +147,7 @@ theorem family_criterion_countable_cover (a : OptimalSubvarietyInputs) (y : LieA
     obtain ⟨γ, h1, δ, h2, q, hq, e⟩ := orbit_is_invariant_family a hKz (orbit_hull_mono (Set.singleton_subset_iff.2 (hZMem hWitness)) o)
     have m : p ∈ scheme_bound_of_auxiliary_inputs l x ∩ modularAction γ δ '' scheme_bound_of_auxiliary_inputs k z := ⟨hp, q, hq, e.symm⟩
     exact ⟨_, ⟨(⟨γ, h1⟩, ⟨δ, h2⟩), ⟨p, m⟩, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 m) o'⟩
-  refine Set.Subset.trans (m768693 ⟨key p hp, c⟩ (orbit_hull_mono Set.inter_subset_left)) ((orbit_hull_mono ?_).trans (orbit_is_invariant_family a hKz))
+  refine Set.Subset.trans (hMinimal ⟨key p hp, c⟩ (orbit_hull_mono Set.inter_subset_left)) ((orbit_hull_mono ?_).trans (orbit_is_invariant_family a hKz))
   rintro _ ⟨-, q, hq, rfl⟩
   exact ⟨_, p.1.2, _, p.2.2, q, hq, rfl⟩
 end MixedShimura3.LevelStructure4

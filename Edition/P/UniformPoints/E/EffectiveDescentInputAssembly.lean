@@ -31,9 +31,9 @@ theorem effective_descent_of_trace_bound (subfield_param_main : UniformPoints2.Y
   obtain ⟨R, M, _, _, _, _, _, _, _, _, _, _, ρ, j, q, d, t, y, z, θ, ω, w, e', rfl, top, hX, interp, fr, tt, hePrimeChain, c1, c2, tb, analyticToolkit, hAdjoinTop,
     ⟨P, P0, hAvoidance, hParam3⟩, hw, eq, gt', nonzero2⟩ := pre right_base_of_compatible_forms hExtension32 hTupleBounds3 ids down F he hEta n hT hξ ha a0 gt nb hB hg hG
   obtain ⟨r, hrMem, h1, h2, -⟩ := HeightBasisChange.V.lead tb.1 P0 hAvoidance hParam3
-  obtain ⟨D, d', u, θ', P', d0, hDegBound, hRealTransIff, hx, p0, f670928, l⟩ := height_basis_change_of_bounds (ImportedFramework.U 3 G + 2) Qbar Ω R F M (Fin d) (Fin (N + 1) ⊕ ι) j q t y ω w e' cl al interp fr
+  obtain ⟨D, d', u, θ', P', d0, hDegBound, hRealTransIff, hx, p0, hAevalZero, l⟩ := height_basis_change_of_bounds (ImportedFramework.U 3 G + 2) Qbar Ω R F M (Fin d) (Fin (N + 1) ⊕ ι) j q t y ω w e' cl al interp fr
     tt hePrimeChain ⟨c1, tb, analyticToolkit, θ, hAdjoinTop, r.1, fun z => hrMem (Subtype.ext z), HeightBasisChange.V.valuation_mul_height_le_iff.2 ⟨h1, Fin.forall_fin_one.2 h2⟩⟩ c2 hw eq gt' nonzero2
   obtain ⟨ζ, h3, h4, h5⟩ := fin pow sub (fun E _ _ _ => ValuationDerivation.Y.copyIndex Ω K E) he top interp D d0 hRealTransIff (ack_pos 8 _)
-    fun L _ _ _ _ => exists_general_type_algebraic_cover wp interp tt hDegBound hRealTransIff hx p0 f670928 l L
+    fun L _ _ _ _ => exists_general_type_algebraic_cover wp interp tt hDegBound hRealTransIff hx p0 hAevalZero l L
   exact ⟨_, hC _ (hCTwoPos _), ζ, fun i => (hX _).1 (h3 i), fun x h => h4 x fun i => (hX _).2 (h i), h5⟩
 end UniformPoints2.EffectiveFieldDescent.Y

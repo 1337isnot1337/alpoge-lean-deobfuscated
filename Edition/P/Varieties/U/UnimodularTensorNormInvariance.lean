@@ -166,11 +166,11 @@ theorem exists_triangular_reduction (n : ι → ℕ) (U : Finset ι) : (∀ i, �
     have lo' : ∀ i t, t ∈ insert j U → n t ≤ n j → n i < n t → i ∈ U := fun i t m a l => (Finset.mem_insert.1 (lo i t m l)).resolve_left fun e => (l.trans_le a).ne (by rw [e])
     obtain ⟨c, t, e⟩ := ih (fun i t m => lo' i t (Finset.mem_insert_of_mem m) (hLower38 t m)) _ s.1 fun i t m u => by
       rcases eq_or_ne t j with rfl | htNe4
-      · have m768693 := u.elim id (lo' i t hjMem le_rfl)
-        rw [of_apply, if_pos m768693]
+      · have hIMemU := u.elim id (lo' i t hjMem le_rfl)
+        rw [of_apply, if_pos hIMemU]
         by_cases q : b t t = 0
         · rw [q, mul_zero, sub_zero]
-          exact v.nonpos_iff.1 ((top i m768693).trans_eq (by rw [q, map_zero]))
+          exact v.nonpos_iff.1 ((top i hIMemU).trans_eq (by rw [q, map_zero]))
         · rw [div_mul_cancel₀ _ q, sub_self]
       · have m' : t ∉ insert j U := fun w => (Finset.mem_insert.1 w).elim htNe4 m
         rw [of_apply, z i t m' (u.imp_left Finset.mem_insert_of_mem), z j t m' (.inl hjMem), mul_zero, sub_zero]

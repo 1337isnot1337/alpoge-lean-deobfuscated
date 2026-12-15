@@ -152,11 +152,11 @@ theorem chart_estimates (bp : EntrywiseAnalyticAt.finiteCover) (gatherAt : PureS
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hKPrimePos.ne'
   choose Q hq eq using fun J : Fin (K.N + 1) → Fin (C.r 3) => (w.2 (k * (K.N + 1) + 1) _).1 (homogeneousCoefficients_congr (EntrywiseAnalyticAt.Y.pow_homogeneousCoefficients homogeneous4
     (wr D K.toThetaCoordinateChange 3 k (fun i x => C.θ 3 x (J i)) fun i => theta_coord_has_weight w (J i)) k) (by ring))
-  choose P hp f670928 using fun a c => (w' k fun y => C.θ 3 y a ^ j * C.θ 3 y c).1 (homogeneousCoefficients_congr (M := M) (a := k * (j + 1)) (And.imp_right
+  choose P hp hPSpec using fun a c => (w' k fun y => C.θ 3 y a ^ j * C.θ 3 y c).1 (homogeneousCoefficients_congr (M := M) (a := k * (j + 1)) (And.imp_right
     (fun h γ m => h γ (lv m))
       ((w.2 (j + 1) _).2 ⟨X a ^ j * X c, (isHomogeneous_X_pow a j).mul (isHomogeneous_X _ _), fun _ _ => by simp⟩)) (mul_comm _ _))
   obtain ⟨Z, f, z⟩ := finite_parameters_for_polynomials (Set.finite_range Q)
-  obtain ⟨Z', f', z'⟩ := finite_parameters_for_vanishing (cut2 hBaseThree.model bM.model hp f670928)
+  obtain ⟨Z', f', z'⟩ := finite_parameters_for_vanishing (cut2 hBaseThree.model bM.model hp hPSpec)
   obtain ⟨s, ζ, -, e⟩ := (f.union f').fin_param
   obtain ⟨B, n, -, up⟩ := PureShimura2.Z.Lower.exists_poly_growth hBaseThree.holomorphic
   obtain ⟨E, lo⟩ := exists_norm_lower_bound cn homogeneous4 bp gatherAt w

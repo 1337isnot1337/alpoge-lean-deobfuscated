@@ -22,15 +22,15 @@ theorem exists_homogeneous_representative2 {E R σ : Type} [CommRing E] [CommRin
     obtain ⟨k₁, h₁⟩ := hp
     obtain ⟨k₂, h₂⟩ := hq
     refine ⟨max k₁ k₂, fun k hk => ?_⟩
-    obtain ⟨p', hp, f670928⟩ := h₁ k (le_of_max_le_left hk)
+    obtain ⟨p', hp, hPEval⟩ := h₁ k (le_of_max_le_left hk)
     obtain ⟨q', hq, eq⟩ := h₂ k (le_of_max_le_right hk)
-    exact ⟨p' + q', hp.add hq, by rw [map_add, map_add, f670928, eq]⟩
+    exact ⟨p' + q', hp.add hq, by rw [map_add, map_add, hPEval, eq]⟩
   | mul_X p u hp =>
     obtain ⟨k₁, h₁⟩ := hp
     refine ⟨k₁ + 1, fun k hk => ?_⟩
     obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-    obtain ⟨p', hp, f670928⟩ := h₁ k' (by omega)
-    exact ⟨p' * X u, hp.mul (isHomogeneous_X E u), by rw [map_mul, map_mul, f670928]⟩
+    obtain ⟨p', hp, hPEval⟩ := h₁ k' (by omega)
+    exact ⟨p' * X u, hp.mul (isHomogeneous_X E u), by rw [map_mul, map_mul, hPEval]⟩
 
 theorem exists_homogenized_polynomial {E σ : Type} [CommRing E] {k : ℕ} {u v : MvPolynomial σ E} (hu : u.IsHomogeneous k) (hWitness : v.IsHomogeneous k)
     (p : Polynomial E) : ∃ F : MvPolynomial σ E, F.IsHomogeneous (k * p.natDegree) ∧ ∀ (Ω : Type) [Field Ω]
@@ -61,14 +61,14 @@ theorem mem_bot_of_isAlgebraic {E R K σ : Type} [Field E] [Field R] [Algebra E 
   obtain ⟨v, hWitness, ev⟩ := hs _ (le_max_right k₁ k₂)
   rw [← huEval, ← ev] at h
   have hEvalVNeZero : aeval x v ≠ 0 := fun e => h0 (by rw [h, e, div_zero])
-  obtain ⟨p, hp, f670928⟩ := hα
+  obtain ⟨p, hp, hAlphaRoot⟩ := hα
   obtain ⟨F, hF, hFEq⟩ := exists_homogenized_polynomial hu hWitness p
   have hFI : F ∈ I := by
     refine (hI F _ hF).2 ?_
     have h3 := hFEq R (aeval x : MvPolynomial σ E →ₐ[E] R) hEvalVNeZero
     have h4 : ((aeval x : MvPolynomial σ E →ₐ[E] R) : MvPolynomial σ E →+* R).comp C = algebraMap E R := by
       ext c; simp
-    rw [h4, RingHom.coe_coe, ← h, ← Polynomial.aeval_def, f670928, mul_zero] at h3
+    rw [h4, RingHom.coe_coe, ← h, ← Polynomial.aeval_def, hAlphaRoot, mul_zero] at h3
     exact h3
   let Ω := FractionRing (MvPolynomial σ K ⧸ P)
   let η : MvPolynomial σ K →+* Ω := (algebraMap (MvPolynomial σ K ⧸ P) Ω).comp (Ideal.Quotient.mk P)

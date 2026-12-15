@@ -88,13 +88,13 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
       good.eventually_nhds).exists
   obtain ⟨w, ⟨⟨hwAnalytic, height_mul2, hLocalSpec6, sc, p1, hwBound⟩, w0⟩, hwDense⟩ := den hGraphData.1 (hq0Spec.and ((analyticAt_wronskian analyticAt_const
     (analyticAt_sectionFamily (g := g) (P := P) (σ := σ) hFinMod cn hq0Spec.self_of_nhds.1 hq0Spec.self_of_nhds.2.1)).continuousAt.eventually_ne w0))
-  obtain ⟨p, f670928⟩ : ∃ p, c.pt (z w) = p := ⟨_, rfl⟩
+  obtain ⟨p, hPtEqP⟩ : ∃ p, c.pt (z w) = p := ⟨_, rfl⟩
   obtain ⟨hScLeft, hScRight⟩ := sc.2.self_of_nhds
   have hp := pt_mem_of_mem_domain height_mul2
   have hBijSymm := (c.bij.1 _ height_mul2).2.symm
   have hLocalAt := hLocalSpec6.self_of_nhds
   beta_reduce at hScLeft hScRight
-  rw [f670928] at hScLeft hScRight hp hBijSymm hLocalAt p1 hwBound
+  rw [hPtEqP] at hScLeft hScRight hp hBijSymm hLocalAt p1 hwBound
   subst hScRight
   obtain ⟨y2, bas⟩ := gen hGraphData hScLeft hwDense
   have re := eq_of_mutual_frame_membership hScLeft y2
@@ -139,7 +139,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
       exact (congrArg norm (hSumWeight z' b γ).symm).trans_le this) (by
       beta_reduce
       rw [cutoff_congr (z := actOnChart c (1 : D.level2 M) z) (z' := z) f1 ((hwAnalytic.continuousAt.eventually (c.op.1.mem_nhds height_mul2)).mono fun w h =>
-        (congrArg c.cd (EntrywiseAnalyticAt.P.arithmeticAction_one_apply _)).trans (c.bij.1 _ h).2), indicatorOnRegion, if_pos hLocalSpec6, firstStageValue, f670928]
+        (congrArg c.cd (EntrywiseAnalyticAt.P.arithmeticAction_one_apply _)).trans (c.bij.1 _ h).2), indicatorOnRegion, if_pos hLocalSpec6, firstStageValue, hPtEqP]
       exact mul_ne_zero (mul_ne_zero p1 (pow_ne_zero 2 t0)) (pow_ne_zero n w0))
     (fun δ γ => (mu _ δ⁻¹.2 _ (action_mem_domain2 γ.2 hp)).trans (by rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply]; rfl)) s2 (by
       have u0 : ∀ γ, 0 ≤ u₀ γ := fun γ => nonneg_of_mul_nonneg_right ((pow_nonneg (norm_nonneg _) e).trans (hu p hp γ)) (by positivity)

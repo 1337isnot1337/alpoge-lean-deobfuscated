@@ -111,7 +111,7 @@ theorem denominator_eq_one_of_identity [CharZero SampleDomain] (l : SampleDomain
       C ((j : SampleDomain) + 1) * q ^ j * derivative q * cofactor + q ^ (j + 1) * derivative cofactor := by
     rw [hBEq, derivative_mul, derivative_pow_succ]
   have hQPowNeZero : q ^ j ≠ 0 := pow_ne_zero _ hq.ne_zero
-  have n746359 : ¬ q ∣ A := fun h => hq.not_isUnit (hAB.isUnit_of_dvd' h hQDvdB)
+  have hqNotDvdA : ¬ q ∣ A := fun h => hq.not_isUnit (hAB.isUnit_of_dvd' h hQDvdB)
   have inv_nu_eq_pow : ¬ q ∣ derivative q := fun h => hq.not_isUnit (hq.separable.isUnit_of_dvd' dvd_rfl h)
   have hQNotDvdConst : ∀ c : SampleDomain, c ≠ 0 → ¬ q ∣ C c := fun c hc h =>
     hq.not_isUnit (isUnit_of_dvd_unit h (isUnit_C.mpr hc.isUnit))
@@ -131,7 +131,7 @@ theorem denominator_eq_one_of_identity [CharZero SampleDomain] (l : SampleDomain
           · rcases hqp.dvd_or_dvd h4 with h5 | h5
             · exact (hQNotDvdConst 2 two_ne_zero (by rw [show (C 2 : SampleDomain[X]) = 2 from map_ofNat C 2]; exact h5)).elim
             · exact h5
-          · exact absurd h4 n746359
+          · exact absurd h4 hqNotDvdA
         · exact absurd h3 (hQNotDvdConst _ (by exact_mod_cast Nat.succ_ne_zero j))
       · exact absurd h2 inv_nu_eq_pow
     · exact absurd h1 hQNotDvdCofactor
@@ -155,7 +155,7 @@ theorem denominator_eq_one_of_identity [CharZero SampleDomain] (l : SampleDomain
   · rcases hqp.dvd_or_dvd h1 with h2 | h2
     · rcases hqp.dvd_or_dvd h2 with h3 | h3
       · rcases hqp.dvd_or_dvd h3 with h4 | h4
-        · exact n746359 h4
+        · exact hqNotDvdA h4
         · exact hQNotDvdCofactor h4
       · exact hQNotDvdFactor h3
     · exact inv_nu_eq_pow h2

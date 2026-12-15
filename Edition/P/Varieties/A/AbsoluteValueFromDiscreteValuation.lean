@@ -17,20 +17,20 @@ theorem exists_pow_valuation_eq_of_algebraic2 (V : Valuation L Γ) {x : L} (x0 :
   classical
   obtain ⟨P, p, e⟩ := h
   have two : ∀ i ∈ P.support, ∀ j ∈ P.support, i < j → V (algebraMap E L (P.coeff i) * x ^ i) = V (algebraMap E L (P.coeff j) * x ^ j) →
-      ∃ n : ℕ, 0 < n ∧ ∃ a : E, a ≠ 0 ∧ V x ^ n = V (algebraMap E L a) := fun i m768693 j hMemErase4 l o => by
+      ∃ n : ℕ, 0 < n ∧ ∃ a : E, a ≠ 0 ∧ V x ^ n = V (algebraMap E L a) := fun i hISupp j hMemErase4 l o => by
     obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_lt l
     have z := Polynomial.mem_support_iff.1 hMemErase4
     rw [map_mul, map_mul, map_pow, map_pow, add_assoc i, add_comm i, pow_add, ← mul_assoc] at o
     rw [add_assoc i, add_comm i] at z
-    exact ⟨t + 1, t.succ_pos, _, div_ne_zero (Polynomial.mem_support_iff.1 m768693) z, by
+    exact ⟨t + 1, t.succ_pos, _, div_ne_zero (Polynomial.mem_support_iff.1 hISupp) z, by
       rw [map_div₀, map_div₀, mul_right_cancel₀ (pow_ne_zero i ((map_ne_zero V).2 x0)) o, mul_div_cancel_left₀ _ (by simpa using z)]⟩
-  obtain ⟨i, m768693, hi⟩ := P.support.exists_max_image (fun i => V (algebraMap E L (P.coeff i) * x ^ i)) (Polynomial.support_nonempty.2 p)
+  obtain ⟨i, hISupp, hi⟩ := P.support.exists_max_image (fun i => V (algebraMap E L (P.coeff i) * x ^ i)) (Polynomial.support_nonempty.2 p)
   by_contra c
-  have z : V (algebraMap E L (P.coeff i) * x ^ i) ≠ 0 := by simpa [x0] using Polynomial.mem_support_iff.1 m768693
-  rw [Polynomial.aeval_def, Polynomial.eval₂_eq_sum, Polynomial.sum_def, ← Finset.add_sum_erase _ _ m768693] at e
+  have z : V (algebraMap E L (P.coeff i) * x ^ i) ≠ 0 := by simpa [x0] using Polynomial.mem_support_iff.1 hISupp
+  rw [Polynomial.aeval_def, Polynomial.eval₂_eq_sum, Polynomial.sum_def, ← Finset.add_sum_erase _ _ hISupp] at e
   refine z ((V.map_add_eq_of_lt_left (V.map_sum_lt z fun j hMemErase4 => ?_)).symm.trans ((congrArg V e).trans V.map_zero))
   obtain ⟨n, hMemErase4⟩ := Finset.mem_erase.1 hMemErase4
-  exact (hi j hMemErase4).lt_of_ne fun o => c (n.lt_or_gt.elim (fun l => two j hMemErase4 i m768693 l o) fun l => two i m768693 j hMemErase4 l o.symm)
+  exact (hi j hMemErase4).lt_of_ne fun o => c (n.lt_or_gt.elim (fun l => two j hMemErase4 i hISupp l o) fun l => two i hISupp j hMemErase4 l o.symm)
 
 theorem exists_absoluteValue_of_rank_one (V : Valuation L Γ) {t : L} (t0 : t ≠ 0) (t1 : V t < 1) (h : ∀ x, x ≠ 0 → ∃ n : ℕ, 0 < n ∧ ∃ z : ℤ, V x ^ n = V t ^ z) {w : ℝ} (hWeightPos9 : 0 < w) :
     ∃ v : AbsoluteValue L ℝ, IsNonarchimedean v ∧ v t = Real.exp (-w) ∧ ∀ a b, v a ≤ v b ↔ V a ≤ V b := by

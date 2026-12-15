@@ -198,7 +198,7 @@ theorem valuation_data_of_slope_bound : ValuationDataStep := by
       exact hPairingNeZero.elim (fun h => (hSlopeP h).1 (by rw [e₂, map_zero])) fun h => (hSlopeQ h).1 (by rw [e₁, map_zero])
     have P0 : P.1 ≠ 0 := hUAux ▸ mul_ne_zero hu hANeZero
     obtain ⟨hCoordFst, hCoordSnd⟩ := hSlopeP fun h => P0 (by simp [hP, h, evalBivariateSum2])
-    obtain ⟨n746359, hCoordA⟩ := hSlopeQ fun h => hANeZero (by simp [hA, h, evalBivariateSum2])
+    obtain ⟨hCoordFstA, hCoordA⟩ := hSlopeQ fun h => hANeZero (by simp [hA, h, evalBivariateSum2])
     have log : derivative ℂ x.1 / x.1 * (P.1 * A.1) = P'.1 * A.1 - P.1 * A'.1 := by
       rw [hP', hA', ← hUAux, Approximation3.AuxiliaryBounds3.LaurentDerivativeCompatibility.derivative_mul4]
       field_simp
@@ -209,14 +209,14 @@ theorem valuation_data_of_slope_bound : ValuationDataStep := by
       ring)
     simp only [map_mul, map_pow, map_sub] at rel
     have val : h s = χ x.2 * (ev s P' / ev s P - ev s A' / ev s A) ^ m := by
-      rw [e, div_sub_div _ _ hCoordFst n746359, div_pow, ← mul_div_assoc,
-        div_eq_div_iff hQ (pow_ne_zero _ (mul_ne_zero hCoordFst n746359)), ← rel]
+      rw [e, div_sub_div _ _ hCoordFst hCoordFstA, div_pow, ← mul_div_assoc,
+        div_eq_div_iff hQ (pow_ne_zero _ (mul_ne_zero hCoordFst hCoordFstA)), ← rel]
       ring
     rw [val, norm_mul, norm_pow]
     have hDiffBound : ‖ev s P' / ev s P - ev s A' / ev s A‖ ≤ c + c := by
       refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
       · rwa [norm_div, div_le_iff₀ (norm_pos_iff.mpr hCoordFst)]
-      · rwa [norm_div, div_le_iff₀ (norm_pos_iff.mpr n746359)]
+      · rwa [norm_div, div_le_iff₀ (norm_pos_iff.mpr hCoordFstA)]
     gcongr
   have nm : ∀ θ, ‖circleMap 0 r θ‖ = r := fun θ => by rw [norm_circleMap_zero, abs_of_pos hrPos]
   have cont : Continuous fun θ => ‖h (circleMap 0 r θ)‖ :=

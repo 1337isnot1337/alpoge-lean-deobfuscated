@@ -244,7 +244,7 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
     s * (1 + d * (padicValNat q d.factorial + Real.logb q (4 * d * 4 ^ d)))
   let localVal : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => normalizedValue2 (w q) q (g M)
   let archSum : (L ≃ₐ[ℚ] L) → ℝ := fun g => ∑ a, localContribution (fun y => -Real.log ‖τ y‖) (g (σ (A a) x₀))
-  let m768693 : (L ≃ₐ[ℚ] L) → ℝ := fun g => -Real.log ‖τ (g M)‖
+  let negLogTauNorm : (L ≃ₐ[ℚ] L) → ℝ := fun g => -Real.log ‖τ (g M)‖
   obtain ⟨K, hK⟩ : ∃ K : ℝ, K = s * (d * Real.log (4 * d * 4 ^ d) + 2 * Real.log 2) + Real.log s.factorial :=
     ⟨_, rfl⟩
   have hloc : ∀ (q : Nat.Primes) g (C : Matrix (Fin s) (Fin s) ℚ), C.det ≠ 0 → (∀ a, HasPadicCorrection q x ((C * V) a)) →
@@ -263,18 +263,18 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
     simp only [localVal]
     linarith
   have hinf : ∀ g (C : Matrix (Fin s) (Fin s) ℚ), C.det ≠ 0 → (∀ a l, |(C * V) a l / x l| ≤ 1) →
-      archSum g - K - m768693 g ≤ -Real.log |(C.det : ℝ)| := by
+      archSum g - K - negLogTauNorm g ≤ -Real.log |(C.det : ℝ)| := by
     intro g C hC hTransferCondition
     have := hKeyLe F L ι d s e x₀ v x V (ψ g) τ C hInputSpec (hDetNeZero g) hC hTransferCondition
     have h1 : |((C.det : ℚ) : ℝ)| ≠ 0 := abs_ne_zero.2 (by exact_mod_cast hC)
     have h2 : ‖τ (g M)‖ ≠ 0 := norm_ne_zero_iff.2 ((map_ne_zero τ).2 (hMapMNeZero g))
     rw [hDetEq, map_mul, map_ratCast, norm_mul, Complex.norm_ratCast, Real.log_mul h1 h2, ← hK] at this
     simp only [hψ] at this
-    simp only [archSum, m768693]
+    simp only [archSum, negLogTauNorm]
     linarith
   let o : Nat.Primes → ℝ := fun q =>
     if q ∈ S then (∑ g, (localSum q g - largePrimeSum q g - localVal q g)) / Nat.card (L ≃ₐ[ℚ] L) else 0
-  let o' : ℝ := (∑ g, (archSum g - K - m768693 g)) / Nat.card (L ≃ₐ[ℚ] L)
+  let o' : ℝ := (∑ g, (archSum g - K - negLogTauNorm g)) / Nat.card (L ≃ₐ[ℚ] L)
   refine ⟨S, o, o', fun q hq => by simp [o, hq], ?_, fun C hC => ⟨fun q hPrimeMem6 => ?_, fun hTransferCondition => ?_⟩⟩
   rotate_left
   · by_cases hQMem21 : q ∈ S
@@ -310,14 +310,14 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
       linarith
   · exact average_le_of_forall_le _ fun g => hinf g C hC hTransferCondition
   · have hT : ∑ q ∈ S, o q * Real.log (q : ℕ) + o' =
-        total_layout_size_le S (fun q g => localSum q g - largePrimeSum q g - localVal q g) (fun g => archSum g - K - m768693 g) / Nat.card (L ≃ₐ[ℚ] L) := by
+        total_layout_size_le S (fun q g => localSum q g - largePrimeSum q g - localVal q g) (fun g => archSum g - K - negLogTauNorm g) / Nat.card (L ≃ₐ[ℚ] L) := by
       simp only [total_layout_size_le, o, o']
       rw [add_div, Finset.sum_div S]
       refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun q hq => ?_) rfl
       rw [ite_eq_left hq, div_mul_eq_mul_div, Finset.sum_mul]
-    have hsplit : total_layout_size_le S (fun q g => localSum q g - largePrimeSum q g - localVal q g) (fun g => archSum g - K - m768693 g) =
+    have hsplit : total_layout_size_le S (fun q g => localSum q g - largePrimeSum q g - localVal q g) (fun g => archSum g - K - negLogTauNorm g) =
         total_layout_size_le S localSum archSum - ∑ q ∈ S, ∑ g, largePrimeSum q g * Real.log (q : ℕ) - Nat.card (L ≃ₐ[ℚ] L) * K -
-          total_layout_size_le S localVal m768693 := by
+          total_layout_size_le S localVal negLogTauNorm := by
       simp only [total_layout_size_le, sub_mul, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
         Nat.card_eq_fintype_card]
       ring
@@ -394,7 +394,7 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
           _ ≤ (d + 1) * (Nat.card (L ≃ₐ[ℚ] L) * (7 * d ^ 4)) := by
               refine mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
           _ = _ := by ring
-    have h3 : total_layout_size_le S localVal m768693 = 0 := by
+    have h3 : total_layout_size_le S localVal negLogTauNorm = 0 := by
       have := averaged_place_sum_mul_card_eq_place_sum w τ id M S fun q hq g => by
         rw [id, ← normalized_ord_comap_aut]
         exact normalized_ord_eq_zero_of_not_mem_support (over_comap_aut g (hw q)) (hoff q hq).2.2.1

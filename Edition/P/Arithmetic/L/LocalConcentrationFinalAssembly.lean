@@ -24,12 +24,12 @@ theorem local_concentration_of_inputs : TraceReductionStep := by
   have hTwistedBound := fun x hx j => hLocalCrit x hx (q j) (hWeightLeOne j) fun y _ => by simpa using (mem_graded_piece_iff_order_bounds cl).1 (hq j) y
   have tail := fun j i => normalizedVal_sum_reduce hM (n := n) (i := i) D fun x hx => normalizedVal_sum_reduce hM (Finset.range N) fun l _ =>
     normalizedVal_smul_reduce hM (hTwistedBound x hx j (negativeSucc l)) ((he x hx).2 l i)
-  have m768693 : ∀ j j', ∃ l : L, LocalCondition2 b.1 (m j j') l := fun j j' => by
+  have hLocalCond : ∀ j j', ∃ l : L, LocalCondition2 b.1 (m j j') l := fun j j' => by
     refine ((hGather L Ω F t ht hg X b S M hM).1 _).1 (((orthonormal_unit_norm_and_coeff_le hon).2 (m j) j').trans ?_)
     rw [norm_le_iff_component_norms_le hM hFiniteOrder ht hg hn (Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (hq l)),
       ← sub_eq_iff_eq_add.2 (hm j)]
     exact fun i => (normalizedVal_sub_reduce hM (hGatherSpec i _ (hWeightLeOne j i)).1 (tail j i).1).1
-  choose m' hm' using m768693
+  choose m' hm' using hLocalCond
   refine ⟨_, ?_, Matrix.of m', fun j => funext fun i => ?_, rfl⟩
   · rw [hτ]
     refine (reduces_to_sum _ fun j _ => hm' j j).add (reduces_to_sum _ fun x hx => reduces_to_sum _ fun j _ =>

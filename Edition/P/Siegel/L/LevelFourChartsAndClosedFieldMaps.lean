@@ -222,12 +222,12 @@ theorem exists_pow_eval_lower_bound (routing_lower_bound : GramDeterminantBounds
     exacts [(mem_levelFourSubgroup_iff.1 (hImageEq j _)).2 p q, dvd_zero _]
   · obtain ⟨F, f1, f2⟩ := unmatched_card_bound_of_mixing Q hDegLe27 w
     generalize connectedComponentIn 𝒮 _ = 𝒞 at sub hPathSpec
-    have f670928 := fun s => Classical.epsilon_spec (p := fun v => (w, v, s) ∈ 𝒞)
+    have hEpsilonMem := fun s => Classical.epsilon_spec (p := fun v => (w, v, s) ∈ 𝒞)
     refine ⟨(F.filter fun s => ∃ v, (w, v, s) ∈ 𝒞).image fun s => (Classical.epsilon fun v => (w, v, s) ∈ 𝒞, s),
       Nat.cast_le.2 (Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans (f1.trans hY))),
-      Finset.forall_mem_image.2 fun s hs => f670928 s (Finset.mem_filter.1 hs).2,
+      Finset.forall_mem_image.2 fun s hs => hEpsilonMem s (Finset.mem_filter.1 hs).2,
       fun q hq => ?_⟩
-    have hq' := f670928 q.2 ⟨q.1, hq⟩
+    have hq' := hEpsilonMem q.2 ⟨q.1, hq⟩
     obtain ⟨v, e, h⟩ := sub _ hq
     obtain ⟨v', e', h'⟩ := sub _ hq'
     choose δ s1 s2 using fun j => exists_conj_of_coords_eq routing_lower_bound a2 hSum8 lv (h j).2.2.1 (h' j).2.2.1 ((h j).2.2.2.trans (h' j).2.2.2.symm)

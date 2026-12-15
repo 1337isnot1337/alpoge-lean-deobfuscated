@@ -54,9 +54,9 @@ theorem lift {A K : Type} [CommRing A] [Field K] [Algebra A K] {n : ℕ} (inj : 
   choose M' hM' using h'
   have e1 : (Matrix.of M).map (algebraMap A K) = γ.val := Matrix.ext hM
   have e2 : (Matrix.of M').map (algebraMap A K) = (γ⁻¹).val := Matrix.ext hM'
-  have m768693 : ∀ N N' : Matrix (Fin n) (Fin n) A, N.map (algebraMap A K) = N'.map (algebraMap A K) → N = N' :=
+  have hMapInj : ∀ N N' : Matrix (Fin n) (Fin n) A, N.map (algebraMap A K) = N'.map (algebraMap A K) → N = N' :=
     fun N N' e => Matrix.ext fun i j => inj (congrFun (congrFun e i) j)
-  refine ⟨⟨Matrix.of M, Matrix.of M', m768693 _ _ ?_, m768693 _ _ ?_⟩, e1⟩
+  refine ⟨⟨Matrix.of M, Matrix.of M', hMapInj _ _ ?_, hMapInj _ _ ?_⟩, e1⟩
   · rw [Matrix.map_mul, e1, e2, Matrix.map_one _ (map_zero _) (map_one _)]
     exact Units.mul_inv γ
   · rw [Matrix.map_mul, e1, e2, Matrix.map_one _ (map_zero _) (map_one _)]

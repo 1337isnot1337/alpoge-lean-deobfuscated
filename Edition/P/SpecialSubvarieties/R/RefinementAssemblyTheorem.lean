@@ -70,7 +70,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     rw [show p₀ = p from e]
     obtain ⟨t1, -, t2⟩ := modular_action_preserves_canonical trace_mul_neg l1 b.𝒟.symm (MixedShimura2.fixes_low_of_mem_level_group a.l c) (roundedWeight_le_scaled x₀.lv _ h3 d) hp
     exact ⟨t1, (al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _) _ p (((l1 g b.r b.B).2 _ p).1 (ad b p hp)).1 le_sup_right).2.trans t2.symm⟩
-  have m768693 : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∀ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → BoxRow l ambientLie t x x' →
+  have hBoxRowSdEq : ∀ p ∈ b.B.X b.r, ∀ p' ∈ (b.B.up h).X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, ∀ x' ∈ relfinrank_bounds_of_orbit_card (B := b.B.up h) M {p'}, MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → BoxRow l ambientLie t x x' →
       hBaseData9.toFamily2.sd p' + hFinMod (l ⊓ specialHull b.𝔲 x) x = fb.toFamily2.sd p + finrank ℚ b.𝔲 := fun p hp p' hp' x c x' d q w => by
     have theta_mem_projective_cone := (minorDet3 g b.r b.B _ _ h l _ _ b.𝔲 _ _ x x' s u q w).1
     have y2 := (hFiberSpec b fb p hp x c).2
@@ -120,7 +120,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
     rw [map_div₀]
     exact projectively_equivalent_trans c1.2.2 ⟨1, one_ne_zero, (one_smul _ _).symm⟩ c c₀
   · obtain ⟨hp, hp', x, c, x', d, q, w⟩ := r
-    have theta_mem_projective_cone := m768693 p hp p' hp' x c x' d q w
+    have theta_mem_projective_cone := hBoxRowSdEq p hp p' hp' x c x' d q w
     have y2 := (((L l x).2 w.1).2.2.2 _ ((L _ x).1 (ad b x (hFiberSpec b fb p hp x c).1)).1).2.2.1
     have hDimSplit := hConst x w.1 q
     exact (by omega : ∀ s s' k u m m', s' + k = s + u → k ≤ m → m = m' → u ≤ m' → s ≤ s' + (m' - u)) _ _ _ _ _ _ theta_mem_projective_cone y2 hDimSplit hFinrankLe
@@ -162,7 +162,7 @@ theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyti
         exact ⟨_, ⟨x', d, x, q, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 ((L l x).2 q.2.1).1) o⟩
     obtain ⟨z, hOneLeZ2, dvd_of_hat_eq_zero, -, hFifth, hZSpec⟩ := leftLeaf a x₀.lv trace_mul_neg l1 b.𝒟.symm h3 (fun l x u v => (hAl l x u v).1.1) (closed_set_dimension_axioms a.G fb.toFamily2).empty hCastVal
       w.1 u r.1 s0 (MixedShimura2.mem_own_locus _ _ r.1) hZEq (MixedShimura2.point_closure_subset_of_mem_closed (MixedShimura2.closed_of_coeff_set_subset hLeK (special_closure_closed (S := fb.toFamily2) a.G r.1)) (fb.spec.least p r.1).1.2)
-    have theta_mem_projective_cone := m768693 p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (hAdmissible _ _ q hOneLeZ2) (w.move l1 hOneLeZ2)
+    have theta_mem_projective_cone := hBoxRowSdEq p r.1 p' r.2.1 z dvd_of_hat_eq_zero x' d (hAdmissible _ _ q hOneLeZ2) (w.move l1 hOneLeZ2)
     have y2 := (hAl _ z hFifth (le_inf u le_sup_right)).2
     have hDimSplit := mono (S := fb.toFamily2) a.G hZSpec
     have hFamilyBound := (dim_locus_eq_trdeg (S := fb.toFamily2) (K := K) a.G a.k r.1).trans (((a.k.hRK _ _ _ _ _ n0 n0).2.2.2 K K2).2 hAlgebraic)
