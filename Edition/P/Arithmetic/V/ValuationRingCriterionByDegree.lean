@@ -1,7 +1,24 @@
 /- Reading edition
-Shows that a subring satisfying a polynomial extension criterion contains each nonzero
-element or its inverse, using reflected polynomials and a descent on degrees of
-vanishing-reduction equations.
+P.M56700 · Why does the maximal domain contain x or x⁻¹?
+
+Let g : B → Ω be maximal in the sense of P.M06401 and x ≠ 0. If neither x nor x⁻¹ is in B,
+the dichotomy of P.M82452 gives polynomials p and q with coefficients in the kernel of g,
+p(x) = 1 and q(x⁻¹) = 1 (source lines 86–93). Lines 69–84 rule this out by induction on a
+bound for deg p + deg q.
+
+The step (lines 21–60). Let n = deg p ≥ k = deg q with n > 0. Multiplying q(x⁻¹) = 1 by xᵏ
+shows that s = Xᵏq(1/X) − Xᵏ vanishes at x (lines 27–29). The coefficient of Xᵏ in s is
+u = q₀ − 1, where q₀ is the constant term of q. Since g(q₀) = 0, g(u) = −1, and P.M82452
+makes u invertible in B. Let c = pₙu⁻¹, with pₙ the leading coefficient of p, and replace p
+by p − cXⁿ⁻ᵏs. The value at x is still 1 and the term of degree n is gone. The coefficients
+stay in the kernel because g(c) = g(pₙ)g(u⁻¹) = 0.
+
+If deg q is larger, the same step with x and x⁻¹ exchanged lowers deg q (lines 80–84).
+
+The end (lines 62–67). When the larger degree is 0, that polynomial is the constant 1. Its
+coefficient should be in the kernel, but g(1) = 1.
+
+P.M71848 uses the result to make B a valuation ring.
 -/
 
 import P.Arithmetic.P.PartialRingMapExtensionDichotomy
@@ -35,11 +52,11 @@ theorem reduce (hE : IsMaximalPartialHom B g) {x : K} (x0 : x ≠ 0) {p q : B[X]
     rw [eval₂_sub, eval_reflect_of_eval_inv x0 q hqx, eval₂_X_pow, sub_self]
   set u : B := q.coeff 0 - 1
   have hGUNeZero : g u ≠ 0 := by simp [u, hq 0]
-  set v : B := ⟨_, compare_of_coordinate_dependence hE hGUNeZero⟩
+  set v : B := ⟨_, inv_mem_of_map_ne_zero hE hGUNeZero⟩
   have hUVOne : u * v = 1 := Subtype.ext (mul_inv_cancel₀ (coe_ne_zero_of_map_ne_zero hGUNeZero))
   have sk : s.coeff k = u := by
     rw [coeff_sub, coeff_reflect, revAt_le le_rfl, Nat.sub_self, coeff_X_pow_self]
-  have sum_exponents_le_totalDegree2 : s.natDegree ≤ k := by
+  have hsNatDegree : s.natDegree ≤ k := by
     rw [natDegree_le_iff_coeff_eq_zero]
     intro j hj
     have rj : revAt k j = j := by rw [← revAtFun_eq]; exact ite_eq_right (by omega)

@@ -1,6 +1,24 @@
 /- Reading edition
-Extends subrings of a product with injective first projection to maximal such subrings and
-derives a polynomial relation criterion for their domains.
+P.M06401 · How far can a partial ring homomorphism be extended?
+
+A homomorphism from a subring of K to Ω is determined by its graph, a subring of K × Ω. A
+subring of K × Ω is such a graph when 0 is paired only with 0 (IsSingleValued, source line
+9). Differences stay in the subring, so this condition makes the first projection injective
+(lines 21–28). Lines 30–46 recover the domain and the homomorphism from the graph.
+
+Extending the homomorphism means enlarging the graph. The condition passes to the union of
+a chain, so Zorn's lemma gives a maximal graph M above any given one (lines 11–17).
+
+Maximality is used through one test (lines 48–64). Let B be the domain of M and g : B → Ω
+its homomorphism. For p in B[X] let pᵍ be p with g applied to the coefficients. Take y in K
+and ω in Ω, and suppose that p(y) = 0 implies pᵍ(ω) = 0. Then the pairs (p(y), pᵍ(ω)) form a
+single-valued graph that contains M and (y, ω). By maximality it equals M, so y is already
+in B. IsMaximalPartialHom names this property. P.M82452 and P.M56700 use nothing else about
+M.
+
+For B = ℤ and g the reduction modulo 5, the pair y = 1/2, ω = 3 passes the test: every
+integer polynomial with root 1/2 is a multiple of 2X − 1, and 2 · 3 = 1 modulo 5. For
+y = 1/5 the polynomial 5X − 1 reduces to −1, so no ω passes.
 -/
 
 import P.Arithmetic.H.HypothesisBundleChainFirstHalf
@@ -21,9 +39,9 @@ theorem exists_maximal_single_valued_extension (Γ : Subring (K × Ω)) (hΓ : I
       exact hc hG b h, fun G hG => le_sSup hG⟩) Γ hΓ
   exact ⟨M, hMMem, hM.prop, fun G h hG => (hM.eq_of_le hG h).symm⟩
 
-def prob (M : Subring (K × Ω)) : M →+* K := (RingHom.fst K Ω).comp M.subtype
+def firstProjection (M : Subring (K × Ω)) : M →+* K := (RingHom.fst K Ω).comp M.subtype
 
-theorem fst_injective_of_single_valued {M : Subring (K × Ω)} (hM : IsSingleValued M) : Function.Injective (prob M) := by
+theorem fst_injective_of_single_valued {M : Subring (K × Ω)} (hM : IsSingleValued M) : Function.Injective (firstProjection M) := by
   rw [injective_iff_map_eq_zero]
   intro a ha
   have h1 : a.1.1 = 0 := ha
@@ -32,11 +50,11 @@ theorem fst_injective_of_single_valued {M : Subring (K × Ω)} (hM : IsSingleVal
     rwa [show a.1 = (0, a.1.2) from Prod.ext h1 rfl] at this
   exact Subtype.ext (Prod.ext h1 (hM _ m))
 
-def graphDomain (M : Subring (K × Ω)) : Subring K := (prob M).range
+def graphDomain (M : Subring (K × Ω)) : Subring K := (firstProjection M).range
 
 def graphEquivDomain {M : Subring (K × Ω)} (hM : IsSingleValued M) : M ≃+* graphDomain M :=
-  RingEquiv.ofBijective (prob M).rangeRestrict ⟨fun _ _ h => fst_injective_of_single_valued hM (congrArg Subtype.val h),
-    (prob M).rangeRestrict_surjective⟩
+  RingEquiv.ofBijective (firstProjection M).rangeRestrict ⟨fun _ _ h => fst_injective_of_single_valued hM (congrArg Subtype.val h),
+    (firstProjection M).rangeRestrict_surjective⟩
 
 def graphHom {M : Subring (K × Ω)} (hM : IsSingleValued M) : graphDomain M →+* Ω :=
   ((RingHom.snd K Ω).comp M.subtype).comp (graphEquivDomain hM).symm.toRingHom
