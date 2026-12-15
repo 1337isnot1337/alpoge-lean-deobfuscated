@@ -1223,6 +1223,7 @@ def local_arithmetic_comparisons(directory):
         "open w357961.w560388.w846893",
         local_inputs(original(directory, "P.M57609", (76, 81), (130, 130))),
         integration_proof("TranslatedSpan"),
+        integration_proof("LocalWords"),
         integration_proof("LocalArithmetic"),
     ])
 

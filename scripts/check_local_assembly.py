@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from check_abc import CHECK_PAIRS, ROOT, checked_pairs, declarations, original
+from check_abc import CHECK_PAIRS, ROOT, checked_pairs, declarations, integration_proof, original
 
 
 MODULES = ("P.M86419", "P.M77216", "P.M57609")
@@ -159,7 +159,7 @@ def comparison_helpers(directory):
         part("P.M28137", (8, 11), (87, 93), close="end ring\nend w357961.w560388.w846893"),
         part("P.M14500", (7, 10), (24, 24), (32, 41), close="end w357961.w560388.w846893.w711854"),
         part("P.M44118", (8, 24), (63, 74), close="end w357961.w560388.w846893"),
-        part("P.M41727", (11, 35), (63, 68), (104, 104), (147, 150), (172, 172)),
+        part("P.M41727", (11, 35), (63, 68), (104, 104), (147, 156), (170, 172)),
         part("P.M56484", (7, 9), (15, 26), (121, 121)),
         part("P.M38138", (8, 8), (13, 13), (48, 50), close="end w439130.G"),
         "open w357961 w357961.w560388.w846893 w357961.w560388.w779380\nopen w357961.w560388 (w689164)",
@@ -167,6 +167,15 @@ def comparison_helpers(directory):
         part("P.M31216", (10, 13), (15, 15), (62, 63), (111, 113), (117, 123), (154, 154)),
         part("P.M04007", (8, 11), (15, 15), (197, 206), (218, 218), (220, 220), (226, 226)),
         part("P.M77216", (4, 9), (11, 64), (252, 252)),
+        # The five fields of the archived length comparison use the
+        # truncated constraints, the leaf count and the residue field.
+        part("P.M13756", (16, 16), (18, 20), (334, 334)),
+        part("P.M35199", (3, 6), (33, 46)),
+        part("P.M52671", (11, 11), (14, 17), close="end w357961.w560388.w779380"),
+        "open w357961.w080701 (w702044)",
+        part("P.M67108", (18, 18), (25, 26), (37, 52), (99, 99)),
+        integration_proof("LocalWords") + "\nend",
+        integration_proof("LengthBounds") + "\nend",
         """
 namespace RationalAbcReading.Original
 open w439130 w439130.w873140
@@ -213,6 +222,11 @@ def comparisons(directory):
         """
 run_cmd do
   for decl in [``ReadingAssembly.assembleLocalEstimate,
+      ``RationalAbcReading.Original.read_writeConstraints,
+      ``RationalAbcReading.Original.write_readConstraints,
+      ``RationalAbcReading.Original.read_lengthBounds,
+      ``RationalAbcReading.Original.read_scaled_lengthBounds,
+      ``RationalAbcReading.Original.WordLengthModel.read_estimate,
       ``RationalAbcReading.LocalEstimate.pair_threshold_tail,
       ``RationalAbcReading.LocalEstimate.normalization_parameters,
       ``RationalAbcReading.LocalEstimate.scale_from_normalization,

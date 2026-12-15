@@ -804,7 +804,7 @@ w118672	uniformModelStatementIff	declaration	project-08	Statements.UniformMordel
 w118672	uniformMordellCountStatementIff	body	project-08	Statements.UniformMordellCountProved	19	EntryPoints/project-08/UniformMordellCount.lean	44
 w118672	uniformMordellCountStatementIff	declaration	project-08	Statements.UniformMordellCountProved	14	EntryPoints/project-08/UniformMordellCount.lean	34
 w119621	transferCongruentPoints	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	78
-w119621	transferCongruentPoints	declaration	project-11	P.M13441	8	Integration/LocalArithmetic.lean	59
+w119621	transferCongruentPoints	declaration	project-11	P.M13441	8	Integration/LocalArithmetic.lean	46
 w119621	transfer_congruent_points	declaration	project-11	P.M13441	8	RationalAbc/LocalEstimate/Transfer.lean	29
 w119823	IsNeron	block	project-03	P.M02850	50	Statements.HeightConjecture	284
 w120466	hFactorGain	body	project-11	P.M53227	60	RationalAbc/WeightedPoint/PointWeights.lean	80
@@ -3875,7 +3875,7 @@ w963279	importedDerivativeConstant	alias	project-05	Statements.FueterPolyaConjec
 w963490	hFourLeSize	body	project-11	P.M53227	88	RationalAbc/WeightedPoint/PointWeights.lean	109
 w964687	slotWeight_nonneg	declaration	project-11	P.M76710	51	Integration/CoefficientProjections.lean	79
 w965133	localDivision	body	project-11	P.M02305	31	Integration/LocalEstimate.lean	78
-w965133	localDivision	declaration	project-11	P.M48219	56	Integration/LocalArithmetic.lean	22
+w965133	localDivision	declaration	project-11	P.M48219	56	Integration/LocalArithmetic.lean	23
 w965133	local_division	declaration	project-11	P.M48219	56	RationalAbc/LocalEstimate/Division.lean	78
 w965347	leadingFactor_bound	declaration	project-11	P.M34782	318	Integration/ProjectionFactors.lean	356
 w965482	scaled_weight_eq	declaration	project-11	P.M28137	248	RationalAbc/Membership/Evaluation.lean	37
