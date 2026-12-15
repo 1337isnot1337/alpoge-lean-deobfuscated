@@ -134,7 +134,7 @@ theorem weighted_dual_mono (z : ι → ℤ) (T : Finset ι) {θ θ' : ℝ} (h : 
     (MvPolynomial.restrictSupport_mono _ fun a ha => le_trans ha h))
 
 theorem finrank_weighted_dual_eq_count (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
-    (Module.finrank (PrimeFieldClosure2 S.p) (S.translatedWeightAnnihilator z T θ) : ℝ) = left_independent_input_proof S (fun β => ratIndicator (four_point_height_bound dep T) β) θ := by
+    (Module.finrank (PrimeFieldClosure2 S.p) (S.translatedWeightAnnihilator z T θ) : ℝ) = left_independent_input_proof S (fun β => ratIndicator (coordinatesOverSlots dep T) β) θ := by
   rw [AffineWeightedSystem.translatedWeightAnnihilator, WittPolynomials.finrank_annihilator_vanishing, left_independent_input_proof]
   simp_rw [rat_indicator_eq_indicator_weight]
   congr 2
@@ -151,9 +151,9 @@ theorem card_le_finrank_add_count (ω : ι → ℝ≥0) (γ : ℝ) : (Fintype.ca
   have h1 := LatticePointCounting.mem_period_points_zero_iff.1 ha
   exact (le_total γ _).imp (⟨h1, ·⟩) fun h => (mem_period_points_zero_iff S (fun l => (ω l : ℝ)) γ a).2 ⟨h1, h⟩
 
-theorem admissible_indicator_of_nonempty {T : Finset ι} (h : (four_point_height_bound dep T).Nonempty) :
-    LaurentPoly fun β => (ratIndicator (four_point_height_bound dep T) β : ℝ) := by
+theorem admissible_indicator_of_nonempty {T : Finset ι} (h : (coordinatesOverSlots dep T).Nonempty) :
+    LaurentPoly fun β => (ratIndicator (coordinatesOverSlots dep T) β : ℝ) := by
   obtain ⟨β, hβ⟩ := h
-  exact ⟨fun β' => by by_cases hb : β' ∈ four_point_height_bound dep T <;> simp [ratIndicator, hb], β, by norm_num [ratIndicator, hβ]⟩
+  exact ⟨fun β' => by by_cases hb : β' ∈ coordinatesOverSlots dep T <;> simp [ratIndicator, hb], β, by norm_num [ratIndicator, hβ]⟩
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.WeightedRegionComparison

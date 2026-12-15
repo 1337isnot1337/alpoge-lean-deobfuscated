@@ -144,7 +144,7 @@ private theorem step_is_cell_split (β : σ) (a : ℝ) : d.flattenedMeasureLatti
     fun F hF => by
   refine ((d.C.isCellSplit_iff _).2 fun f => ?_) _ ((flat σ).measurable hF)
   rw [← d.mixed_add_zero_eq_zeta]
-  refine (d.C.filtration_neg_pair f).step_is_cell_split (fun b => (d.C.isCellSplit_iff _).1 (d.mixed_step_cell_split β b) f)
+  refine (d.C.filtration_neg_pair f).compatible_box (fun b => (d.C.isCellSplit_iff _).1 (d.mixed_step_cell_split β b) f)
     (fun b => ?_) a
   rw [← d.roundedOppositePair_C.cell_up_fst]
   exact (d.C.isCellSplit_iff _).1

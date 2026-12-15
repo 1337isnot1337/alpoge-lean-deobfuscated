@@ -113,7 +113,7 @@ variable (hm : 2 ≤ m)
 
 private theorem localPairing_smul (ℓ : Nat.Primes) (t : ℝ≥0) (y : A.M.F) (n : A.X ℓ) :
     (A.pl ℓ).b (t • y) n = t * (A.pl ℓ).b y n := by
-  rw [← (A.pl ℓ).pairing_smul t 0, Filtration2.translate_zero]
+  rw [← (A.pl ℓ).busemann_smul_shift t 0, Filtration2.translate_zero]
 include hm in
 private theorem sum_weighted_sq (a : ℝ) :
     ∑ ℓ : supportFunction m, logRatio m ℓ.1 / m.factorization ℓ.1 * (m.factorization ℓ.1 * a) ^ 2 = a ^ 2 := by
@@ -165,18 +165,18 @@ private theorem dist_proj_sq_le2 (y : A.M.F) (p : WeightedProductSpace A m) :
     2 * (A.pl ℓ.1).b y (p.coord2 ℓ) * div_mul_cancel₀ (logRatio m ℓ.1) (factorization_pos ℓ).ne'
 private theorem nu_smul (g : finiteRenamingGroup) (y : A.M.F) : (nu2 (g • y) : WeightedProductSpace A m) = g • nu2 y :=
   WeightedProductSpace.ext fun ℓ => (congrArg (A.pl ℓ.1).nu2 (A.toEquivariantModel.actOn_smul g _ y).symm).trans
-    (A.nu_smul ℓ.1 g _ 0 ImportedChain.o).1
+    (A.placeData_actOn ℓ.1 g _ 0 ImportedChain.o).1
 private theorem pairing_geodesicConcave (y : A.M.F) : CompleteCATZeroSpace.isGeodesicConcave (b y : WeightedProductSpace A m → ℝ) := by
   intro p q t ht
   simp only [b, Finset.mul_sum, ← Finset.sum_add_distrib, coord_geodesic p q ht]
   refine Finset.sum_le_sum fun ℓ _ => ?_
-  nlinarith [(A.pl ℓ.1).pairing_geodesicConcave y (p.coord2 ℓ) (q.coord2 ℓ) t ht, logWeight_nonneg m ℓ.1]
+  nlinarith [(A.pl ℓ.1).busemann_regular y (p.coord2 ℓ) (q.coord2 ℓ) t ht, logWeight_nonneg m ℓ.1]
 private theorem pairing_base (y : A.M.F) : b y (base_proof : WeightedProductSpace A m) = 0 :=
   Finset.sum_eq_zero fun ℓ _ => mul_eq_zero_of_right _ ((A.pl ℓ.1).busemann_origin y)
 private theorem pairing_smul (t : ℝ≥0) (y : A.M.F) (p : WeightedProductSpace A m) : b (t • y) p = t * b y p := by
   simp only [b, localPairing_smul, Finset.mul_sum, mul_left_comm]
 private theorem pairing_smul_smul (g : finiteRenamingGroup) (y : A.M.F) (p : WeightedProductSpace A m) : b (g • y) (g • p) = b y p :=
-  Finset.sum_congr rfl fun ℓ _ => congrArg (logRatio m ℓ.1 * ·) (A.nu_smul ℓ.1 g 0 y (p.coord2 ℓ)).2
+  Finset.sum_congr rfl fun ℓ _ => congrArg (logRatio m ℓ.1 * ·) (A.placeData_actOn ℓ.1 g 0 y (p.coord2 ℓ)).2
 end WeightedProductSpace
 
 def scaledGermValuation (m : ℕ) : admissibleDefect A :=

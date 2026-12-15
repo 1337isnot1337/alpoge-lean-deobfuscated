@@ -146,7 +146,7 @@ theorem Real.exists_lifted_group_action {τ : ShiftData T} (R : τ.Real) {Γ : T
   refine ⟨a, fun g l => Closed2.eq_of_join_shifted_unit_nat_eq (a.mem g _ (R.mem l)) (R.mem _) fun n => ?_⟩
   rw [← ha g (l, n)]
   show _ = a.app g (R.U l ⊔ _)
-  rw [a.sup g _ (R.mem l) _ (R.C.tensorPow_mem _ _ Closed2.base_pow_mem_closed), a.shift_origin_pow]
+  rw [a.sup g _ (R.mem l) _ (R.C.tensorPow_mem _ _ Closed2.base_pow_mem_closed), a.app_tensorPow_base]
   rfl
 end ShiftData
 

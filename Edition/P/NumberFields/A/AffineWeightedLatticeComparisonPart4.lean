@@ -15,7 +15,7 @@ namespace latticeExpressionComparisonBound
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
 theorem rel_bound_of_pair (hUniformInput2 : translatedPairDistanceBound) (hWeightedEstimate : growthPairDistanceBound) (hPairEstimate3 : offsetPairDistanceBound) (S : AffineWeightedSystem dep) (hS : S.P.ε ≤ 1)
-    {C₀ : ℝ} {t : CoordIndex dep → ℕ} (ht : S.GoodDegreeBlock t C₀) {Z : S.Ω.Sub Unit}
+    {C₀ : ℝ} {t : CoordIndex dep → ℕ} (ht : S.GeneralPosition2 t C₀) {Z : S.Ω.Sub Unit}
     {b : Submodule (PrimeFieldClosure2 S.p) (TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)} (pair : IsTranslatedOrOriginalPair S Z b) :
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (o097893 dep) C₀) (expandedOffsetError (o097893 dep) C₀) * S.P.ε * S.X.relativeMass S.P := by

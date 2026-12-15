@@ -97,7 +97,7 @@ theorem RepresentsReduction.inf2 (h : S.RepresentsReduction T V) (h' : S.Represe
 
 private theorem tendsto_val_red (T : S.SubmoduleSequence) :
     Tendsto (fun p : ℕ × Nat.Primes => val (S.A.red p.2 (T p.1))) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) := by
-  exact ((S.latticeUltralimit.tendsto_val2 T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 (T p.1)).symm
+  exact ((S.latticeUltralimit.tendsto_val_of_dist_tendsto_zero T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 (T p.1)).symm
 
 private theorem RepresentsReduction.tendsto_val2 (h : S.RepresentsReduction T V) :
     Tendsto (fun p => val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) := by

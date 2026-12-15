@@ -48,7 +48,7 @@ private lemma kernelApprox.weighted_sum_reindex {Frame2 : Frame} {h i k c m : �
     {Φ Φ' : Z → LaurentPoly} (H : kernelApprox Frame2 h i k (c + m) (fun z (_ _ : Unit) => Φ z) fun z _ _ => Φ' z) (M : Z' → A → LaurentPoly)
     (r : Z' → A → Z) (he : ∀ z y, VarsInRange 0 i (M z y)) (hn : ∀ z, ∑ y, norm2 Frame2.D (M z y) ≤ 2 ^ m) :
     kernelApprox Frame2 h i k c (fun z (_ _ : Unit) => ∑ y, M z y * Φ (r z y)) fun z _ _ => ∑ y, M z y * Φ' (r z y) := by
-  exact ((H.weighted_sum2 (fun z (_ _ : Unit) y => M z y) (fun z _ _ y => r z y) (fun z _ _ y => he z y)
+  exact ((H.weighted_sum_reindex2 (fun z (_ _ : Unit) y => M z y) (fun z _ _ y => r z y) (fun z _ _ y => he z y)
     (fun z _ _ => hn z)).reindex_endpoints (Equiv.punitProd Unit).symm).congr (fun _ _ _ => rfl) fun _ _ _ => rfl
 
 private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T → ι → F) → LaurentPoly}

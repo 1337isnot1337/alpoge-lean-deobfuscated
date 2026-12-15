@@ -35,7 +35,7 @@ private theorem energy_le_threshold_smul (h' : PrimeCoordinates.Orthogonal2 p η
   by_cases hA : μ ∈ joinShiftedUnit η l
   · simp only [Pi.smul_apply, windowIndicator, Set.indicator_of_mem hA, Pi.one_apply, smul_eq_mul, mul_one]
     exact Real.toNNReal_le_toNNReal ((min_le_left _ _).trans (by linarith))
-  · simp [nonpos_iff_eq_zero.1 (not_lt.1 fun e => hA (sub ((h'.energy_le_threshold_smul μ).2.1 e)))]
+  · simp [nonpos_iff_eq_zero.1 (not_lt.1 fun e => hA (sub ((h'.energy_bound_and_pos_iff μ).2.1 e)))]
 
 omit [Fact p.Prime] in
 private theorem level_le_upperThreshold (h : PrimeCoordinates.Orthogonal2 p η l) : l.toNNReal ≤ upperThreshold η l :=

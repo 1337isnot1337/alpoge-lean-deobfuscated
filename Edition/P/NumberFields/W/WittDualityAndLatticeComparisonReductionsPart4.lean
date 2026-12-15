@@ -57,7 +57,7 @@ def IsTranslatedOrOriginalPair (Z : S.Ω.Sub Unit) (b : Submodule (PrimeFieldClo
 end Structures
 
 def translatedPairDistanceBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
+  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
     ValuedLattice.dist2 (S.blockRelationSpace t (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
       (S.partner t (truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (translatedWeightAbove dep (PrimeFieldClosure S.p) y (indicatorWeight2 T) θ))) ≤ C * S.P.ε * S.X.relativeMass S.P
 

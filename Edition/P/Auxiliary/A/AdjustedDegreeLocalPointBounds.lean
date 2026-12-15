@@ -200,7 +200,7 @@ theorem hSignSq (τ : S.exists_geometric_base_change.LocalPointData) (x : S.X) :
     constructor <;> linarith
   have key : ∀ a : ℝ≥0, -S.D x + τ.auxiliary_structure_of_components x ≤
       τ.bound * norm2 x + (τ.auxiliary_structure_of_components x - τ.auxiliary_structure_of_components (S.truncate2 a x)) := fun a => by
-    have := bdd _ _ (show S.truncate2 a x ∈ S.boundedStepPoints (2 * a) from S.scale_mem a x.1 x.2)
+    have := bdd _ _ (show S.truncate2 a x ∈ S.boundedStepPoints (2 * a) from S.truncate_mem_boundedStepSet a x.1 x.2)
     nlinarith [S.D_truncate_le2 a x, mul_le_mul_of_nonneg_left (S.norm_truncate_le a x) hb]
   have hTendsto : Tendsto (fun a : ℝ≥0 => τ.bound * norm2 x + (τ.auxiliary_structure_of_components x - τ.auxiliary_structure_of_components (S.truncate2 a x))) atTop
       (𝓝 (τ.bound * norm2 x)) := by

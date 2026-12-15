@@ -100,7 +100,7 @@ include r
 private theorem SchemeValuesConverge.tendsto_dim {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.IsAdapted2} × ℝ) ι) :
     Tendsto (fun i => FiniteRankModel.size2 (M := P.M) (w.eval (stepAt PartitionPath.IsAdapted2 fun x => P.F ((W i).weightedCopies x)))) 𝒰
       (𝓝 (FiniteRankModel.size2 (M := M) (w.eval (stepAt PartitionPath.IsAdapted2 F)))) :=
-  r.tendsto_dim chainClosure_reachable (hl.transform_limit_bound h𝒰 hW) _ PartitionPath.IsAdapted2 (fun _ h => h) chainClosure_reachable.zero (fun _ => P.M)
+  r.tendsto_dim_of_limit chainClosure_reachable (hl.transform_limit_bound h𝒰 hW) _ PartitionPath.IsAdapted2 (fun _ h => h) chainClosure_reachable.zero (fun _ => P.M)
     (fun _ => P.rep.mass) (fun i x => P.F ((W i).weightedCopies x)) (fun i => by rw [(W i).weighted_copies_zero, P.rep.zero])
     (fun s hs => (hl s hs).1.congr fun i => (P.rep.deg _ ((W i).map_system_admissible hs)).symm) w
 

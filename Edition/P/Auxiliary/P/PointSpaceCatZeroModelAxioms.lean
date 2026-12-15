@@ -27,7 +27,7 @@ instance : MulAction ProjectiveVarieties2 S.X where
   mul_smul g h x := Subtype.ext (S.renameCone_mul g h x.1)
 def D (x : S.X) : ℝ := S.infimalHeight x.1
 def boundedStepPoints (a : ℝ≥0) : Set S.X := {x | x.1 ∈ S.boundedStepSet a}
-def truncate2 (a : ℝ≥0) (x : S.X) : S.X := ⟨S.truncateCone a x.1, boundedStepSet.pairModel_property (S.scale_mem a x.1 x.2)⟩
+def truncate2 (a : ℝ≥0) (x : S.X) : S.X := ⟨S.truncateCone a x.1, boundedStepSet.pairModel_property (S.truncate_mem_boundedStepSet a x.1 x.2)⟩
 def rep (x : S.X) : ℕ → S.A.M.F := x.2.1.choose
 theorem rep_spec2 (x : S.X) : S.DegreeCompatible (S.rep x) x.1 := x.2.1.choose_spec
 

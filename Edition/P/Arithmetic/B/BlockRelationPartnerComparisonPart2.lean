@@ -102,7 +102,7 @@ theorem relative_mass_error_mono (S : AffineWeightedSystem dep) {C C' : ℝ} (h 
   exacts [S.relativeMass_pos.le, S.ok.ε_pos.le]
 
 theorem pair_interval_and_distance_bound (hWeightedEstimate : growthPairDistanceBound) (hPairEstimate3 : offsetPairDistanceBound) (dep : ι → ℕ) (C₀ : ℝ) (S : AffineWeightedSystem dep) (hS : S.P.ε ≤ 1)
-    (t : WittPolynomials.CoordIndex dep → ℕ) (ht : S.GoodDegreeBlock t C₀) (Z : S.Ω.Sub Unit)
+    (t : WittPolynomials.CoordIndex dep → ℕ) (ht : S.GeneralPosition2 t C₀) (Z : S.Ω.Sub Unit)
     (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) (pair : S.Pair Z b) :
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (o097893 dep) C₀) (expandedOffsetError (o097893 dep) C₀) * S.P.ε * S.X.relativeMass S.P := by

@@ -38,10 +38,10 @@ section tell
 variable {e : Compatibility A} {ψ : A → ∀ l, e.X l} {Q : Type} [Fintype Q] (M : Q → Type)
   [∀ p, Fintype (M p)] (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane)
 
-def extendedEncoding (ψ : A → ∀ l, e.X l) (ω : A) : ∀ l, (e.extend_labels2 M component2 q).X l :=
+def extendedEncoding (ψ : A → ∀ l, e.X l) (ω : A) : ∀ l, (e.attach2 M component2 q).X l :=
   Sum.rec (ψ ω) fun p => component2 p ω
 
-theorem IsDeterministic2.extend_labels2 (h : IsDeterministic2 e ψ) : IsDeterministic2 (e.extend_labels2 M component2 q) (extendedEncoding M component2 q ψ) := by
+theorem IsDeterministic2.extend_labels2 (h : IsDeterministic2 e ψ) : IsDeterministic2 (e.attach2 M component2 q) (extendedEncoding M component2 q ψ) := by
   refine deterministic_of_one_and_support (fun ω => (ite_eq_left fun _ => rfl).trans (h.one2 ω)) fun ω z hz => ?_
   by_cases hp : ∀ p, z (.inr p) = component2 p ω
   · have e1 := h.eq ((ite_eq_left hp).symm.trans_ne hz)
@@ -51,10 +51,10 @@ theorem IsDeterministic2.extend_labels2 (h : IsDeterministic2 e ψ) : IsDetermin
     | inr p => exact hp p
   · exact absurd (ite_eq_right hp) hz
 
-theorem upper_stack_extended_encoding (ω : A) : (e.extend_labels2 M component2 q).UpperStack (extendedEncoding M component2 q ψ ω) = e.UpperStack (ψ ω) := by
+theorem upper_stack_extended_encoding (ω : A) : (e.attach2 M component2 q).UpperStack (extendedEncoding M component2 q ψ ω) = e.UpperStack (ψ ω) := by
   simp only [Compatibility.UpperStack]
   erw [Fintype.sum_sum_type]
-  simp [Compatibility.extend_labels2, extendedEncoding]
+  simp [Compatibility.attach2, extendedEncoding]
 end tell
 
 section matrixBlock

@@ -136,11 +136,11 @@ private theorem tensorPow_depth_approximation : WordCauchyEstimate X := by
     rw [tensorPow_frobenius_roots_cons] at h₂ ⊢
     rw [tensorPow_frobenius_roots_cons, hg, mul_smul, mul_smul]
     have hxy := hC (D + e) hD'
-    have n₁ := (hvSpec.controlled_approx_unit_action (h₁.controlled_approx_unit_action hxy)).trans hxy.symm
+    have n₁ := (hvSpec.controlled_approx_unit_action (h₁.controlled_approx_of_same_point hxy)).trans hxy.symm
     have n₃ : ControlledApprox (X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • unitAction2 v • X.scale2 (D + e) (inverseFrobeniusWord (D + e) u))
         (X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • X.scale2 D (inverseFrobeniusWord D u)) ((c₁ + 3 * C) / (p : ℝ) ^ D) :=
       (n₁.smul _).mono (le_of_eq (by ring))
-    have n₄ := hvSpec.inv2.controlled_approx_unit_action (h₂.controlled_approx_unit_action n₃.symm)
+    have n₄ := hvSpec.inv2.controlled_approx_unit_action (h₂.controlled_approx_of_same_point n₃.symm)
     exact (n₃.symm.trans n₄.symm).mono (le_of_eq (by ring))
 end CMFieldProperties2
 

@@ -83,13 +83,13 @@ theorem exists_coord_index_of_slot (hn : 0 < n) (l : Fin 7) :
   unfold CoordinateModels.WittPolynomials.sevenSlotDepth
   split_ifs <;> omega
 theorem sevenSlot_coords_nonempty (hn : 0 < n) {T : Finset (Fin 7)} (h : T.Nonempty) :
-    (four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).Nonempty := by
+    (coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).Nonempty := by
   obtain ⟨l, hl⟩ := h
   obtain ⟨β, rfl⟩ := exists_coord_index_of_slot hn l
-  exact ⟨β, by simp [four_point_height_bound, hl]⟩
+  exact ⟨β, by simp [coordinatesOverSlots, hl]⟩
 private theorem slot_count_eq_card (T : Finset (Fin 7)) :
-    o097893 n T = (four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card := by
-  unfold o097893 four_point_height_bound
+    o097893 n T = (coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card := by
+  unfold o097893 coordinatesOverSlots
   refine Finset.card_equiv (torsion_eq_iff_mod_eq n).symm fun β => ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   rw [← sevenSlotEquiv_slot ((torsion_eq_iff_mod_eq n).symm β), Equiv.apply_symm_apply]
@@ -207,14 +207,14 @@ theorem eval_lower_eq_geometric_lower : (s.CoordPolynomial n).eval (stageSubspac
     | (rw [Set.ofPred_exists]; exact .iUnion fun β => measurableSet_coord_sum_ge β _)
 theorem eval_shift_constraint (z : CoordinateFamily (ZMod (p ^ n))) (T : Finset (Fin 7)) (θ : ℝ) :
     (s.S n (.t z T θ)).eval (stageSubspace ζ E σ) =
-    d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (four_point_height_bound _ T)) 0
-      ((four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P := by
+    d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (coordinatesOverSlots _ T)) 0
+      ((coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P := by
   rw [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hA, eval_lower_eq_geometric_lower d hA hN hΔ,
     InfiniteDepthScaling.controlled_approx_of_same_point, frame_step_eq_geometric_step d]
   refine congrArg (d.interp.M P ⊓ · ⊔ d.interp.CoordPolynomial P) ?_
   congr 1 <;> first
     | rfl
-    | (funext β; simp [ratIndicator, four_point_height_bound, sevenSlotEquiv_slot])
+    | (funext β; simp [ratIndicator, coordinatesOverSlots, sevenSlotEquiv_slot])
     | (dsimp only; rw [slot_count_eq_card, hA, hN]; ring)
 theorem eval_weight_constraint (ω : Fin 7 → ℝ≥0) (γ : ℝ) : (s.S n (.c ω γ)).eval (stageSubspace ζ E σ) =
     d.interp.M P ⊓ d.interp.Y 0 0 (fun β => ω β.1.1) (γ * P.N) ⊔ d.interp.CoordPolynomial P := by

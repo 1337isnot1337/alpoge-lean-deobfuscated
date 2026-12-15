@@ -46,7 +46,7 @@ theorem mul (h : IsDeterministic e φ) (h' : IsDeterministic f ψ) :
 
 theorem extend_labels [Fintype A] (h : IsDeterministic e φ) {Q : Type} [Fintype Q] (M : Q → Type)
     [∀ p, Fintype (M p)] (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) :
-    IsDeterministic (e.extend_labels M component2 q) fun ω => Sum.rec (φ ω) fun p => component2 p ω where
+    IsDeterministic (e.attach2 M component2 q) fun ω => Sum.rec (φ ω) fun p => component2 p ω where
   one ω := (ite_eq_left fun _ => rfl).trans (h.one ω)
   zero ω z hz := by
     by_cases hp : ∀ p, z (.inr p) = component2 p ω

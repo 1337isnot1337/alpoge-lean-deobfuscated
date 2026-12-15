@@ -124,7 +124,7 @@ private theorem Lift.box_up_invariant_under_triangular_mod_p (hq : O.Lift ϱ γ 
     exact right_ne_zero_of_mul hd)
   have hSmulImage := hE.pair_add_comp_left (m • ·)
   have hW : Uniform2 (pair2 (fun ω => (w : ZMod (p ^ (j + 1))) * E₂ ω) fun ω => E₁ ω + m • E₂ ω) :=
-    hSmulImage.swap.box_add_nsmul_of_reduced_shear fun _ => Units.mulLeft w
+    hSmulImage.swap.shearMatrix fun _ => Units.mulLeft w
   have e₁ : F₁ = fun ω => ↑u * (E₁ ω + m • E₂ ω) := h₁.trans (funext fun ω => by
     rw [nsmul_eq_mul, hm]
     linear_combination (-(b * E₂ ω)) * u.mul_inv)
