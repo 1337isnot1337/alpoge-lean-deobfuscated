@@ -6,7 +6,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 641 whole-file translations · [593 checked translations](VERIFICATION.md) · 48 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 643 whole-file translations · [596 checked translations](VERIFICATION.md) · 47 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
@@ -18,11 +18,11 @@ The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rati
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
-**Lean builds** · [4,992 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (11.31%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [5,166 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (11.71%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**Entry checks** · [8 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 8 of 41 statements.
+**Entry checks** · [9 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 8 of 41 statements.
 
 [Run a short proof](EXAMPLES.md) · [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
@@ -34,7 +34,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 **[Class groups and number fields](ClassGroupsAndFields.lean)** · A bound for fields unramified outside m gives a bound for [one absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L23), then a nearly linear bound [after summing over discriminants](ClassGroupsAndFields/NearlyLinear.lean#L33). With the index divisibility law, summing over possible radicals gives a [Malle-type upper bound](ClassGroupsAndFields/MalleUpper.lean#L65-L115). The [torsion argument](ClassGroupsAndFields/TorsionClasses.lean#L73-L118) counts generators modulo powers. The [twelve checked modules](VERIFICATION.md#counting-number-fields) still use the initial field count, the divisibility law and the power-class bound as inputs.
 
-**[From rational abc to a Szpiro estimate](SzpiroRationals/README.md#use-the-published-abc-proof)** · The [verified abc theorem](Edition/Statements/AbcInequalityRationalsProved.lean) gives a bound on the invariants of a globally minimal integral Weierstrass equation with nonzero discriminant. At the first allowed index, the weighted radical has exponent 42. The conductor comparison remains open in this teaching route.
+**[From rational abc to a Szpiro estimate](SzpiroRationals/README.md#use-the-published-abc-proof)** · The [verified abc theorem](Edition/Statements/AbcInequalityRationalsProved.lean) gives a bound on the invariants of a globally minimal integral Weierstrass equation with nonzero discriminant. At the first allowed index, the weighted radical has exponent 42. The [conductor comparison](SzpiroRationals/README.md#the-conductor-comparison) proves both divisibilities assuming three local facts about Tate forms.
 
 ## Rational abc progress
 

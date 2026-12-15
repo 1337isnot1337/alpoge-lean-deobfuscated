@@ -98,10 +98,9 @@ Step 1 on `2 + 6 = 8`: `g = 2`, the quotients 1 and 3 are coprime and `1 + 3 = 4
 
 ## The conductor comparison
 
-The statement bounds the invariants by the conductor, not by the weighted radical. Three files
-translate the source's comparison of the two. As in the source, it does not use Tate's algorithm.
-Instead it takes three local facts that the source derives from Tate's algorithm, and these
-are hypotheses here. Steps 5 and 6 below continue the numbering of the four steps above.
+The statement gives a bound in terms of the conductor. To pass from the weighted
+radical to that bound, steps 5 and 6 below follow `P.M15595` and `P.M93117`.
+They assume three local facts that the archive derives from Tate’s algorithm.
 
 The three files are not imported by the root module `SzpiroRationals` (file
 `SzpiroRationals.lean`), so that the recorded example check of
@@ -238,11 +237,12 @@ The rest of the replay declares `w594332` as an abbreviation of `KodairaSymbol` 
 reading names of the constructors in the source text, written with a leading dot
 (`| w316087 n` becomes `| .typeI n`).
 
-Neither check covers instances or attributes for `KodairaSymbol` declared in other files, or
-added in `Conductor.lean` by a command that uses none of these words (for example `run_cmd` with
-`Lean.Meta.addInstance`). These do not change the inductive type itself, and the declarations
-that use it are compared in Lean with the source text replayed in the same environment, so such
-an instance or attribute acts on both sides alike.
+The comparison has a limit. Lean elaborates the selected source passages
+after importing the teaching modules. An instance or attribute from an import
+can affect both sides in the same way. Agreement in that shared environment
+alone cannot establish that elaboration in the original project was identical.
+The text check only guards the inductive declaration and the specified words
+in `Conductor.lean`.
 
 Lean compares 67 of the 68 rows of the
 [declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 33 definitions by type and

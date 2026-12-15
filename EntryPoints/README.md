@@ -48,7 +48,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [EffectiveFaltings.Statement](project-02/EffectiveFaltings.lean) | project-02 | `Statements.EffectiveFaltingsProved` | Draft |
 | [EffectiveFaltingsCosets.Statement](project-05/EffectiveFaltingsCosets.lean) | project-05 | `Statements.EffectiveFaltingsCosetsProved` | Draft |
 | [EffectiveMordell.Statement](project-03/EffectiveMordell.lean) | project-03 | `Statements.EffectiveMordellProved` | Draft |
-| [EffectiveMordellSharp.Special](project-03/EffectiveMordellSharpA.lean) | project-03 | `Statements.EffectiveMordellSharpProvedA` | Draft |
+| [EffectiveMordellSharp.Special](project-03/EffectiveMordellSharpA.lean) | project-03 | `Statements.EffectiveMordellSharpProvedA` | **Checked** · This part proves the special assertion for smooth plane curves and superelliptic curves. Both conjuncts use the published height. Other cases of the sharp theorem need their own entry. |
 | [EffectiveMordellSharp.AllDegrees](project-06/EffectiveMordellSharpB.lean) | project-06 | `Statements.EffectiveMordellSharpProvedB` | Draft |
 | [EffectiveRidout.Statement](project-03/EffectiveRidout.lean) | project-03 | `Statements.EffectiveRidoutProved` | Draft |
 | [EffectiveRoth.Statement](project-11/EffectiveRoth.lean) | project-11 | `Statements.EffectiveRothProved` | **Checked** · The explicit denominator threshold agrees by reduction. The internal approximation theorem has the entire published type, including its quantifiers. |

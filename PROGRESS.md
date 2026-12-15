@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**641 whole-file translations** · **593 checked translations** · 48 drafts remaining
+**643 whole-file translations** · **596 checked translations** · 47 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -614,10 +614,11 @@ The [grid shift and unit argument](RationalAbc/LocalEstimate/GridShifts.md) cove
 
 ### Project 10 · From integer abc to invariants of minimal equations
 
-These four modules give the [arithmetic argument](SzpiroRationals/README.md).
-The [application to rational abc](SzpiroRationals/CheckFromPublishedAbc.lean)
-supplies their hypothesis. The excerpt from P.M75345 and the supporting definitions
-do not count as complete modules.
+The [first four modules](SzpiroRationals/README.md#the-four-steps) apply
+[rational abc](SzpiroRationals/CheckFromPublishedAbc.lean) to bound the
+invariants using a weighted radical. The [last two](SzpiroRationals/README.md#the-conductor-comparison)
+compare that radical with the conductor, assuming three local results about
+Tate forms. Only complete modules count here.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -625,6 +626,8 @@ do not count as complete modules.
 | project-10/P.M72165 | [Bounding a primitive pair by its weighted radical](SzpiroRationals/PrimitivePairs.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M15763 | [Using minimality to bound the common scale](SzpiroRationals/MinimalScale.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M63382 | [Recovering the three Weierstrass invariants](SzpiroRationals/InvariantBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M15595 | [Deducing local exponents from three facts about Tate forms](SzpiroRationals/ExponentBounds.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M93117 | [Multiplying the local bounds over the primes dividing the discriminant](SzpiroRationals/ConductorComparison.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 
 ## Reuse across projects
 

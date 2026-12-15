@@ -2209,12 +2209,15 @@ The `abc-power-filtrations` replay compares all ten theorem types in archive P.M
 
 ## Minimal Weierstrass equations over the rationals
 
-The [project 10 comparison](data/szpiro-rationals.tsv) covers 37 declarations,
-including 13 definition values. Four modules are complete. The replay also
-checks the definitions they share and lines 16–19 of P.M75345. The
-[application of rational abc](SzpiroRationals/README.md#use-the-published-abc-proof)
-supplies the hypothesis in a separate proof. The estimate here uses a weighted
-radical and still needs a conductor comparison for Szpiro.
+The [project 10 comparison](data/szpiro-rationals.tsv) covers six complete
+modules and excerpts from the supporting files. It compares 67 declaration
+types and 33 definition values. The remaining row checks the Kodaira type
+and the order and signatures of all eight constructors.
+
+[The published rational abc proof](SzpiroRationals/README.md#use-the-published-abc-proof)
+supplies the estimate with the weighted radical. The [conductor comparison](SzpiroRationals/README.md#the-conductor-comparison)
+uses three local hypotheses. Their proofs by Tate’s algorithm and the
+identification with the conductor in the published statement are separate steps.
 
 | Source | What to look for in the proof |
 | --- | --- |
@@ -2222,6 +2225,8 @@ radical and still needs a conductor comparison for Szpiro.
 | project-10/P.M72165 | [The primitive pair](SzpiroRationals/PrimitivePairs.lean#L217-L302). The gcd and the radical of the normalized triple together divide the product of the weighted radical and $\lvert xy\rvert$. If $M$ bounds $\lvert x\rvert^3$ and $y^2$, then $\lvert xy\rvert^6 ≤ M^5$. Absorbing this factor requires $ε < 1/5$. The two zero cases have separate divisibility proofs. |
 | project-10/P.M15763 | [Minimality](SzpiroRationals/MinimalScale.lean#L56-L76). If the fourth and sixth powers of a positive integer $u$ divide the respective invariants, a rational change of variables gives an integral short model with discriminant scaled by $(6/u)^{12}$. Minimality and nonzero discriminant force $u ≤ 6$. |
 | project-10/P.M63382 | [The maximal scale](SzpiroRationals/InvariantBound.lean#L75-L135). A prime dividing the reduced pair to orders at least four and six would enlarge the chosen scale. This proves primitivity. The identity $c₄^3-c₆^2=1728Δ$ then lets the same bound control all three invariants. |
+| project-10/P.M15595 | [Local exponents](SzpiroRationals/ExponentBounds.lean#L72). A change with unit 1 fixes both invariants. For type I the exact valuation distinguishes good from multiplicative reduction. For other types the assumed additive bound and Ogg formula put the exponent between 2 and 2 plus the valuation of 1728. The proof assumes the local normal form, the additive bound and the Ogg formula. |
+| project-10/P.M93117 | [The global product](SzpiroRationals/ConductorComparison.lean#L102). The exponent vanishes off the prime divisors of the discriminant, so the conductor is a finite product. Each local weight is at most the exponent, and any excess divides the corresponding prime power in 1728. This gives both divisibilities for a globally minimal model with nonzero discriminant. |
 
 ## Operator rank on the valued space
 
