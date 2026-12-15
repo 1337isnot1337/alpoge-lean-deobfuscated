@@ -124,6 +124,17 @@ run_cmd do
       ``Elimination.WittOperatorRepresentation.exists_multiplicative_polynomial,
       ``Elimination.exists_strict_operator_representation,
       ``Elimination.witt_derivative_prime_shift,
+      ``Elimination.first_derivative_mul_commuted,
+      ``Elimination.first_derivative_variable_mem_complement,
+      ``Elimination.first_derivative_mem_complement,
+      ``Elimination.first_derivative_top_eq_partial,
+      ``Elimination.conjugateCoordinateOperator_apply,
+      ``Elimination.conjugateCoordinateOperator_iterate,
+      ``Elimination.conjugate_first_derivative,
+      ``Elimination.derivative_pow_exactWeight_general,
+      ``Elimination.top_coordWeight_eq_one,
+      ``Elimination.indexWeight_eq_nsmul_slotDegree,
+      ``Elimination.derivative_pow_mem_ideal_of_slot_span,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -1185,6 +1196,49 @@ example (R : Type) [CommRing R] [Algebra R A] (w : ι → ℕ) :
     ])
 
 
+def conjugated_coordinate_comparisons(directory):
+    """Check the first 12 P.M53441 declarations after coordinate_isolation_comparisons."""
+    def at(start, end, proof):
+        text = original(directory, "P.M53441", (start, end)).strip()
+        head, sep, body = text.partition(" := ")
+        if text.endswith(" where"):
+            head = text.removesuffix(" where")
+        elif not sep or body not in {"by", "rfl"}:
+            raise ValueError(f"Unexpected P.M53441 header at line {start}")
+        return "example " + head.split(" ", 2)[2] + " :=\n  " + proof
+
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination",
+        # Declare the actual P.M19226 operator predicate under its source name.
+        # MvPolynomial is open elsewhere in the combined checker.
+        re.sub(r"\bC\b", "Polynomial.C", original(directory, "P.M19226", (6, 7), (98, 104)))
+            .replace("T X =", "T Polynomial.X ="),
+        "end polynomial\nend w357961.w560388.w846893.w425627",
+        original(directory, "P.M53441", (7, 13)),
+        at(15, 16, "first_derivative_mul_commuted (p := p) x Q R"),
+        original(directory, "P.M53441", (23, 23)),
+        at(24, 25, "first_derivative_variable_mem_complement (p := p) (K := K) (y := y) hy x u"),
+        at(32, 33, "first_derivative_mem_complement (p := p) (y := y) hy x ha"),
+        at(42, 42, "first_derivative_top_eq_partial (p := p) (y := y) hy Q"),
+        original(directory, "P.M53441", (54, 56)),
+        "example : @conj = @conjugateCoordinateOperator := rfl",
+        original(directory, "P.M53441", (58, 58)),
+        at(59, 60, "conjugateCoordinateOperator_apply (y := y) E f"),
+        original(directory, "P.M53441", (62, 62)),
+        at(63, 64, "conjugateCoordinateOperator_iterate (y := y) E i Q"),
+        at(69, 69, """by
+    have h := conjugate_first_derivative (p := p) (K := K) (y := y) hy x
+    exact ⟨h.mul, h.const, h.var⟩"""),
+        at(75, 76, "derivative_pow_exactWeight_general (p := p) (ω := ω) h I i"),
+        original(directory, "P.M53441", (83, 83)),
+        at(84, 84, "top_coordWeight_eq_one (p := p) (y := y) hy"),
+        at(87, 88, "indexWeight_eq_nsmul_slotDegree (p := p) (ω := ω) (I := I) (J := J) h"),
+        original(directory, "P.M53441", (93, 95)),
+        at(97, 98, "derivative_pow_mem_ideal_of_slot_span (p := p) I i h Q"),
+        "end w357961.w560388.w846893.w425627\nend",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1201,6 +1255,7 @@ def comparisons(directory):
                       coordinate_isolation_comparisons(directory),
                       representation_comparisons(directory),
                       strict_operator_comparisons(directory),
+                      conjugated_coordinate_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),

@@ -46,6 +46,7 @@ import RationalAbc.LocalAssembly
 import RationalAbc.RuleSizes
 import RationalAbc.Elimination.StrictRegularRepresentation
 import RationalAbc.Elimination.WittRepresentationPrimeShift
+import RationalAbc.Elimination.ConjugatedCoordinateOperator
 import RationalAbc.UniformTransfer
 
 /-!
