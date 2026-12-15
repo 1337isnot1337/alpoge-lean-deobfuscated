@@ -63,6 +63,38 @@ Thus $H_2-H_1\ge\kappa$ by the rank formulas below. This direction suffices for 
 
 `P.M16073 7–19` packages `w395860`. Follow `w430965`, `w210751` and `w702413` in `P.M65864 27–47` and `w867969` in `P.M93272 19–20`.
 
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx a–b` refers to lines `a–b` of the original obfuscated module in
+project-02, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-02 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level.
+
+### How `w395860` packages the four projections
+
+1. The shared input is `w784104` (`P.M16073 7–16`). It proves `w032377`. The proof first builds `a`, `b`, `s`, `u` and `v` (`P.M16073 8–12`). It then returns one tuple (`P.M16073 13–16`).
+2. The package is `w395860` (`P.M16073 18–19`). Its type is the fourfold conjunction `w489971 ∧ w814609 ∧ w815387 ∧ w906366` (`P.M16073 18`). Its proof applies `w430965`, `w210751`, `w867969` and `w702413` to the same term `w784104` (`P.M16073 19`). The tuple order is the conjunct order.
+3. Three projections share one construction, `v761359` (`P.M65864 27–39`). It takes `k : w032377` (`P.M65864 27`). It binds `int`, `sec`, `ind`, `w500014` and `w043659` (`P.M65864 28–36`). It returns a tuple beginning with `k` (`P.M65864 37–39`).
+4. The first projection is `w430965` (`P.M65864 41`). Its body is the projection `(v761359 k).w430965` (`P.M65864 41`).
+5. The second projection is `w210751` (`P.M65864 43`). Its body applies `w680951` to `v761359 k` (`P.M65864 43`).
+6. The fourth conjunct is `w702413` (`P.M65864 47`). Its body applies `w153102` to `v761359 k` (`P.M65864 47`). It appears after `w210751` in the module, but last in the tuple (`P.M16073 19` and `P.M65864 47`).
+7. The third conjunct does not use `v761359`. It is `w867969` (`P.M93272 19–20`). Its body applies `w949403` to `k.v451400`, `w154988 k`, `w429407 k.v451400 (w154988 k)`, `w614923`, `w844756 k` and `w896796` (`P.M93272 19–20`).
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w784104` | `P.M16073 7–16` | abbreviated form: `theorem w784104 : w032377 := ⟨...⟩` | the shared input to all four projections |
+| `w395860` | `P.M16073 18–19` | `theorem w395860 : w489971 ∧ w814609 ∧ w815387 ∧ w906366 := ⟨w430965 w784104, w210751 w784104, w867969 w784104, w702413 w784104⟩` | the four conclusions packaged over one input |
+| `v761359` | `P.M65864 27–39` | abbreviated form: `theorem v761359 (k : w032377) : w260015 := ⟨k, ...⟩` | the shared construction behind three projections |
+| `w430965` | `P.M65864 41` | `theorem w430965 (k : w032377) : w489971 := (v761359 k).w430965` | first conjunct, by projection |
+| `w210751` | `P.M65864 43` | `theorem w210751 (k : w032377) : w814609 := w680951 (v761359 k)` | second conjunct, through `w680951` |
+| `w702413` | `P.M65864 47` | `theorem w702413 (k : w032377) : w906366 := w153102 (v761359 k)` | fourth conjunct, through `w153102` |
+| `w867969` | `P.M93272 19–20` | `theorem w867969 (k : w032377) : w815387 := w949403 k.v451400 (w154988 k) (w429407 k.v451400 (w154988 k)) w614923 (w844756 k) w896796` | third conjunct, built directly from `k` |
+
+This is a source review only. No Lean build is claimed here. The statements traced directly in the source are `w784104` (`P.M16073 7–16`), `w395860` (`P.M16073 18–19`), `v761359` (`P.M65864 27–39`), `w430965` (`P.M65864 41`), `w210751` (`P.M65864 43`), `w702413` (`P.M65864 47`) and `w867969` (`P.M93272 19–20`). The cited inputs include the definition of `w032377`, the meanings of `w489971`, `w814609`, `w815387` and `w906366`, and the providers `w680951`, `w153102` and `w949403`. Their own proofs were not traced for this passage.
+<!-- passage-translation:end -->
+
 2. **SectionIdentities** (`Statements.BogomolovMiyaokaYau 171–172, 189–199`). For a model over $\mathcal O_E$ and $m>0$, a nonempty chart has injective restriction and a unique generator $\vartheta$ for its given derivation $\partial$, satisfying $d(\mathrm{res}\,a)=\mathrm{res}(\partial a)\vartheta$. Global sections are precisely integral multiples of $\vartheta^{\otimes m}$ on every generator chart. Existence of such a description around each point suffices. The module is finite and spans the regular pluriforms over $E$.
 3. **DegreeIdentities** (`Statements.BogomolovMiyaokaYau 80–84, 162–187, 201–209`). Every transcendental $t$ admits a full-rank independent frame $\xi_j=s_j(dt)^{\otimes m}$. The exterior-power index is nonzero and equals the cardinality of the lattice quotient by the frame. The wedge norm takes the infimum over determinant-one complex matrices of products of row integrals raised to $m/2$. For $a>0$ the norms and all integrals of nonzero coefficient vectors are positive and finite. For coefficients from $E$ the integral equals $a$ times the mass of their linear combination. The degree is log index minus the sum of log norms over embeddings. Any other frame at scale one gives $D'_m(1)=D_m(a)+[E:\mathbb Q]\frac{n_m m}{2}\log a$.
 4. **NodeIdentities** (`Statements.BogomolovMiyaokaYau 229–234`). Over a Dedekind domain with number field of fractions, failure of formal smoothness on the stalk is equivalent to having a thickness. It is positive, unique and works for every choice of $\pi\in P\setminus P^2$. There are finitely many geometric nodes across all primes.
