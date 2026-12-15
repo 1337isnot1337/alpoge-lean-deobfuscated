@@ -1,6 +1,13 @@
 /- Reading edition
-Represents finite configurations in ℚ-vector spaces or ℂ by small integers preserving
-additive relations, with explicit bounds of the form 8^(4^n) on the integer values.
+Replace n vectors over ℚ by integers of absolute value at most (2B + 2)^(4^n), preserving in
+both directions every linear relation with integer coefficients of absolute value at most B.
+
+In the induction step, first model the last n vectors with coefficient bound 2B². If a short
+relation z uses the first vector, eliminate it from any test relation y. The new
+coefficients z₀yᵢ − y₀zᵢ have absolute value at most 2B². Multiply the tail integers by z₀
+and choose the first integer so that z holds. If no such z exists, choose the first integer
+larger than every possible contribution from the tail. Taking B = 3 preserves equalities and
+addition on a finite set.
 -/
 
 import Mathlib
