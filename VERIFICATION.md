@@ -1144,6 +1144,16 @@ The [completion ledger](data/abc-measured-completion.tsv) covers 182 declaration
 | P.M68011 | [Dense extension by ultralimits](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L1137) — Take the diagonal morphism into a constant ultraproduct along an ultrafilter refining the tail filter on the naturals. Every Cauchy sequence from the original system has a limit there. Pass to the image closure and then the strict quotient. |
 | P.M76425 | [Completion and dense morphisms](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L1198) — The public theorem gives a morphism with dense image into a strict complete model, preserving all relative lengths. A second statement forgets density. The unique extension theorem requires the scaling identity on every finite power. |
 
+## The determinant and the closed support bound
+
+The [box ledger](data/abc-box-norm.tsv) covers the two records and their surrounding definitions as well as the determinant proof. The replay transports the three shift fields and the six elimination fields in both directions, then uses their shared forms in later declarations. The [power ledger](data/abc-support-power.tsv) covers the subsequent application.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M90124 | [Elimination data](RationalAbc/Elimination/EliminationData.lean#L29). The outer variables label the coordinates to eliminate. Their box exponents have a common weighted degree $g$, strictly above the degree bound on the generating subspace. A nonzero witness supported on the remaining variables is assumed. |
+| P.M78287 | [Taking the norm](RationalAbc/Elimination/DeterminantPower.lean#L225). The relation makes the norm divide a power of the auxiliary polynomial. This preserves support of the leading coefficient. In the determinant expansion, each permutation uses every low-weight row once, and the sums of row and column weights cancel. |
+| P.M71548 | [Power bound](RationalAbc/Elimination/ClosedSupportPower.lean#L62). The exponent of the ideal counts a closed simplex. The smaller open simplex gives a volume lower bound. This absorbs the product of the box widths at a cost of $k!e^k$ per unit of exponent, with $k$ the number of excluded coordinates. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1226,6 +1236,8 @@ python3 scripts/verification.py abc-geometry-lifts ARCHIVE_DIR
 python3 scripts/verification.py abc-removal ARCHIVE_DIR
 python3 scripts/verification.py abc-opposite ARCHIVE_DIR
 python3 scripts/verification.py abc-measured-completion ARCHIVE_DIR
+python3 scripts/verification.py abc-box-norm ARCHIVE_DIR
+python3 scripts/verification.py abc-support-power ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

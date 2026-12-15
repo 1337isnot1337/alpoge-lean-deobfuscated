@@ -82,6 +82,9 @@ import RationalAbc.Elimination.CoordinateRemoval
 import RationalAbc.Elimination.LevelZeroInduction
 import RationalAbc.Elimination.ClosedFieldElimination
 import RationalAbc.Elimination.BaseFieldElimination
+import RationalAbc.Elimination.EliminationData
+import RationalAbc.Elimination.DeterminantPower
+import RationalAbc.Elimination.ClosedSupportPower
 import RationalAbc.Lifts.HalfScaleDistance
 import RationalAbc.Lifts.ScaleParameters
 import RationalAbc.Lifts.EquivariantChoice
@@ -108,6 +111,8 @@ import RationalAbc.ProjectiveExchange
 import RationalAbc.LevelSegments
 import RationalAbc.OffNodes
 import RationalAbc.ExternalLevels
+import RationalAbc.ProfileDirections
+import RationalAbc.ProfileBase
 
 /-!
 # Rational abc and the logarithmic gap

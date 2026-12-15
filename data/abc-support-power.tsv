@@ -1,0 +1,5 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M71548	11	w439130.w846084.w109777	theorem	RationalAbcReading.Elimination.cast_weight	RationalAbc/Elimination/ClosedSupportPower.lean	30
+project-11	P.M71548	18	w439130.w846084.w509001	theorem	RationalAbcReading.Elimination.natural_weight_mapDomain	RationalAbc/Elimination/ClosedSupportPower.lean	38
+project-11	P.M71548	25	w439130.w846084.w743196	theorem	RationalAbcReading.Elimination.natural_weight_eq_scale_mul	RationalAbc/Elimination/ClosedSupportPower.lean	46
+project-11	P.M71548	40	w439130.w846084.w712777	theorem	RationalAbcReading.Elimination.power_bound_for_closed_support	RationalAbc/Elimination/ClosedSupportPower.lean	62

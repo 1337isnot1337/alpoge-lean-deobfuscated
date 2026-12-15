@@ -3,7 +3,9 @@
 The [single exchange](ProjectiveExchange.md) uses two equalities for
 the interpolation of a pair of consecutive levels. Here we trace them
 back to a geometric decomposition and prove the underlying integrals.
-The geometric decomposition itself remains an input.
+We also prove how a common base cancels when interpolation is
+transported to an auxiliary cone. The residual decomposition and
+transport remain inputs.
 
 ## The scalar computation
 
@@ -42,20 +44,21 @@ model](ProfilePlane.lean#L25-L43) has a point $F(u,v)$ for each pair
 of profiles, with $F(0,0)=0$. For measurable profiles bounded on
 $[1,p)$ it assumes that squared distances equal the sum of the two
 squared $L^2(\nu)$ distances. This combines the two distance laws in
-P.M08575 lines 106–112 and 117–122.
+P.M08575 lines 106–112 and 117–122. We can derive this metric law
+from the two pairing identities below.
 
 For the input $x$ and interpolated value $h$ at a fixed point,
 [HasProfileSplit](ProfilePlane.lean#L45-L58) assumes a common base
-contribution $D$ and an auxiliary point $z$ satisfying
+contribution $D_0$ and an auxiliary point $z$ satisfying
 
 $$
-\|x\|^2=D+\|F(\gamma,0)\|^2,\quad
-\|h\|^2=k^2D+\|z\|^2,\quad
+\|x\|^2=D_0+\|F(\gamma,0)\|^2,\quad
+\|h\|^2=k^2D_0+\|z\|^2,\quad
 d(h,kx)=d(z,F(k\gamma,0)).
 $$
 
 These are the roles of P.M52519 lines 121–141. The archive gives
-$D=2a^2jL$, but its value cancels. At each active frequency suppose
+$D_0=2a^2jL$, but its value cancels. At each active frequency suppose
 $2\mu\le k\gamma(\mu)$ and $\gamma(\mu)\le\mu$. Under those conditions
 we also assume that $z$ has the [two outgoing profiles](ProfileSplit.lean#L54-L73)
 of P.M68397 lines 159–175 and P.M47456 lines 87–91. They equal
@@ -100,3 +103,98 @@ conditional on the supplied family and its geometric split, the
 projective and level-system laws, the coordinate experiment and the
 agreement of the fibre operations. Constructing those inputs remains
 open in this reading.
+
+## Why the energies add
+
+For a fixed nonzero direction, let $D(u)$ denote its point at profile
+$u$. [The pairing law](ProfileDirections.lean#L49-L55) is
+$\langle D(u),D(v)\rangle=\int uv\,d\nu$ for measurable profiles bounded on
+$[1,p)$. For two independent directions the second input is
+$\langle D(u),E(v)\rangle=0$ for every such pair. These correspond to
+P.M13756 lines 156–161, with the measure fixed as above.
+
+* [Polarization](ProfileDirections.lean#L61-L75) gives the squared
+  distance integral within a direction. Linearity of the integral then
+  [identifies scaling and addition](ProfileDirections.lean#L79-L113).
+  The archive has these operations separately in P.M13756 lines
+  137–139 and 150–152.
+* Adding a fixed point to both endpoints can shrink a distance in a
+  metric cone. [Equality](Lifts/BoxTranslation.lean#L39-L51) holds
+  if pairing with this point is additive on the endpoints. This makes
+  the CAT(0) midpoint inequality sharp. The [flat triangle
+  argument](Lifts/FlatTriangle.lean#L78-L129) then computes the distance
+  between the midpoints on the two other sides. See P.M67763 lines
+  22–30 and P.M16536 lines 39–83.
+* The two directions are closed under box sums and have zero cross
+  pairings. For the four points obtained from $u,u'$ and $v,v'$, both
+  diagonals have squared length at most the sum of the two squared
+  side lengths. Because translations along an orthogonal direction
+  preserve distances, the sides and the line joining their midpoints
+  satisfy [the reverse bound on the sum of both diagonals](Lifts/OrthogonalCones.lean#L62-L85).
+  Thus [each diagonal attains the bound](Lifts/OrthogonalCones.lean#L123-L136).
+  This is P.M39748 lines 39–53 and 82–93.
+
+Consequently $F(u,v)=D(u)\boxplus E(v)$ [supplies the required
+plane](ProfileDirections.lean#L115-L127). The existence of directions
+with these pairing laws remains a geometric input.
+
+## Moving a common base out of interpolation
+
+Write $I(z)$ for interpolation at a fixed point, with labels $z_i$ at
+a finite set of nodes. Write $\boxplus$ for the doubled midpoint.
+A pair $n,n'$ is opposite if $n\boxplus n'=0$. Suppose that each
+label satisfies
+$\langle z_i,n\rangle+\langle z_i,n'\rangle=0$.
+The archived filtration condition has exactly this meaning for
+opposite pairs by P.M44585 lines 38–40 and P.M17602 lines 45–47.
+
+Testing $I(z)$ against the two signs gives lower bounds by the sums
+of the corresponding input pairings. Those sums add to zero, and the
+two output pairings add to at most zero. Both [lower bounds are
+equalities](InterpolationShift.lean#L31-L49). This also proves
+the cancellation condition at the output.
+
+Now let $w_i=z_i\boxplus a_i n$ with $a_i\ge0$, $A=\sum_i a_i$,
+$x=I(z)$ and $y=I(w)$. Then
+
+$$
+\langle y,n\rangle=\langle x,n\rangle+A\|n\|^2.
+$$
+
+[Testing the shifted section](InterpolationShift.lean#L51-L71) at
+the original optimizer gives the first inequality below. Translation
+by $a_i n'$ [undoes](Lifts/OppositePoints.lean#L85-L96) each input
+shift, so we can reverse the test to obtain the second.
+
+$$
+\langle x,y\rangle\ge\|x\|^2+A\langle x,n\rangle,\qquad
+\langle x,y\rangle\ge\|y\|^2-A\langle y,n\rangle.
+$$
+
+Adding gives $d(x,y)^2\le A^2\|n\|^2$. Superadditivity gives
+$\langle y,x\boxplus A n\rangle\ge\langle y,x\rangle+A\langle y,n\rangle$.
+Expanding the square, we obtain
+$d(y,x\boxplus A n)^2\le d(x,y)^2-A^2\|n\|^2\le0$.
+Thus [the shift passes through interpolation](InterpolationShift.lean#L73-L109)
+with the sum of its coefficients. This argument uses only the stated
+interpolation laws. P.M23016 lines 35–63 proves the shift by integral
+approximation and passage to a limit.
+
+For the [two base directions](ProfileBase.lean#L28-L36), apply the
+shift by $v$ first. The condition on $v$ preserves cancellation for
+the pair $u,u'$, so the shift by $u$ is valid next. Both shifts
+[preserve distance](ProfileBase.lean#L49-L70), and [interpolation
+multiplies a common shift by the number of nodes](ProfileBase.lean#L98-L112).
+These are P.M08575 lines 43–82.
+
+[Removing the base](ProfileBase.lean#L119-L158) still needs the local
+map $\varphi$ of P.M52519 lines 71–86, 112–141. It must preserve
+the two relevant norms, scaling and the distance in question, and
+carry the input and interpolation to the indicated auxiliary data.
+The labels must pair to zero individually with $u$ and $v$, in
+addition to cancellation for both opposite pairs. These facts give
+the two squared-norm formulas with
+$D_0=\|\theta(u\boxplus v)\|^2$ and the distance formula above.
+No explicit value of $D_0$ is required. The residual interpolant
+still has to equal the two outgoing profiles under the stated
+threshold, as in P.M68397 lines 159–175.

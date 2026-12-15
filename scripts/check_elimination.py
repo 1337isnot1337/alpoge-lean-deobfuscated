@@ -724,7 +724,107 @@ def removal_comparisons(directory):
     return "\n".join(parts)
 
 
+def relations_prelude(directory):
+    """Transport both nominal propositions before using their shared fields."""
+    def lines(first, last):
+        return original(directory, "P.M90124", (first, last))
+
+    return [
+        "section", lines(3, 60),
+        """
+open RationalAbcReading.Elimination (ComplementShift EliminationData)
+
+theorem shift_iff {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
+    (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) :
+    w473735 w f τ ↔ ComplementShift w f τ :=
+  ⟨fun h => ⟨h.base, h.lead, h.total⟩, fun h => ⟨h.base, h.lead, h.total⟩⟩
+
+example {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
+    (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) (U : Submodule K (MvPolynomial σ K))
+    (a : φ → ℕ) (γ g : ℕ) :
+    w444436 w f τ U a γ g ↔ EliminationData w f τ U a γ g :=
+  ⟨fun h => ⟨(shift_iff _ _ _).mp h.shift, h.fg, h.w384247, h.lt, h.box, h.w537560⟩,
+   fun h => ⟨(shift_iff _ _ _).mpr h.shift, h.fg, h.weightBound, h.lt, h.box, h.hasWitness⟩⟩
+""",
+        lines(62, 102).replace("w444436", "EliminationData"), "end\nend",
+    ]
+
+
+def box_norm_comparisons(directory):
+    """The predicate module and the determinant proof on the box basis."""
+    def source(module):
+        return original(directory, module)
+
+    pairs = checked_pairs(source, "abc-box-norm.tsv", ("P.M90124", "P.M78287"))
+    return "\n".join(relations_prelude(directory) + [
+        # Make the quotient action, quotient algebra map and ideal explicit.
+        "section", "set_option maxHeartbeats 1600000", original(directory, "P.M78287", (3, 54)),
+        "  change Ideal.Quotient.mk (Ideal.span (Set.range G)) (c i • monomial (w294565 a i) (1 : B)) = _",
+        "  rw [smul_eq_C_mul, C_mul_monomial, mul_one]",
+        original(directory, "P.M78287", (57, 244)).replace(".w384247", ".weightBound"),
+        "    change Ideal.Quotient.mk (Ideal.span (Set.range G)) (C M) = _",
+        """    have hz' : Ideal.Quotient.mk (Ideal.span (Set.range G)) z = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr hz
+    rw [w624850, map_add, map_mul, hz', add_zero]""",
+        original(directory, "P.M78287", (248, 282)),
+        """    have cancel {A : Type} [CommRing A] (J : Ideal A) (x y : A)
+        (hx : x ∈ J) (hxy : x - y ∈ J) : y ∈ J := by
+      simpa only [sub_sub_cancel] using J.sub_mem hx hxy
+    have h₂ := cancel (A := MvPolynomial φ (Polynomial (MvPolynomial σ K))) I
+      (g₀ * monomial (w294565 a i) 1) (R i) h₁ (w477261 (w465604 i))
+    exact h₂ _ hi'""",
+        original(directory, "P.M78287", (286, 296)),
+        """    have hprod := Ideal.prod_mem_prod (R := Polynomial (MvPolynomial σ K))
+      (s := Finset.univ.filter fun i => weight (w ∘ f) (w294565 a (π i)) ≤ δ)
+      (I := fun _ => J') (x := fun i => (R i).coeff (w294565 a (π i)))
+      (fun i hi => w800715 _ _ (Finset.mem_filter.mp hi).2)
+    rw [Finset.prod_const, hc] at hprod
+    exact hprod""",
+        original(directory, "P.M78287", (299, 337)), "end\nend",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
+def support_power_comparisons(directory):
+    """Replay the count and the derivative-ideal argument on a closed support."""
+    def source(module):
+        return original(directory, module)
+
+    def excerpt(module, *ranges):
+        return original(directory, module, *ranges)
+
+    parts = removal_prelude(directory) + relations_prelude(directory)
+    pairs = checked_pairs(source, "abc-support-power.tsv", ("P.M71548",))
+    parts.extend([
+        excerpt("P.M28137", (8, 13), (23, 26), (46, 47), (51, 54), (73, 73)),
+        "  exact RationalAbcReading.Elimination.finite_normalized_weight_sublevel γ",
+        excerpt("P.M28137", (87, 88), (152, 152), (181, 181)),
+        "  exact RationalAbcReading.Certificates.derivative_weightAtMost I h",
+        "end ring\nend w357961.w560388.w846893",
+        excerpt("P.M29515", (7, 18), (23, 25), (32, 33), (48, 49)),
+        "  exact RationalAbcReading.Certificates.derivative_mem_derivativeIdeal h I",
+        "end w357961.w560388.w846893.w846084",
+        excerpt("P.M58801", (9, 12), (20, 21), (162, 162)),
+        excerpt("P.M19582", (9, 15)),
+        "  RationalAbcReading.Elimination.finite_weight_sublevel hw T",
+        excerpt("P.M19582", (18, 20)),
+        "  exact RationalAbcReading.Elimination.weighted_simplex_lower_bound hw hT",
+        "end count\nend w357961.w560388.w846893",
+        "section",
+        excerpt("P.M00775", (4, 13), (22, 32), (85, 85), (108, 108))
+        .replace("w473735", "RationalAbcReading.Elimination.ComplementShift"),
+        "end\nend",
+        "section", excerpt("P.M71548", (6, 148))
+        .replace("w444436", "RationalAbcReading.Elimination.EliminationData"),
+        "end\nend", "end",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+    return "\n".join(parts)
+
+
 SUITES = {
+    "abc-box-norm": box_norm_comparisons,
+    "abc-support-power": support_power_comparisons,
     "abc-removal": removal_comparisons,
     "abc-polynomial": polynomial_comparisons,
     "abc-witt-support": witt_support_comparisons,

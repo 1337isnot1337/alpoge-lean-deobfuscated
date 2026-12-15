@@ -405,6 +405,26 @@ run_cmd do
       ``Preliminary.Exchange.LevelSystem.split_pair_external,
       ``Preliminary.Exchange.ProjectiveInterpolation.segment_estimates_of_represents,
       ``Preliminary.Exchange.ProjectiveInterpolation.single_exchange_of_profile_geometry,
+      ``Preliminary.Exchange.ValidProfile.integrable_product,
+      ``Preliminary.Exchange.ProfileDirection.point_zero,
+      ``Preliminary.Exchange.ProfileDirection.dist_sq,
+      ``Preliminary.Exchange.ProfileDirection.point_smul,
+      ``Preliminary.Exchange.ProfileDirection.point_add,
+      ``Preliminary.Exchange.ProfileDirection.range_cone,
+      ``Preliminary.Exchange.ProfileDirection.plane,
+      ``Preliminary.Exchange.ProjectiveInterpolation.inner_eq_of_opposite,
+      ``Preliminary.Exchange.ProjectiveInterpolation.interpolate_orthogonal,
+      ``Preliminary.Exchange.ProjectiveInterpolation.interpolate_shift,
+      ``Preliminary.Exchange.BaseDirections.box,
+      ``Preliminary.Exchange.BaseDirections.shift,
+      ``Preliminary.Exchange.BaseDirections.box_assoc,
+      ``Preliminary.Exchange.BaseDirections.dist_shift,
+      ``Preliminary.Exchange.BaseDirections.combine,
+      ``Preliminary.Exchange.BaseDirections.pair_base,
+      ``Preliminary.Exchange.BaseDirections.norm_shift,
+      ``Preliminary.Exchange.BaseDirections.interpolate_mem,
+      ``Preliminary.Exchange.BaseDirections.interpolate_shift,
+      ``Preliminary.Exchange.HasProfileSplit.of_base,
       ``Preliminary.Selection.shearMap_surjective, ``Preliminary.Selection.depthOf_lt,
       ``Preliminary.Selection.shearMap_apply_shift,
       ``Preliminary.chosen_relation_transfer, ``Preliminary.chosen_factor_transfer,
@@ -2703,6 +2723,49 @@ def single_exchange_comparisons(directory):
         "split_window h.w512593 h.w173977 (show 0 < l by linarith [h.w079641]) hα hk e μ", [
         ("private theorem w308274", "example {η l : ℝ}"),
     ])
+    # Fix independent directions and their Gram laws. Specialize the
+    # measure to the log measure of P.M13756:22 as in the level calculation.
+    ray_distance = example("P.M08575", 106, 107, "theorem w893645", "D.dist_sq ha ha'", [
+        ("theorem w893645", "example"), ("w485894", "ValidProfile"), (" (hd : d ≠ 0)", ""),
+        ("B.F a d", "D.point a"), ("B.F a' d", "D.point a'"), ("B.m", "logMeasure p"),
+    ])
+    product_distance = example("P.M08575", 117, 119, "theorem w484499",
+        "by\n    rw [D.dist_sq ha ha', E.dist_sq hb hb']\n    exact (D.plane E orth).distance ha hb ha' hb'", [
+        ("theorem w484499 (hd : LinearIndependent (ZMod p) ![d, d'])", "example"),
+        ("w485894", "ValidProfile"), ("B.F a d", "D.point a"), ("B.F a' d", "D.point a'"),
+        ("B.F b d'", "E.point b"), ("B.F b' d'", "E.point b'"),
+    ])
+    # Opposites mean box sum zero (P.M44585:38). On such a pair the
+    # filtration test is equivalent to cancellation (P.M17602:45–46).
+    # We check the two conclusions under the abstract interpolation laws.
+    def shift_example(start, end, name, proof):
+        return example("P.M23016", start, end, "theorem " + name, proof, [
+            ("theorem " + name, "example"), ("w559729 M", "Z"),
+            ("w560912.w880964 n n'", "n ⊞₂ n' = 0"), ("w560912.w746031", "IsConeOrthogonal"),
+            ("w926984 p", "J.interpolate"),
+        ])
+
+    # The two base directions and membership predicate have the same
+    # fields on a general metric cone. Compare the actual statements of
+    # the operations used to remove the common term from a distance.
+    base_predicates = project(original(directory, "P.M08575", (43, 47)), [
+        ("M.F", "Z"), ("w903466.w478944", "IsConeOrthogonal"),
+    ])
+    base_examples = []
+    for start, end, name, proof in (
+        (52, 52, "w365343", "T.box hx hy"),
+        (59, 59, "shift", "T.shift hx c"),
+        (61, 62, "v084743", "T.box_assoc hx hy c"),
+        (65, 66, "w933315", "T.dist_shift hx hy c"),
+        (70, 71, "w703333", "T.combine hx hy c"),
+        (76, 76, "w554839", "T.pair_base hx"),
+    ):
+        head = "theorem " + name
+        raw = example("P.M08575", start, end, head, proof, [(head, "example")])
+        base_examples.append(raw.replace("w903466.w478944", "IsConeOrthogonal").replace("w530770", "coneInner"))
+    shift_base = example("P.M08575", 78, 80, "theorem w708455", "T.interpolate_shift J C z s hz c", [
+        ("theorem w708455", "example"), ("ZMod p", "K"), ("M.F", "Z"), ("v812354 p", "J.interpolate"),
+    ])
     # Compare the first two conclusions at the profile model. The moved
     # input, interpolant and geometric split are supplied by the caller.
     profile = project(original(directory, "P.M47456", (97, 99)).strip(), [
@@ -2889,6 +2952,38 @@ example : w942415 = offProfile := rfl
 """,
         moments,
         split,
+        """
+section
+variable {Z : Type} [MetricSpace Z] [MetricCone Z]
+  (D E : ProfileDirection p Z) {a b a' b' : ℝ → ℝ≥0}
+""",
+        ray_distance,
+        """
+variable [HadamardSpace Z] (orth : ∀ {u v}, ValidProfile p u → ValidProfile p v → coneInner (D.point u) (E.point v) = 0)
+include orth in
+""",
+        product_distance,
+        "end",
+        """
+section
+variable {K Z Y : Type} [MetricSpace Z] [MetricCone Z] [HadamardSpace Z]
+  [MetricSpace Y] [MetricCone Y] (J : ProjectiveInterpolation K Z Y)
+  (N : Finset (OnePoint K)) (z : OnePoint K → Z) (s : OnePoint K)
+""",
+        shift_example(31, 32, "w275538", "J.interpolate_orthogonal N z s hn hk"),
+        shift_example(57, 58, "w406516", "J.interpolate_shift N z s hn hk a"),
+        base_predicates,
+        """
+variable {n₀ n₀' n₁ n₁' x y : Z}
+example : v033979 n₀ n₀' n₁ n₁' ↔ BaseDirections n₀ n₀' n₁ n₁' :=
+  ⟨fun t => ⟨t.w485235, t.w542027, t.keep⟩, fun t => ⟨t.first, t.second, t.keep⟩⟩
+example : w632332 n₀ n₀' n₁ n₁' x = InBoth n₀ n₀' n₁ n₁' x := rfl
+variable (T : BaseDirections n₀ n₀' n₁ n₁')
+include T
+""",
+        *base_examples,
+        shift_base,
+        "end",
         """
 example {η l : ℝ} (h : w478944 p η l) {X : Type} [MetricSpace X] [MetricCone X] {x y : X}
     {k : ℕ} {α : ℝ≥0} (hα : α ≤ 1) (hk : 2 * Real.exp (v489123 η) ≤ k * α)
