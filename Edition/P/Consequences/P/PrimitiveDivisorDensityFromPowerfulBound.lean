@@ -1,7 +1,28 @@
 /- Reading edition
-Bounds averages of prime reciprocal sums and shows that without a squarefree primitive
-prime divisor the simple part is small, combining these to deduce primitive divisor
-density.
+P.M31451 · Why do a positive proportion of the numbers aⁿ − 1 have a new simple prime?
+
+Call p new for n if p divides aⁿ − 1 exactly once and a has order exactly n modulo p. The
+hypothesis says that the part of aⁿ − 1 made of repeated primes is at most C a^(2εn), with
+C = (K a²)². It is used at ε = 1/24, where it reads C a^(n/12).
+
+No new prime (source lines 64–105). If p divides aⁿ − 1 and the order of a is not n, the
+order divides n/l for some prime l ∣ n, so p divides a^(n/l) − 1. If no prime is new for n,
+the product S of the primes dividing aⁿ − 1 exactly once therefore divides the product of the
+a^(n/l) − 1, and S ≤ a^(n s(n)), where s(n) is the sum of 1/l over the primes l ∣ n.
+For a = 2 and n = 6 the number 63 = 3² · 7 has no new prime: 2 has order 3 modulo 7, and 3
+divides 63 twice. Here s(6) = 5/6 and the bound is S = 7 ≤ 2⁵.
+
+Size (lines 107–164). Suppose s(n) ≤ 5/6 and no prime is new for n. Then
+aⁿ ≤ 2(aⁿ − 1) ≤ 2C a^(5n/6) a^(n/12), so a^(n/12) ≤ 2C. Since log a ≥ 1/2, also
+a^(n/12) ≥ n/24, hence n ≤ 48C. So every n > 48C with s(n) ≤ 5/6 has a new prime.
+
+Average (lines 12–62). A prime l divides at most N/l of the integers up to N and adds 1/l
+each time, so the sum of s(n) over n ≤ N is at most N times the sum of 1/l² over l ≥ 2. The
+estimate 1/l² ≤ 2/(2l − 1) − 2/(2l + 1) telescopes and bounds that sum by 2/3.
+
+Count (lines 166–214). At most (2/3)/(5/6) = 4/5 of the n ≤ N have s(n) > 5/6. At most 48C
+are too small, which is at most N/10 once N ≥ 480C. At least N/10 remain, and this is the
+density 1/10. P.M55954 turns these exponents into distinct primes.
 -/
 
 module
@@ -88,7 +109,7 @@ private lemma partialRadical_dvd (m : ℕ) : simplePrimePart m ∣ m :=
   prod_primes_dvd m (fun _ hp => (Nat.prime_of_mem_primeFactors (mem_filter.1 hp).1).prime)
     fun _ hp => Nat.dvd_of_mem_primeFactors (mem_filter.1 hp).1
 
-private lemma radical_le_of_no_primitive {a n : ℕ} (ha : 2 ≤ a) (hn : n ≠ 0)
+private lemma simple_part_le_of_no_primitive {a n : ℕ} (ha : 2 ≤ a) (hn : n ≠ 0)
     (h : ∀ p : ℕ, p.Prime → p ∣ a ^ n - 1 → ¬p ^ 2 ∣ a ^ n - 1 → orderOf (a : ZMod p) ≠ n) :
     simplePrimePart (a ^ n - 1) ≤ a ^ ∑ l ∈ n.primeFactors, n / l := by
   have hpos (l : ℕ) (hl : l ∈ n.primeFactors) : 0 < a ^ (n / l) - 1 := by
@@ -128,7 +149,7 @@ private lemma exists_primitive_prime_divisor {K : ℝ} (hK : PowerMinusOnePowerf
       (by exact_mod_cast (Nat.pos_of_mem_primeFactors hl).ne'), div_eq_mul_inv]
   have hu : (simplePrimePart (a ^ n - 1) : ℝ) ≤ (a : ℝ) ^ ((n : ℝ) * (5 / 6)) :=
     calc (simplePrimePart (a ^ n - 1) : ℝ) ≤ ((a ^ ∑ l ∈ n.primeFactors, n / l : ℕ) : ℝ) := by
-          exact_mod_cast radical_le_of_no_primitive ha (by omega) h
+          exact_mod_cast simple_part_le_of_no_primitive ha (by omega) h
       _ = (a : ℝ) ^ ((n : ℝ) * primeReciprocalSum n) := by
           rw [← hSumDivEq, Real.rpow_natCast]
           push_cast

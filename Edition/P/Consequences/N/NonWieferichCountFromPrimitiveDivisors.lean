@@ -1,6 +1,19 @@
 /- Reading edition
-Combines a density assumption for simple prime divisors of full multiplicative order with
-a non-Wieferich criterion to obtain a prime counting bound.
+P.M55954 · From many exponents n to many non-Wieferich primes
+
+The density hypothesis gives c > 0 such that, for N ≥ N₀, at least cN exponents n ≤ N have a
+prime p dividing aⁿ − 1 exactly once with a of order n modulo p. The other hypothesis says
+that such a prime does not divide a and satisfies a^(p − 1) ≢ 1 modulo p².
+
+Choose one such p for each n (source lines 15–29). Different n receive different primes,
+because n is recovered from p as the order of a modulo p. If a^N ≤ X then
+p ≤ aⁿ − 1 < X. So there are at least as many non-Wieferich primes up to X as such exponents
+up to N.
+
+Take N = ⌊log X / log a⌋. Then log X < (N + 1) log a ≤ 2N log a for N ≥ 1, so cN is at least
+c/(2 log a) · log X (lines 38–48). This is why the count grows like log X and where the
+constant c/(2 log a) comes from. Starting at X₀ = a^(N₀ + 1) ensures both N ≥ N₀ and N ≥ 1
+(lines 35–36).
 -/
 
 module

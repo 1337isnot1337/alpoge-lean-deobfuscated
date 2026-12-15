@@ -1,6 +1,24 @@
 /- Reading edition
-Separates primes occurring once from the powerful part of aⁿ − 1 and combines radical
-estimates with the natural-number abc hypothesis to bound that part.
+P.M26265 · How does abc bound the repeated primes of aⁿ − 1?
+
+Let m = aⁿ − 1, let S be the product of the primes that divide m exactly once, and let
+P = m / S. Every prime dividing P divides it at least twice (source lines 11–33). Write R for
+the radical of m · aⁿ. The result is P ≤ (K a²)² · a^(2εn), so for small ε almost all of the
+size of aⁿ − 1 lies in S.
+
+Radical (lines 35–64). Since P is 2-full, rad(P)² ≤ P, and rad(m) ≤ S · rad(P) gives
+rad(m)² · P ≤ S² · P² = m². The power aⁿ adds at most a factor a to the radical, for any n.
+Hence R² · P ≤ a^(2n + 2). For a = 2 and n = 6 we have m = 63, S = 7, P = 9 and R = 42, and
+the inequality reads 15876 ≤ 16384.
+
+Cancelling (lines 65–100). The triple 1 + m = aⁿ is coprime because one term is 1, so abc
+gives aⁿ ≤ K R^(1 + ε). Square this and multiply by P^(1 + ε). The right side becomes
+K² (R² P)^(1 + ε) ≤ K² a^((2n + 2)(1 + ε)), and dividing by a^(2n) leaves
+P^(1 + ε) ≤ K² a^(2(1 + ε)) a^(2εn). Here P ≥ 1 allows P in place of P^(1 + ε), and ε ≤ 1
+allows a⁴ in place of a^(2(1 + ε)).
+
+For ε > 1 the bound is immediate from P ≤ aⁿ ≤ a^(2εn) (lines 101–107). This is the only
+place where K ≥ 1 is used. P.M31451 applies the result with ε = 1/24.
 -/
 
 module

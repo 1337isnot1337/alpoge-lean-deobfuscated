@@ -1,6 +1,20 @@
 /- Reading edition
-Shows that if p divides a^n − 1 exactly once, with a ≥ 2, then p does not divide a and
-a^(p−1) is not 1 modulo p².
+P.M81851 · Why is a prime that divides aⁿ − 1 exactly once not a Wieferich prime?
+
+Write aⁿ = 1 + pt. Since p² does not divide aⁿ − 1, p does not divide t (source lines 15–18).
+This also excludes n = 0, where aⁿ − 1 = 0. The prime p cannot divide a, since it would then
+divide 1 = aⁿ − pt (lines 24–29).
+
+Suppose a^(p − 1) ≡ 1 modulo p². Raising to the power n gives (1 + pt)^(p − 1) ≡ 1 modulo p²
+(lines 30–41). By the binomial theorem the left side is 1 + (p − 1)pt modulo p², because all
+later terms contain p² (line 42). So p² divides (p − 1)pt, and p divides t or p − 1. Both
+are impossible (lines 44–55).
+
+For a = 2, n = 3 and p = 7 we have 2³ = 1 + 7. Then 8⁶ ≡ 1 + 6 · 7 = 43 modulo 49, so
+2⁶ cannot be 1 modulo 49. Indeed 2⁶ ≡ 15.
+
+The exponent n is arbitrary and need not be the order of a modulo p. P.M55954 applies this to
+the primes found in P.M31451.
 -/
 
 module
