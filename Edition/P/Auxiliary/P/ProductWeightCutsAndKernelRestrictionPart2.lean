@@ -91,7 +91,7 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
       rw [sum_add_distrib] at this
       cases c <;> simp only [sd, decide_eq_true_eq, decide_eq_false_iff_not, not_le] at e <;> linarith)
     (by linarith)
-  have f670928 : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _), VarsInRange 0 i (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) :=
+  have hIndicatorSumVarsInRange : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _), VarsInRange 0 i (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) :=
     fun R z => VarsInRange.sum2 fun _ _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun _ _ => (hG _ _).1)
   have hEval : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _),
       norm2 Frame2.D (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) ≤ 2 ^ (card (BinaryVector T × Q) * (m' + m)) := fun R z => by
@@ -104,7 +104,7 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
       exact_mod_cast Nat.pow_le_pow_left hA _
   refine kernelApprox.drop (dropPoly := fun z a a' => ∑ y, indicator2 (P false (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t))
     (right2 := fun z a a' => ∑ y, indicator2 (P true (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t)) hF
-    (fun z a a' => ?_) (fun _ _ _ => ⟨f670928 _ _, f670928 _ _, f670928 _ _⟩) (fun _ _ _ => ⟨hEval _ _, hEval _ _⟩) hc (cut false).swap
+    (fun z a a' => ?_) (fun _ _ _ => ⟨hIndicatorSumVarsInRange _ _, hIndicatorSumVarsInRange _ _, hIndicatorSumVarsInRange _ _⟩) (fun _ _ _ => ⟨hEval _ _, hEval _ _⟩) hc (cut false).swap
     (cut true)
   rw [← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun y _ => ?_
