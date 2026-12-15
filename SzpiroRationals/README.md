@@ -311,13 +311,33 @@ in `Conductor.lean`.
 
 Lean compares 71 of the 72 rows of the
 [declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 34 definitions by type and
-value, and 37 theorems by type. The 72nd row, the inductive, is established by the comparison of
-the two inductive declarations described above. The map covers every
+value, and 37 theorems by type. `Meta.isDefEq` ignores whether a binder is explicit or implicit,
+so the script also compares these annotations along the binders that both types write out. The
+72nd row, the inductive, is established by the comparison of the two inductive declarations
+described above. The map covers every
 declaration of `P.M86726`, `P.M72165`, `P.M15763`, `P.M63382`, `P.M15595` and `P.M93117`.
 Without `ARCHIVE_DIR` the script checks the map against the teaching proof and runs the axiom
 audit. The three compositions that are not source declarations,
 `explicitInvariantPowerBound_of_abcInequality`, `conductorComparison_of_tateData` and
-`invariantBound_of_abc_of_conductor`, are checked by the axiom audit only.
+`invariantBound_of_abc_of_conductor`, are checked by the axiom audit only. Outside comments, every
+`theorem` or `lemma` command of the compiled files that begins its line, after indentation,
+attributes written on the same line and the modifiers `private`, `protected`, `nonrec` and
+`public`, must name one of these three or a row: its name, qualified by the namespaces opened
+with `namespace` (or written with `_root_.`), must be the full name of the row. The coverage
+check reads the text line by line. It does not recognize a declaration made with another
+keyword, such as `def` or `instance`; a `theorem` that does not begin its line, for example after
+`open … in` on the same line; one whose name is on a later line than the keyword; one preceded
+on its line by an attribute containing `]`; anything after a string literal containing `/-`; or
+a `private` theorem that has the full name of an audited theorem of a later file. Such a
+declaration is not in the axiom audit. `noncomputable section`, `mutual` and an `end` closing two
+namespaces at once are not understood and stop the script.
+
+The script also rejects a compiled file whose compilation reports that a declaration uses
+`sorry` (or `sorryAx`, as under `pp.explicit`). This covers examples and declarations that the
+coverage check does not see, and it relies on the compiler's warning. A compiled file cannot
+switch that warning off: before compiling, the script rejects a file that mentions `warn.sorry`
+or a `pp.` option outside comments. This scan reads the text in the same way as the coverage
+check, so it does not see such an option after a string literal containing `/-`.
 
 The private lemmas of the source are public here so that their types can be compared.
 Of `P.M75345` lines 16–19 and 21–49 are translated, and

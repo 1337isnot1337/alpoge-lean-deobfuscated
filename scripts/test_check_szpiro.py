@@ -37,6 +37,65 @@ class SzpiroTableTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     check_szpiro.check_reading_side(check_szpiro.table_rows())
 
+    def assert_coverage_rejects(self, addition):
+        """Add `addition` before the last `end SzpiroRationals` of the last compiled file."""
+        rows = check_szpiro.table_rows()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for file in check_szpiro.FILES:
+                (root / file).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(check_szpiro.ROOT / file, root / file)
+            last = root / check_szpiro.FILES[-1]
+            text = last.read_text(encoding="utf-8")
+            head, _, tail = text.rpartition("end SzpiroRationals")
+            last.write_text(head + addition + "\n\nend SzpiroRationals" + tail, encoding="utf-8")
+            with patch.object(check_szpiro, "ROOT", root):
+                with self.assertRaises(SystemExit):
+                    check_szpiro.check_audit_coverage(rows)
+
+    def test_repository_theorems_are_all_audited(self):
+        check_szpiro.check_audit_coverage(check_szpiro.table_rows())
+
+    def test_unaudited_theorem_is_rejected(self):
+        cases = {
+            "plain": "theorem unlisted : True := trivial",
+            "attribute on the same line": "@[simp] theorem unlisted : True := trivial",
+            "indented": "  theorem unlisted : True := trivial",
+            "nonrec": "nonrec theorem unlisted : True := trivial",
+            "protected private": "protected private theorem unlisted : True := trivial",
+            "lemma": "lemma unlisted : True := trivial",
+            "same last component as an audited theorem":
+                "theorem Other.sizeRoot_pos : True := trivial",
+            "same name in a nested namespace":
+                "namespace Inner\n\ntheorem sizeRoot_pos : True := trivial\n\nend Inner",
+            "unbalanced end": "end Inner",
+        }
+        for label, addition in cases.items():
+            with self.subTest(label):
+                self.assert_coverage_rejects(addition)
+
+    def test_declared_names_follow_namespaces(self):
+        text = ("namespace A\n/-- end of a docstring\nsection x -/\n@[simp] theorem foo : True\n"
+                "section S\n  nonrec theorem B.bar : True\nend S\n"
+                "protected private theorem _root_.baz : True\n/-- d -/ theorem qux : True\n"
+                "end A\n-- end")
+        self.assertEqual(check_szpiro.declared_theorems("x", text),
+                         ["A.foo", "A.B.bar", "baz", "A.qux"])
+
+    def test_repository_files_set_no_warning_option(self):
+        for file in check_szpiro.FILES:
+            check_szpiro.check_warning_options(
+                file, (check_szpiro.ROOT / file).read_text(encoding="utf-8"))
+
+    def test_warning_options_are_rejected(self):
+        cases = ["set_option warn.sorry false in\nexample : True := sorry",
+                 "set_option pp.explicit true in\nexample : True := sorry",
+                 "set_option pp.all true"]
+        for text in cases:
+            with self.subTest(text), self.assertRaises(SystemExit):
+                check_szpiro.check_warning_options("x", text)
+        check_szpiro.check_warning_options("x", "-- warn.sorry and pp.explicit in a comment")
+
     def test_size_root_excerpt_drops_the_unreplayed_namespace(self):
         excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M66928")
         lines = [""] * 15
@@ -139,6 +198,36 @@ class SzpiroTableTest(unittest.TestCase):
         for label, (old, new) in cases.items():
             with self.subTest(label):
                 self.assert_reading_rejected(old, new)
+
+
+@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+class DeclarationComparisonTest(unittest.TestCase):
+    """Run the Lean comparison of declaration types on small pairs."""
+
+    def compare(self, source, reading):
+        code = "\n".join(["import Lean", f"theorem original {source}", f"theorem reading {reading}",
+                          check_szpiro.COMPARE.replace("PAIRS", "(`original, `reading)")])
+        return subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True,
+                              capture_output=True, cwd=check_szpiro.ROOT).returncode
+
+    def test_equal_types_match(self):
+        self.assertEqual(self.compare("{n : Nat} (h : 0 < n) : 0 < n := h",
+                                      "{m : Nat} (hm : 0 < m) : 0 < m := hm"), 0)
+
+    def test_changed_binder_annotation_is_rejected(self):
+        self.assertNotEqual(self.compare("{n : Nat} (h : 0 < n) : 0 < n := h",
+                                         "(n : Nat) (h : 0 < n) : 0 < n := h"), 0)
+
+
+@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+class SorryWarningTest(unittest.TestCase):
+    def test_sorry_warnings_are_recognized(self):
+        for code in ["theorem t : True := sorry", "example : True := sorry",
+                     "set_option pp.explicit true in\nexample : True := sorry"]:
+            with self.subTest(code):
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True,
+                                        capture_output=True, cwd=check_szpiro.ROOT)
+                self.assertTrue(check_szpiro.SORRY.search(result.stdout + result.stderr))
 
 
 @unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
