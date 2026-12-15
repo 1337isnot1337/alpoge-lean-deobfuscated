@@ -95,6 +95,44 @@ forces the finite list of sections to supply **every sufficiently large output**
 The key is eventual periodicity. A late missed value $m$ would force misses at
 $m+jD$ for every natural $j$ and some positive $D$. This produces linearly many
 misses, contradicting the two sublinear bounds (`P.M25217 257–303`).
+
+### Where the period and the contradiction come from
+
+Call $n$ covered when some section in the finite list gives an integral
+point of the domain at which $f$ takes the value $n$
+(`P.M25217 143–145`). The period is built from the denominators of the
+sections. Take $D$ to be the product, over all sections in the list, of
+the denominators of all coefficients of both component polynomials. Then
+$D>0$ and every coefficient denominator divides $D$ (`P.M25217 166–171`).
+Shifting the parameter by $D$ does not change integrality of a section
+value: in $p(n+D)-p(n)$ the factor $(n+D)^i-n^i$ is divisible by $D$,
+which cancels each denominator (`P.M25217 35–53`). Membership of a
+section value in the domain is eventually constant along the parameter,
+because it is governed by finitely many polynomial sign conditions, so
+after some threshold $n_1$ membership at $n$ and at $n+D$ agree for every
+section at once. Induction on $k$ then gives the stated equivalence of
+coverage at $n$ and at $n+kD$ for all $n\ge n_1$ (`P.M25217 172–189`).
+
+The sublinear count of misses is also explicit. Choose, for each $n$, a
+domain point with $f$-value $n$, using surjectivity onto the naturals.
+Split the missed values up to $N$ according to whether the chosen point
+lies on $H=0$. Off that curve the chosen points are distinct, since their
+$f$-values are, and the sparse estimate bounds them by $CN^{1-\delta}$.
+On the curve the missed values themselves are distinct values attained
+only at points given by no section, and the curve bound gives
+$C'N^{1/2}$. Adding the two parts bounds all misses by
+$CN^{1-\delta}+C'N^{1/2}$ (`P.M25217 191–231`).
+
+For every $P>0$ there is then a threshold $x_0$ beyond which this bound is
+$<N/P$: dividing by $N$ leaves $|C|N^{-\delta}+|C'|N^{-1/2}\to0$
+(`P.M25217 233–252`). Now suppose some $m\ge n_1+1$ were missed. Apply
+the threshold with $P=m+D$, take $k=\lceil x_0\rceil$ and $N=m+kD$. The
+periodicity gives $k+1$ distinct misses $m+jD\le N$ for $j=0,\ldots,k$,
+while the count and the threshold give
+$k+1\le CN^{1-\delta}+C'N^{1/2}<N/(m+D)\le k+1$, since
+$N=m+kD\le(k+1)(m+D)$. This contradiction proves the claim at large
+outputs (`P.M25217 257–303`).
+
 Adjoin constant parametrizations for the finitely many small outputs. By
 injectivity the resulting list would cover every point of the domain. A
 two-dimensional grid has a point outside any such list
