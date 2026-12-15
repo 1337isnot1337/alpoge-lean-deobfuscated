@@ -44,3 +44,7 @@ project-11	P.M09632	11	w403962.w179356.w915357.v761457.w662437	theorem	ClassGrou
 project-11	P.M09632	22	w403962.w179356.w915357.v761457.w096217	theorem	ClassGroupsAndFieldsReading.cutoff_cast_add_one	ClassGroupsAndFields/RemoveCutoff.lean	31
 project-11	P.M09632	29	w403962.w179356.w915357.v761457.w360431	theorem	ClassGroupsAndFieldsReading.cutoff_rpow_pow_eq	ClassGroupsAndFields/RemoveCutoff.lean	39
 project-11	P.M09632	43	w403962.w179356.w915357.w652100	theorem	ClassGroupsAndFieldsReading.unramifiedOutside_of_cutoff	ClassGroupsAndFields/RemoveCutoff.lean	49
+project-11	P.M14822	10	w403962.w290609.v555161.w917395.w590612	theorem	ClassGroupsAndFieldsReading.primeFactors_prod_pow_dvd	ClassGroupsAndFields/MalleUpper.lean	20
+project-11	P.M14822	27	w403962.w290609.v555161.w917395.w112392	theorem	ClassGroupsAndFieldsReading.radicalPow_le_discriminant	ClassGroupsAndFields/MalleUpper.lean	38
+project-11	P.M14822	45	w403962.w290609.v555161.w917395.w487512	theorem	ClassGroupsAndFieldsReading.le_rpow_one_div_of_pow_le	ClassGroupsAndFields/MalleUpper.lean	57
+project-11	P.M64306	10	w403962.w179356.w915357.w421085	theorem	ClassGroupsAndFieldsReading.malleUpper_of_unramifiedOutside	ClassGroupsAndFields/MalleUpper.lean	65

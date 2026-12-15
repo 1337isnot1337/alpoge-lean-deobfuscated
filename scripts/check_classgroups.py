@@ -20,6 +20,10 @@ THEOREMS = [
     "cutoff_cast_add_one",
     "cutoff_rpow_pow_eq",
     "unramifiedOutside_of_cutoff",
+    "primeFactors_prod_pow_dvd",
+    "radicalPow_le_discriminant",
+    "le_rpow_one_div_of_pow_le",
+    "malleUpper_of_unramifiedOutside",
 ]
 
 AUDIT = (
@@ -37,7 +41,8 @@ AUDIT = (
 
 MODULES = [
     "P.M51584", "P.M78240", "P.M41859", "P.M26212", "P.M23269", "P.M47634",
-    "P.M50657", "P.M58567", "P.M09632", "Statements.ClassGroupsAndFields",
+    "P.M50657", "P.M58567", "P.M09632", "P.M14822", "P.M64306",
+    "Statements.ClassGroupsAndFields",
 ]
 
 STATEMENT = "ClassGroupsAndFields."
