@@ -1,7 +1,32 @@
 /- Reading edition
-Uses simultaneous integer approximation to bound coefficients and construct additive
-integral coordinates after factorial scaling, and gives a scaled integral left inverse for
-nonsingular integer matrices.
+P.M42181 · How does simultaneous approximation give integral coordinates with bounded size?
+
+M is a commutative group with an additive map ι into a normed real vector space. Assume that
+‖ι m‖ ≥ 1 for every m ≠ 0. Let x 1, …, x n be elements of M whose images are linearly
+independent, have norm at most ρ, and contain every ι m in their real span (P.M97936). They need
+not generate M. Let ρ and K be natural numbers with K ≥ (2nρ + 1)^n.
+
+1. Approximation (source lines 8–53). For real numbers a 1, …, a n and Q ≥ 1, the pigeonhole
+   principle gives a natural number q with 1 ≤ q ≤ Q^n and integers z k with |q a k − z k| < 1/Q.
+   Take Q = 2nρ + 1 and v = Σ a k ι(x k). Then q v is within nρ/Q ≤ 1/2 of the image of
+   Σ z k x k.
+2. Integral coordinates (lines 85–101). If v = ι m, the difference q m − Σ z k x k has an image
+   of norm at most 1/2, so it is 0. Thus q m is an integral combination of the x k. The number q
+   depends on m, but it divides K!. Therefore K! · m = Σ c(m) k · x k with integers c(m) k for
+   every m, and c is additive.
+3. Their size (lines 64–83 and 102–106). For v = Σ a k ι(x k) every coefficient satisfies
+   |a k| ≤ 2K ‖v‖. If a k ≠ 0, approximate v / a k. Its k-th coefficient is 1, so z k is within
+   1 of q ≥ 1 and is not 0. The lattice vector found in step 1 is then nonzero and has norm at
+   least 1, which gives q ‖v‖ / |a k| ≥ 1/2. Hence |c(m) k| ≤ 2K · K! · ‖ι m‖.
+
+In M = ℤ with ι m = m and x 1 = 2 we have n = 1, ρ = 2 and may take K = 5. For m = 3 the number
+q = 2 works, and in general 5! · m = 60m · 2.
+
+The last theorem (lines 108–120) is used with these coordinates. Let G be an integer matrix of
+size at most t with nonzero determinant and entries at most X in absolute value. Then |det G| is
+at most B = t! (X + 1)^t, so det G divides B!. A multiple of the adjugate gives an integer matrix
+G' with G' G = B! · 1. This number depends only on t and X. P.M71550 and P.M82692 use both parts,
+and P.M97943 uses the coefficient bound of step 3.
 -/
 
 import P.AdditionalResults.I.IntegralRingAndShortBasisStructures

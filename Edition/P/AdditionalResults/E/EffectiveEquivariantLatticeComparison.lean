@@ -1,6 +1,33 @@
 /- Reading edition
-Uses Gram matrices and scaled integral duality to construct an additive automorphism
-commuting with the given actions and satisfying a computable bound on squared norms.
+P.M80916 · How far apart can two embeddings of the same lattice be?
+
+M is a free commutative group of finite rank with at most t additive maps A a. V is a Euclidean
+space of dimension at most t with linear maps B a such that ‖B a v‖ ≤ t ‖v‖ and the adjoint of
+B a is B (adj a). Let ι and ι' be two injective additive maps from M to V with
+ι(A a m) = B a (ι m), and the same for ι'. For both, inner products of elements of M are
+integers, and every additive φ : M → ℤ has some χ in M with ⟨ι m, ι χ⟩ = d φ(m) for all m, where
+1 ≤ d ≤ t. Then M has an automorphism u that commutes with every A a and satisfies
+  ‖ι' (u m)‖² ≤ latticeComparisonBound t · ‖ι m‖²   for every m.
+
+1. For m ≠ 0 the number ‖ι m‖² is a positive integer, so ‖ι m‖ ≥ 1 (source lines 15–22).
+2. By P.M82692 the elements of norm at most dC generate M up to multiples, with
+   C = approximationBound t. A maximal independent set among them has at most t elements, and its
+   real span contains ι(M) (lines 24–43).
+3. Choose a basis of M. Its images are linearly independent: their Gram matrix is integral, and
+   if its determinant were 0, some m ≠ 0 would have ‖ι m‖ = 0 (lines 71–86). So the Gram matrix P
+   is positive definite, and P[z] = ‖ι m‖² for the coordinate vector z of m (lines 52–69). It is
+   an admissible form in the sense of P.M29362 for the matrices of the maps A a and the same map
+   adj (lines 98–113). The elements in step 2 are as many as the rank of M. Their coordinates
+   form an integer matrix of nonzero determinant whose rows have P-value at most (dC)² (lines
+   115–134).
+4. The same holds for ι' with the same basis, hence with the same matrices for the A a. P.M12575
+   compares the two Gram matrices. It gives an integer matrix with integer inverse that commutes
+   with the matrices of the A a. Its constant is taken as t + (tC)², which is at least t and at
+   least (dC)² (lines 154–163). Translated back through the basis, the matrix is u (lines
+   164–176).
+
+The bound is a computable function of t (lines 138–144). It does not mention the rank, the maps
+or d. P.M49154 applies the theorem to a ring of integer matrices.
 -/
 
 import P.AdditionalResults.C.ComputableScaledIdempotentFactorization
@@ -100,7 +127,7 @@ private theorem linear_combination_mulVec_eq_action {A : M →+ M} {B : V →ₗ
   ext i
   simp [LinearMap.toMatrix_apply]
 
-private theorem IntegralEmbeddingWithScaledDual.isBounded_gram (h : IntegralEmbeddingWithScaledDual ι d) {A : σ → M →+ M} {B : σ → V →ₗ[ℝ] V}
+private theorem IntegralEmbeddingWithScaledDual.admissibleForm_gram (h : IntegralEmbeddingWithScaledDual ι d) {A : σ → M →+ M} {B : σ → V →ₗ[ℝ] V}
     {adj : σ → σ} (hA : ∀ a m, ι (A a m) = B a (ι m)) (adjoint : ∀ a u v, ⟪B a u, v⟫ = ⟪u, B (adj a) v⟫)
     (bound : ∀ a v, ‖B a v‖ ≤ T * ‖v‖) :
     AdmissibleForm (fun a => LinearMap.toMatrix b b (A a).toIntLinearMap) adj T (gram ℝ fun k => ι (b k)) where
@@ -117,7 +144,7 @@ private theorem IntegralEmbeddingWithScaledDual.isBounded_gram (h : IntegralEmbe
     rw [gram_value_eq_norm_sq, gram_value_eq_norm_sq, linear_combination_mulVec_eq_action b (hA _), ← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (bound _ _) 2
 
-private theorem IntegralEmbeddingWithScaledDual.hasUniformSpreadGain_gram [FiniteDimensional ℝ V] (h : IntegralEmbeddingWithScaledDual ι d) (d₀ : d ≠ 0)
+private theorem IntegralEmbeddingWithScaledDual.hasShortBasis_gram [FiniteDimensional ℝ V] (h : IntegralEmbeddingWithScaledDual ι d) (d₀ : d ≠ 0)
     (ht : finrank ℝ V ≤ t) (hT : (d * approximationBound t) ^ 2 ≤ T) : HasShortBasis T (gram ℝ fun k => ι (b k)) := by
   obtain ⟨r, -, x, basis, -⟩ := h.exists_short_spanning_family d₀ ht
   have span : Submodule.span ℝ (Set.range fun k => ι (b k)) = Submodule.span ℝ (Set.range fun k => ι (x k)) := by
@@ -163,8 +190,8 @@ theorem exists_equivariant_aut_norm_sq_le : ∀ (M V σ : Type) [AddCommGroup M]
   have hT : (d * approximationBound t) ^ 2 ≤ t + (t * approximationBound t) ^ 2 := le_add_left (by gcongr)
   obtain ⟨u, hu, comm, le⟩ := IntegralMatrixReduction.exists_commuting_unit_with_value_bound
     (((h.linearIndependent_basis_image b).fintype_card_le_finrank.trans ht).trans (Nat.le_add_right _ _))
-    (hσ.trans (Nat.le_add_right _ _)) (h.isBounded_gram b hA adjoint bound') (h'.isBounded_gram b hA' adjoint bound')
-    (h.hasUniformSpreadGain_gram b d₀ ht hT) (h'.hasUniformSpreadGain_gram b d₀ ht hT)
+    (hσ.trans (Nat.le_add_right _ _)) (h.admissibleForm_gram b hA adjoint bound') (h'.admissibleForm_gram b hA' adjoint bound')
+    (h.hasShortBasis_gram b d₀ ht hT) (h'.hasShortBasis_gram b d₀ ht hT)
   let f := Matrix.toLinAlgEquiv b u
   refine ⟨AddEquiv.ofBijective f.toAddMonoidHom ((End.isUnit_iff _).1 (hu.map (Matrix.toLinAlgEquiv b))),
     fun a m => ?_, fun m => ?_⟩
