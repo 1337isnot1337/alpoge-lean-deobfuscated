@@ -39,6 +39,7 @@ import RationalAbc.Elimination.DerivativeBaseChange
 import RationalAbc.Elimination.FirstDerivativeOriginal
 import RationalAbc.Elimination.GridSubstitution
 import RationalAbc.Elimination.UnivariateCoordinate
+import RationalAbc.Elimination.SaturatedIterateDeterminant
 import RationalAbc.UniformTransfer
 
 /-!
