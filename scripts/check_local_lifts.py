@@ -23,6 +23,8 @@ PROJECTION_MODULES = ("P.M10111", "P.M34782", "P.M76710")
 LOCAL_BOUNDS = (
     ("P.M83101", "LiftWeightBounds"),
     ("P.M16142", "LiftThresholdBounds"),
+    ("P.M28370", "CoordinateKernel"),
+    ("P.M43350", "BoxKernel"),
 )
 
 
@@ -81,7 +83,7 @@ def comparisons(directory):
     bounds = bound_pairs(lambda module: original(directory, module))
     parts.extend([
         source("P.M96269", (9, 42), (66, 68), close="end w322504\nend w357961"),
-        source("P.M25147", (11, 27), (29, 35), (131, 131), close="end w420018\nend w357961"),
+        source("P.M25147", (11, 27), (29, 35), (41, 46), (131, 131), close="end w420018\nend w357961"),
         source("P.M32817", (9, 123), close="end w420888\nend w357961.w560388.w779380"),
         "open w357961",
         source("P.M31764", (8, 40), (59, 59), (63, 82), (85, 85), (89, 90), (93, 95),
@@ -96,7 +98,7 @@ def comparisons(directory):
         source("P.M35199", (3, 6), (33, 46)),
         source("P.M38138", (8, 8), (13, 13), (48, 50), close="end w439130.G"),
         source("P.M67108", (18, 18), (25, 26), (29, 31), (52, 52), (99, 99)),
-        source("P.M31216", (10, 15), (19, 29), (42, 53), (60, 126), (131, 154)),
+        source("P.M31216", (10, 15), (19, 29), (42, 53), (60, 154)),
         source("P.M52671", (11, 17), close="end w357961.w560388.w779380"),
         # Coordinate measurability, fixed cells, and length under an injective map.
         source("P.M59107", (8, 46), close="end w478944\nend w357961.w560388.w779380"),
@@ -106,8 +108,11 @@ def comparisons(directory):
                close="end w079728\nend w357961.w560388.w779380.w602720"),
         source("P.M87874", (10, 11), (68, 71), (91, 93)),
         source("P.M07586", (7, 17), (54, 57), (92, 105), (168, 170)),
-        source("P.M57609", (3, 8), (27, 43), (51, 62), (71, 75), (91, 97), (105, 107),
-               (110, 110), (130, 130)),
+        # Images under sums, scalars and idempotents in the one-coordinate kernel proof.
+        source("P.M18542", (10, 20), close="end v747052\nend w357961"),
+        source("P.M50951", (7, 27), (37, 40), (56, 60), (81, 93), (99, 100), (110, 112)),
+        source("P.M50206", (7, 37), (47, 53), (61, 66), (77, 77)),
+        source("P.M57609", (3, 8), (27, 75), (91, 97), (104, 110), (130, 130)),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
         *(source(module) for module, _ in LOCAL_BOUNDS),
@@ -139,6 +144,8 @@ run_cmd do
       ``RationalAbcReading.Original.liftLengthBounds,
       ``RationalAbcReading.Original.liftWeightBounds,
       ``RationalAbcReading.Original.liftThresholdBounds,
+      ``RationalAbcReading.Original.coordinateKernelBound,
+      ``RationalAbcReading.Original.boxKernelLowerBound,
       ``RationalAbcReading.Original.liftWordBounds,
       ``RationalAbcReading.Original.lowWeightProjectionVanishes] do
     let axioms ← Lean.collectAxioms decl

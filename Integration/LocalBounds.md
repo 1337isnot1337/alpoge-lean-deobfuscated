@@ -1,4 +1,4 @@
-# Two estimates for lifting a single constraint
+# Lifting constraints and measuring the surviving box
 
 A lattice expression starts from two kinds of constraints, weights and
 translated thresholds. The local estimate needs to know where each one
@@ -67,3 +67,64 @@ costs 2η. Since |U| ≤ b, the total error is bounded by
 This is the threshold input in P.M57609, lines 56–58. The
 [declaration map](../data/local-bounds.tsv) pairs the original statements
 with the corresponding proofs, including the private lemmas.
+
+## The box outside the kernel
+
+The lower bound needs a part of the box that survives the product of all
+the coordinate shifts. There are b coordinates. Put h = ⌈N⌉. For a set I
+of already shifted coordinates, let H be the grid box with weight intervals
+[Δ + 3, 2Δ + 3), translated by h in the coordinates of I. Take β outside I.
+
+### One fresh coordinate
+
+[CoordinateKernel](CoordinateKernel.lean) follows P.M28370. Write g for
+the β-shift raised to the power p to the level of β. One application of g
+increases the normalized weight at β by 1. Let V be the part of H killed
+by gʰ. The grid supplies a polynomial f with f(0) = 1.
+
+Why is projecting f(g)V back onto H enough to estimate the length of V?
+Extend H upwards in the β direction and call the overflow U. Both U and
+H ∪ U are stable under g. If the projection kills f(g)v for v in V, then
+f(g)v lies in U. Bézout gives polynomials r and s with
+
+```text
+r(X) f(X) + s(X) Xʰ = 1.
+```
+
+Apply this identity at g. The second term kills v, so v belongs to U as
+well as H. Their disjointness forces v = 0. This is the length equality
+in `length_project_aeval_eq`.
+
+Now split W = f(g)V at the lifted cut. Projection preserves the cut because
+the lift is graded. The two contributions are bounded separately.
+
+* In `hTailLoss`, the length of W lost at the cut is at most the mass of
+  the event that some second coordinate is at least R, plus 1/(4σ).
+* In `hGaussian`, the length of the cut inside H is at most the mass of
+  the wider box with intervals [Δ, 2Δ + 6], times exp(−(a − 1)²/4),
+  plus 1/(4σ). The wider intervals account for the error of 3 in the lift.
+
+Comparing the kernels of the projection on W and on its intersection
+with the cut adds these estimates, giving P.M57609 lines 63–68.
+
+### All coordinates
+
+[BoxKernel](BoxKernel.lean) follows P.M43350. The inner box with intervals
+[Δ + 6, 2Δ) lifts into the starting grid box, giving length at least v.
+The [Gaussian box bounds](../RationalAbc/LocalEstimate/Gaussian.md) give
+mass at most 3v for each wider box and at most 1/σ for the tail.
+
+The induction in `kernel_and_image_of_product` keeps track of the image as
+well as the kernel. For a list with no repetitions, the tail acts first.
+The image of that product lies in the box with the tail coordinates
+already shifted. The head is therefore a fresh coordinate, where the
+same estimate applies. Adding the b losses gives
+
+```text
+b · (3v · exp(−(a − 1)²/4) + 1/σ + 1/(2σ)) ≤ v/2 + 3b/(2σ).
+```
+
+The scale hypothesis gives 6b ≤ exp((a − 1)²/4), and v is at least
+twice the required main term. Subtracting the loss gives
+`massLowerBound dep n a e − 3b/(2σ)` as a lower bound on the length
+outside the product kernel, as required in P.M57609 lines 69–70.
