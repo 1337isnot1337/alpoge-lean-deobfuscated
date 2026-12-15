@@ -77,3 +77,7 @@ project-11	P.M66337	118	w357961.w560388.w846893.w359544.w097610	theorem	Rational
 project-11	P.M19582	15	w357961.w560388.w846893.w453686	theorem	RationalAbcReading.Elimination.finite_weight_sublevel	RationalAbc/Elimination/WeightedSimplexCount.lean	178
 project-11	P.M19582	18	w357961.w560388.w846893.w574760	theorem	RationalAbcReading.Elimination.weighted_simplex_lower_bound	RationalAbc/Elimination/WeightedSimplexCount.lean	182
 project-11	P.M19582	26	w357961.w560388.w846893.v708517	theorem	RationalAbcReading.Elimination.weighted_simplex_upper_bound	RationalAbc/Elimination/WeightedSimplexCount.lean	191
+project-11	P.M44118	272	w357961.w560388.w846893.w461848	theorem	RationalAbcReading.Elimination.translate_derivative	RationalAbc/Elimination/TranslatedDerivative.lean	28
+project-11	P.M28137	55	w357961.w560388.w846893.w946431	theorem	RationalAbcReading.Elimination.indexWeight_mono	RationalAbc/Elimination/TranslatedDerivative.lean	38
+project-11	P.M28137	154	w357961.w560388.w846893.w834211	theorem	RationalAbcReading.Certificates.weight_of_derivative_term	RationalAbc/Certificates/Derivative.lean	184
+project-11	P.M28137	209	w357961.w560388.w846893.w080979	theorem	RationalAbcReading.Elimination.derivative_vanishingAt	RationalAbc/Elimination/TranslatedDerivative.lean	48

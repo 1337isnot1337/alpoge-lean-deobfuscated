@@ -31,6 +31,8 @@ run_cmd do
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.extract_irreducible_factor,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.translate_derivative, ``Elimination.indexWeight_mono,
+      ``Certificates.weight_of_derivative_term, ``Elimination.derivative_vanishingAt,
       ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
       ``Elimination.irreducible_has_nonzero_partial,
       ``Elimination.homogeneous_lift_from_level_zero,
@@ -291,6 +293,22 @@ example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+section
+open w357961.w560388.w846893
+variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
+example (y : w300491 p ι K) (I : v174850 dep) (Q : v129527 K dep) :
+    v159054 dep K y (D p K I Q) = D p K I (v159054 dep K y Q) :=
+  translate_derivative y I Q
+example {ω ω' : ι → ℝ} (h : ∀ l, ω l ≤ ω' l) (a : v174850 dep) :
+    v957260 p ω a ≤ v957260 p ω' a := indexWeight_mono h a
+variable [Fintype ι] [DecidableEq ι] {Q : v129527 K dep} {ω : ι → ℝ} {γ : ℝ}
+example {I a : v174850 dep} (ha : a ∈ (D p K I Q).support) (ω : ι → ℝ) :
+    ∃ b ∈ Q.support, v957260 p ω a = v957260 p ω b - v957260 p ω I :=
+  RationalAbcReading.Certificates.weight_of_derivative_term ha ω
+example {y : w300491 p ι K} (I : v174850 dep) (h : Q ∈ w084218 dep K y ω γ) :
+    D p K I Q ∈ w084218 dep K y ω (γ - v957260 p ω I) :=
+  derivative_vanishingAt I h
+end
 example : @v696127 = @ClosedCoordinateSupport := rfl
 example : w794885 = DerivativePreservesClosedSupport := rfl
 example : w794885 := derivative_preserves_closed_support
