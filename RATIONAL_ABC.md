@@ -63,8 +63,12 @@ Let $H$ denote `enlargeGrowth explicitGrowth`. The formula is $B_j=H(3r+5,2,m+1,
 There are $3r+5$ variables, three relations and $3r+2$ factor indices. Their common cardinality bound is $3r+5$.
 The second argument counts two stages. The third counts Witt coordinates from level zero through $m$.
 
-The same value of $H$ controls the minimum height and the bound on the coefficients.
-[Monotonicity](Edition/P/Abc/R/RadicalBoundChainAssembly.lean#L22-L31) allows the proof to increase both to $B_j$.
+[Uniform selection](Edition/P/Abc/R/RadicalBoundChainAssembly.lean#L22-L31) first takes $J_0=Q=H(3r+5,2,m+1,k)$.
+These parameters play different roles. The [input conditions](Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L98-L105)
+require $J\ge J_0$ and $Q h(u)\le J$ for each coefficient $u$ of a relation or factor polynomial,
+where $h(u)=\log\max(1,|u|)$. At fixed $J$, increasing $Q$ **tightens** the bound on $h(u)$.
+Thus every input allowed after raising both parameters to $B_j$ also met the original conditions.
+This is the [monotonicity argument](Edition/P/Arithmetic/U/UniformArithmeticVanishingBounds.lean#L22-L28).
 Adding two ensures that $\log c\ge B_j$ implies $\log c\ge2$.
 In particular $c\ge4$, which the [point construction](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L34-L47) requires.
 
@@ -83,6 +87,30 @@ The [size bound](Edition/P/Abc/C/CertificateSizeExponentialBound.lean#L59) suppl
 
 Suppose $\log c\ge B_j$ but $\log R\le(1-1/j)\log c$. [Swap $a$ and $b$ if needed](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L91-L100) so that $a\le b$.
 The aim is to find one polynomial whose value must be both zero and nonzero.
+
+### What are the two stages?
+
+The [recursive definition](Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L89-L96) called `null` starts with the zero space.
+Each stage keeps the preceding space and adds polynomials that pass two weight bounds and a test for **every** factor index.
+For a given index the polynomial must be a sum of products. Each product has a multiplier of weight at most $k$.
+The other factor comes from the span of the prescribed factor power, the relation space, or the preceding stage.
+The decomposition can change with the index.
+
+In the [specialization to abc](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L49-L51),
+the [factor powers](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L27-L34) come from the valuation coordinates in the first stage.
+In the second stage the two relevant factors are $Y$ and $X+Y$, each raised to $3\kappa+2$ after Frobenius substitution.
+This is why the proof needs two decompositions of the same target.
+
+### How the certificate enters
+
+[Elimination](Edition/P/Abc/A/AuxiliaryPolynomialDerivativeCertificates.lean#L46-L55) produces a nonzero homogeneous binary form.
+The certificate uses derivatives of the auxiliary polynomial indexed by $I$ with $\operatorname{wt}(I)\le4m+3$.
+[Differentiation](Edition/P/CoordinateModels/L/LocalJetsAndAuxiliaryPolynomialSpaces.lean#L108-L110)
+lowers a vanishing threshold $g$ to $g-(e+m+1)\operatorname{wt}(I)$.
+The [weight bound on $I$](Edition/P/Abc/A/AuxiliaryPolynomialDerivativeCertificates.lean#L25-L44) keeps this threshold high enough for the certificate space.
+
+### Why the value must vanish
+
 The [nested calls](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L37-L47) supply the following steps.
 
 1. [Factor the integers by valuations](Edition/P/Abc/C/CoprimePowerDecompositionByValuations.lean#L53) and [form the point and its weights](Edition/P/Abc/R/RadicalAndLogarithmicPointWeights.lean#L48). The [bounds on the relations and factors](Edition/P/Abc/T/TripleAndRelationPolynomialBounds.lean#L83) control their sizes.
