@@ -55,7 +55,7 @@ lemma geodesic_midpoint_sq_ineq {γ : ℝ → Z} {l : ℝ} (relativeMass : 0 < l
   have I := spec_metricClass K
   obtain ⟨N, n, n0, n1⟩ := M.IsGeodesicProfile.flat I (L := fun s => l⁻¹ * D (γ s) z)
     ⟨Z, _, z, γ, I.scale h _ (inv_pos.2 relativeMass), fun s a t b => by simp only [g s a t b]; field_simp, fun _ => rfl⟩
-  have nn : ∀ u, 0 ≤ N u := fun u => by simpa using I.o153732 n.1 u 0
+  have nn : ∀ u, 0 ≤ N u := fun u => by simpa using I.dist_nonneg n.1 u 0
   have := (parallelogram_law n (0, -1) (1, 0)).ge.trans (add_le_add
     (pow_le_pow_left₀ (nn _) (by simpa using n1 1 (by norm_num)) 2)
     (pow_le_pow_left₀ (nn _) (by simpa using n1 (-1) (by norm_num)) 2))
@@ -68,7 +68,7 @@ lemma four_point_sq_ineq (x y v u) : D x v ^ 2 + D y u ^ 2 ≤ D x y ^ 2 + D v y
       refine le_antisymm (hSegmentProperty x v r hr r' hr') ?_
       have a1 := (m1 x v r hr).1; have a2 := (m1 x v r' hr').1
       rw [hi] at a1 a2
-      rw [← abs_of_nonneg (I.o153732 h x v), ← abs_mul, abs_le]
+      rw [← abs_of_nonneg (I.dist_nonneg h x v), ← abs_mul, abs_le]
       constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'),
           I.degree_blockSum_ge hSpace (i x) (m x v r') (m x v r),
         I.comm hSpace (m x v r) (m x v r')]
@@ -77,9 +77,9 @@ lemma four_point_sq_ineq (x y v u) : D x v ^ 2 + D y u ^ 2 ≤ D x y ^ 2 + D v y
       linarith [I.degree_blockSum_ge hSpace (m x v 0) (i x) (i z), I.comm hSpace (m x v 0) (i x), (m1 x v 0 (by simp)).1, hi x z]
     have a2 : E (m x v 1) (i z) ≤ D v z := by
       linarith [I.degree_blockSum_ge hSpace (m x v 1) (i v) (i z), (m1 x v 1 (by simp)).2, hi v z]
-    have a1 := pow_le_pow_left₀ (I.o153732 hSpace ..) a1 2; have a2 := pow_le_pow_left₀ (I.o153732 hSpace ..) a2 2
-    rcases (I.o153732 h x v).eq_or_lt with relativeMass | relativeMass
-    · have b := fun r hr => pow_le_pow_left₀ (I.o153732 hSpace ..) ((I.degree_blockSum_ge hSpace (m x v (1 / 2)) (m x v r) (i z)).trans_eq
+    have a1 := pow_le_pow_left₀ (I.dist_nonneg hSpace ..) a1 2; have a2 := pow_le_pow_left₀ (I.dist_nonneg hSpace ..) a2 2
+    rcases (I.dist_nonneg h x v).eq_or_lt with relativeMass | relativeMass
+    · have b := fun r hr => pow_le_pow_left₀ (I.dist_nonneg hSpace ..) ((I.degree_blockSum_ge hSpace (m x v (1 / 2)) (m x v r) (i z)).trans_eq
         (by rw [hm _ (by norm_num) r hr, ← relativeMass, mul_zero, zero_add])) 2
       rw [← relativeMass]; linarith [b 0 (by simp), b 1 (by simp)]
     have b := fun (c σ : ℝ) (e : |σ| = 1 / 4) (H : ∀ s ∈ Set.Icc (-1:ℝ) 2, c + s * σ ∈ Set.Icc (0:ℝ) 1) =>
@@ -89,7 +89,7 @@ lemma four_point_sq_ineq (x y v u) : D x v ^ 2 + D y u ^ 2 ≤ D x y ^ 2 + D v y
     have hMidQuarter := b (1 / 2) (1 / 4) (by norm_num) fun s a => ⟨by linarith [a.1], by linarith [a.2]⟩
     have hReverseQuarter := b (3 / 4) (-(1 / 4)) (by norm_num) fun s a => ⟨by linarith [a.2], by linarith [a.1]⟩
     norm_num at hFirstQuarter hMidQuarter hReverseQuarter ⊢; linarith
-  have := pow_le_pow_left₀ (I.o153732 hSpace ..) (I.degree_blockSum_ge hSpace (i y) (m x v (1 / 2)) (i u)) 2
+  have := pow_le_pow_left₀ (I.dist_nonneg hSpace ..) (I.degree_blockSum_ge hSpace (i y) (m x v (1 / 2)) (i u)) 2
   rw [hi, I.comm hSpace (i y)] at this
   linarith [k y, k u, sq_nonneg (E (m x v (1 / 2)) (i y) - E (m x v (1 / 2)) (i u))]
 omit h

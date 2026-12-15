@@ -325,11 +325,11 @@ private def intervalUnit (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldC
 private theorem interval_defect_block_eq_zero (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (h h' : B → ℕ) (β : B) (hh : h β + (c + 1) < h' β) :
     (X.intervalGrading P D).π h' * ((u.intervalUnit P ε)⁻¹ * (u.intervalUnit P ξ)⁻¹ * u.intervalUnit P (ξ + ε)).1 * (X.intervalGrading P D).π h = 0 := by
   have m := fun h => X.cell_projection_mem_stabilizer P (GeometricPoint2.measurableSet_weight (p := p) D (GeometricPoint2.level2 p P D h))
-  have m768693 := mul_mem (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)
-  have hProductMem := mul_mem m768693 (u.mem_interval_stabilizer P (ξ + ε))
+  have hInvProductMem := mul_mem (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)
+  have hProductMem := mul_mem hInvProductMem (u.mem_interval_stabilizer P (ξ + ε))
   have eq : ((u.intervalUnit P ε)⁻¹ * (u.intervalUnit P ξ)⁻¹ * u.intervalUnit P (ξ + ε)).1 =
       IntervalAction.act2 (X.baseKernel_le_main P) ((u.U ε)⁻¹.1 * (u.U ξ)⁻¹.1 * (u.U (ξ + ε)).1) := by
-    rw [IntervalAction.arithmeticAction_mul_apply m768693 (u.mem_interval_stabilizer P _), IntervalAction.arithmeticAction_mul_apply (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)]
+    rw [IntervalAction.arithmeticAction_mul_apply hInvProductMem (u.mem_interval_stabilizer P _), IntervalAction.arithmeticAction_mul_apply (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)]
     rfl
   rw [eq, GeometricPoint2.intervalGrading_proj_eq, GeometricPoint2.intervalGrading_proj_eq, ← IntervalAction.arithmeticAction_mul_apply (m h') hProductMem, ← IntervalAction.arithmeticAction_mul_apply (mul_mem (m h') hProductMem) (m h),
     ← Units.val_mul, ← Units.val_mul, X.block_eq_zero_of_first_coord_gap (u.valBound2 ξ ε β) (by simp only [GeometricPoint2.level2]; omega), IntervalAction.arithmeticAction_zero_apply]

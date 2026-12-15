@@ -152,7 +152,7 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
     rw [hAssignmentXi]; linarith [logHouse_mul_le ((R.scale_transfer_props * R.alphaProduct ^ r * R.hInPolar * R.nb * R.nc : ℤ) : 𝓞 F)
       ((R.c - R.a) * R.ξ ^ r), logHouse_intCast (F := F) (R.scale_transfer_props * R.alphaProduct ^ r * R.hInPolar * R.nb * R.nc)]
   have hRankNeZero : (finrank ℚ F : ℝ) ≠ 0 := by positivity
-  have n746359 : (finrank ℚ F : ℝ) * ArithmeticCore.HeightElimination.logHouse (R.a * R.ζ ^ r) ≤ logNorm2 R.a + finrank ℚ F * (r *
+  have hZetaLogHouseBound : (finrank ℚ F : ℝ) * ArithmeticCore.HeightElimination.logHouse (R.a * R.ζ ^ r) ≤ logNorm2 R.a + finrank ℚ F * (r *
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
     have := mul_le_mul_of_nonneg_left hR.hBalanceA.2.1 (by positivity : (0 : ℝ) ≤ finrank ℚ F)
     rwa [mul_add, mul_div_cancel₀ _ hRankNeZero] at this

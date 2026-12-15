@@ -96,14 +96,14 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
   have k₀ := R.cancels_digitwise_sum_partition (a := 0) (by omega) hd.1 (by omega)
   have k₁ := R.cancels_digitwise_sum_partition (a := 1) (by omega) hd.2 (by omega)
   have hSmulCancels : Filtration2.CancelsOnSteps Ξ targetFiltration (θ • partitionValue W A') := cone.smul θ _ (hPartitionAdd ▸ cone.box _ k₀ _ k₁)
-  have n746359 : ControlledApprox Ξ (partitionValue W A) (partitionValue W A') := by
+  have hPartitionApprox : ControlledApprox Ξ (partitionValue W A) (partitionValue W A') := by
     rw [hPartitionAdd, show partitionValue W A = _ from eA.1]
     exact (gram_le_and_approx_box_of_approx R.of_equiv2 k₀ k₁ (R.controlledApprox_add_digitwise hp (by omega) hd.1 (by omega)) (R.controlledApprox_add_digitwise hp (by omega) hd.2 (by omega))).2
       (eB.2.trans eA.2.symm).le
   have nu : ControlledApprox Ξ u b := by
     rw [ControlledApprox, R.two 0 (by omega) 1 (by omega) zero_ne_one _ _ (g₀.supported_on_of_depends_on hu) (g₀.supported_on_of_depends_on hb)]
     exact controlled_approx_of_same_point
-  have n₁ : ControlledApprox Ξ (u ⊞₂ θ • partitionValue W A) (b ⊞₂ θ • partitionValue W A') := (gram_le_and_approx_box_of_approx R.of_equiv2 hCancelB hSmulCancels nu (controlled_smul n746359 θ)).2 (by
+  have n₁ : ControlledApprox Ξ (u ⊞₂ θ • partitionValue W A) (b ⊞₂ θ • partitionValue W A') := (gram_le_and_approx_box_of_approx R.of_equiv2 hCancelB hSmulCancels nu (controlled_smul hPartitionApprox θ)).2 (by
     rw [inner_smul_right2, inner_smul_right2, inner_comm, inner_comm u, gram_eq_zero_of_indep iA (polar_partitionElement hLeftNondegenerate2.1) (partitionElement_fixedByStabilizer hLeftNondegenerate2.1) hu,
       gram_eq_zero_of_indep hPairIndependence (polar_partitionElement hLeftNondegenerate.1) (partitionElement_fixedByStabilizer hLeftNondegenerate.1) hb])
   set B := SignedDigitExpansion.copySupport (pairIndexSet p j 0 1 ∪ pairIndexSet p j m m')

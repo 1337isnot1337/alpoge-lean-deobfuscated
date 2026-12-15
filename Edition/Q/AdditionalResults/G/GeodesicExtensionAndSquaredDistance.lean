@@ -29,7 +29,7 @@ lemma hom_isSaturated (h : Spec K Z D) : ∃ (Y : Type) (E : Y → Y → ℝ) (i
   refine ⟨Y, E, i, m, hSpace, hi, m1, fun x v r hr r' hr' => le_antisymm (hComparisonLe x v r hr r' hr') ?_⟩
   have a1 := (m1 x v r hr).1; have a2 := (m1 x v r' hr').1
   rw [hi] at a1 a2
-  rw [← abs_of_nonneg (I.o153732 h x v), ← abs_mul, abs_le]
+  rw [← abs_of_nonneg (I.dist_nonneg h x v), ← abs_mul, abs_le]
   constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'), I.degree_blockSum_ge hSpace (i x)
       (m x v r') (m x v r),
     I.comm hSpace (m x v r) (m x v r')]
@@ -37,10 +37,10 @@ lemma hom_isSaturated (h : Spec K Z D) : ∃ (Y : Type) (E : Y → Y → ℝ) (i
 lemma cat (h : Spec K Z D) {x v r c} (hr : r ∈ Set.Icc (0:ℝ) 1) (e : M.IsBetweenAt D x v r c) (z) :
     D c z ^ 2 ≤ (1 - r) * D x z ^ 2 + r * D v z ^ 2 - r * (1 - r) * D x v ^ 2 := by
   have I := spec_metricClass K
-  rcases (I.o153732 h x v).eq_or_lt with relativeMass | relativeMass
+  rcases (I.dist_nonneg h x v).eq_or_lt with relativeMass | relativeMass
   · rw [M.IsBetweenAt, ← relativeMass, mul_zero, mul_zero] at e
-    have a := pow_le_pow_left₀ (I.o153732 h ..) ((I.degree_blockSum_ge h c x z).trans_eq (by rw [I.comm h c, e.1, zero_add])) 2
-    have b := pow_le_pow_left₀ (I.o153732 h ..) ((I.degree_blockSum_ge h c v z).trans_eq (by rw [e.2, zero_add])) 2
+    have a := pow_le_pow_left₀ (I.dist_nonneg h ..) ((I.degree_blockSum_ge h c x z).trans_eq (by rw [I.comm h c, e.1, zero_add])) 2
+    have b := pow_le_pow_left₀ (I.dist_nonneg h ..) ((I.degree_blockSum_ge h c v z).trans_eq (by rw [e.2, zero_add])) 2
     rw [← relativeMass]; nlinarith [hr.1, hr.2]
   obtain ⟨Y, E, i, m, hY, hi, m1, hComparisonLe⟩ := hom_isSaturated h
   have eq : ∀ s ∈ Set.Icc (0:ℝ) 1, ∀ c, M.IsBetweenAt D x v s c → E (m x v s) (i z) = D c z := fun s hs c e => by

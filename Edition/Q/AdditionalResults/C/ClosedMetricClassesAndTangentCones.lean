@@ -35,7 +35,7 @@ structure MetricClass (S : ∀ Y : Type, (Y → Y → ℝ) → Prop) : Prop wher
 variable {S : ∀ Y : Type, (Y → Y → ℝ) → Prop} (I : MetricClass S) {Y : Type} {d : Y → Y → ℝ}
 include I
 
-lemma MetricClass.o153732 (h : S Y d) (x y) : 0 ≤ d x y := by
+lemma MetricClass.dist_nonneg (h : S Y d) (x y) : 0 ≤ d x y := by
   linarith [I.degree_blockSum_ge h x y x, I.comm h x y, I.self h x]
 
 lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 : d a b + d b b' + d b' c = d a c)
@@ -44,7 +44,7 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
   · have := this h2 h1 h3.symm (by rw [I.comm h e' b, I.comm h e b']; linarith)
     linarith [I.comm h e' b, I.comm h e b', I.comm h b e]
   have t1 := I.degree_blockSum_ge h b b' e; have t2 := I.degree_blockSum_ge h b e e'
-  rcases (I.o153732 h b b').eq_or_lt with h0 | h0
+  rcases (I.dist_nonneg h b b').eq_or_lt with h0 | h0
   · linarith
   obtain ⟨K, hK⟩ := I.exists_uniform_weighted_dist_bound h a c b b' e e'
   rw [h1, h2, ← h3] at hK
@@ -96,7 +96,7 @@ lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : I
       induction n using Nat.strong_induction_on with
       | _ n ih =>
       intro a b hn ha hb
-      have n0 := I.o153732 hDataZ (m y c (a / M)) (m y c' (b / M))
+      have n0 := I.dist_nonneg hDataZ (m y c (a / M)) (m y c' (b / M))
       have t := I.degree_blockSum_ge hDataZ (m y c (a / M)) (i y) (m y c' (b / M))
       rw [I.comm hDataZ _ (i y), (A c h1 a ha).1, (A c' h2 b hb).1] at t
       have t := pow_le_pow_left₀ n0 t 2
@@ -118,7 +118,7 @@ lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : I
     have c1 := C _ M M rfl le_rfl le_rfl
     have a1 := (A c h1 M le_rfl).2; have a2 := (A c' h2 M le_rfl).2
     rw [mul_div_cancel₀ _ M0.ne'] at a1 a2
-    refine (pow_le_pow_left₀ (I.o153732 h _ _) ?_ 2).trans (c1.trans_eq (by ring))
+    refine (pow_le_pow_left₀ (I.dist_nonneg h _ _) ?_ 2).trans (c1.trans_eq (by ring))
     generalize m y c (M / M) = u at *
     generalize m y c' (M / M) = v at *
     linarith [hi c c', I.degree_blockSum_ge hDataZ (i c) u (i c'), I.degree_blockSum_ge hDataZ u v (i c'), I.comm hDataZ u (i c)]
@@ -240,7 +240,7 @@ lemma MetricClass.cone2 (h : S Y d) (o : Y) : ∃ w : {z // Control d o z} → {
     obtain ⟨C, hC⟩ := t.1.2; obtain ⟨C', hC'⟩ := t.2.2
     refine ⟨C + C', Eventually.filter_mono hU ?_⟩
     filter_upwards [hC, hC', self_mem_nhdsWithin] with e a b c
-    rw [abs_of_nonneg (div_nonneg (I.o153732 h ..) (le_of_lt c)), div_le_iff₀ c]
+    rw [abs_of_nonneg (div_nonneg (I.dist_nonneg h ..) (le_of_lt c)), div_le_iff₀ c]
     linarith [I.degree_blockSum_ge h (t.1.1 e) o (t.2.1 e), I.comm h o (t.1.1 e)]
   refine ⟨fun a b => w (a, b), I.lim U (fun e a b => (if 0 < e then e⁻¹ else 1) * d (a.1 e) (b.1 e))
     (fun e => I.scale (I.pull h fun a : {z // Control d o z} => a.1 e) _ (by split_ifs <;> positivity))
@@ -357,12 +357,12 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
       filter_upwards [a2, b2, scaleChain _ v0.2] with e a b c
       have := I.conv h c a b
       rw [I.self h] at this
-      nlinarith [mul_nonneg c.1 (I.o153732 h (u.1 e) ((G v).1 e))])).1
+      nlinarith [mul_nonneg c.1 (I.dist_nonneg h (u.1 e) ((G v).1 e))])).1
     rw [I.self hw] at c1
     have hLeftComparison := (hConeComparison (G x) u (G x) (G y) (k.mono fun e he => he.2.1.trans_le
-      (mul_le_of_le_one_left (I.o153732 h ..) hr.2))).2 _ (k.mono fun e he => he.2.1)
+      (mul_le_of_le_one_left (I.dist_nonneg h ..) hr.2))).2 _ (k.mono fun e he => he.2.1)
     have hRightComparison := (hConeComparison u (G y) (G x) (G y) (k.mono fun e he => he.2.2.trans_le
-      (mul_le_of_le_one_left (I.o153732 h ..) (by linarith [hr.1])))).2 _ (k.mono fun e he => he.2.2)
+      (mul_le_of_le_one_left (I.dist_nonneg h ..) (by linarith [hr.1])))).2 _ (k.mono fun e he => he.2.2)
     have := I.degree_blockSum_ge hw (G x) u (G v); have := I.degree_blockSum_ge hw (G v) u (G y); have := I.comm hw u (G v)
     have := I.degree_blockSum_ge hw (G x) (G v) (G y)
     constructor <;> linarith
@@ -436,7 +436,7 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
     simpa using hWCoordUpper _ _ (hWSegmentBound x z hx hz r hr).1 (hWSegmentBound y z hy hz r hr).1
   let N : ℝ × ℝ → ℝ := fun v => sInf {c | ∃ x, 0 ≤ x ∧ 0 ≤ v + x ∧ w (v + x) x = c}
   have hNLeW : ∀ v x, 0 ≤ x → 0 ≤ v + x → N v ≤ w (v + x) x := fun v x a b =>
-    csInf_le ⟨0, by rintro _ ⟨x, -, -, rfl⟩; exact I.o153732 h ..⟩ ⟨x, a, b, rfl⟩
+    csInf_le ⟨0, by rintro _ ⟨x, -, -, rfl⟩; exact I.dist_nonneg h ..⟩ ⟨x, a, b, rfl⟩
   have ev : ∀ x : ℝ × ℝ, ∀ᶠ z in atTop, 0 ≤ x + z := fun x =>
     (eventually_ge_atTop (-x)).mono fun z hz => ⟨neg_le_iff_add_nonneg'.1 hz.1, neg_le_iff_add_nonneg'.1 hz.2⟩
   have N2 : ∀ u v, Tendsto (fun z => w (u + z) (v + z)) atTop (𝓝 (N (u - v))) := fun u v => by

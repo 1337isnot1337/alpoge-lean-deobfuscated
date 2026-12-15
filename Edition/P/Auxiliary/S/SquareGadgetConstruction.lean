@@ -47,10 +47,10 @@ lemma exists_split_operators (h : HasFourVertexRepresentation D j p 4 (2 ^ l) s)
       (∀ c c' v v' y y', A c v y ≠ 0 → A c' v' y' ≠ 0 → y none = y' none → c = c') ∧
       (∀ c v y, A c v y ≠ 0 → ∀ b (q : Fin 5), (q.1 < c.1 ↔ b = true) → y (some (.inr (b, q))) = 0) ∧
       ∀ x, IsSplitGadget D j p (x 0 = x 2 ∧ x 1 = x 3) fun st => st.elim (∑ c, fourVertexContraction (A c) x) fun b => G b x := by
-  obtain ⟨A, G, hA, hG, n746359, hFamilySpec, cls, zero, degree_blockSum_ge⟩ := h
+  obtain ⟨A, G, hA, hG, hAVarsNorm, hFamilySpec, cls, zero, degree_blockSum_ge⟩ := h
   let e : Fin (2 ^ l) ≃ BinaryVector l := Fintype.equivOfCardEq (by simp)
   let X : (Fin 4 → Fin 4 → LatticeExpression l) → Fin 4 × BlockCoordinate 4 (2 ^ l) → F := fun x q => x q.1 q.2.1 (e q.2.2)
-  refine ⟨fun c v a => A c v (flattenAssignment e a), fun b x => G b (X x), fun c v => ⟨?_, fun a => n746359 ..⟩,
+  refine ⟨fun c v a => A c v (flattenAssignment e a), fun b x => G b (X x), fun c v => ⟨?_, fun a => hAVarsNorm ..⟩,
     fun b => ⟨reindex_vars (hG b) fun q => ((q.1, q.2.1), e q.2.2), fun a => ⟨(degree_blockSum_ge _).f670928 (some b), hFamilySpec ..⟩⟩,
     fun c c' v v' y y' k k' hy => cls _ _ _ _ _ _ k k' fun i => congrFun hy _,
     fun c v y k b q hq => funext fun i => ?_, fun x => ?_⟩

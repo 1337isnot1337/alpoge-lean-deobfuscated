@@ -76,11 +76,11 @@ theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex InputVar : Type} [Fi
     rw [Fintype.card_prod StepIndex InputVar]
     nlinarith [Nat.zero_le (card squareCoords * Z)]
   have up : (2 : ℝ) ^ (2 * s) ≤ 2 ^ (2 * s') := pow_le_pow_right₀ one_le_two (by omega)
-  have n746359 := fun c v y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y
+  have hRingNormAt := fun c v y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y
   have hSizeAt := fun b y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hFamilySize b) ok y
   refine ⟨S.ring i (Q none) q e, fun b X => S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r)),
     fun c v => of_size_le ((hRingSize c v).lift' le) hs', fun b => of_size_le ((hFamilySize b).lift' le) hs',
-    fun c v y => ⟨@hasSizeBound.f670928 (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y, (n746359 c v y).trans up⟩,
+    fun c v y => ⟨@hasSizeBound.f670928 (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y, (hRingNormAt c v y).trans up⟩,
         fun b y => (hSizeAt b y).trans up,
     fun _ _ _ _ _ _ => Scheme2.ring_cutoff_unique, fun _ _ _ => Scheme2.ring_unused_coordinate_zero hm, fun X => ?_⟩
   have key : fourVertexEvaluation (S.ring i (Q none) q e) (fun b X => S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r))) X =
@@ -92,7 +92,7 @@ theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex InputVar : Type} [Fi
   refine degree_blockSum_ge X fun t => ?_
   rcases t with _ | b
   · rw [← congrFun key none]
-    exact (norm_combine_le _ n746359 X).trans (pow_le_pow_right₀ one_le_two hp)
+    exact (norm_combine_le _ hRingNormAt X).trans (pow_le_pow_right₀ one_le_two hp)
   · exact (hSizeAt b X).trans (pow_le_pow_right₀ one_le_two (by omega))
 
 lemma intermediate_bounds_of_final_bound (x w : ℕ) : ∃ σ, 8 * (x + 1) * w ≤ 2 ^ σ ∧ (σ + 2) ^ 3 ≤ (x + 6) ^ 3 * size2 w := by

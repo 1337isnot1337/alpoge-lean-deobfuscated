@@ -90,14 +90,14 @@ lemma dependsOnOneCoord_extend {α β ι : Type} [Nonempty ι] (e : α → β) {
     DependsOnOneCoord fun z => Function.extend e (f z) 0 b := DependsOnOneCoord.dite2 (fun _ => hf _) fun _ => .const _
 
 theorem reduced_data_of_four_vertex_rep (h : HasFourVertexRepresentation D i p x w s) : Nonempty (ReducedFourVertexData D i p x w s) := by
-  obtain ⟨A, G, hA, hG, n746359, hGAux, -, supp, degree_blockSum_ge⟩ := h
+  obtain ⟨A, G, hA, hG, hAVarsNorm, hGAux, -, supp, degree_blockSum_ge⟩ := h
   let A' := fun c v θ X (f t : BlockCoordinate (x + 1) w → F) => A c v (Sum.elim θ (Sum.elim X fun q => cond q.1 t f q.2))
   have s0 : ∀ c v θ X f t, A' c v θ X f t ≠ 0 → ∀ q, (¬ ∃ a, lo c a = q) → f q = 0 := fun c v θ X f t h q hq =>
     supp c v _ h false q (by simpa using mt mem_range_lo_of_lt hq)
   have s1 : ∀ c v θ X f t, A' c v θ X f t ≠ 0 → ∀ q, (¬ ∃ a, hi2 c a = q) → t q = 0 := fun c v θ X f t h q hq =>
     supp c v _ h true q (by simpa using mt mem_range_hi_of_not_lt hq)
   refine ⟨fun c v θ X f t => A' c v θ X (Function.extend (lo c) f 0) (Function.extend (hi2 c) t 0),
-    fun b X => G b fun q => X q.1 q.2, fun c v _ _ _ _ h1 h2 h3 h4 => BoundedRepresentation.comp ⟨hA c v, n746359 c v⟩ ?_,
+    fun b X => G b fun q => X q.1 q.2, fun c v _ _ _ _ h1 h2 h3 h4 => BoundedRepresentation.comp ⟨hA c v, hAVarsNorm c v⟩ ?_,
     fun b _ h => (hG b).comp fun q => h q.1 q.2, fun b X => hGAux b _, fun X => ?_⟩
   · rintro (k | k | ⟨_ | _, k⟩)
     exacts [h1 k, h2 k, dependsOnOneCoord_extend _ h3 k, dependsOnOneCoord_extend _ h4 k]
