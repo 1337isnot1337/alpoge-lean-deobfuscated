@@ -1822,6 +1822,14 @@ The [ledger](data/abc-filtration-bounds.tsv) covers 33 declarations in [Filtrati
 | P.M00188 | [Sampling on a uniform grid](RationalAbc/LocalEstimate/FiltrationBounds.lean#L138) — A right-endpoint sum costs at most the mesh times a total variation term plus the accumulated cell allowances. Applying this to bounded finite-step filtrations yields the quadrature bound. The last three estimates assume total value one. |
 | P.M81629 | [Ordered filtrations and first moments](RationalAbc/LocalEstimate/FiltrationBounds.lean#L301) — The shifted-step estimate passes order inequalities through limits. For bounded ordered filtrations, the joint coordinates are ordered almost everywhere, so the mean absolute gap equals the difference of first moments. For the final indicator inequality, a nonnegative gap has integral zero and vanishes everywhere by left continuity. |
 
+## Pairing one-level residue selectors
+
+The [replay](scripts/check_residue_selectors.py) of [all eight declarations](data/abc-residue-selectors.tsv) projects the P.M46990 law record to its first four fields. These are the exact addition, scalar, Gram and restriction statements. The other fields and their parameters κ₁ and l do not enter these proofs. The projected carrier keeps the underlying valued space. The checker compares this smaller record and its constructor, checks the shared Gram kernel and right fold, then compares the selector and all seven theorems with these projected assumptions. No existence of a residue model follows from the selector lemmas.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M43550 | [Gram kernel on individual levels](RationalAbc/LocalEstimate/GaussianData.lean#L80) — A selector at positive level i has a single unit entry at digit i − 1. At level zero it vanishes. The resulting pairing is zero for distinct labels and κ times the smaller level for matching labels. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1975,6 +1983,7 @@ python3 scripts/verification.py abc-character-lift ARCHIVE_DIR
 python3 scripts/verification.py abc-dual-dimensions ARCHIVE_DIR
 python3 scripts/verification.py abc-quotient-metric ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-bounds ARCHIVE_DIR
+python3 scripts/verification.py abc-residue-selectors ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

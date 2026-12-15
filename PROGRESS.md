@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**567 whole-file translations** · **505 checked translations** · 62 drafts remaining
+**568 whole-file translations** · **506 checked translations** · 62 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **511** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **512** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -241,6 +241,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M43231 | [Finding a stage that witnesses nonvanishing](RationalAbc/TerminalReduction.lean) · [Checked](VERIFICATION.md#evaluation-and-nonvanishing) |
 | P.M43350 | [The product of coordinate shifts](RationalAbc/LocalEstimate/RelativeBox.lean) · [Checked](VERIFICATION.md#endomorphisms-and-the-kernel-of-a-box-shift) |
 | P.M43398 | [General position proximity from subspace logarithms](EffectiveSubspace/SubspaceSeparation.lean) · [Checked](VERIFICATION.md#effective-subspace) |
+| P.M43550 | [Gram kernel on individual levels](RationalAbc/LocalEstimate/GaussianData.lean) · [Checked](VERIFICATION.md#pairing-onelevel-residue-selectors) |
 | P.M43837 | [Integral embeddings, lattice bases and local congruences](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
 | P.M44118 | [Witt evaluation](RationalAbc/Auxiliary/Calculus.lean), [composition](RationalAbc/Certificates/Derivative.lean), [translation](RationalAbc/LocalEstimate/Translation.lean) and [ordinary partial derivatives](RationalAbc/Elimination/FirstDerivativeOriginal.lean) · [Checked](VERIFICATION.md#witt-polynomial-calculus) |
 | P.M44334 | [Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
