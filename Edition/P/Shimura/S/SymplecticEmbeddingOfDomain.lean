@@ -141,7 +141,7 @@ theorem normalize_with_positions (f : IsAdaptedFrame2 D μ₀ μ F) (x : ad D.L 
     rw [hPointEval, smul_mul_assoc, mul_smul_comm _ X, ← smul_sub, mul_smul_comm, smul_mul_assoc, ← smul_sub, ← lieEmbed_bracket, x, map_neg, smul_neg, smul_neg,
       neg_smul])
   refine ⟨by rw [add_mul, c1, smul_one_mul, neg_smul, neg_add_cancel], hLower8 (complex_structure_eigenvalue_identities hwLe a1).1 (complex_structure_eigenvalue_identities hwLe b1).1 (isUnit_graph_sum l M hwLe a1 b1) c2 ?_, ?_⟩
-  · rw [← k1_2 (complex_structure_eigenvalue_identities hwLe a1).1 (scalarExtensionRepresentation e ℂ z), hPointEval, smul_comm, ← map_smul _ c, ← smul_add, ← map_add, q, map_add, lieEmbed_bracket]
+  · rw [← shifted_commutator_vanishes_between_factors (complex_structure_eigenvalue_identities hwLe a1).1 (scalarExtensionRepresentation e ℂ z), hPointEval, smul_comm, ← map_smul _ c, ← smul_add, ← map_add, q, map_add, lieEmbed_bracket]
     congr 2
     rw [hPointSpec, smul_mul_assoc, mul_smul_comm, smul_add, smul_sub]
   · have w : B.D.complexAdjoint y₁ *ᵥ hqMem3 ℂ e.α *ᵥ ξ = -I • hqMem3 ℂ e.α *ᵥ ξ := by
