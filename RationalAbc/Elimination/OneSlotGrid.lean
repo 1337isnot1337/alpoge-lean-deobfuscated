@@ -1,5 +1,5 @@
 import Mathlib
-import RationalAbc.WeightedPoint.Vanishing
+import RationalAbc.LocalEstimate.TranslationWeights
 
 /-!
 # One-slot grid vanishing for a level-zero polynomial
@@ -16,32 +16,16 @@ open MvPolynomial Finsupp
 open RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary
 open RationalAbcReading.WeightedPoint
 
+open RationalAbcReading.LocalEstimate (weightAbove translateWitt translatedWeightAbove)
+
 noncomputable section
 namespace RationalAbcReading.Elimination
-
--- Project 11 · P.M36453 · lines 46–46
-def weightAbove (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [CommRing K]
-    (ω : ι → ℝ) (θ : ℝ) : Submodule K (WittCoordinatePolynomial K dep) :=
-  restrictSupport K {a | θ < indexWeight p ω a}
-
--- Project 11 · P.M36453 · lines 80–82
-def translateWitt {p : ℕ} {ι : Type} (dep : ι → ℕ) [Fact p.Prime]
-    (K : Type) [CommRing K] (y : WittFamily p ι K) :
-    WittCoordinatePolynomial K dep →ₐ[K] WittCoordinatePolynomial K dep :=
-  evalWitt K dep (mapFamily (C : K →+* WittCoordinatePolynomial K dep) y +
-    wittVariables p dep K)
-
--- Project 11 · P.M36453 · lines 84–86
-def vanishingAt {p : ℕ} {ι : Type} (dep : ι → ℕ) [Fact p.Prime]
-    (K : Type) [CommRing K] (y : WittFamily p ι K) (ω : ι → ℝ) (θ : ℝ) :
-    Submodule K (WittCoordinatePolynomial K dep) :=
-  (weightAbove p dep K ω θ).comap (translateWitt dep K y).toLinearMap
 
 -- Project 11 · P.M00775 · lines 70–73
 def OneSlotGridVanishing : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m B : ℕ) (θ : ℝ) (R : WittCoordinatePolynomial K (constantDepth 1 (m + 1))), B < p →
     0 ≤ θ → R ∈ supported K {v | v.1.2 = 0} → R ∈ weightAtMost p _ K 1 (B * θ) →
-    (∀ ω : Fin 1 → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B) → R ∈ vanishingAt _ K (integerWittPoint p K ω) 1 θ) → R = 0
+    (∀ ω : Fin 1 → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B) → R ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 θ) → R = 0
 
 -- Project 11 · P.M62557 · line 8
 private def zeroCoord (m : ℕ) : WittCoordIdx (constantDepth 1 (m + 1)) := ⟨(0, 0), Nat.succ_pos m⟩
@@ -102,7 +86,7 @@ theorem one_slot_grid_vanishing : OneSlotGridVanishing := by
   have hdvd : ∀ i : Fin (B + 1), (Polynomial.X - Polynomial.C ((i : ℕ) : K)) ^ k ∣ f := by
     intro i
     have hi := hind (fun _ => ((i : ℕ) : ℤ)) fun _ => ⟨by positivity, by exact_mod_cast Nat.lt_succ_iff.1 i.2⟩
-    rw [vanishingAt, Submodule.mem_comap] at hi
+    rw [translatedWeightAbove, Submodule.mem_comap] at hi
     have hTaylor : translateWitt _ K (integerWittPoint p K fun _ => ((i : ℕ) : ℤ)) R =
         Polynomial.aeval (X v0 : WittCoordinatePolynomial K (constantDepth 1 (m + 1))) (Polynomial.taylor ((i : ℕ) : K) f) := by
       rw [← hLift, ← Polynomial.aeval_algHom_apply, Polynomial.taylor_apply, Polynomial.aeval_comp]

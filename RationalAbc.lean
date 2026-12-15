@@ -3,6 +3,9 @@ import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.LocalEstimate.Choice
+import RationalAbc.LocalEstimate.ShiftCost
+import RationalAbc.LocalEstimate.Division
+import RationalAbc.LocalEstimate.Transfer
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.IdealPowerDerivative
@@ -15,6 +18,7 @@ import RationalAbc.Elimination.WeightedFiltration
 import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
+import RationalAbc.Elimination.IdealPowerDescent
 import RationalAbc.UniformTransfer
 
 /-!

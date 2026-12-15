@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **117 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **61** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **123 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **67** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -31,6 +31,8 @@ There are **117 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M12917 | [Factor membership by Taylor expansion](RationalAbc/Membership/FactorMembership.lean) |
 | P.M13026 | [Algebraic dependence in a polynomial extension](RationalAbc/Elimination/PolynomialDependence.lean) |
+| P.M13441 | [Transfer to congruent integer points](RationalAbc/LocalEstimate/Transfer.lean) |
+| P.M13835 | [A Gaussian slab bound](RationalAbc/LocalEstimate/Slab.lean) |
 | P.M14500 | [Coordinate variables](RationalAbc/Weights/Frame.lean) and [Witt expansion and truncation](RationalAbc/Auxiliary/Calculus.lean) |
 | P.M17311 | [Derivatives of powers of an ideal](RationalAbc/Elimination/IdealPowerDerivative.lean) |
 | P.M20280 | [Reducing a finite-dimensional subspace](RationalAbc/Elimination/SubspaceReduction.lean) |
@@ -39,15 +41,18 @@ There are **117 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
 | P.M29792 | [Auxiliary polynomial](RationalAbc/Auxiliary.lean) and [certificate family](RationalAbc/Certificates.lean) |
 | P.M31342 | [Unique remainders for weighted monic generators](RationalAbc/Elimination/BoxRemainder.lean) |
+| P.M32309 | [Product density and truncation of Gaussian pairs](RationalAbc/LocalEstimate/Density.lean) |
 | P.M34862 | [Second-stage membership](RationalAbc/Membership/SecondStage.lean) |
 | P.M35664 | [Harmonic balance for the certificate family](RationalAbc/Weights/CertificateScale.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
 | P.M37136 | [Bounding the weight of a box remainder](RationalAbc/Elimination/WeightedRemainder.lean) |
+| P.M38660 | [Inner and shifted Gaussian boxes](RationalAbc/LocalEstimate/Boxes.lean) |
 | P.M39999 | [Eliminate one variable from a polynomial pair](RationalAbc/Elimination/EliminateVariable.lean) |
 | P.M41035 | [Weights under substitution](RationalAbc/Membership/SubstitutionWeights.lean) |
 | P.M41697 | [Definitions of both stages](Integration/Predicates.lean) |
 | P.M42316 | [Two decompositions of a binary form](RationalAbc/Membership/BinaryForms.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
+| P.M48219 | [Division up to a strict weight cutoff](RationalAbc/LocalEstimate/Division.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
 | P.M50915 | [Separation and truncation at the local scale](RationalAbc/LocalEstimate/Scale.lean) |
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
@@ -77,6 +82,7 @@ There are **117 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
+| P.M90617 | [Descend from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean) |
 | P.M94397 | [Polynomial degree and coefficients](RationalAbc/WeightedPoint/PolynomialBounds.lean) |
 | P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |

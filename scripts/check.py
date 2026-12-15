@@ -127,10 +127,15 @@ def main():
     library = edition.Library()
     graph, sizes = routes.inputs()
     library.verify(graph)
-    weight_sources = {module: library.recover(library.lookup("project-11", module)).decode()
-                      for module in check_abc.WEIGHT_MODULES}
-    pairs = check_abc.declaration_pairs(weight_sources.__getitem__)
-    check_count(readme, f"declarations in {len(weight_sources)} project 11 modules", len(pairs), "README.md")
+
+    def source(module):
+        return library.recover(library.lookup("project-11", module)).decode()
+
+    pairs = check_abc.declaration_pairs(source)
+    elimination = check_abc.checked_pairs(source, "elimination.tsv")
+    print(f"Checked {len(pairs)} complete-module pairs and {len(elimination)} elimination pairs")
+    check_count(readme, f"declarations in {len(check_abc.WEIGHT_MODULES)} project 11 modules",
+                len(pairs), "README.md")
     check(routes.status(library, graph, sizes) == routes.STATUS.read_text(),
           "Update proof coverage with python3 scripts/routes.py --update")
     recovered = len(library.by_source)

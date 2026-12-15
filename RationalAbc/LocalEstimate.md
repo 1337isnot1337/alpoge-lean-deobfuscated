@@ -26,7 +26,7 @@ $$
 * **Exponential part.** In slot $l$, the sum of $1/(j+1)$ is the harmonic number $H_{d_l}$, at most $\lfloor\log_2 n\rfloor+2$. Summing over slots gives a product of exponentials at least $\exp(-X/2)\ge 2^{-X}$, with $X=c(\lfloor\log_2 n\rfloor+2)n^2a^2$.
 * **Remaining part.** Its reciprocal is $128b^4E^4n^2a^2(j+1)$. Use $b\le cn$ and $j+1\le n$ to bound this by $Q=128n^3a^2(cn)^4E^4$. There are at most $cn$ factors, so their product is at least $Q^{-cn}$.
 
-Thus the product with its factor of $1/2$ is at least $2^{-X}Q^{-cn}/2$. Multiplying by the actual height $F=4\cdot 2^X Q^{cn}$ gives at least $2$. This is the numerical input to the box measure estimate in P.M57609 lines 44–50.
+Thus the product with its factor of $1/2$ is at least $2^{-X}Q^{-cn}/2$. Multiplying by the actual height $F=4\cdot 2^X Q^{cn}$ gives at least $2$. The [Gaussian box estimate](LocalEstimate/Gaussian.md) uses this product in P.M57609 lines 44–50.
 
 ## The scale and the prime
 

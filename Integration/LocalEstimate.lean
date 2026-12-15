@@ -1,22 +1,20 @@
 import P.M28370
 import Integration.LocalParameters
-import P.M38660
+import Integration.LocalGeometry
+import Integration.LocalArithmetic
 import P.M72799
 import P.M77216
 import P.M83101
 import P.M86419
 import P.M73290
 import P.M43350
-import P.M13835
 import P.M45432
 import P.M68730
-import P.M13441
 import P.M16142
 import P.M30284
 import P.M79791
 import P.M76083
 import P.M55470
-import P.M48219
 import P.M76110
 import P.M75652
 import P.M83716
@@ -37,8 +35,10 @@ span. Its lower bound uses the size of a box outside a kernel and vanishing
 of low-weight projections. Local division, congruence and the explicit
 height inequalities then supply the final comparison.
 
-The scale and height bounds come from the standalone translation via
-Integration.LocalParameters. The other inputs are imported from project 11.
+Integration.LocalParameters and Integration.LocalGeometry supply the
+scale, height, slab and box bounds from the standalone translation.
+Integration.LocalArithmetic supplies local division and congruence transfer.
+The other inputs are imported from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -58,8 +58,6 @@ open w439130.w873140 renaming
   w227058 → monomialShiftAndUnits,         -- P.M76083, line 213
   w295783 → constructCoefficientProjections, -- P.M76710, line 335
   w923424 → liftLengthBounds,              -- P.M45432, line 6
-  w837317 → slabMeasureBound,              -- P.M13835, line 72
-  w281775 → boxMeasureBounds,              -- P.M38660, line 242
   w006023 → liftWeightBounds,              -- P.M83101, line 74
   w951539 → liftThresholdBounds,           -- P.M16142, line 90
   w203591 → liftWordBounds,                -- P.M83716, line 31
@@ -69,8 +67,6 @@ open w439130.w873140 renaming
   w221840 → pointInTranslatedSpan,         -- P.M30284, line 33
   w468892 → upperRelativeBound,            -- P.M76110, line 104
   w309904 → lowerRelativeBound,            -- P.M68730, line 32
-  w965133 → localDivision,                 -- P.M48219, line 56
-  w119621 → transferCongruentPoints,       -- P.M13441, line 8
   w081014 → combineLocalBounds             -- P.M77216, line 86
 
 -- Project 11 · P.M02305 · lines 28–31
