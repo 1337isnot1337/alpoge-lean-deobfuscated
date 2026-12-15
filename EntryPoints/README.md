@@ -53,7 +53,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [EffectiveRidout.Statement](project-03/EffectiveRidout.lean) | project-03 | `Statements.EffectiveRidoutProved` | Draft |
 | [EffectiveRoth.Statement](project-11/EffectiveRoth.lean) | project-11 | `Statements.EffectiveRothProved` | **Checked** · The explicit denominator threshold agrees by reduction. The internal approximation theorem has the entire published type, including its quantifiers. |
 | [EffectiveShafarevich.Statement](project-02/EffectiveShafarevich.lean) | project-02 | `Statements.EffectiveShafarevichProved` | Draft |
-| [EffectiveSubspace.Statement](project-11/EffectiveSubspace.lean) | project-11 | `Statements.EffectiveSubspaceProved` | Draft |
+| [EffectiveSubspace.Statement](project-11/EffectiveSubspace.lean) | project-11 | `Statements.EffectiveSubspaceProved` | **Checked** · The local norm product becomes a logarithmic height after taking the log and dividing by the field degree. With the leading coordinate in the form height, the internal theorem has the whole published type. |
 | [ErdosSzemeredi.Statement](project-03/ErdosSzemeredi.lean) | project-03 | `Statements.ErdosSzemerediProved` | Draft |
 | [ExtendedRiemannHypothesis.Statement](project-zeros/ExtendedRiemannHypothesisB.lean) | project-zeros | `Statements.ExtendedRiemannHypothesisProvedB` | Draft |
 | [FourTermEquation.Bound](project-12/FourTermEquationA.lean) | project-12 | `Statements.FourTermEquationProvedA` | Draft |
