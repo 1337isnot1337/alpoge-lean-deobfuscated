@@ -2512,6 +2512,89 @@ The `abc-axis-lift` replay checks P.M62710 with the original definitions of both
 | --- | --- |
 | P.M62710 | [Compute the intersection with the spare plane](RationalAbc/LocalEstimate/AxisLift.lean#L206) — The two coordinates remaining after erasure must vanish. Annihilation by p^i forces divisibility by p^(m+1−i), which gives the precise scale of the intersection. |
 
+## Moving off a finite support
+
+The `abc-weight-support` replay compares all of P.M73641, including the coordinate projection and the frame constructed from a square-zero map. The regularity predicate is the uniform bound for a constant family of assigned filtrations.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M73641 | [Realize an image by a shear and a projection](RationalAbc/LocalEstimate/WeightSupport.lean#L150) — Extend the restriction of f to the supporting coordinates by zero outside them. If f moves these coordinates off the support, the extension squares to zero. Adding it to the identity produces the frame used to transport regularity. |
+
+## Arbitrary integer grading functions
+
+The `abc-regular-weights` replay compares all declarations of P.M36623. The support of w may be infinite. Every regular submodule here is finitely generated, and the quantifier over k in RegularWeight ranges only over finitely supported weights agreeing on that submodule’s coordinates.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M36623 | [Map a regular submodule between weight functions](RationalAbc/LocalEstimate/RegularWeights.lean#L127) — A temporary block disjoint from the original support and the image support reduces a general weight-preserving map to two instances of the disjoint-support lemma. Even and odd temporary blocks give the sum argument. |
+
+## Spectral commutation and shear exchange
+
+The `abc-spectral-words` replay compares every declaration of P.M80329 on the full weighted frame. The assignment, action and word operations are projected to the shared frame system. The formula in [LetterLabels](RationalAbc/LocalEstimate/LetterLabels.lean#L23) identifies its torus pair with the corresponding weight pair. The interpolation operators remain arbitrary. No bound on a product of defects is assumed or concluded here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M80329 | [When a word commutes with the spectral operators](RationalAbc/LocalEstimate/SpectralWords.lean#L96) — The shear direction away from its pivot is supported in the pivot’s weight. Each letter therefore respects the spectral action. Multiplying the letters preserves this property. |
+
+## Symmetric perturbations and small intervals
+
+The [26 named declaration pairs](data/abc-noise-windows.tsv) cover
+P.M96664 and P.M96492 using the common lattice and filtration operations.
+The replay also asks Lean to infer both anonymous probability instances
+for the symmetric law at P.M96664 line 21. They do not count as named
+pairs. This comparison stops at the distribution of the noise.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M96664 | [Center the indicator](RationalAbc/LocalEstimate/TwoPointNoise.lean#L39-L83) by subtracting 1/2. On a lattice of total mass one, a subspace of mass 1/2 gives equal probabilities on ±1/2. Two such subspaces with zero intersection attain the negative product of the norms. The [interval formula](RationalAbc/LocalEstimate/TwoPointNoise.lean#L112-L113) subtracts tail masses, retaining the left endpoint. |
+| P.M96492 | [The shifts by ±c/2](RationalAbc/LocalEstimate/NoiseWindows.lean#L41-L49) partition a double-width half-open interval. Averaging therefore halves the mass bound. [Induction](RationalAbc/LocalEstimate/NoiseWindows.lean#L52-L71) shrinks the width from 2cₙ to 2cₙ₊₁ ≤ cₙ, and further convolutions preserve every earlier bound. |
+
+## Weak limits and truncation errors
+
+The [36 named pairs](data/abc-weak-moments.tsv) cover P.M52418,
+P.M54542 and P.M37829. P.M52418 is replayed directly over Mathlib.
+The remaining two files use the shared valued lattices and filtrations.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M52418 | [Tightness](RationalAbc/LocalEstimate/WeakMoments.lean#L37-L64) follows from the second-moment bound on complements of balls. Passing to [quadratic tests](RationalAbc/LocalEstimate/WeakMoments.lean#L134-L173) needs the additional smallness of the integral of the squared excess. This controls the error of clipping a test above and below. |
+| P.M54542 | [The layer-cake formula](RationalAbc/LocalEstimate/StepTails.lean#L24-L45) gives the required integrability on the positive half-line. The [filtration criterion](RationalAbc/LocalEstimate/StepTails.lean#L49-L74) also bounds the negative tail using the complement of the upper interval. |
+| P.M37829 | [Uniform tails](RationalAbc/LocalEstimate/UniformTails.lean#L71-L105) mean each tolerance has a common truncation radius on an ultrafilter-large set. The [common cutoff](RationalAbc/LocalEstimate/UniformTails.lean#L106-L134) for a pair permits simultaneous truncation and the distance estimate for cone addition. |
+
+## Joint laws of limiting filtrations
+
+The [18 declaration pairs](data/abc-joint-limits.tsv) cover P.M20904.
+The replay checks both implications for the limit predicate before
+using the reading predicate in the existence, uniqueness and convergence
+theorems. The two fields agree directly. No atomless hypothesis enters.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M20904 | [Quadrant bounds](RationalAbc/LocalEstimate/JointLimits.lean#L96-L132) use the left limit of the pointwise classes. [A joint weak limit](RationalAbc/LocalEstimate/JointLimits.lean#L136-L168) exists thanks to the uniform truncation estimates. Pair a family with itself and push the joint measure forward by the minimum to get the correct step masses. [Uniqueness and quadratic tests](RationalAbc/LocalEstimate/JointLimits.lean#L172-L192) then use that the upper quadrants determine the joint measure. |
+
+## Operations through filtration limits
+
+The [24 declaration pairs](data/abc-limit-operations.tsv) cover
+P.M96917. The replay uses the predicate compared in
+[Joint laws of limiting filtrations](#joint-laws-of-limiting-filtrations).
+Calls on the shared predicate use the corresponding local source lemmas.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M96917 | [The quadratic tests](RationalAbc/LocalEstimate/LimitOperations.lean#L72-L96) give convergence of pairings, norms, distances and first moments. [The sum](RationalAbc/LocalEstimate/LimitOperations.lean#L128-L139) is identified from its norm and pairing, while [continuous level changes](RationalAbc/LocalEstimate/LimitOperations.lean#L141-L173) use a test of squared distance. [Value-preserving maps](RationalAbc/LocalEstimate/LimitOperations.lean#L175-L192) commute with the directed infimum. |
+
+## A filtration in the ultraproduct
+
+The [24 declaration pairs](data/abc-filtration-ultralimit.tsv) cover
+P.M33755. Four of these declarations re-export the tail predicate and
+its approximation and law lemmas. They are compared directly against
+the definitions in [UniformTails](RationalAbc/LocalEstimate/UniformTails.lean).
+The original predicate inside the replay retains its own name.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M33755 | [Definition and agreement](RationalAbc/LocalEstimate/FiltrationUltralimit.lean#L34-L54) use the left limit of the classes for uniformly truncatable inputs and zero otherwise. [The algebraic identities](RationalAbc/LocalEstimate/FiltrationUltralimit.lean#L63-L90) pass through uniqueness of this limit. The final [existence statement](RationalAbc/LocalEstimate/FiltrationUltralimit.lean#L91-L99) extracts individual tail bounds from a common cutoff for each pair. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2556,6 +2639,14 @@ python3 scripts/verification.py abc-weighted-frames ARCHIVE_DIR
 python3 scripts/verification.py abc-weight-projection ARCHIVE_DIR
 python3 scripts/verification.py abc-weight-changes ARCHIVE_DIR
 python3 scripts/verification.py abc-two-coordinates ARCHIVE_DIR
+python3 scripts/verification.py abc-weight-support ARCHIVE_DIR
+python3 scripts/verification.py abc-regular-weights ARCHIVE_DIR
+python3 scripts/verification.py abc-spectral-words ARCHIVE_DIR
+python3 scripts/verification.py abc-weak-moments ARCHIVE_DIR
+python3 scripts/verification.py abc-joint-limits ARCHIVE_DIR
+python3 scripts/verification.py abc-limit-operations ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-ultralimit ARCHIVE_DIR
+python3 scripts/verification.py abc-noise-windows ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

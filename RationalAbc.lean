@@ -54,6 +54,10 @@ import RationalAbc.LocalEstimate.WordProjections
 import RationalAbc.LocalEstimate.AxisLift
 import RationalAbc.LocalEstimate.TwoCoordinates
 import RationalAbc.LocalEstimate.WeightRestriction
+import RationalAbc.LocalEstimate.FiltrationUltralimit
+import RationalAbc.LocalEstimate.NoiseWindows
+import RationalAbc.LocalEstimate.RegularWeights
+import RationalAbc.LocalEstimate.SpectralWords
 import RationalAbc.LocalEstimate.TraceProducts
 import RationalAbc.LocalEstimate.DyadicLimits
 import RationalAbc.LocalEstimate.WittSymbols
