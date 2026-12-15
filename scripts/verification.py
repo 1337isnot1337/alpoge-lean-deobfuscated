@@ -78,6 +78,7 @@ import check_gaussian_cuts
 import check_trace_interval
 import check_grid_assembly
 import check_slot_motion
+import check_slot_series
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -170,6 +171,7 @@ ABC_SUITES = (
     | check_trace_interval.SUITES
     | check_grid_assembly.SUITES
     | check_slot_motion.SUITES
+    | check_slot_series.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

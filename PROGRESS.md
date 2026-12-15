@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**581 whole-file translations** · **524 checked translations** · 57 drafts remaining
+**582 whole-file translations** · **525 checked translations** · 57 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **525** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **526** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -32,6 +32,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M01130 | [Determinant bounds through finite and infinite place norms](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
 | P.M01175 | [Distance on a valued lattice](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M01257 | [The score gap and nonnegative maximizers](RationalAbc/ScoreBasis.lean) · [Checked](VERIFICATION.md#the-two-interpolation-degrees-and-the-best-score) |
+| P.M01316 | [Expand one coordinate at a time](RationalAbc/LocalEstimate/SlotSeries.lean) · [Checked](VERIFICATION.md#power-series-of-upper-triangular-operators) |
 | P.M01451 | [Counting leaves after expanding the rule tests](RationalAbc/SelectionLeaves.lean) · [Checked](VERIFICATION.md#rule-selection) |
 | P.M01807 | [Signed combinations from nonnegative ones](RationalAbc/LocalEstimate/GaussianCombinations.lean) · [Checked](VERIFICATION.md#extending-gaussianity-beyond-the-positive-cone) |
 | P.M02305 | [The local estimate at the auxiliary height](RationalAbc/LocalEstimate/LocalEstimateProof.lean) · [Checked](VERIFICATION.md#discharging-the-local-estimate-inputs) |

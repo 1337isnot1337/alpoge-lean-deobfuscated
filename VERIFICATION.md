@@ -1954,6 +1954,14 @@ The two further hypotheses are [compatibility of spectral evaluation](Edition/P/
 | --- | --- |
 | P.M64368 | [Transport the block action](RationalAbc/LocalEstimate/SlotMotion.lean#L67) — Take the larger of the defect and integer-point constants. Transport both estimates into the ambient space and combine them with the polynomial expansion. |
 
+## Power series of upper triangular operators
+
+The `abc-slot-series` replay checks all 18 declarations of P.M01316 including the expansion constructor. [Integer resolutions](RationalAbc/LocalEstimate/IntegerResolution.lean) retain the complete family of orthogonal projections indexed by ℤ and the summable second moment of the ranks. The column assembly argument uses convergence in rank, while each fixed block of a product involves only finitely many middle indices. These results do not assert that a particular opposite pair supplies such a resolution.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M01316 | [Expand one coordinate at a time](RationalAbc/LocalEstimate/SlotSeries.lean#L165) — Assemble the coefficient of degree i from the blocks in row b − i of each column b. The multiplication rule is convolution because intermediate indices are bounded by the endpoints. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2122,6 +2130,7 @@ python3 scripts/verification.py abc-gaussian-cuts ARCHIVE_DIR
 python3 scripts/verification.py abc-trace-interval ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-assembly ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-motion ARCHIVE_DIR
+python3 scripts/verification.py abc-slot-series ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
