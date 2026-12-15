@@ -45,9 +45,9 @@ Integration.CoefficientProjections constructs the operators used in
 the low-weight projection proof. Integration.LiftWordBounds propagates
 the threshold error through joins and meets, keeping weight atoms exact.
 Integration.LiftWeightBounds and Integration.LiftThresholdBounds
-prove these two facts. Integration.CoordinateKernel and Integration.BoxKernel bound the
-length lost under one shift and under the product of all shifts.
-The other inputs come from project 11.
+supply the two atomic bounds. Integration.CoordinateKernel and
+Integration.BoxKernel bound the length lost to one shift and to the
+product of all shifts. Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
