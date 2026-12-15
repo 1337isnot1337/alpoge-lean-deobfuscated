@@ -1,6 +1,27 @@
 /- Reading edition
-Finds a compact set avoiding the zeros of a holomorphic function that bounds every
-holomorphic function throughout a neighborhood of the chosen point.
+P.M73602 · Which points control the size of every holomorphic function near x?
+
+Let V be an open set in a finite-dimensional complex normed space, let x ∈ V, and let b be
+holomorphic on V and not identically zero near x. Then there are a neighbourhood N of x and a
+compact set K ⊆ V with b ≠ 0 on K such that, for every g holomorphic on V and every z ∈ N,
+  |g(z)| ≤ |g(w)|  for some w ∈ K
+(`exists_compact_max_modulus`, source lines 12–56). The sets K and N do not depend on g.
+
+· A good direction (16–31). Choose y close to x with b(y) ≠ 0 and put L(z, ζ) = z + ζ(y − x). The
+  function ζ ↦ b(L(x, ζ)) is holomorphic near the closed unit disc and is not 0 at ζ = 1. By the
+  identity theorem it is not identically zero near ζ = 0, so 0 is at most an isolated zero.
+· A good circle (32–45). Hence b(L(x, ζ)) ≠ 0 on some circle |ζ| = r with 0 < r ≤ 1. The disc
+  |ζ| ≤ r and this circle are compact. So for z in a small closed ball around x the points L(z, ζ)
+  with |ζ| ≤ r stay in V, and b(L(z, ζ)) ≠ 0 for |ζ| = r.
+· The set K consists of the points L(z, ζ) with z in this ball and |ζ| = r, and N is the ball
+  (46–49).
+· The maximum principle for ζ ↦ g(L(z, ζ)) on the disc |ζ| ≤ r bounds |g(z)|, the absolute value at
+  the centre, by the absolute value at a point of the circle (50–56).
+
+Example: V = ℂ, x = 0 and b(z) = z. Here K is a closed annulus around 0 that avoids 0.
+
+Lines 8–10 turn holomorphic functions into analytic ones through P.M11525. P.M63862 uses this
+conversion, and P.M76826 uses the sets K and N to bound functions that are known only where b ≠ 0.
 -/
 
 import P.AdditionalResults.A.AnalyticityFromComplexLineDerivatives
