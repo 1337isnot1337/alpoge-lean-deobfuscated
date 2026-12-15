@@ -1,7 +1,81 @@
 /- Reading edition
-Defines roots of a positive definite symmetric Cartan matrix, minuscule-type weight sets,
-signed shift matrices spanning matrix Lie algebras, and propositions specifying
-simplicity, intertwiners, parity blocks and type A chains.
+P.M28496 · Statements for Cartan-matrix Lie algebra models and parity blocks
+
+Sets up the shared types, matrix operations and three target propositions for this chain.
+Everything lives in `PureShimura2.LieFrameReduction`. Because this module is imported by
+many downstream files outside this chain, its public names and structure fields are kept
+unchanged; the misleading ones are decoded below.
+
+1. Roots, weights and combinatorial data (source lines 7–53).
+   · `IntVector r := Fin r → ℤ` (7) and `weights5 ι := Matrix ι ι ℂ` (8; retained name for
+     complex square matrices on `ι`).
+   · For an integer matrix `A : Matrix (Fin r) (Fin r) ℤ` and `ϖ : IntVector r`:
+     - `firstRadius A I v` (12) is the root predicate: `v ⬝ᵥ A *ᵥ v = 2` and `v i = 0` for `i ∉ I`.
+     - `sumOutside I v := ∑ i ∈ Iᶜ, v i` (13).
+     - `IsConnected3 A I` (14) states `2 ≤ #I` and that the support graph of `A` on `I` is connected.
+     - `wt A ϖ m := ϖ - m ᵥ* A` (15).
+   · `OddBlockData A 𝓜 I I' β` (16–22) specifies connected `I' 0, I' 1 ⊆ I` (`sub`, 17) and a
+     finite set `β` of vectors (`liftArgumentPerm`, 18: each `b ∈ β` is a root in `I` with
+     `b ⬝ᵥ μ = 0` for all `μ ∈ 𝓜`, odd `sumOutside (I' i) b` for both `i`, and `b ⬝ᵥ A *ᵥ b' = 0`
+     for distinct `b' ∈ β`). Its remaining fields are `level2` (19: a root `v` in `I` with
+     `v ⬝ᵥ μ ≠ 0` and even `sumOutside (I' i) v` is supported in `I' i`), `tr` (20: a root `v` in
+     `I` with `v ⬝ᵥ μ ≠ 0` that is `A`-orthogonal to all `b ∈ β` has even `sumOutside (I' i) v`
+     for some `i`), and `nd` (21–22: for each `i`, some `μ ∈ 𝓜` is nonzero on `I' i` and satisfies
+     `u ⬝ᵥ μ = u' ⬝ᵥ μ` whenever `u, u'` are `0` or roots in `I` with `A *ᵥ u` and `A *ᵥ u'`
+     agreeing on `I' i`).
+   · `WeightStringData A ϖ s col` (23–33) says `A` is symmetric (`sym`, 24), has `2` on the
+     diagonal (`two`, 25), `≤ 0` off the diagonal (`neg`, 26), is positive definite on nonzero
+     integer vectors (`pos`, 27), and satisfies `IsConnected3 A univ` (`con`, 28); `0 ∈ s` and
+     `ϖ ≠ 0` (`z`, 29); `s` is closed under `m ↦ m + Pi.single i (wt A ϖ m i)` (`hStepMem`, 30);
+     `|wt A ϖ m i| ≤ 1` (`rowSchedule`, 31); every nonzero `m ∈ s` has some `i` with
+     `wt A ϖ m i = -1` (`down2`, 32); and `col` is a 2-coloring of the graph of `A` (`col`, 33).
+   · `Std` (34–35) and `LocalAlgebraicChart` (36–41) record a type-`A` submatrix
+     `A.submatrix g g = CartanMatrix.A n` with `2 ≤ n` and image in `I'` (`isActiveSlot`, 37),
+     together with `ex`, `sep` and `iso` (38–41).
+   · `RealizationData` (42–52) combines `WeightStringData` (`ws`, 44), `OddBlockData A 𝓜 univ I' β`
+     (`height_bound_of_offdiag`, 45), the pairing condition `mu` (46), equal parity-block sizes
+     `cd` (47), a common positive count `N` of `m ∈ s` with `wt A ϖ m o = 1` in each parity block
+     `Upper s (I' i) (π i)` (i.e. with `Even (sumOutside (I' i) m + π i)`) at some
+     `o ∈ I' 0 ∩ I' 1` (`pr`, 48), the uniqueness/non-half-size alternative `cr` (49–50), and for
+     each `i` a type-`A` chart `LocalAlgebraicChart A 𝓜 ϖ s (I' i) (π i) g` together with an
+     `OddBlockData A 𝓜 (I' i) (fun _ => univ.image g) β'` witness
+     (`inner_frame_apply_eq_matrix_sum`, 51–52). `HasRootRealization` (53) asserts existence of
+     such data.
+
+2. Signed shift matrices and the spanned Lie algebra (55–60).
+   · `signMatrix A ϖ col v m := (-1) ^ ∑ i ∈ col, v i * (wt A ϖ m i - 1)` (56).
+   · `translationSum A ϖ s col v` (57; retained name for the signed root-shift matrix on `s`) has
+     `(p, q)` entry `signMatrix A ϖ col v p` when `q.1 = p.1 + v` and `0` otherwise.
+   · `mul_supported A ϖ s col I` (58–59) is the `ℂ`-span of `translationSum ... v` for roots `v`
+     in `I` together with the diagonal weight matrices `p ↦ (wt A ϖ p i : ℂ)` for `i ∈ I`.
+   · `Upper s I π := {p : s | Even (sumOutside I p.1 + π)}` (60).
+
+3. Abstract matrix predicates and target propositions (63–120).
+   For an intermediate field `E : IntermediateField ℚ ℂ`, `h : ι → ℂ`, `ν : T → ι → ℤ` and
+   subspaces `𝔪, subspace3 : Submodule ℂ (weights5 ι)`:
+   · `IsIntegralMatrix2 E X` (66): all entries of `X` lie in `E`.
+   · `degree4 ν` (67): diagonal matrix `p ↦ (ν p : ℂ)`.
+   · `blockProjectionMatrix U` (68): diagonal `1` on `U`, `0` outside.
+   · `totalVariationDistance U` (69): retained name for the diagonal sign matrix `-1` on `U`, `1`
+     outside.
+   · `HasLocalProductExpansion X W` (70): `∀ Z ∈ W, X * Z - Z * X ∈ W` (`ad_X` preserves `W`).
+   · `weightAt ν X` (71): every nonzero entry `(p, q)` of `X` has `(ν q - ν p) ^ 2 = 1`.
+   · `fiberTranslationCentralizer 𝔪 C` (72): `C` commutes with every `X ∈ 𝔪`.
+   · `Condition 𝔪` (73–76): `𝔪` is bracket-closed, non-abelian, and has only `⊥` and `𝔪` as
+     `ad`-invariant subspaces (simplicity).
+   · `IsAdmissibleConjugator` (77–80): `K * K' = 1`, entries in `E`, `Kᴴ * diagonal h * K = diagonal h`,
+     `K` commutes with every `degree4 (ν σ)` (`stabilizer_proj_eq_of_cond_indep`, 79), and
+     conjugation by `K` and `K'` preserves `𝔪` (`left_combined_of_linear_input`, 80).
+   · `logT` (81–91): retained name for the parity-block decomposition package linking `subspace3 ≤ 𝔪`
+     and `U`, including `hBaseRep` (82), `scaleChain` (83), `level2` (84), `nd` (85) and Chevalley
+     generators `gen` (86–91).
+   · `TrivialAnticommutant` (92–93), `CoordStepRel` (94–95) and `UniformResiduesBelowDepth` (96–103).
+   · `ForAllEmbeddedDomainCoordinates` (106–110) quantifies over all `WeightStringData` with
+     `η : Fin r → ℝ` in `E` satisfying `0 < η i * (-1) ^ μ (.refl ℂ) i` and
+     `μ : (ℂ ≃+* ℂ) → IntVector r` with `|v ⬝ᵥ μ σ| ≤ 1` on all roots `v`, setting `𝓜 = Set.range μ`,
+     `h p = ∏ i, (η i : ℂ) ^ p.1 i`, `ν σ p = p.1 ⬝ᵥ μ σ`, and `𝔪 = mul_supported A ϖ s col`.
+   · The three target propositions are `CanonicalHeights2` (111–115, proved in P.M43175),
+     `BoundedConjugatorPair` (116–118, proved in P.M30260), and `RetractionForLocalCharts` (119–120).
 -/
 
 import Mathlib

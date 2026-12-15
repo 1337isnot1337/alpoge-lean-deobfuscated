@@ -1,7 +1,49 @@
 /- Reading edition
-Studies rational one-parameter matrices 1 + 2u/(1+cu²)·(Y+uY²), proving they invert under
-Y ↦ −Y, commute with semiconjugations, and preserve subspaces stable under suitable
-nilpotent derivations.
+P.M67296 · Cayley-type rational transforms and eigenvalue-avoiding parameters
+
+Develops general complex-matrix helpers for `P.M30260` (and the quantitative refinement in
+`P.M14378`). Retained public names shared with downstream importers are noted below.
+
+1. Conjugation invariance and a rank-drop bound (source lines 10–30).
+   · `IsPlaneNorm W K K'` (10; retained name): `∀ X ∈ W, K * X * K' ∈ W`, closed under
+     composition `IsPlaneNorm.mul` (12–13).
+   · `one_add_smul_inverse_pair` (14–18): if `ad_X` preserves `W` and `X * X = 0`, then
+     `(1 + t • X) * Z * (1 + (-t) • X) = Z + t • [X, Z] + (t * t / 2) • [X, [X, Z]]` lies in `W`.
+   · `growthRate` (19–30; retained name): if a linear functional `φ : (ι → ℂ) →ₗ[ℂ] ℂ` separates
+     elements of `ker M ∩ range N` (`M *ᵥ (N *ᵥ x) = 0 → φ (N *ᵥ x) = 0 → N *ᵥ x = 0`), then
+     `N.rank ≤ (M * N).rank + 1`, by rank-nullity on the paired map into `range (M * N) × ℂ`.
+
+2. Cayley-type one-parameter family (32–53).
+   · `levelStepCount c u Y := 1 + (2 * u / (1 + c * u ^ 2) : ℂ) • (Y + (u : ℂ) • (Y * Y))` (32;
+     retained name; write `C c u Y`). When `Y ^ 3 = -c • Y`, this matches the Cayley transform
+     `(1 + u Y)(1 - u Y)⁻¹`.
+   · `conj_levelStep_of_semiconj` (33–34): `T * Y = Y' * T → T * C c u Y = C c u Y' * T`.
+   · Assuming `0 < c`:
+     - `den` (37): `(1 + c * u ^ 2 : ℂ) ≠ 0` for all `u : ℚ`.
+     - `levelStep_mul_neg_eq_one` (38–42): if `Y * (Y * Y) = -(c : ℂ) • Y`, then
+       `C c u Y * C c u (-Y) = 1`.
+     - `levelStep_preserves_submodule` (43–53): if `ad_X` and `ad_Z` preserve `W`, `X * X = 0`,
+       `Z * Z = 0`, and `X * (Z * X) = X`, then conjugation by `C c u (X - c • Z)` and
+       `C c u (-(X - c • Z))` preserves `W` in both directions. Proved by factoring `C c u (X - c • Z)`
+       as `(1 + u • X) * (1 - (c * 2u / (1 + c u²)) • Z) * (1 + u • X)` (and similarly with `-u`)
+       and applying `one_add_smul_inverse_pair`.
+
+3. Choosing `u : ℚ` to control fourth powers (54–126).
+   `gen` assumes `0 < c`, `Y * (Y * Y) = -(c : ℂ) • Y`, `G * G' = 1`, and `Y * G = G * Y`, and
+   finds `u : ℚ` such that for every `Z : weights5 ι`:
+     (G * C c u Y) ^ 4 * Z = Z * (G * C c u Y) ^ 4  →  Y * Z = Z * Y,
+     (G * C c u Y) ^ 4 * Z = Z                      →  Y * Z = 0.
+   Pick `ω : ℂ` with `ω ^ 2 = -c` (56–58; so `1 ± u * ω ≠ 0` for `u : ℚ`, 59). The map
+   `u ↦ (1 + u * ω) / (1 - u * ω)` is injective on the infinite set `ℚ`, so some `u` puts `ζ ^ 8`
+   outside `{t ^ j | j ∈ [-2, 2]}` for all eigenvalues `t` of `Θ * mulRight (G' ^ 4)` and
+   `Θ := mulLeft (G ^ 4)` (60–66). The three spectral projectors `π a` (`a ∈ {0, 1, -1}`, 68–86)
+   sum to `1`, commute with every `T` commuting with `Y`, and satisfy `Y * π a = (a * ω) • π a`
+   and `C c u Y * π a = ζ ^ a • π a`. For `n ∈ {-2, -1, 1, 2}`, `ζ ^ (4 * n)` cannot be an
+   eigenvalue of either operator (since `t ^ (2 / n) = ζ ^ 8`, 99–103). Splitting `Z` by
+   `π a * Z * π b` (106–118) forces `a ≠ b` blocks to vanish (via `n = b - a`), and splitting
+   `Z` by `π a * Z` (119–126) forces `a ≠ 0` blocks to vanish (via `n = -a`).
+
+P.M14378 proves a quantitative version bounding `u` by a natural number `k ≤ 80 * (card ι)²`.
 -/
 
 import P.PureShimura.S.SpanLieClosureAndSimplicity
@@ -103,7 +145,7 @@ theorem gen (h : Y * (Y * Y) = -(c : ℂ) • Y) (i : G * G' = 1) (g : Y * G = G
     congr 1
     rw [zpow_ofNat]; ring
   have ev : ∀ (L : Module.End ℂ (weights5 ι)) (n : ℤ) Z, L = Θ * LinearMap.mulRight ℂ (G' ^ 4) ∨ L = Θ → n ≠ 0 → -2 ≤ n → n ≤ 2 →
-      L Z = ζ ^ (4 * n) • Z → Z = 0 := fun L n Z l n0 n1 hZeta e => by_contra fun z => hu ⟨_, l.imp
+      L Z = ζ ^ (4 * n) • Z → Z = 0 := fun L n Z l n0 n1 hnLeTwo e => by_contra fun z => hu ⟨_, l.imp
     (· ▸ Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 e, z⟩)
     (· ▸ Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 e, z⟩), 2 / n,
       by interval_cases n <;> simp, by simp only [← _root_.zpow_mul]; interval_cases n <;> first | rfl | contradiction⟩

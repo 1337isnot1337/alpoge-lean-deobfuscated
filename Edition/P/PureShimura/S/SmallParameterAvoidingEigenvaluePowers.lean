@@ -1,7 +1,38 @@
 /- Reading edition
-Shows an injective rational parametrization admits a small integer value whose eighth
-power avoids all powers t^j with |j| ≤ 2 of eigenvalues of two given endomorphisms, and
-applies this to commutant control.
+P.M14378 · Small integer Cayley parameter avoiding eigenvalue eighth powers
+
+Adds a quantitative bound on the rational parameter `u` from `P.M67296.gen`, together with a
+witness lemma that every root shifts at least one element of `s` inside `s`.
+
+1. Counting forbidden parameters (`exists_rat_not_eigenpower`, source lines 8–25).
+   Let `ι` be finite of size `N := Fintype.card ι`, let `L, L' : Module.End ℂ (weights5 ι)`, and
+   let `f : ℚ → ℂ` be injective. The matrix space `weights5 ι` has dimension `N * N`, so the
+   characteristic polynomials of `L` and `L'` have at most `N * N` distinct roots each (`≤ 2 N²`
+   eigenvalues in total, 12–15). Together with the `5` integers `j ∈ Icc (-2 : ℤ) 2` and at most
+   `8` eighth roots of each `t ^ j` (via `Polynomial.nthRoots 8`), at most `2 N² * 5 * 8 = 80 N²`
+   complex numbers `z` have `z ^ 8 = t ^ j` for some eigenvalue `t` of `L` or `L'` and
+   `-2 ≤ j ≤ 2`. Since `f` is injective, `{f k | k ∈ Finset.range (80 * (N * N) + 1)}` has size
+   `80 N² + 1`, so some natural number `k ≤ 80 * (N * N)` gives `u = (k : ℚ)` (with `(u : ℂ) = k`)
+   avoiding all such `z` (16–25).
+
+2. Root-shift witness in `s` (`WeightStringData.modularAction`, 26–38).
+   Retained name (shared with a downstream importer; it is a witness lemma, not a modular action).
+   For any root `b` in `I`, there exist `p q : s` with `q.1 = p.1 + b`. Pick `i` with
+   `0 < b i * (A *ᵥ b) i` (`firstRadius.ex`) and `m ∈ s` with `wt A ϖ m i = 1`
+   (`exists_mem_wt_apply_eq_one`, P.M45373). Comparing `m` and `m + Pi.single i 1` shows some
+   `p ∈ s` has `b ⬝ᵥ wt A ϖ p ≠ 0` (30–34); `WeightStringData.up` then supplies either `p + b ∈ s`
+   (when the pairing is `1`) or `p + (-b) ∈ s` (when it is `-1`, 35–38).
+
+3. Quantitative version of `P.M67296.gen` (`primeToPTorsion_of_core_inputs`, 39–111).
+   Retained name (shared with downstream importers; unrelated to torsion). Under the same hypotheses
+   as `gen` in P.M67296 (`0 < c`, `Y * (Y * Y) = -(c : ℂ) • Y`, `G * G' = 1`, `Y * G = G * Y`),
+   replaces the bare `exists_notMem` choice with `exists_rat_not_eigenpower` applied to
+   `Θ * LinearMap.mulRight ℂ (G' ^ 4)` and `Θ := LinearMap.mulLeft ℂ (G ^ 4)` along the injective
+   Cayley map `u ↦ (1 + u * ω) / (1 - u * ω)` (where `ω ^ 2 = -c`, 42–51). The spectral-projector
+   argument of P.M67296 (53–111) then yields `u : ℚ` satisfying both
+   `∃ k ≤ 80 * (Fintype.card ι * Fintype.card ι), (u : ℂ) = k` and the same two conclusions:
+   `(G * levelStepCount c u Y) ^ 4` commuting with `Z` implies `Y * Z = Z * Y`, and fixing `Z`
+   implies `Y * Z = 0`.
 -/
 
 import P.PureShimura.B.BoundedConjugatorPairConstruction
@@ -88,7 +119,7 @@ theorem primeToPTorsion_of_core_inputs {ι : Type} [Fintype ι] [DecidableEq ι]
     congr 1
     rw [zpow_ofNat]; ring
   have ev : ∀ (L : Module.End ℂ (weights5 ι)) (n : ℤ) Z, L = Θ * LinearMap.mulRight ℂ (G' ^ 4) ∨ L = Θ → n ≠ 0 → -2 ≤ n → n ≤ 2 →
-      L Z = ζ ^ (4 * n) • Z → Z = 0 := fun L n Z l n0 n1 hZeta e => by_contra fun z => hu ⟨_, l.imp
+      L Z = ζ ^ (4 * n) • Z → Z = 0 := fun L n Z l n0 n1 hnLeTwo e => by_contra fun z => hu ⟨_, l.imp
     (· ▸ Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 e, z⟩)
     (· ▸ Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 e, z⟩), 2 / n,
       by interval_cases n <;> simp, by simp only [← _root_.zpow_mul]; interval_cases n <;> first | rfl | contradiction⟩

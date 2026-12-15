@@ -1,7 +1,54 @@
 /- Reading edition
-Shows the span of shift and diagonal weight matrices is closed under commutators, is the
-least such subspace containing simple root shifts and transposes, and is simple when the
-index set is connected.
+P.M41664 · Bracket closure, simplicity and minimal generation of `mul_supported`
+
+Uses the shift-matrix relations of P.M45373 to analyze `𝔪 I := mul_supported A ϖ s col I`,
+writing `E v := translationSum A ϖ s col v`, `H u := weightDiagonal3 A ϖ s u`, and
+`e i := Pi.single i 1`. Retained public names shared with downstream importers are noted below.
+
+1. Diagonal isolation and commutator helpers (source lines 9–56).
+   · `comp` (11–38): if a subspace `W` is `ad`-stable under `degree4 d` for every `d ∈ 𝒟`,
+     `Z ∈ W`, and `c p q` agrees on all nonzero entries `(p, q), (p', q')` of `Z` sharing the
+     differences `d p - d q` for all `d ∈ 𝒟`, then the entrywise product `c p q * Z p q` lies
+     in `W`. Proved by strong induction on the number of nonzero entries of `Z`: applying
+     `Z ↦ [degree4 d, Z] - (d p - d q) • Z` kills the `(p, q)` entry while remaining in `W`.
+   · `commutatorComap` (39), `mem_commutatorComap_iff` (40), `commutator_swap_mem` (42), and
+     `HasLocalProductExpansion.monoElt` (43–45; retained name for Jacobi closure of `ad`-stability).
+   · `hInvol` (46; retained name: diagonal matrices commute), `eq_of_commute_diag_entry_ne_zero`
+     (47–50), and `mul_diagonal_eq_diagonal_mul` (51–55).
+
+2. Coordinate decomposition of `𝔪 I` (58–99).
+   · `commutator_mem_of_generators2` (58–61) checks `Y * Z - Z * Y ∈ W` for `Z ∈ 𝔪 I` on the
+     root-shift and simple-diagonal generators.
+   · `rep` (62–88) proves by span induction that every `Z ∈ 𝔪 I` satisfies: (a) whenever
+     `Z p q ≠ 0`, `q.1 - p.1` is `0` or a root in `I`; (b) `diagonal Z.diag` lies in the span of
+     `weightDiagonal3 A ϖ s (Pi.single i 1)` for `i ∈ I`; and (c) for every `v ≠ 0`, the slice of
+     `Z` supported on `q.1 - p.1 = v` is a scalar multiple of `translationSum A ϖ s col v`.
+   · `mem_of_shifted_mem` (89–99) reassembles a matrix `Z ∈ 𝔪 I` from its nonzero root slices.
+
+3. Bracket closure, simplicity and minimal generation (101–180).
+   Under `WeightStringData A ϖ s col`:
+   · `eq_zero_of_support_kernel2` (104–105): a vector supported in `I` with `(A *ᵥ v) i = 0` on
+     `I` is `0`, by positive definiteness of `A`.
+   · `dyadicScale` (106–107; retained name): `v ⬝ᵥ wt A ϖ p - v ⬝ᵥ wt A ϖ q = v ⬝ᵥ A *ᵥ (q.1 - p.1)`.
+   · `heightSubmodule` (108–109; retained name): `ad` of any `weightDiagonal3 A ϖ s u` preserves
+     `𝔪 I`.
+   · `mulSupported_bracket_closed` (110–122): for roots `u, v` in `I`, either `-1 ≤ v ⬝ᵥ A *ᵥ u`
+     (handled by `monoElt`) or positive definiteness forces `u = -v`, reducing `[E v, E u]` to a
+     scalar multiple of `[E v, (E v)ᵀ] = weightDiagonal3 A ϖ s v ∈ 𝔪 I`.
+   · `scaleChain` (124–166; retained name): proves `Condition (𝔪 I)` whenever `IsConnected3 A I`.
+     Non-abelianness comes from `[H (e i), E (e i)] = 2 • E (e i) ≠ 0` (127–129). For a nonzero
+     ideal `W ≤ 𝔪 I`, if any `Z ∈ W` has a nonzero entry with root difference `q.1 - p.1`, `comp`
+     with the simple `weightDiagonal3` matrices isolates `E (q.1 - p.1) ∈ W` (133–147); bracketing
+     yields a simple shift `E (e i) ∈ W`, and connectedness of `I` spreads membership to all simple
+     diagonals and all root shifts, giving `W = 𝔪 I` (148–151). Otherwise every `Z ∈ W` is diagonal
+     (155–159), so each `E (e i) * Z - Z * E (e i)` lies in `W` and is diagonal with zero diagonal,
+     forcing `E (e i)` to commute with `Z`; then `tr(H (e i) * Z) = 0` for all `i ∈ I`, and `rep`
+     gives `tr(Zᴴ * Z) = 0`, contradicting `Z ≠ 0` (160–166).
+   · `exists_local_minimal_denominator` (167–179; retained name): proves `𝔪 I` is the least
+     bracket-closed `ℂ`-subspace containing `E (e i)` and `(E (e i))ᵀ` for all `i ∈ I`, using
+     `root_induction` from P.M45373.
+
+P.M43175 and P.M67296 both import this module.
 -/
 
 import P.PureShimura.S.ShiftMatrixRootCalculus
@@ -133,13 +180,13 @@ theorem scaleChain (c : IsConnected3 A I) : Condition (mul_supported A ϖ s col 
   · obtain ⟨i, a⟩ := card_pos.1 (two_pos.trans_le c.1)
     refine ⟨_, diagWeight_mem_span (w.isAlgebraicOverCoords_single a).2, fun k => smul_ne_zero ?_ (w.shift_single_ne_zero i) (w.HasEqualityFactorization.symm.trans (sub_eq_zero.2 (k _ (shiftedX_mem_mulSupported (w.isAlgebraicOverCoords_single a)))))⟩
     simp [w.two]
-  have hShiftedMemBack : ∀ v, firstRadius A I v → translationSum A ϖ s col v ∈ W → weightDiagonal3 A ϖ s v ∈ W := fun v a b => w.shift_commutator_eq_diagWeight a ▸ commutator_swap_mem (st _ (w.shift_transpose_mem_span a) _ b)
+  have hDiagOfShift : ∀ v, firstRadius A I v → translationSum A ϖ s col v ∈ W → weightDiagonal3 A ϖ s v ∈ W := fun v a b => w.shift_commutator_eq_diagWeight a ▸ commutator_swap_mem (st _ (w.shift_transpose_mem_span a) _ b)
   have hShiftedOfPair : ∀ u v, firstRadius A I v → weightDiagonal3 A ϖ s u ∈ W → u ⬝ᵥ A *ᵥ v ≠ 0 → translationSum A ϖ s col v ∈ W := fun u v a b e =>
     (W.smul_mem_iff (Int.cast_ne_zero.2 e : ((_ : ℤ) : ℂ) ≠ 0)).1 (w.HasEqualityFactorization ▸ commutator_swap_mem (st _ (shiftedX_mem_mulSupported a) _ b))
   have hExistsSingle : ∀ Z ∈ W, ∀ p q, Z p q ≠ 0 → firstRadius A I (q.1 - p.1) → ∃ i ∈ I, translationSum A ϖ s col (Pi.single i 1) ∈ W := fun Z m p q z a => by
-    obtain ⟨hScaledBound, -, hTagCapacity⟩ := rep (le m)
-    obtain ⟨t, e⟩ := hTagCapacity (q.1 - p.1) fun z => by simpa [z] using a.1
-    have sp : ∀ p q, Z p q ≠ 0 → ∀ i ∉ I, (q.1 - p.1) i = 0 := fun p q z i n => (hScaledBound p q z).elim (congrFun · i) (·.2 i n)
+    obtain ⟨hSupportDiff, -, hRootSlice⟩ := rep (le m)
+    obtain ⟨t, e⟩ := hRootSlice (q.1 - p.1) fun z => by simpa [z] using a.1
+    have sp : ∀ p q, Z p q ≠ 0 → ∀ i ∉ I, (q.1 - p.1) i = 0 := fun p q z i n => (hSupportDiff p q z).elim (congrFun · i) (·.2 i n)
     have := comp (𝒟 := (fun i (p : s) => Pi.single i 1 ⬝ᵥ wt A ϖ p.1) '' I) (Set.forall_mem_image.2 fun i b =>
       st _ (diagWeight_mem_span (w.isAlgebraicOverCoords_single b).2)) m (fun x y => if y.1 - x.1 = q.1 - p.1 then 1 else 0) fun x y x' y' u u' k => by
         rw [sub_eq_zero.1 (w.eq_zero_of_support_kernel2 (v := y.1 - x.1 - (y'.1 - x'.1)) (fun i n => by rw [Pi.sub_apply, sp _ _ u i n, sp _ _ u' i n]; rfl)
@@ -149,12 +196,12 @@ theorem scaleChain (c : IsConnected3 A I) : Condition (mul_supported A ϖ s col 
             simpa [mulVec_sub _ (y.1 - x.1), sub_eq_zero] using this)]
     rw [e] at this
     obtain ⟨i, b, d⟩ := a.ex
-    exact ⟨i, b, hShiftedOfPair _ _ (w.isAlgebraicOverCoords_single b) (hShiftedMemBack _ a ((W.smul_mem_iff fun t0 => z (by simpa [t0] using congrFun₂ e p q)).1 this))
+    exact ⟨i, b, hShiftedOfPair _ _ (w.isAlgebraicOverCoords_single b) (hDiagOfShift _ a ((W.smul_mem_iff fun t0 => z (by simpa [t0] using congrFun₂ e p q)).1 this))
       (by rw [w.expTwoPiIDeriv, one_mul]; exact right_ne_zero_of_mul d.ne')⟩
-  have hFilterResult := (c.2 {i ∈ I | translationSum A ϖ s col (Pi.single i 1) ∈ W} (filter_subset _ _) ?_ fun i a j b z => mem_filter.2
-    ⟨b, hShiftedOfPair _ _ (w.isAlgebraicOverCoords_single b) (hShiftedMemBack _ (w.isAlgebraicOverCoords_single (mem_filter.1 a).1) (mem_filter.1 a).2) (by simpa using z)⟩).ge
-  · have hAdjointPairs := fun i a => hShiftedMemBack _ (w.isAlgebraicOverCoords_single a) (mem_filter.1 (@hFilterResult i a)).2
-    exact mulSupported_le (fun v a => let ⟨i, b, d⟩ := a.ex; hShiftedOfPair _ _ a (hAdjointPairs i b) (by simpa using right_ne_zero_of_mul d.ne')) hAdjointPairs
+  have hAllSingleMem := (c.2 {i ∈ I | translationSum A ϖ s col (Pi.single i 1) ∈ W} (filter_subset _ _) ?_ fun i a j b z => mem_filter.2
+    ⟨b, hShiftedOfPair _ _ (w.isAlgebraicOverCoords_single b) (hDiagOfShift _ (w.isAlgebraicOverCoords_single (mem_filter.1 a).1) (mem_filter.1 a).2) (by simpa using z)⟩).ge
+  · have hDiagSingleMem := fun i a => hDiagOfShift _ (w.isAlgebraicOverCoords_single a) (mem_filter.1 (@hAllSingleMem i a)).2
+    exact mulSupported_le (fun v a => let ⟨i, b, d⟩ := a.ex; hShiftedOfPair _ _ a (hDiagSingleMem i b) (by simpa using right_ne_zero_of_mul d.ne')) hDiagSingleMem
   obtain ⟨Z, m, z⟩ := (Submodule.ne_bot_iff _).1 n
   by_contra ne
   replace hExistsSingle := fun Z m p q a b => ne ((hExistsSingle Z m p q a b).imp fun _ => mem_filter.2)
@@ -179,7 +226,7 @@ theorem exists_local_minimal_denominator : IsLeast {W : Submodule ℂ (weights5 
     · exact ⟨(b i m).1, w.isAlgebraicOverCoords_single m⟩
     · rw [Pi.single_neg]
       exact ⟨(W.smul_mem_iff (n _ _)).1 (w.shiftedX_transpose ▸ (b i m).2), (w.isAlgebraicOverCoords_single m).neg2⟩
-  refine mulSupported_le (fun v => w.isAlgebraicOverCoords_induction (P := fun v => translationSum A ϖ s col v ∈ W) (fun i m c e => (z i m c e).1) fun i m c e v h k ih => ?_)
+  refine mulSupported_le (fun v => w.root_induction (P := fun v => translationSum A ϖ s col v ∈ W) (fun i m c e => (z i m c e).1) fun i m c e v h k ih => ?_)
     fun i m => w.shift_commutator_eq_diagWeight (w.isAlgebraicOverCoords_single m) ▸ a _ (b i m).1 _ (b i m).2
   have := a _ ih _ (z i m c e).1
   rwa [w.monoElt h (z i m c e).2 (by rw [w.expTwoPiIDeriv, k]), w.expTwoPiIDeriv, if_pos k, W.smul_mem_iff (n _ _)] at this

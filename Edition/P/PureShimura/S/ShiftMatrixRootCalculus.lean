@@ -1,7 +1,55 @@
 /- Reading edition
-Proves algebraic identities for signed shift matrices indexed by roots, including sign
-multiplicativity, commutators with diagonal weight matrices, products with transposes
-giving projections, and membership in the spanned Lie algebra.
+P.M45373 · Root induction and Chevalley-type calculus for signed shift matrices
+
+Builds the root and matrix-commutator toolkit on top of P.M28496. Write `E v` for the signed
+shift matrix `translationSum A ϖ s col v` and `H u` for `weightDiagonal3 A ϖ s u` (source line 27),
+the diagonal matrix `p ↦ (u ⬝ᵥ wt A ϖ p : ℂ)`.
+
+1. Signs, roots and diagonal shifts (source lines 9–47).
+   · `quintic_arith_bound` (9–10; retained name): `Even (a - b) → (-1 : ℂ) ^ a = (-1) ^ b`.
+   · `neg_one_zpow_mul_self3` (11), the cocycle factor
+     `signFactor A col v u := (-1) ^ ∑ i ∈ col, v i * (A *ᵥ u) i` (13), `signFactor_mul_self` (14),
+     and `signMatrix_add` (15–16).
+   · Root helpers `firstRadius.neg2`, `mono`, `ex` (every root in `I` has some `i ∈ I` with
+     `0 < v i * (A *ᵥ v) i`) and `sumOutside` (17–23), plus `complementSum_add` (24).
+   · Span membership `shiftedX_mem_mulSupported` (25), `diagWeight_single2` (28),
+     `diagWeight_mem_span` (29–34), the elimination rule `mulSupported_le` (35–38), and diagonal
+     commutation/commutator formulas `diagonal_mul_shift_comm` (39–43) and
+     `diagonal_commutator_shiftedX` (44–47).
+
+2. Bilinear identities and induction under `WeightStringData` (49–115).
+   · `vecMul_eq_mulVec2` (52), `dotProduct_mulVec_symm5` (53), `weight_add2` (54),
+     `expTwoPiIDeriv` (55; retained name for `v ⬝ᵥ A *ᵥ Pi.single i c = c * (A *ᵥ v) i`),
+     `mulVec_single_apply_self` (56), `exists_lattice_matrix_factorization` (57–58; retained name
+     for `(u + v) ⬝ᵥ A *ᵥ (u + v) = u ⬝ᵥ A *ᵥ u + 2 * (u ⬝ᵥ A *ᵥ v) + v ⬝ᵥ A *ᵥ v`),
+     `isRoot_add_single` (59–60), and `isAlgebraicOverCoords_single` (61; retained name for
+     `i ∈ I → firstRadius A I (Pi.single i 1)`).
+   · `indicator2` (62–71; retained name): upward induction on `s` from `0` along steps
+     `m ↦ m + Pi.single i 1` with `wt A ϖ m i = 1`, taking a counterexample minimizing `∑ i, m i`
+     and stepping down with `down2`.
+   · `two_mul_dot_weight_eq` (72–80): deduces `2 * (m ⬝ᵥ ϖ) = m ⬝ᵥ A *ᵥ m` on `s`, hence
+     `2 * (v ⬝ᵥ wt A ϖ m) = v ⬝ᵥ A *ᵥ v` whenever `m, m + v ∈ s`.
+   · `root_induction` (81–99): strong induction on `∑ i, (v i).natAbs` for roots in `I`, reducing
+     by `±Pi.single i 1` using `firstRadius.ex` and positive definiteness of `A`.
+   · `dotProduct_wt_le_one_of_root` (100–112) and `up` (113–115): for every root `v` in `I` and
+     `m ∈ s`, `m + v ∈ s ↔ v ⬝ᵥ wt A ϖ m = 1` and `-1 ≤ v ⬝ᵥ wt A ϖ m ≤ 1`.
+
+3. Commutators, transposes and nonvanishing (116–205).
+   · `signMatrix_add_shift` (116–118) and `commSign_swap` (119–134), which uses `sym`, `two` and
+     the 2-coloring `col` to prove `signFactor A col u v = (-1) ^ (u ⬝ᵥ A *ᵥ v) * signFactor A col v u`.
+   · `shiftedX_mul_shiftedX_apply` (135–142) and `monoElt` (143–154; retained name): for roots
+     `u, v` in `I` with `-1 ≤ u ⬝ᵥ A *ᵥ v`, `[E u, E v]` equals `signFactor A col v u • E (u + v)`
+     if `u ⬝ᵥ A *ᵥ v = -1` and `0` otherwise.
+   · `shiftedX_transpose` (155–160): `(E v)ᵀ = signFactor A col (-v) v • E (-v)`.
+   · `shift_mul_transpose_projections` (161–174): for a root `v` in `I`, `E v * (E v)ᵀ` and
+     `(E v)ᵀ * E v` are the projections onto `{p | v ⬝ᵥ wt A ϖ p.1 = 1}` and `-1`, and `E v * E v = 0`.
+   · `shift_commutator_eq_diagWeight` (175–181): `[E v, (E v)ᵀ] = H v`.
+   · `HasEqualityFactorization` (182–183; retained name): `[H u, E v] = (u ⬝ᵥ A *ᵥ v : ℂ) • E v`.
+   · `shift_transpose_mem_span` (184), `shift_single_apply` (185–189: simple shifts have entries
+     `0` or `1`), `exists_mem_wt_apply_eq_one` (190–202: propagated from `ϖ ≠ 0` by `con`), and
+     `shift_single_ne_zero` (203–205).
+
+P.M41664 uses these relations to prove bracket closure, simplicity and minimal generation.
 -/
 
 import P.PureShimura.C.CartanModelLieAlgebraStatements
@@ -84,7 +132,7 @@ theorem two_mul_dot_weight_eq (a : m ∈ s) (b : m + v ∈ s) : 2 * (v ⬝ᵥ wt
   rw [w.exists_lattice_matrix_factorization, add_dotProduct, w.dotProduct_mulVec_symm5 m v] at this
   rw [wt, w.vecMul_eq_mulVec2, dotProduct_sub]
   linarith [k _ a]
-theorem isAlgebraicOverCoords_induction {P : IntVector r → Prop} (z : ∀ i ∈ I, ∀ c, c = 1 ∨ c = -1 → P (Pi.single i c)) (h : ∀ i ∈ I, ∀ c, c = 1 ∨ c = -1 →
+theorem root_induction {P : IntVector r → Prop} (z : ∀ i ∈ I, ∀ c, c = 1 ∨ c = -1 → P (Pi.single i c)) (h : ∀ i ∈ I, ∀ c, c = 1 ∨ c = -1 →
     ∀ v, firstRadius A I v → c * (A *ᵥ v) i = -1 → P v → P (v + Pi.single i c)) (a : firstRadius A I v) : P v := by
   induction e : ∑ i, (v i).natAbs using Nat.strong_induction_on generalizing v with | _ n ih => ?_
   obtain ⟨i, b, p⟩ := a.ex
@@ -103,11 +151,11 @@ theorem isAlgebraicOverCoords_induction {P : IntVector r → Prop} (z : ∀ i �
     rcases c1 with rfl | rfl <;> omega
   · by_cases q : j = i
     exacts [by simpa [q] using hNatAbsLt.le, by simp [q]]
-theorem dotProduct_wt_le_one_of_algebraic (h : firstRadius A I v) : ∀ m ∈ s, v ⬝ᵥ wt A ϖ m ≤ 1 ∧ (v ⬝ᵥ wt A ϖ m = 1 → m + v ∈ s) := by
+theorem dotProduct_wt_le_one_of_root (h : firstRadius A I v) : ∀ m ∈ s, v ⬝ᵥ wt A ϖ m ≤ 1 ∧ (v ⬝ᵥ wt A ϖ m = 1 → m + v ∈ s) := by
   have z : ∀ i c, c = 1 ∨ c = -1 → ∀ m ∈ s, c * wt A ϖ m i ≤ 1 ∧ (c * wt A ϖ m i = 1 → m + Pi.single i c ∈ s) := fun i c a m b => by
     have := abs_le.1 (w.rowSchedule m b i)
     exact ⟨by rcases a with rfl | rfl <;> omega, fun e => (by rcases a with rfl | rfl <;> omega : wt A ϖ m i = c) ▸ w.hStepMem m b i⟩
-  refine w.isAlgebraicOverCoords_induction (P := fun v => ∀ m ∈ s, v ⬝ᵥ wt A ϖ m ≤ 1 ∧ (v ⬝ᵥ wt A ϖ m = 1 → m + v ∈ s))
+  refine w.root_induction (P := fun v => ∀ m ∈ s, v ⬝ᵥ wt A ϖ m ≤ 1 ∧ (v ⬝ᵥ wt A ϖ m = 1 → m + v ∈ s))
     (fun i _ c a => by simpa only [single_dotProduct] using z i c a) (fun i _ c a v _ e ih m b => ?_) h
   rw [add_dotProduct, single_dotProduct]
   have k := ih m b
@@ -117,8 +165,8 @@ theorem dotProduct_wt_le_one_of_algebraic (h : firstRadius A I v) : ∀ m ∈ s,
     exact ⟨by omega, fun t => this.2 (by omega)⟩
   · exact ⟨by omega, fun t => add_assoc m _ _ ▸ (z i c a _ (k.2 (by omega))).2 (by rw [w.weight_add2, Pi.sub_apply, mul_sub]; omega)⟩
 theorem up (h : firstRadius A I v) (a : m ∈ s) : (m + v ∈ s ↔ v ⬝ᵥ wt A ϖ m = 1) ∧ -1 ≤ v ⬝ᵥ wt A ϖ m ∧ v ⬝ᵥ wt A ϖ m ≤ 1 :=
-  ⟨⟨fun b => by have := w.two_mul_dot_weight_eq a b; rw [h.1] at this; omega, (w.dotProduct_wt_le_one_of_algebraic h m a).2⟩,
-    by have := (w.dotProduct_wt_le_one_of_algebraic h.neg2 m a).1; rw [neg_dotProduct] at this; omega, (w.dotProduct_wt_le_one_of_algebraic h m a).1⟩
+  ⟨⟨fun b => by have := w.two_mul_dot_weight_eq a b; rw [h.1] at this; omega, (w.dotProduct_wt_le_one_of_root h m a).2⟩,
+    by have := (w.dotProduct_wt_le_one_of_root h.neg2 m a).1; rw [neg_dotProduct] at this; omega, (w.dotProduct_wt_le_one_of_root h m a).1⟩
 theorem signMatrix_add_shift : signMatrix A ϖ col v (m + u) = signMatrix A ϖ col v m * signFactor A col v u := by
   rw [signMatrix, signMatrix, signFactor, ← zpow_add₀ (by norm_num)]
   exact quintic_arith_bound ⟨-∑ i ∈ col, v i * (A *ᵥ u) i, by simp only [w.weight_add2, Pi.sub_apply, mul_sub, sum_sub_distrib]; ring⟩
@@ -151,9 +199,9 @@ theorem monoElt (a : firstRadius A I u) (b : firstRadius A I v) (c : -1 ≤ u �
   by_cases e : q.1 = p.1 + (u + v)
   · have := w.two_mul_dot_weight_eq p.2 (e ▸ q.2)
     obtain ⟨a1, a2, a3⟩ := w.up a p.2
-    obtain ⟨hScaledLe, hTagCapacity, hIndexCard⟩ := w.up b p.2
+    obtain ⟨hvMemIff, hvDotGe, hvDotLe⟩ := w.up b p.2
     rw [w.exists_lattice_matrix_factorization, a.1, b.1, add_dotProduct] at this
-    simp only [Matrix.sub_apply, w.shiftedX_mul_shiftedX_apply, a1, hScaledLe, add_comm v u, w.commSign_swap (u := u) (v := v), Matrix.smul_apply, smul_eq_mul]
+    simp only [Matrix.sub_apply, w.shiftedX_mul_shiftedX_apply, a1, hvMemIff, add_comm v u, w.commSign_swap (u := u) (v := v), Matrix.smul_apply, smul_eq_mul]
     obtain h | h : u ⬝ᵥ A *ᵥ v = -1 ∨ u ⬝ᵥ A *ᵥ v = 0 := by omega
     all_goals simp only [h]; split_ifs <;> first | omega | contradiction | simp
   · simp only [Matrix.sub_apply, w.shiftedX_mul_shiftedX_apply, add_comm v u]
