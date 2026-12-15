@@ -12,7 +12,7 @@ import Integration.LowWeightProjection
 import P.M68730
 import P.M16142
 import Integration.TranslatedSpan
-import P.M76083
+import Integration.GridShifts
 import P.M55470
 import P.M76110
 import P.M75652
@@ -39,7 +39,9 @@ scale, height, slab and box bounds from the standalone translation.
 Integration.LocalArithmetic supplies local division and congruence transfer.
 Integration.TranslatedSpan turns common vanishing into a span inclusion.
 Integration.LowWeightProjection supplies lift length bounds and the
-vanishing of low-weight projections. The other inputs come from project 11.
+vanishing of low-weight projections. Integration.GridShifts proves the
+monomial shift law and invertibility for constant coefficient one.
+The other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -56,7 +58,6 @@ open w439130.w873140 renaming
   w150068 → traceOfCellSets,               -- P.M55470, line 64
   w825460 → assembleApproximateLifts,      -- P.M73290, line 232
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
-  w227058 → monomialShiftAndUnits,         -- P.M76083, line 213
   w295783 → constructCoefficientProjections, -- P.M76710, line 335
   w006023 → liftWeightBounds,              -- P.M83101, line 74
   w951539 → liftThresholdBounds,           -- P.M16142, line 90
