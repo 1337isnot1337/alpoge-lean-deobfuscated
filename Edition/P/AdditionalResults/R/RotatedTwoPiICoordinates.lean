@@ -27,13 +27,13 @@ theorem twoPiI_third_mul_coords (e : ℂ) : (-(twoPiI / 3) * e).im = -(2 * Real.
 
 theorem budget (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
     widthBound z ≠ 0 ∧ eisensteinFour z ≠ 0 ∧ complex_rho_grade_two_blocks z ≠ 0 ∧ complex_rho_grade_two_blocks z * seq2 z = 1 ∧ widthBound z * hComp10 z * seq2 z = eisensteinSix z / eisensteinFour z ∧
-    9 / 10 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ≤ ‖widthBound z‖ ∧ ‖widthBound z‖ ≤ 11 / 10 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ∧
-    4 / 5 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 2 ≤ ‖seq2 z‖ ∧ ‖seq2 z‖ ≤ 13 / 10 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 2 ∧
-    ‖hParam3 z - 1‖ ≤ 120 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6 ∧ ‖eisensteinSix z / eisensteinFour z - 1‖ ≤ 3800 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6 ∧
-    ‖widthBound z * (taggedConsistencyRows z - hComp10 z * seq2 z)‖ ≤ 4000 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6 := by
+    9 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ ‖widthBound z‖ ∧ ‖widthBound z‖ ≤ 11 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ∧
+    4 / 5 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 2 ≤ ‖seq2 z‖ ∧ ‖seq2 z‖ ≤ 13 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 2 ∧
+    ‖hParam3 z - 1‖ ≤ 120 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ∧ ‖eisensteinSix z / eisensteinFour z - 1‖ ≤ 3800 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ∧
+    ‖widthBound z * (taggedConsistencyRows z - hComp10 z * seq2 z)‖ ≤ 4000 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 := by
   obtain ⟨a1, a2, a3, s1, s2, -⟩ := exists_scheme_bound_of_orthogonality h0 h
   have q := norm_q_sixth_pow_six_le h
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ with hE
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ with hE
   have hEPos : 0 < E := norm_pos_iff.2 (Complex.exp_ne_zero _)
   have s0 : widthBound z ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) s1)
   have hEPowNonneg : 0 ≤ E ^ 6 := by positivity

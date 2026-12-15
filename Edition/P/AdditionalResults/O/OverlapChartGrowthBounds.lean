@@ -127,11 +127,11 @@ theorem constrainedValue_mobius_bound (θ : (Fin 3 → ℚ) → Fin 3 → ℚ) {
 theorem discriminant_branch_decay {n : ℕ} (P : UpperHalfPlaneParametrization n) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ upperHalf, ∀ j : Fin n,
       ‖discriminantFn (P.β u j)‖ ≤ C * Real.exp (-2 * Real.pi * ((P.e j : ℝ) * u.im)) := by
-  obtain ⟨C, hC⟩ := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.2.2.1 P.hyPos P.hBoundPos
+  obtain ⟨C, hC⟩ := ModularUnlikelyIntersections.J.jInvariantProperties.2.2.1 P.hyPos P.hBoundPos
   refine ⟨max C 0, le_max_right _ _, fun u hu j => ?_⟩
   have hb := ModularUnlikelyIntersections.P.SectorCovers.sector_mem_upper P hu j
   have hPointEstimate := ModularUnlikelyIntersections.P.SectorCovers.lower_bound_le_beta_im P hu j
-  have hφ := P.hBoundSpec j (hIdem4 u) (ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu)
+  have hφ := P.hBoundSpec j (expTwoPiI u) (ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu)
   let τ : UpperHalfPlane := ⟨P.β u j, hb⟩
   have hΔ : discriminantFn (P.β u j) = ModularForm.discriminant τ := by
     simp only [discriminantFn]
@@ -153,8 +153,8 @@ theorem discriminant_branch_decay {n : ℕ} (P : UpperHalfPlaneParametrization n
 
 theorem norm_branch_le {n : ℕ} (P : UpperHalfPlaneParametrization n) {u : ℂ} (hu : u ∈ upperHalf) (j : Fin n) :
     ‖P.β u j‖ ≤ (P.e j : ℝ) * ‖u‖ + |P.B| := by
-  have h := P.bound j (hIdem4 u) (ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu)
-  calc ‖P.β u j‖ ≤ ‖(P.e j : ℂ) * u‖ + ‖P.φ j (hIdem4 u)‖ := norm_add_le _ _
+  have h := P.bound j (expTwoPiI u) (ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu)
+  calc ‖P.β u j‖ ≤ ‖(P.e j : ℂ) * u‖ + ‖P.φ j (expTwoPiI u)‖ := norm_add_le _ _
     _ ≤ (P.e j : ℝ) * ‖u‖ + |P.B| := by
         rw [norm_mul, Complex.norm_natCast]
         gcongr

@@ -77,41 +77,41 @@ theorem q_expansion_truncation : ModularUnlikelyIntersections.A.QExpansionTrunca
   · intro u hu
     set M := ‖taylorCoeffMatrix K g w‖ with hM
     have hhead : truncatedExponentialPolynomial K g w u = ∑ i : Fin (δ + 1),
-        u ^ (i : ℕ) * ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * hIdem4 u ^ k := by
+        u ^ (i : ℕ) * ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * expTwoPiI u ^ k := by
       simp only [truncatedExponentialPolynomial, truncatedQExpansion, taylorCoeffMatrix, expTwoPiI_nat_mul2]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [← Fin.sum_univ_eq_sum_range (fun k => taylorCoeff k (coeffCombination g w i) 0 * hIdem4 u ^ k), Finset.mul_sum]
+      rw [← Fin.sum_univ_eq_sum_range (fun k => taylorCoeff k (coeffCombination g w i) 0 * expTwoPiI u ^ k), Finset.mul_sum]
       exact Finset.sum_congr rfl (fun k _ => by ring)
     have hDiffSum : polyQCombination g w u - truncatedExponentialPolynomial K g w u = ∑ i : Fin (δ + 1), u ^ (i : ℕ) *
-        (coeffCombination g w i (hIdem4 u) - ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * hIdem4 u ^ k) := by
+        (coeffCombination g w i (expTwoPiI u) - ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * expTwoPiI u ^ k) := by
       rw [polyQCombination_eq_sum, hhead, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl (fun i _ => by ring)
     have hi : ∀ i : Fin (δ + 1), ‖u ^ (i : ℕ) *
-        (coeffCombination g w i (hIdem4 u) - ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * hIdem4 u ^ k)‖ ≤
-        2 * K0 * 2 ^ (K + 1) * M * ‖hIdem4 u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ := by
+        (coeffCombination g w i (expTwoPiI u) - ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * expTwoPiI u ^ k)‖ ≤
+        2 * K0 * 2 ^ (K + 1) * M * ‖expTwoPiI u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ := by
       intro i
       have hc : ∀ l ≤ K, ‖taylorCoeff l (fun q => ∑ j, w i j * g j q) 0‖ ≤ M := by
         intro l hl
         have h1 : ‖taylorCoeffMatrix K g w ⟨l, by omega⟩ i‖ ≤ ‖taylorCoeffMatrix K g w ⟨l, by omega⟩‖ := norm_le_pi_norm _ i
         have h2 : ‖taylorCoeffMatrix K g w ⟨l, by omega⟩‖ ≤ M := norm_le_pi_norm _ _
         exact le_trans h1 h2
-      have hr := (hS (w i)).2 M (norm_nonneg _) hc (hIdem4 u) hu
+      have hr := (hS (w i)).2 M (norm_nonneg _) hc (expTwoPiI u) hu
       have hu1 : ‖u‖ ^ (i : ℕ) ≤ (1 + ‖u‖) ^ δ := by
         calc ‖u‖ ^ (i : ℕ) ≤ (1 + ‖u‖) ^ (i : ℕ) := by gcongr; linarith
           _ ≤ (1 + ‖u‖) ^ δ := pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
       rw [norm_mul, norm_pow]
-      calc ‖u‖ ^ (i : ℕ) * ‖coeffCombination g w i (hIdem4 u) -
-            ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * hIdem4 u ^ k‖
-          ≤ (1 + ‖u‖) ^ δ * (2 * (K0 * M) * (2 * ‖hIdem4 u‖) ^ (K + 1)) :=
+      calc ‖u‖ ^ (i : ℕ) * ‖coeffCombination g w i (expTwoPiI u) -
+            ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * expTwoPiI u ^ k‖
+          ≤ (1 + ‖u‖) ^ δ * (2 * (K0 * M) * (2 * ‖expTwoPiI u‖) ^ (K + 1)) :=
             mul_le_mul hu1 hr (norm_nonneg _) (by positivity)
-        _ = 2 * K0 * 2 ^ (K + 1) * M * ‖hIdem4 u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ := by ring
+        _ = 2 * K0 * 2 ^ (K + 1) * M * ‖expTwoPiI u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ := by ring
     rw [hDiffSum]
     calc ‖∑ i : Fin (δ + 1), u ^ (i : ℕ) *
-          (coeffCombination g w i (hIdem4 u) - ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * hIdem4 u ^ k)‖
-        ≤ ∑ i : Fin (δ + 1), 2 * K0 * 2 ^ (K + 1) * M * ‖hIdem4 u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ :=
+          (coeffCombination g w i (expTwoPiI u) - ∑ k ∈ Finset.range (K + 1), taylorCoeff k (coeffCombination g w i) 0 * expTwoPiI u ^ k)‖
+        ≤ ∑ i : Fin (δ + 1), 2 * K0 * 2 ^ (K + 1) * M * ‖expTwoPiI u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ :=
           le_trans (norm_sum_le _ _) (Finset.sum_le_sum (fun i _ => hi i))
-      _ = (δ + 1) * (2 * K0 * 2 ^ (K + 1)) * M * ‖hIdem4 u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ := by
+      _ = (δ + 1) * (2 * K0 * 2 ^ (K + 1)) * M * ‖expTwoPiI u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           push_cast
           ring
@@ -122,7 +122,7 @@ theorem q_expansion_truncation : ModularUnlikelyIntersections.A.QExpansionTrunca
     have h0 : ∀ l ≤ K, taylorCoeff l (fun q => ∑ j, w i j * g j q) 0 = 0 := by
       intro l hl
       exact congrFun (congrFun he ⟨l, by omega⟩) i
-    have := (hS (w i)).1 h0 (hIdem4 u) (expTwoPiI_mem_ball hu)
+    have := (hS (w i)).1 h0 (expTwoPiI u) (expTwoPiI_mem_ball hu)
     simp only [coeffCombination]
     rw [this, mul_zero]
 

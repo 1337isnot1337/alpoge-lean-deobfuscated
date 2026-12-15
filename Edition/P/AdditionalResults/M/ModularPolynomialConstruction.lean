@@ -121,7 +121,7 @@ theorem modular_poly_coeff_eval (n : ℕ) (τ : ℍ) (i : ℕ) :
   simp only [Polynomial.coeff_map, Polynomial.coe_evalRingHom, Polynomial.coeff_mul_C] at this
   exact this
 
-theorem j_surjective2 (x : ℂ) : ∃ τ : ℍ, ModularUnlikelyIntersections.jScaled τ = x := ModularUnlikelyIntersections.J.siegel_action_properties x
+theorem j_surjective2 (x : ℂ) : ∃ τ : ℍ, ModularUnlikelyIntersections.jScaled τ = x := ModularUnlikelyIntersections.J.jScaled_surjective x
 
 theorem leading_coeff_const (n : ℕ) : ∃ c : ℂ, c ≠ 0 ∧ (constrainedValue n).coeff (Nat.card (BoundedFormData n)) = Polynomial.C c := by
   set p := (constrainedValue n).coeff (Nat.card (BoundedFormData n))
@@ -164,7 +164,7 @@ theorem modular_poly_zero_iff_related (n : ℕ) (x y : ℂ) :
     fun τ => pow_ne_zero _ (discriminant_ne_zero τ)
   constructor
   · intro h
-    obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.siegel_action_properties x
+    obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.jScaled_surjective x
     rw [evalEval_modularPoly, div_eq_zero_iff, or_iff_left (hΔ τ), modularNormPoly_eval_eq_zero_iff] at h
     obtain ⟨γ, hγ⟩ := h
     refine ⟨γ⁻¹ • τ, scaleMatReal n • (γ⁻¹ • τ), ?_, ?_, hγ.symm⟩

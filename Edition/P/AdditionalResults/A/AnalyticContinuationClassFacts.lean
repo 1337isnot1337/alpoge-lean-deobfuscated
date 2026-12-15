@@ -69,13 +69,13 @@ theorem arithmeticAction_differentiableOn {n : ℕ} (γ : Fin n → SL(2, ℤ)) 
   intro k
   exact (changeCoordinates_differentiableAt (γ k) (Set.mem_univ_pi.1 hz k)).comp z (differentiableAt_apply k z)
 
-theorem differentiable_exp_two_pi_i : Differentiable ℂ hIdem4 := fun u => by unfold hIdem4; fun_prop
+theorem differentiable_exp_two_pi_i : Differentiable ℂ expTwoPiI := fun u => by unfold expTwoPiI; fun_prop
 
 theorem branch_differentiableAt {n : ℕ} (P : UpperHalfPlaneParametrization n) {u : ℂ} (hu : u ∈ upperHalf) (k : Fin n) :
     DifferentiableAt ℂ (fun u => P.β u k) u := by
-  have h1 : DifferentiableAt ℂ (P.φ k) (hIdem4 u) :=
+  have h1 : DifferentiableAt ℂ (P.φ k) (expTwoPiI u) :=
     (P.diff k).differentiableAt (isOpen_ball.mem_nhds (ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu))
-  show DifferentiableAt ℂ (fun u => (P.e k : ℂ) * u + P.φ k (hIdem4 u)) u
+  show DifferentiableAt ℂ (fun u => (P.e k : ℂ) * u + P.φ k (expTwoPiI u)) u
   exact (differentiableAt_id.const_mul _).add (h1.comp u (differentiable_exp_two_pi_i u))
 
 theorem actedBranch_differentiableAt {n : ℕ} (γ : Fin n → SL(2, ℤ)) (P : UpperHalfPlaneParametrization n) {u : ℂ} (hu : u ∈ upperHalf) :

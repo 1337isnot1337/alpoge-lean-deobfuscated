@@ -212,7 +212,7 @@ theorem quartic_bound_of_log_estimate (X y C1 P Z C : ℝ) (hy : 0 < y) (hXEq12 
   exact pow_le_pow_left₀ htNonneg htLeZ 4
 
 theorem cm_height_bound_proof : CMDiscriminantBound := by
-  obtain ⟨-, -, -, -, -, hHermitianBound, C1, hBound⟩ := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point
+  obtain ⟨-, -, -, -, -, hHermitianBound, C1, hBound⟩ := ModularUnlikelyIntersections.J.jInvariantProperties
   refine ⟨1 + 2 * |hHermitianBound| + |C1|, by positivity, ?_⟩
   intro A B hA hU hFirstFamily hF0 tauPoint b c hMem102 hq hj0 hsq
   obtain ⟨r, hrSpec3, hRSq3⟩ := hsq

@@ -16,7 +16,7 @@ open UpperHalfPlane Metric
 
 noncomputable section
 
-def hIdem4 (u : ℂ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * u)
+def expTwoPiI (u : ℂ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * u)
 
 def upperHalf : Set ℂ := {u | 0 < u.im}
 
@@ -40,7 +40,7 @@ structure UpperHalfPlaneParametrization (n : ℕ) where
   hBoundSpec : ∀ k, ∀ q ∈ ball (0 : ℂ) 1, hyPos ≤ (φ k q).im
 
 def UpperHalfPlaneParametrization.β {n : ℕ} (P : UpperHalfPlaneParametrization n) (u : ℂ) : Fin n → ℂ :=
-  fun k => (P.e k : ℂ) * u + P.φ k (hIdem4 u)
+  fun k => (P.e k : ℂ) * u + P.φ k (expTwoPiI u)
 
 def commonZeros {n : ℕ} (G : Finset (MvPolynomial (Fin n) ℂ)) : Set (Fin n → ℂ) :=
   {x | ∀ F ∈ G, MvPolynomial.eval x F = 0}
@@ -137,18 +137,18 @@ def unitCombination : Prop :=
         ∀ x : ℂ, x ∈ F → IsCM2 x →
           ∃ N : ℕ, 2 ≤ N ∧ (N : ℝ) ≤ c * (Module.finrank ℚ F : ℝ) ^ κ ∧ IsModularRelated N x x
 
-theorem norm_expTwoPiI2 (u : ℂ) : ‖hIdem4 u‖ = Real.exp (-2 * Real.pi * u.im) := by
-  unfold hIdem4
+theorem norm_expTwoPiI2 (u : ℂ) : ‖expTwoPiI u‖ = Real.exp (-2 * Real.pi * u.im) := by
+  unfold expTwoPiI
   rw [Complex.norm_exp]
   congr 1
   simp [Complex.mul_re, Complex.mul_im]
 
-theorem expTwoPiI_add_one (u : ℂ) : hIdem4 (u + 1) = hIdem4 u := by
-  unfold hIdem4
+theorem expTwoPiI_add_one (u : ℂ) : expTwoPiI (u + 1) = expTwoPiI u := by
+  unfold expTwoPiI
   rw [mul_add, Complex.exp_add, mul_one, Complex.exp_two_pi_mul_I, mul_one]
 
-theorem expTwoPiI_eq_qParam (u : ℂ) : hIdem4 u = Function.Periodic.qParam 1 u := by
-  unfold hIdem4 Function.Periodic.qParam
+theorem expTwoPiI_eq_qParam (u : ℂ) : expTwoPiI u = Function.Periodic.qParam 1 u := by
+  unfold expTwoPiI Function.Periodic.qParam
   congr 1
   push_cast
   ring

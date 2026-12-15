@@ -59,12 +59,12 @@ theorem changeCoordinates_continuousOn (g : SL(2, ℤ)) : ContinuousOn (ModularU
 
 theorem branch_continuousOn {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalfPlaneParametrization n) (k : Fin n) :
     ContinuousOn (fun u => P.β u k) ModularUnlikelyIntersections.upperHalf := by
-  have hee : Continuous ModularUnlikelyIntersections.hIdem4 := by
-    unfold ModularUnlikelyIntersections.hIdem4
+  have hee : Continuous ModularUnlikelyIntersections.expTwoPiI := by
+    unfold ModularUnlikelyIntersections.expTwoPiI
     fun_prop
-  have h2 : ContinuousOn (fun u => P.φ k (ModularUnlikelyIntersections.hIdem4 u)) ModularUnlikelyIntersections.upperHalf :=
+  have h2 : ContinuousOn (fun u => P.φ k (ModularUnlikelyIntersections.expTwoPiI u)) ModularUnlikelyIntersections.upperHalf :=
     (P.diff k).continuousOn.comp hee.continuousOn (fun u hu => ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu)
-  show ContinuousOn (fun u => (P.e k : ℂ) * u + P.φ k (ModularUnlikelyIntersections.hIdem4 u)) ModularUnlikelyIntersections.upperHalf
+  show ContinuousOn (fun u => (P.e k : ℂ) * u + P.φ k (ModularUnlikelyIntersections.expTwoPiI u)) ModularUnlikelyIntersections.upperHalf
   exact (by fun_prop : Continuous fun u : ℂ => (P.e k : ℂ) * u).continuousOn.add h2
 
 theorem actedBranch_continuousOn {n : ℕ} (γ : Fin n → SL(2, ℤ)) (P : ModularUnlikelyIntersections.UpperHalfPlaneParametrization n) (i : Fin n) :

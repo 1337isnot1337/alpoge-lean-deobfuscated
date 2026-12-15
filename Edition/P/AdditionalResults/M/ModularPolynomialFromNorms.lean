@@ -298,7 +298,7 @@ theorem modular_polynomial_exists_proof : ModularUnlikelyIntersections.J.Modular
       fun τ => pow_ne_zero _ (discriminant_ne_zero τ)
     constructor
     · intro h
-      obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.siegel_action_properties x
+      obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.jScaled_surjective x
       rw [evalEval_modularPoly, div_eq_zero_iff, or_iff_left (hΔ τ), modularNormPoly_eval_eq_zero_iff] at h
       obtain ⟨γ, hγ⟩ := h
       refine ⟨γ⁻¹ • τ, scaleMatReal n • (γ⁻¹ • τ), diagScaleR_smul n _, ?_, hγ.symm⟩

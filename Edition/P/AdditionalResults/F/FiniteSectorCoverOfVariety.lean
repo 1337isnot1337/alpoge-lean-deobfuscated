@@ -14,7 +14,7 @@ namespace ModularUnlikelyIntersections.P
 open Filter Topology UpperHalfPlane Metric SectorCovers
 open scoped MatrixGroups Modular
 
-theorem finite_sector_cover_of_covers (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds) (hCover38 : hProductNonneg2) : hFirstProduct2 := by
+theorem finite_sector_cover_of_covers (hJ1 : JInvariantProperties) (hJ2 : JSurjective) (hCover38 : LocalCurveParametrizations) : FiniteCurveCover := by
   classical
   intro n V ⟨i, hi⟩
   obtain ⟨Y, hY2, hYSpec14, hYProperty3, hYBound19, -⟩ := hCover38.2 n V i hi

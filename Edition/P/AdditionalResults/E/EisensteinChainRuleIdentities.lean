@@ -34,7 +34,7 @@ theorem exists_analytic_parametrization {K σ : Type} [Field K] [Algebra K ℂ] 
   have hle : IntermediateField.adjoin K (Set.range P) ≤ (IntermediateField.adjoin (IntermediateField.adjoin K
       ((fun j => P (e j)) '' (Finset.univ : Finset (Fin (Fintype.card I))))) (Set.range P)).restrictScalars K :=
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin _ _)
-  let θ : IntermediateField.adjoin K (Set.range P) →+* CoordPolynomial := η.comp (IntermediateField.inclusion hle).toRingHom
+  let θ : IntermediateField.adjoin K (Set.range P) →+* analyticGerms := η.comp (IntermediateField.inclusion hle).toRingHom
   choose g g1 g2 using fun f => (θ f).2
   let v : σ → IntermediateField.adjoin K (Set.range P) := fun k => ⟨P k, IntermediateField.subset_adjoin _ _ ⟨k, rfl⟩⟩
   refine ⟨fun k => g (v k), fun k => ⟨g1 _, (congrArg Germ.value (g2 _)).trans (hEtaAdjoin _)⟩, fun i => ?_, fun F hF => ?_⟩
@@ -42,7 +42,7 @@ theorem exists_analytic_parametrization {K σ : Type} [Field K] [Algebra K ℂ] 
     have h4 : θ (v (e j)) = _ := ((congrArg η (Subtype.ext rfl)).trans (hEtaSpec _)).trans (h2 ⟨j, Finset.mem_univ j⟩)
     exact Germ.coe_eq.1 ((g2 _).trans (congrArg Subtype.val h4))
   · have h4 : eval₂ (algebraMap K _) v F = 0 := Subtype.ext ((comp_aeval_apply v (IntermediateField.val _) F).trans hF)
-    have h5 := eval₂_comp_left (CoordPolynomial.subtype.comp θ) (algebraMap K _) v F
+    have h5 := eval₂_comp_left (analyticGerms.subtype.comp θ) (algebraMap K _) v F
     rw [h4, map_zero] at h5
     refine Germ.coe_eq.1 ((coe_aeval_eq_eval_germ _ F).trans (Eq.trans ?_ h5.symm))
     congr 1

@@ -279,17 +279,17 @@ theorem standard_interpretation_holds (hChartData3 : ModularFiniteness.Z.ramanuj
       simp [Real.pi_ne_zero, Complex.I_ne_zero]
     exact div_ne_zero (mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr c0) (pow_ne_zero _ h4)) h6) hDiscNe6
   · intro x
-    obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.siegel_action_properties x
+    obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.jScaled_surjective x
     obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ
     refine ⟨((g • τ : ℍ) : ℂ), ⟨(g • τ).coe_im_pos, hg.2, ?_⟩, ?_⟩
     · have h1 := hg.1
       rw [Complex.normSq_eq_norm_sq] at h1
       nlinarith [norm_nonneg ((g • τ : ℍ) : ℂ)]
     · rw [ModularUnlikelyIntersections.jComplex, ofComplex_apply]
-      exact (ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.2.1 g τ).1.trans hτ
+      exact (ModularUnlikelyIntersections.J.jInvariantProperties.2.1 g τ).1.trans hτ
   · intro z _
     exact discriminant_ne_zero _
-  · exact ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.1.2
+  · exact ModularUnlikelyIntersections.J.jInvariantProperties.1.2
   · intro z hz e
     have hz' : 0 < z.im := hz
     have hImPos : 0 < (z + e).im := by simpa using hz'
@@ -298,7 +298,7 @@ theorem standard_interpretation_holds (hChartData3 : ModularFiniteness.Z.ramanuj
       rw [ofComplex_apply_of_im_pos hImPos, modular_T_zpow_smul, coe_vadd, ofComplex_apply_of_im_pos hz']
       simp [add_comm]
     show discriminant (ofComplex (z + e)) = discriminant (ofComplex z)
-    rw [hTranslate, (ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.2.1 _ _).2]
+    rw [hTranslate, (ModularUnlikelyIntersections.J.jInvariantProperties.2.1 _ _).2]
     simp [ModularGroup.coe_T_zpow]
 
 end EffectiveZilberPink

@@ -49,9 +49,9 @@ theorem norm_divisor_series_le (k : ℕ) (hk : k ≤ 5) (q : ℂ) (hq : ‖q‖ 
   rw [← div_eq_mul_inv, div_le_iff₀ h2]
   nlinarith
 
-theorem q_norm_le2 (z : ℂ) (hz : 7 / 10 ≤ z.im) : ‖ModularUnlikelyIntersections.hIdem4 z‖ ≤ 1 / 80 := by
-  have e : ‖ModularUnlikelyIntersections.hIdem4 z‖ = Real.exp (-(2 * Real.pi * z.im)) := by
-    unfold ModularUnlikelyIntersections.hIdem4
+theorem q_norm_le2 (z : ℂ) (hz : 7 / 10 ≤ z.im) : ‖ModularUnlikelyIntersections.expTwoPiI z‖ ≤ 1 / 80 := by
+  have e : ‖ModularUnlikelyIntersections.expTwoPiI z‖ = Real.exp (-(2 * Real.pi * z.im)) := by
+    unfold ModularUnlikelyIntersections.expTwoPiI
     rw [Complex.norm_exp]; congr 1; simp
   have hpi := Real.pi_gt_d4
   have h12 : Real.exp (-(2 * Real.pi * z.im)) ≤ Real.exp (-(4 + 398 / 1000)) := by
@@ -67,9 +67,9 @@ theorem q_norm_le2 (z : ℂ) (hz : 7 / 10 ≤ z.im) : ‖ModularUnlikelyIntersec
   calc ((1 / 80)⁻¹ : ℝ) ≤ (2718 / 1000) ^ 4 * (1 + 398 / 1000 + (398 / 1000) ^ 2 / 2) := by norm_num
     _ ≤ Real.exp 1 ^ 4 * Real.exp (398 / 1000) := by gcongr
 
-theorem E2_q_expansion (τ : ℍ) : E2 τ = 1 - 24 * sigmaSeries 1 (ModularUnlikelyIntersections.hIdem4 τ) := E2_eq_tsum_cexp τ
+theorem E2_q_expansion (τ : ℍ) : E2 τ = 1 - 24 * sigmaSeries 1 (ModularUnlikelyIntersections.expTwoPiI τ) := E2_eq_tsum_cexp τ
 
-theorem eisenstein_four_q_expansion (τ : ℍ) : E₄ τ = 1 + 240 * sigmaSeries 3 (ModularUnlikelyIntersections.hIdem4 τ) := by
+theorem eisenstein_four_q_expansion (τ : ℍ) : E₄ τ = 1 + 240 * sigmaSeries 3 (ModularUnlikelyIntersections.expTwoPiI τ) := by
   have h : E₄ τ = _ := EisensteinSeries.q_expansion_bernoulli (k := 4) (by norm_num) ⟨2, rfl⟩ τ
   have hc := EisensteinSeries.E_qExpansion_coeff (k := 4) (by norm_num) ⟨2, rfl⟩ 1
   have h1 : (PowerSeries.coeff 1) (qExpansion 1 ⇑E₄) = 240 := E₄_qExpansion_coeff_one
@@ -77,12 +77,12 @@ theorem eisenstein_four_q_expansion (τ : ℍ) : E₄ τ = 1 + 240 * sigmaSeries
   rw [h1] at hc
   norm_num at hc
   have hs : (∑' n : ℕ+, ((ArithmeticFunction.sigma (4 - 1) (n : ℕ) : ℕ) : ℂ) *
-      Complex.exp (2 * Real.pi * Complex.I * (τ : ℂ)) ^ ((n : ℕ) : ℤ)) = sigmaSeries 3 (ModularUnlikelyIntersections.hIdem4 τ) := by
+      Complex.exp (2 * Real.pi * Complex.I * (τ : ℂ)) ^ ((n : ℕ) : ℤ)) = sigmaSeries 3 (ModularUnlikelyIntersections.expTwoPiI τ) := by
     simp only [zpow_natCast]; rfl
   rw [h, hs]
-  linear_combination (-(sigmaSeries 3 (ModularUnlikelyIntersections.hIdem4 τ))) * hc
+  linear_combination (-(sigmaSeries 3 (ModularUnlikelyIntersections.expTwoPiI τ))) * hc
 
-theorem eisenstein_six_q_expansion (τ : ℍ) : E₆ τ = 1 - 504 * sigmaSeries 5 (ModularUnlikelyIntersections.hIdem4 τ) := by
+theorem eisenstein_six_q_expansion (τ : ℍ) : E₆ τ = 1 - 504 * sigmaSeries 5 (ModularUnlikelyIntersections.expTwoPiI τ) := by
   have h : E₆ τ = _ := EisensteinSeries.q_expansion_bernoulli (k := 6) (by norm_num) ⟨3, rfl⟩ τ
   have hc := EisensteinSeries.E_qExpansion_coeff (k := 6) (by norm_num) ⟨3, rfl⟩ 1
   have h1 : (PowerSeries.coeff 1) (qExpansion 1 ⇑E₆) = -504 := E₆_qExpansion_coeff_one
@@ -90,10 +90,10 @@ theorem eisenstein_six_q_expansion (τ : ℍ) : E₆ τ = 1 - 504 * sigmaSeries 
   rw [h1] at hc
   norm_num at hc
   have hs : (∑' n : ℕ+, ((ArithmeticFunction.sigma (6 - 1) (n : ℕ) : ℕ) : ℂ) *
-      Complex.exp (2 * Real.pi * Complex.I * (τ : ℂ)) ^ ((n : ℕ) : ℤ)) = sigmaSeries 5 (ModularUnlikelyIntersections.hIdem4 τ) := by
+      Complex.exp (2 * Real.pi * Complex.I * (τ : ℂ)) ^ ((n : ℕ) : ℤ)) = sigmaSeries 5 (ModularUnlikelyIntersections.expTwoPiI τ) := by
     simp only [zpow_natCast]; rfl
   rw [h, hs]
-  linear_combination (sigmaSeries 5 (ModularUnlikelyIntersections.hIdem4 τ)) * hc
+  linear_combination (sigmaSeries 5 (ModularUnlikelyIntersections.expTwoPiI τ)) * hc
 
 theorem tprod_sub_one_norm_le (q : ℂ) (hq : ‖q‖ ≤ 1 / 80) :
     ‖(∏' n : ℕ, (1 - q ^ (n + 1))) - 1‖ ≤ 21 / 10 * ‖q‖ := by
@@ -133,10 +133,10 @@ theorem norm_pow_four_sub_one_le (P : ℂ) (r : ℝ) (hr : r ≤ 1 / 80) (h : �
   rw [e, norm_mul]
   nlinarith [norm_nonneg (4 + u * (6 + u * (4 + u)))]
 
-theorem etaFourth_div_q_eq_prod (z : ℂ) : widthBound z / ModularUnlikelyIntersections.hIdem4 (z / 6) = (∏' n : ℕ, (1 - ModularUnlikelyIntersections.hIdem4 z ^ (n + 1))) ^ 4 := by
-  have h0 : ModularUnlikelyIntersections.hIdem4 (z / 6) ≠ 0 := Complex.exp_ne_zero _
-  have h1 : Function.Periodic.qParam 24 z ^ 4 = ModularUnlikelyIntersections.hIdem4 (z / 6) := by
-    unfold ModularUnlikelyIntersections.hIdem4 Function.Periodic.qParam
+theorem etaFourth_div_q_eq_prod (z : ℂ) : widthBound z / ModularUnlikelyIntersections.expTwoPiI (z / 6) = (∏' n : ℕ, (1 - ModularUnlikelyIntersections.expTwoPiI z ^ (n + 1))) ^ 4 := by
+  have h0 : ModularUnlikelyIntersections.expTwoPiI (z / 6) ≠ 0 := Complex.exp_ne_zero _
+  have h1 : Function.Periodic.qParam 24 z ^ 4 = ModularUnlikelyIntersections.expTwoPiI (z / 6) := by
+    unfold ModularUnlikelyIntersections.expTwoPiI Function.Periodic.qParam
     rw [← Complex.exp_nat_mul]; congr 1; push_cast; ring
   rw [div_eq_iff h0, widthBound, eta, mul_pow, h1, mul_comm]
   simp only [eta_q_eq_pow]
@@ -192,11 +192,11 @@ theorem modular_identities_holds (h : ModularFiniteness.Z.ramanujanIdentities) :
     · unfold taggedConsistencyRows complex_rho_grade_two_blocks; field_simp; ring
   · have hz' : 0 < z.im := by linarith
     have hq := q_norm_le2 z hz
-    have v2 : hParam3 z = 1 - 24 * sigmaSeries 1 (ModularUnlikelyIntersections.hIdem4 z) := by
+    have v2 : hParam3 z = 1 - 24 * sigmaSeries 1 (ModularUnlikelyIntersections.expTwoPiI z) := by
       simp only [hParam3, ofComplex_apply_of_im_pos hz']; exact E2_q_expansion ⟨z, hz'⟩
-    have hScaleEq22 : eisensteinFour z = 1 + 240 * sigmaSeries 3 (ModularUnlikelyIntersections.hIdem4 z) := by
+    have hScaleEq22 : eisensteinFour z = 1 + 240 * sigmaSeries 3 (ModularUnlikelyIntersections.expTwoPiI z) := by
       simp only [eisensteinFour, ofComplex_apply_of_im_pos hz']; exact eisenstein_four_q_expansion ⟨z, hz'⟩
-    have v6 : eisensteinSix z = 1 - 504 * sigmaSeries 5 (ModularUnlikelyIntersections.hIdem4 z) := by
+    have v6 : eisensteinSix z = 1 - 504 * sigmaSeries 5 (ModularUnlikelyIntersections.expTwoPiI z) := by
       simp only [eisensteinSix, ofComplex_apply_of_im_pos hz']; exact eisenstein_six_q_expansion ⟨z, hz'⟩
     have hOneCase := norm_divisor_series_le 1 (by norm_num) _ hq
     have hThreeCase := norm_divisor_series_le 3 (by norm_num) _ hq

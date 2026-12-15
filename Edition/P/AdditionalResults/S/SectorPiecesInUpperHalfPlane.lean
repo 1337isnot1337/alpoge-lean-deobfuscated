@@ -14,17 +14,17 @@ namespace ModularUnlikelyIntersections.P.SectorCovers
 open Filter Topology UpperHalfPlane Metric
 open scoped MatrixGroups
 
-theorem norm_expTwoPiI_lt_one {u : ℂ} (hu : u ∈ upperHalf) : ‖hIdem4 u‖ < 1 := by
+theorem norm_expTwoPiI_lt_one {u : ℂ} (hu : u ∈ upperHalf) : ‖expTwoPiI u‖ < 1 := by
   rw [norm_expTwoPiI2, ← Real.exp_zero]
   have h : 0 < u.im := hu
   exact Real.exp_lt_exp.mpr (by nlinarith [Real.pi_pos])
 
-theorem exp_two_pi_i_mem_unit_ball2 {u : ℂ} (hu : u ∈ upperHalf) : hIdem4 u ∈ ball (0 : ℂ) 1 := by
+theorem exp_two_pi_i_mem_unit_ball2 {u : ℂ} (hu : u ∈ upperHalf) : expTwoPiI u ∈ ball (0 : ℂ) 1 := by
   simpa [mem_ball, dist_zero_right] using norm_expTwoPiI_lt_one hu
 
 theorem lower_bound_le_beta_im {n : ℕ} (P : UpperHalfPlaneParametrization n) {u : ℂ} (hu : u ∈ upperHalf) (k : Fin n) :
     P.hyPos ≤ (P.β u k).im := by
-  have h1 := P.hBoundSpec k (hIdem4 u) (exp_two_pi_i_mem_unit_ball2 hu)
+  have h1 := P.hBoundSpec k (expTwoPiI u) (exp_two_pi_i_mem_unit_ball2 hu)
   have h2 : 0 ≤ (P.e k : ℝ) * u.im := mul_nonneg (Nat.cast_nonneg _) (le_of_lt hu)
   simp only [UpperHalfPlaneParametrization.β, Complex.add_im, Complex.mul_im, Complex.natCast_re, Complex.natCast_im,
     zero_mul, add_zero]

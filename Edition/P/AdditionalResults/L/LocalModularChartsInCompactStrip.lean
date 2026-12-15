@@ -23,7 +23,7 @@ theorem intermediate_bounds_of_final_bound (h0 : hJ8) {z : ℂ} (h1 : 7 / 10 ≤
   obtain ⟨a1, a2, a3, hLastBound⟩ := h0.2 z h1
   have hStep16 := Real.pi_gt_three
   have hPiUpper := Real.pi_lt_d4
-  have q : ‖ModularUnlikelyIntersections.hIdem4 z‖ ≤ 1 / 20 := by
+  have q : ‖ModularUnlikelyIntersections.expTwoPiI z‖ ≤ 1 / 20 := by
     rw [norm_expTwoPiI2, Real.exp_neg, inv_eq_one_div]
     apply one_div_le_one_div_of_le (by norm_num)
     have eventually_chart_bound : Real.exp 4 ≤ Real.exp (2 * Real.pi * z.im) := Real.exp_le_exp.2 (by nlinarith)
@@ -32,12 +32,12 @@ theorem intermediate_bounds_of_final_bound (h0 : hJ8) {z : ℂ} (h1 : 7 / 10 ≤
     rw [Real.exp_one_pow] at e1
     norm_num at e1
     linarith
-  have t1 : ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ≤ 1 := by
+  have t1 : ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ 1 := by
     rw [norm_expTwoPiI2, Real.exp_le_one_iff]
     have : (z / 6).im = z.im / 6 := by simp
     rw [this]
     nlinarith
-  have t2 : 1 / 3 ^ 22 ≤ ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ := by
+  have t2 : 1 / 3 ^ 22 ≤ ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ := by
     rw [norm_expTwoPiI2, Real.exp_neg, inv_eq_one_div]
     apply one_div_le_one_div_of_le (Real.exp_pos _)
     have : (z / 6).im = z.im / 6 := by simp
@@ -46,8 +46,8 @@ theorem intermediate_bounds_of_final_bound (h0 : hJ8) {z : ℂ} (h1 : 7 / 10 ≤
       Real.exp_le_exp.2 (by push_cast; nlinarith)
     rw [← Real.exp_one_pow] at eventually_chart_bound
     exact eventually_chart_bound.trans (pow_le_pow_left₀ (Real.exp_pos 1).le (by linarith [Real.exp_one_lt_d9]) 22)
-  have t0 : ModularUnlikelyIntersections.hIdem4 (z / 6) ≠ 0 := Complex.exp_ne_zero _
-  have hNormFactorization : ‖widthBound z‖ = ‖widthBound z / ModularUnlikelyIntersections.hIdem4 (z / 6)‖ * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ := by
+  have t0 : ModularUnlikelyIntersections.expTwoPiI (z / 6) ≠ 0 := Complex.exp_ne_zero _
+  have hNormFactorization : ‖widthBound z‖ = ‖widthBound z / ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ := by
     rw [← norm_mul, div_mul_cancel₀ _ t0]
   have b1 := norm_le_one_add_of_near_one hLastBound
   have b2 := one_sub_le_norm_of_near_one hLastBound

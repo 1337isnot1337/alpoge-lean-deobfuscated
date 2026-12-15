@@ -201,7 +201,7 @@ theorem modular_data_of_accumulation_inputs : boundedSectionSpan → RationalIma
   refine ⟨k', _, J, T1, I, hKLeField.trans hk, pos, hcard, fun G hG => (parameterTrace G).2 (hz.mono fun z h => (ev _ G).trans
     (h _ (by unfold ModularFiniteness.Z.baseChangeGenerators; convert Finset.mem_image_of_mem _ hG))), fun G hG => ?_⟩
   have hj : ContinuousAt ModularFiniteness.jMap p := continuousAt_pi.2 fun i => ContinuousAt.comp (f := fun z : Fin n → ℂ => z i)
-    (ModularFiniteness.Z.ArcTranscendence.analyticAt_j ModularUnlikelyIntersections.J.complex_structure_of_siegel_point (hp i)).continuousAt (continuousAt_apply i p)
+    (ModularFiniteness.Z.ArcTranscendence.analyticAt_j ModularUnlikelyIntersections.J.jInvariantProperties (hp i)).continuousAt (continuousAt_apply i p)
   rw [ev]
   exact tendsto_nhds_unique (((continuous_eval (map (algebraMap K ℂ) G)).continuousAt.comp hj).mono_left hLeNhds)
     (tendsto_const_nhds.congr' (((parameterTrace G).1 hG).mono fun z h => h.symm.trans (ev _ G)))

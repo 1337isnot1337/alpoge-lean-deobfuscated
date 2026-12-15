@@ -45,7 +45,7 @@ theorem j_invariant_and_discriminant_transform (γ : SL(2, ℤ)) (τ : ℍ) : jS
     field_simp
   · rw [hD, hd]
 
-theorem exists_discriminant_exp_bound (hyPos : ℝ) (hy0 : 0 < hyPos) : ∃ C : ℝ, ∀ τ : ℍ, hyPos ≤ τ.im →
+theorem exists_discriminant_exp_bound (minIm : ℝ) (hy0 : 0 < minIm) : ∃ C : ℝ, ∀ τ : ℍ, minIm ≤ τ.im →
     ‖discriminant τ‖ ≤ C * Real.exp (-2 * Real.pi * τ.im) := by
   set F := UpperHalfPlane.cuspFunction 1 (⇑CuspForm.discriminant) with hFDef
   have hFDiffOn : DifferentiableOn ℂ F (ball 0 1) := fun q hq =>
@@ -53,9 +53,9 @@ theorem exists_discriminant_exp_bound (hyPos : ℝ) (hy0 : 0 < hyPos) : ∃ C : 
       one_mem_strictPeriods_SL (mem_ball_zero_iff.mp hq)).differentiableWithinAt
   have hF0 : F 0 = 0 :=
     CuspFormClass.cuspFunction_apply_zero CuspForm.discriminant one_pos one_mem_strictPeriods_SL
-  set r := Real.exp (-2 * Real.pi * hyPos) with hr
+  set r := Real.exp (-2 * Real.pi * minIm) with hr
   have hr1 : r < 1 := by
-    have h := Real.exp_lt_exp.mpr (show -2 * Real.pi * hyPos < 0 by nlinarith [Real.pi_pos])
+    have h := Real.exp_lt_exp.mpr (show -2 * Real.pi * minIm < 0 by nlinarith [Real.pi_pos])
     rwa [Real.exp_zero] at h
   have hg : ContinuousOn (dslope F 0) (closedBall 0 r) :=
     (continuousOn_dslope (closedBall_mem_nhds (0 : ℂ) (Real.exp_pos _))).mpr
@@ -102,7 +102,7 @@ theorem analytic_at_G_zero : AnalyticAt ℂ G 0 :=
     ((ModularFormClass.analyticAt_cuspFunction_zero E₄ one_pos one_mem_strictPeriods_SL).pow 3)
     (by rw [E4_cuspFunction_zero]; norm_num)
 
-theorem hG7 : G 0 = 0 := by
+theorem G_zero : G 0 = 0 := by
   simp only [G, E4_cuspFunction_zero, CuspFormClass.cuspFunction_apply_zero CuspForm.discriminant one_pos
     one_mem_strictPeriods_SL, zero_div]
 
@@ -113,13 +113,13 @@ theorem cusp_function_zero : ModularUnlikelyIntersections.P.discriminantRatioCus
   apply Tendsto.limUnder_eq
   have hG : Tendsto G (𝓝[≠] 0) (𝓝 0) := by
     have := analytic_at_G_zero.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := {(0 : ℂ)}ᶜ))
-    rwa [hG7] at this
+    rwa [G_zero] at this
   exact hG.congr' (eventually_nhdsWithin_of_forall fun q hq => (cusp_function_eq_G_of_ne_zero q hq).symm)
 
 theorem inverseJ_cusp_eq_ratio : ModularUnlikelyIntersections.P.discriminantRatioCuspFunction = G := by
   funext q
   by_cases hq : q = 0
-  · rw [hq, cusp_function_zero, hG7]
+  · rw [hq, cusp_function_zero, G_zero]
   · exact cusp_function_eq_G_of_ne_zero q hq
 
 theorem analyticAt_inverseJ_cusp : AnalyticAt ℂ ModularUnlikelyIntersections.P.discriminantRatioCuspFunction 0 := by
@@ -147,8 +147,8 @@ theorem E4_norm_ge_half_high : ∃ A : ℝ, ∀ τ : ℍ, A ≤ τ.im → (1 / 2
   rw [norm_one] at h2
   linarith
 
-theorem coordinateTail : ∃ approxPoint C : ℝ, ∀ z : ℂ, approxPoint ≤ z.im →
-    jComplex z * ModularUnlikelyIntersections.P.discriminantRatioCuspFunction (hIdem4 z) = 1 ∧ 2 * Real.pi * z.im - C ≤ Real.log ‖jComplex z‖ := by
+theorem coordinateTail : ∃ minHeight C : ℝ, ∀ z : ℂ, minHeight ≤ z.im →
+    jComplex z * ModularUnlikelyIntersections.P.discriminantRatioCuspFunction (expTwoPiI z) = 1 ∧ 2 * Real.pi * z.im - C ≤ Real.log ‖jComplex z‖ := by
   obtain ⟨A, hA⟩ := E4_norm_ge_half_high
   obtain ⟨C1, hC1⟩ := exists_discriminant_exp_bound 1 one_pos
   refine ⟨max A 1, Real.log (8 * C1), fun z hz => ?_⟩
@@ -164,8 +164,8 @@ theorem coordinateTail : ∃ approxPoint C : ℝ, ∀ z : ℂ, approxPoint ≤ z
     rw [h, norm_zero] at hE
     norm_num at hE
   have hΔ : discriminant τ ≠ 0 := discriminant_ne_zero τ
-  have hq : hIdem4 z = Function.Periodic.qParam 1 (τ : ℂ) := ModularUnlikelyIntersections.expTwoPiI_eq_qParam z
-  have hh : ModularUnlikelyIntersections.P.discriminantRatioCuspFunction (hIdem4 z) = discriminant τ / E₄ τ ^ 3 := by
+  have hq : expTwoPiI z = Function.Periodic.qParam 1 (τ : ℂ) := ModularUnlikelyIntersections.expTwoPiI_eq_qParam z
+  have hh : ModularUnlikelyIntersections.P.discriminantRatioCuspFunction (expTwoPiI z) = discriminant τ / E₄ τ ^ 3 := by
     rw [hq, cusp_function_eq_G_of_ne_zero _ (Function.Periodic.qParam_ne_zero _), G,
       SlashInvariantFormClass.eq_cuspFunction CuspForm.discriminant τ one_mem_strictPeriods_SL
         one_ne_zero,
@@ -206,7 +206,7 @@ theorem coordinateTail : ∃ approxPoint C : ℝ, ∀ z : ℂ, approxPoint ≤ z
     rw [Real.log_div hExpPos.ne' (by positivity), Real.log_exp] at hLogLeLogNorm
     linarith
 
-theorem hSum8 : ModularUnlikelyIntersections.P.hLambdaBounds := by
+theorem surjectivity_of_jScaled : ModularUnlikelyIntersections.P.JSurjective := by
   intro c
   obtain ⟨τ, hτ⟩ := CyclicIsogenyBounds.PeriodMethod.modular_ratio_surjective c
   refine ⟨τ, ?_⟩
@@ -219,10 +219,10 @@ end ModularUnlikelyIntersections.J.JAnalyticFacts
 
 namespace ModularUnlikelyIntersections.J
 
-theorem complex_structure_of_siegel_point : ModularUnlikelyIntersections.P.JInvariantProperties :=
+theorem jInvariantProperties : ModularUnlikelyIntersections.P.JInvariantProperties :=
   ⟨⟨JAnalyticFacts.differentiableOn_jComplex, JAnalyticFacts.differentiableOn_discriminant⟩, JAnalyticFacts.j_invariant_and_discriminant_transform, JAnalyticFacts.exists_discriminant_exp_bound,
     JAnalyticFacts.analyticAt_inverseJ_cusp, JAnalyticFacts.cusp_function_zero, JAnalyticFacts.coordinateTail⟩
 
-theorem siegel_action_properties : ModularUnlikelyIntersections.P.hLambdaBounds := JAnalyticFacts.hSum8
+theorem jScaled_surjective : ModularUnlikelyIntersections.P.JSurjective := JAnalyticFacts.surjectivity_of_jScaled
 
 end ModularUnlikelyIntersections.J

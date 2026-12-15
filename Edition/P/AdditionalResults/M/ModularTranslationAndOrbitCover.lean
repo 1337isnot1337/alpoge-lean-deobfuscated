@@ -17,8 +17,8 @@ open scoped MatrixGroups
 
 noncomputable section
 
-theorem expTwoPiI_sub_int (x : ℂ) (k : ℤ) : hIdem4 (x - k) = hIdem4 x := by
-  unfold hIdem4
+theorem expTwoPiI_sub_int (x : ℂ) (k : ℤ) : expTwoPiI (x - k) = expTwoPiI x := by
+  unfold expTwoPiI
   have h : 2 * (Real.pi : ℂ) * Complex.I * (x - k) =
       2 * Real.pi * Complex.I * x + (-k : ℤ) * (2 * Real.pi * Complex.I) := by
     push_cast
@@ -41,12 +41,12 @@ theorem rescale_strip_point_identity (M : ℕ+) (theta_mem_projective_cone : ℝ
     field_simp
     ring
 
-theorem deltaRatio_germ_nonalgebraic : IsGenericPair 1 (GermReparam.germOf discriminantRatioCuspFunction ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.2.2.2.1) := by
+theorem deltaRatio_germ_nonalgebraic : IsGenericPair 1 (GermReparam.germOf discriminantRatioCuspFunction ModularUnlikelyIntersections.J.jInvariantProperties.2.2.2.1) := by
   intro p hp hPolyCondition
-  have hJ1 := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point
+  have hJ1 := ModularUnlikelyIntersections.J.jInvariantProperties
   obtain ⟨approxPoint, C, hJProp5⟩ := hJ1.2.2.2.2.2
   have hfB := GermReparam.rep_germOf discriminantRatioCuspFunction hJ1.2.2.2.1
-  have hf1 : toFun2 (1 : CoordPolynomial) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
+  have hf1 : germRepresentative (1 : analyticGerms) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
   obtain ⟨ε, hε, hb⟩ := Metric.eventually_nhds_iff.mp (hPolyCondition.and (hfB.and hf1))
   obtain ⟨yMin, hThresholdBound, hEpsBound4⟩ := exists_im_bound_norm_expTwoPiI_lt hε
   set Y' := max (max yMin approxPoint) 0 with hY'
@@ -54,15 +54,15 @@ theorem deltaRatio_germ_nonalgebraic : IsGenericPair 1 (GermReparam.germOf discr
     intro z hz
     have h1 : yMin ≤ z.im := by linarith [le_max_left yMin approxPoint, le_max_left (max yMin approxPoint) 0]
     have h2 : approxPoint ≤ z.im := by linarith [le_max_right yMin approxPoint, le_max_left (max yMin approxPoint) 0]
-    obtain ⟨hn, hB, hEvalRelation⟩ := hb (show dist (hIdem4 z) 0 < ε by rw [dist_zero_right]; exact hEpsBound4 z h1)
-    have hB' : toFun2 (GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1) (hIdem4 z) = discriminantRatioCuspFunction (hIdem4 z) := hB
-    have hEvalOne2 : toFun2 (1 : CoordPolynomial) (hIdem4 z) = 1 := hEvalRelation
+    obtain ⟨hn, hB, hEvalRelation⟩ := hb (show dist (expTwoPiI z) 0 < ε by rw [dist_zero_right]; exact hEpsBound4 z h1)
+    have hB' : germRepresentative (GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1) (expTwoPiI z) = discriminantRatioCuspFunction (expTwoPiI z) := hB
+    have hEvalOne2 : germRepresentative (1 : analyticGerms) (expTwoPiI z) = 1 := hEvalRelation
     have hj := (hJProp5 z h2).1
-    have hNonzero : discriminantRatioCuspFunction (hIdem4 z) ≠ 0 := fun h => by rw [h, mul_zero] at hj; exact zero_ne_one hj
-    have hn2 : ¬(toFun2 (GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1) (hIdem4 z) ≠ 0 ∧
-        p.eval (toFun2 (1 : CoordPolynomial) (hIdem4 z) / toFun2 (GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1) (hIdem4 z)) ≠ 0) := hn
+    have hNonzero : discriminantRatioCuspFunction (expTwoPiI z) ≠ 0 := fun h => by rw [h, mul_zero] at hj; exact zero_ne_one hj
+    have hn2 : ¬(germRepresentative (GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1) (expTwoPiI z) ≠ 0 ∧
+        p.eval (germRepresentative (1 : analyticGerms) (expTwoPiI z) / germRepresentative (GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1) (expTwoPiI z)) ≠ 0) := hn
     rw [hB', hEvalOne2] at hn2
-    have hReciprocalEq : 1 / discriminantRatioCuspFunction (hIdem4 z) = jComplex z := by
+    have hReciprocalEq : 1 / discriminantRatioCuspFunction (expTwoPiI z) = jComplex z := by
       rw [one_div]
       exact (eq_inv_of_mul_eq_one_left hj).symm
     rw [hReciprocalEq] at hn2
@@ -81,14 +81,14 @@ theorem deltaRatio_germ_nonalgebraic : IsGenericPair 1 (GermReparam.germOf discr
 theorem sector_cover_of_jFiber_orbits (hInput32 : JFiberIsOrbit) : CuspParametrization := by
   classical
   intro n V i hi
-  have hJ1 := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point
+  have hJ1 := ModularUnlikelyIntersections.J.jInvariantProperties
   obtain ⟨approxPoint, C, hJProp5⟩ := hJ1.2.2.2.2.2
   set auxSeries := GermReparam.germOf discriminantRatioCuspFunction hJ1.2.2.2.1 with hAuxDef3
   obtain ⟨M, hMCondition, -, hKey⟩ := normalize_with_positions hInput32 V i hi 1 auxSeries deltaRatio_germ_nonalgebraic
   have hMCastNeZero : (M : ℕ) ≠ 0 := PNat.ne_zero M
   have hMr : (0 : ℝ) < M := by exact_mod_cast PNat.pos M
   have hfB := GermReparam.rep_germOf discriminantRatioCuspFunction hJ1.2.2.2.1
-  have hf1 : toFun2 (1 : CoordPolynomial) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
+  have hf1 : germRepresentative (1 : analyticGerms) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
   obtain ⟨radius, hRadiusPos, hb1⟩ := Metric.eventually_nhds_iff.mp (hfB.and hf1)
   obtain ⟨yMin, -, hEpsBound4⟩ := exists_im_bound_norm_expTwoPiI_lt hRadiusPos
   set theta_mem_projective_cone := max hMCondition 1 with hYMax
@@ -163,20 +163,20 @@ theorem sector_cover_of_jFiber_orbits (hInput32 : JFiberIsOrbit) : CuspParametri
     have hUMemR : u ∈ R := ⟨by simp [hUDef5, Int.fract_nonneg], by
       have h := (Int.fract_lt_one x).le
       simpa [hUDef5] using h, by linarith⟩
-    have hq : hIdem4 (u + Complex.I * theta_mem_projective_cone) ^ (M : ℕ) = hIdem4 (z i) := by
+    have hq : expTwoPiI (u + Complex.I * theta_mem_projective_cone) ^ (M : ℕ) = expTwoPiI (z i) := by
       rw [← expTwoPiI_sub_int (z i) intShift, ← hzu, ← add_zero ((M : ℂ) * u + _), show
         (M : ℂ) * u + Complex.I * ((M : ℂ) * theta_mem_projective_cone) + 0 = ((M : ℕ) : ℂ) * (u + Complex.I * theta_mem_projective_cone) + 0 by
           push_cast
           ring, expTwoPiI_nat_mul_add]
-      simp [hIdem4]
-    have ht : dist (hIdem4 (z i)) 0 < radius := by
+      simp [expTwoPiI]
+    have ht : dist (expTwoPiI (z i)) 0 < radius := by
       rw [dist_zero_right]
       exact hEpsBound4 _ hImGe1
     obtain ⟨hB1, hEvalOne⟩ := hb1 ht
-    have hEvalAuxEq : toFun2 auxSeries (hIdem4 (z i)) = discriminantRatioCuspFunction (hIdem4 (z i)) := hB1
-    have hEntry11 : toFun2 (1 : CoordPolynomial) (hIdem4 (z i)) = 1 := hEvalOne
+    have hEvalAuxEq : germRepresentative auxSeries (expTwoPiI (z i)) = discriminantRatioCuspFunction (expTwoPiI (z i)) := hB1
+    have hEntry11 : germRepresentative (1 : analyticGerms) (expTwoPiI (z i)) = 1 := hEvalOne
     have hj := (hJProp5 (z i) hImGe2).1
-    have hNonzero : discriminantRatioCuspFunction (hIdem4 (z i)) ≠ 0 := fun h => by rw [h, mul_zero] at hj; exact zero_ne_one hj
+    have hNonzero : discriminantRatioCuspFunction (expTwoPiI (z i)) ≠ 0 := fun h => by rw [h, mul_zero] at hj; exact zero_ne_one hj
     obtain ⟨β, hβ, hg⟩ := hBetaSetProperty z hz hV u hu0 (by rw [hq, hEvalAuxEq]; exact hNonzero)
       (by rw [hq, hEvalAuxEq, hEntry11, one_div]; exact eq_inv_of_mul_eq_one_left hj)
     choose g hg' using hg
@@ -205,7 +205,7 @@ end ModularUnlikelyIntersections.P.SectorCovers
 
 namespace ModularUnlikelyIntersections.P
 
-theorem dyadicDependenceExtension_of_main (hSectorData : hJCube) : hProductNonneg2 :=
+theorem local_curve_parametrizations_of_lattice_properties (hSectorData : LatticeAndJFiberProperties) : LocalCurveParametrizations :=
   ⟨SectorCovers.local_sector_cover_holds hSectorData.2.2, SectorCovers.sector_cover_of_jFiber_orbits hSectorData.2.2⟩
 
 end ModularUnlikelyIntersections.P

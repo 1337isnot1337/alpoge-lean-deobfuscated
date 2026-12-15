@@ -19,13 +19,13 @@ noncomputable section
 theorem beta_im_pos {n : ℕ} (P : UpperHalfPlaneParametrization n) (u : ℂ) (hu : u ∈ upperHalf) (k : Fin n) :
     0 < (P.β u k).im := by
   have hu' : 0 < u.im := hu
-  have hq : hIdem4 u ∈ Metric.ball (0 : ℂ) 1 := by
+  have hq : expTwoPiI u ∈ Metric.ball (0 : ℂ) 1 := by
     rw [Metric.mem_ball, dist_zero_right, norm_expTwoPiI2, ← Real.exp_zero]
     exact Real.exp_lt_exp.2 (by nlinarith [Real.pi_pos])
-  have h1 := P.hBoundSpec k (hIdem4 u) hq
+  have h1 := P.hBoundSpec k (expTwoPiI u) hq
   have h2 := P.hBoundPos
   have h3 : 0 ≤ (P.e k : ℝ) * u.im := mul_nonneg (Nat.cast_nonneg _) hu'.le
-  have h4 : (P.β u k).im = (P.e k : ℝ) * u.im + (P.φ k (hIdem4 u)).im := by
+  have h4 : (P.β u k).im = (P.e k : ℝ) * u.im + (P.φ k (expTwoPiI u)).im := by
     simp [UpperHalfPlaneParametrization.β, Complex.add_im, Complex.mul_im]
   rw [h4]
   linarith

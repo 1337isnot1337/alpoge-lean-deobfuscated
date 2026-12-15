@@ -62,7 +62,7 @@ theorem exists_ball_in_closure (hProperty : ModularUnlikelyIntersections.P.Punct
     apply hcov
     · exact Set.mem_univ_pi.1 (actedBranch_mem_product γ P huH)
     · show jMap (act2 γ (P.β u)) ∈ X.C.V
-      rw [ModularUnlikelyIntersections.P.SectorCovers.jMap_arithmeticAction ModularUnlikelyIntersections.J.complex_structure_of_siegel_point γ
+      rw [ModularUnlikelyIntersections.P.SectorCovers.jMap_arithmeticAction ModularUnlikelyIntersections.J.jInvariantProperties γ
         (fun k => ModularUnlikelyIntersections.P.SectorCovers.sector_mem_upper P huH k)]
       exact hP.1 u huH
     · exact norm_pos_iff.2 (sub_ne_zero.2 hNonzero)

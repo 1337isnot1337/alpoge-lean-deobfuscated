@@ -60,7 +60,7 @@ theorem eval_eq_qMonomial_sum (P : UpperHalfPlaneParametrization n) (S₀ : Fins
 
 def badSet (P : UpperHalfPlaneParametrization n) (S₀ : Finset (Fin n)) (E : ℕ) (indexPair5 : Fin (n * E + 1) × Fin (HeightElimination S₀ E))
     (u : ℂ) : ℂ :=
-  u ^ (indexPair5.1 : ℕ) * placeLabel P S₀ E indexPair5.2 (hIdem4 u)
+  u ^ (indexPair5.1 : ℕ) * placeLabel P S₀ E indexPair5.2 (expTwoPiI u)
 
 theorem beta_monomial_mem_span (P : UpperHalfPlaneParametrization n) (S₀ : Finset (Fin n)) (E : ℕ) (d : S₀ → ℕ) (hd : ∀ s, d s ≤ E) :
     (fun u => ∏ s : S₀, P.β u s ^ d s) ∈ Submodule.span ℂ (Set.range (badSet P S₀ E)) := by
@@ -68,7 +68,7 @@ theorem beta_monomial_mem_span (P : UpperHalfPlaneParametrization n) (S₀ : Fin
   have h : (fun u => ∏ s : S₀, P.β u s ^ d s) =
       ∑ p ∈ Fintype.piFinset (fun s : S₀ => Finset.range (d s + 1)),
         (∏ s : S₀, ((P.e s : ℂ) ^ (p s) * ((d s).choose (p s) : ℂ))) •
-          (fun u => u ^ (∑ s, p s) * ∏ s : S₀, P.φ s (hIdem4 u) ^ (d s - p s)) := by
+          (fun u => u ^ (∑ s, p s) * ∏ s : S₀, P.φ s (expTwoPiI u) ^ (d s - p s)) := by
     funext u
     simp only [UpperHalfPlaneParametrization.β, add_pow, Finset.prod_univ_sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl (fun p _ => ?_)
@@ -120,14 +120,14 @@ theorem exists_eval_ne_zero5 (P : UpperHalfPlaneParametrization n) (S₀ : Finse
   push Not at h
   exact hQ (hI Q h)
 
-theorem qParam_mem_ball {u : ℂ} (hu : u ∈ upperHalf) : hIdem4 u ∈ ball (0 : ℂ) 1 := by
+theorem qParam_mem_ball {u : ℂ} (hu : u ∈ upperHalf) : expTwoPiI u ∈ ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff, norm_expTwoPiI2]
   have : 0 < u.im := hu
   have h : -2 * Real.pi * u.im < 0 := by nlinarith [Real.pi_pos]
   calc Real.exp (-2 * Real.pi * u.im) < Real.exp 0 := Real.exp_lt_exp.2 h
     _ = 1 := Real.exp_zero
 
-theorem qParam_mem_quarterBall {u : ℂ} (hu : u ∈ R) : hIdem4 u ∈ closedBall (0 : ℂ) (1 / 4) := by
+theorem qParam_mem_quarterBall {u : ℂ} (hu : u ∈ R) : expTwoPiI u ∈ closedBall (0 : ℂ) (1 / 4) := by
   rw [mem_closedBall_zero_iff, norm_expTwoPiI2]
   have h1 : 1 ≤ u.im := hu.2.2
   have h2 : Real.exp (-2 * Real.pi * u.im) ≤ Real.exp (-(2 * Real.pi)) :=
@@ -155,14 +155,14 @@ theorem exponent_eq_zero_of_constant (P : UpperHalfPlaneParametrization n) (k : 
   have h1 : ‖(P.e k : ℂ) * ((t : ℂ) * Complex.I)‖ = (P.e k : ℝ) * t := by
     rw [norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_natCast, Real.norm_eq_abs,
       abs_of_pos hTPos, mul_one]
-  have h2 : (P.e k : ℂ) * ((t : ℂ) * Complex.I) = w - P.φ k (hIdem4 ((t : ℂ) * Complex.I)) := by
+  have h2 : (P.e k : ℂ) * ((t : ℂ) * Complex.I) = w - P.φ k (expTwoPiI ((t : ℂ) * Complex.I)) := by
     rw [← hw']; ring
   have h3 : ‖(P.e k : ℂ) * ((t : ℂ) * Complex.I)‖ ≤ ‖w‖ + P.B := by
     rw [h2]; exact (norm_sub_le _ _).trans (by linarith)
   rw [h1] at h3
   nlinarith
 
-theorem card_le_three_of_qParam_eq (A : Finset ℂ) (hA : (A : Set ℂ) ⊆ R) (hs : ∀ u ∈ A, ∀ v ∈ A, hIdem4 u = hIdem4 v) :
+theorem card_le_three_of_qParam_eq (A : Finset ℂ) (hA : (A : Set ℂ) ⊆ R) (hs : ∀ u ∈ A, ∀ v ∈ A, expTwoPiI u = expTwoPiI v) :
     A.card ≤ 3 := by
   classical
   rcases A.eq_empty_or_nonempty with h | ⟨u0, hu0⟩
@@ -170,7 +170,7 @@ theorem card_le_three_of_qParam_eq (A : Finset ℂ) (hA : (A : Set ℂ) ⊆ R) (
   have hsub : A ⊆ {u0 - 1, u0, u0 + 1} := by
     intro v hVMem
     have he := hs v hVMem u0 hu0
-    unfold hIdem4 at he
+    unfold expTwoPiI at he
     obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.1 he
     have hI : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
       simp [Real.pi_ne_zero, Complex.I_ne_zero]

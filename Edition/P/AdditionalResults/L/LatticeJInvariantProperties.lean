@@ -235,6 +235,6 @@ theorem latticeJ_properties_holds : ModularUnlikelyIntersections.P.LatticeJPrope
 
 theorem j_fiber_eq_orbit_holds : ModularUnlikelyIntersections.P.JFiberIsOrbit := WeierstrassLattices.j_fiber_eq_orbit_proof
 
-theorem lattice_uniformization_holds : ModularUnlikelyIntersections.P.hJCube := ⟨invariants_determine_lattice, latticeJ_properties_holds, j_fiber_eq_orbit_holds⟩
+theorem lattice_uniformization_holds : ModularUnlikelyIntersections.P.LatticeAndJFiberProperties := ⟨invariants_determine_lattice, latticeJ_properties_holds, j_fiber_eq_orbit_holds⟩
 
 end ModularUnlikelyIntersections.J

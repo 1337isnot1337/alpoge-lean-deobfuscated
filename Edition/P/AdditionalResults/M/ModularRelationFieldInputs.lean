@@ -226,10 +226,10 @@ theorem convex_upper_half_plane : Convex ℝ upperHalf := by
     simpa using hv'
 
 theorem jFunction_isOpenMap : ∀ s ⊆ upperHalf, IsOpen s → IsOpen (jComplex '' s) := by
-  have han : AnalyticOnNhd ℂ jComplex upperHalf := (ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.1.1).analyticOnNhd is_open_upper_half_plane3
+  have han : AnalyticOnNhd ℂ jComplex upperHalf := (ModularUnlikelyIntersections.J.jInvariantProperties.1.1).analyticOnNhd is_open_upper_half_plane3
   rcases han.is_constant_or_isOpen convex_upper_half_plane.isPreconnected with ⟨w, hw⟩ | h
   · exfalso
-    obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.siegel_action_properties (w + 1)
+    obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.jScaled_surjective (w + 1)
     have := hw (τ : ℂ) τ.im_pos
     rw [jComplex_coe, hτ] at this
     simp at this
@@ -244,7 +244,7 @@ theorem componentwise_relation_of_algebraic (hG : ModularRelationPreservesAlgebr
   constructor
   · rintro ⟨τ, τ', hτ', rfl, rfl⟩ j
     let g : ℂ → ℂ := fun u => evalEval (jComplex u) (jComplex ((N : ℂ) * u)) (mapBivariate AlgNumbers (Ψ j))
-    have hjc : ContinuousOn jComplex upperHalf := (ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.1.1).continuousOn
+    have hjc : ContinuousOn jComplex upperHalf := (ModularUnlikelyIntersections.J.jInvariantProperties.1.1).continuousOn
     have hmul : Set.MapsTo (fun u : ℂ => (N : ℂ) * u) upperHalf upperHalf := by
       intro u hu
       show 0 < ((N : ℂ) * u).im

@@ -210,7 +210,7 @@ theorem eventually_const_of_finite {β : Type} [Finite β] (P : ℕ → β → P
   exact ⟨b, hb⟩
 
 theorem isModularRelated_one_self (y : ℂ) : ModularUnlikelyIntersections.IsModularRelated 1 y y := by
-  obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.siegel_action_properties y
+  obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.jScaled_surjective y
   exact ⟨τ, τ, by simp, rfl, rfl⟩
 
 theorem jComplex_coe_upper (τ : UpperHalfPlane) : ModularFiniteness.jComplex (τ : ℂ) = ModularUnlikelyIntersections.jScaled τ := by
@@ -224,7 +224,7 @@ theorem jFunction_eq3 {z : ℂ} (hz : 0 < z.im) : ModularFiniteness.jComplex z =
 
 theorem exists_fundamental_preimage (y : ℂ) :
     ∃ z : ℂ, 0 < z.im ∧ |z.re| ≤ 1 / 2 ∧ 1 ≤ ‖z‖ ∧ ModularFiniteness.jComplex z = y := by
-  obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.siegel_action_properties y
+  obtain ⟨τ, rfl⟩ := ModularUnlikelyIntersections.J.jScaled_surjective y
   obtain ⟨γ, hγ⟩ := ModularGroup.exists_smul_mem_fd τ
   refine ⟨((γ • τ : UpperHalfPlane) : ℂ), (γ • τ).im_pos, hγ.2, ?_, ?_⟩
   · have h1 : 1 ≤ Complex.normSq ((γ • τ : UpperHalfPlane) : ℂ) := hγ.1
@@ -234,7 +234,7 @@ theorem exists_fundamental_preimage (y : ℂ) :
     have h3 := norm_nonneg ((γ • τ : UpperHalfPlane) : ℂ)
     nlinarith
   · rw [jComplex_coe_upper]
-    exact (ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.2.1 γ τ).1
+    exact (ModularUnlikelyIntersections.J.jInvariantProperties.2.1 γ τ).1
 
 theorem im_ge_sqrt_three_half {z : ℂ} (hz : 0 < z.im) (hr : |z.re| ≤ 1 / 2) (hn : 1 ≤ ‖z‖) :
     Real.sqrt 3 / 2 ≤ z.im := by

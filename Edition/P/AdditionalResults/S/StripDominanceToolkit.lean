@@ -21,7 +21,7 @@ open Complex Metric Polynomial
 theorem differentiableOn_polyQCombination {N δ : ℕ} (g : Fin N → ℂ → ℂ) (hg : ∀ j, DifferentiableOn ℂ (g j) (ball 0 1))
     (w : Fin (δ + 1) → Fin N → ℂ) : DifferentiableOn ℂ (polyQCombination g w) upperHalf := by
   intro u hu
-  have hCompDifferentiableAt : ∀ j, DifferentiableAt ℂ (fun v => g j (hIdem4 v)) u := fun j =>
+  have hCompDifferentiableAt : ∀ j, DifferentiableAt ℂ (fun v => g j (expTwoPiI v)) u := fun j =>
     ((hg j).differentiableAt (isOpen_ball.mem_nhds (expTwoPiI_mem_ball hu))).comp u (differentiable_expTwoPiI2 u)
   apply DifferentiableAt.differentiableWithinAt
   unfold polyQCombination
@@ -54,7 +54,7 @@ theorem taylorCoeff_add2 {f g : ℂ → ℂ} {s : Set ℂ} (hs : IsOpen s) {ζ :
 
 theorem exists_translated_weights {N δ : ℕ} (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) → Fin N → ℂ) (ζ : ℂ) :
     ∃ w' : Fin (δ + 1) → Fin N → ℂ, ∀ v : ℂ,
-      polyQCombination g w (ζ + v) = ∑ j : Fin (δ + 1), v ^ (j : ℕ) * coeffCombination g w' j (hIdem4 ζ * hIdem4 v) := by
+      polyQCombination g w (ζ + v) = ∑ j : Fin (δ + 1), v ^ (j : ℕ) * coeffCombination g w' j (expTwoPiI ζ * expTwoPiI v) := by
   set P : Fin (δ + 1) → Fin (δ + 1) → ℂ := fun i j => ((X + C ζ) ^ (i : ℕ)).coeff j with hP
   have hShiftedPowExpansion : ∀ (i : Fin (δ + 1)) (v : ℂ),
       (ζ + v) ^ (i : ℕ) = ∑ j : Fin (δ + 1), P i j * v ^ (j : ℕ) := by
@@ -69,32 +69,32 @@ theorem exists_translated_weights {N δ : ℕ} (g : Fin N → ℂ → ℂ) (w : 
   refine ⟨fun j k => ∑ i, P i j * w i k, fun v => ?_⟩
   calc polyQCombination g w (ζ + v)
       = ∑ i : Fin (δ + 1), ∑ k : Fin N, ∑ j : Fin (δ + 1),
-          P i j * w i k * (v ^ (j : ℕ) * g k (hIdem4 ζ * hIdem4 v)) := by
+          P i j * w i k * (v ^ (j : ℕ) * g k (expTwoPiI ζ * expTwoPiI v)) := by
         simp only [polyQCombination, exp_two_pi_i_add, hShiftedPowExpansion, Finset.sum_mul, Finset.mul_sum]
         exact Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun k _ =>
           Finset.sum_congr rfl (fun j _ => by ring)))
     _ = ∑ k : Fin N, ∑ i : Fin (δ + 1), ∑ j : Fin (δ + 1),
-          P i j * w i k * (v ^ (j : ℕ) * g k (hIdem4 ζ * hIdem4 v)) := Finset.sum_comm
+          P i j * w i k * (v ^ (j : ℕ) * g k (expTwoPiI ζ * expTwoPiI v)) := Finset.sum_comm
     _ = ∑ k : Fin N, ∑ j : Fin (δ + 1), ∑ i : Fin (δ + 1),
-          P i j * w i k * (v ^ (j : ℕ) * g k (hIdem4 ζ * hIdem4 v)) :=
+          P i j * w i k * (v ^ (j : ℕ) * g k (expTwoPiI ζ * expTwoPiI v)) :=
         Finset.sum_congr rfl (fun k _ => Finset.sum_comm)
     _ = ∑ j : Fin (δ + 1), ∑ k : Fin N, ∑ i : Fin (δ + 1),
-          P i j * w i k * (v ^ (j : ℕ) * g k (hIdem4 ζ * hIdem4 v)) := Finset.sum_comm
-    _ = ∑ j : Fin (δ + 1), v ^ (j : ℕ) * coeffCombination g (fun j k => ∑ i, P i j * w i k) j (hIdem4 ζ * hIdem4 v) := by
+          P i j * w i k * (v ^ (j : ℕ) * g k (expTwoPiI ζ * expTwoPiI v)) := Finset.sum_comm
+    _ = ∑ j : Fin (δ + 1), v ^ (j : ℕ) * coeffCombination g (fun j k => ∑ i, P i j * w i k) j (expTwoPiI ζ * expTwoPiI v) := by
         simp only [coeffCombination, Finset.sum_mul, Finset.mul_sum]
         exact Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ =>
           Finset.sum_congr rfl (fun i _ => by ring)))
 
 noncomputable def exponentialMonomial (δ K : ℕ) (i : Fin ((δ + 1) * (K + 1))) (v : ℂ) : ℂ :=
-  v ^ ((finProdFinEquiv.symm i).1 : ℕ) * hIdem4 ((((finProdFinEquiv.symm i).2 : ℕ) : ℂ) * v)
+  v ^ ((finProdFinEquiv.symm i).1 : ℕ) * expTwoPiI ((((finProdFinEquiv.symm i).2 : ℕ) : ℂ) * v)
 
 theorem differentiable_monoExpBasis (δ K : ℕ) (i : Fin ((δ + 1) * (K + 1))) : Differentiable ℂ (exponentialMonomial δ K i) := by
-  unfold exponentialMonomial hIdem4
+  unfold exponentialMonomial expTwoPiI
   fun_prop
 
 theorem sum_monoExpBasis (δ K : ℕ) (c : Fin ((δ + 1) * (K + 1)) → ℂ) (v : ℂ) :
     ∑ i, c i * exponentialMonomial δ K i v = ∑ j : Fin (δ + 1),
-      v ^ (j : ℕ) * ∑ k : Fin (K + 1), c (finProdFinEquiv (j, k)) * hIdem4 v ^ (k : ℕ) := by
+      v ^ (j : ℕ) * ∑ k : Fin (K + 1), c (finProdFinEquiv (j, k)) * expTwoPiI v ^ (k : ℕ) := by
   rw [← finProdFinEquiv.sum_comp (fun i => c i * exponentialMonomial δ K i v), Fintype.sum_prod_type]
   simp only [exponentialMonomial, Equiv.symm_apply_apply, expTwoPiI_nat_mul2, Finset.mul_sum]
   exact Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ => by ring))
@@ -116,7 +116,7 @@ theorem linearIndependent_monoExpBasis (δ K : ℕ) :
   rw [Fintype.linearIndependent_iff]
   intro c hc
   have hz : ∀ u ∈ upperHalf, ∑ j : Fin (δ + 1), u ^ (j : ℕ) *
-      (fun j q => ∑ k : Fin (K + 1), c (finProdFinEquiv (j, k)) * q ^ (k : ℕ)) j (hIdem4 u) = 0 := by
+      (fun j q => ∑ k : Fin (K + 1), c (finProdFinEquiv (j, k)) * q ^ (k : ℕ)) j (expTwoPiI u) = 0 := by
     intro u hu
     have h0 : 0 < u.im := hu
     have hu' : -1 < u.im := by linarith
@@ -140,7 +140,7 @@ theorem linearIndependent_monoExpBasis (δ K : ℕ) :
   exact hh
 
 noncomputable def hFrameCond {N δ : ℕ} (g : Fin N → ℂ → ℂ) (p : Fin ((δ + 1) * N)) (u : ℂ) : ℂ :=
-  u ^ ((finProdFinEquiv.symm p).1 : ℕ) * g (finProdFinEquiv.symm p).2 (hIdem4 u)
+  u ^ ((finProdFinEquiv.symm p).1 : ℕ) * g (finProdFinEquiv.symm p).2 (expTwoPiI u)
 
 theorem sum_polyQBasis {N δ : ℕ} (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) → Fin N → ℂ) (u : ℂ) :
     ∑ p, w (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm p).2 * hFrameCond (δ := δ) g p u =

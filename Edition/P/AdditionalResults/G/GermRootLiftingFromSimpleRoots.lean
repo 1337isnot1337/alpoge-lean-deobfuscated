@@ -40,32 +40,32 @@ theorem smulRight_isInvertible {c : ℂ} (hc : c ≠ 0) :
   · apply ContinuousLinearMap.ext_ring
     simp [hc]
 
-theorem exists_germ_root_of_simple_root (F : Polynomial CoordPolynomial) (hyPos : ℂ) (hF : (F.map ev).rootMultiplicity hyPos = 1) :
-    ∃ y : CoordPolynomial, ev y = hyPos ∧ F.IsRoot y := by
+theorem exists_germ_root_of_simple_root (F : Polynomial analyticGerms) (rootValue : ℂ) (hF : (F.map ev).rootMultiplicity rootValue = 1) :
+    ∃ y : analyticGerms, ev y = rootValue ∧ F.IsRoot y := by
   set p := F.map ev with hpDef
   have hp0 : p ≠ 0 := by
     intro h
     rw [h, rootMultiplicity_zero] at hF
     exact absurd hF (by norm_num)
-  have hIsRoot : p.IsRoot hyPos := (rootMultiplicity_pos hp0).mp (by omega)
-  have hDerivNe : (derivative p).eval hyPos ≠ 0 := fun h => by
+  have hIsRoot : p.IsRoot rootValue := (rootMultiplicity_pos hp0).mp (by omega)
+  have hDerivNe : (derivative p).eval rootValue ≠ 0 := fun h => by
     have := (one_lt_rootMultiplicity_iff_isRoot hp0).mpr ⟨hIsRoot, h⟩
     omega
-  choose g hg importedConstantH using fun j => (F.coeff j).2
+  choose g hg hCoeffGerm using fun j => (F.coeff j).2
   set d := F.natDegree
   set G : ℂ × ℂ → ℂ := fun v => ∑ j ∈ Finset.range (d + 1), g j v.1 * v.2 ^ j with hGEq2
-  have hAnalyticG : AnalyticAt ℂ G (0, hyPos) := by
-    have h := Finset.analyticAt_sum (𝕜 := ℂ) (c := ((0 : ℂ), hyPos))
+  have hAnalyticG : AnalyticAt ℂ G (0, rootValue) := by
+    have h := Finset.analyticAt_sum (𝕜 := ℂ) (c := ((0 : ℂ), rootValue))
       (f := fun j (v : ℂ × ℂ) => g j v.1 * v.2 ^ j) (Finset.range (d + 1))
       (fun j _ => by
-        have hfst : AnalyticAt ℂ (fun v : ℂ × ℂ => v.1) ((0 : ℂ), hyPos) := analyticAt_fst
+        have hfst : AnalyticAt ℂ (fun v : ℂ × ℂ => v.1) ((0 : ℂ), rootValue) := analyticAt_fst
         exact ((hg j).comp_of_eq hfst rfl).mul (analyticAt_snd.pow j))
     convert h using 1
     funext v
     simp [G, Finset.sum_apply]
   have hCoeffZero : ∀ j, g j 0 = ev (F.coeff j) := fun j => by
-    have hEvCoeff : ev (F.coeff j) = Germ.valueRingHom ((F.coeff j : CoordPolynomial) : hG7) := rfl
-    rw [hEvCoeff, ← importedConstantH j]
+    have hEvCoeff : ev (F.coeff j) = Germ.valueRingHom ((F.coeff j : analyticGerms) : ComplexGerm) := rfl
+    rw [hEvCoeff, ← hCoeffGerm j]
     rfl
   have hGZero : ∀ y, G (0, y) = p.eval y := by
     intro y
@@ -73,47 +73,47 @@ theorem exists_germ_root_of_simple_root (F : Polynomial CoordPolynomial) (hyPos 
       (lt_of_le_of_lt natDegree_map_le (Nat.lt_succ_self _))]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [coeff_map, hCoeffZero j]
-  have hHasFDeriv : HasFDerivAt G (fderiv ℂ G (0, hyPos)) (0, hyPos) := hAnalyticG.differentiableAt.hasFDerivAt
+  have hHasFDeriv : HasFDerivAt G (fderiv ℂ G (0, rootValue)) (0, rootValue) := hAnalyticG.differentiableAt.hasFDerivAt
   have hcomp : HasFDerivAt (fun y => G (0, y))
-      (fderiv ℂ G (0, hyPos) ∘L ContinuousLinearMap.inr ℂ ℂ ℂ) hyPos :=
-    hHasFDeriv.comp hyPos (hasFDerivAt_prodMk_right (0 : ℂ) hyPos)
+      (fderiv ℂ G (0, rootValue) ∘L ContinuousLinearMap.inr ℂ ℂ ℂ) rootValue :=
+    hHasFDeriv.comp rootValue (hasFDerivAt_prodMk_right (0 : ℂ) rootValue)
   have hpd : HasFDerivAt (fun y => G (0, y))
-      (ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) ((derivative p).eval hyPos)) hyPos := by
+      (ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) ((derivative p).eval rootValue)) rootValue := by
     have hGZeroFun : (fun y => G (0, y)) = fun y => p.eval y := funext hGZero
     rw [hGZeroFun]
-    exact (p.hasDerivAt hyPos).hasFDerivAt
-  have hinv : (fderiv ℂ G (0, hyPos) ∘L ContinuousLinearMap.inr ℂ ℂ ℂ).IsInvertible := by
+    exact (p.hasDerivAt rootValue).hasFDerivAt
+  have hinv : (fderiv ℂ G (0, rootValue) ∘L ContinuousLinearMap.inr ℂ ℂ ℂ).IsInvertible := by
     rw [hcomp.unique hpd]
     exact smulRight_isInvertible hDerivNe
-  have hc : ContDiffAt ℂ ω G (0, hyPos) := hAnalyticG.contDiffAt
+  have hc : ContDiffAt ℂ ω G (0, rootValue) := hAnalyticG.contDiffAt
   have hOmegaNe : (ω : WithTop ℕ∞) ≠ 0 := by simp
   set ψ := hc.implicitFunction hOmegaNe hinv
   have hPsiAnalytic : AnalyticAt ℂ ψ 0 := (hc.contDiffAt_implicitFunction hOmegaNe hinv).analyticAt
-  have hPsiZero : ψ 0 = hyPos := hc.implicitFunction_apply_self hOmegaNe hinv
-  have hGConst : ∀ᶠ x in 𝓝 (0 : ℂ), G (x, ψ x) = G (0, hyPos) :=
+  have hPsiZero : ψ 0 = rootValue := hc.implicitFunction_apply_self hOmegaNe hinv
+  have hGConst : ∀ᶠ x in 𝓝 (0 : ℂ), G (x, ψ x) = G (0, rootValue) :=
     hc.eventually_apply_implicitFunction hOmegaNe hinv
-  have hGRoot : G (0, hyPos) = 0 := by rw [hGZero]; exact hIsRoot
+  have hGRoot : G (0, rootValue) = 0 := by rw [hGZero]; exact hIsRoot
   refine ⟨mk ψ hPsiAnalytic, hPsiZero, ?_⟩
-  have key : ((fun x => G (x, ψ x) : ℂ → ℂ) : hG7) = 0 := by
+  have key : ((fun x => G (x, ψ x) : ℂ → ℂ) : ComplexGerm) = 0 := by
     refine Germ.coe_eq.mpr ?_
     filter_upwards [hGConst] with x hx
     rw [hx, hGRoot]
-  have hGermEq : ((fun x => G (x, ψ x) : ℂ → ℂ) : hG7) =
-      ∑ j ∈ Finset.range (d + 1), ((g j : ℂ → ℂ) : hG7) * ((ψ : ℂ → ℂ) : hG7) ^ j := by
+  have hGermEq : ((fun x => G (x, ψ x) : ℂ → ℂ) : ComplexGerm) =
+      ∑ j ∈ Finset.range (d + 1), ((g j : ℂ → ℂ) : ComplexGerm) * ((ψ : ℂ → ℂ) : ComplexGerm) ^ j := by
     have h := map_sum (Germ.coeRingHom (𝓝 (0 : ℂ))) (fun j => g j * ψ ^ j) (Finset.range (d + 1))
     simp only [map_mul, map_pow] at h
     refine Eq.trans ?_ h
-    show ((fun x => G (x, ψ x) : ℂ → ℂ) : hG7) = (((∑ j ∈ Finset.range (d + 1), g j * ψ ^ j) : ℂ → ℂ) : hG7)
+    show ((fun x => G (x, ψ x) : ℂ → ℂ) : ComplexGerm) = (((∑ j ∈ Finset.range (d + 1), g j * ψ ^ j) : ℂ → ℂ) : ComplexGerm)
     congr 1
     funext x
     simp [G, Finset.sum_apply]
   show eval (mk ψ hPsiAnalytic) F = 0
   rw [eval_eq_sum_range]
   apply Subtype.ext
-  show CoordPolynomial.subtype (∑ j ∈ Finset.range (d + 1), F.coeff j * mk ψ hPsiAnalytic ^ j) = CoordPolynomial.subtype 0
+  show analyticGerms.subtype (∑ j ∈ Finset.range (d + 1), F.coeff j * mk ψ hPsiAnalytic ^ j) = analyticGerms.subtype 0
   rw [map_sum, map_zero, ← key, hGermEq]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_mul, map_pow, importedConstantH j]
+  rw [map_mul, map_pow, hCoeffGerm j]
   rfl
 
 end ModularUnlikelyIntersections.P.AnalyticGermRing

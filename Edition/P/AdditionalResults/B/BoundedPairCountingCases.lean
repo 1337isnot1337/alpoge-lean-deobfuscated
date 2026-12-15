@@ -57,7 +57,7 @@ theorem logSupports_swap {n : ℕ} (S : Finset (Fin n)) (i k i' k' : Fin n) :
   simp only [Finset.mem_insert, Finset.mem_singleton]
   tauto
 
-theorem pair_count_of_separated_vertex (hCover40 : ModularUnlikelyIntersections.P.hFirstProduct2) (hIndexJ : ModularUnlikelyIntersections.J.MobiusOfIsogenyRelated) (hHGe8 : ModularUnlikelyIntersections.H.SubpolynomialPairCount) {n : ℕ} (C : AlgebraicCurveData n)
+theorem pair_count_of_separated_vertex (hCover40 : ModularUnlikelyIntersections.P.FiniteCurveCover) (hIndexJ : ModularUnlikelyIntersections.J.MobiusOfIsogenyRelated) (hHGe8 : ModularUnlikelyIntersections.H.SubpolynomialPairCount) {n : ℕ} (C : AlgebraicCurveData n)
     (i k i' k' v1 v2 : Fin n)
     (hIndep66 : ∀ P : UpperHalfPlaneParametrization n, Over P C → Indep P (ModularUnlikelyIntersections.H.LogarithmicSupports C.S i k i' k'))
     (hvOneMemS : v1 ∈ C.S) (hv1 : v1 = i ∨ v1 = k) (hVOneAux : v1 ≠ i') (hVTwoAux : v1 ≠ k')

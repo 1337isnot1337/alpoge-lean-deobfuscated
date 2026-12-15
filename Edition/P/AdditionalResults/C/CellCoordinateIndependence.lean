@@ -116,7 +116,7 @@ theorem open_inter_dense_infinite {W D : Set ℂ} (hW : IsOpen W) (hinf : W.Infi
   · obtain ⟨x, hx, hxD⟩ := hD.inter_open_nonempty _ (hW.sdiff hfin.isClosed) h
     exact hx.2 ⟨hx.1, hxD⟩
 
-theorem jFunction_isOpenMap2 (hJ1 : ModularUnlikelyIntersections.P.JInvariantProperties) (hJ2 : ModularUnlikelyIntersections.P.hLambdaBounds) : ∀ s ⊆ upperHalf, IsOpen s → IsOpen (jComplex '' s) := by
+theorem jFunction_isOpenMap2 (hJ1 : ModularUnlikelyIntersections.P.JInvariantProperties) (hJ2 : ModularUnlikelyIntersections.P.JSurjective) : ∀ s ⊆ upperHalf, IsOpen s → IsOpen (jComplex '' s) := by
   have han : AnalyticOnNhd ℂ jComplex upperHalf := hJ1.1.1.analyticOnNhd upperHalf_isOpen
   rcases han.is_constant_or_isOpen upperHalf_isPreconnected with ⟨w, hw⟩ | h
   · exfalso
@@ -126,15 +126,15 @@ theorem jFunction_isOpenMap2 (hJ1 : ModularUnlikelyIntersections.P.JInvariantPro
     simp at this
   · exact h
 
-theorem differentiable_expTwoPiI : Differentiable ℂ hIdem4 := fun _ =>
+theorem differentiable_expTwoPiI : Differentiable ℂ expTwoPiI := fun _ =>
   ((differentiableAt_id.const_mul (2 * Real.pi * Complex.I)).cexp)
 
-theorem coordinate_image_open_infinite {n : ℕ} (hJ1 : ModularUnlikelyIntersections.P.JInvariantProperties) (hJ2 : ModularUnlikelyIntersections.P.hLambdaBounds) (C : AlgebraicCurveData n) (P : UpperHalfPlaneParametrization n)
+theorem coordinate_image_open_infinite {n : ℕ} (hJ1 : ModularUnlikelyIntersections.P.JInvariantProperties) (hJ2 : ModularUnlikelyIntersections.P.JSurjective) (C : AlgebraicCurveData n) (P : UpperHalfPlaneParametrization n)
     (hP : Over P C) (k : Fin n) (hk : k ∈ C.S) :
     IsOpen ((fun u => jComplex (P.β u k)) '' upperHalf) ∧ ((fun u => jComplex (P.β u k)) '' upperHalf).Infinite := by
   have h1 : DifferentiableOn ℂ (fun u : ℂ => (P.e k : ℂ) * u) upperHalf :=
     (differentiable_id.const_mul _).differentiableOn
-  have h2 : DifferentiableOn ℂ (fun u => P.φ k (hIdem4 u)) upperHalf :=
+  have h2 : DifferentiableOn ℂ (fun u => P.φ k (expTwoPiI u)) upperHalf :=
     (P.diff k).comp differentiable_expTwoPiI.differentiableOn
       (fun _ hu => ModularUnlikelyIntersections.P.SectorCovers.exp_two_pi_i_mem_unit_ball2 hu)
   have hd : DifferentiableOn ℂ (fun u => P.β u k) upperHalf := h1.add h2
@@ -152,7 +152,7 @@ theorem coordinate_image_open_infinite {n : ℕ} (hJ1 : ModularUnlikelyIntersect
   exact ⟨jFunction_isOpenMap2 hJ1 hJ2 _ hVs hV, ModularUnlikelyIntersections.P.SectorCovers.jInvariant_image_open_infinite hJ1 hV hVs hVn⟩
 
 theorem indep_inter_of_curve_dimension_le_one {K : Type} [Field K] [IsAlgClosed K] [Algebra K ℂ] {n : ℕ}
-    (hUniformization11 : ModularUnlikelyIntersections.I.AnalyticUniformization) (hRelationPoly : ModularUnlikelyIntersections.J.ModularPolynomialExists) (map_mem3 : ModularUnlikelyIntersections.J.IsogenyRelatedOfMobius) (hJ1 : ModularUnlikelyIntersections.P.JInvariantProperties) (hJ2 : ModularUnlikelyIntersections.P.hLambdaBounds)
+    (hUniformization11 : ModularUnlikelyIntersections.I.AnalyticUniformization) (hRelationPoly : ModularUnlikelyIntersections.J.ModularPolynomialExists) (map_mem3 : ModularUnlikelyIntersections.J.IsogenyRelatedOfMobius) (hJ1 : ModularUnlikelyIntersections.P.JInvariantProperties) (hJ2 : ModularUnlikelyIntersections.P.JSurjective)
     (hPlaneInput : ShearLeading) (p : Ideal (MvPolynomial (Fin n) K)) (hp : p.IsPrime)
     (hdim : ringKrullDim (MvPolynomial (Fin n) K ⧸ p) ≤ 1) (T : Finset (Fin n))
     (hGenericPoint4 : IsModularlyGeneric T p) (C : AlgebraicCurveData n) (hZeroLocus2 : C.V = complexZeroLocus p) (P : UpperHalfPlaneParametrization n) (hP : Over P C) :
@@ -221,7 +221,7 @@ theorem independence_step_holds : IndependenceStep := by
   exact DegreeBounds5.indep_inter_of_curve_dimension_le_one hUniformization11 hRelationPoly hAuxLemma.1 hJ1 hJ2 hPlaneInput p hp hdim T hGenericPoint4 C hZeroLocus2 P hP
 
 theorem independence_of_inputs (hUniformization11 : ModularUnlikelyIntersections.I.AnalyticUniformization) (hPlaneInput : ShearLeading) : EuclideanPlane :=
-  independence_step_holds hUniformization11 ModularUnlikelyIntersections.J.modular_polynomial_exists_spec ModularUnlikelyIntersections.J.isogeny_mobius_correspondence_spec ModularUnlikelyIntersections.J.isogeny_relation_properties_spec ModularUnlikelyIntersections.J.complex_structure_of_siegel_point
-    ModularUnlikelyIntersections.J.siegel_action_properties hPlaneInput
+  independence_step_holds hUniformization11 ModularUnlikelyIntersections.J.modular_polynomial_exists_spec ModularUnlikelyIntersections.J.isogeny_mobius_correspondence_spec ModularUnlikelyIntersections.J.isogeny_relation_properties_spec ModularUnlikelyIntersections.J.jInvariantProperties
+    ModularUnlikelyIntersections.J.jScaled_surjective hPlaneInput
 
 end ModularUnlikelyIntersections.E

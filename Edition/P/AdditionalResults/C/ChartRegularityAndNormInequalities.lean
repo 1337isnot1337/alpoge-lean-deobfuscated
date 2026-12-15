@@ -153,8 +153,8 @@ theorem isCompact_sublevel_add_inv {O K : Set ℂ} {h nn : ℂ → ℝ} (hK : Is
 theorem isOpen_pos_subset {O : Set ℂ} {h : ℂ → ℝ} (hO : IsOpen O) (hh : ContinuousOn h O) :
     IsOpen {z | z ∈ O ∧ 0 < h z} := hh.isOpen_inter_preimage hO isOpen_Ioi
 
-theorem norm_expTwoPiI2 (z : ℂ) : ‖ModularUnlikelyIntersections.hIdem4 z‖ = Real.exp (-(2 * Real.pi * z.im)) := by
-  rw [ModularUnlikelyIntersections.hIdem4, Complex.norm_exp]
+theorem norm_expTwoPiI2 (z : ℂ) : ‖ModularUnlikelyIntersections.expTwoPiI z‖ = Real.exp (-(2 * Real.pi * z.im)) := by
+  rw [ModularUnlikelyIntersections.expTwoPiI, Complex.norm_exp]
   simp
 
 theorem norm_mul_le_of_le2 {a b : ℂ} {A B : ℝ} (ha : ‖a‖ ≤ A) (hb : ‖b‖ ≤ B) : ‖a * b‖ ≤ A * B := by

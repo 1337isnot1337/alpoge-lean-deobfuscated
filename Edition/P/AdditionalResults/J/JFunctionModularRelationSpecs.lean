@@ -82,7 +82,7 @@ def CMCharacterizations : Prop := CMSelfIsogenyBound ∧ CMIffSelfIsogeny ∧ CM
 
 def hProj4 : Prop := SmithFormOfPrimitive ∧ IsogenyMobiusCorrespondence ∧ IsogenyRelationProperties ∧ CMCharacterizations
 
-def JFunctionFoundations : Prop := ModularUnlikelyIntersections.P.JInvariantProperties ∧ ModularUnlikelyIntersections.P.hLambdaBounds ∧ ModularUnlikelyIntersections.P.hJCube ∧ ModularRelationProperties ∧ hProj4
+def JFunctionFoundations : Prop := ModularUnlikelyIntersections.P.JInvariantProperties ∧ ModularUnlikelyIntersections.P.JSurjective ∧ ModularUnlikelyIntersections.P.LatticeAndJFiberProperties ∧ ModularRelationProperties ∧ hProj4
 
 theorem isPrimitive_one2 : IsPrimitiveMatrix (1 : Matrix (Fin 2) (Fin 2) ℤ) := fun d h =>
   isUnit_of_dvd_one (by simpa using h 0 0)

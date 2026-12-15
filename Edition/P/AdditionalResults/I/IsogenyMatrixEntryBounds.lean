@@ -14,22 +14,22 @@ namespace ModularUnlikelyIntersections.H.Diophantine2
 
 open Metric
 
-theorem exp_two_pi_i_mem_unit_ball {u : ℂ} (hu : 0 < u.im) : ModularUnlikelyIntersections.hIdem4 u ∈ ball (0 : ℂ) 1 := by
+theorem exp_two_pi_i_mem_unit_ball {u : ℂ} (hu : 0 < u.im) : ModularUnlikelyIntersections.expTwoPiI u ∈ ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff, ModularUnlikelyIntersections.norm_expTwoPiI2]
   have := Real.pi_pos
   calc Real.exp (-2 * Real.pi * u.im) < Real.exp 0 := Real.exp_lt_exp.2 (by nlinarith)
     _ = 1 := Real.exp_zero
 
 theorem beta_re_eq {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalfPlaneParametrization n) (u : ℂ) (k : Fin n) :
-    (P.β u k).re = (P.e k : ℝ) * u.re + (P.φ k (ModularUnlikelyIntersections.hIdem4 u)).re := by
+    (P.β u k).re = (P.e k : ℝ) * u.re + (P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).re := by
   simp [ModularUnlikelyIntersections.UpperHalfPlaneParametrization.β]
 
 theorem beta_im_eq {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalfPlaneParametrization n) (u : ℂ) (k : Fin n) :
-    (P.β u k).im = (P.e k : ℝ) * u.im + (P.φ k (ModularUnlikelyIntersections.hIdem4 u)).im := by
+    (P.β u k).im = (P.e k : ℝ) * u.im + (P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).im := by
   simp [ModularUnlikelyIntersections.UpperHalfPlaneParametrization.β]
 
 theorem norm_phi_le {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalfPlaneParametrization n) {u : ℂ} (hu : 0 < u.im) (k : Fin n) :
-    ‖P.φ k (ModularUnlikelyIntersections.hIdem4 u)‖ ≤ |P.B| :=
+    ‖P.φ k (ModularUnlikelyIntersections.expTwoPiI u)‖ ≤ |P.B| :=
   (P.bound k _ (exp_two_pi_i_mem_unit_ball hu)).trans (le_abs_self _)
 
 theorem beta_re_bound_im_lower {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalfPlaneParametrization n) {u : ℂ} (hu : u ∈ ModularUnlikelyIntersections.R) (k : Fin n) :
@@ -44,12 +44,12 @@ theorem beta_re_bound_im_lower {n : ℕ} (P : ModularUnlikelyIntersections.Upper
   have he0 : (0 : ℝ) ≤ P.e k := Nat.cast_nonneg _
   constructor
   · rw [beta_re_eq]
-    have h3 := Complex.abs_re_le_norm (P.φ k (ModularUnlikelyIntersections.hIdem4 u))
+    have h3 := Complex.abs_re_le_norm (P.φ k (ModularUnlikelyIntersections.expTwoPiI u))
     have h4 : |(P.e k : ℝ) * u.re| ≤ P.e k := by
       rw [abs_mul, abs_of_nonneg he0, abs_of_nonneg h0]
       nlinarith
-    calc |(P.e k : ℝ) * u.re + (P.φ k (ModularUnlikelyIntersections.hIdem4 u)).re|
-        ≤ |(P.e k : ℝ) * u.re| + |(P.φ k (ModularUnlikelyIntersections.hIdem4 u)).re| := abs_add_le _ _
+    calc |(P.e k : ℝ) * u.re + (P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).re|
+        ≤ |(P.e k : ℝ) * u.re| + |(P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).re| := abs_add_le _ _
       _ ≤ (∑ j, (P.e j : ℝ)) + |P.B| := by linarith
   · rw [beta_im_eq]
     have := P.hBoundSpec k _ (exp_two_pi_i_mem_unit_ball hpos)

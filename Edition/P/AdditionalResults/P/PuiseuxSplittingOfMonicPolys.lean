@@ -42,8 +42,8 @@ open Polynomial Filter Topology
 
 noncomputable section
 
-theorem monic_splits_by_degree (n : ℕ) : ∀ F : CoordPolynomial[X], F.Monic → F.natDegree = n →
-    ∃ (e : ℕ+) (m : Multiset CoordPolynomial), F.map (powSubst e) = (m.map fun a => X - C a).prod := by
+theorem monic_splits_by_degree (n : ℕ) : ∀ F : analyticGerms[X], F.Monic → F.natDegree = n →
+    ∃ (e : ℕ+) (m : Multiset analyticGerms), F.map (powSubst e) = (m.map fun a => X - C a).prod := by
   induction n with
   | zero =>
     intro F hF hn
@@ -70,44 +70,44 @@ theorem monic_splits_by_degree (n : ℕ) : ∀ F : CoordPolynomial[X], F.Monic �
     rw [← powSubst_comp2 germ_ring_structure, ← Polynomial.map_map, ← hQ, Polynomial.map_mul, hRoots,
       Multiset.map_cons, Multiset.prod_cons, Polynomial.map_sub, map_X, map_C]
 
-def germConstPoly : hG7 →+* Germ (𝓝 (0 : ℂ)) ℂ[X] where
+def germConstPoly : ComplexGerm →+* Germ (𝓝 (0 : ℂ)) ℂ[X] where
   toFun f := Germ.map (fun z : ℂ => C z) f
   map_one' := by
-    show Germ.map _ ((fun _ => (1 : ℂ) : ℂ → ℂ) : hG7) = ((fun _ => (1 : ℂ[X]) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])
+    show Germ.map _ ((fun _ => (1 : ℂ) : ℂ → ℂ) : ComplexGerm) = ((fun _ => (1 : ℂ[X]) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])
     rw [Germ.map_coe]
     congr 1
   map_mul' f g := Germ.inductionOn₂ f g fun f g => by
-    show Germ.map _ ((f * g : ℂ → ℂ) : hG7) = Germ.map _ (f : hG7) * Germ.map _ (g : hG7)
+    show Germ.map _ ((f * g : ℂ → ℂ) : ComplexGerm) = Germ.map _ (f : ComplexGerm) * Germ.map _ (g : ComplexGerm)
     rw [Germ.map_coe, Germ.map_coe, Germ.map_coe, ← Germ.coe_mul]
     congr 1
     try (funext z; simp)
   map_zero' := by
-    show Germ.map _ ((fun _ => (0 : ℂ) : ℂ → ℂ) : hG7) = ((fun _ => (0 : ℂ[X]) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])
+    show Germ.map _ ((fun _ => (0 : ℂ) : ℂ → ℂ) : ComplexGerm) = ((fun _ => (0 : ℂ[X]) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])
     rw [Germ.map_coe]
     congr 1
     try (funext z; simp)
   map_add' f g := Germ.inductionOn₂ f g fun f g => by
-    show Germ.map _ ((f + g : ℂ → ℂ) : hG7) = Germ.map _ (f : hG7) + Germ.map _ (g : hG7)
+    show Germ.map _ ((f + g : ℂ → ℂ) : ComplexGerm) = Germ.map _ (f : ComplexGerm) + Germ.map _ (g : ComplexGerm)
     rw [Germ.map_coe, Germ.map_coe, Germ.map_coe, ← Germ.coe_add]
     congr 1
     try (funext z; simp)
 
-def germPolyMap : CoordPolynomial →+* Germ (𝓝 (0 : ℂ)) ℂ[X] := germConstPoly.comp CoordPolynomial.subtype
+def germPolyMap : analyticGerms →+* Germ (𝓝 (0 : ℂ)) ℂ[X] := germConstPoly.comp analyticGerms.subtype
 
-theorem germPolyMap_apply (b : CoordPolynomial) :
-    germPolyMap b = ((fun s => C (toFun2 b s) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
-  show Germ.map _ (b : hG7) = _
+theorem germPolyMap_apply (b : analyticGerms) :
+    germPolyMap b = ((fun s => C (germRepresentative b s) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
+  show Germ.map _ (b : ComplexGerm) = _
   rw [← germ_out_eq b, Germ.map_coe]
   rfl
 
-theorem germPolyMap_powSubst (e : ℕ+) (b : CoordPolynomial) :
-    germPolyMap (powSubst e b) = ((fun s => C (toFun2 b (s ^ (e : ℕ))) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
-  show Germ.map _ ((b : hG7).compTendsto (fun t : ℂ => t ^ (e : ℕ)) (tendsto_pow_nhds_zero e)) = _
+theorem germPolyMap_powSubst (e : ℕ+) (b : analyticGerms) :
+    germPolyMap (powSubst e b) = ((fun s => C (germRepresentative b (s ^ (e : ℕ))) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
+  show Germ.map _ ((b : ComplexGerm).compTendsto (fun t : ℂ => t ^ (e : ℕ)) (tendsto_pow_nhds_zero e)) = _
   rw [← germ_out_eq b, Germ.coe_compTendsto, Germ.map_coe]
   rfl
 
-theorem eval2_germ_eq_pointwise (φ : CoordPolynomial →+* Germ (𝓝 (0 : ℂ)) ℂ[X]) (g : CoordPolynomial → ℂ → ℂ)
-    (hφ : ∀ b, φ b = ((fun s => C (g b s) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])) (F : CoordPolynomial[X]) :
+theorem eval2_germ_eq_pointwise (φ : analyticGerms →+* Germ (𝓝 (0 : ℂ)) ℂ[X]) (g : analyticGerms → ℂ → ℂ)
+    (hφ : ∀ b, φ b = ((fun s => C (g b s) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])) (F : analyticGerms[X]) :
     F.eval₂ φ ((X : ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) =
       ((fun s => ∑ j ∈ Finset.range (F.natDegree + 1), C (g (F.coeff j) s) * X ^ j :
         ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
@@ -125,7 +125,7 @@ theorem eval2_germ_eq_pointwise (φ : CoordPolynomial →+* Germ (𝓝 (0 : ℂ)
         rw [Finset.sum_fn]
         rfl
 
-theorem multiset_prod_germ (m : Multiset CoordPolynomial) (h : CoordPolynomial → ℂ → ℂ[X]) :
+theorem multiset_prod_germ (m : Multiset analyticGerms) (h : analyticGerms → ℂ → ℂ[X]) :
     (m.map fun y => ((h y : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])).prod =
       ((fun s => (m.map fun y => h y s).prod : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
   induction m using Multiset.induction_on with
@@ -137,16 +137,16 @@ theorem multiset_prod_germ (m : Multiset CoordPolynomial) (h : CoordPolynomial �
     simp only [Multiset.map_cons, Multiset.prod_cons]
     rfl
 
-theorem eventually_rep_powSubst_ne_zero (a : CoordPolynomial) (ha : a ≠ 0) (e : ℕ+) :
-    ∀ᶠ s in 𝓝[≠] (0 : ℂ), toFun2 a (s ^ (e : ℕ)) ≠ 0 := by
+theorem eventually_rep_powSubst_ne_zero (a : analyticGerms) (ha : a ≠ 0) (e : ℕ+) :
+    ∀ᶠ s in 𝓝[≠] (0 : ℂ), germRepresentative a (s ^ (e : ℕ)) ≠ 0 := by
   obtain ⟨g, hg, hfg⟩ := exists_analytic_rep a
-  have h1 : ∀ᶠ z in 𝓝[≠] (0 : ℂ), toFun2 a z ≠ 0 := by
+  have h1 : ∀ᶠ z in 𝓝[≠] (0 : ℂ), germRepresentative a z ≠ 0 := by
     rcases hg.eventually_eq_zero_or_eventually_ne_zero with h | h
     · exfalso
       apply ha
       apply Subtype.ext
       rw [← germ_out_eq a]
-      show ((toFun2 a : ℂ → ℂ) : hG7) = ((fun _ => (0 : ℂ) : ℂ → ℂ) : hG7)
+      show ((germRepresentative a : ℂ → ℂ) : ComplexGerm) = ((fun _ => (0 : ℂ) : ℂ → ℂ) : ComplexGerm)
       exact Germ.coe_eq.mpr (hfg.trans (h.mono fun z hz => hz))
     · filter_upwards [h, hfg.filter_mono nhdsWithin_le_nhds] with z hz hz'
       rw [hz']
@@ -167,7 +167,7 @@ theorem approx_roots_by_germs_proof : ApproxRootsByGerms := by
   · refine ⟨1, 0, ?_⟩
     filter_upwards [hA 1] with s hs w hw
     exfalso
-    have h2 : (specializeCoefficients F (s ^ ((1 : ℕ+) : ℕ))).eval w = toFun2 F.leadingCoeff (s ^ ((1 : ℕ+) : ℕ)) := by
+    have h2 : (specializeCoefficients F (s ^ ((1 : ℕ+) : ℕ))).eval w = germRepresentative F.leadingCoeff (s ^ ((1 : ℕ+) : ℕ)) := by
       simp [specializeCoefficients, hd, leadingCoeff]
     exact hs (h2.symm.trans hw.eq_zero)
   have hDegPos : 1 ≤ F.natDegree := Nat.one_le_iff_ne_zero.mpr hd
@@ -176,11 +176,11 @@ theorem approx_roots_by_germs_proof : ApproxRootsByGerms := by
   have key := integralNormalization_eval₂_leadingCoeff_mul hDegPos (germPolyMap.comp (powSubst e))
     ((X : ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])
   rw [← eval₂_map, hm, eval₂_multiset_prod, Multiset.map_map,
-    eval2_germ_eq_pointwise (germPolyMap.comp (powSubst e)) (fun b s => toFun2 b (s ^ (e : ℕ)))
+    eval2_germ_eq_pointwise (germPolyMap.comp (powSubst e)) (fun b s => germRepresentative b (s ^ (e : ℕ)))
       (fun b => germPolyMap_powSubst e b)] at key
   have hMapEq : (m.map ((eval₂ germPolyMap ((germPolyMap.comp (powSubst e)) F.leadingCoeff *
         ((X : ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]))) ∘ fun a => X - C a)) =
-      m.map fun y => ((fun s => C (toFun2 F.leadingCoeff (s ^ (e : ℕ))) * X - C (toFun2 y s) :
+      m.map fun y => ((fun s => C (germRepresentative F.leadingCoeff (s ^ (e : ℕ))) * X - C (germRepresentative y s) :
         ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
     refine Multiset.map_congr rfl fun y _ => ?_
     simp only [Function.comp_apply, eval₂_sub, eval₂_X, eval₂_C, RingHom.comp_apply]
@@ -191,11 +191,11 @@ theorem approx_roots_by_germs_proof : ApproxRootsByGerms := by
   filter_upwards [hEventually.filter_mono nhdsWithin_le_nhds, hA e] with s hs hAs w hw
   have h2 := congrArg (eval w) hs
   simp only [eval_multiset_prod, Multiset.map_map] at h2
-  have h3 : eval w ((C (toFun2 F.leadingCoeff (s ^ (e : ℕ))) ^ (F.natDegree - 1) *
-      ∑ j ∈ Finset.range (F.natDegree + 1), C (toFun2 (F.coeff j) (s ^ (e : ℕ))) * X ^ j)) = 0 := by
+  have h3 : eval w ((C (germRepresentative F.leadingCoeff (s ^ (e : ℕ))) ^ (F.natDegree - 1) *
+      ∑ j ∈ Finset.range (F.natDegree + 1), C (germRepresentative (F.coeff j) (s ^ (e : ℕ))) * X ^ j)) = 0 := by
     rw [eval_mul]
     have h4 : eval w (∑ j ∈ Finset.range (F.natDegree + 1),
-        C (toFun2 (F.coeff j) (s ^ (e : ℕ))) * X ^ j) = 0 := hw.eq_zero
+        C (germRepresentative (F.coeff j) (s ^ (e : ℕ))) * X ^ j) = 0 := hw.eq_zero
     rw [h4, mul_zero]
   have h5 := h2.trans h3
   obtain ⟨v, hvMem, hvZero⟩ := Multiset.mem_map.mp (Multiset.prod_eq_zero_iff.mp h5)
@@ -212,6 +212,6 @@ theorem monic_splits_after_ramification_holds : MonicSplitsAfterRamification := 
 
 theorem approx_roots_by_germs_holds : ApproxRootsByGerms := PuiseuxSplitting.approx_roots_by_germs_proof
 
-theorem binary_polynomial2 : BinaryPolynomial2 := ⟨puiseux_root_lift_holds, monic_splits_after_ramification_holds, approx_roots_by_germs_holds⟩
+theorem puiseux_splitting_holds : PuiseuxSplittingPackage := ⟨puiseux_root_lift_holds, monic_splits_after_ramification_holds, approx_roots_by_germs_holds⟩
 
 end ModularUnlikelyIntersections.P

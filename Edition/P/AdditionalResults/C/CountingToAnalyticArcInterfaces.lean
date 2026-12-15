@@ -69,10 +69,10 @@ def CountingStep : Prop := hKPow → EuclideanPlane → BoundedPairCountBound �
 def CountingInputs : Prop := hKPow ∧ EuclideanPlane ∧ GeometricPointStabilizers
 
 def IndependenceStep : Prop :=
-  ModularUnlikelyIntersections.I.AnalyticUniformization → ModularUnlikelyIntersections.J.ModularPolynomialExists → ModularUnlikelyIntersections.J.IsogenyMobiusCorrespondence → ModularUnlikelyIntersections.J.IsogenyRelationProperties → ModularUnlikelyIntersections.P.JInvariantProperties → ModularUnlikelyIntersections.P.hLambdaBounds → ShearLeading → EuclideanPlane
+  ModularUnlikelyIntersections.I.AnalyticUniformization → ModularUnlikelyIntersections.J.ModularPolynomialExists → ModularUnlikelyIntersections.J.IsogenyMobiusCorrespondence → ModularUnlikelyIntersections.J.IsogenyRelationProperties → ModularUnlikelyIntersections.P.JInvariantProperties → ModularUnlikelyIntersections.P.JSurjective → ShearLeading → EuclideanPlane
 
 def PairCountStep : Prop :=
-  ModularUnlikelyIntersections.P.hFirstProduct2 → ModularUnlikelyIntersections.J.IsogenyMobiusCorrespondence → ModularUnlikelyIntersections.J.IsogenyRelationProperties → ModularUnlikelyIntersections.J.CMCharacterizations → ModularUnlikelyIntersections.H.SubpolynomialPairCount → BoundedPairCountBound
+  ModularUnlikelyIntersections.P.FiniteCurveCover → ModularUnlikelyIntersections.J.IsogenyMobiusCorrespondence → ModularUnlikelyIntersections.J.IsogenyRelationProperties → ModularUnlikelyIntersections.J.CMCharacterizations → ModularUnlikelyIntersections.H.SubpolynomialPairCount → BoundedPairCountBound
 
 theorem boundedPairs_eq_cell_bounded {K : Type} [Field K] [Algebra K ℂ] {n : ℕ}
     (p : Ideal (MvPolynomial (Fin n) K)) (C : AlgebraicCurveData n) (hC : C.V = complexZeroLocus p)

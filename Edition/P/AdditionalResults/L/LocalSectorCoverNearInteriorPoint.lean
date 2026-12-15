@@ -31,7 +31,7 @@ theorem exists_small_root {t : ℂ} (ht : t ≠ 0) {M : ℕ} (hM : M ≠ 0) {c :
 
 theorem exists_scaled_exp_pow_preimage {radius16 : ℝ} (hρ : 0 < radius16) {M : ℕ} (hM : M ≠ 0) (Y : ℝ) {t : ℂ} (ht : t ≠ 0)
     (htc : ‖t‖ < (radius16 * Real.exp (-2 * Real.pi * Y)) ^ M) :
-    ∃ u : ℂ, ((radius16 : ℂ) * hIdem4 u) ^ M = t ∧ 0 ≤ u.re ∧ u.re ≤ 1 ∧ Y < u.im := by
+    ∃ u : ℂ, ((radius16 : ℂ) * expTwoPiI u) ^ M = t ∧ 0 ≤ u.re ∧ u.re ≤ 1 ∧ Y < u.im := by
   obtain ⟨s, hs, hs0, hSSpec⟩ := exists_small_root ht hM (by positivity) htc
   have hRhoCastNeZero : (radius16 : ℂ) ≠ 0 := by exact_mod_cast hρ.ne'
   have hq : s / radius16 ≠ 0 := div_ne_zero hs0 hRhoCastNeZero
@@ -60,7 +60,7 @@ theorem norm_scaled_pow_le {radius16 : ℝ} (h0 : 0 < radius16) (h1 : radius16 �
 theorem analyticAt_j_translate {z0 : ℂ} (hZNe2 : z0 ∈ upperHalf) : AnalyticAt ℂ (fun t => jComplex (z0 + t)) 0 := by
   have h : AnalyticAt ℂ jComplex (z0 + 0) := by
     rw [add_zero]
-    exact ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.1.1.analyticAt (ModularUnlikelyIntersections.A.AnalyticFoundations.is_open_upper_half_plane.mem_nhds hZNe2)
+    exact ModularUnlikelyIntersections.J.jInvariantProperties.1.1.analyticAt (ModularUnlikelyIntersections.A.AnalyticFoundations.is_open_upper_half_plane.mem_nhds hZNe2)
   exact h.comp (analyticAt_const.add analyticAt_id)
 
 theorem ball_subset_upper_half_plane {z0 : ℂ} {r : ℝ} (hr : r ≤ z0.im) : ball z0 r ⊆ upperHalf := by
@@ -75,17 +75,17 @@ theorem isGenericPair_j_translate {z0 : ℂ} (hZNe2 : z0 ∈ upperHalf) :
     IsGenericPair (GermReparam.germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2)) 1 := by
   intro p hp hPos
   have hfA := GermReparam.rep_germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2)
-  have hf1 : toFun2 (1 : CoordPolynomial) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
+  have hf1 : germRepresentative (1 : analyticGerms) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
   have h2 : ∀ᶠ t in 𝓝 (0 : ℂ), p.eval (jComplex (z0 + t)) = 0 := by
     filter_upwards [hPos, hfA, hf1] with t h1 h2 h3
-    have h2' : toFun2 (GermReparam.germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2)) t =
+    have h2' : germRepresentative (GermReparam.germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2)) t =
       jComplex (z0 + t) := h2
-    have hEvalOne2 : toFun2 (1 : CoordPolynomial) t = 1 := h3
+    have hEvalOne2 : germRepresentative (1 : analyticGerms) t = 1 := h3
     rw [h2', hEvalOne2] at h1
     simpa using h1
   obtain ⟨ε, hε, hb⟩ := Metric.eventually_nhds_iff.mp h2
   have hr : 0 < min ε z0.im := lt_min hε hZNe2
-  refine jInvariant_image_open_infinite ModularUnlikelyIntersections.J.complex_structure_of_siegel_point isOpen_ball (ball_subset_upper_half_plane (min_le_right _ _))
+  refine jInvariant_image_open_infinite ModularUnlikelyIntersections.J.jInvariantProperties isOpen_ball (ball_subset_upper_half_plane (min_le_right _ _))
     ⟨z0, mem_ball_self hr⟩ ((Polynomial.finite_setOf_isRoot hp).subset ?_)
   rintro _ ⟨w, hw, rfl⟩
   have h := hb (show dist (w - z0) 0 < ε by
@@ -99,12 +99,12 @@ theorem change_coordinates_one (w : ℂ) : mobius_action 1 w = w := by simp [mob
 theorem local_sector_cover_holds (hInput32 : JFiberIsOrbit) : PuncturedNeighborhoodParametrization := by
   classical
   intro n V i hi z0 hZNe2
-  have hJ1 := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point
+  have hJ1 := ModularUnlikelyIntersections.J.jInvariantProperties
   set A := GermReparam.germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2) with hADef
   obtain ⟨M, heightThreshold, -, hLiftSpec⟩ := normalize_with_positions hInput32 V i hi A 1 (isGenericPair_j_translate hZNe2)
   have hMNeZero : (M : ℕ) ≠ 0 := PNat.ne_zero M
   have hfA := GermReparam.rep_germOf (fun t => jComplex (z0 + t)) (analyticAt_j_translate hZNe2)
-  have hf1 : toFun2 (1 : CoordPolynomial) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
+  have hf1 : germRepresentative (1 : analyticGerms) =ᶠ[𝓝 0] 1 := rep_eventuallyEq_of_coe _ _ rfl
   obtain ⟨ballRadius, hBallRadiusPos, hb1⟩ := Metric.eventually_nhds_iff.mp (hfA.and hf1)
   obtain ⟨expThreshold, -, hExpSmall⟩ := exists_exp_decay_threshold (lt_min one_pos (half_pos hZNe2))
   set maxHeight := max heightThreshold expThreshold with hYMax
@@ -130,7 +130,7 @@ theorem local_sector_cover_holds (hInput32 : JFiberIsOrbit) : PuncturedNeighborh
   set ρ := min ballRadius ((radius16 * Real.exp (-2 * Real.pi * minHeight)) ^ (M : ℕ)) with hRhoDef
   have hRadiusPos : 0 < ρ := lt_min hBallRadiusPos (by positivity)
   have hRadiusLePow : ρ ≤ (radius16 * Real.exp (-2 * Real.pi * minHeight)) ^ (M : ℕ) := min_le_right _ _
-  have hBranchCoord : ∀ β ∈ branches, ∀ u : ℂ, β.β u i = z0 + ((radius16 : ℂ) * hIdem4 u) ^ (M : ℕ) := by
+  have hBranchCoord : ∀ β ∈ branches, ∀ u : ℂ, β.β u i = z0 + ((radius16 : ℂ) * expTwoPiI u) ^ (M : ℕ) := by
     intro β hβ u
     obtain ⟨he, hφ, -⟩ := hBranchSpec β hβ
     simp [UpperHalfPlaneParametrization.β, he, hφ, hShift11]
@@ -185,13 +185,13 @@ theorem local_sector_cover_holds (hInput32 : JFiberIsOrbit) : PuncturedNeighborh
     exists_scaled_exp_pow_preimage hRhoPos hMNeZero minHeight (norm_pos_iff.mp hCoordNe) (lt_of_lt_of_le hzi hRadiusLePow)
   have hUMemR : u ∈ R := ⟨hReal2, hImBound3, by linarith [le_max_right heightBound 1]⟩
   have hu0 : 0 < u.im := by linarith [le_max_right heightBound 1]
-  have hq : hIdem4 (u + Complex.I * maxHeight) ^ (M : ℕ) = z i - z0 := by rw [expTwoPiI_add_I_mul_real, ← hRhoDef5, hu]
+  have hq : expTwoPiI (u + Complex.I * maxHeight) ^ (M : ℕ) = z i - z0 := by rw [expTwoPiI_add_I_mul_real, ← hRhoDef5, hu]
   have ht : dist (z i - z0) 0 < ballRadius := by
     rw [dist_zero_right]
     exact lt_of_lt_of_le hzi (min_le_left _ _)
   obtain ⟨hA1, hB1⟩ := hb1 ht
-  have hEvalA : toFun2 A (z i - z0) = jComplex (z0 + (z i - z0)) := hA1
-  have hEvalOne : toFun2 (1 : CoordPolynomial) (z i - z0) = 1 := hB1
+  have hEvalA : germRepresentative A (z i - z0) = jComplex (z0 + (z i - z0)) := hA1
+  have hEvalOne : germRepresentative (1 : analyticGerms) (z i - z0) = 1 := hB1
   obtain ⟨β, hβ, hg⟩ := hBranchCover z hz hV u hu0 (by rw [hq, hEvalOne]; exact one_ne_zero)
     (by rw [hq, hEvalA, hEvalOne, div_one, add_sub_cancel])
   choose g hg' using hg

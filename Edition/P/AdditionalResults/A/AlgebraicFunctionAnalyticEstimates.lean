@@ -156,11 +156,11 @@ def trimmedFundamentalStrip (α β L : ℝ) : Set ℂ := {u | 0 ≤ u.re ∧ u.r
 def PeriodicAnalyticData (α β : ℝ) (φ : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ φ (HasLocalProductExpansion α β) ∧ ∀ u ∈ HasLocalProductExpansion α β, φ (u + 1) = φ u
 def toPoint2 (φ : ℂ → ℂ) (y : ℝ) (k : ℤ) : ℂ :=
-  ∫ x in (0 : ℝ)..1, φ (x + y * Complex.I) * hIdem4 (-(k : ℂ) * (x + y * Complex.I))
+  ∫ x in (0 : ℝ)..1, φ (x + y * Complex.I) * expTwoPiI (-(k : ℂ) * (x + y * Complex.I))
 def StripFourierExpansionAndBounds : Prop :=
   ∀ (α β : ℝ) (φ : ℂ → ℂ), PeriodicAnalyticData α β φ → ∀ y, α < y → y < β →
     (∀ y', α < y' → y' < β → ∀ k, toPoint2 φ y' k = toPoint2 φ y k) ∧
-    (∀ u ∈ HasLocalProductExpansion α β, HasSum (fun k : ℤ => toPoint2 φ y k * hIdem4 ((k : ℂ) * u)) (φ u)) ∧
+    (∀ u ∈ HasLocalProductExpansion α β, HasSum (fun k : ℤ => toPoint2 φ y k * expTwoPiI ((k : ℂ) * u)) (φ u)) ∧
     ∀ (k : ℤ) (w : ℂ) (m : ℝ), (k ≠ 0 ∨ w = 0) →
       (∀ x : ℝ, 0 ≤ x → x ≤ 1 → ‖φ (x + y * Complex.I) - w‖ ≤ m) →
         ‖toPoint2 φ y k‖ * Real.exp (-2 * Real.pi * k * y) ≤ m
@@ -169,7 +169,7 @@ def hRatio6 (d : ℕ) (α β : ℝ) (f : ℂ → ℂ) : Prop :=
 def HasStripDoubling (M : ℕ) (α β ρ : ℝ) (f : ℂ → ℂ) : Prop :=
   ∀ u : ℂ, α + 1 ≤ u.im → u.im ≤ β - 1 → MainResults2 M 4 f u ρ
 def frequencyRange (M : ℕ) : Finset ℤ := Finset.Icc (-((M : ℤ) ^ 3)) ((M : ℤ) ^ 3)
-def exponentialPolynomial (M : ℕ) (P : ℤ → ℂ[X]) (u : ℂ) : ℂ := ∑ k ∈ frequencyRange M, (P k).eval u * hIdem4 ((k : ℂ) * u)
+def exponentialPolynomial (M : ℕ) (P : ℤ → ℂ[X]) (u : ℂ) : ℂ := ∑ k ∈ frequencyRange M, (P k).eval u * expTwoPiI ((k : ℂ) * u)
 def ExpPolyApproximation : Prop :=
   ∀ (M : ℕ) (α β ρ : ℝ) (f : ℂ → ℂ), ContainsSpecialLinear2 M → 1 / (M : ℝ) ≤ ρ → ρ ≤ 1 / 4 → hRatio6 M α β f →
     HasStripDoubling M α β ρ f → ∃ P : ℤ → ℂ[X], (∀ k, (P k).natDegree ≤ M) ∧
@@ -182,10 +182,10 @@ def DominantTermExists : Prop :=
       ∃ Y : Finset ℝ, Y.card ≤ M ^ 8 ∧ ∀ u : ℂ, 0 ≤ u.re → u.re ≤ 1 →
         (∀ y ∈ Y, (M : ℝ) ^ 5 + Real.log (1 / η) ≤ |u.im - y|) →
           ∃ k ∈ frequencyRange M, (fun α => (P α k).eval u) ≠ 0 ∧
-            (∀ α, ‖exponentialPolynomial M (P α) u - (P α k).eval u * hIdem4 ((k : ℂ) * u)‖ ≤
-              η * (‖fun α => (P α k).eval u‖ * ‖hIdem4 ((k : ℂ) * u)‖)) ∧
+            (∀ α, ‖exponentialPolynomial M (P α) u - (P α k).eval u * expTwoPiI ((k : ℂ) * u)‖ ≤
+              η * (‖fun α => (P α k).eval u‖ * ‖expTwoPiI ((k : ℂ) * u)‖)) ∧
             ∀ α, ∀ w ∈ closedBall u 1, ‖exponentialPolynomial M (P α) w‖ ≤
-              Real.exp ((M : ℝ) ^ 4) * (‖fun α => (P α k).eval u‖ * ‖hIdem4 ((k : ℂ) * u)‖)
+              Real.exp ((M : ℝ) ^ 4) * (‖fun α => (P α k).eval u‖ * ‖expTwoPiI ((k : ℂ) * u)‖)
 def MainBoundStatement : Prop :=
   ∀ (M : ℕ) (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)] (c : ∀ a, ℂ → J a → ℂ)
     (Ω U : Set ℂ) (z : ℂ) (R ρ r η : ℝ), ContainsSpecialLinear2 M → Fintype.card ι ≤ M →

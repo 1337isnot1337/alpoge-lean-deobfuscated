@@ -39,7 +39,7 @@ def taylorCoeffMatrix {N δ : ℕ} (K : ℕ) (g : Fin N → ℂ → ℂ) (w : Fi
   fun k i => taylorCoeff (k : ℕ) (coeffCombination g w i) 0
 
 def truncatedQExpansion {δ K : ℕ} (e : Fin (K + 1) → Fin (δ + 1) → ℂ) (u : ℂ) : ℂ :=
-  ∑ k : Fin (K + 1), ∑ i : Fin (δ + 1), e k i * u ^ (i : ℕ) * hIdem4 ((k : ℂ) * u)
+  ∑ k : Fin (K + 1), ∑ i : Fin (δ + 1), e k i * u ^ (i : ℕ) * expTwoPiI ((k : ℂ) * u)
 
 def truncatedExponentialPolynomial {N δ : ℕ} (K : ℕ) (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) → Fin N → ℂ) (u : ℂ) : ℂ :=
   truncatedQExpansion (taylorCoeffMatrix K g w) u
@@ -47,16 +47,16 @@ def truncatedExponentialPolynomial {N δ : ℕ} (K : ℕ) (g : Fin N → ℂ →
 def QExpansionTruncation : Prop :=
   ∀ (N δ : ℕ) (g : Fin N → ℂ → ℂ), (∀ j, DifferentiableOn ℂ (g j) (ball 0 1)) →
     ∃ (K : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ w : Fin (δ + 1) → Fin N → ℂ,
-      (∀ u : ℂ, ‖hIdem4 u‖ ≤ 1 / 4 →
+      (∀ u : ℂ, ‖expTwoPiI u‖ ≤ 1 / 4 →
         ‖polyQCombination g w u - truncatedExponentialPolynomial K g w u‖ ≤
-          C * ‖taylorCoeffMatrix K g w‖ * ‖hIdem4 u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ) ∧
+          C * ‖taylorCoeffMatrix K g w‖ * ‖expTwoPiI u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ) ∧
       ((∃ u ∈ upperHalf, polyQCombination g w u ≠ 0) → taylorCoeffMatrix K g w ≠ 0)
 
 theorem polyQCombination_eq_sum {N δ : ℕ} (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) → Fin N → ℂ) (u : ℂ) :
-    polyQCombination g w u = ∑ i : Fin (δ + 1), u ^ (i : ℕ) * coeffCombination g w i (hIdem4 u) := rfl
+    polyQCombination g w u = ∑ i : Fin (δ + 1), u ^ (i : ℕ) * coeffCombination g w i (expTwoPiI u) := rfl
 
-theorem expTwoPiI_nat_mul3 (k : ℕ) (u : ℂ) : hIdem4 ((k : ℂ) * u) = hIdem4 u ^ k := by
-  unfold hIdem4
+theorem expTwoPiI_nat_mul3 (k : ℕ) (u : ℂ) : expTwoPiI ((k : ℂ) * u) = expTwoPiI u ^ k := by
+  unfold expTwoPiI
   rw [← Complex.exp_nat_mul]
   congr 1
   ring

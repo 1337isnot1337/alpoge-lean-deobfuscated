@@ -90,7 +90,7 @@ def ZilberPinkStep : Prop := uniformLevelBound → ModularUnlikelyIntersections.
 def DecompositionStep : Prop := MvPolynomialLinearDecomposition → ZeroLocusDeterminedByKPoints
 
 def ModularRelationStep : Prop :=
-  uniformLevelBound → ZeroLocusDeterminedByKPoints → ModularUnlikelyIntersections.P.hLambdaBounds → ModularUnlikelyIntersections.J.ModularPolynomialExists → ModularUnlikelyIntersections.J.IsogenyRelationSymmetric → ModularUnlikelyIntersections.InfiniteCMImpliesModularRelation
+  uniformLevelBound → ZeroLocusDeterminedByKPoints → ModularUnlikelyIntersections.P.JSurjective → ModularUnlikelyIntersections.J.ModularPolynomialExists → ModularUnlikelyIntersections.J.IsogenyRelationSymmetric → ModularUnlikelyIntersections.InfiniteCMImpliesModularRelation
 
 def AllIntermediateStatements : Prop :=
   HeckeFixedPointsFinite ∧ HeckeFixedPointsGaloisStable ∧ DuplicationIdentity ∧ mulSpec ∧ DegreePolynomialLevelBound ∧ FinitelyGeneratedDefinitionField ∧ uniformLevelBound ∧ MvPolynomialLinearDecomposition ∧ ZeroLocusDeterminedByKPoints
@@ -100,7 +100,7 @@ def ZilberPinkFromInputs : Prop :=
     PointMorphisms → PolynomialBoundOfLogDescent → ComponentwiseRelationVanishing → DiagonalAbsoluteValueEstimates → hG7 → FinitelyGeneratedDefinitionField → ModularUnlikelyIntersections.ZilberPinkHolds2
 
 def ModularRelationFromInputs : Prop :=
-  CountingImpliesAnalyticArc → unitCombination → ModularUnlikelyIntersections.G.HeckeRelationGaloisEquivariant → ModularUnlikelyIntersections.J.ModularPolynomialExists → ModularUnlikelyIntersections.J.IsogenyRelationSymmetric → ModularUnlikelyIntersections.J.CMIffSelfIsogeny → ModularUnlikelyIntersections.P.hLambdaBounds →
+  CountingImpliesAnalyticArc → unitCombination → ModularUnlikelyIntersections.G.HeckeRelationGaloisEquivariant → ModularUnlikelyIntersections.J.ModularPolynomialExists → ModularUnlikelyIntersections.J.IsogenyRelationSymmetric → ModularUnlikelyIntersections.J.CMIffSelfIsogeny → ModularUnlikelyIntersections.P.JSurjective →
     PointMorphisms → PolynomialBoundOfLogDescent → ComponentwiseRelationVanishing → DiagonalAbsoluteValueEstimates → hG7 → FinitelyGeneratedDefinitionField → MvPolynomialLinearDecomposition → ModularUnlikelyIntersections.InfiniteCMImpliesModularRelation
 
 theorem zilber_pink_statement_eq : ZilberPinkStatement = ModularUnlikelyIntersections.ZilberPinkHolds2 := rfl

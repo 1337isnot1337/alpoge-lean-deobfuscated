@@ -175,7 +175,7 @@ def IsogenyInputs : Prop :=
   hOneLe11 ∧ HodgeDecomposition ∧ LegendreParameterDegreeBound ∧ CyclicSubgroupGaloisStable ∧ LegendreJInvariantMatches ∧ NonCMHasNoExtraEndomorphisms ∧ StableSubgroupOrderBound ∧ UniformStableSubgroupBound ∧ NumberFieldIsogenyDegreeBound ∧
     CMDiscriminantFieldBound ∧ EndomorphismKernelStable ∧ CMDiscriminantBound ∧ hTwoLeShift ∧ UniformBoundAssembly2
 
-def IsogenyInputStep : Prop := ModularUnlikelyIntersections.C.hG7 → ModularUnlikelyIntersections.P.JInvariantProperties → ModularUnlikelyIntersections.P.hJCube → ModularUnlikelyIntersections.J.hProj4 → IsogenyInputs
+def IsogenyInputStep : Prop := ModularUnlikelyIntersections.C.hG7 → ModularUnlikelyIntersections.P.JInvariantProperties → ModularUnlikelyIntersections.P.LatticeAndJFiberProperties → ModularUnlikelyIntersections.J.hProj4 → IsogenyInputs
 
 theorem isCyclicExtension_self_zero (L : PeriodPair) : IsCyclicExtension L L 0 := fun z =>
   ⟨fun h => ⟨0, by simpa using h⟩, fun ⟨k, hk⟩ => by simpa using hk⟩

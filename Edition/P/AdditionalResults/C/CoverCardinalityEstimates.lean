@@ -70,10 +70,10 @@ theorem exists_approximate_chart_cover (P : UpperHalfPlaneParametrization n) (S�
   ·
     let evalFamily : (J' : CardSubsets boxSize) → ℂ → SupportedIndex J'.1 d → ℂ :=
       fun J' q α => MvPolynomial.eval (fun s : S₀ => P.φ s q) (Q J' α.1)
-    have hct : ∀ J' u, evaluatedCoefficientFamily P d Q J' u = evalFamily J' (hIdem4 u) := by
+    have hct : ∀ J' u, evaluatedCoefficientFamily P d Q J' u = evalFamily J' (expTwoPiI u) := by
       intro J' u
       funext α
-      have hf : (fun s : S₀ => P.β u s) = (fun s : S₀ => P.φ s (hIdem4 u)) := by
+      have hf : (fun s : S₀ => P.β u s) = (fun s : S₀ => P.φ s (expTwoPiI u)) := by
         funext s
         simp [UpperHalfPlaneParametrization.β, h0 s.1 s.2]
       simp only [evaluatedCoefficientFamily, evalFamily, hf]
@@ -82,13 +82,13 @@ theorem exists_approximate_chart_cover (P : UpperHalfPlaneParametrization n) (S�
       intro J'
       obtain ⟨α, hα, hQ⟩ := hPowNeZero J'
       obtain ⟨u, hu, hWitness⟩ := exists_eval_ne_zero5 P S₀ hI _ hQ
-      refine ⟨⟨α, hα⟩, hIdem4 u, qParam_mem_ball hu, ?_⟩
+      refine ⟨⟨α, hα⟩, expTwoPiI u, qParam_mem_ball hu, ?_⟩
       have := congrFun (hct J' u) ⟨α, hα⟩
       rw [← this]
       exact hWitness
     obtain ⟨m, W, hmN, hcov, hW⟩ := hC0Bound (CardSubsets boxSize) (fun J' => SupportedIndex J'.1 d) evalFamily w r η hp hm
       (fun J' α q _ => hw J' α q) hnz hr hr' hη hEtaLe15
-    refine ⟨m, fun j => hIdem4 ⁻¹' W j, ?_, ?_, ?_⟩
+    refine ⟨m, fun j => expTwoPiI ⁻¹' W j, ?_, ?_, ?_⟩
     · calc (m : ℝ) ≤ C0 * r⁻¹ ^ 2 * Real.log (1 / η) := hmN
         _ ≤ max C0 0 * r⁻¹ ^ 2 * Real.log (1 / η) := by gcongr
         _ ≤ max C0 0 * r⁻¹ ^ 2 * Real.log (T / η) ^ 2 := by gcongr
@@ -100,13 +100,13 @@ theorem exists_approximate_chart_cover (P : UpperHalfPlaneParametrization n) (S�
       rcases hW j with hc | hs
       · left
         obtain ⟨t, ch, h1, h2, h3, h4, h5⟩ := hc
-        refine ⟨t ∘ hIdem4, ch, fun u hu => h1 _ hu.1, h2, h3, h4, fun u hu a => ?_⟩
+        refine ⟨t ∘ expTwoPiI, ch, fun u hu => h1 _ hu.1, h2, h3, h4, fun u hu a => ?_⟩
         obtain ⟨l, hl⟩ := h5 _ hu.1 a
         refine ⟨l, ?_⟩
         rw [hct a u]
         exact hl
       · right
-        have : (CellAssignment.filter (fun u => u ∈ hIdem4 ⁻¹' W j)).card ≤ 3 := by
+        have : (CellAssignment.filter (fun u => u ∈ expTwoPiI ⁻¹' W j)).card ≤ 3 := by
           apply card_le_three_of_qParam_eq
           · intro u hu
             exact hSAux (Finset.mem_filter.1 hu).1

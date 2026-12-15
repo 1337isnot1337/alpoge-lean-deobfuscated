@@ -210,7 +210,7 @@ def AllUniformizationSteps : Prop :=
   (OverlapDeterminesClass ∧ FibresCountable ∧ CountableExceptionalSet ∧ SingleTranslateInvariance ∧ ShiftByTPreservesClass) ∧ GrowthCoordinateDensity ∧ (DerivationBracketHom ∧ StabilizerIsLieSubalgebra ∧ TranslationFieldStabilizes ∧ ExtremeFieldsExist ∧ StabilizerSurjectiveAll) ∧ (SlTwoIsSimple ∧ IndependenceOfSeparatingFields ∧ CoupledCoordinatesIsomorphism) ∧
     (AutomorphismMiddleBasis ∧ AutomorphismQuadraticFormula ∧ PushIsLieAction ∧ AutomorphismIntertwinesPush ∧ ConstrainedValueInvariant) ∧ LinearDependence ∧ UniformizationStatement
 
-def StepsFromParameterInputs : Prop := ModularUnlikelyIntersections.P.JInvariantProperties → ModularUnlikelyIntersections.P.hJCube → ModularUnlikelyIntersections.P.hProductNonneg2 → ModularUnlikelyIntersections.P.hFirstProduct2 → AllUniformizationSteps
+def StepsFromParameterInputs : Prop := ModularUnlikelyIntersections.P.JInvariantProperties → ModularUnlikelyIntersections.P.LatticeAndJFiberProperties → ModularUnlikelyIntersections.P.LocalCurveParametrizations → ModularUnlikelyIntersections.P.FiniteCurveCover → AllUniformizationSteps
 
 theorem changeCoordinates_eq_smul (g : SL(2, ℤ)) (τ : UpperHalfPlane) :
     mobius_action g (τ : ℂ) = ((g • τ : UpperHalfPlane) : ℂ) := by

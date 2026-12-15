@@ -28,7 +28,7 @@ def Good {I : Type} (b : I → ℝ) (N : I → ℤ) (L s : ℝ) : Prop :=
   ∃ k, ∀ l, l ≠ k → L * b l * Real.exp ((N l : ℝ) * s) ≤ b k * Real.exp ((N k : ℝ) * s)
 
 def polyQCombination {N δ : ℕ} (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) → Fin N → ℂ) (u : ℂ) : ℂ :=
-  ∑ i : Fin (δ + 1), u ^ (i : ℕ) * ∑ j, w i j * g j (hIdem4 u)
+  ∑ i : Fin (δ + 1), u ^ (i : ℕ) * ∑ j, w i j * g j (expTwoPiI u)
 
 def HasLocalFactorNetwork : Set ℂ := {u | -1 ≤ u.re ∧ u.re ≤ 2 ∧ 3 / 4 ≤ u.im}
 
@@ -104,8 +104,8 @@ def LocalRestrictionCount : Prop :=
       RestrictsWithDiagonal c r η (ball zeta7 (doubleLowerThreshold μ κ * ρ / 2)) (C * r⁻¹ ^ 2 * Real.log (1 / η))
 
 def PolyQCoeffVanish : Prop :=
-  ∀ (δ : ℕ) (φ : Fin (δ + 1) → ℂ → ℂ), (∀ u ∈ upperHalf, ∑ i : Fin (δ + 1), u ^ (i : ℕ) * φ i (hIdem4 u) = 0) →
-    ∀ i, ∀ u ∈ upperHalf, φ i (hIdem4 u) = 0
+  ∀ (δ : ℕ) (φ : Fin (δ + 1) → ℂ → ℂ), (∀ u ∈ upperHalf, ∑ i : Fin (δ + 1), u ^ (i : ℕ) * φ i (expTwoPiI u) = 0) →
+    ∀ i, ∀ u ∈ upperHalf, φ i (expTwoPiI u) = 0
 
 def UniformTaylorDomOnStrip : Prop :=
   ∀ (N δ : ℕ) (g : Fin N → ℂ → ℂ), (∀ j, DifferentiableOn ℂ (g j) (ball 0 1)) →

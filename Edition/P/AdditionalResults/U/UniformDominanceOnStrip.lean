@@ -30,11 +30,11 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
         ∃ l ≤ μ1, ‖v‖ ≤ coeffBound9 * ‖taylorCoeff l (fun u => ∑ j, v j * exponentialMonomial δ K j u) ζ‖)
     (w : Fin (δ + 1) → Fin N → ℂ) (hw : ∃ u ∈ upperHalf, polyQCombination g w u ≠ 0)
     (ζ : ℂ) (hζ : 3 / 4 ≤ ζ.im)
-    (hExpSmall : Real.exp 2 * ‖hIdem4 ζ‖ ≤ 1 / 4)
-    (hErrorSmall2 : (δ + 1) * (2 * K0 * (2 * Real.exp 2) ^ (K + 1)) * ‖hIdem4 ζ‖ * |coeffBound9| * 4 ^ μ1 ≤ 1 / 2) :
+    (hExpSmall : Real.exp 2 * ‖expTwoPiI ζ‖ ≤ 1 / 4)
+    (hErrorSmall2 : (δ + 1) * (2 * K0 * (2 * Real.exp 2) ^ (K + 1)) * ‖expTwoPiI ζ‖ * |coeffBound9| * 4 ^ μ1 ≤ 1 / 2) :
     IsTaylorDominated μ1 (2 * coeffBound9 + 1) (1 / 4) (polyQCombination g w) ζ := by
   obtain ⟨w', hw'⟩ := exists_translated_weights g w ζ
-  set q0 := hIdem4 ζ with hqPos2
+  set q0 := expTwoPiI ζ with hqPos2
   set Q := Real.exp 2 with hQ
   set C1 : ℝ := (δ + 1) * (2 * K0 * (2 * Q) ^ (K + 1)) with hOneLe2
   have hqZeroNe : q0 ≠ 0 := Complex.exp_ne_zero _
@@ -84,7 +84,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
     rw [hu2] at h
     rw [h]
     refine Finset.sum_eq_zero (fun j _ => ?_)
-    have hmem : q0 * hIdem4 (u - ζ) ∈ ball (0 : ℂ) 1 := by
+    have hmem : q0 * expTwoPiI (u - ζ) ∈ ball (0 : ℂ) 1 := by
       rw [hqPos2, ← exp_two_pi_i_add, hu2]
       exact expTwoPiI_mem_ball hu
     simp only [coeffCombination]
@@ -95,50 +95,50 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
     (differentiableOn_polyQCombination g hg w).comp (s := ball 0 (1 / 2)) (f := fun v => ζ + v) (by fun_prop)
       (fun v hv => add_mem_upper_of_im hζ hv)
   have hEDiff : Differentiable ℂ E := by
-    simp only [E, exponentialMonomial, hIdem4]
+    simp only [E, exponentialMonomial, expTwoPiI]
     fun_prop
   have hT : ∀ t ∈ closedBall (0 : ℂ) (1 / 4), ‖H t - E t‖ ≤ C1 * ‖q0‖ * ‖x‖ := by
     intro t ht
     have ht' : ‖t‖ ≤ 1 / 4 := by simpa using ht
-    have hee : ‖hIdem4 t‖ ≤ Q := by
+    have hee : ‖expTwoPiI t‖ ≤ Q := by
       rw [ModularUnlikelyIntersections.norm_expTwoPiI2]
       apply Real.exp_le_exp.2
       have h1 := abs_le.1 (Complex.abs_im_le_norm t)
       have hpi := Real.pi_pos
       have hPiLeFour := Real.pi_le_four
       nlinarith
-    have hq : ‖q0 * hIdem4 t‖ ≤ Q * ‖q0‖ := by
+    have hq : ‖q0 * expTwoPiI t‖ ≤ Q * ‖q0‖ := by
       rw [norm_mul]
-      nlinarith [norm_nonneg q0, norm_nonneg (hIdem4 t)]
-    have hq4 : ‖q0 * hIdem4 t‖ ≤ 1 / 4 := by linarith
+      nlinarith [norm_nonneg q0, norm_nonneg (expTwoPiI t)]
+    have hq4 : ‖q0 * expTwoPiI t‖ ≤ 1 / 4 := by linarith
     have hEExpand : E t = ∑ j : Fin (δ + 1), t ^ (j : ℕ) * ∑ k ∈ Finset.range (K + 1),
-        taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k := by
+        taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * expTwoPiI t) ^ k := by
       simp only [E, sum_monoExpBasis]
       refine Finset.sum_congr rfl (fun j _ => ?_)
       rw [← Fin.sum_univ_eq_sum_range (fun k => taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 *
-        (q0 * hIdem4 t) ^ k) (K + 1)]
+        (q0 * expTwoPiI t) ^ k) (K + 1)]
       congr 1
       refine Finset.sum_congr rfl (fun k _ => ?_)
       simp only [x, x', Equiv.symm_apply_apply, mul_pow]
       rw [show coeffCombination g w' j = fun q => ∑ k', w' j k' * g k' q from rfl]
       ring
-    have hHExpand : H t = ∑ j : Fin (δ + 1), t ^ (j : ℕ) * ∑ k', w' j k' * g k' (q0 * hIdem4 t) := by
+    have hHExpand : H t = ∑ j : Fin (δ + 1), t ^ (j : ℕ) * ∑ k', w' j k' * g k' (q0 * expTwoPiI t) := by
       simp only [H]
       rw [hw' t]
       rfl
     rw [hHExpand, hEExpand, ← Finset.sum_sub_distrib]
-    have hj : ∀ j : Fin (δ + 1), ‖t ^ (j : ℕ) * ∑ k', w' j k' * g k' (q0 * hIdem4 t) -
+    have hj : ∀ j : Fin (δ + 1), ‖t ^ (j : ℕ) * ∑ k', w' j k' * g k' (q0 * expTwoPiI t) -
         t ^ (j : ℕ) * ∑ k ∈ Finset.range (K + 1),
-          taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k‖ ≤
+          taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * expTwoPiI t) ^ k‖ ≤
         2 * (K0 * M) * (2 * (Q * ‖q0‖)) ^ (K + 1) := by
       intro j
       rw [← mul_sub, norm_mul, norm_pow]
       have h1 : ‖t‖ ^ (j : ℕ) ≤ 1 := pow_le_one₀ (norm_nonneg _) (by linarith)
-      have hr := (hS (w' j)).2 M (norm_nonneg _) (hDerivBound j) (q0 * hIdem4 t) hq4
+      have hr := (hS (w' j)).2 M (norm_nonneg _) (hDerivBound j) (q0 * expTwoPiI t) hq4
       have hKM : 0 ≤ 2 * (K0 * M) := mul_nonneg zero_le_two (mul_nonneg hKCast2 (norm_nonneg _))
-      calc ‖t‖ ^ (j : ℕ) * ‖∑ k', w' j k' * g k' (q0 * hIdem4 t) - ∑ k ∈ Finset.range (K + 1),
-            taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k‖
-          ≤ 1 * (2 * (K0 * M) * (2 * ‖q0 * hIdem4 t‖) ^ (K + 1)) :=
+      calc ‖t‖ ^ (j : ℕ) * ‖∑ k', w' j k' * g k' (q0 * expTwoPiI t) - ∑ k ∈ Finset.range (K + 1),
+            taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * expTwoPiI t) ^ k‖
+          ≤ 1 * (2 * (K0 * M) * (2 * ‖q0 * expTwoPiI t‖) ^ (K + 1)) :=
             mul_le_mul h1 hr (norm_nonneg _) zero_le_one
         _ ≤ 2 * (K0 * M) * (2 * (Q * ‖q0‖)) ^ (K + 1) := by
             rw [one_mul]
@@ -260,17 +260,17 @@ theorem uniform_dominance_on_strip : ModularUnlikelyIntersections.A.UniformTaylo
     (fun ζ hζ => ball_subset_upper_of_strip S hζ)
   refine ⟨max μ1 μ2, max (2 * coeffBound9 + 1) hMuBound, fun w hw ζ hζ => ?_⟩
   obtain ⟨hZetaLow, hZetaHigh, hZetaAux⟩ := hζ
-  by_cases hNormLeR3 : ‖hIdem4 ζ‖ ≤ r1
-  · have hExpMulLe : ‖hIdem4 ζ‖ * D ≤ 1 := by
-      calc ‖hIdem4 ζ‖ * D ≤ r1 * D := mul_le_mul_of_nonneg_right hNormLeR3 hDPos.le
+  by_cases hNormLeR3 : ‖expTwoPiI ζ‖ ≤ r1
+  · have hExpMulLe : ‖expTwoPiI ζ‖ * D ≤ 1 := by
+      calc ‖expTwoPiI ζ‖ * D ≤ r1 * D := mul_le_mul_of_nonneg_right hNormLeR3 hDPos.le
         _ = 1 := inv_mul_cancel₀ hDPos.ne'
-    have hn := norm_nonneg (hIdem4 ζ)
-    have hExpSmall : Real.exp 2 * ‖hIdem4 ζ‖ ≤ 1 / 4 := by
-      have : ‖hIdem4 ζ‖ * (4 * Q) ≤ ‖hIdem4 ζ‖ * D := mul_le_mul_of_nonneg_left (by linarith) hn
+    have hn := norm_nonneg (expTwoPiI ζ)
+    have hExpSmall : Real.exp 2 * ‖expTwoPiI ζ‖ ≤ 1 / 4 := by
+      have : ‖expTwoPiI ζ‖ * (4 * Q) ≤ ‖expTwoPiI ζ‖ * D := mul_le_mul_of_nonneg_left (by linarith) hn
       rw [← hQ]
       linarith
-    have hErrorSmall2 : (δ + 1) * (2 * K0 * (2 * Real.exp 2) ^ (K + 1)) * ‖hIdem4 ζ‖ * |coeffBound9| * 4 ^ μ1 ≤ 1 / 2 := by
-      have : ‖hIdem4 ζ‖ * (2 * C1 * |coeffBound9| * 4 ^ μ1) ≤ ‖hIdem4 ζ‖ * D :=
+    have hErrorSmall2 : (δ + 1) * (2 * K0 * (2 * Real.exp 2) ^ (K + 1)) * ‖expTwoPiI ζ‖ * |coeffBound9| * 4 ^ μ1 ≤ 1 / 2 := by
+      have : ‖expTwoPiI ζ‖ * (2 * C1 * |coeffBound9| * 4 ^ μ1) ≤ ‖expTwoPiI ζ‖ * D :=
         mul_le_mul_of_nonneg_left (by linarith) hn
       rw [← hQ, ← hOneLe2]
       nlinarith

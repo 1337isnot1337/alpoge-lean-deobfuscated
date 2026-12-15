@@ -25,7 +25,7 @@ hence
 Take e = m₀, e′ = k m > 0 and φ(s) = θ(sᵐ). As θ is bounded near 0 and k m ≥ 1, Im z is large when
 Im u is large, which is what the relation between j and I needs (250–260).
 
-The facts on j come in as `JInvariantProperties` and the surjectivity statement `hLambdaBounds`, and
+The facts on j come in as `JInvariantProperties` and the surjectivity statement `JSurjective`, and
 lines 288–290 supply both. The freedom to choose m matters in P.M91851, where finitely many ratios
 must be written with one common power of q.
 -/
@@ -46,20 +46,20 @@ noncomputable section
 
 namespace GermReparam
 
-theorem expTwoPiI_ne_zero2 (u : ℂ) : hIdem4 u ≠ 0 := Complex.exp_ne_zero _
+theorem expTwoPiI_ne_zero2 (u : ℂ) : expTwoPiI u ≠ 0 := Complex.exp_ne_zero _
 
-theorem exp_two_pi_i_add4 (a b : ℂ) : hIdem4 (a + b) = hIdem4 a * hIdem4 b := by
-  unfold hIdem4
+theorem exp_two_pi_i_add4 (a b : ℂ) : expTwoPiI (a + b) = expTwoPiI a * expTwoPiI b := by
+  unfold expTwoPiI
   rw [mul_add, Complex.exp_add]
 
-theorem expTwoPiI_nat_mul4 (n : ℕ) (u : ℂ) : hIdem4 ((n : ℂ) * u) = hIdem4 u ^ n := by
-  unfold hIdem4
+theorem expTwoPiI_nat_mul4 (n : ℕ) (u : ℂ) : expTwoPiI ((n : ℂ) * u) = expTwoPiI u ^ n := by
+  unfold expTwoPiI
   rw [← Complex.exp_nat_mul]
   congr 1
   ring
 
 theorem eventually_expTwoPiI_high {P : ℂ → Prop} (hP : ∀ᶠ s in 𝓝 (0 : ℂ), P s) :
-    ∃ approxPoint : ℝ, ∀ u : ℂ, approxPoint ≤ u.im → P (hIdem4 u) := by
+    ∃ minHeight : ℝ, ∀ u : ℂ, minHeight ≤ u.im → P (expTwoPiI u) := by
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hP
   refine ⟨-Real.log ε / (2 * Real.pi) + 1, fun u hu => hball ?_⟩
   rw [dist_zero_right, norm_expTwoPiI2]
@@ -71,9 +71,9 @@ theorem eventually_expTwoPiI_high {P : ℂ → Prop} (hP : ∀ᶠ s in 𝓝 (0 :
     _ = ε := Real.exp_log hε
 
 theorem eventually_punctured_expTwoPiI_high {P : ℂ → Prop} (hP : ∀ᶠ s in 𝓝[≠] (0 : ℂ), P s) :
-    ∃ approxPoint : ℝ, ∀ u : ℂ, approxPoint ≤ u.im → P (hIdem4 u) := by
-  obtain ⟨approxPoint, hY⟩ := eventually_expTwoPiI_high (eventually_nhdsWithin_iff.mp hP)
-  exact ⟨approxPoint, fun u hu => hY u hu (expTwoPiI_ne_zero2 u)⟩
+    ∃ minHeight : ℝ, ∀ u : ℂ, minHeight ≤ u.im → P (expTwoPiI u) := by
+  obtain ⟨minHeight, hY⟩ := eventually_expTwoPiI_high (eventually_nhdsWithin_iff.mp hP)
+  exact ⟨minHeight, fun u hu => hY u hu (expTwoPiI_ne_zero2 u)⟩
 
 theorem tendsto_pow_punctured (N : ℕ) (hN : N ≠ 0) :
     Tendsto (fun s : ℂ => s ^ N) (𝓝[≠] 0) (𝓝[≠] 0) := by
@@ -120,7 +120,7 @@ theorem ratio_analytic_or_reciprocal (a b : ℂ → ℂ) (ha : AnalyticAt ℂ a 
     field_simp
 
 theorem exists_analytic_exp_two_pi_i_lift (w : ℂ → ℂ) (hw : AnalyticAt ℂ w 0) (hw0 : w 0 ≠ 0) :
-    ∃ innerFn : ℂ → ℂ, AnalyticAt ℂ innerFn 0 ∧ ∀ᶠ s in 𝓝 0, hIdem4 (innerFn s) = w s := by
+    ∃ innerFn : ℂ → ℂ, AnalyticAt ℂ innerFn 0 ∧ ∀ᶠ s in 𝓝 0, expTwoPiI (innerFn s) = w s := by
   have h2 : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
     simp [Real.pi_ne_zero, Complex.I_ne_zero]
   refine ⟨fun s => (Complex.log (w 0) + Complex.log (w s / w 0)) / (2 * Real.pi * Complex.I),
@@ -132,7 +132,7 @@ theorem exists_analytic_exp_two_pi_i_lift (w : ℂ → ℂ) (hw : AnalyticAt ℂ
     rw [div_self hw0]
     exact Complex.one_mem_slitPlane
   · filter_upwards [hw.continuousAt.eventually_ne hw0] with s hs
-    unfold hIdem4
+    unfold expTwoPiI
     rw [show 2 * (Real.pi : ℂ) * Complex.I * ((Complex.log (w 0) + Complex.log (w s / w 0)) /
         (2 * Real.pi * Complex.I)) = Complex.log (w 0) + Complex.log (w s / w 0) by
       field_simp]
@@ -150,10 +150,10 @@ theorem is_preconnected_upper_half_plane : IsPreconnected upperHalf := by
 
 theorem im_real_mul_I (y : ℝ) : ((y : ℂ) * Complex.I).im = y := by simp
 
-theorem ratio_as_j_of_analytic (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds) (L y : ℂ → ℂ) (hy : AnalyticAt ℂ y 0)
+theorem ratio_as_j_of_analytic (hJ1 : JInvariantProperties) (hJ2 : JSurjective) (L y : ℂ → ℂ) (hy : AnalyticAt ℂ y 0)
     (hL : ∀ᶠ s in 𝓝[≠] (0 : ℂ), L s = y s) :
-    ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : CoordPolynomial), (0 < e' ∨ 0 < (ev φ).im) ∧ ∃ approxPoint : ℝ,
-      ∀ u : ℂ, approxPoint ≤ u.im → L (hIdem4 u ^ ((e * m : ℕ+) : ℕ)) = jComplex ((e' : ℂ) * u + toFun2 φ (hIdem4 u)) := by
+    ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : analyticGerms), (0 < e' ∨ 0 < (ev φ).im) ∧ ∃ minHeight : ℝ,
+      ∀ u : ℂ, minHeight ≤ u.im → L (expTwoPiI u ^ ((e * m : ℕ+) : ℕ)) = jComplex ((e' : ℂ) * u + germRepresentative φ (expTwoPiI u)) := by
   obtain ⟨tau, hTauImage⟩ := hJ2 (y 0)
   set z0 : ℂ := (tau : ℂ) with hParamEq5
   have hZZeroMem : z0 ∈ upperHalf := by
@@ -176,10 +176,10 @@ theorem ratio_as_j_of_analytic (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds
       exact hw
     have hEqOnConstant := hAn.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const is_preconnected_upper_half_plane
       hZZeroMem hEventuallyConstant
-    obtain ⟨approxPoint, C, hY⟩ := hJ1.2.2.2.2.2
-    set height : ℝ := max (max approxPoint 1) ((C + Real.log ‖y 0‖ + 1) / (2 * Real.pi)) with hyv
+    obtain ⟨minHeight, C, hY⟩ := hJ1.2.2.2.2.2
+    set height : ℝ := max (max minHeight 1) ((C + Real.log ‖y 0‖ + 1) / (2 * Real.pi)) with hyv
     have hpos : 0 < 2 * Real.pi := by positivity
-    have h1 : approxPoint ≤ height := le_trans (le_max_left _ _) (le_max_left _ _)
+    have h1 : minHeight ≤ height := le_trans (le_max_left _ _) (le_max_left _ _)
     have h2 : 1 ≤ height := le_trans (le_max_right _ _) (le_max_left _ _)
     have h3 : (C + Real.log ‖y 0‖ + 1) / (2 * Real.pi) ≤ height := le_max_right _ _
     rw [div_le_iff₀ hpos] at h3
@@ -201,7 +201,7 @@ theorem ratio_as_j_of_analytic (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds
     rw [zero_pow (PNat.ne_zero m), hPsiProp2, add_zero]
     exact hZZeroMem
   have hN : ((m0 * m : ℕ+) : ℕ) = (m : ℕ) * (m0 : ℕ) := by rw [PNat.mul_coe, mul_comm]
-  have hP : ∀ᶠ s in 𝓝[≠] (0 : ℂ), L (s ^ ((m0 * m : ℕ+) : ℕ)) = jComplex (toFun2 (germOf _ hφ) s) := by
+  have hP : ∀ᶠ s in 𝓝[≠] (0 : ℂ), L (s ^ ((m0 * m : ℕ+) : ℕ)) = jComplex (germRepresentative (germOf _ hφ) s) := by
     filter_upwards [(tendsto_pow_punctured _ (PNat.ne_zero (m0 * m))).eventually hL,
       nhdsWithin_le_nhds (rep_germOf _ hφ),
       nhdsWithin_le_nhds ((tendsto_pow_nhds_zero_of_ne (m : ℕ) (PNat.ne_zero m)).eventually hcomp)]
@@ -209,24 +209,24 @@ theorem ratio_as_j_of_analytic (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds
     rw [h1, h2]
     simp only [sub_left_inj] at h3
     rw [h3, ← pow_mul, hN]
-  obtain ⟨approxPoint, hHeightBound⟩ := eventually_punctured_expTwoPiI_high hP
-  refine ⟨approxPoint, fun u hu => ?_⟩
+  obtain ⟨minHeight, hHeightBound⟩ := eventually_punctured_expTwoPiI_high hP
+  refine ⟨minHeight, fun u hu => ?_⟩
   rw [Nat.cast_zero, zero_mul, zero_add]
   exact hHeightBound u hu
 
 theorem ratio_as_j_of_pole (hJ1 : JInvariantProperties) (L y : ℂ → ℂ) (hy : AnalyticAt ℂ y 0) (hy0 : y 0 = 0)
     (hL : ∀ᶠ s in 𝓝[≠] (0 : ℂ), y s ≠ 0 ∧ L s = (y s)⁻¹) :
-    ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : CoordPolynomial), (0 < e' ∨ 0 < (ev φ).im) ∧ ∃ approxPoint : ℝ,
-      ∀ u : ℂ, approxPoint ≤ u.im → L (hIdem4 u ^ ((e * m : ℕ+) : ℕ)) = jComplex ((e' : ℂ) * u + toFun2 φ (hIdem4 u)) := by
+    ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : analyticGerms), (0 < e' ∨ 0 < (ev φ).im) ∧ ∃ minHeight : ℝ,
+      ∀ u : ℂ, minHeight ≤ u.im → L (expTwoPiI u ^ ((e * m : ℕ+) : ℕ)) = jComplex ((e' : ℂ) * u + germRepresentative φ (expTwoPiI u)) := by
   have hAnalyticAtZero : AnalyticAt ℂ discriminantRatioCuspFunction 0 := hJ1.2.2.2.1
   have hI0 : discriminantRatioCuspFunction 0 = 0 := hJ1.2.2.2.2.1
-  obtain ⟨approxPoint, C, hY⟩ := hJ1.2.2.2.2.2
+  obtain ⟨minHeight, C, hY⟩ := hJ1.2.2.2.2.2
   have hNonzero : ¬ ∀ᶠ z in 𝓝 (0 : ℂ), discriminantRatioCuspFunction z = 0 := by
     intro hz
     obtain ⟨yBound5, hBoundSpec7⟩ := eventually_expTwoPiI_high hz
-    have h1 : approxPoint ≤ ((max approxPoint yBound5 : ℝ) * Complex.I : ℂ).im := by
+    have h1 : minHeight ≤ ((max minHeight yBound5 : ℝ) * Complex.I : ℂ).im := by
       rw [im_real_mul_I]; exact le_max_left _ _
-    have h2 : yBound5 ≤ ((max approxPoint yBound5 : ℝ) * Complex.I : ℂ).im := by
+    have h2 : yBound5 ≤ ((max minHeight yBound5 : ℝ) * Complex.I : ℂ).im := by
       rw [im_real_mul_I]; exact le_max_right _ _
     have h3 := (hY _ h1).1
     rw [hBoundSpec7 _ h2, mul_zero] at h3
@@ -258,9 +258,9 @@ theorem ratio_as_j_of_pole (hJ1 : JInvariantProperties) (L y : ℂ → ℂ) (hy 
     hLiftAnalytic.continuousAt.norm.tendsto.eventually_lt_const (by rw [hB]; linarith)
   have hTm := tendsto_pow_nhds_zero_of_ne (m : ℕ) hm
   have hP : ∀ᶠ s in 𝓝[≠] (0 : ℂ),
-      toFun2 (germOf _ hφ) s = innerFn (s ^ (m : ℕ)) ∧
+      germRepresentative (germOf _ hφ) s = innerFn (s ^ (m : ℕ)) ∧
       ψ (s ^ (m : ℕ)) = (s ^ (m : ℕ) - 0) ^ k • w (s ^ (m : ℕ)) ∧
-      hIdem4 (innerFn (s ^ (m : ℕ))) = w (s ^ (m : ℕ)) ∧
+      expTwoPiI (innerFn (s ^ (m : ℕ))) = w (s ^ (m : ℕ)) ∧
       discriminantRatioCuspFunction (ψ (s ^ (m : ℕ))) = y ((s ^ (m : ℕ)) ^ (m0 : ℕ)) ∧
       L (s ^ ((m0 * m : ℕ+) : ℕ)) = (y (s ^ ((m0 * m : ℕ+) : ℕ)))⁻¹ ∧
       ‖innerFn (s ^ (m : ℕ))‖ < B := by
@@ -270,16 +270,16 @@ theorem ratio_as_j_of_pole (hJ1 : JInvariantProperties) (L y : ℂ → ℂ) (hy 
       nhdsWithin_le_nhds (hTm.eventually hEventuallyNormLtB)] with s h1 h2 h3 h4 h5 h6
     exact ⟨h1, h2, h3, h4, h5.2, h6⟩
   obtain ⟨yBound5, hBoundSpec7⟩ := eventually_punctured_expTwoPiI_high hP
-  refine ⟨max (max yBound5 0) (approxPoint + B), fun u hu => ?_⟩
+  refine ⟨max (max yBound5 0) (minHeight + B), fun u hu => ?_⟩
   have hu1 : yBound5 ≤ u.im := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hu
   have hu0 : 0 ≤ u.im := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hu
-  have hu2 : approxPoint + B ≤ u.im := le_trans (le_max_right _ _) hu
+  have hu2 : minHeight + B ≤ u.im := le_trans (le_max_right _ _) hu
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hBoundSpec7 u hu1
-  set q := hIdem4 u with hq
-  set z : ℂ := ((k * m : ℕ) : ℂ) * u + toFun2 (germOf _ hφ) q with hz
-  have hPsiEval3 : hIdem4 z = ψ (q ^ (m : ℕ)) := by
+  set q := expTwoPiI u with hq
+  set z : ℂ := ((k * m : ℕ) : ℂ) * u + germRepresentative (germOf _ hφ) q with hz
+  have hPsiEval3 : expTwoPiI z = ψ (q ^ (m : ℕ)) := by
     rw [hz, exp_two_pi_i_add4, expTwoPiI_nat_mul4, h1, h3, h2, ← hq, sub_zero, smul_eq_mul, ← pow_mul, mul_comm k]
-  have hHeightLeIm : approxPoint ≤ z.im := by
+  have hHeightLeIm : minHeight ≤ z.im := by
     have e1 : z.im = ((k * m : ℕ) : ℝ) * u.im + (innerFn (q ^ (m : ℕ))).im := by
       rw [hz, h1, Complex.add_im, Complex.mul_im]
       simp
@@ -295,31 +295,31 @@ theorem ratio_as_j_of_pole (hJ1 : JInvariantProperties) (L y : ℂ → ℂ) (hy 
   rw [h5]
   exact (eq_inv_of_mul_eq_one_left hj).symm
 
-theorem germ_ratio_as_j_proof (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds) : GermRatioAsJ := by
+theorem germ_ratio_as_j_proof (hJ1 : JInvariantProperties) (hJ2 : JSurjective) : GermRatioAsJ := by
   intro a b hb
   obtain ⟨a', ha', hRepA, -⟩ := exists_representative a
   obtain ⟨b', hb', hfb, -⟩ := exists_representative b
-  have hL : ∀ᶠ s in 𝓝[≠] (0 : ℂ), toFun2 a s / toFun2 b s = a' s / b' s := by
+  have hL : ∀ᶠ s in 𝓝[≠] (0 : ℂ), germRepresentative a s / germRepresentative b s = a' s / b' s := by
     filter_upwards [nhdsWithin_le_nhds hRepA, nhdsWithin_le_nhds hfb] with s h1 h2
     rw [h1, h2]
   rcases ratio_analytic_or_reciprocal a' b' ha' hb' (not_eventually_zero_of_ne_zero b hb b' hfb) with
     ⟨y, hy, hr⟩ | ⟨y, hy, hy0, hr⟩
-  · refine ratio_as_j_of_analytic hJ1 hJ2 (fun s => toFun2 a s / toFun2 b s) y hy ?_
+  · refine ratio_as_j_of_analytic hJ1 hJ2 (fun s => germRepresentative a s / germRepresentative b s) y hy ?_
     filter_upwards [hL, hr] with s h1 h2
     exact h1.trans h2
-  · refine ratio_as_j_of_pole hJ1 (fun s => toFun2 a s / toFun2 b s) y hy hy0 ?_
+  · refine ratio_as_j_of_pole hJ1 (fun s => germRepresentative a s / germRepresentative b s) y hy hy0 ?_
     filter_upwards [hL, hr] with s h1 h2
     exact ⟨h2.1, h1.trans h2.2⟩
 
 end GermReparam
 
-theorem germ_ratio_as_j_of_facts (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds) : GermRatioAsJ := GermReparam.germ_ratio_as_j_proof hJ1 hJ2
+theorem germ_ratio_as_j_of_facts (hJ1 : JInvariantProperties) (hJ2 : JSurjective) : GermRatioAsJ := GermReparam.germ_ratio_as_j_proof hJ1 hJ2
 
-theorem reparam_and_ratio_of_facts (hJ1 : JInvariantProperties) (hJ2 : hLambdaBounds) : hErrorNonneg2 := ⟨analytic_reparametrization_holds, germ_ratio_as_j_of_facts hJ1 hJ2⟩
+theorem reparam_and_ratio_of_facts (hJ1 : JInvariantProperties) (hJ2 : JSurjective) : ReparametrizationAndJRatio := ⟨analytic_reparametrization_holds, germ_ratio_as_j_of_facts hJ1 hJ2⟩
 
-theorem germ_ratio_as_j_holds : GermRatioAsJ := germ_ratio_as_j_of_facts ModularUnlikelyIntersections.J.complex_structure_of_siegel_point ModularUnlikelyIntersections.J.siegel_action_properties
+theorem germ_ratio_as_j_holds : GermRatioAsJ := germ_ratio_as_j_of_facts ModularUnlikelyIntersections.J.jInvariantProperties ModularUnlikelyIntersections.J.jScaled_surjective
 
-theorem dyadic_theta_dependence : hErrorNonneg2 := reparam_and_ratio_of_facts ModularUnlikelyIntersections.J.complex_structure_of_siegel_point ModularUnlikelyIntersections.J.siegel_action_properties
+theorem reparametrization_and_ratio_holds : ReparametrizationAndJRatio := reparam_and_ratio_of_facts ModularUnlikelyIntersections.J.jInvariantProperties ModularUnlikelyIntersections.J.jScaled_surjective
 
 end
 

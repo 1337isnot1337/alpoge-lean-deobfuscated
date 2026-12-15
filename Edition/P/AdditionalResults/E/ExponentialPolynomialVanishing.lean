@@ -14,33 +14,33 @@ namespace ModularUnlikelyIntersections.A.StripDominance
 
 open Complex Metric Polynomial
 
-theorem exp_two_pi_i_add (u v : ℂ) : ModularUnlikelyIntersections.hIdem4 (u + v) = ModularUnlikelyIntersections.hIdem4 u * ModularUnlikelyIntersections.hIdem4 v := by
-  unfold ModularUnlikelyIntersections.hIdem4
+theorem exp_two_pi_i_add (u v : ℂ) : ModularUnlikelyIntersections.expTwoPiI (u + v) = ModularUnlikelyIntersections.expTwoPiI u * ModularUnlikelyIntersections.expTwoPiI v := by
+  unfold ModularUnlikelyIntersections.expTwoPiI
   rw [mul_add, Complex.exp_add]
 
-theorem expTwoPiI_nat_mul2 (k : ℕ) (v : ℂ) : ModularUnlikelyIntersections.hIdem4 ((k : ℂ) * v) = ModularUnlikelyIntersections.hIdem4 v ^ k := by
-  unfold ModularUnlikelyIntersections.hIdem4
+theorem expTwoPiI_nat_mul2 (k : ℕ) (v : ℂ) : ModularUnlikelyIntersections.expTwoPiI ((k : ℂ) * v) = ModularUnlikelyIntersections.expTwoPiI v ^ k := by
+  unfold ModularUnlikelyIntersections.expTwoPiI
   rw [← Complex.exp_nat_mul]
   congr 1
   ring
 
-theorem expTwoPiI_add_nat (u : ℂ) (m : ℕ) : ModularUnlikelyIntersections.hIdem4 (u + m) = ModularUnlikelyIntersections.hIdem4 u := by
+theorem expTwoPiI_add_nat (u : ℂ) (m : ℕ) : ModularUnlikelyIntersections.expTwoPiI (u + m) = ModularUnlikelyIntersections.expTwoPiI u := by
   induction m with
   | zero => simp
   | succ m ih => rw [Nat.cast_succ, ← add_assoc, ModularUnlikelyIntersections.expTwoPiI_add_one, ih]
 
-theorem expTwoPiI_mem_ball {u : ℂ} (hu : u ∈ ModularUnlikelyIntersections.upperHalf) : ModularUnlikelyIntersections.hIdem4 u ∈ ball (0 : ℂ) 1 := by
+theorem expTwoPiI_mem_ball {u : ℂ} (hu : u ∈ ModularUnlikelyIntersections.upperHalf) : ModularUnlikelyIntersections.expTwoPiI u ∈ ball (0 : ℂ) 1 := by
   have h : 0 < u.im := hu
   rw [mem_ball_zero_iff, ModularUnlikelyIntersections.norm_expTwoPiI2]
   have := Real.pi_pos
   calc Real.exp (-2 * Real.pi * u.im) < Real.exp 0 := Real.exp_lt_exp.mpr (by nlinarith)
     _ = 1 := Real.exp_zero
 
-theorem differentiable_expTwoPiI2 : Differentiable ℂ ModularUnlikelyIntersections.hIdem4 := by
-  unfold ModularUnlikelyIntersections.hIdem4
+theorem differentiable_expTwoPiI2 : Differentiable ℂ ModularUnlikelyIntersections.expTwoPiI := by
+  unfold ModularUnlikelyIntersections.expTwoPiI
   fun_prop
 
-theorem range_expTwoPiI_infinite : (Set.range (fun m : ℕ => ModularUnlikelyIntersections.hIdem4 (Complex.I * ((m : ℂ) + 1)))).Infinite := by
+theorem range_expTwoPiI_infinite : (Set.range (fun m : ℕ => ModularUnlikelyIntersections.expTwoPiI (Complex.I * ((m : ℂ) + 1)))).Infinite := by
   apply Set.infinite_range_of_injective
   intro a b hab
   have h := congrArg (fun z : ℂ => ‖z‖) hab
@@ -81,7 +81,7 @@ theorem poly_q_coeffs_vanish : ModularUnlikelyIntersections.A.PolyQCoeffVanish :
   intro δ φ h i u hu
   have hS : (Set.range (fun m : ℕ => u + (m : ℂ))).Infinite :=
     Set.infinite_range_of_injective (fun a b hab => by simpa using hab)
-  refine poly_coeffs_zero_of_infinite (fun i => φ i (ModularUnlikelyIntersections.hIdem4 u)) _ hS ?_ i
+  refine poly_coeffs_zero_of_infinite (fun i => φ i (ModularUnlikelyIntersections.expTwoPiI u)) _ hS ?_ i
   rintro z ⟨m, rfl⟩
   have hm : u + (m : ℂ) ∈ ModularUnlikelyIntersections.upperHalf := by
     have h0 : 0 < u.im := hu

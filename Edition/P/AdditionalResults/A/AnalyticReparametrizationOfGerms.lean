@@ -37,28 +37,28 @@ noncomputable section
 
 namespace GermReparam
 
-def germOf (g : ℂ → ℂ) (hg : AnalyticAt ℂ g 0) : CoordPolynomial := ⟨((g : ℂ → ℂ) : hG7), g, hg, rfl⟩
+def germOf (g : ℂ → ℂ) (hg : AnalyticAt ℂ g 0) : analyticGerms := ⟨((g : ℂ → ℂ) : ComplexGerm), g, hg, rfl⟩
 
-theorem rep_germOf (g : ℂ → ℂ) (hg : AnalyticAt ℂ g 0) : toFun2 (germOf g hg) =ᶠ[𝓝 0] g :=
+theorem rep_germOf (g : ℂ → ℂ) (hg : AnalyticAt ℂ g 0) : germRepresentative (germOf g hg) =ᶠ[𝓝 0] g :=
   Germ.coe_eq.mp (germ_out_eq (germOf g hg))
 
 theorem ev_germOf (g : ℂ → ℂ) (hg : AnalyticAt ℂ g 0) : ev (germOf g hg) = g 0 := rfl
 
-theorem ev_eq_rep_zero (f : CoordPolynomial) : ev f = toFun2 f 0 := by
-  show Germ.valueRingHom (f : hG7) = toFun2 f 0
+theorem ev_eq_rep_zero (f : analyticGerms) : ev f = germRepresentative f 0 := by
+  show Germ.valueRingHom (f : ComplexGerm) = germRepresentative f 0
   rw [← germ_out_eq f]
   rfl
 
-theorem exists_representative (f : CoordPolynomial) : ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ toFun2 f =ᶠ[𝓝 0] g ∧ g 0 = ev f := by
+theorem exists_representative (f : analyticGerms) : ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ germRepresentative f =ᶠ[𝓝 0] g ∧ g 0 = ev f := by
   obtain ⟨g, hg, h⟩ := exists_analytic_rep f
   exact ⟨g, hg, h, by rw [ev_eq_rep_zero]; exact h.eq_of_nhds.symm⟩
 
-theorem eq_zero_of_rep_eventually_zero (f : CoordPolynomial) (h : toFun2 f =ᶠ[𝓝 0] 0) : f = 0 := by
+theorem eq_zero_of_rep_eventually_zero (f : analyticGerms) (h : germRepresentative f =ᶠ[𝓝 0] 0) : f = 0 := by
   apply Subtype.ext
   rw [← germ_out_eq f]
   exact Germ.coe_eq.mpr h
 
-theorem not_eventually_zero_of_ne_zero (f : CoordPolynomial) (hf : f ≠ 0) (g : ℂ → ℂ) (hg : toFun2 f =ᶠ[𝓝 0] g) :
+theorem not_eventually_zero_of_ne_zero (f : analyticGerms) (hf : f ≠ 0) (g : ℂ → ℂ) (hg : germRepresentative f =ᶠ[𝓝 0] g) :
     ¬ ∀ᶠ z in 𝓝 (0 : ℂ), g z = 0 := by
   intro hz
   apply hf
@@ -66,10 +66,10 @@ theorem not_eventually_zero_of_ne_zero (f : CoordPolynomial) (hf : f ≠ 0) (g :
   filter_upwards [hg, hz] with s a b
   rw [Pi.zero_apply, a, b]
 
-theorem rep_powSubst (e : ℕ+) (y : CoordPolynomial) : toFun2 (powSubst e y) =ᶠ[𝓝 0] fun s => toFun2 y (s ^ (e : ℕ)) := by
+theorem rep_powSubst (e : ℕ+) (y : analyticGerms) : germRepresentative (powSubst e y) =ᶠ[𝓝 0] fun s => germRepresentative y (s ^ (e : ℕ)) := by
   apply Germ.coe_eq.mp
   rw [germ_out_eq]
-  show germPowSubst e (y : hG7) = _
+  show germPowSubst e (y : ComplexGerm) = _
   rw [← germ_out_eq y]
   rfl
 
@@ -180,7 +180,7 @@ theorem analytic_reparametrization_holds : AnalyticReparametrization := by
     (hy0.trans hYEq5) (GermReparam.not_eventually_zero_of_ne_zero h hNonzero h' hfh)
   refine ⟨m, GermReparam.germOf ψ hψ, (GermReparam.ev_germOf ψ hψ).trans hPsiSpec, ?_⟩
   have hPsiResult := GermReparam.rep_germOf ψ hψ
-  have hT : Tendsto (toFun2 (GermReparam.germOf ψ hψ)) (𝓝 0) (𝓝 0) := by
+  have hT : Tendsto (germRepresentative (GermReparam.germOf ψ hψ)) (𝓝 0) (𝓝 0) := by
     have h1 := Tendsto.congr' hPsiResult.symm hψ.continuousAt.tendsto
     rwa [hPsiSpec] at h1
   filter_upwards [hT.eventually hfh, hPsiResult, hcomp, GermReparam.rep_powSubst m y,

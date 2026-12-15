@@ -68,17 +68,17 @@ def HyperbolicDistortionBounds : Prop :=
   (∀ (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) (z : ℂ), InFundamentalDomain z → ‖mobius_action γ z - z‖ ≤ z.im / 100 →
     ∃ e : ℤ, ∀ w ∈ upperHalf, mobius_action (γ ^ 12) w = w + e) ∧
   ∀ (m : ℕ) (s u₀ : ℂ), 1 ≤ m → ∃ L : ℂ → ℂ,
-    DifferentiableOn ℂ L (ball (s + hIdem4 (m * u₀)) (‖hIdem4 (m * u₀)‖ / 2)) ∧
-    (∀ t ∈ ball (s + hIdem4 (m * u₀)) (‖hIdem4 (m * u₀)‖ / 2), s + hIdem4 (m * L t) = t ∧
-      ‖L t - u₀‖ ≤ ‖t - (s + hIdem4 (m * u₀))‖ / ‖hIdem4 (m * u₀)‖ / (4 * m)) ∧
-    ∀ u, ‖u - u₀‖ ≤ 1 / (64 * m) → L (s + hIdem4 (m * u)) = u ∧
-      ‖hIdem4 (m * u) - hIdem4 (m * u₀)‖ ≤ ‖hIdem4 (m * u₀)‖ / 4
+    DifferentiableOn ℂ L (ball (s + expTwoPiI (m * u₀)) (‖expTwoPiI (m * u₀)‖ / 2)) ∧
+    (∀ t ∈ ball (s + expTwoPiI (m * u₀)) (‖expTwoPiI (m * u₀)‖ / 2), s + expTwoPiI (m * L t) = t ∧
+      ‖L t - u₀‖ ≤ ‖t - (s + expTwoPiI (m * u₀))‖ / ‖expTwoPiI (m * u₀)‖ / (4 * m)) ∧
+    ∀ u, ‖u - u₀‖ ≤ 1 / (64 * m) → L (s + expTwoPiI (m * u)) = u ∧
+      ‖expTwoPiI (m * u) - expTwoPiI (m * u₀)‖ ≤ ‖expTwoPiI (m * u₀)‖ / 4
 def InBoundedRegion (M : ℕ) (z : ℂ) : Prop := 1 / 2 ≤ z.im ∧ |z.re| ≤ T 3 M
 def BranchStaysBounded : Prop :=
   ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (c : ℂ) (ρ : ℝ) (β : ℂ → ℂ), ContainsSpecialLinear2 M → IsBoundedDegreePoly M G → weightedSimplex G S →
     0 < ρ → (∀ t ∈ ball c ρ, t ∉ S) → IsModularBranch G id (ball c ρ) β →
     (∃ t ∈ ball c (ρ / T 3 M), InFundamentalDomain (β t)) → ∀ t ∈ ball c (ρ / T 3 M), InBoundedRegion M (β t)
-def IsImplicitTangentFrame (M : ℕ) (s : ℂ) (u : ℂ) : ℂ := s + hIdem4 (((12 * M.factorial : ℕ) : ℂ) * u)
+def IsImplicitTangentFrame (M : ℕ) (s : ℂ) (u : ℂ) : ℂ := s + expTwoPiI (((12 * M.factorial : ℕ) : ℂ) * u)
 def BranchPeriodicity : Prop :=
   ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (s : ℂ) (a b : ℝ) (β : ℂ → ℂ), ContainsSpecialLinear2 M → IsBoundedDegreePoly M G → weightedSimplex G S →
     (∀ u ∈ HasLocalProductExpansion a b, IsImplicitTangentFrame M s u ∉ S) → IsModularBranch G (IsImplicitTangentFrame M s) (HasLocalProductExpansion a b) β →

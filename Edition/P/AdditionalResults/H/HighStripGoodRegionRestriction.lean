@@ -37,19 +37,19 @@ def exceptionalRoots (K : ℕ) (g : Fin N → ℂ → ℂ) (w : ∀ a, J a → F
 def integerFrequencies (K : ℕ) : Fin (K + 1) → ℤ := fun l => ((l : ℕ) : ℤ)
 
 def goodRegion (K : ℕ) (g : Fin N → ℂ → ℂ) (w : ∀ a, J a → Fin (δ + 1) → Fin N → ℂ) (L Y : ℝ) : Set ℂ :=
-  {u | u ∈ R ∧ u.im ≤ Y ∧ L * ‖hIdem4 u‖ ≤ 1 ∧
+  {u | u ∈ R ∧ u.im ≤ Y ∧ L * ‖expTwoPiI u‖ ≤ 1 ∧
     (∀ a, Good (coefficientNormSum K g w a) (integerFrequencies K) L (-2 * Real.pi * u.im)) ∧ ∀ z ∈ exceptionalRoots K g w, 1 ≤ ‖u - z‖}
 
 theorem weighted_norm_pow_le_of_exp_le {K : ℕ} (b : Fin (K + 1) → ℝ) (L : ℝ) (u : ℂ) (k : Fin (K + 1))
     (h : ∀ l, l ≠ k → L * b l * Real.exp ((integerFrequencies K l : ℝ) * (-2 * Real.pi * u.im)) ≤
       b k * Real.exp ((integerFrequencies K k : ℝ) * (-2 * Real.pi * u.im))) :
-    ∀ l, l ≠ k → L * b l * ‖hIdem4 u‖ ^ (l : ℕ) ≤ b k * ‖hIdem4 u‖ ^ (k : ℕ) := by
+    ∀ l, l ≠ k → L * b l * ‖expTwoPiI u‖ ^ (l : ℕ) ≤ b k * ‖expTwoPiI u‖ ^ (k : ℕ) := by
   intro l hl
   rw [norm_expTwoPiI2, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
   simpa [integerFrequencies] using h l hl
 
 theorem truncated_eq_sum {K : ℕ} (g : Fin N → ℂ → ℂ) (v : Fin (δ + 1) → Fin N → ℂ) (u : ℂ) :
-    truncatedExponentialPolynomial K g v u = ∑ l : Fin (K + 1), hIdem4 u ^ (l : ℕ) * ∑ i, taylorCoeffMatrix K g v l i * u ^ (i : ℕ) := by
+    truncatedExponentialPolynomial K g v u = ∑ l : Fin (K + 1), expTwoPiI u ^ (l : ℕ) * ∑ i, taylorCoeffMatrix K g v l i * u ^ (i : ℕ) := by
   unfold truncatedExponentialPolynomial truncatedQExpansion
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [Finset.mul_sum]
@@ -62,8 +62,8 @@ theorem restricts_on_good_region (hInterp7 : hFamilyBound2) {K : ℕ} (g : Fin N
     (hr0 : 0 < r) (hEtaPos18 : 0 ≤ η) (hFourLeL : 4 ≤ L) (hGaloisTransport3 : 0 ≤ MinimalLieDomainGaloisTransport) (hY : 1 ≤ Y)
     (hIndexJ : ∀ a, Fintype.card (J a) ≤ m)
     (hSizeLe21 : (MinimalLieDomainGaloisTransport + K) * m * (δ + 1) * 2 ^ δ * (Y + 2) ^ (2 * δ) ≤ η * L)
-    (hT : ∀ a α, ∀ u, ‖hIdem4 u‖ ≤ 1 / 4 → ‖polyQCombination g (w a α) u - truncatedExponentialPolynomial K g (w a α) u‖ ≤
-      MinimalLieDomainGaloisTransport * ‖taylorCoeffMatrix K g (w a α)‖ * ‖hIdem4 u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ)
+    (hT : ∀ a α, ∀ u, ‖expTwoPiI u‖ ≤ 1 / 4 → ‖polyQCombination g (w a α) u - truncatedExponentialPolynomial K g (w a α) u‖ ≤
+      MinimalLieDomainGaloisTransport * ‖taylorCoeffMatrix K g (w a α)‖ * ‖expTwoPiI u‖ ^ (K + 1) * (1 + ‖u‖) ^ δ)
     (hNonzero : ∀ a, ∃ α, taylorCoeffMatrix K g (w a α) ≠ 0)
     (hc : ∀ a α, ∀ u ∈ upperHalf, c a u α = polyQCombination g (w a α) u) :
     RestrictsWithDiagonal c r η (goodRegion K g w L Y) ((exceptionalRoots K g w).card * (Real.log (Y + 1) / Real.log 2 + 2) *
@@ -92,14 +92,14 @@ theorem restricts_on_good_region (hInterp7 : hFamilyBound2) {K : ℕ} (g : Fin N
     linarith
   have hDistBounds : ∀ u ∈ goodRegion K g w L Y, 1 ≤ ‖u - nearestCenter u‖ ∧ ‖u - nearestCenter u‖ ≤ Y + 1 := fun u hu =>
     ⟨hu.2.2.2.2 _ (hFirstMoment u), (hzAux13 u 0 hZeroMem).trans (by simpa using hNormBound u hu)⟩
-  have hq : ∀ u ∈ goodRegion K g w L Y, 0 < ‖hIdem4 u‖ ∧ ‖hIdem4 u‖ ≤ 1 / 4 := by
+  have hq : ∀ u ∈ goodRegion K g w L Y, 0 < ‖expTwoPiI u‖ ∧ ‖expTwoPiI u‖ ≤ 1 / 4 := by
     intro u hu
     have h3 := hu.2.2.1
-    have hp : 0 < ‖hIdem4 u‖ := by rw [norm_expTwoPiI2]; exact Real.exp_pos _
+    have hp : 0 < ‖expTwoPiI u‖ := by rw [norm_expTwoPiI2]; exact Real.exp_pos _
     refine ⟨hp, ?_⟩
     nlinarith
   have hkf : ∀ u ∈ goodRegion K g w L Y, ∀ a, ∀ l, l ≠ kf u a →
-      L * coefficientNormSum K g w a l * ‖hIdem4 u‖ ^ (l : ℕ) ≤ coefficientNormSum K g w a (kf u a) * ‖hIdem4 u‖ ^ (kf u a : ℕ) := by
+      L * coefficientNormSum K g w a l * ‖expTwoPiI u‖ ^ (l : ℕ) ≤ coefficientNormSum K g w a (kf u a) * ‖expTwoPiI u‖ ^ (kf u a : ℕ) := by
     intro u hu a
     have h := hu.2.2.2.1 a
     have : kf u a = h.choose := by simp only [kf, dif_pos h]
@@ -120,8 +120,8 @@ theorem restricts_on_good_region (hInterp7 : hFamilyBound2) {K : ℕ} (g : Fin N
     · rw [← hlk]; exact hbl
     · have h1 := hkf u hu a l hlk
       have hqp := (hq u hu).1
-      have h2 : 0 < L * coefficientNormSum K g w a l * ‖hIdem4 u‖ ^ (l : ℕ) := by positivity
-      have h3 : 0 < coefficientNormSum K g w a (kf u a) * ‖hIdem4 u‖ ^ (kf u a : ℕ) := lt_of_lt_of_le h2 h1
+      have h2 : 0 < L * coefficientNormSum K g w a l * ‖expTwoPiI u‖ ^ (l : ℕ) := by positivity
+      have h3 : 0 < coefficientNormSum K g w a (kf u a) * ‖expTwoPiI u‖ ^ (kf u a : ℕ) := lt_of_lt_of_le h2 h1
       exact pos_of_mul_pos_left h3 (by positivity)
 
   have hFn : ∀ a (k : Fin (K + 1)) (u0 : ℂ), (∀ z ∈ exceptionalRoots K g w, 1 ≤ ‖u0 - z‖) →
@@ -227,13 +227,13 @@ theorem restricts_on_good_region (hInterp7 : hFamilyBound2) {K : ℕ} (g : Fin N
       obtain ⟨hBaseMem, -, -, -⟩ := hFiberProp u0 hu0
       have hFnBound2 := hFn a (hFiberEq a) u0 hBaseMem.2.2.2.2
       obtain ⟨hqp, hq4⟩ := hq u hH
-      refine ⟨(hIdem4 u ^ (hFiberEq a : ℕ))⁻¹, ?_⟩
+      refine ⟨(expTwoPiI u ^ (hFiberEq a : ℕ))⁻¹, ?_⟩
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun α => ?_
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       rw [hc a α u (fundStrip_subset_upper hH.1), auxiliaryStatement2, eval_polyOfCoeffs2]
       have hKfSpec := hkf u hH a
       rw [hk] at hKfSpec
-      have hest := exists_scheme_bound_of_orthogonality (taylorCoeffMatrix K g (w a α)) (coefficientNormSum K g w a) (hFiberEq a) L MinimalLieDomainGaloisTransport (hIdem4 u) u (polyQCombination g (w a α) u)
+      have hest := exists_scheme_bound_of_orthogonality (taylorCoeffMatrix K g (w a α)) (coefficientNormSum K g w a) (hFiberEq a) L MinimalLieDomainGaloisTransport (expTwoPiI u) u (polyQCombination g (w a α) u)
         (fun l => Finset.single_le_sum (f := fun α => ∑ i, ‖taylorCoeffMatrix K g (w a α) l i‖)
           (fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _) (Finset.mem_univ α))
         (by linarith) hGaloisTransport3 (norm_pos_iff.1 hqp) (by linarith) hH.2.2.1 hKfSpec

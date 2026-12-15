@@ -20,15 +20,15 @@ namespace hJCube
 open hLambdaBounds
 
 theorem q_norm_bounds (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) :
-    0 < ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ∧ ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ≤ 1 / 10 ^ 5 ∧ z.im * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ≤ 1 / 72 ∧
-    16 / 25 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 4 ≤ ‖seq2 z‖ ^ 2 ∧ ‖seq2 z‖ ^ 2 ≤ 169 / 100 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 4 ∧
-    ‖seq2 z‖ ^ 2 ≤ 1 ∧ ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6 ≤ 1 / 10 ^ 9 * ‖seq2 z‖ ^ 2 ∧
-    ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6 ≤ 1 / 10 ^ 5 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 5 ∧ ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 2 ≤ 1 / 10 ^ 10 ∧
-    ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 4 ≤ 1 / 10 ^ 20 := by
+    0 < ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ∧ ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ 1 / 10 ^ 5 ∧ z.im * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ 1 / 72 ∧
+    16 / 25 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 4 ≤ ‖seq2 z‖ ^ 2 ∧ ‖seq2 z‖ ^ 2 ≤ 169 / 100 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 4 ∧
+    ‖seq2 z‖ ^ 2 ≤ 1 ∧ ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ≤ 1 / 10 ^ 9 * ‖seq2 z‖ ^ 2 ∧
+    ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ≤ 1 / 10 ^ 5 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 5 ∧ ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 2 ≤ 1 / 10 ^ 10 ∧
+    ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 4 ≤ 1 / 10 ^ 20 := by
   obtain ⟨-, -, -, -, -, -, -, hOneLeZ2, dvd_of_hat_eq_zero, -⟩ := budget h0 h1
   have hIneq4 := norm_q_sixth_le_of_im_ge_twelve h1
   have im_mul_q_norm_le := im_mul_q_norm_le h1
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ with hE
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ with hE
   have hEPos11 : 0 < E := norm_pos_iff.2 (Complex.exp_ne_zero _)
   have E2 : E ^ 2 ≤ 1 / 10 ^ 10 := by
     have := pow_le_pow_left₀ hEPos11.le hIneq4 2
@@ -70,7 +70,7 @@ theorem strip_block_bounds (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2
   obtain ⟨s0, q0, hStepAux5, hc, hsg, s1, s2, hOneLeZ2, dvd_of_hat_eq_zero, a1, dl, pb⟩ := budget h0 h1
   obtain ⟨hEPos11, hIneq4, im_mul_q_norm_le, norm_mul_le_of_norm_le_one, beta2, n1, hEPowLe, hSixthBound2, E2, hEAux7⟩ := q_norm_bounds h0 h1
   have anchor := hEvalEq8 a h1 h2
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ with hE
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ with hE
   have n0 : 0 ≤ ‖seq2 z‖ ^ 2 := by positivity
   refine ⟨?_, ?_⟩
   · have p1 : ‖(taggedConsistencyRows z - hComp10 z * seq2 z) * (complex_rho_grade_two_blocks z * complex_rho_grade_two_blocks z)‖ * (‖widthBound z‖ * ‖seq2 z‖ ^ 2) =
@@ -102,7 +102,7 @@ theorem deriv_term_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.im) (h2
   obtain ⟨s0, q0, hStepAux5, hc, hsg, s1, s2, hOneLeZ2, dvd_of_hat_eq_zero, a1, dl, pb⟩ := budget h0 h1
   obtain ⟨hEPos11, hIneq4, im_mul_q_norm_le, norm_mul_le_of_norm_le_one, beta2, n1, hEPowLe, hSixthBound2, E2, hEAux7⟩ := q_norm_bounds h0 h1
   have anchor := hEvalEq8 a h1 h2
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ with hE
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ with hE
   have n0 : 0 ≤ ‖seq2 z‖ ^ 2 := by positivity
   have hEBound := norm_twoPiI_le_seven
   have MetricLinearCombinations : E ^ 6 ≤ 1 / 10 ^ 9 := by nlinarith

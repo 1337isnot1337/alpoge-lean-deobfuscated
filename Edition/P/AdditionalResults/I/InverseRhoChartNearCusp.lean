@@ -31,7 +31,7 @@ theorem inj (h0 : hJ8) {z w : ℂ} (hz : 12 < z.im) (hw : 12 < w.im) (hr : |z.re
   have cS : Convex ℝ {c : ℂ | 12 < c.im} := convex_halfSpace_im_gt 12
   have exists_derivative_valuation_step : ‖twistedBlock w - twistedBlock z‖ ≤ 1 / 10 ^ 20 * ‖w - z‖ :=
     cS.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f' := fun c => twoPiI / 3 * ModularUnlikelyIntersections.hIdem4 (c / 6) ^ 2 * (complex_rho_grade_two_blocks c - widthBound c * hComp10 c))
+      (f' := fun c => twoPiI / 3 * ModularUnlikelyIntersections.expTwoPiI (c / 6) ^ 2 * (complex_rho_grade_two_blocks c - widthBound c * hComp10 c))
       (fun c hc => (hasDerivAt_twistedBlock h0 (show 0 < c.im by have : 12 < c.im := hc; linarith)).hasDerivWithinAt)
       (fun c hc => norm_twistedBlock_deriv_le h0 (le_of_lt hc)) hz hw
   have hRootZ := norm_twistedBlock_sub_one_le h0 hz.le
@@ -42,7 +42,7 @@ theorem inj (h0 : hJ8) {z w : ℂ} (hz : 12 < z.im) (hw : 12 < w.im) (hr : |z.re
     intro k
     apply hzBound6
     simp [twistedBlock, k]
-  have x1 : ∀ c, ModularUnlikelyIntersections.hIdem4 (c / 6) ^ 2 = Complex.exp (twoPiI * c / 3) := fun c => by
+  have x1 : ∀ c, ModularUnlikelyIntersections.expTwoPiI (c / 6) ^ 2 = Complex.exp (twoPiI * c / 3) := fun c => by
     show Complex.exp (2 * Real.pi * Complex.I * (c / 6)) ^ 2 = Complex.exp (twoPiI * c / 3)
     rw [← Complex.exp_nat_mul]
     congr 1

@@ -201,8 +201,8 @@ def hJ8 : Prop :=
     HasDerivAt taggedConsistencyRows (twoPiI * widthBound z * (-(taggedConsistencyRows z ^ 2 + complex_rho_grade_two_blocks z) / 12)) z ∧
     HasDerivAt hParam3 (twoPiI * (hParam3 z ^ 2 - eisensteinFour z) / 12) z ∧ HasDerivAt eisensteinFour (twoPiI * (hParam3 z * eisensteinFour z - eisensteinSix z) / 3) z ∧
     HasDerivAt eisensteinSix (twoPiI * (hParam3 z * eisensteinSix z - eisensteinFour z ^ 2) / 2) z) ∧
-  ∀ z : ℂ, 7 / 10 ≤ z.im → ‖hParam3 z - 1‖ ≤ 120 * ‖ModularUnlikelyIntersections.hIdem4 z‖ ∧ ‖eisensteinFour z - 1‖ ≤ 1200 * ‖ModularUnlikelyIntersections.hIdem4 z‖ ∧
-    ‖eisensteinSix z - 1‖ ≤ 2520 * ‖ModularUnlikelyIntersections.hIdem4 z‖ ∧ ‖widthBound z / ModularUnlikelyIntersections.hIdem4 (z / 6) - 1‖ ≤ 10 * ‖ModularUnlikelyIntersections.hIdem4 z‖
+  ∀ z : ℂ, 7 / 10 ≤ z.im → ‖hParam3 z - 1‖ ≤ 120 * ‖ModularUnlikelyIntersections.expTwoPiI z‖ ∧ ‖eisensteinFour z - 1‖ ≤ 1200 * ‖ModularUnlikelyIntersections.expTwoPiI z‖ ∧
+    ‖eisensteinSix z - 1‖ ≤ 2520 * ‖ModularUnlikelyIntersections.expTwoPiI z‖ ∧ ‖widthBound z / ModularUnlikelyIntersections.expTwoPiI (z / 6) - 1‖ ≤ 10 * ‖ModularUnlikelyIntersections.expTwoPiI z‖
 structure unitMonomialSupport (D : LocalAlgebraicChart ℂ) : Prop where
   sub : D.U ⊆ ModularUnlikelyIntersections.upperHalf
   base : Base D 100

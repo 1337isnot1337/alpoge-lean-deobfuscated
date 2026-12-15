@@ -16,6 +16,6 @@ open Metric
 def PeriodicBoundedQExpansion : Prop :=
   ∀ (f : ℂ → ℂ) (K : ℝ), DifferentiableOn ℂ f upperHalf → (∀ u ∈ upperHalf, f (u + 1) = f u) →
     (∀ u ∈ upperHalf, |u.re| ≤ 1 → ‖f u‖ ≤ K) →
-      ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (ball 0 1) ∧ ∀ u ∈ upperHalf, g (hIdem4 u) = f u
+      ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (ball 0 1) ∧ ∀ u ∈ upperHalf, g (expTwoPiI u) = f u
 
 end ModularUnlikelyIntersections.I.VanishingViaDecay

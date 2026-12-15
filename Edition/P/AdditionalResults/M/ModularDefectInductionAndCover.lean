@@ -48,7 +48,7 @@ theorem induction_gives_bound : InductionGivesUniformBound := by
   exact dimension_bound_all hA hU hPrem hDichotomy5 hK1 hK2 hProdNorm3 hClifford n
 
 theorem isModularRelated_one_refl (z : ℂ) : IsModularRelated 1 z z := by
-  obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.siegel_action_properties z
+  obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.jScaled_surjective z
   exact ⟨τ, τ, by simp, hτ.symm, hτ.symm⟩
 
 theorem hasModularRank_card {n : ℕ} (Y : Set (Fin n → ℂ)) : ModularFiniteness.HasModularRankAtMost Y n :=

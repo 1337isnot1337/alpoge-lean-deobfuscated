@@ -31,7 +31,7 @@ theorem cusp_combination_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.i
       (z - a) * twoPiI * ((widthBound z * (taggedConsistencyRows z - hComp10 z * seq2 z)) ^ 2 / 12 + 720 * (widthBound z * seq2 z) ^ 2) := by ring
   rw [e2]
   set P := widthBound z * (taggedConsistencyRows z - hComp10 z * seq2 z) with hP
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ with hE
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ with hE
   set n := ‖seq2 z‖ ^ 2 with hn
   have n0 : 0 ≤ n := by positivity
   have hAuxBound := norm_twoPiI_le_seven
@@ -80,7 +80,7 @@ theorem cusp_combination_norm_le (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.i
   linarith
 
 theorem im_E2_term_bound (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
-    |(twoPiI * hParam3 z / 6 * e).im| ≤ 105 / 100 * |e.re| + 140 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6 * ‖e‖ := by
+    |(twoPiI * hParam3 z / 6 * e).im| ≤ 105 / 100 * |e.re| + 140 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 * ‖e‖ := by
   obtain ⟨-, -, -, -, -, -, -, -, -, a1, -, -⟩ := budget h0 h1
   have e1 : twoPiI * hParam3 z / 6 * e = twoPiI / 6 * e + twoPiI * (hParam3 z - 1) / 6 * e := by ring
   rw [e1, Complex.add_im]
@@ -90,7 +90,7 @@ theorem im_E2_term_bound (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
     refine (Complex.abs_im_le_norm _).trans (le_of_eq ?_)
     rw [norm_mul, norm_div, norm_mul]
     simp
-  have hNormProductLe : ‖twoPiI‖ * ‖hParam3 z - 1‖ ≤ 7 * (120 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6) :=
+  have hNormProductLe : ‖twoPiI‖ * ‖hParam3 z - 1‖ ≤ 7 * (120 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6) :=
     mul_le_mul norm_twoPiI_le_seven a1 (norm_nonneg _) (by norm_num)
   have hMulNormLe := mul_le_mul_of_nonneg_right hNormProductLe (norm_nonneg e)
   have p : Real.pi / 3 ≤ 105 / 100 := by linarith [Real.pi_lt_d2]
@@ -99,16 +99,16 @@ theorem im_E2_term_bound (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
 
 theorem rotated_component_bounds (h0 : hJ8) {z : ℂ} (h1 : 12 ≤ z.im) (e : ℂ) :
     2 * |e.re| ≤ |(twoPiI * widthBound z * (-hComp10 z / 3) * e * seq2 z).im| +
-        7 / 3 * (3800 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6) * ‖e‖ ∧
+        7 / 3 * (3800 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6) * ‖e‖ ∧
       2 * |e.im| ≤ |(twoPiI * widthBound z * (-hComp10 z / 3) * e * seq2 z).re| +
-        7 / 3 * (3800 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6) * ‖e‖ := by
+        7 / 3 * (3800 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6) * ‖e‖ := by
   obtain ⟨-, -, -, -, hsg, -, -, -, -, -, dl, -⟩ := budget h0 h1
   have hX : twoPiI * widthBound z * (-hComp10 z / 3) * e * seq2 z =
       -(twoPiI / 3) * e + -(twoPiI / 3) * ((eisensteinSix z / eisensteinFour z - 1) * e) := by
     linear_combination (-(twoPiI / 3) * e) * hsg
   rw [hX]
   set u := -(twoPiI / 3) * ((eisensteinSix z / eisensteinFour z - 1) * e) with hu
-  have err : ‖u‖ ≤ 7 / 3 * (3800 * ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ ^ 6) * ‖e‖ := by
+  have err : ‖u‖ ≤ 7 / 3 * (3800 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6) * ‖e‖ := by
     rw [hu, norm_mul, norm_mul, norm_neg, norm_div]
     simp only [Complex.norm_ofNat]
     have k1_2 := mul_le_mul norm_twoPiI_le_seven dl (norm_nonneg _) (by norm_num)
@@ -154,7 +154,7 @@ theorem cusp_derivative_estimates (h0 : hJ8) (a : ℝ) {z : ℂ} (h1 : 12 ≤ z.
   have hSecondEstimate := cusp_combination_norm_le h0 a h1 h2
   have bL := im_E2_term_bound h0 h1 e
   obtain ⟨hErrorEstimate, hErrorRemainder⟩ := rotated_component_bounds h0 h1 e
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖ with hE
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ with hE
   set n := ‖seq2 z‖ ^ 2 with hn
   set errorBound := 7 / 3 * (3800 * E ^ 6) with hBoundStep
   have hNormENonneg : 0 ≤ ‖e‖ := norm_nonneg _

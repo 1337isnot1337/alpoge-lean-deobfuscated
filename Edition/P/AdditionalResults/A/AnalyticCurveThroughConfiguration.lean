@@ -29,7 +29,7 @@ theorem exists_analytic_curve_linear_on_basis {n : ℕ} (k : IntermediateField �
   classical
   have : Countable k := hP.left_independent_input_proof
   have hp : ∀ i, ∃ p : ℂ, 0 < p.im ∧ ModularFiniteness.jComplex p = x i := fun i => by
-    obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.siegel_action_properties (x i)
+    obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.jScaled_surjective (x i)
     exact ⟨τ, τ.im_pos, (dif_pos τ.im_pos).trans hτ⟩
   choose p p1 p2 using hp
   have hNotAlg : ∀ i, i ∉ J → ¬ IsAlgebraic ℚ (x i) := fun i hi h => hi ((hP.mem i).2 (h.tower_top k))

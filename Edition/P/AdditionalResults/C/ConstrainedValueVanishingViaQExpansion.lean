@@ -32,7 +32,7 @@ theorem adjustedDegree_coords_differentiable {n : ℕ} (θ : (Fin 3 → ℚ) →
 
 theorem constrainedValue_coords_differentiableOn {n : ℕ} (θ : (Fin 3 → ℚ) → Fin 3 → ℚ) (i k : Fin n) :
     DifferentiableOn ℂ (fun z : Fin n → ℂ => constrainedValue θ (z i) (z k)) (upperHalfProduct n) := by
-  have hD : DifferentiableOn ℂ discriminantFn upperHalf := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.1.2
+  have hD : DifferentiableOn ℂ discriminantFn upperHalf := ModularUnlikelyIntersections.J.jInvariantProperties.1.2
   have hi : DifferentiableOn ℂ (fun z : Fin n → ℂ => discriminantFn (z i)) (upperHalfProduct n) :=
     hD.comp (differentiable_apply i).differentiableOn (fun z hz => Set.mem_univ_pi.1 hz i)
   have hk : DifferentiableOn ℂ (fun z : Fin n → ℂ => discriminantFn (z k)) (upperHalfProduct n) :=
@@ -96,7 +96,7 @@ theorem exists_representative {n : ℕ} (C : AlgebraicCurveData n) (𝓑 : Set (
   have hz : ∀ j, actedBranch γ P u j ∈ upperHalf := Set.mem_univ_pi.1 (ModularUnlikelyIntersections.I.AnalyticContinuationFacts.actedBranch_mem_product γ P hu)
   have hV : jMap (actedBranch γ P u) ∈ C.V := by
     have e : jMap (actedBranch γ P u) = jMap (P.β u) :=
-      ModularUnlikelyIntersections.P.SectorCovers.jMap_arithmeticAction ModularUnlikelyIntersections.J.complex_structure_of_siegel_point γ (fun j => ModularUnlikelyIntersections.P.SectorCovers.sector_mem_upper P hu j)
+      ModularUnlikelyIntersections.P.SectorCovers.jMap_arithmeticAction ModularUnlikelyIntersections.J.jInvariantProperties γ (fun j => ModularUnlikelyIntersections.P.SectorCovers.sector_mem_upper P hu j)
     rw [e]
     exact hP.1 u hu
   have hV0 : jMap (actedBranch γ P u) ∉ vector_field_vanishes_of_kernel := fun h => hW ⟨hz, h⟩
@@ -185,7 +185,7 @@ theorem constrained_value_vanishes_of_q_expansion (hC : PeriodicBoundedQExpansio
     simp only [chooseGamma, dif_pos hβ.2]
     exact Classical.choose_spec hβ.2
   have hExistsDiff : ∀ β ∈ G, ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (ball 0 1) ∧
-      ∀ u ∈ upperHalf, g (hIdem4 u) = constrainedCoordinateValue θ i k (actedBranch (chooseGamma β) β) u := by
+      ∀ u ∈ upperHalf, g (expTwoPiI u) = constrainedCoordinateValue θ i k (actedBranch (chooseGamma β) β) u := by
     intro β hβ
     obtain ⟨K, hK, -⟩ := overlap_chart_bounded_decay θ i k (chooseGamma β) β
     exact hC _ K (ModularUnlikelyIntersections.I.AnalyticContinuationFacts.differentiable_on_comp_parametrization ⟨_, β, hOver6 β hβ.1, rfl⟩ (constrainedValue_coords_differentiableOn θ i k))
@@ -219,7 +219,7 @@ theorem constrained_value_vanishes_of_q_expansion (hC : PeriodicBoundedQExpansio
   have hNormLeM : ∀ β ∈ G, ∀ u' ∈ R, ‖constrainedCoordinateValue θ i k (actedBranch (chooseGamma β) β) u'‖ ≤ M := by
     intro β hβ u' hu'
     rw [← hControl4 β hβ u' (fundStrip_subset_upper hu')]
-    have hq' : hIdem4 u' ∈ closedBall (0 : ℂ) r := by
+    have hq' : expTwoPiI u' ∈ closedBall (0 : ℂ) r := by
       rw [mem_closedBall, dist_zero_right, norm_expTwoPiI2, hr]
       apply Real.exp_le_exp.mpr
       have : 1 ≤ u'.im := hu'.2.2
@@ -243,15 +243,15 @@ theorem constrained_value_vanishes_of_q_expansion (hC : PeriodicBoundedQExpansio
     intro q0 hqMem
     by_contra hlt
     push Not at hlt
-    have hUnionCountable : ({0} ∪ hIdem4 '' uncoveredParameters X.α0 𝓑 (actedBranch (chooseGamma betaMax) betaMax) : Set ℂ).Countable :=
-      (Set.countable_singleton 0).union (hCoverMax.image hIdem4)
+    have hUnionCountable : ({0} ∪ expTwoPiI '' uncoveredParameters X.α0 𝓑 (actedBranch (chooseGamma betaMax) betaMax) : Set ℂ).Countable :=
+      (Set.countable_singleton 0).union (hCoverMax.image expTwoPiI)
     have hopen : IsOpen (ball (0 : ℂ) 1 ∩ (norm ∘ g betaMax) ⁻¹' Set.Ioi M) :=
       (hgd betaMax hBetaMaxMem).continuousOn.norm.isOpen_inter_preimage isOpen_ball isOpen_Ioi
     obtain ⟨qVal, ⟨hMemOpen, hNotMemQ⟩, hNotUnion⟩ :=
       (hUnionCountable.dense_compl ℂ).inter_open_nonempty _ hopen ⟨q0, hqMem, hlt⟩
     have hqNeZero : qVal ≠ 0 := fun h => hNotUnion (Or.inl h)
     set invQ := Function.Periodic.invQParam 1 qVal with hQEq4
-    have he : hIdem4 invQ = qVal := by
+    have he : expTwoPiI invQ = qVal := by
       rw [expTwoPiI_eq_qParam]
       exact Function.Periodic.qParam_right_inv one_ne_zero hqNeZero
     have hu2 : invQ ∈ upperHalf := by

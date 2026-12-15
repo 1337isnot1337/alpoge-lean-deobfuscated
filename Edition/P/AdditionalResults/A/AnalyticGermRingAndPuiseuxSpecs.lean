@@ -2,11 +2,11 @@
 P.M98368 · Which statements on analytic germs are needed to expand the branches of a curve?
 
 The definitions and statements below are numbered by line in the original file.
-· `hG7` (16) is the ring of germs at 0 of functions ℂ → ℂ. `CoordPolynomial` (18–30) is its subring
-  of germs of analytic functions. `ev f` is the value f(0), and `uniformizer6` is the germ of t.
+· `ComplexGerm` (16) is the ring of germs at 0 of functions ℂ → ℂ. `analyticGerms` (18–30) is its subring
+  of germs of analytic functions. `ev f` is the value f(0), and `germVar` is the germ of t.
 · `powSubst e` (43–55) is the ring map f(t) ↦ f(tᵉ) for a positive integer e. It keeps f(0) and
   sends t to tᵉ (73–83).
-· `toFun2 f` (57) is a chosen function with germ f. It agrees near 0 with an analytic one (61–64).
+· `germRepresentative f` (57) is a chosen function with germ f. It agrees near 0 with an analytic one (61–64).
 · `specializeCoefficients F s` (66–67) evaluates the chosen representatives of the coefficients
   of F at s. Away from 0, a germ by itself does not specify a value at s.
 
@@ -43,10 +43,10 @@ open scoped MatrixGroups
 
 noncomputable section
 
-abbrev hG7 : Type := Germ (𝓝 (0 : ℂ)) ℂ
+abbrev ComplexGerm : Type := Germ (𝓝 (0 : ℂ)) ℂ
 
-def CoordPolynomial : Subring hG7 where
-  carrier := {f | ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ (g : hG7) = f}
+def analyticGerms : Subring ComplexGerm where
+  carrier := {f | ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ (g : ComplexGerm) = f}
   mul_mem' := by
     rintro _ _ ⟨g, hg, rfl⟩ ⟨h, hh, rfl⟩
     exact ⟨g * h, hg.mul hh, rfl⟩
@@ -59,56 +59,56 @@ def CoordPolynomial : Subring hG7 where
     rintro _ ⟨g, hg, rfl⟩
     exact ⟨-g, hg.neg, rfl⟩
 
-def CoordPolynomial.const (c : ℂ) : CoordPolynomial := ⟨((fun _ => c : ℂ → ℂ) : hG7), ⟨fun _ => c, analyticAt_const, rfl⟩⟩
+def analyticGerms.const (c : ℂ) : analyticGerms := ⟨((fun _ => c : ℂ → ℂ) : ComplexGerm), ⟨fun _ => c, analyticAt_const, rfl⟩⟩
 
-def ev : CoordPolynomial →+* ℂ := Germ.valueRingHom.comp CoordPolynomial.subtype
+def ev : analyticGerms →+* ℂ := Germ.valueRingHom.comp analyticGerms.subtype
 
-def uniformizer6 : CoordPolynomial := ⟨((fun t => t : ℂ → ℂ) : hG7), ⟨fun t => t, analyticAt_id, rfl⟩⟩
+def germVar : analyticGerms := ⟨((fun t => t : ℂ → ℂ) : ComplexGerm), ⟨fun t => t, analyticAt_id, rfl⟩⟩
 
 theorem tendsto_pow_nhds_zero (e : ℕ+) : Tendsto (fun t : ℂ => t ^ (e : ℕ)) (𝓝 0) (𝓝 0) := by
   have h : Tendsto (fun t : ℂ => t ^ (e : ℕ)) (𝓝 0) (𝓝 ((0 : ℂ) ^ (e : ℕ))) :=
     (continuous_pow (e : ℕ)).tendsto 0
   rwa [zero_pow (PNat.ne_zero e)] at h
 
-def germPowSubst (e : ℕ+) : hG7 →+* hG7 where
+def germPowSubst (e : ℕ+) : ComplexGerm →+* ComplexGerm where
   toFun f := f.compTendsto (fun t : ℂ => t ^ (e : ℕ)) (tendsto_pow_nhds_zero e)
   map_one' := rfl
   map_mul' f g := Germ.inductionOn₂ f g fun _ _ => rfl
   map_zero' := rfl
   map_add' f g := Germ.inductionOn₂ f g fun _ _ => rfl
 
-def powSubst (e : ℕ+) : CoordPolynomial →+* CoordPolynomial :=
-  ((germPowSubst e).comp CoordPolynomial.subtype).codRestrict CoordPolynomial (by
+def powSubst (e : ℕ+) : analyticGerms →+* analyticGerms :=
+  ((germPowSubst e).comp analyticGerms.subtype).codRestrict analyticGerms (by
     rintro ⟨_, g, hg, rfl⟩
     refine ⟨g ∘ fun t : ℂ => t ^ (e : ℕ), AnalyticAt.comp_of_eq hg (analyticAt_id.pow _) ?_, ?_⟩
     · simp [PNat.ne_zero e]
     · exact (Germ.coe_compTendsto g (tendsto_pow_nhds_zero e)).symm)
 
-def toFun2 (f : CoordPolynomial) : ℂ → ℂ := Quotient.out (f : hG7)
+def germRepresentative (f : analyticGerms) : ℂ → ℂ := Quotient.out (f : ComplexGerm)
 
-theorem germ_out_eq (f : CoordPolynomial) : ((toFun2 f : ℂ → ℂ) : hG7) = f := Quotient.out_eq _
+theorem germ_out_eq (f : analyticGerms) : ((germRepresentative f : ℂ → ℂ) : ComplexGerm) = f := Quotient.out_eq _
 
-theorem exists_analytic_rep (f : CoordPolynomial) : ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ toFun2 f =ᶠ[𝓝 0] g := by
+theorem exists_analytic_rep (f : analyticGerms) : ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ germRepresentative f =ᶠ[𝓝 0] g := by
   obtain ⟨g, hg, hgf⟩ := f.2
   refine ⟨g, hg, Germ.coe_eq.mp ?_⟩
   rw [germ_out_eq, hgf]
 
-def specializeCoefficients (F : Polynomial CoordPolynomial) (s : ℂ) : Polynomial ℂ :=
-  ∑ j ∈ Finset.range (F.natDegree + 1), Polynomial.C (toFun2 (F.coeff j) s) * Polynomial.X ^ j
+def specializeCoefficients (F : Polynomial analyticGerms) (s : ℂ) : Polynomial ℂ :=
+  ∑ j ∈ Finset.range (F.natDegree + 1), Polynomial.C (germRepresentative (F.coeff j) s) * Polynomial.X ^ j
 
-theorem exists_eventually_eq (c : ℂ) : ev (CoordPolynomial.const c) = c := rfl
+theorem ev_const (c : ℂ) : ev (analyticGerms.const c) = c := rfl
 
-theorem ev_germVar : ev uniformizer6 = 0 := rfl
+theorem ev_germVar : ev germVar = 0 := rfl
 
-theorem ev_powSubst (e : ℕ+) (f : CoordPolynomial) : ev (powSubst e f) = ev f := by
+theorem ev_powSubst (e : ℕ+) (f : analyticGerms) : ev (powSubst e f) = ev f := by
   obtain ⟨_, g, hg, rfl⟩ := f
   show (g ∘ fun t : ℂ => t ^ (e : ℕ)) 0 = g 0
   simp [PNat.ne_zero e]
 
-theorem powSubst_germVar (e : ℕ+) : powSubst e uniformizer6 = uniformizer6 ^ (e : ℕ) := by
+theorem powSubst_germVar (e : ℕ+) : powSubst e germVar = germVar ^ (e : ℕ) := by
   apply Subtype.ext
-  show ((((fun t : ℂ => t) ∘ fun t : ℂ => t ^ (e : ℕ)) : ℂ → ℂ) : hG7) =
-    ((fun t : ℂ => t : ℂ → ℂ) : hG7) ^ (e : ℕ)
+  show ((((fun t : ℂ => t) ∘ fun t : ℂ => t ^ (e : ℕ)) : ℂ → ℂ) : ComplexGerm) =
+    ((fun t : ℂ => t : ℂ → ℂ) : ComplexGerm) ^ (e : ℕ)
   rw [← Germ.coe_pow]
   rfl
 
@@ -116,9 +116,9 @@ theorem arithmeticAction_one_apply {n : ℕ} (z : Fin n → ℂ) : act2 (fun _ =
   funext k
   simp [act2, mobius_action]
 
-theorem germVar_ne_zero : uniformizer6 ≠ 0 := by
+theorem germVar_ne_zero : germVar ≠ 0 := by
   intro h
-  have h1 : ((fun t : ℂ => t : ℂ → ℂ) : hG7) = ((fun _ => (0 : ℂ) : ℂ → ℂ) : hG7) :=
+  have h1 : ((fun t : ℂ => t : ℂ → ℂ) : ComplexGerm) = ((fun _ => (0 : ℂ) : ℂ → ℂ) : ComplexGerm) :=
     congrArg Subtype.val h
   have h2 : ∀ᶠ t in 𝓝[≠] (0 : ℂ), t = 0 := nhdsWithin_le_nhds (Germ.coe_eq.mp h1)
   obtain ⟨t, ht, ht'⟩ := (h2.and self_mem_nhdsWithin).exists
@@ -133,13 +133,13 @@ def JInvariantProperties : Prop :=
       discriminant (γ • τ) =
         (((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 : ℂ) * (τ : ℂ) +
           ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 : ℂ)) ^ 12 * discriminant τ) ∧
-    (∀ hyPos : ℝ, 0 < hyPos → ∃ C : ℝ, ∀ τ : ℍ, hyPos ≤ τ.im →
+    (∀ minIm : ℝ, 0 < minIm → ∃ C : ℝ, ∀ τ : ℍ, minIm ≤ τ.im →
       ‖discriminant τ‖ ≤ C * Real.exp (-2 * Real.pi * τ.im)) ∧
     AnalyticAt ℂ discriminantRatioCuspFunction 0 ∧ discriminantRatioCuspFunction 0 = 0 ∧
-    ∃ approxPoint C : ℝ, ∀ z : ℂ, approxPoint ≤ z.im →
-      jComplex z * discriminantRatioCuspFunction (hIdem4 z) = 1 ∧ 2 * Real.pi * z.im - C ≤ Real.log ‖jComplex z‖
+    ∃ minHeight C : ℝ, ∀ z : ℂ, minHeight ≤ z.im →
+      jComplex z * discriminantRatioCuspFunction (expTwoPiI z) = 1 ∧ 2 * Real.pi * z.im - C ≤ Real.log ‖jComplex z‖
 
-def hLambdaBounds : Prop := Function.Surjective jScaled
+def JSurjective : Prop := Function.Surjective jScaled
 
 def periodJInvariant (L : PeriodPair) : ℂ := 1728 * L.g₂ ^ 3 / (L.g₂ ^ 3 - 27 * L.g₃ ^ 2)
 
@@ -155,46 +155,46 @@ def LatticeJProperties : Prop :=
 
 def JFiberIsOrbit : Prop := ∀ τ τ' : ℍ, jScaled τ = jScaled τ' → ∃ γ : SL(2, ℤ), τ' = γ • τ
 
-def hJCube : Prop := InvariantsDetermineLattice ∧ LatticeJProperties ∧ JFiberIsOrbit
+def LatticeAndJFiberProperties : Prop := InvariantsDetermineLattice ∧ LatticeJProperties ∧ JFiberIsOrbit
 
 def GermRingStructure : Prop :=
-  (∀ (e e' : ℕ+) (f : CoordPolynomial), powSubst e (powSubst e' f) = powSubst (e * e') f) ∧
-    (∀ f : CoordPolynomial, f ≠ 0 → ∃ (k : ℕ) (u : CoordPolynomial), IsUnit u ∧ f = uniformizer6 ^ k * u) ∧
-    (∀ u : CoordPolynomial, IsUnit u → ∃ g : CoordPolynomial, (u : hG7) = Germ.map Complex.exp (g : hG7)) ∧
-    IsDomain CoordPolynomial
+  (∀ (e e' : ℕ+) (f : analyticGerms), powSubst e (powSubst e' f) = powSubst (e * e') f) ∧
+    (∀ f : analyticGerms, f ≠ 0 → ∃ (k : ℕ) (u : analyticGerms), IsUnit u ∧ f = germVar ^ k * u) ∧
+    (∀ u : analyticGerms, IsUnit u → ∃ g : analyticGerms, (u : ComplexGerm) = Germ.map Complex.exp (g : ComplexGerm)) ∧
+    IsDomain analyticGerms
 
 def SimpleRootLift : Prop :=
-  ∀ (F : Polynomial CoordPolynomial) (hyPos : ℂ), (F.map ev).rootMultiplicity hyPos = 1 →
-    ∃ y : CoordPolynomial, ev y = hyPos ∧ F.IsRoot y
+  ∀ (F : Polynomial analyticGerms) (rootValue : ℂ), (F.map ev).rootMultiplicity rootValue = 1 →
+    ∃ y : analyticGerms, ev y = rootValue ∧ F.IsRoot y
 
 def PuiseuxRootLift : Prop :=
-  ∀ (F : Polynomial CoordPolynomial) (hyPos : ℂ), F.map ev ≠ 0 → (F.map ev).IsRoot hyPos →
-    ∃ (e : ℕ+) (y : CoordPolynomial), ev y = hyPos ∧ (F.map (powSubst e)).IsRoot y
+  ∀ (F : Polynomial analyticGerms) (rootValue : ℂ), F.map ev ≠ 0 → (F.map ev).IsRoot rootValue →
+    ∃ (e : ℕ+) (y : analyticGerms), ev y = rootValue ∧ (F.map (powSubst e)).IsRoot y
 
 def MonicSplitsAfterRamification : Prop :=
-  ∀ F : Polynomial CoordPolynomial, F.Monic →
-    ∃ (e : ℕ+) (m : Multiset CoordPolynomial),
+  ∀ F : Polynomial analyticGerms, F.Monic →
+    ∃ (e : ℕ+) (m : Multiset analyticGerms),
       F.map (powSubst e) = (m.map fun a => Polynomial.X - Polynomial.C a).prod
 
 def ApproxRootsByGerms : Prop :=
-  ∀ F : Polynomial CoordPolynomial, F ≠ 0 →
-    ∃ (e : ℕ+) (m : Multiset CoordPolynomial), ∀ᶠ s in 𝓝[≠] (0 : ℂ), ∀ w : ℂ,
+  ∀ F : Polynomial analyticGerms, F ≠ 0 →
+    ∃ (e : ℕ+) (m : Multiset analyticGerms), ∀ᶠ s in 𝓝[≠] (0 : ℂ), ∀ w : ℂ,
       (specializeCoefficients F (s ^ (e : ℕ))).IsRoot w →
-        ∃ y ∈ m, w = toFun2 y s / toFun2 F.leadingCoeff (s ^ (e : ℕ))
+        ∃ y ∈ m, w = germRepresentative y s / germRepresentative F.leadingCoeff (s ^ (e : ℕ))
 
-def BinaryPolynomial2 : Prop := PuiseuxRootLift ∧ MonicSplitsAfterRamification ∧ ApproxRootsByGerms
+def PuiseuxSplittingPackage : Prop := PuiseuxRootLift ∧ MonicSplitsAfterRamification ∧ ApproxRootsByGerms
 
 def AnalyticReparametrization : Prop :=
-  ∀ h y : CoordPolynomial, h ≠ 0 → ev h = 0 → ev y = 0 →
-    ∃ (m : ℕ+) (ψ : CoordPolynomial), ev ψ = 0 ∧ (fun s => toFun2 h (toFun2 ψ s)) =ᶠ[𝓝 0] toFun2 (powSubst m y)
+  ∀ h y : analyticGerms, h ≠ 0 → ev h = 0 → ev y = 0 →
+    ∃ (m : ℕ+) (ψ : analyticGerms), ev ψ = 0 ∧ (fun s => germRepresentative h (germRepresentative ψ s)) =ᶠ[𝓝 0] germRepresentative (powSubst m y)
 
 def GermRatioAsJ : Prop :=
-  ∀ a b : CoordPolynomial, b ≠ 0 → ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : CoordPolynomial),
-    (0 < e' ∨ 0 < (ev φ).im) ∧ ∃ approxPoint : ℝ, ∀ u : ℂ, approxPoint ≤ u.im →
-      toFun2 a (hIdem4 u ^ ((e * m : ℕ+) : ℕ)) / toFun2 b (hIdem4 u ^ ((e * m : ℕ+) : ℕ)) =
-        jComplex ((e' : ℂ) * u + toFun2 φ (hIdem4 u))
+  ∀ a b : analyticGerms, b ≠ 0 → ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : analyticGerms),
+    (0 < e' ∨ 0 < (ev φ).im) ∧ ∃ minHeight : ℝ, ∀ u : ℂ, minHeight ≤ u.im →
+      germRepresentative a (expTwoPiI u ^ ((e * m : ℕ+) : ℕ)) / germRepresentative b (expTwoPiI u ^ ((e * m : ℕ+) : ℕ)) =
+        jComplex ((e' : ℂ) * u + germRepresentative φ (expTwoPiI u))
 
-def hErrorNonneg2 : Prop := AnalyticReparametrization ∧ GermRatioAsJ
+def ReparametrizationAndJRatio : Prop := AnalyticReparametrization ∧ GermRatioAsJ
 
 def PuncturedNeighborhoodParametrization : Prop :=
   ∀ (n : ℕ) (V : AlgebraicCurveData n) (i : Fin n), i ∈ V.S → ∀ z0 ∈ upperHalf,
@@ -211,16 +211,16 @@ def CuspParametrization : Prop :=
           γ i ∈ Subgroup.zpowers ModularGroup.T ∧ z = act2 γ (β.β u)) ∧
       ∀ β ∈ 𝓑, ∀ w : ℂ, Y < w.im → ∃ u ∈ upperHalf, β.β u i = w
 
-def hProductNonneg2 : Prop := PuncturedNeighborhoodParametrization ∧ CuspParametrization
+def LocalCurveParametrizations : Prop := PuncturedNeighborhoodParametrization ∧ CuspParametrization
 
-def hFirstProduct2 : Prop :=
+def FiniteCurveCover : Prop :=
   ∀ (n : ℕ) (V : AlgebraicCurveData n), V.S.Nonempty →
     ∃ 𝓑 : Set (UpperHalfPlaneParametrization n), 𝓑.Finite ∧ (∀ β ∈ 𝓑, Over β V) ∧
-      ∃ vector_field_vanishes_of_kernel : Set (Fin n → ℂ), vector_field_vanishes_of_kernel.Finite ∧ V.V ⊆ vector_field_vanishes_of_kernel ∪ ⋃ β ∈ 𝓑, jMap '' (β.β '' R)
+      ∃ exceptionalPoints : Set (Fin n → ℂ), exceptionalPoints.Finite ∧ V.V ⊆ exceptionalPoints ∪ ⋃ β ∈ 𝓑, jMap '' (β.β '' R)
 
-def PuiseuxToolkit : Prop := GermRingStructure ∧ SimpleRootLift ∧ BinaryPolynomial2 ∧ hErrorNonneg2 ∧ hProductNonneg2 ∧ hFirstProduct2
+def PuiseuxToolkit : Prop := GermRingStructure ∧ SimpleRootLift ∧ PuiseuxSplittingPackage ∧ ReparametrizationAndJRatio ∧ LocalCurveParametrizations ∧ FiniteCurveCover
 
-def ToolkitFromJFacts : Prop := JInvariantProperties → hLambdaBounds → hJCube → PuiseuxToolkit
+def ToolkitFromJFacts : Prop := JInvariantProperties → JSurjective → LatticeAndJFiberProperties → PuiseuxToolkit
 
 end
 

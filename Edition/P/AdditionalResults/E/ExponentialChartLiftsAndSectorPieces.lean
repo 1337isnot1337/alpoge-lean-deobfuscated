@@ -20,8 +20,8 @@ open scoped MatrixGroups
 noncomputable section
 
 theorem expTwoPiI_add_I_mul_real (u : ℂ) (y : ℝ) :
-    hIdem4 (u + Complex.I * y) = (Real.exp (-2 * Real.pi * y) : ℂ) * hIdem4 u := by
-  unfold hIdem4
+    expTwoPiI (u + Complex.I * y) = (Real.exp (-2 * Real.pi * y) : ℂ) * expTwoPiI u := by
+  unfold expTwoPiI
   rw [Complex.ofReal_exp, ← Complex.exp_add]
   congr 1
   push_cast
@@ -35,7 +35,7 @@ theorem exists_exp_decay_threshold {ε : ℝ} (hε : 0 < ε) :
   rwa [norm_expTwoPiI2, show (Complex.I * (y : ℂ)).im = y by simp] at h
 
 theorem expTwoPiI_arg_log_preimage (q : ℂ) (hq : q ≠ 0) (c : ℕ) :
-    hIdem4 (((q.arg / (2 * Real.pi) + c : ℝ) : ℂ) +
+    expTwoPiI (((q.arg / (2 * Real.pi) + c : ℝ) : ℂ) +
       Complex.I * ((-Real.log ‖q‖ / (2 * Real.pi) : ℝ) : ℂ)) = q := by
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hLogPolar : Complex.log q = (Real.log ‖q‖ : ℂ) + (q.arg : ℂ) * Complex.I := by
@@ -47,11 +47,11 @@ theorem expTwoPiI_arg_log_preimage (q : ℂ) (hq : q ≠ 0) (c : ℕ) :
     push_cast
     field_simp
     linear_combination (-(Real.log ‖q‖ : ℂ)) * Complex.I_mul_I
-  unfold hIdem4
+  unfold expTwoPiI
   rw [key, Complex.exp_add, Complex.exp_log hq, Complex.exp_nat_mul_two_pi_mul_I, mul_one]
 
 theorem exists_expTwoPiI_preimage_strip {q : ℂ} (hq : q ≠ 0) :
-    ∃ u : ℂ, hIdem4 u = q ∧ 0 ≤ u.re ∧ u.re ≤ 1 ∧ u.im = -Real.log ‖q‖ / (2 * Real.pi) := by
+    ∃ u : ℂ, expTwoPiI u = q ∧ 0 ≤ u.re ∧ u.re ≤ 1 ∧ u.im = -Real.log ‖q‖ / (2 * Real.pi) := by
   have hπ : 0 < 2 * Real.pi := by positivity
   have h1 := Complex.neg_pi_lt_arg q
   have h2 := Complex.arg_le_pi q
@@ -75,10 +75,10 @@ theorem exists_expTwoPiI_preimage_strip {q : ℂ} (hq : q ≠ 0) :
       linarith
     · ring
 
-theorem powSubst_ne_zero (e : ℕ+) {f : CoordPolynomial} (hf : f ≠ 0) : powSubst e f ≠ 0 := by
+theorem powSubst_ne_zero (e : ℕ+) {f : analyticGerms} (hf : f ≠ 0) : powSubst e f ≠ 0 := by
   intro h
   obtain ⟨g, hg, hfg, -⟩ := GermReparam.exists_representative f
-  have h1 : ∀ᶠ s in 𝓝 (0 : ℂ), toFun2 f (s ^ (e : ℕ)) = 0 := by
+  have h1 : ∀ᶠ s in 𝓝 (0 : ℂ), germRepresentative f (s ^ (e : ℕ)) = 0 := by
     have h0 := GermReparam.rep_powSubst e f
     rw [h] at h0
     filter_upwards [h0.symm.trans rep_zero] with s hs using hs
@@ -126,16 +126,16 @@ def sectorPieceOfBounds {n : ℕ} (e : Fin n → ℕ) (φ : Fin n → ℂ → �
   hBoundPos := (Classical.choose_spec (Classical.choose_spec hb)).1
   hBoundSpec := fun k q hq => ((Classical.choose_spec (Classical.choose_spec hb)).2 k q hq).2
 
-theorem exists_height_shifted_germ_bounds (φ : CoordPolynomial) (e' : ℕ) (h : 0 < e' ∨ 0 < (ev φ).im) :
+theorem exists_height_shifted_germ_bounds (φ : analyticGerms) (e' : ℕ) (h : 0 < e' ∨ 0 < (ev φ).im) :
     ∃ yBound2 : ℝ, ∀ theta_mem_projective_cone : ℝ, yBound2 ≤ theta_mem_projective_cone →
       DifferentiableOn ℂ (fun q => (e' : ℂ) * (Complex.I * theta_mem_projective_cone) +
-        toFun2 φ ((Real.exp (-2 * Real.pi * theta_mem_projective_cone) : ℂ) * q)) (ball 0 1) ∧
+        germRepresentative φ ((Real.exp (-2 * Real.pi * theta_mem_projective_cone) : ℂ) * q)) (ball 0 1) ∧
       (∃ B : ℝ, ∀ q ∈ ball (0 : ℂ) 1, ‖(e' : ℂ) * (Complex.I * theta_mem_projective_cone) +
-        toFun2 φ ((Real.exp (-2 * Real.pi * theta_mem_projective_cone) : ℂ) * q)‖ ≤ B) ∧
+        germRepresentative φ ((Real.exp (-2 * Real.pi * theta_mem_projective_cone) : ℂ) * q)‖ ≤ B) ∧
       ∃ c : ℝ, 0 < c ∧ ∀ q ∈ ball (0 : ℂ) 1, c ≤ ((e' : ℂ) * (Complex.I * theta_mem_projective_cone) +
-        toFun2 φ ((Real.exp (-2 * Real.pi * theta_mem_projective_cone) : ℂ) * q)).im := by
+        germRepresentative φ ((Real.exp (-2 * Real.pi * theta_mem_projective_cone) : ℂ) * q)).im := by
   obtain ⟨g, hg, hfg, -⟩ := GermReparam.exists_representative φ
-  set valueAtZero := toFun2 φ 0 with hBaseEq5
+  set valueAtZero := germRepresentative φ 0 with hBaseEq5
   have hw0 : valueAtZero = ev φ := (GermReparam.ev_eq_rep_zero φ).symm
   set δ : ℝ := if e' = 0 then valueAtZero.im / 2 else 1 with hδ
   have hDeltaPos3 : 0 < δ := by
@@ -146,11 +146,11 @@ theorem exists_height_shifted_germ_bounds (φ : CoordPolynomial) (e' : ℕ) (h :
       · rw [hw0]
         linarith
     · exact one_pos
-  have hdiff : ∀ᶠ x in 𝓝 (0 : ℂ), DifferentiableAt ℂ (toFun2 φ) x := by
+  have hdiff : ∀ᶠ x in 𝓝 (0 : ℂ), DifferentiableAt ℂ (germRepresentative φ) x := by
     filter_upwards [hfg.eventuallyEq_nhds, hg.eventually_analyticAt] with x h1 h2
     exact h2.differentiableAt.congr_of_eventuallyEq h1
-  have hcont : ∀ᶠ x in 𝓝 (0 : ℂ), ‖toFun2 φ x - valueAtZero‖ < δ := by
-    have hc0 : ContinuousAt (toFun2 φ) 0 := hdiff.self_of_nhds.continuousAt
+  have hcont : ∀ᶠ x in 𝓝 (0 : ℂ), ‖germRepresentative φ x - valueAtZero‖ < δ := by
+    have hc0 : ContinuousAt (germRepresentative φ) 0 := hdiff.self_of_nhds.continuousAt
     filter_upwards [hc0.eventually (Metric.ball_mem_nhds valueAtZero hDeltaPos3)] with x hx
     rwa [dist_eq_norm] at hx
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp (hdiff.and hcont)
@@ -171,18 +171,18 @@ theorem exists_height_shifted_germ_bounds (φ : CoordPolynomial) (e' : ℕ) (h :
     exact ((differentiableAt_const _).add
       (h1.comp q (differentiableAt_id.const_mul _))).differentiableWithinAt
   · have h2 := (hball (hmem q hq)).2
-    have h3 : ‖toFun2 φ ((rho : ℂ) * q)‖ ≤ ‖valueAtZero‖ + ‖toFun2 φ ((rho : ℂ) * q) - valueAtZero‖ := norm_le_insert' _ _
-    calc ‖(e' : ℂ) * (Complex.I * theta_mem_projective_cone) + toFun2 φ ((rho : ℂ) * q)‖
-        ≤ ‖(e' : ℂ) * (Complex.I * theta_mem_projective_cone)‖ + ‖toFun2 φ ((rho : ℂ) * q)‖ := norm_add_le _ _
+    have h3 : ‖germRepresentative φ ((rho : ℂ) * q)‖ ≤ ‖valueAtZero‖ + ‖germRepresentative φ ((rho : ℂ) * q) - valueAtZero‖ := norm_le_insert' _ _
+    calc ‖(e' : ℂ) * (Complex.I * theta_mem_projective_cone) + germRepresentative φ ((rho : ℂ) * q)‖
+        ≤ ‖(e' : ℂ) * (Complex.I * theta_mem_projective_cone)‖ + ‖germRepresentative φ ((rho : ℂ) * q)‖ := norm_add_le _ _
       _ ≤ _ := by linarith
   · have h2 := (hball (hmem q hq)).2
-    have h3 : |(toFun2 φ ((rho : ℂ) * q) - valueAtZero).im| ≤ ‖toFun2 φ ((rho : ℂ) * q) - valueAtZero‖ :=
+    have h3 : |(germRepresentative φ ((rho : ℂ) * q) - valueAtZero).im| ≤ ‖germRepresentative φ ((rho : ℂ) * q) - valueAtZero‖ :=
       Complex.abs_im_le_norm _
-    have hImagPart : ((e' : ℂ) * (Complex.I * theta_mem_projective_cone) + toFun2 φ ((rho : ℂ) * q)).im =
-        e' * theta_mem_projective_cone + (toFun2 φ ((rho : ℂ) * q)).im := by simp
+    have hImagPart : ((e' : ℂ) * (Complex.I * theta_mem_projective_cone) + germRepresentative φ ((rho : ℂ) * q)).im =
+        e' * theta_mem_projective_cone + (germRepresentative φ ((rho : ℂ) * q)).im := by simp
     rw [hImagPart]
-    have h4 : valueAtZero.im - δ ≤ (toFun2 φ ((rho : ℂ) * q)).im := by
-      have h5 := neg_abs_le (toFun2 φ ((rho : ℂ) * q) - valueAtZero).im
+    have h4 : valueAtZero.im - δ ≤ (germRepresentative φ ((rho : ℂ) * q)).im := by
+      have h5 := neg_abs_le (germRepresentative φ ((rho : ℂ) * q) - valueAtZero).im
       rw [Complex.sub_im] at h5 h3
       linarith
     by_cases he : e' = 0

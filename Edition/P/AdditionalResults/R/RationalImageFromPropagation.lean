@@ -22,7 +22,7 @@ theorem exists_local_uniformization_of_ramanujan (y : Fin 4 → ℂ) (hQ : y 2 �
     ∃ (z : ℂ → ℂ) (Y : ℂ → Fin 4 → ℂ) (a b c d : ℂ), Y (y 0) = y ∧ a * d - b * c ≠ 0 ∧ ∀ᶠ T in 𝓝 (y 0),
       0 < (z T).im ∧ DifferentiableAt ℂ z T ∧ (∀ e, HasDerivAt (fun u => Y u e) (ramanujanVectorField (Y T) e) T) ∧ Y T 0 = T ∧
       jComplex (z T) = 1728 * Y T 2 ^ 3 / (Y T 2 ^ 3 - Y T 3 ^ 2) ∧ c * z T + d ≠ 0 ∧ T * (c * z T + d) = a * z T + b := by
-  obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.siegel_action_properties (1728 * y 2 ^ 3 / (y 2 ^ 3 - y 3 ^ 2))
+  obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.jScaled_surjective (1728 * y 2 ^ 3 / (y 2 ^ 3 - y 3 ^ 2))
   have hp : 0 < (τ : ℂ).im := τ.im_pos
   obtain ⟨hDenomNonzero, hRatioEq⟩ := jInvariant_eq_eisenstein_ratio hp
   rw [show jComplex τ = _ from (dif_pos hp).trans hτ, div_eq_div_iff (sub_ne_zero.2 h) hDenomNonzero] at hRatioEq

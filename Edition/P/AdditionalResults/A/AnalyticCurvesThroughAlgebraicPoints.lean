@@ -42,14 +42,14 @@ theorem exists_analytic_parametrization {σ : Type} [Fintype σ] (P : σ → ℂ
   have hle : IntermediateField.adjoin AlgNumbers (Set.range P) ≤ (IntermediateField.adjoin (IntermediateField.adjoin AlgNumbers
       ((fun j => P (e j)) '' (Finset.univ : Finset (Fin (Fintype.card I))))) (Set.range P)).restrictScalars AlgNumbers :=
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin _ _)
-  let θ : IntermediateField.adjoin AlgNumbers (Set.range P) →+* CoordPolynomial := η.comp (IntermediateField.inclusion hle).toRingHom
+  let θ : IntermediateField.adjoin AlgNumbers (Set.range P) →+* analyticGerms := η.comp (IntermediateField.inclusion hle).toRingHom
   choose g g1 g2 using fun f => (θ f).2
   refine ⟨g, fun f => ⟨g1 f, (congrArg Germ.value (g2 f)).trans (hEtaAdjoin _)⟩, fun i f hf => ?_, fun κ v F hF => ?_⟩
   · obtain ⟨j, rfl⟩ := e.surjective i
     have h4 : θ f = _ := ((congrArg η (Subtype.ext hf)).trans (hEtaSpec _)).trans (h2 ⟨j, Finset.mem_univ j⟩)
     exact Germ.coe_eq.1 ((g2 f).trans (congrArg Subtype.val h4))
   · have h4 : eval₂ (algebraMap AlgNumbers _) v F = 0 := Subtype.ext ((comp_aeval_apply v (IntermediateField.val _) F).trans hF)
-    have h5 := eval₂_comp_left (CoordPolynomial.subtype.comp θ) (algebraMap AlgNumbers _) v F
+    have h5 := eval₂_comp_left (analyticGerms.subtype.comp θ) (algebraMap AlgNumbers _) v F
     rw [h4, map_zero] at h5
     refine Germ.coe_eq.1 ((coe_aeval_eq_eval_germ _ F).trans (Eq.trans ?_ h5.symm))
     congr 1
@@ -186,7 +186,7 @@ theorem curve_realization_holds : ModularZilberPink.CurveRealizationStep := by
   have hp : ∀ k, ∃ p, φ k p = P k ∧ AnalyticAt ℂ (φ k) p ∧ (deriv (φ k) p = 0 → IsAlgebraic ℚ (P k)) ∧
       ∀ i, k = .inl i → 0 < p.im := by
     rintro (i | j)
-    · obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.siegel_action_properties (ξ i)
+    · obtain ⟨τ, hτ⟩ := ModularUnlikelyIntersections.J.jScaled_surjective (ξ i)
       have h1 : ModularFiniteness.jComplex τ = ξ i := (dif_pos τ.im_pos).trans hτ
       exact ⟨τ, h1, analyticAt_j_of_im_pos τ.im_pos, fun h => (congrArg _ h1).mp (algebraic_of_j_deriv_zero τ.im_pos h), fun _ _ => τ.im_pos⟩
     · refine ⟨Complex.log (y j) / (2 * Real.pi * Complex.I), ?_, (analyticAt_const.mul analyticAt_id).cexp',

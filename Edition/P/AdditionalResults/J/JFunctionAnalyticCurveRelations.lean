@@ -460,7 +460,7 @@ theorem relation_holds_on_upper_half_plane (hBase43 : ModularFiniteness.Z.counta
     (hrel : ∀ s ∈ indexSet3, ModularUnlikelyIntersections.IsPosDetMobiusImage hStepAux5 (z s) (w s))
     (hVanish39 : ∀ s, MvPolynomial.eval ![ModularUnlikelyIntersections.jComplex (z s), ModularUnlikelyIntersections.jComplex (w s)] G = 0) :
     ∀ u ∈ ModularUnlikelyIntersections.upperHalf, MvPolynomial.eval ![ModularUnlikelyIntersections.jComplex u, ModularUnlikelyIntersections.jComplex (mobiusApply hStepAux5 u)] G = 0 := by
-  have hDomainAux := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point.1.1
+  have hDomainAux := ModularUnlikelyIntersections.J.jInvariantProperties.1.1
   have hDiffAt : ∀ v ∈ ModularUnlikelyIntersections.upperHalf, DifferentiableAt ℂ ModularUnlikelyIntersections.jComplex v := fun v hWitness =>
     hDomainAux.differentiableAt (isOpen_upperHalfPlane2.mem_nhds hWitness)
   refine ModularUnlikelyIntersections.I.AnalyticContinuationFacts.eq_zero_of_uncountable_zeros (T := z '' indexSet3) ?_ ?_ ?_ ?_
@@ -491,7 +491,7 @@ theorem transfer (P : ℂ → ℂ → Prop) (N : ℕ) (hN : 0 < N) (g1 g2 : Conj
   obtain ⟨δ, δ', hg2⟩ := ModularUnlikelyIntersections.J.smith_form_primitive_spec g2 hp2 (by rw [hDistLe5]; exact hNPos19)
   rw [hasDerivAt_weighted_term] at hg1
   rw [hDistLe5] at hg2
-  have hJ1 := ModularUnlikelyIntersections.J.complex_structure_of_siegel_point
+  have hJ1 := ModularUnlikelyIntersections.J.jInvariantProperties
   set v := ModularUnlikelyIntersections.mobius_action δ τ with hvDef
   have hWitness : v ∈ ModularUnlikelyIntersections.upperHalf := ModularUnlikelyIntersections.I.AnalyticContinuationFacts.changeCoordinates_mem_upper δ hτ
   set u := ModularUnlikelyIntersections.mobius_action γ⁻¹ v with hUDef5

@@ -41,7 +41,7 @@ theorem high_point_ratio_eq {n : ℕ} (P : ModularUnlikelyIntersections.UpperHal
     (hrel : ModularUnlikelyIntersections.IsPosDetMobiusImage g (P.β u i) (P.β u k)) (hDetLe3 : (g.det : ℝ) ≤ X)
     (hpos : 0 < P.e i ∨ 0 < P.e k) (hns : i = k → nonScalar g) :
     0 < P.e i ∧ 0 < P.e k ∧ i ≠ k ∧ g 1 1 ≠ 0 ∧ |(g 1 1 : ℝ)| ≤ X ∧
-      normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) = (((g 0 1 : ℝ) / (g 1 1 : ℝ) : ℝ) : ℂ) := by
+      normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) = (((g 0 1 : ℝ) / (g 1 1 : ℝ) : ℝ) : ℂ) := by
   obtain ⟨hReCases, hRel⟩ := mobius_relation_components hrel
   obtain ⟨hx1, hy1⟩ := beta_re_bound_im_lower P hu i
   obtain ⟨hx2, hy2⟩ := beta_re_bound_im_lower P hu k
@@ -109,18 +109,18 @@ theorem high_point_ratio_eq {n : ℕ} (P : ModularUnlikelyIntersections.UpperHal
       (by exact_mod_cast hm0)
     push_cast at hm1
     rw [beta_im_eq, beta_im_eq] at hRel
-    have hsi : |(P.φ i (ModularUnlikelyIntersections.hIdem4 u)).im| ≤ |P.B| :=
+    have hsi : |(P.φ i (ModularUnlikelyIntersections.expTwoPiI u)).im| ≤ |P.B| :=
       (Complex.abs_im_le_norm _).trans (norm_phi_le P hUImPos i)
-    have hsk : |(P.φ k (ModularUnlikelyIntersections.hIdem4 u)).im| ≤ |P.B| :=
+    have hsk : |(P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).im| ≤ |P.B| :=
       (Complex.abs_im_le_norm _).trans (norm_phi_le P hUImPos k)
     have hImEq : ((g 0 0 : ℝ) * P.e i - g 1 1 * P.e k) * u.im =
-        (g 1 1 : ℝ) * (P.φ k (ModularUnlikelyIntersections.hIdem4 u)).im - g 0 0 * (P.φ i (ModularUnlikelyIntersections.hIdem4 u)).im := by
+        (g 1 1 : ℝ) * (P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).im - g 0 0 * (P.φ i (ModularUnlikelyIntersections.expTwoPiI u)).im := by
       linear_combination hRel
-    have hB : |(g 1 1 : ℝ) * (P.φ k (ModularUnlikelyIntersections.hIdem4 u)).im - g 0 0 * (P.φ i (ModularUnlikelyIntersections.hIdem4 u)).im| ≤
+    have hB : |(g 1 1 : ℝ) * (P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).im - g 0 0 * (P.φ i (ModularUnlikelyIntersections.expTwoPiI u)).im| ≤
         2 * |P.B| * X := by
-      calc _ ≤ |(g 1 1 : ℝ) * (P.φ k (ModularUnlikelyIntersections.hIdem4 u)).im| + |(g 0 0 : ℝ) * (P.φ i (ModularUnlikelyIntersections.hIdem4 u)).im| :=
+      calc _ ≤ |(g 1 1 : ℝ) * (P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).im| + |(g 0 0 : ℝ) * (P.φ i (ModularUnlikelyIntersections.expTwoPiI u)).im| :=
             abs_sub _ _
-        _ = |(g 1 1 : ℝ)| * |(P.φ k (ModularUnlikelyIntersections.hIdem4 u)).im| + |(g 0 0 : ℝ)| * |(P.φ i (ModularUnlikelyIntersections.hIdem4 u)).im| := by
+        _ = |(g 1 1 : ℝ)| * |(P.φ k (ModularUnlikelyIntersections.expTwoPiI u)).im| + |(g 0 0 : ℝ)| * |(P.φ i (ModularUnlikelyIntersections.expTwoPiI u)).im| := by
             rw [abs_mul, abs_mul]
         _ ≤ X * |P.B| + X * |P.B| := by
             apply add_le_add
@@ -177,12 +177,12 @@ theorem high_point_ratio_eq {n : ℕ} (P : ModularUnlikelyIntersections.UpperHal
   unfold normalizedPhiDifference
   push_cast
   rw [eq_div_iff hG11NeZero]
-  linear_combination (-1 : ℂ) * h2 + u * hDiagMulEq - P.φ i (ModularUnlikelyIntersections.hIdem4 u) * hr
+  linear_combination (-1 : ℂ) * h2 + u * hDiagMulEq - P.φ i (ModularUnlikelyIntersections.expTwoPiI u) * hr
 
 
-theorem eq_of_qParam_eq {u u' : ℂ} (hu : u ∈ ModularUnlikelyIntersections.R) (hu' : u' ∈ ModularUnlikelyIntersections.R) (h : ModularUnlikelyIntersections.hIdem4 u = ModularUnlikelyIntersections.hIdem4 u')
+theorem eq_of_qParam_eq {u u' : ℂ} (hu : u ∈ ModularUnlikelyIntersections.R) (hu' : u' ∈ ModularUnlikelyIntersections.R) (h : ModularUnlikelyIntersections.expTwoPiI u = ModularUnlikelyIntersections.expTwoPiI u')
     (hReCases : (u.re = 1 ∧ u'.re = 1) ∨ (u.re ≠ 1 ∧ u'.re ≠ 1)) : u = u' := by
-  unfold ModularUnlikelyIntersections.hIdem4 at h
+  unfold ModularUnlikelyIntersections.expTwoPiI at h
   obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.1 h
   have hTwoPiINeZero : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
     simp [Real.pi_ne_zero, Complex.I_ne_zero]
@@ -205,12 +205,12 @@ theorem eq_of_qParam_eq {u u' : ℂ} (hu : u ∈ ModularUnlikelyIntersections.R)
       omega
   rw [hm', hm0]; simp
 
-theorem encard_preimage_qParam_le (Z : Set ℂ) : (ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.hIdem4 ⁻¹' Z).encard ≤ 2 * Z.encard := by
-  set T := ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.hIdem4 ⁻¹' Z
+theorem encard_preimage_qParam_le (Z : Set ℂ) : (ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.expTwoPiI ⁻¹' Z).encard ≤ 2 * Z.encard := by
+  set T := ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.expTwoPiI ⁻¹' Z
   have hsplit : T = (T ∩ {u | u.re = 1}) ∪ (T ∩ {u | u.re ≠ 1}) := by
     ext u; by_cases h : u.re = 1 <;> simp [h]
   have h1 : (T ∩ {u | u.re = 1}).encard ≤ Z.encard := by
-    have hinj : Set.InjOn ModularUnlikelyIntersections.hIdem4 (T ∩ {u | u.re = 1}) := by
+    have hinj : Set.InjOn ModularUnlikelyIntersections.expTwoPiI (T ∩ {u | u.re = 1}) := by
       intro u hu u' hu' h
       exact eq_of_qParam_eq hu.1.1 hu'.1.1 h (Or.inl ⟨hu.2, hu'.2⟩)
     rw [← hinj.encard_image]
@@ -218,7 +218,7 @@ theorem encard_preimage_qParam_le (Z : Set ℂ) : (ModularUnlikelyIntersections.
     rintro _ ⟨u, hu, rfl⟩
     exact hu.1.2
   have h2 : (T ∩ {u | u.re ≠ 1}).encard ≤ Z.encard := by
-    have hinj : Set.InjOn ModularUnlikelyIntersections.hIdem4 (T ∩ {u | u.re ≠ 1}) := by
+    have hinj : Set.InjOn ModularUnlikelyIntersections.expTwoPiI (T ∩ {u | u.re ≠ 1}) := by
       intro u hu u' hu' h
       exact eq_of_qParam_eq hu.1.1 hu'.1.1 h (Or.inr ⟨hu.2, hu'.2⟩)
     rw [← hinj.encard_image]
@@ -331,7 +331,7 @@ theorem ratIndicator_nonconstant {n : ℕ} (P : ModularUnlikelyIntersections.Upp
   have hQ : Q = 0 := by
     apply hind
     intro u hu
-    have hq := hcon (ModularUnlikelyIntersections.hIdem4 u) (exp_two_pi_i_mem_unit_ball hu)
+    have hq := hcon (ModularUnlikelyIntersections.expTwoPiI u) (exp_two_pi_i_mem_unit_ball hu)
     simp only [Q, map_sub, map_mul, MvPolynomial.eval_X, MvPolynomial.eval_C, ModularUnlikelyIntersections.UpperHalfPlaneParametrization.β]
     unfold normalizedPhiDifference at hq
     linear_combination hq - u * hr
@@ -419,13 +419,13 @@ theorem high_points_finite {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalf
   refine ⟨C, fun X hX => ?_⟩
   have hXPos9 : 0 < X := by linarith
   have hRationalApprox : ∀ u ∈ highIsogenySet P i k C X, ∃ b d : ℤ, d ≠ 0 ∧ |(d : ℝ)| ≤ X ∧
-      normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) = (((b : ℝ) / (d : ℝ) : ℝ) : ℂ) ∧
-        ‖ModularUnlikelyIntersections.hIdem4 u‖ < doubleLowerThreshold μ κ * (1 / 4) ∧
-          ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) - normalizedPhiDifference P i k 0‖ < 1 / (2 * X ^ 2) := by
+      normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) = (((b : ℝ) / (d : ℝ) : ℝ) : ℂ) ∧
+        ‖ModularUnlikelyIntersections.expTwoPiI u‖ < doubleLowerThreshold μ κ * (1 / 4) ∧
+          ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) - normalizedPhiDifference P i k 0‖ < 1 / (2 * X ^ 2) := by
     rintro u ⟨hu, hIm, g, hrel, hDetLe3, hns⟩
     obtain ⟨-, -, -, hDenomNe10, hDAbsLe2, hχ⟩ := high_point_ratio_eq P i k u g X C hOneLe2 hConstBound9 hX hu hIm hrel hDetLe3 hpos hns
     obtain ⟨he1, hExpBound⟩ := exp_small_of_high C X u.im hOneLeC hX hIm
-    have hnorm : ‖ModularUnlikelyIntersections.hIdem4 u‖ = Real.exp (-2 * Real.pi * u.im) := ModularUnlikelyIntersections.norm_expTwoPiI2 u
+    have hnorm : ‖ModularUnlikelyIntersections.expTwoPiI u‖ = Real.exp (-2 * Real.pi * u.im) := ModularUnlikelyIntersections.norm_expTwoPiI2 u
     refine ⟨g 0 1, g 1 1, hDenomNe10, hDAbsLe2, hχ, ?_, ?_⟩
     · rw [hnorm]
       have h5 : 1 / C ≤ doubleLowerThreshold μ κ * (1 / 4) := by
@@ -433,7 +433,7 @@ theorem high_points_finite {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalf
         calc 1 / (doubleLowerThreshold μ κ * (1 / 4)) = 4 / doubleLowerThreshold μ κ := by field_simp
           _ ≤ C := hFourDivLeC
       linarith
-    · have hEval33 := ratIndicator_lipschitz P i k (ModularUnlikelyIntersections.hIdem4 u) (exp_two_pi_i_mem_unit_ball (by linarith [hu.2.2]))
+    · have hEval33 := ratIndicator_lipschitz P i k (ModularUnlikelyIntersections.expTwoPiI u) (exp_two_pi_i_mem_unit_ball (by linarith [hu.2.2]))
       rw [← hM, hnorm] at hEval33
       have hep := Real.exp_pos (-2 * Real.pi * u.im)
       have hImLt : 2 * M * Real.exp (-2 * Real.pi * u.im) * (2 * X ^ 2) < 1 := by
@@ -448,10 +448,10 @@ theorem high_points_finite {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalf
   by_cases hNonzero : (highIsogenySet P i k C X).Nonempty
   · obtain ⟨u0, hu0⟩ := hNonzero
     obtain ⟨numZero, d0, hD0NeZero, hdZeroSpec, hChi0, -, hApprox0⟩ := hRationalApprox u0 hu0
-    have hEst := zero_count_bound μ κ (1 / 4) _ 0 (by norm_num) (hShiftBound (normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0)))
-    have hsub : highIsogenySet P i k C X ⊆ ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.hIdem4 ⁻¹'
+    have hEst := zero_count_bound μ κ (1 / 4) _ 0 (by norm_num) (hShiftBound (normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u0)))
+    have hsub : highIsogenySet P i k C X ⊆ ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.expTwoPiI ⁻¹'
         {z | z ∈ ball (0 : ℂ) (doubleLowerThreshold μ κ * (1 / 4)) ∧
-          (fun q => ∑ j, (![-(normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0)), 1] : Fin 2 → ℂ) j *
+          (fun q => ∑ j, (![-(normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u0)), 1] : Fin 2 → ℂ) j *
             (![fun _ => (1 : ℂ), normalizedPhiDifference P i k] : Fin 2 → ℂ → ℂ) j q) z = 0} := by
       intro u hu
       obtain ⟨b, d, hDenomNe10, hDAbsLe2, hχ, hApproxU, hEval33⟩ := hRationalApprox u hu
@@ -460,12 +460,12 @@ theorem high_points_finite {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalf
       rw [hsum, sub_eq_zero]
       have hDiffLt : |(b : ℝ) / d - numZero / d0| < 1 / X ^ 2 := by
         have hCastEq : ((((b : ℝ) / d - numZero / d0 : ℝ)) : ℂ) =
-            normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) - normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0) := by
+            normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) - normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u0) := by
           rw [hχ, hChi0]; push_cast; ring
-        have hNormDiffLe : ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) - normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0)‖ ≤
-            ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) - normalizedPhiDifference P i k 0‖ + ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0) - normalizedPhiDifference P i k 0‖ := by
-          have := norm_sub_le (normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u) - normalizedPhiDifference P i k 0)
-            (normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0) - normalizedPhiDifference P i k 0)
+        have hNormDiffLe : ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) - normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u0)‖ ≤
+            ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) - normalizedPhiDifference P i k 0‖ + ‖normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u0) - normalizedPhiDifference P i k 0‖ := by
+          have := norm_sub_le (normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u) - normalizedPhiDifference P i k 0)
+            (normalizedPhiDifference P i k (ModularUnlikelyIntersections.expTwoPiI u0) - normalizedPhiDifference P i k 0)
           rwa [sub_sub_sub_cancel_right] at this
         have hHalfSum : 1 / (2 * X ^ 2) + 1 / (2 * X ^ 2) = 1 / X ^ 2 := by
           field_simp; ring

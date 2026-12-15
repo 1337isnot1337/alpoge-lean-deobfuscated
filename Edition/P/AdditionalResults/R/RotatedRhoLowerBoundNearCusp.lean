@@ -22,7 +22,7 @@ open hLambdaBounds
 
 theorem rho_mul_exp_eq_twisted (z : ℂ) (a : ℝ) :
     complex_rho_grade_two_blocks z * Complex.exp (twoPiI * a / 3) = twistedBlock z * Complex.exp (twoPiI * (a - z) / 3) := by
-  have x1 : ModularUnlikelyIntersections.hIdem4 (z / 6) ^ 2 = Complex.exp (twoPiI * z / 3) := by
+  have x1 : ModularUnlikelyIntersections.expTwoPiI (z / 6) ^ 2 = Complex.exp (twoPiI * z / 3) := by
     show Complex.exp (2 * Real.pi * Complex.I * (z / 6)) ^ 2 = Complex.exp (twoPiI * z / 3)
     rw [← Complex.exp_nat_mul]
     congr 1
@@ -129,7 +129,7 @@ theorem im_le_normSq (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
   rw [e]
   have n1 : ‖complex_rho_grade_two_blocks z‖ * ‖seq2 z‖ = 1 := by rw [← norm_mul, hc, norm_one]
-  set E := ‖ModularUnlikelyIntersections.hIdem4 (z / 6)‖
+  set E := ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖
   have hImNormLe : z.im * ‖seq2 z‖ ≤ 1 := by
     have k1_2 := mul_le_mul_of_nonneg_left hNinth (show (0 : ℝ) ≤ z.im by linarith)
     have k2 : z.im * (13 / 10 * E ^ 2) = 13 / 10 * (z.im * E) * E := by ring

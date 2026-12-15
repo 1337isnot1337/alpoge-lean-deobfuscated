@@ -170,7 +170,7 @@ theorem strip_restriction_of_local (jacobianTransfer : LocalRestrictionCount) (h
   ·
     rintro u ⟨hR, huCond⟩
     have hOneLeUIm : 1 ≤ u.im := hR.2.2
-    by_cases hq : L * ‖hIdem4 u‖ ≤ 1
+    by_cases hq : L * ‖expTwoPiI u‖ ≤ 1
     · by_cases hg' : ∀ a, Good (coefficientNormSum K g w a) (integerFrequencies K) L (-2 * Real.pi * u.im)
       · by_cases hz : ∀ z ∈ exceptionalRoots K g w, 1 ≤ ‖u - z‖
         · exact Or.inr ⟨hR, huCond, hq, hg', hz⟩

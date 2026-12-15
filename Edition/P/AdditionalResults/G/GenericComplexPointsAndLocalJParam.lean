@@ -376,8 +376,8 @@ open ModularUnlikelyIntersections.P
 
 noncomputable section
 
-def constGerm2 : ℂ →+* CoordPolynomial where
-  toFun := CoordPolynomial.const
+def constGerm2 : ℂ →+* analyticGerms where
+  toFun := analyticGerms.const
   map_one' := Subtype.ext rfl
   map_mul' _ _ := Subtype.ext rfl
   map_zero' := Subtype.ext rfl
@@ -387,7 +387,7 @@ theorem ev_constGerm (c : ℂ) : ev (constGerm2 c) = c := rfl
 
 theorem ev_comp_constGerm : ev.comp constGerm2 = RingHom.id ℂ := RingHom.ext fun _ => rfl
 
-theorem isUnit_of_ev_ne_zero {f : CoordPolynomial} (hf : ev f ≠ 0) : IsUnit f := by
+theorem isUnit_of_ev_ne_zero {f : analyticGerms} (hf : ev f ≠ 0) : IsUnit f := by
   have hfNe : f ≠ 0 := fun h => hf (by rw [h, map_zero])
   obtain ⟨k, u, hu, rfl⟩ := ModularUnlikelyIntersections.P.germ_ring_structure.2.1 f hfNe
   rcases Nat.eq_zero_or_pos k with hk | hk
@@ -396,7 +396,7 @@ theorem isUnit_of_ev_ne_zero {f : CoordPolynomial} (hf : ev f ≠ 0) : IsUnit f 
     apply hf
     rw [map_mul, map_pow, ev_germVar, zero_pow (Nat.pos_iff_ne_zero.1 hk), zero_mul]
 
-theorem ev_eval_constGerm {hK6 σ : Type} [Field hK6] [Algebra hK6 ℂ] (Y : σ → CoordPolynomial) (F : MvPolynomial σ hK6) :
+theorem ev_eval_constGerm {hK6 σ : Type} [Field hK6] [Algebra hK6 ℂ] (Y : σ → analyticGerms) (F : MvPolynomial σ hK6) :
     ev (MvPolynomial.eval₂ (constGerm2.comp (algebraMap hK6 ℂ)) Y F) =
       MvPolynomial.aeval (fun i => ev (Y i)) F := by
   rw [MvPolynomial.eval₂_comp_left, MvPolynomial.aeval_def]
@@ -404,8 +404,8 @@ theorem ev_eval_constGerm {hK6 σ : Type} [Field hK6] [Algebra hK6 ℂ] (Y : σ 
 
 theorem exists_field_embedding_lift (hK6 : Type) [Field hK6] [Algebra hK6 ℂ] {n : ℕ} (x0 : Fin n → ℂ)
     (I : Finset (Fin n)) (hind : AlgebraicIndependent hK6 (fun i : I => x0 i))
-    (Y : I → CoordPolynomial) (hY : ∀ i, ev (Y i) = x0 i) :
-    ∃ innerFn : IntermediateField.adjoin hK6 (x0 '' (I : Set (Fin n))) →+* CoordPolynomial,
+    (Y : I → analyticGerms) (hY : ∀ i, ev (Y i) = x0 i) :
+    ∃ innerFn : IntermediateField.adjoin hK6 (x0 '' (I : Set (Fin n))) →+* analyticGerms,
       (∀ a, ev (innerFn a) = a) ∧
       (∀ i : I, innerFn ⟨x0 i, IntermediateField.subset_adjoin hK6 _ (Set.mem_image_of_mem x0 i.2)⟩ = Y i) ∧
       ∀ c : hK6, innerFn (algebraMap hK6 _ c) = constGerm2 (algebraMap hK6 ℂ c) := by
@@ -423,7 +423,7 @@ theorem exists_field_embedding_lift (hK6 : Type) [Field hK6] [Algebra hK6 ℂ] {
     intro F
     show ((hind.aevalEquivField (algebraMap _ _ F) : ℂ)) = _
     exact hind.aevalEquivField_algebraMap_apply_coe F
-  let ψ : MvPolynomial I hK6 →+* CoordPolynomial := MvPolynomial.eval₂Hom (constGerm2.comp (algebraMap hK6 ℂ)) Y
+  let ψ : MvPolynomial I hK6 →+* analyticGerms := MvPolynomial.eval₂Hom (constGerm2.comp (algebraMap hK6 ℂ)) Y
   have hψ : ∀ F, ev (ψ F) = MvPolynomial.aeval (fun i : I => x0 i) F := by
     intro F
     show ev (MvPolynomial.eval₂ _ Y F) = _
@@ -435,7 +435,7 @@ theorem exists_field_embedding_lift (hK6 : Type) [Field hK6] [Algebra hK6 ℂ] {
     rw [hψ]
     intro h0
     exact nonZeroDivisors.coe_ne_zero y ((algebraicIndependent_iff.1 hind) _ h0)
-  let lift : FractionRing (MvPolynomial I hK6) →+* CoordPolynomial :=
+  let lift : FractionRing (MvPolynomial I hK6) →+* analyticGerms :=
     IsLocalization.lift (M := nonZeroDivisors (MvPolynomial I hK6)) hunit
   have hlift : ∀ F, lift (algebraMap _ _ F) = ψ F := fun F => IsLocalization.lift_eq hunit F
   have hEventually25 : ev.comp lift = (algebraMap (IntermediateField.adjoin hK6 (x0 '' (I : Set (Fin n)))) ℂ).comp
@@ -482,15 +482,15 @@ open ModularUnlikelyIntersections.P
 noncomputable section
 
 theorem exists_finite_extension_lift {K1 : Type} [Field K1] [Algebra K1 ℂ] (L : IntermediateField K1 ℂ)
-    [FiniteDimensional K1 L] (innerFn : K1 →+* CoordPolynomial) (hEvalComp7 : ∀ a, ev (innerFn a) = algebraMap K1 ℂ a) :
-    ∃ η : L →+* CoordPolynomial, (∀ z : L, ev (η z) = z) ∧ ∀ a : K1, η (algebraMap K1 L a) = innerFn a := by
+    [FiniteDimensional K1 L] (innerFn : K1 →+* analyticGerms) (hEvalComp7 : ∀ a, ev (innerFn a) = algebraMap K1 ℂ a) :
+    ∃ η : L →+* analyticGerms, (∀ z : L, ev (η z) = z) ∧ ∀ a : K1, η (algebraMap K1 L a) = innerFn a := by
   haveI : CharZero K1 := ⟨fun a b h => by
     have h' := congrArg (algebraMap K1 ℂ) h
     rw [map_natCast, map_natCast] at h'
     exact Nat.cast_injective h'⟩
   haveI : Algebra.IsSeparable K1 L := inferInstance
   let pb := Field.powerBasisOfFiniteOfSeparable K1 L
-  let _ : Algebra K1 CoordPolynomial := innerFn.toAlgebra
+  let _ : Algebra K1 analyticGerms := innerFn.toAlgebra
   have hint : IsIntegral K1 pb.gen := pb.isIntegral_gen
   have hsep : (minpoly K1 pb.gen).Separable := Algebra.IsSeparable.isSeparable K1 pb.gen
   have hMinpolyMap : ((minpoly K1 pb.gen).map innerFn).map ev =
@@ -515,7 +515,7 @@ theorem exists_finite_extension_lift {K1 : Type} [Field K1] [Algebra K1 ℂ] (L 
     rw [Polynomial.IsRoot, Polynomial.eval_map] at hyr
     exact hyr
   let η := pb.lift y hy
-  let evalHom : CoordPolynomial →ₐ[K1] ℂ := { ev with commutes' := fun a => hEvalComp7 a }
+  let evalHom : analyticGerms →ₐ[K1] ℂ := { ev with commutes' := fun a => hEvalComp7 a }
   have hCompEq : evalHom.comp η = IsScalarTower.toAlgHom K1 L ℂ := by
     apply pb.algHom_ext
     show ev (η pb.gen) = (pb.gen : ℂ)
@@ -527,8 +527,8 @@ theorem exists_finite_extension_lift {K1 : Type} [Field K1] [Algebra K1 ℂ] (L 
 theorem exists_specialization_lift (hK6 : Type) [Field hK6] [Algebra hK6 ℂ] {n : ℕ} (x0 : Fin n → ℂ) (I : Finset (Fin n))
     (hind : AlgebraicIndependent hK6 (fun i : I => x0 i))
     (halg : ∀ i, IsAlgebraic (IntermediateField.adjoin hK6 (x0 '' (I : Set (Fin n)))) (x0 i))
-    (Y : I → CoordPolynomial) (hY : ∀ i, ev (Y i) = x0 i) :
-    ∃ Z : Fin n → CoordPolynomial, (∀ i : I, Z i = Y i) ∧ (∀ i, ev (Z i) = x0 i) ∧
+    (Y : I → analyticGerms) (hY : ∀ i, ev (Y i) = x0 i) :
+    ∃ Z : Fin n → analyticGerms, (∀ i : I, Z i = Y i) ∧ (∀ i, ev (Z i) = x0 i) ∧
       ∀ F : MvPolynomial (Fin n) hK6, MvPolynomial.aeval x0 F = 0 →
         MvPolynomial.eval₂ (constGerm2.comp (algebraMap hK6 ℂ)) Z F = 0 := by
   classical
@@ -541,7 +541,7 @@ theorem exists_specialization_lift (hK6 : Type) [Field hK6] [Algebra hK6 ℂ] {n
       exact (halg i).isIntegral)
   obtain ⟨η, hEta7, hEtaSpec⟩ := exists_finite_extension_lift L innerFn hPhiSpec
   have hmem : ∀ i, x0 i ∈ L := fun i => IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩
-  let Z : Fin n → CoordPolynomial := fun i => η ⟨x0 i, hmem i⟩
+  let Z : Fin n → analyticGerms := fun i => η ⟨x0 i, hmem i⟩
   refine ⟨Z, fun i => ?_, fun i => hEta7 _, fun F hF => ?_⟩
   · have h1 : (⟨x0 i, hmem i⟩ : L) = algebraMap (IntermediateField.adjoin hK6 (x0 '' (I : Set (Fin n)))) L
         ⟨x0 i, IntermediateField.subset_adjoin hK6 _ (Set.mem_image_of_mem x0 i.2)⟩ := Subtype.ext rfl
@@ -607,9 +607,9 @@ theorem analyticAt_j_shift {z0 : ℂ} (hZNe2 : 0 < z0.im) :
 
 theorem coe_aeval_eq_eval_germ {hK6 σ : Type} [Field hK6] [Algebra hK6 ℂ] (H : σ → ℂ → ℂ)
     (F : MvPolynomial σ hK6) :
-    (((fun u => MvPolynomial.aeval (fun k => H k u) F) : ℂ → ℂ) : hG7) =
-      MvPolynomial.eval₂ ((CoordPolynomial.subtype.comp constGerm2).comp (algebraMap hK6 ℂ))
-        (fun k => ((H k : ℂ → ℂ) : hG7)) F := by
+    (((fun u => MvPolynomial.aeval (fun k => H k u) F) : ℂ → ℂ) : ComplexGerm) =
+      MvPolynomial.eval₂ ((analyticGerms.subtype.comp constGerm2).comp (algebraMap hK6 ℂ))
+        (fun k => ((H k : ℂ → ℂ) : ComplexGerm)) F := by
   induction F using MvPolynomial.induction_on with
   | C c =>
     simp only [MvPolynomial.aeval_C, MvPolynomial.eval₂_C]
@@ -644,7 +644,7 @@ theorem order_ne_zero {z0 : ℂ} (hZNe2 : 0 < z0.im) (x : ℂ)
   have h1 : (fun s => ModularFiniteness.jComplex (z0 + s) - x) =ᶠ[𝓝 0] (0 : ℂ → ℂ) := by
     have h2 := GermReparam.rep_germOf _ A
     rw [h0] at h2
-    have h3 : toFun2 (0 : CoordPolynomial) =ᶠ[𝓝 0] (0 : ℂ → ℂ) := Germ.coe_eq.1 (germ_out_eq (0 : CoordPolynomial))
+    have h3 : germRepresentative (0 : analyticGerms) =ᶠ[𝓝 0] (0 : ℂ → ℂ) := Germ.coe_eq.1 (germ_out_eq (0 : analyticGerms))
     exact h2.symm.trans h3
   have h3 : ∀ᶠ w in 𝓝 z0, ModularUnlikelyIntersections.jComplex w = (fun _ => x) w := by
     have hT : Tendsto (fun w => w - z0) (𝓝 z0) (𝓝 0) := by
@@ -661,7 +661,7 @@ theorem order_ne_zero {z0 : ℂ} (hZNe2 : 0 < z0.im) (x : ℂ)
     simpa using h5
   have hEqOn6 := hAn.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const
     ModularUnlikelyIntersections.A.AnalyticFoundations.isPreconnected_upper hZNe2 h3
-  obtain ⟨w, hw, hNonzero⟩ := ModularUnlikelyIntersections.P.SectorCovers.exists_jInvariant_ne ModularUnlikelyIntersections.J.complex_structure_of_siegel_point x
+  obtain ⟨w, hw, hNonzero⟩ := ModularUnlikelyIntersections.P.SectorCovers.exists_jInvariant_ne ModularUnlikelyIntersections.J.jInvariantProperties x
   exact hNonzero (hEqOn6 hw)
 
 end
@@ -674,8 +674,8 @@ open ModularUnlikelyIntersections.P Filter Topology
 
 noncomputable section
 
-theorem j_local_param_form {z0 : ℂ} (hZNe2 : 0 < z0.im) (x : ℂ) (hx : ModularFiniteness.jComplex z0 = x) (zSym : CoordPolynomial)
-    (hDataZ : ev zSym = x) (H : ℂ → ℂ) (hH : toFun2 zSym =ᶠ[𝓝 0] H) :
+theorem j_local_param_form {z0 : ℂ} (hZNe2 : 0 < z0.im) (x : ℂ) (hx : ModularFiniteness.jComplex z0 = x) (zSym : analyticGerms)
+    (hDataZ : ev zSym = x) (H : ℂ → ℂ) (hH : germRepresentative zSym =ᶠ[𝓝 0] H) :
     ∃ (m : ℕ+) (analyticRep : ℂ → ℂ), AnalyticAt ℂ analyticRep 0 ∧ analyticRep 0 = 0 ∧
       ∀ᶠ u in 𝓝 0, ModularFiniteness.jComplex (z0 + analyticRep u) = H (u ^ (m : ℕ)) := by
   have hA : AnalyticAt ℂ (fun s => ModularFiniteness.jComplex (z0 + s) - x) 0 :=
@@ -692,20 +692,20 @@ theorem j_local_param_form {z0 : ℂ} (hZNe2 : 0 < z0.im) (x : ℂ) (hx : Modula
   obtain ⟨m, ψ, hPsiSpec, hcomp⟩ := ModularUnlikelyIntersections.P.analytic_reparametrization_holds h y hhNe hEvH hEvY
   obtain ⟨analyticRep, hMapPsi2, hRepZero, hAtZero6⟩ := GermReparam.exists_representative ψ
   refine ⟨m, analyticRep, hMapPsi2, hAtZero6.trans hPsiSpec, ?_⟩
-  have h1 : toFun2 h =ᶠ[𝓝 0] (fun s => ModularFiniteness.jComplex (z0 + s) - x) := GermReparam.rep_germOf _ _
+  have h1 : germRepresentative h =ᶠ[𝓝 0] (fun s => ModularFiniteness.jComplex (z0 + s) - x) := GermReparam.rep_germOf _ _
   have hT : Tendsto analyticRep (𝓝 0) (𝓝 0) := by
     have h2 := hMapPsi2.continuousAt.tendsto
     rwa [hAtZero6, hPsiSpec] at h2
-  have hTendsto : Tendsto (toFun2 ψ) (𝓝 0) (𝓝 0) := hT.congr' hRepZero.symm
-  have h2 : ∀ᶠ s in 𝓝 0, toFun2 h (toFun2 ψ s) = ModularFiniteness.jComplex (z0 + toFun2 ψ s) - x := hTendsto.eventually h1
-  have h3 : toFun2 (powSubst m y) =ᶠ[𝓝 0] fun s => toFun2 y (s ^ (m : ℕ)) := GermReparam.rep_powSubst m y
-  have h4 : toFun2 y =ᶠ[𝓝 0] fun u => H u - x := by
+  have hTendsto : Tendsto (germRepresentative ψ) (𝓝 0) (𝓝 0) := hT.congr' hRepZero.symm
+  have h2 : ∀ᶠ s in 𝓝 0, germRepresentative h (germRepresentative ψ s) = ModularFiniteness.jComplex (z0 + germRepresentative ψ s) - x := hTendsto.eventually h1
+  have h3 : germRepresentative (powSubst m y) =ᶠ[𝓝 0] fun s => germRepresentative y (s ^ (m : ℕ)) := GermReparam.rep_powSubst m y
+  have h4 : germRepresentative y =ᶠ[𝓝 0] fun u => H u - x := by
     apply Germ.coe_eq.1
     rw [germ_out_eq]
-    show ((zSym : hG7) - ((constGerm2 x : CoordPolynomial) : hG7)) = _
+    show ((zSym : ComplexGerm) - ((constGerm2 x : analyticGerms) : ComplexGerm)) = _
     rw [← germ_out_eq zSym, Germ.coe_eq.2 hH]
     rfl
-  have h5 : ∀ᶠ s in 𝓝 0, toFun2 y (s ^ (m : ℕ)) = H (s ^ (m : ℕ)) - x :=
+  have h5 : ∀ᶠ s in 𝓝 0, germRepresentative y (s ^ (m : ℕ)) = H (s ^ (m : ℕ)) - x :=
     (tendsto_pow_nhds_zero m).eventually h4
   filter_upwards [hcomp, h2, h3, h5, hRepZero] with s a b c d e'
   have h6 := b.symm.trans (a.trans (c.trans d))
@@ -725,7 +725,7 @@ noncomputable section
 theorem exists_analytic_realization : ModularFiniteness.Z.hMulLe17 := by
   intro hK6 _ _ n x0 I _ hind halg
   classical
-  choose τ hτ using fun i => ModularUnlikelyIntersections.J.siegel_action_properties (x0 i)
+  choose τ hτ using fun i => ModularUnlikelyIntersections.J.jScaled_surjective (x0 i)
   let z0 : Fin n → ℂ := fun i => (τ i : ℂ)
   have hZNe2 : ∀ i, 0 < (z0 i).im := fun i => (τ i).im_pos
   have hZ0Eq : ∀ i, ModularFiniteness.jComplex (z0 i) = x0 i := by
@@ -733,7 +733,7 @@ theorem exists_analytic_realization : ModularFiniteness.Z.hMulLe17 := by
     show ModularFiniteness.jComplex (τ i : ℂ) = x0 i
     rw [jFunction_eq (τ i).coe_im_pos, ModularUnlikelyIntersections.jComplex_coe]
     exact hτ i
-  let Y : I → CoordPolynomial := fun i => GermReparam.germOf (fun s => ModularFiniteness.jComplex (z0 i + s)) (analyticAt_j_shift (hZNe2 i))
+  let Y : I → analyticGerms := fun i => GermReparam.germOf (fun s => ModularFiniteness.jComplex (z0 i + s)) (analyticAt_j_shift (hZNe2 i))
   have hY : ∀ i : I, ev (Y i) = x0 i := fun i => by
     show ModularFiniteness.jComplex (z0 i + 0) = x0 i
     rw [add_zero, hZ0Eq]
@@ -744,7 +744,7 @@ theorem exists_analytic_realization : ModularFiniteness.Z.hMulLe17 := by
     intro k
     by_cases hk : k ∈ I
     · refine ⟨1, id, analyticAt_id, rfl, fun _ => ⟨rfl, rfl⟩, ?_⟩
-      have h1 : toFun2 (Z k) =ᶠ[𝓝 0] fun s => ModularFiniteness.jComplex (z0 k + s) := by
+      have h1 : germRepresentative (Z k) =ᶠ[𝓝 0] fun s => ModularFiniteness.jComplex (z0 k + s) := by
         rw [show Z k = Y ⟨k, hk⟩ from hZSpec ⟨k, hk⟩]
         exact GermReparam.rep_germOf _ _
       filter_upwards [h1.symm.trans (hGermEq k)] with u hu
@@ -846,15 +846,15 @@ theorem exists_analytic_realization : ModularFiniteness.Z.hMulLe17 := by
       rw [h4]
     rw [← h3]
     exact hGZero
-  · have hCoeEq : (((fun u => MvPolynomial.aeval (fun k => H k u) F) : ℂ → ℂ) : hG7) =
-        ((0 : ℂ → ℂ) : hG7) := by
+  · have hCoeEq : (((fun u => MvPolynomial.aeval (fun k => H k u) F) : ℂ → ℂ) : ComplexGerm) =
+        ((0 : ℂ → ℂ) : ComplexGerm) := by
       rw [coe_aeval_eq_eval_germ]
-      have h1 : (fun k => ((H k : ℂ → ℂ) : hG7)) = fun k => ((Z k : CoordPolynomial) : hG7) := by
+      have h1 : (fun k => ((H k : ℂ → ℂ) : ComplexGerm)) = fun k => ((Z k : analyticGerms) : ComplexGerm) := by
         funext k
         rw [← germ_out_eq (Z k)]
         exact (Germ.coe_eq.2 (hGermEq k)).symm
       rw [h1]
-      have h2 := MvPolynomial.eval₂_comp_left CoordPolynomial.subtype (constGerm2.comp (algebraMap hK6 ℂ)) Z F
+      have h2 := MvPolynomial.eval₂_comp_left analyticGerms.subtype (constGerm2.comp (algebraMap hK6 ℂ)) Z F
       rw [hZAux F hF, map_zero] at h2
       exact h2.symm
     have hEventuallyZero : (fun u => MvPolynomial.aeval (fun k => H k u) F) =ᶠ[𝓝 0] (0 : ℂ → ℂ) :=

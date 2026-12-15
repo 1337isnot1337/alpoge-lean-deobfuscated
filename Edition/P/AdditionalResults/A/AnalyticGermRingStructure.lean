@@ -2,7 +2,7 @@
 P.M56658 · Why do analytic germs at 0 behave like power series in one variable?
 
 The theorem `germ_ring_structure` (source lines 86–88) collects four facts about the ring of germs
-at 0 of analytic functions (`CoordPolynomial`).
+at 0 of analytic functions (`analyticGerms`).
 
 · Substitutions compose (13–20). Applying t ↦ t^(e′) and then t ↦ tᵉ gives t ↦ t^(e e′), because
   (tᵉ)^(e′) = t^(e e′).
@@ -32,11 +32,11 @@ namespace ModularUnlikelyIntersections.P.AnalyticGermRing
 
 open ModularUnlikelyIntersections.P
 
-theorem powSubst_comp (e e' : ℕ+) (f : CoordPolynomial) : powSubst e (powSubst e' f) = powSubst (e * e') f := by
+theorem powSubst_comp (e e' : ℕ+) (f : analyticGerms) : powSubst e (powSubst e' f) = powSubst (e * e') f := by
   obtain ⟨_, g, hg, rfl⟩ := f
   apply Subtype.ext
-  show (((g ∘ fun t : ℂ => t ^ (e' : ℕ)) ∘ fun t : ℂ => t ^ (e : ℕ) : ℂ → ℂ) : hG7) =
-    ((g ∘ fun t : ℂ => t ^ ((e * e' : ℕ+) : ℕ) : ℂ → ℂ) : hG7)
+  show (((g ∘ fun t : ℂ => t ^ (e' : ℕ)) ∘ fun t : ℂ => t ^ (e : ℕ) : ℂ → ℂ) : ComplexGerm) =
+    ((g ∘ fun t : ℂ => t ^ ((e * e' : ℕ+) : ℕ) : ℂ → ℂ) : ComplexGerm)
   congr 1
   funext t
   simp only [Function.comp, PNat.mul_coe, ← pow_mul]
@@ -45,17 +45,17 @@ theorem eventually_ne_zero_of_analytic3 {h : ℂ → ℂ} (hh : AnalyticAt ℂ h
     ∀ᶠ z in 𝓝 (0 : ℂ), h z ≠ 0 :=
   hh.continuousAt.eventually_ne h0
 
-noncomputable def mk (h : ℂ → ℂ) (hh : AnalyticAt ℂ h 0) : CoordPolynomial := ⟨(h : hG7), h, hh, rfl⟩
+noncomputable def mk (h : ℂ → ℂ) (hh : AnalyticAt ℂ h 0) : analyticGerms := ⟨(h : ComplexGerm), h, hh, rfl⟩
 
 theorem isUnit_mk_of_ne_zero {h : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (h0 : h 0 ≠ 0) : IsUnit (mk h hh) := by
   refine isUnit_iff_exists_inv.mpr ⟨mk h⁻¹ (hh.inv h0), ?_⟩
   apply Subtype.ext
-  show ((h * h⁻¹ : ℂ → ℂ) : hG7) = ((fun _ => (1 : ℂ) : ℂ → ℂ) : hG7)
+  show ((h * h⁻¹ : ℂ → ℂ) : ComplexGerm) = ((fun _ => (1 : ℂ) : ℂ → ℂ) : ComplexGerm)
   refine Germ.coe_eq.mpr ?_
   filter_upwards [eventually_ne_zero_of_analytic3 hh h0] with z hz
   simp [hz]
 
-theorem exists_eq_uniformizer_pow_mul_unit (f : CoordPolynomial) (hf : f ≠ 0) : ∃ (k : ℕ) (u : CoordPolynomial), IsUnit u ∧ f = uniformizer6 ^ k * u := by
+theorem exists_eq_uniformizer_pow_mul_unit (f : analyticGerms) (hf : f ≠ 0) : ∃ (k : ℕ) (u : analyticGerms), IsUnit u ∧ f = germVar ^ k * u := by
   obtain ⟨_, g, hg, rfl⟩ := f
   cases hOrder12 : analyticOrderAt g 0 with
   | top =>
@@ -64,12 +64,12 @@ theorem exists_eq_uniformizer_pow_mul_unit (f : CoordPolynomial) (hf : f ≠ 0) 
     obtain ⟨h, hh, h0, hfac⟩ := hg.analyticOrderAt_eq_natCast.mp hOrder12
     refine ⟨n, mk h hh, isUnit_mk_of_ne_zero hh h0, ?_⟩
     apply Subtype.ext
-    show ((g : ℂ → ℂ) : hG7) = ((fun t : ℂ => t : ℂ → ℂ) : hG7) ^ n * (h : hG7)
+    show ((g : ℂ → ℂ) : ComplexGerm) = ((fun t : ℂ => t : ℂ → ℂ) : ComplexGerm) ^ n * (h : ComplexGerm)
     rw [← Germ.coe_pow, ← Germ.coe_mul, Germ.coe_eq]
     filter_upwards [hfac] with z hz
     simp [hz]
 
-theorem exists_log_of_isUnit (u : CoordPolynomial) (hu : IsUnit u) : ∃ g : CoordPolynomial, (u : hG7) = Germ.map Complex.exp (g : hG7) := by
+theorem exists_log_of_isUnit (u : analyticGerms) (hu : IsUnit u) : ∃ g : analyticGerms, (u : ComplexGerm) = Germ.map Complex.exp (g : ComplexGerm) := by
   obtain ⟨_, h, hh, rfl⟩ := u
   have h0 : h 0 ≠ 0 := (hu.map ev).ne_zero
   set c := Complex.log (h 0)
@@ -78,16 +78,16 @@ theorem exists_log_of_isUnit (u : CoordPolynomial) (hu : IsUnit u) : ∃ g : Coo
     refine (analyticAt_clog ?_).comp (hh.div_const)
     simp [h0, Complex.one_mem_slitPlane]
   refine ⟨mk _ ha, ?_⟩
-  show ((h : ℂ → ℂ) : hG7) = ((Complex.exp ∘ fun t => c + Complex.log (h t / h 0) : ℂ → ℂ) : hG7)
+  show ((h : ℂ → ℂ) : ComplexGerm) = ((Complex.exp ∘ fun t => c + Complex.log (h t / h 0) : ℂ → ℂ) : ComplexGerm)
   refine Germ.coe_eq.mpr ?_
   filter_upwards [eventually_ne_zero_of_analytic3 hh h0] with z hz
   simp only [Function.comp, Complex.exp_add, c, Complex.exp_log h0,
     Complex.exp_log (div_ne_zero hz h0)]
   field_simp
 
-instance instNontrivialGerm : Nontrivial CoordPolynomial := ⟨⟨uniformizer6, 0, germVar_ne_zero⟩⟩
+instance instNontrivialGerm : Nontrivial analyticGerms := ⟨⟨germVar, 0, germVar_ne_zero⟩⟩
 
-instance instNoZeroDivisorsGerm : NoZeroDivisors CoordPolynomial := by
+instance instNoZeroDivisorsGerm : NoZeroDivisors analyticGerms := by
   refine ⟨fun {a b} hab => ?_⟩
   obtain ⟨_, g, hg, rfl⟩ := a
   obtain ⟨_, k, hk, rfl⟩ := b
@@ -96,7 +96,7 @@ instance instNoZeroDivisorsGerm : NoZeroDivisors CoordPolynomial := by
   rcases hk.eventually_eq_zero_or_eventually_ne_zero with h2 | h2
   · exact Or.inr (Subtype.ext (Germ.coe_eq.mpr h2))
   exfalso
-  have h3 : ((g * k : ℂ → ℂ) : hG7) = ((fun _ => (0 : ℂ) : ℂ → ℂ) : hG7) := congrArg Subtype.val hab
+  have h3 : ((g * k : ℂ → ℂ) : ComplexGerm) = ((fun _ => (0 : ℂ) : ℂ → ℂ) : ComplexGerm) := congrArg Subtype.val hab
   have h4 : ∀ᶠ z in 𝓝[≠] (0 : ℂ), g z * k z = 0 := nhdsWithin_le_nhds (Germ.coe_eq.mp h3)
   obtain ⟨z, hzFirst, hz2, hz3⟩ := (h1.and (h2.and h4)).exists
   exact mul_ne_zero hzFirst hz2 hz3
@@ -107,6 +107,6 @@ namespace ModularUnlikelyIntersections.P
 
 theorem germ_ring_structure : GermRingStructure :=
   ⟨AnalyticGermRing.powSubst_comp, AnalyticGermRing.exists_eq_uniformizer_pow_mul_unit, AnalyticGermRing.exists_log_of_isUnit,
-    NoZeroDivisors.to_isDomain CoordPolynomial⟩
+    NoZeroDivisors.to_isDomain analyticGerms⟩
 
 end ModularUnlikelyIntersections.P

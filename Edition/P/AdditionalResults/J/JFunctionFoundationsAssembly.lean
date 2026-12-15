@@ -16,6 +16,6 @@ set_option maxSynthPendingDepth 3
 namespace ModularUnlikelyIntersections.J
 
 theorem jFunctionFoundations_holds : ModularUnlikelyIntersections.J.JFunctionFoundations :=
-  ⟨ModularUnlikelyIntersections.J.complex_structure_of_siegel_point, ModularUnlikelyIntersections.J.siegel_action_properties, ModularUnlikelyIntersections.J.lattice_uniformization_holds, ModularUnlikelyIntersections.J.form_and_modular_poly_spec, ModularUnlikelyIntersections.J.isogeny_arithmetic_facts_spec⟩
+  ⟨ModularUnlikelyIntersections.J.jInvariantProperties, ModularUnlikelyIntersections.J.jScaled_surjective, ModularUnlikelyIntersections.J.lattice_uniformization_holds, ModularUnlikelyIntersections.J.form_and_modular_poly_spec, ModularUnlikelyIntersections.J.isogeny_arithmetic_facts_spec⟩
 
 end ModularUnlikelyIntersections.J
