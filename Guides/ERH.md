@@ -393,6 +393,18 @@ Consequently $W=\exp(V-b)$ works, even at $s=1$. The logarithm itself was needed
 **4. Remove the embedding.** `P.M58923 12–20` uses `P.M15433 28–49` to realize an arbitrary number field as an isomorphic intermediate field in a normal closure and transport the zeta function.
 This completes the second input to the reflection argument.
 
+### Why a zero would force local vanishing
+
+A related argument for the Riemann zeta function uses [local uniqueness for a linear differential equation](../Edition/P/ZeroEstimates/A/AnalyticLinearOdeLocalUniqueness.lean#L16-L29). Suppose $f$ is analytic at $\rho$, $f(\rho)=0$, $V$ is continuous at $\rho$, and $f'=-Vf$ near $\rho$. If $f$ does not vanish on a neighborhood, it has finite positive order there. Write $f(z)=(z-\rho)^{m+1}g(z)$ with $g(\rho)\ne0$.
+
+[Differentiate and cancel](../Edition/P/ZeroEstimates/A/AnalyticLinearOdeLocalUniqueness.lean#L30-L42) $(z-\rho)^m$ only for $z\ne\rho$. The remaining identity is
+
+$$
+(m+1)g(z)+(z-\rho)\bigl(g'(z)+V(z)g(z)\bigr)=0.
+$$
+
+[Letting $z$ tend to $\rho$](../Edition/P/ZeroEstimates/A/AnalyticLinearOdeLocalUniqueness.lean#L43-L52) gives $(m+1)g(\rho)=0$, a contradiction. This proves local vanishing. In [the application to $\zeta$](../Edition/P/ZeroEstimates/Z/ZeroFreeStripFromBoxKernelGap.lean#L72-L78), the identity theorem extends it across a convex open set to a point with real part greater than one, where $\zeta$ is nonzero.
+
 ## Scope of the translation
 
 `P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates, the prime supply and the proof of the Lipschitz limit lemma remain upstream inputs here. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.

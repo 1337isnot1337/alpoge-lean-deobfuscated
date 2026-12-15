@@ -67,6 +67,24 @@ For instance, $4^1=2^2$ gives $2\log 2=\log 4$.
 This accounts for [the factor multiplying the Frobenius average](../Edition/P/Zeta/I/InducedFrobeniusSeriesOverRationals.lean#L194-L206)
 when the sum is written over rational primes.
 
+### Why the two prime-power sums converge
+
+For $u=\Re s>1$ let $N$ be the order of the Galois group. The [bound on each Frobenius share](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L18-L39) and the decay of the powers give the [product majorant](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115)
+
+$$
+2N(\log p)\,p^{-u}\,2^{-j}.
+$$
+
+The [first factor is summable over integers $p\ge2$](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L41-L56), and the [second is geometric in $j$](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L58-L71). This justifies summing the unramified terms even before the finite sum over group elements.
+
+The correction for primes dividing the discriminant uses a different estimate. For a finite product $E(s)=\prod_i(1-a_iN_i^{-s})$, with $N_i\ge2$ and $|a_i|\le1$, each $|a_iN_i^{-s}|$ is less than one already for $\Re s>0$. [Differentiating and expanding the denominator](../Edition/P/Zeta/F/FiniteEulerProductAnalyticProperties.lean#L89-L143) gives
+
+$$
+\frac{E'(s)}{E(s)}=\sum_i\sum_{k\ge1}a_i^k(\log N_i)N_i^{-ks}.
+$$
+
+The sign is positive because the factors in $E$ are $1-a_iN_i^{-s}$. The [ramified correction](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L72-L104) uses this finite product formula. The [combined identity](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L128-L146) uses the common region $\Re s>1$.
+
 ## From a representation to an integer product
 
 `P.M20676 26–52` passes to a Galois overfield $M/\mathbb Q$ (`P.M19830 11–29`).

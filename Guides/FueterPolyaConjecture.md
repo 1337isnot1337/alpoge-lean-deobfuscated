@@ -212,6 +212,13 @@ All but finitely many preimages lie on $H=0$, so one factor contains infinitely 
 A factor of finite image cannot do this. For the remaining factors the choice of $s$ leaves only finitely many possible points (`05/P.M54773 131–195`).
 This completes the second contradiction.
 
+### Eliminating the first coordinate
+
+Two [inputs to the homogeneous ideal argument](../Edition/P/Arithmetic/H/HomogeneousIdealEliminationStatements.lean#L59-L66) concern the first-variable resultant of degree-$m$ forms $f,g$. They explain both its degree and what a zero of it means.
+
+* **Degree.** Give row $r$ weight $r$. In each block of $m$ columns of the Sylvester matrix, column $j$ has weight $m+j$. Every nonzero entry is [homogeneous of column weight minus row weight](../Edition/P/Arithmetic/S/SylvesterResultantHomogeneity.lean#L45-L80). Each determinant term uses every row and column once. The [difference of the two weight sums](../Edition/P/Arithmetic/S/SylvesterResultantHomogeneity.lean#L52-L55) is $m^2$, independent of the permutation, so the [resultant is homogeneous of degree $m^2$](../Edition/P/Arithmetic/S/SylvesterResultantHomogeneity.lean#L84-L87).
+* **Lifting.** Now assume $m>0$, the coefficient of $X_0^m$ in $f$ is one, and the target field is algebraically closed. After [substituting the other coordinates](../Edition/P/Arithmetic/L/LiftingResultantZerosToCommonRoots.lean#L19-L62), $f$ is still monic of degree $m$ while $g$ has degree at most $m$. The resultant therefore equals the product of the values of $g$ at the roots of $f$, counted with multiplicity. [If this product is zero](../Edition/P/Arithmetic/L/LiftingResultantZerosToCommonRoots.lean#L64-L91), some root $T$ of $f$ also kills $g$. Prepending $T$ to the chosen coordinates gives the required common zero.
+
 ## Line-anchored passage translation: the three substantial inputs
 
 <!-- passage-translation:start -->
