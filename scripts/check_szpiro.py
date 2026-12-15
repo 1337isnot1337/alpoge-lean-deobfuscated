@@ -1,7 +1,7 @@
 """Build and audit SzpiroRationals, optionally comparing the original project 10 declarations."""
 import argparse
 import csv
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -18,9 +18,10 @@ PROJECT = "project-10"
 MODULES = ["P.M07174", "P.M71087", "P.M24050", "P.M44073",
            "P.M86726", "P.M72165", "P.M15763", "P.M63382"]
 # Replayed in full after the excerpts below, whose declarations they use.
-LATE_MODULES = ["P.M15595", "P.M93117"]
+LATE_MODULES = ["P.M15595", "P.M93117", "P.M47223"]
 # Every declaration of these modules must appear in the table.
-COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M93117"]
+COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M93117",
+            "P.M47223"]
 
 # Excerpts: line ranges replayed after MODULES, in the namespace and with the open commands of
 # their module. `scope` maps a source line number to the expected text and the command emitted
@@ -33,7 +34,9 @@ COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M9311
 # - P.M72228, lines 13–78: the conductor. Lines 80–94 are not used.
 # - P.M47790, P.M38960 and P.M60503: the statements of the conductor comparison. Line 9 of
 #   P.M38960 also opens w387988.w304991, which is not part of this replay and is not used by
-#   lines 64–67.
+#   lines 64–67. Lines 24–41 of P.M47790: the Tamagawa product and the Tamagawa bound.
+# - P.M22359, lines 85–86: the statement of the divisor bound proved in P.M47223. The rest of
+#   the module needs imports outside this replay.
 EXCERPTS = [
     dict(module="P.M66928", ranges=[(14, 15)], end="end w387988",
          scope={9: ("namespace w387988",) * 2,
@@ -45,7 +48,7 @@ EXCERPTS = [
          scope={12: ("namespace w387988",) * 2, 14: ("open w351061 Real",) * 2}),
     dict(module="P.M72228", ranges=[(13, 78)], end="end w387988.w007212",
          scope={9: ("namespace w387988.w007212",) * 2, 11: ("open WeierstrassCurve",) * 2}),
-    dict(module="P.M47790", ranges=[(16, 22), (58, 65)], end="end w387988",
+    dict(module="P.M47790", ranges=[(16, 22), (24, 41), (58, 65)], end="end w387988",
          scope={7: ("namespace w387988",) * 2,
                 9: ("open w351061 w387988.w007212 Real WeierstrassCurve CongruenceSubgroup",) * 2,
                 10: ("open scoped Classical",) * 2}),
@@ -55,6 +58,9 @@ EXCERPTS = [
                     "open w351061 WeierstrassCurve")}),
     dict(module="P.M60503", ranges=[(55, 64)], end="end w387988",
          scope={7: ("namespace w387988",) * 2, 9: ("open w387988.w007212 WeierstrassCurve",) * 2}),
+    dict(module="P.M22359", ranges=[(85, 86)], end="end w387988",
+         scope={7: ("namespace w387988",) * 2,
+                9: ("open w351061 IsDedekindDomain NumberField Real Module",) * 2}),
 ]
 EXCERPT_MODULES = [e["module"] for e in EXCERPTS]
 SOURCES = MODULES + EXCERPT_MODULES + LATE_MODULES
@@ -80,7 +86,7 @@ INDUCTIVE_RANGE_COMMENT = "-- Project 10 · P.M72228 · lines 13–21"
 
 # Theorems with no source declaration, checked by the axiom audit only.
 COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality", "conductorComparison_of_tateData",
-                "invariantBound_of_abc_of_conductor"]
+                "invariantBound_of_abc_of_conductor", "tamagawaProduct_le_of_abc_of_conductor"]
 
 # Compiled in this order with `lake env lean`, as for LogGrowth and PrimeIntervals. A library
 # entry in lakefile.toml would change the fingerprint of every recorded edition build.
@@ -89,9 +95,29 @@ FILES = ["SzpiroRationals/Basic.lean", "SzpiroRationals/GcdScaledAbc.lean",
          "SzpiroRationals/InvariantBound.lean", "SzpiroRationals.lean",
          # Not imported by the root module; see `comparison`.
          "SzpiroRationals/Conductor.lean", "SzpiroRationals/ExponentBounds.lean",
-         "SzpiroRationals/ConductorComparison.lean", "SzpiroRationals/ConductorBound.lean"]
+         "SzpiroRationals/ConductorComparison.lean", "SzpiroRationals/ConductorBound.lean",
+         "SzpiroRationals/DivisorCount.lean", "SzpiroRationals/TamagawaBound.lean"]
 
 RANGE = re.compile(r"-- Project 10 · (P\.M\d+) · lines (\d+)–(\d+)")
+# The example checks, which scripts/check_examples.py replays with its own record. It finds
+# them with the same pattern, `directory.glob("Check*.lean")`.
+EXAMPLE_PATTERN = "Check*.lean"
+
+
+def uncompiled_files(paths):
+    """The paths (relative to ROOT) that are neither in FILES nor example checks."""
+    return sorted(p for p in paths
+                  if p not in FILES and not PurePosixPath(p).match(EXAMPLE_PATTERN))
+
+
+def check_compiled_files():
+    """Every Lean file of the reading is compiled and audited here, other than the `Check*.lean`
+    example checks, which scripts/check_examples.py handles. The guard looks at
+    SzpiroRationals.lean and the files directly in SzpiroRationals/, not in subfolders."""
+    present = [p.relative_to(ROOT).as_posix()
+               for p in [ROOT / "SzpiroRationals.lean", *(ROOT / "SzpiroRationals").glob("*.lean")]]
+    if missing := uncompiled_files(present):
+        raise SystemExit(f"Lean files missing from FILES: {missing}")
 
 
 def table_rows():
@@ -417,13 +443,14 @@ def build():
 def comparison(directory):
     sources = {}
     rows = table_rows()
+    check_compiled_files()
     check_reading_side(rows)
     check_audit_coverage(rows)
     check_inductive_rows(rows)
     names = ", ".join(f"``{name}" for name in theorem_names(rows))
     # The root module does not import the conductor files, so that the recorded example check
     # of SzpiroRationals/CheckFromPublishedAbc.lean keeps its fingerprint. Import the last one.
-    code = ("import SzpiroRationals\nimport SzpiroRationals.ConductorBound\nimport Lean\n"
+    code = ("import SzpiroRationals\nimport SzpiroRationals.TamagawaBound\nimport Lean\n"
             + AUDIT.replace("NAMES", names))
     if directory:
         wanted = [r for r in inventory.indexed_rows()

@@ -146,7 +146,7 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
    `P.M32764 21–37` supplies admissible approximations with error bounds.
    `P.M71019 55–81` chooses the shift and `P.M71019 139–149` compares the resulting lower and upper bounds to reach a contradiction.
 
-Two error terms are controlled by the same sum of squared norms. `P.M35945 16–21` bounds the integral from the pole term below, while `P.M99978 130–133` bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. The approximation bounds, the error estimates in this comparison and the proof of `w314569` deserve separate translations.
+Two error terms are controlled by the same sum of squared norms. `P.M35945 16–21` bounds the integral from the pole term below, while `P.M99978 130–133` bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. [Passage 3](#passage-3--how-the-two-errors-depend-on-the-same-quantity) explains the two errors, the approximation bounds and the inputs to `w314569`.
 
 ## Filling in the removable singularities
 
@@ -336,6 +336,95 @@ This translation verifies every cited line above directly from the recovered sou
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
+<!-- passage-translation:end -->
+
+### Passage 3 · How the two errors depend on the same quantity
+
+<!-- passage-translation:start -->
+For a real test family $F$ supported on $[0,T]$, write
+
+$$
+S(F)=\sum_{\tau\in G}\int_0^T F_\tau(u)^2\,du.
+$$
+
+The pole term needs a **lower** bound and the damped prime sum needs an
+**upper** bound. Both errors are proportional to $S(F)$. This matters
+because the test-function construction below makes $S(F)$ grow only
+linearly in $2\varepsilon T$. All module references here are in
+`project-zeros`.
+
+#### The pole term
+
+[The kernel estimate](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L21-L26)
+(`w668633`, `P.M35945:16–21`) assumes $T>0$, $0<\delta\le1/4$ and the
+bounded-variation and support condition `w553128 T F`. The assertion
+quantifies over a constant. Line 21 chooses $8\pi$. With $\widehat F_\tau$
+denoting the truncated transform, this gives
+
+$$
+-8\pi S(F)\le
+\int_{\mathbb R}\operatorname{Re}\!\left(\frac{1}{-1/2+\delta+it}\right)
+\frac{\left|\sum_\tau\widehat F_\tau(t)\right|^2}{|G|}\,dt.
+$$
+
+The kernel has negative real part. The restriction on $\delta$ keeps
+the denominator away from zero. The proof uses the Fourier norm
+identity (line 35) and a bound for the kernel (lines 77 and 91).
+
+#### What it costs to omit the small primes
+
+[The comparison](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L128-L149)
+(`w760272`, `P.M99978:130–143`) fixes the arithmetic hypothesis
+`w800729` and a natural cutoff $K_0$. It requires $T>0$, $\delta\ge0$
+and the same support and variation condition, now with $F_\tau\ge0$.
+It bounds the damped sum `w229162` at cutoff zero by `w417772` at $K_0$
+plus $C S(F)$, where the proof takes
+
+$$
+r_p=e^{-\log(p)/2}=p^{-1/2},\qquad
+C=\sum_{p\le K_0\text{ prime}}\log(p)\frac{r_p}{1-r_p}.
+$$
+
+For a fixed prime, `w417596` (lines 122–125) bounds
+$\sum_{j=1}^N r_p^j$ by $r_p/(1-r_p)$. Line 219 applies this to the
+prime powers. [The split at the cutoff](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L229-L253)
+keeps $p>K_0$ in the comparison sum and bounds the contribution of
+$p\le K_0$ by the error. In particular $C$ is independent of $T$.
+
+#### Choosing the family
+
+[The construction](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L27-L43)
+(`w789340`, `P.M32764:21–37`) assumes the correlation and arithmetic
+hypotheses, a real $\gamma$ and a complex family with
+$|\psi(\tau)|\le1$. First choose $C_0>0$. Given $m\ge4$ and
+$0<\beta\le1/(4m)$, it supplies $K_0,A,C_1$. **Only then** choose
+$0<\varepsilon<1/8$, $\delta>0$ and any lower bound on $T$.
+The theorem supplies a $T$ at least as large as that bound and a
+nonnegative admissible family with $S(F)\le C_0 R$, where $R=2\varepsilon T$.
+
+It writes $F$ as the target plus two errors. Write $L$ for `w089582 R T`.
+For each component the transform bounds in lines 30–33 are
+
+| Error | All frequencies | Additional bound for nonzero $t$ |
+| --- | --- | --- |
+| `w047994` | $C_0 m L\beta$ | $C_0 m L/\lvert t\rvert$ |
+| `w260135` | $C_0(1+\lvert\gamma\rvert)L/m$ | $C_0(1+\lvert\gamma\rvert)L/\lvert t\rvert$ |
+
+Lines 34–37 give a separate bound on `w417772`. Its main term is the
+product of `w917169` and `v296260` evaluated at $T$ and the twisted family,
+divided by $|G|$. Writing $u=1+1/(2\varepsilon)$, the additive term is
+
+$$
+A\left[R^2\bigl(|C_1|\log u+\delta u\bigr)+(1+|C_1|)R\right].
+$$
+
+The additional estimate used in step 2 has a different role.
+[The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)
+(`P.M42831:18–23`) applies `w665743.w953440` to `w501828` and three
+arguments built by `v468098.w784141.w942170`, `w771498.w293010` and
+`v468098.v426013.w659873`. The middle one uses `w502244.w986831`.
+Those lines assemble the three inputs to the profile statement. Their
+individual proofs lie in the imported modules.
 <!-- passage-translation:end -->
 
 ## Read the original

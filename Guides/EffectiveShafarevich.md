@@ -41,6 +41,52 @@ The public genus is the dimension of the intersection, over the points of $C$, o
 
 One subtlety in the transfer is the genus comparison. For a nonconstant $\phi$ and sufficiently large $m$, a space of functions integral over $k[\phi]$ and, after division by $\phi^m$, integral over $k[\phi^{-1}]$ has dimension $m[L:k(\phi)]+1-g$ (`P.M37681 13–18`). `P.M07611 14–46` identifies this space with the divisor space for $m$ times the pole divisor of $\phi$. Comparing the two large-degree dimension formulas identifies the genera.
 
+### Why the two genus formulas agree
+
+<!-- passage-translation:start -->
+The reduction uses [`genus_eq_of_has_genus`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L20-L52)
+twice, once for each field in the comparison at
+[the end of the base change argument](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L62-L70).
+Here is the proof in project 02, `P.M07611:14–46`.
+
+Let $k$ be algebraically closed and $L$ a field over $k$. The theorem
+assumes `w739279 : w508443` (properties of integral closure in the two
+charts) and the [genus condition](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24)
+`w782387 k L g`. The latter supplies a nonconstant $\phi\in L$, proves it
+transcendental and gives $d=[L:k(\phi)]<\infty$. For all sufficiently large
+$m$ it gives
+
+$$
+\dim_k V_m+g=md+1,
+$$
+
+where $V_m$ is the **span** of the functions $f$ integral over $k[\phi]$
+for which $f/\phi^m$ is integral over $k[\phi^{-1}]$ (`P.M37681:13–18`).
+
+The other definition of genus uses [the dimension of a divisor space](../Edition/P/AdditionalResults/F/FunctionFieldPlacesDivisorsAndMorphisms.lean#L59-L62).
+If $D$ has sufficiently large degree, it gives
+$\dim_k L(D)+g_{\rm div}=\deg D+1$.
+[The genus theorem](../Edition/P/AdditionalResults/F/FunctionFieldGenusAndDivisorSpaces.lean#L159)
+supplies a threshold for this formula. Choose one $m$ large enough
+for both calculations (lines 17–20). The divisor
+$D=m\,\operatorname{div}(\phi)^-$ has degree $md$ (line 22), so $d\ge1$
+makes the choice sufficient.
+
+**Why is $V_m=L(D)$?** Lines 23–33 compare the two valuation conventions
+at one place $P$. In the valuation attached to its valuation subring the
+condition is $v(f)\le\max(1,v(\phi))^m$. If $\phi$ has no pole at $P$,
+this just says $v(f)\le1$. Otherwise the bound permits a pole of order
+at most $m$ times the pole order of $\phi$. These are exactly the
+multiplicities in $D$.
+
+Lines 34–42 lift this calculation to equality of spaces. The integral
+closure hypothesis converts membership in the span to a condition over
+valuation subrings. In the reverse direction the whole field is automatic,
+and any other eligible valuation subring comes from a place. With the
+spaces identified, lines 43–46 substitute the common dimension and degree.
+Both formulas now have the same right side, so $g_{\rm div}=g$.
+<!-- passage-translation:end -->
+
 ## A family whose products have controlled coefficients
 
 Here is the path through `P.M89177 30–41`. First enlarge $S$ to $S'$ by adding primes dividing $c!$, where $c=8n^4$. Outside $S'$ all integers from $1$ through $c$ are units locally. The cost is

@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**669 whole-file translations** · **624 checked translations** · 45 drafts remaining
+**670 whole-file translations** · **625 checked translations** · 45 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -654,6 +654,7 @@ Tate forms. Only complete modules count here.
 | project-10/P.M63382 | [Recovering the three Weierstrass invariants](SzpiroRationals/InvariantBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M15595 | [Deducing local exponents from three facts about Tate forms](SzpiroRationals/ExponentBounds.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M93117 | [Multiplying the local bounds over the primes dividing the discriminant](SzpiroRationals/ConductorComparison.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M47223 | [Bounding the divisor count by splitting at $2^k$](SzpiroRationals/DivisorCount.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 
 ## Reuse across projects
 

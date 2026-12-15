@@ -84,6 +84,76 @@ The remaining cases contradict injectivity, coverage or nonnegativity. Hence the
 For a hypothetical pairing on $\mathbb Z^2$, `07/P.M29229 22–67` uses the argument for **both $f$ and $-f$**, treating the positive and negative tails, then adds the preimages of the finite middle interval.
 An upper bound for values of a bounded-below polynomial alone could not exclude an image equal to $\mathbb Z$.
 
+### How the sublinear count rules out even one late gap
+
+<!-- passage-translation:start -->
+For project 07, let $L$ be a finite set of polynomial sections
+$\ell=(p,q)$ satisfying $f(p(X),q(X))=X$. Let $S$ be the first quadrant
+or the whole rational plane. Call a natural number **covered** if a section
+evaluated there gives an integer point of $S$ mapping to that number.
+
+#### Why a missed value repeats
+
+[The predicate and its reformulation](../Edition/P/Arithmetic/E/EventualPeriodicityOfSectionValues.lean#L92-L110)
+(`P.M06544:86–104`, `w886152` and `w497408`) reduce coverage of $n$ to
+two tests for some $\ell\in L$. Both coordinates must be integral and
+the pair must lie in $S$. The equation for $f$ then follows by evaluating
+the section identity at $n$.
+
+- **Integrality has a period from the start.** For each coordinate
+  polynomial, multiply the positive denominators of its coefficients
+  from degree zero through its natural degree. Take $D$ to be the product
+  of these products over both coordinates of every section. Then $D>0$.
+  Since each coefficient denominator divides $D$, the difference
+  $p(n+D)-p(n)$ is integral, and likewise for $q$ (lines 38–56 and 109–114).
+- **Signs stabilize eventually.** In the whole plane there is no sign
+  test. In the first quadrant each coordinate polynomial is eventually
+  nonnegative or eventually negative. Finiteness lets us choose one
+  threshold $n_1$ for all of them (lines 58–84 and 115–124).
+
+[The periodicity proof](../Edition/P/Arithmetic/E/EventualPeriodicityOfSectionValues.lean#L112-L140)
+(`w573707`, lines 106–134) combines these facts and inducts on $j$.
+For every $n\ge n_1$ and $j\ge0$, coverage of $n$ is equivalent to
+coverage of $n+jD$.
+
+#### Counting the missed values
+
+Let $M(N)$ count the uncovered integers from $0$ through $N$, inclusive.
+Surjectivity supplies a preimage $z_n$ of each missed $n$. Different
+values give different points. [The counting lemma](../Edition/P/Arithmetic/S/SublinearCountOfMissedSectionValues.lean#L19-L58)
+(`P.M22772:14–53`, `w171817`) splits them in two.
+
+- When $H(z_n)\ne0$, count **points** using the sparsity hypothesis.
+- When $H(z_n)=0$, count the **values** $n$ as rationals. No section
+  can produce $z_n$ at $n$, since that would witness coverage. This is
+  precisely the exclusion required by the square-root estimate.
+
+Adding the two bounds gives $M(N)\le C N^{1-\delta}+C'\sqrt N$ for
+$N\ge1$. [The limit argument](../Edition/P/Arithmetic/S/SublinearCountOfMissedSectionValues.lean#L60-L79)
+(`w357192`, lines 55–74) divides by $N$. For $\delta>0$, both
+$|C|N^{-\delta}$ and $|C'|N^{-1/2}$ tend to zero. Given any $P>0$, the
+bound is therefore strictly below $N/P$ for $N\ge1$ sufficiently large.
+
+#### The contradiction at a specific endpoint
+
+[The last theorem](../Edition/P/Arithmetic/S/SublinearCountOfMissedSectionValues.lean#L84-L127)
+(`w502141`, lines 79–122) assumes some missed $m\ge n_1+1$ and sets
+$P=m+D$. Let $x_0$ be the threshold for this particular $P$, take
+$k=\lceil x_0\rceil_+$ (the natural ceiling) and put $N=m+kD$.
+Since $D\ge1$, we have $N\ge k\ge x_0$. The $k+1$ distinct numbers
+$m,m+D,\ldots,m+kD$ are all missed, **including $N$ itself**.
+But then
+
+$$
+k+1\le M(N)<\frac{N}{m+D}=\frac{m+kD}{m+D}\le k+1.
+$$
+
+The last inequality is just $m+kD\le(k+1)(m+D)$. This contradiction
+gives eventual coverage. The argument has used surjectivity and the two
+counting hypotheses. Injectivity is needed only in the subsequent step
+that identifies a representative with the unique preimage.
+<!-- passage-translation:end -->
+
 ## Finding the two quadratics
 
 The input on the quadrant may have real coefficients. `07/P.M35860 35–60` chooses a $\mathbb Q$-linear map $\mathbb R\to\mathbb Q$ sending $1$ to $1$ and applies it coefficientwise.
@@ -116,6 +186,8 @@ For $s=2$ the first gives $3,4,5$ as $x$ runs from zero to two. The second rever
 For nonexistence of a bijection, `05/P.M48583 18–29` supplies three substantial inputs to `05/P.M37896 37–70`.
 Their types in `05/P.M89084 74–90` concern finiteness of points outside an exceptional locus under differential hypotheses, extension of a valuation condition on logarithmic derivatives, and a dichotomy for a function field finite over $k(x)$.
 
+See the line-anchored passage translation at the end of this section for the three types in full, their proofs, and where the final argument consumes them.
+
 The proof in `05/P.M89084 263–278` assumes bijectivity.
 A shear $(x,y)\mapsto(x+cy,y)$ and a nonzero output scaling make the polynomial monic in $y$, of degree at least two (`05/P.M77587 154–179`).
 Surjectivity and a specialization result imply that $\mathbb Q(f)$ is relatively algebraically closed in $\mathbb Q(x,y)$ (`05/P.M89084 58–62` and `05/P.M89084 110–119`).
@@ -139,6 +211,150 @@ The values $(a-bcs^3)/(1-cs^3)$ are distinct and have preimages by the supposed 
 All but finitely many preimages lie on $H=0$, so one factor contains infinitely many.
 A factor of finite image cannot do this. For the remaining factors the choice of $s$ leaves only finitely many possible points (`05/P.M54773 131–195`).
 This completes the second contradiction.
+
+## Line-anchored passage translation: the three substantial inputs
+
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-05 (cited below as `05/P.Mxxxxx:a–b`, as in the guide above), recoverable
+byte-for-byte (SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-05 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed counterparts
+live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+The nonexistence proof consumes three inputs of completely different kinds.
+One is a finiteness statement over number fields. One propagates a valuation
+condition along a derivation to algebraic elements. One is a dichotomy for a
+function field finite over a rational function field. Each is stated as a
+standalone `Prop` quantified over all fields of the relevant kind, so the final
+argument can instantiate them at will. This passage reads the three types in
+full, the one-line assemblies that prove them, and the exact points at which
+the final proof consumes them.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w902384` | `05/P.M89084:74–78` | `ℚ⟮P.x, P.y, s⟯ = ⊤ → AlgebraicIndependent ℚ ![φ 1 / φ 0, φ 2 / φ 0] → (∀ i O, w534333 O → P.w317210 O m (φ i)) → ∃ H ≠ 0, ∀ (F) [NumberField F], {p : Fin 3 → F \| relations hold ∧ H(p 0, p 1) ≠ 0}.Finite` | finiteness outside one exceptional polynomial: reading name `RegularFormsPointFiniteness` |
+| `w306930` | `05/P.M89084:80–82` | `∀ (M) [CharZero M] [IsAlgClosed M] (O : ValuationSubring M) (K₀ : IntermediateField ℚ M) (D : Derivation ℚ M M), (∀ q : ℚ, (q : M) ∈ O) → (∀ g ∈ K₀, D g / g ∈ O) → ∀ z, IsAlgebraic K₀ z → D z / z ∈ O` | logarithmic-derivative integrality extends from a field to its algebraic elements: reading name `LogDerivativeIntegralityUnderAlgebraicity` |
+| `v209832` | `05/P.M89084:84–90` | `Transcendental k x → FiniteDimensional k⟮x⟯ K → (IsAlgebraic k z → z ∈ k) → (∃ φ, ... integrality ...) ∨ (∃ α : Fin 2 → K, ... trace and valuation ...)` | the function-field dichotomy: reading name `FunctionFieldIntegralDichotomy` |
+| `w993062` | `05/P.M48583:18–19` | `theorem w993062 : w902384 := w039471 _ (w439130.w340962.w966908.2 w439130.w340962.w966908.1).2.2` | supplies the finiteness input |
+| `w963168` | `05/P.M48583:21–23` | `theorem w963168 : w306930 := w522608 (w439130.V.v651840.w873343 ... )` | supplies the derivation-valuation input |
+| `w199792` | `05/P.M48583:25–29` | `theorem w199792 : v209832 := w642079 w963168 (...)` | supplies the dichotomy, using the derivation input |
+| `w652370` | `05/P.M37896:37–67` | `theorem w652370 : w836271 where w381272 := w381272 ... cover := v738330, independent := v457027, ...` | the structure instance assembling all fields of the reduction |
+| `w089265` | `05/P.M37896:69–70` | `theorem w089265 : w902384 → w306930 → v209832 → w906681 := w652370.top` | the implication consumed by the entry point |
+| `w836271.top` | `05/P.M89084:263–278` | `theorem w836271.top (h : w836271) (L : w902384) (I : w306930) (R : v209832) : w906681` | rules out a polynomial bijection from `ℚ × ℚ` to `ℚ` |
+
+### The three types (`05/P.M89084:74–90`)
+
+**Finiteness (`w902384`).** Fix a field `K` of characteristic zero. The
+record `P : w209440 K` specifies two algebraically independent elements
+`P.x, P.y`, with `K` algebraic over `ℚ⟮P.x, P.y⟯`, and two dual derivations
+(`05/P.M89084:19–26`). Fix an element `s`, a natural `m`, and three
+elements `φ 0, φ 1, φ 2` of `K`. Assume `x, y, s` generate `K` over `ℚ`
+(`ℚ⟮P.x, P.y, s⟯ = ⊤`), the two ratios `φ 1 / φ 0` and `φ 2 / φ 0` are
+algebraically independent over `ℚ`, and every `φ i` satisfies the differential
+hypotheses `P.w317210 O m (φ i)` at every valuation subring `O` of the specified
+kind (`w534333 O`). Then there is a single nonzero polynomial `H` such that for
+every number field `F`, only finitely many triples `p : Fin 3 → F` satisfy all
+relations of `(P.x, P.y, s)` over `ℚ` and have `H(p 0, p 1) ≠ 0`. Thus the same exceptional
+polynomial works for every number field. Finiteness is asserted separately for each field. This is the input
+behind the cubic-equation route below, where the guide applies it with the
+parameters `a, b` played by the two chosen specializations.
+
+**Valuation extension (`w306930`).** Fix an algebraically closed char-zero
+field `M`, a valuation subring `O` of `M`, an intermediate field `K₀`, and a
+`ℚ`-derivation `D` of `M`. Assume `O` contains every rational, and `D g / g ∈ O`
+for every `g ∈ K₀`. Then `D z / z ∈ O` for every `z` algebraic over `K₀`.
+Both clauses include zero since division by zero gives zero in Lean.
+At the final application this input helps construct a frame after lifting
+the two derivations (`05/P.M89084:172–186, 276`).
+
+**Dichotomy (`v209832`).** Fix fields `k ⊆ K` of characteristic zero and a
+transcendental element `x ∈ K`, with `K` finite-dimensional over `k⟮x⟯` and
+`k` relatively algebraically closed in `K`. Then one of two alternatives
+holds. First alternative: there is a `k`-linearly independent family `φ` of
+length `finrank k⟮x⟯ K`, containing `x` itself, such that every `φ i` is
+integral over `k[x]` and every ratio `φ i / x` is integral over `k[x⁻¹]`. This
+is the alternative that supplies the independent functions with controlled
+growth in the first route. Second alternative: there are two `k`-linearly
+independent elements `α 0, α 1` such that `α i` maps integrality over `k[x]`
+into `k[x]` under the trace pairing `(Algebra.trace k⟮x⟯ K) (α i * g)`, and at
+every valuation `O` containing `k` with `x ∉ O`, the valuation of `x * α i` is
+below `1`. This is the alternative that supplies the two functions with
+valuation bounds in the second route. The packaged consequence for a monic
+`f` is `w948294 : v209832 → w870039` at `05/P.M89084:119`.
+
+### Supply and assembly (`05/P.M48583:18–29`, `05/P.M37896:37–70`)
+
+Each input is proved by a one-line assembly. `w993062` applies `w039471` to a
+component extracted from `w439130.w340962.w966908`. `w963168` applies `w522608`
+to a fourfold component from `w439130.V.v651840`. `w199792` applies `w642079`
+(first argument the derivation input `w963168` itself) to components from
+`w387988.w897473`. So the dichotomy proof is the only one of the three that
+consumes another input. The components are black boxes here. Their statements
+are not reproduced, by design of this passage: the value is in the types and
+the consumption points.
+
+The assembly is the structure instance `w652370 : w836271`
+(`05/P.M37896:37–67`), which fills every named field of the reduction
+structure, including the three consumption implications discussed next
+(`w045436`, `w482464`, `w306848` among the fields). The entry-point form is
+`w089265 : w902384 → w306930 → v209832 → w906681` at `05/P.M37896:69–70`,
+proved by `w652370.top`. In the reading edition the three inputs are
+`pairing_arithmetic_input`, `pairing_extension_input` and `pairing_curve_input`
+at `Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean:23–34`, the types
+are at `Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean:79–95`,
+and the assembly is `no_rat_pairing_of_inputs` at
+`Edition/P/Arithmetic/R/RationalPairingExclusionReduction.lean:74`.
+
+### Consumption in the final proof (`05/P.M89084:263–278`)
+
+The final theorem takes the three inputs as named hypotheses
+`(L : w902384) (I : w306930) (R : v209832)`. A hypothetical bijection
+first yields a monic polynomial `g` of degree at least two
+(`05/P.M89084:98–99, 264–266`). Its surjectivity gives relative algebraic
+closedness through `h.w172972` (`05/P.M89084:58–62, 110–114, 267–268`).
+Line 269 now applies `h.w045436 R g hm hd' hc` to obtain the dichotomy
+stated at `05/P.M89084:116–119`. Its two alternatives split the proof exactly as the
+guide describes. In the first alternative, a family `φ` with `w287646 g φ` is
+fed, together with the Taylor field `h.taylor`, to `h.w763833`, producing the
+contradiction in the second-point-in-a-fiber route. In the second alternative,
+the pair `A` with `hA'` (the valuation bounds `w580133`) is fed to `h.w765727`,
+giving a finite exceptional set. Two parameters `a, b` outside it are chosen at
+lines 273–274. Line 275 also records that they are distinct.
+
+At lines 276–277, the other two inputs are consumed in one term. The
+derivation input `I` goes through the field `w482464` (the packaged implication
+`w641749 : w306930 → Lift → w970938 → Frame` at `05/P.M89084:186`) and then
+`h.w009161`, producing the side conditions of the finiteness field `h.w306848`
+(the packaged implication `w800096 : w902384 → w509112 → v748001 → v754733 →
+w376091` at `05/P.M89084:218`). Applied to `L`, it returns `H ≠ 0` with
+`w837062 : w342071 g a b H`: for each nonzero rational `c`, only finitely many
+rational points off `H = 0` satisfy the cubic-twist relation. Line 278 closes
+this route by contradiction from these data. So the three inputs enter at
+exactly three places: `R` chooses the route, `I` builds the derivation frame,
+and `L` supplies the exceptional polynomial for the cubic route.
+
+### Upstream results used here
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The components inside the three supply proofs (`05/P.M48583:18–29`):
+  `w039471`, `w522608`, `w642079`, and the extracted components from
+  `w439130.w340962`, `w439130.V.v651840`, and `w387988.w897473`.
+- The valuation conditions `w534333` and `P.w317210` at
+  `05/P.M89084:37–40` and the exceptional-polynomial condition
+  `w342071` at `05/P.M89084:71–72`.
+- The remaining fields of the structure instance `w652370`
+  (`05/P.M37896:37–67`) beyond the three consumption fields named above. The
+  guide already traces their mathematical content in the two routes.
+- The shear normalization and relative-algebraic-closedness steps at the start
+  of `w836271.top`, already traced in the guide body above.
+<!-- passage-translation:end -->
 
 ## Why rational injections are compatible
 

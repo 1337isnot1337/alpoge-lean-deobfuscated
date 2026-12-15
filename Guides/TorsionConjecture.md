@@ -69,7 +69,7 @@ Let $\Lambda$ be the inverse image of $H$ in the doubled integer lattice. The su
 $$
 \operatorname{tr}((N_nx-y)z)=0
 $$
-for every integral $z$ commuting with that complex structure. Here the subgroup parameter in `Hom` is trivial. In `P.M98369 31–65` the lattice is presented by a matrix $T$ with a companion $T'$ satisfying $TT'=T'T=nI$. The proof writes $x=Tx_1T'$, projects $x_1$ and transports the output back as $Ty_1T'$. The bound for this projection on the doubled representation enters at `P.M35410 118–123`.
+for every integral $z$ commuting with that complex structure. Here the subgroup parameter in `Hom` is trivial. [The bounded projection](#where-the-bounded-projection-comes-from) explains where $N_n$ and the uniform bound $X$ come from (`P.M98369 31–65` and `P.M35410 120–123`).
 
 Now lift $p$ to an integral vector $q$ and fix an index $k$. Define
 $$
@@ -83,6 +83,168 @@ For $(u,v)\in\Lambda$, the difference $u_k-v_k$ is divisible by $n$ and $(q,q)\i
 3. Commutation with the complex structure gives $CJ=-JC$. Therefore $JCJ=C$, whereas cyclicity gives $\operatorname{tr}(JCJ)=\operatorname{tr}(CJ^2)=-\operatorname{tr}C$. Hence $\operatorname{tr}C=0$ (`P.M58824 75–91`).
 
 This proves $N_np_k=0$ for every $k$ (`P.M58824 146–150`).
+
+### Why one multiplier works for every vector at a fixed level
+
+<!-- passage-translation:start -->
+The [conditional torsion theorem](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L38)
+uses $J^2=-1$ and the [bounded projection hypothesis](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L73-L76)
+for the doubled representation with trivial subgroup. In project 01,
+`P.M58824:96–150` proves it as `w872523.P.tor`. The order of choices
+in [lines 97–103](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L102-L108)
+is the key. Fix $n>0$, build the subgroup $H$, then choose
+$0<N\le X$ **before** the vector $p$ and the coordinate $k$.
+The [conclusion](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L91-L92)
+allows $N$ to depend on $n$.
+
+#### Why the subgroup is stable
+
+Write $\rho_n$ for reduction modulo $n$. Here $c$ need only be a group
+endomorphism. [The diagonal equalizer](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L18-L56)
+consists of pairs $(p,p)$ for which $\rho_n(c(s))p=\rho_n(s)p$ for
+every $s$. Applying the doubled action at $s$ leaves the two halves equal.
+For any $t$, the new common vector satisfies
+
+$$
+\rho_n(c(t))\rho_n(s)p
+=\rho_n(c(t))\rho_n(c(s))p
+=\rho_n(c(ts))p
+=\rho_n(ts)p
+=\rho_n(t)\rho_n(s)p.
+$$
+
+These are the two checks in `P.M58824:35–51`. The equalizer condition
+is used first at $s$, then at $ts$.
+
+#### Two uses of divisibility by the level
+
+1. **To apply the projection.** Lift $p$ to an integer vector $q$.
+   For $(u,v)\in\Lambda$, write $u_k-v_k=nt$. The
+   [difference matrix](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L58-L64)
+   sends $(u,v)$ to $n\,t(q,q)$. Since $t(q,q)$ reduces into $H$,
+   this lies in $n\Lambda$ (lines 104–120). The projection now
+   supplies a matrix $y$ satisfying the same lattice condition.
+2. **To compare the two traces.** Each $n e_{\mathrm{inl}\,i}$ reduces
+   to zero, so $y(n e_{\mathrm{inl}\,i})=n m'$ for some $m'\in\Lambda$.
+   Cancel $n$ over the integers. The column $y e_{\mathrm{inl}\,i}$ itself
+   lies in $\Lambda$, so its two halves agree modulo $n$
+   ([lines 131–145](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L136-L150)).
+
+Write $A_0,C_0$ for the upper-left and lower-left blocks of $y$.
+Testing trace orthogonality against the projection onto the first copy
+gives $Nq_k=\operatorname{tr}A_0$ (lines 121–130). The column argument
+gives $\operatorname{tr}A_0\equiv\operatorname{tr}C_0\pmod n$.
+Finally, [the lower-left block anticommutes with $J$](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L80-L96).
+Since $J^2=-1$, we get $JC_0J=C_0$, but cyclicity gives
+$\operatorname{tr}(JC_0J)=-\operatorname{tr}C_0$. Thus the trace
+vanishes over the reals and hence over the integers. [Reducing the result](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L151-L155)
+gives $Np_k=0$ modulo $n$, including when $n$ is even.
+<!-- passage-translation:end -->
+
+## Where the bounded projection comes from
+
+The matrix assertion is the `tor` field of `v296077` (`P.M74371 107–115`). The subsections below trace how it is proved with a bound independent of $n$.
+
+A record `w911996 Γ ι` is a real matrix $j$ with a homomorphism $\rho$ from $\Gamma$ to $\iota\times\iota$ matrices over `w603599` (`P.M74371 31–33`). The ring `w603599` consists of the compatible residue sequences in $\prod_N\mathbb Z/N$ (`P.M74371 15–17`). For records $L,L'$ and a subgroup $\Delta$, `Hom L L' Δ` is the group of integral $a$ with $aj=j'a$ and $a\rho(s)=\rho'(s)a$ for $s\in\Delta$ (`P.M74371 47–48`). Call $L_1$ isogenous to $L$ if both have the same rank and some $T\in$ `Hom L₁ L ⊤` has $T'T=\delta\cdot1$ for an integral $T'$ and some $\delta>0$ (`P.M74371 55–56`). Reduction mod $n$ of a matrix over `w603599` is `w293067 n` (`P.M74371 23`). Write $W_j(R,t)=(t+2)^{E(j,R)}$ (`P.M74371 18`), as in the last section. For a group $\Gamma$, `One` quantifies over one record and `v033979` over two records sharing $\Gamma$. The index types are finite (`P.M74371 117–121`).
+
+Three projection properties appear. `Proj U N` says $N>0$ and every integral $x$ has some $y\in U$ with $\operatorname{tr}((Nx-y)z)=0$ for all $z\in U$ (`P.M74371 61`). `v359527 L Δ X` asks for such an $N\le X$ on `Hom L₁ L₁ Δ` for **every** $L_1$ isogenous to $L$ on the same index type $\iota$ (`P.M74371 62`). The lattice form `w614323 L Δ X` is the property used in the previous section (`P.M74371 66–70`). For every positive $n$ and every subgroup $H$ stable under $\rho$ modulo $n$, $\Lambda$ is the set of integral $m$ whose reduction mod $n$ lies in $H$, and $x\Lambda\subseteq n\Lambda$ is `w646443 n H x` (`P.M74371 67–68`).
+
+### From isogenous records to the lattice
+
+`v233583` proves `w369628` from `w627975` (`P.M98369 31`). The conclusion says that `v359527 L Δ X` implies `w614323 L Δ X` (`P.M90018 29`). The hypothesis presents $\Lambda$ by matrices. For each $H$ stable under $\rho$ mod $n$ it gives a record $L_1$, $T\in$ `Hom L₁ L ⊤` and $T'\in$ `Hom L L₁ ⊤` with $T'T=TT'=n\cdot1$ and $\Lambda=T\mathbb Z^\iota$ (`P.M90018 27–28`). It is proved at `P.M10388 129`. There $L_1$ has $j_1=n^{-1}T'jT$ and $n\rho_1(s)=T'\rho(s)T$ (`P.M10388 115–116`).
+
+1. Fix $n$ and $H$, and take $L_1,T,T'$ (`P.M98369 32–33`).
+2. $T$ with $\delta=n$ and $T'T=n\cdot 1$ makes $L_1$ isogenous to $L$. The hypothesis gives $0<N\le X$ and a projection on `Hom L₁ L₁ Δ` for every integral $x_1$ (`P.M98369 34`). $N$ is fixed before $x$ is chosen (`P.M98369 35`).
+3. Let $x\Lambda\subseteq n\Lambda$. Each column $Te_i$ lies in $\Lambda$, so $xTe_i=nTq_i$ for an integral $q_i$ (`P.M98369 36–43`). With $x_1$ the matrix whose columns are the $q_i$, $xT=nTx_1$ (`P.M98369 44–47`).
+4. Multiplying on the right by $T'$ gives $nTx_1T'=xTT'=nx$. Cancelling $n$ gives $x=Tx_1T'$ (`P.M98369 48–53`).
+5. Project $x_1$ on $L_1$ to get $y_1$ (`P.M98369 54`). Return $y=Ty_1T'$. It lies in `Hom L L Δ` because `Hom` at $\top$ is contained in `Hom` at $\Delta$ and products of intertwiners are intertwiners (`P.M98369 12–26` and `P.M98369 55`).
+6. If $m=Tq'$ then $ym=Ty_1T'Tq'=nT(y_1q')$, so $y\Lambda\subseteq n\Lambda$ (`P.M98369 56–60`).
+7. For $z\in$ `Hom L L Δ` the matrix $T'zT$ lies in `Hom L₁ L₁ Δ`. Cyclicity of the trace gives $\operatorname{tr}((Nx-y)z)=\operatorname{tr}((Nx_1-y_1)T'zT)=0$ (`P.M98369 61–65`).
+
+$N$ depends on $n$ and $H$ through $L_1$. The bound $N\le X$ does not, because $X$ bounds the projection on every isogenous record.
+
+### The doubled record and its bound
+
+`w505831` proves `w836032` from the structure `w772755` (`P.M35410 98`). The twenty fields of `w772755` are statements used as inputs (`P.M35410 10–30`). Its fields `key` and `tor` have types `w369628` and `w804198` (`P.M35410 14` and `P.M35410 17`). The conclusion `w836032` asks for `v296077 L L' r c` at the bound $X=W_{60}(R,[k:\mathbb Q])$ (`P.M90018 94–96`). Here $r$ maps the automorphisms of $\mathbb C$ fixing $k$ to $\Gamma$ (`P.M74371 88`), and $c(s)=\mathrm{conj}\circ s\circ\mathrm{conj}$ (`P.M74371 100`).
+
+Let $L$ satisfy `w767388 k r χ L` (`P.M74371 103–106`). The operation `v663963 r` composes $\rho$ with $r$ (`P.M74371 43`). The operation `w199037 c` replaces $(j,\rho)$ by $(-j,\rho\circ c)$ (`P.M74371 44`). The operation `v078602` is the block diagonal sum (`P.M74371 38–39`). Write $M$ for the sum of $L\circ r$ and its conjugate. Its complex structure is $\operatorname{diag}(J,-J)$.
+
+1. `tor` reduces the matrix assertion at $X$ to $J^2=-1$ and `w614323 M ⊥ X` (`P.M90018 32` and `P.M35410 120`). $J^2=-1$ is the first clause of `v601406` inside the field `w455305 : w704041 χ L` of `w767388` (`P.M74371 57–59` and `P.M74371 104`).
+2. `key` reduces `w614323 M ⊥ X` to `v359527 M ⊥ X` (`P.M35410 120`). This is the previous subsection with $\Delta=\bot$.
+3. Let $L_1$ be isogenous to $M$. The record $L\circ r$ has the realisation property `w704268` from `w767388` (`P.M74371 91–94` and `P.M74371 106`). The fields `w783170` and `w496204` pass it to the conjugate record and to the sum. The field `w672774` passes it along the isogeny to $L_1$ (`P.M35410 122` and `P.M90018 83–88`).
+4. `v537254` then gives $N\le W_{18}(R,[k:\mathbb Q])$ with `Proj` on `Hom (.w708695 L₁.j) (.w708695 L₁.j) ⊥` (`P.M35410 121–122`). Its size hypothesis $4\cdot2\#\iota\le32(g+1)^2$ follows from $\#\iota\le2g$ and $16g\le32(g+1)^2$ (`P.M35410 104–106` and `P.M35410 121`).
+5. `.w708695 j` is the record with complex structure $j$ over the trivial group (`P.M74371 45`). With $\Delta=\bot$ the Galois condition in `Hom` is tested only at $s=1$, where it holds. So `Hom L₁ L₁ ⊥` equals `Hom (.w708695 L₁.j) (.w708695 L₁.j) ⊥` (`P.M35410 53–55`). Step 4 gives the required projection. Step 6 supplies the bound for `v359527` (`P.M35410 123`).
+6. The local bound `up` gives $W_a(R,[k:\mathbb Q])\le W_{60}(R,[k:\mathbb Q])$ for $a<59$. It raises $W_{18}$ to $W_{60}$ (`P.M35410 101–102` and `P.M35410 123`).
+
+So the trace test in the previous section only uses $z$ commuting with $\operatorname{diag}(J,-J)$. The complex structure determines this subgroup. The bound $W_{18}(R,[k:\mathbb Q])$ also uses the realization `w704268 k L₁` over $k$ (`P.M35410 64–73, 121–122`).
+
+The first conclusion of `v537254` combines `w362200`, `w641078`, `w125672`, `w314679` and `num` (`P.M35410 66–73`). The exponents come from the following steps. `w641078` supplies the bound $W_{16}(R,[k:\mathbb Q])$ and `w125672` replaces a bound $t$ by $W_9(R,t)$ (`P.M35410 67`, `P.M35410 70`, `P.M90018 67` and `P.M90018 72`). `w314679` then gives $N\le W_4(R,Y)$ for $Y=W_9(R,W_{16}(R,[k:\mathbb Q]))$ (`P.M35410 72` and `P.M90018 74–75`). Line 71 shows $Y\le W_{17}(R,[k:\mathbb Q])$. Line 73 gives $N\le W_{18}(R,[k:\mathbb Q])$. Both use the first clause of `w181703` (`P.M90018 60`).
+
+### From the auxiliary field to $d$
+
+`v844889` takes a field $k_1$ for the first variety and $k_2$ for the second (`P.M84879 51–52`). Each comes from `w907607`, with $[k_i:\mathbb Q]\le E(1,R)[K:\mathbb Q]$ (`P.M74162 33–35`). The field $k$ contains both. It satisfies $[k:\mathbb Q]\le([k_1:\mathbb Q][k_2:\mathbb Q])^2$ and carries a $c$ as above (`P.M84879 53` and `P.M90018 91–92`). With $[K:\mathbb Q]\le d$ this gives
+$$
+[k:\mathbb Q]\le\bigl(E(1,R)d\cdot E(1,R)d\bigr)^2\le W_2(R,d)
+$$
+(`P.M84879 59–61` and `P.M90018 62`). The first clause of `w181703` with indices $60,2,61$ gives $W_{60}(R,[k:\mathbb Q])\le W_{61}(R,d)$ (`P.M90018 60` and `P.M84879 59`). `v296077.mono` moves all eight fields, including `tor`, to the larger bound (`P.M35410 48–52` and `P.M84879 58`). This is the $X=W_{61}(R,d)$ used below.
+
+### Where the inputs are supplied
+
+`P.M29306 63` proves `w627975` from `w713147 : w023956` by `P.w313001`. Here `w023956` lists properties of `w603599` (`P.M90018 13–15`) and `w713147` is its proof (`P.M29306 58`). `P.M29306 64` applies `v233583` to obtain `w369628`. `P.M29306 67` takes `w804198` from `P.tor` (`P.M58824 96`). These fill the `key` and `tor` fields of `w926195 : w772755` (`P.M29306 109–110`). Then `w505831 w926195` is the first field of `w433116 : w130799` (`P.M29306 111–112`). The structure `w130799` lists the inputs of `P.M84879` (`P.M84879 12–32`). `v844889` uses it as `o.w502884` (`P.M84879 13` and `P.M84879 56`).
+
+### Source dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w911996` | `P.M74371 31–33` | `structure w911996 (Γ ι : Type) [Group Γ] [Fintype ι] [DecidableEq ι] where j : Matrix ι ι ℝ ρ : Γ →* Matrix ι ι w603599` | record of a complex structure and a Galois action |
+| `w603599` | `P.M74371 15–17` | `def w603599 : Subring (∀ N : ℕ+, ZMod N) := ⨅ (N : ℕ+) (N' : ℕ+) (h : (N : ℕ) ∣ N'), RingHom.eqLocus ...` | compatible residue sequences |
+| `Hom` | `P.M74371 47–48` | `def Hom (Δ : Subgroup Γ) : AddSubgroup (Matrix κ ι ℤ) where carrier := {a \| v930430 ℝ a * L.j = L'.j * v930430 ℝ a ∧ ∀ s ∈ Δ, v930430 w603599 a * L.ρ s = L'.ρ s * v930430 w603599 a}` | integral intertwiners on $\Delta$ |
+| `v930430` | `P.M74371 22` | `abbrev v930430 (R : Type) [Ring R] (a : Matrix κ ι ℤ) : Matrix κ ι R := a.map (Int.cast : ℤ → R)` | entrywise cast of an integral matrix |
+| `w310676` | `P.M74371 55` | `def w310676 (a : Matrix κ ι ℤ) (δ : ℕ) : Prop := 0 < δ ∧ ∃ a' : Matrix ι κ ℤ, a' * a = δ • 1` | left inverse up to a positive integer |
+| `w571054` | `P.M74371 56` | `def w571054 : Prop := Fintype.card ι = Fintype.card κ ∧ ∃ T ∈ Hom L L' ⊤, ∃ δ, w310676 T δ` | $L$ is isogenous to $L'$ |
+| `Proj` | `P.M74371 61` | `def Proj (U : AddSubgroup (Matrix ι ι ℤ)) (N : ℕ) : Prop := 0 < N ∧ ∀ x, ∃ y ∈ U, ∀ z ∈ U, ((N • x - y) * z).trace = 0` | projection with multiplier $N$ for the trace pairing |
+| `v359527` | `P.M74371 62` | `def v359527 (Δ : Subgroup Γ) (X : ℕ) : Prop := ∀ L₁ : w911996 Γ ι, w571054 L₁ L → ∃ N ≤ X, Proj (Hom L₁ L₁ Δ) N` | multiplier at most $X$ on every isogenous record with the same index type |
+| `Stab` | `P.M74371 66` | `def Stab (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) : Prop := ∀ s, ∀ p ∈ H, w293067 n (L.ρ s) *ᵥ p ∈ H` | $H$ is stable under $\rho$ mod $n$ |
+| `w646443` | `P.M74371 67–68` | `def w646443 (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (x : Matrix ι ι ℤ) : Prop := ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H → ∃ m' : ι → ℤ, (fun i => (m' i : ZMod n)) ∈ H ∧ x *ᵥ m = (n : ℕ) • m'` | $x\Lambda\subseteq n\Lambda$ |
+| `w614323` | `P.M74371 69–70` | `def w614323 (Δ : Subgroup Γ) (X : ℕ) : Prop := ∀ n H, Stab L n H → ∃ N, 0 < N ∧ N ≤ X ∧ ∀ x, w646443 n H x → ∃ y ∈ Hom L L Δ, w646443 n H y ∧ ∀ z ∈ Hom L L Δ, ((N • x - y) * z).trace = 0` | lattice projection with $N\le X$ at every level |
+| `w627975` | `P.M90018 27–28` | `def w627975 : Prop := One fun {Γ ι} _ _ _ L => ∀ n H, Stab L n H → ∃ L₁ : w911996 Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤, T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧ ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H ↔ ∃ q, m = T *ᵥ q` | lattice presentation $\Lambda=T\mathbb Z^\iota$ |
+| `w369628` | `P.M90018 29` | `def w369628 : Prop := One fun L => ∀ Δ X, v359527 L Δ X → w614323 L Δ X` | isogenous projections give lattice projections |
+| `v233583` | `P.M98369 31` | `theorem w872523.P.v233583 (hS : w627975) : w369628 := by` | the transport argument |
+| `w313001` | `P.M10388 129` | `theorem w872523.P.w313001 (w208075 : w872523.w023956) : w872523.w627975 := ...` | proof of the lattice presentation |
+| `v078602` | `P.M74371 38` | `def w911996.v078602 : w911996 Γ (ι ⊕ κ) := ⟨fromBlocks L.j 0 0 L'.j, ⟨⟨fun s => fromBlocks (L.ρ s) 0 0 (L'.ρ s), ...` | block diagonal sum |
+| `v663963` | `P.M74371 43` | `def w911996.v663963 (r : Γ' →* Γ) : w911996 Γ' ι := ⟨L.j, L.ρ.comp r⟩` | restriction along $r$ |
+| `w199037` | `P.M74371 44` | `def w911996.w199037 (c : Γ →* Γ) : w911996 Γ ι := ⟨-L.j, L.ρ.comp c⟩` | conjugate record |
+| `w708695` | `P.M74371 45` | `def w911996.w708695 (j : Matrix ι ι ℝ) : w911996 Unit ι := ⟨j, 1⟩` | complex structure alone |
+| `w323364` | `P.M35410 53` | `theorem w323364 : Hom L L' ⊥ = Hom (.w708695 L.j) (.w708695 L'.j) ⊥ := by` | at $\Delta=\bot$ only $j$ matters |
+| `v601406` | `P.M74371 57–58` | `def v601406 (χ : Γ → w603599) (L : w911996 Γ ι) (E : Matrix ι ι ℤ) : Prop := L.j * L.j = -1 ∧ ...` | its first clause is $J^2=-1$ |
+| `w293067` | `P.M74371 23` | `def w293067 (n : ℕ+) (u : Matrix κ ι w603599) : Matrix κ ι (ZMod n) := u.map fun x => x.1 n` | reduction mod $n$ |
+| `w704041` | `P.M74371 59` | `def w704041 (χ : Γ → w603599) (L : w911996 Γ ι) : Prop := ∃ E, v601406 χ L E` | some `v601406` witness exists |
+| `w767388` | `P.M74371 103–106` | `structure w767388 (k : w870640) (r : w409063 k →* Γ) (χ : Γ → w603599) (L : w911996 Γ ι) : Prop where w455305 : w704041 χ L ... w083164 : w704268 k (L.v663963 r)` | hypotheses on each variety's record |
+| `One`, `v033979` | `P.M74371 117–121` | `def One (P : ∀ {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι], w911996 Γ ι → Prop) : Prop := ...` | quantify over all groups, index types and records |
+| `w704268` | `P.M74371 91–94` | `def w704268 (k : w870640) (L : w911996 (w409063 k) ι) : Prop := ∃ (h : ℕ) ... h = 4 * Fintype.card ι ∧ ...` | realisation property over $k$, used through its closure fields |
+| `w409063` | `P.M74371 88` | `def w409063 (k : w870640) : Subgroup (RingAut ℂ) := fixingSubgroup (RingAut ℂ) (k : Set ℂ)` | automorphisms of $\mathbb C$ fixing $k$ |
+| `w357444` | `P.M74371 100` | `def w357444 {k : w870640} (c : w409063 k →* w409063 k) : Prop := ∀ σ z, (c σ).1 z = starRingEnd ℂ (σ.1 (starRingEnd ℂ z))` | $c(s)=\mathrm{conj}\circ s\circ\mathrm{conj}$ |
+| `v261831` | `P.M74371 85–86` | `def v261831 (c : Γ →* Γ) (X : ℕ) : Prop := ∀ n : ℕ+, ∃ N, 0 < N ∧ N ≤ X ∧ ∀ p : ι → ZMod n, (∀ s, w293067 n (L.ρ (c s)) *ᵥ p = w293067 n (L.ρ s) *ᵥ p) → N • p = 0` | the matrix assertion |
+| `v296077` | `P.M74371 107–115` | `structure v296077 {k : w870640} (r : w409063 k →* Γ) (c : w409063 k →* w409063 k) (X : ℕ) : Prop where ... tor : v261831 (L.v663963 r) c X` | eight bounded conclusions, `tor` last |
+| `w804198` | `P.M90018 32` | `def w804198 : Prop := One fun L => ∀ c X, L.j * L.j = -1 → w614323 (L.v078602 (L.w199037 c)) ⊥ X → v261831 L c X` | statement proved by `P.tor` |
+| `P.tor` | `P.M58824 96` | `theorem w872523.P.tor : w872523.w804198 := by` | the trace argument of the previous section |
+| `w772755` | `P.M35410 10–30` | `structure w772755 : Prop where ... key : w369628 ... tor : w804198 ... num : w181703 ...` | twenty input statements |
+| `w836032` | `P.M90018 94–96` | `def w836032 : Prop := v033979 fun {Γ ι κ} _ _ _ _ _ L L' => ∀ (g R : ℕ) (k : w870640) (r : w409063 k →* Γ) c χ, card ι ≤ 2 * g → ... → v296077 L L' r c (w857491 60 R (finrank ℚ k))` | all eight conclusions at $W_{60}(R,[k:\mathbb Q])$ |
+| `w505831` | `P.M35410 98` | `theorem w505831 (o : w772755) : w836032 := by` | the doubled-record argument |
+| `v537254` | `P.M35410 64–65` | `theorem v537254 {L : w911996 (w409063 k) ι} (l : 4 * card ι ≤ h) (m : w704268 k L) : (∃ N ≤ w857491 18 R (finrank ℚ k), Proj (Hom (.w708695 L.j) (.w708695 L.j) ⊥) N) ∧ ...` | projection for $j$ alone with $N\le W_{18}$ |
+| `w857491` | `P.M74371 18` | `def w857491 (k R X : ℕ) : ℕ := (X + 2) ^ w299695.E k R` | $W_k(R,X)$ |
+| `w181703` | `P.M90018 60–63` | `def w181703 : Prop := (∀ a b c R X Y, w524132 R → a < c → b < c → X ≤ w857491 b R Y → w857491 a R X ≤ w857491 c R Y) ∧` | composition rule for the $W_j$ |
+| `w030980` | `P.M90018 83–84` | `def w030980 : Prop := ∀ (k : w870640) ... w704268 k L → w704268 k L' → w704268 k (L.v078602 L')` | type of `w496204`: sums keep `w704268` |
+| `w014681` | `P.M90018 85–86` | `def w014681 : Prop := ∀ (k : w870640) (ι : Type) [Fintype ι] [DecidableEq ι] (L : w911996 (w409063 k) ι) c, w357444 c → w704268 k L → w704268 k (L.w199037 c)` | type of `w783170`: conjugation keeps `w704268` |
+| `w480319` | `P.M90018 87–88` | `def w480319 : Prop := ... (∀ L' : w911996 (w409063 k) κ, w571054 L' L → w704268 k L → w704268 k L') ∧ ...` | type of `w672774`: isogeny keeps `w704268` |
+| `w907607` | `P.M74162 33–35` | `def w907607 : Prop := ... ∃ k : w870640, FiniteDimensional ℚ k ∧ finrank ℚ k ≤ w299695.E 1 R * finrank ℚ K ∧ ...` | auxiliary field of degree at most $E(1,R)[K:\mathbb Q]$ |
+| `w663842` | `P.M90018 91–92` | `def w663842 : Prop := ∀ k₁ k₂ : w870640, FiniteDimensional ℚ k₁ → FiniteDimensional ℚ k₂ → ∃ k : w870640, k₁ ≤ k ∧ k₂ ≤ k ∧ FiniteDimensional ℚ k ∧ finrank ℚ k ≤ (finrank ℚ k₁ * finrank ℚ k₂) ^ 2 ∧ ∃ c : w409063 k →* w409063 k, w357444 c` | common field with a conjugation |
+| `v844889` | `P.M84879 47–49` | `theorem v844889 ... (l : finrank ℚ K ≤ d) ... : ∃ (k : w870640) (r : ...) (c : _), v949032 e r ∧ w357444 c ∧ v296077 Φ.L Φ'.L r c (w857491 61 R d)` | all eight conclusions at $W_{61}(R,d)$ |
+| `v296077.mono` | `P.M35410 48` | `theorem v296077.mono {c} (l : X ≤ Y) (p : v296077 L L' r c X) : v296077 L L' r c Y :=` | the bound can be raised |
+
+In `v844889`, $e$ is the fixed embedding, `Φ.L` and `Φ'.L` are the records of the two varieties (`P.M97374 32–33`), and `v949032 e r` is $e(r(s)x)=s(e(x))$ (`P.M97374 41`). The name `w870640` is the type of the field $k$, opened at `P.M74371 11`. The condition `w524132 R` is the first clause of `Sc` (`P.M74371 101`). Neither is unfolded here.
+
+This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` (`P.M98369 31–65`), the conjunct `tor` of `w505831` (`P.M35410 98–123`), the identity `w323364` (`P.M35410 53–55`), the exponent count in `v537254` (`P.M35410 71–73`), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and `P.M29306 109–112`). The cited inputs include `w023956` (`P.M29306 58`), `res`, `w455305` and `w831843` (`P.M84879 54–58`), and the statements behind `w627975` (`P.M10388 129`), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the definition of $L_1$ at `P.M10388 115–116`.
 
 ## Why the factorial disappears
 

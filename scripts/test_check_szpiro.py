@@ -112,6 +112,38 @@ class SzpiroTableTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             check_szpiro.excerpt_text(excerpt, "\n".join(lines))
 
+    def test_every_reading_file_is_compiled(self):
+        check_szpiro.check_compiled_files()
+        with patch.object(check_szpiro, "FILES", check_szpiro.FILES[:-1]):
+            with self.assertRaises(SystemExit):
+                check_szpiro.check_compiled_files()
+
+    def test_example_checks_are_not_demanded(self):
+        names = ["SzpiroRationals/CheckFromPublishedAbc.lean", "SzpiroRationals/CheckOther.lean",
+                 "SzpiroRationals/Basic.lean", "SzpiroRationals/Unlisted.lean"]
+        self.assertEqual(check_szpiro.uncompiled_files(names), ["SzpiroRationals/Unlisted.lean"])
+
+    def test_divisor_statement_excerpt_keeps_its_scope(self):
+        excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M22359")
+        lines = [""] * 86
+        lines[6] = "namespace w387988"
+        lines[8] = "open w351061 IsDedekindDomain NumberField Real Module"
+        lines[84] = "def w307547 : Prop :="
+        lines[85] = "  ∀ k n : ℕ, 1 ≤ k → True"
+        text = check_szpiro.excerpt_text(excerpt, "\n".join(lines))
+        self.assertIn("def w307547 : Prop :=", text)
+        self.assertTrue(text.rstrip().endswith("end w387988"))
+        lines[8] = "open w351061 Real"
+        with self.assertRaises(SystemExit):
+            check_szpiro.excerpt_text(excerpt, "\n".join(lines))
+
+    def test_tamagawa_sources_are_replayed(self):
+        """Lines 24–41 of P.M47790 are an excerpt, and P.M47223 is replayed whole and complete."""
+        excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M47790")
+        self.assertIn((24, 41), excerpt["ranges"])
+        self.assertIn("P.M47223", check_szpiro.COMPLETE)
+        self.assertIn("P.M47223", check_szpiro.LATE_MODULES)
+
     def test_constructors_use_reading_names(self):
         text = check_szpiro.rename_constructors(
             "  | w316087 n => max n 1\n  | .w401001 0 => p\nκ ≠ .w316087 n\nw594332.w514445")

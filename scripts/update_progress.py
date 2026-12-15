@@ -1,10 +1,11 @@
-"""Refresh the teaching progress bar, counts and review links from the verification ledger."""
+"""Refresh statement and teaching progress bars, counts and review links from the verification ledger."""
 from pathlib import Path
 import re
 
 import verification
 
 BAR = Path(".github/teaching-progress.svg")
+STATEMENT_BAR = Path(".github/statement-progress.svg")
 
 
 def bar(checked, total, description="whole-file teaching translations checked"):
@@ -27,13 +28,23 @@ def entry_table(targets, checks):
     return "\n".join(rows) + "\n"
 
 
-def entry_summary(targets, checks):
+def statement_counts(targets, checks):
     by_statement = {}
     for key, target in targets.items():
         by_statement.setdefault(target.statement, set()).add(key)
     complete = sum(parts <= checks.keys() for parts in by_statement.values())
-    return (f"**Entry checks** · [{len(checks)} of {len(targets)} entries](EntryPoints/README.md#results)"
-            f" checked against the published claims in Lean. All parts checked for {complete} of {len(by_statement)} statements.")
+    return complete, len(by_statement)
+
+
+def statement_bar(targets, checks):
+    complete, total = statement_counts(targets, checks)
+    return bar(complete, total, "published statements with every part checked")
+
+
+def entry_summary(targets, checks):
+    complete, total = statement_counts(targets, checks)
+    return (f"**Entry checks** · **{complete} of {total} statements** checked in full · "
+            f"[{len(checks)} of {len(targets)} entries](EntryPoints/README.md#results)")
 
 
 def main():
@@ -76,6 +87,7 @@ def main():
             text = re.sub(r"[\d,]+ " + label, f"{value:,} {label}", text)
         file.write_text(text)
     BAR.write_text(bar(verified, total))
+    STATEMENT_BAR.write_text(statement_bar(targets, checks))
 
 
 if __name__ == "__main__":

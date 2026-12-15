@@ -220,12 +220,21 @@ The replay uses one specialization of a polymorphic sum and two changes
 of argument order. Five inequalities in P.M30612 and P.M19065 hold
 without the source’s number field instance. The checker applies them
 with that hypothesis back in scope to match the original types.
-These modules supply inputs and reductions. The
-[public theorem](EffectiveSubspace/Reduction.lean#L121) still assumes
-the core implication from the auxiliary and power-series estimates.
-The [minor ideal branch](EffectiveSubspace/EliminationWittLift.lean#L1805)
-also takes a general elimination theorem as input. Neither conditional
-assembly counts as a complete source module here.
+
+The [first reduction](EffectiveSubspace/Reduction.lean#L121) isolates the
+implication from the auxiliary and power-series estimates to the core bound.
+The [assembly](EffectiveSubspace/Assembly.lean#L569-L603) proves that implication
+using elimination and uniform prime selection. The [teaching theorem](EffectiveSubspace.lean#L79-L85)
+supplies elimination, leaving only uniform prime selection as a hypothesis.
+The [combined proof](Notes/SharedSelection/Check.lean#L49-L77) supplies that
+hypothesis from the renamed library. Lean checked all three published
+statements and [audited the axioms](Notes/SharedSelection/Check.lean#L81-L92).
+
+The implementation build and axiom audit cover the new branches. The
+[comparison script](scripts/check_subspace.py) also checks 130 selected types
+and 94 definition values against project 11. Those comparisons overlap the
+whole-module checks above. A successful build alone adds no whole-module
+comparisons to the ledger.
 
 | Source | What to look for in the proof |
 | --- | --- |
@@ -2209,15 +2218,18 @@ The `abc-power-filtrations` replay compares all ten theorem types in archive P.M
 
 ## Minimal Weierstrass equations over the rationals
 
-The [project 10 comparison](data/szpiro-rationals.tsv) covers six complete
-modules and excerpts from the supporting files. It compares 67 declaration
-types and 33 definition values. The remaining row checks the Kodaira type
+The [project 10 comparison](data/szpiro-rationals.tsv) covers seven complete
+modules and excerpts from the supporting files. It compares 81 declaration
+types and 39 definition values. The remaining row checks the Kodaira type
 and the order and signatures of all eight constructors.
 
 [The published rational abc proof](SzpiroRationals/README.md#use-the-published-abc-proof)
 supplies the estimate with the weighted radical. The [conductor comparison](SzpiroRationals/README.md#the-conductor-comparison)
 uses three local hypotheses. Their proofs by Tate’s algorithm and the
 identification with the conductor in the published statement are separate steps.
+The [Tamagawa product estimate](SzpiroRationals/TamagawaBound.lean#L74) also
+assumes that the product is bounded by the divisor count of the absolute
+discriminant. The divisor count estimate itself is unconditional.
 
 | Source | What to look for in the proof |
 | --- | --- |
@@ -2227,6 +2239,7 @@ identification with the conductor in the published statement are separate steps.
 | project-10/P.M63382 | [The maximal scale](SzpiroRationals/InvariantBound.lean#L75-L135). A prime dividing the reduced pair to orders at least four and six would enlarge the chosen scale. This proves primitivity. The identity $c₄^3-c₆^2=1728Δ$ then lets the same bound control all three invariants. |
 | project-10/P.M15595 | [Local exponents](SzpiroRationals/ExponentBounds.lean#L72). A change with unit 1 fixes both invariants. For type I the exact valuation distinguishes good from multiplicative reduction. For other types the assumed additive bound and Ogg formula put the exponent between 2 and 2 plus the valuation of 1728. The proof assumes the local normal form, the additive bound and the Ogg formula. |
 | project-10/P.M93117 | [The global product](SzpiroRationals/ConductorComparison.lean#L102). The exponent vanishes off the prime divisors of the discriminant, so the conductor is a finite product. Each local weight is at most the exponent, and any excess divides the corresponding prime power in 1728. This gives both divisibilities for a globally minimal model with nonzero discriminant. |
+| project-10/P.M47223 | [Counting divisors](SzpiroRationals/DivisorCount.lean#L66-L135). A prime power $p^e$ contributes $e+1$ divisors. For $p \ge 2^k$, this is at most $p^{e/k}$. Each smaller prime costs at most one extra factor $2k$. There are at most $2^k$ such primes, giving the bound $(2k)^{2^k} n^{1/k}$ for $k \ge 1$. |
 
 ## Operator rank on the valued space
 

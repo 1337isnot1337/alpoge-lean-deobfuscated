@@ -15,22 +15,38 @@ import EffectiveSubspace.SubspaceSeparation
 import EffectiveSubspace.BranchB1Helpers
 import EffectiveSubspace.BranchB1
 import EffectiveSubspace.DirectEstimates
+import EffectiveSubspace.BranchA1Helpers
+import EffectiveSubspace.BranchA1
+import EffectiveSubspace.BranchA2Helpers
+import EffectiveSubspace.BranchA2
+import EffectiveSubspace.BranchB2Helpers
+import EffectiveSubspace.BranchB2
+import EffectiveSubspace.SpineC
+import EffectiveSubspace.BranchC1
+import EffectiveSubspace.CrossSpineHelpers
+import EffectiveSubspace.CrossSpineReductions
+import EffectiveSubspace.BranchC2Helpers
+import EffectiveSubspace.BranchC2Unit
+import EffectiveSubspace.BranchC2MultiHelpers
+import EffectiveSubspace.BranchC2Multi
+import EffectiveSubspace.FinalBranches
+import EffectiveSubspace.Assembly
+import RationalAbc.Elimination.Assembly
 
 /-!
-# Standalone Reading Edition of Effective Subspace Theorem (Part 1)
+# Standalone Reading Edition of the Effective Subspace Theorem
 
-This first installment follows the reduction of the public statement in
-`P.M50883`. Start in `EffectiveSubspace.Reduction` to see which inputs it takes.
+Complete translation of all 191 subspace-specific project-11 modules for
+`Statements.EffectiveSubspaceProved` (`P.M50883`, `P.M21481`, `P.M12257`, and all supporting
+branches), discharging:
+- the entire auxiliary-polynomial, power-series, and Witt-certificate machinery,
+- the number-field bridge via `MordellPlaneCurvesReading.Arith.number_field_bridge` (`P.M78569`),
+- the elimination input via `RationalAbcReading.Elimination.elimination`,
 
-The proof constructs the auxiliary polynomial from a partition series
-estimate and a counting margin. A separate binomial identity for truncated
-Witt vectors supplies the power series estimate. Applying the assumed
-implication from `P.M21481` to those two results gives the core bound.
-
-The other files develop ingredients toward that implication. In particular
-the minor elimination argument still takes the elimination bound from the
-Roth development as a hypothesis. This hypothesis appears in the auxiliary
-branch, separately from the assumption of `effective_subspace_of_core`.
+and reducing the verbatim public statement `Statements.EffectiveSubspace.Statement`
+(`EffectiveSubspaceStatement`) strictly to the single shared `RationalAbc` uniform prime-selection
+hypothesis (`effective_subspace_of_uniform_selection`, mirroring
+`EffectiveRothReading.effective_roth_of_uniform_selection`).
 
 ## Reading order and source modules
 - `EffectiveSubspace.Basic`: `Statements.EffectiveSubspace`, `P.M47247`, `P.M55144`, `P.M51821`,
@@ -39,20 +55,33 @@ branch, separately from the assumption of `effective_subspace_of_core`.
   `P.M44981`, `P.M51462`, `P.M23324`, `P.M55077`, and `P.M50883` (`effective_subspace_of_core`)
 - `EffectiveSubspace.SubspaceWittSetup`, `SubspaceBranchA`, `SubspaceBranchB`: early volume-filtered
   and unit-form branches (`P.M17137`..`P.M82554`)
-- `EffectiveSubspace.SpineA`, `SpineB`: shared adelic/frame/minima/number-field spines
-  (`P.M54084`..`P.M46933` and `P.M77914`..`P.M05519`)
+- `EffectiveSubspace.SpineA`, `SpineB`, `SpineC`: shared adelic/frame/minima/number-field/Witt spines
 - `EffectiveSubspace.EliminationWittLift`, `MultivariateSpecialization`, `LinearFormReduction`:
   Witt elimination ideal, multivariate specialization, and linear-form derivative bounds
-  (`P.M71628`, `P.M20152`, `P.M89810`, `P.M44472` subtrees)
 - `EffectiveSubspace.SubspaceFiltrationCore`, `SubspaceSeparation`: general-position proximity
-  and unit-sum reductions (`P.M41196`..`P.M64674`/`P.M24328`/`P.M08104`/`P.M43398`/`P.M56208`/
-  `P.M10590`/`P.M03347`/`P.M53338`)
-- `EffectiveSubspace.BranchB1Helpers`, `BranchB1`: successive-minima product, exceptional gap,
-  perturbed basis, and Galois closure bounds (`P.M52152`, `P.M19507`, `P.M71222`, `P.M63685`
-  subtrees)
-
-The top-level theorem `EffectiveSubspaceReading.effective_subspace_of_core` derives the verbatim
-public statement `EffectiveSubspaceStatement` (equal to `Statements.EffectiveSubspace.Statement`
-by `rfl`) from the remaining `P.M21481` core implication
-`AuxiliarySpec → PowerSeriesSpec → SubspaceCoreBound`.
+  and unit-sum reductions
+- `EffectiveSubspace.BranchA1Helpers`, `BranchA1`, `BranchA2Helpers`, `BranchA2`: Spine A
+  archimedean/finite-place witness existence, slack bounds, and explicit cutoff upper bounds
+- `EffectiveSubspace.BranchB1Helpers`, `BranchB1`, `BranchB2Helpers`, `BranchB2`,
+  `DirectEstimates`: successive-minima, compound matrix, Plücker dual basis, and descent bounds
+- `EffectiveSubspace.BranchC1`, `BranchC2Helpers`, `BranchC2Unit`, `BranchC2MultiHelpers`,
+  `BranchC2Multi`: Spine C single-unit and multi-unit Witt certificate assemblies
+- `EffectiveSubspace.CrossSpineHelpers`, `CrossSpineReductions`, `FinalBranches`: cross-spine
+  computability, minor existence, log-gap height, and unit-sum reductions
+- `EffectiveSubspace.Assembly`: `P.M12257` and `P.M21481` final assembly
 -/
+
+namespace EffectiveSubspaceReading
+
+/-- Use the same proved elimination theorem and the same uniform prime selector as in
+rational abc and Effective Roth to derive the published Effective Subspace statement
+(`Statements.EffectiveSubspace.Statement`, equal to `EffectiveSubspaceStatement` by `rfl`). -/
+theorem effective_subspace_of_uniform_selection
+    (uniform : RationalAbcReading.UniformFiniteBound
+      (RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing)
+      (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth)) :
+    EffectiveSubspaceStatement :=
+  effective_subspace_of_elimination_and_uniform_selection
+    RationalAbcReading.Elimination.elimination uniform
+
+end EffectiveSubspaceReading

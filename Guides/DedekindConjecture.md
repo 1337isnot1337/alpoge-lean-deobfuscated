@@ -69,17 +69,118 @@ These are functions on $H\backslash G$. Right translation preserves the space be
 
 ### Why a fixed coset must vanish
 
-`w807072` (`P.M15249 31–55`) constructs $Y/U$ for stable subspaces $U\subseteq Y$ and computes its character by subtracting traces.
-Suppose every fixed vector in $Y$ lies in $U$. A fixed **class** $[y]$ need not come with a fixed representative.
-`P.M15249 56–81` solves this by averaging
+The passage is theorem `w807072` in `P.M15249 31–81`.
+Its first half constructs the quotient character (`P.M15249 31–55`).
+Its second half proves that the invariant space vanishes (`P.M15249 56–81`).
 
-$$
-v=\frac{1}{\#G}\sum_{g\in G} R_g y.
-$$
+The statement is (`P.M15249 31–38`):
 
-Translation permutes the summands, so $v$ is fixed and belongs to $U$.
-In the quotient every term represents the same class $[y]$, hence $[v]=[y]$. But $[v]=0$.
-This explains why the invariant dimension is zero in both applications.
+```lean
+theorem w807072 {G : Type*} [Group G] [Fintype G] {X : Type} [AddCommGroup X]
+    [Module ℂ X] [FiniteDimensional ℂ X] (ρ : Representation ℂ G X) (U Y : Submodule ℂ X)
+    (hUY : U ≤ Y) (hU : ∀ g, ∀ x ∈ U, ρ g x ∈ U) (hY : ∀ g, ∀ x ∈ Y, ρ g x ∈ Y)
+    (hinv : ∀ y ∈ Y, (∀ g, ρ g y = y) → y ∈ U) :
+    ∃ (W : Type) (_ : AddCommGroup W) (_ : Module ℂ W) (_ : FiniteDimensional ℂ W)
+      (ρ' : Representation ℂ G W),
+      (∀ g, ρ'.character g = w800957 Y (ρ g) - w800957 U (ρ g)) ∧
+        Module.finrank ℂ ρ'.invariants = 0 := by
+```
+
+No hypothesis is added or dropped.
+The source assumes that $X$ is finite-dimensional.
+It keeps the stability of $U$ and the stability of $Y$ as separate hypotheses.
+The hypothesis `hinv` quantifies over every vector of $Y$ fixed by every $g$.
+The conclusion chooses $W$, then its additive group, module and finite-dimensionality instances, and only then the representation $\rho'$.
+
+Both traces are instances of `w800957`, which returns the trace on a stable subspace and $0$ otherwise (`P.M70825 34–35`).
+
+| Identifier | Archive lines | Lean excerpt or abbreviated form | Meaning |
+| --- | --- | --- | --- |
+| `w807072` | `P.M15249 31–38` | `theorem w807072 ... : ∃ (W : Type) ... (ρ' : Representation ℂ G W), (∀ g, ρ'.character g = w800957 Y (ρ g) - w800957 U (ρ g)) ∧ Module.finrank ℂ ρ'.invariants = 0` | quotient character with no invariants |
+| `w099778` | `P.M15249 14–18` | `def w099778 ... (hY : ∀ g, ∀ x ∈ Y, ρ g x ∈ Y) : Representation ℂ G Y` | restriction of $\rho$ to a stable subspace |
+| `w468125` | `P.M15249 20–25` | `def w468125 ... (hU : ∀ g, U ≤ U.comap (σ g)) : Representation ℂ G (Y ⧸ U)` | quotient representation |
+| `w800957` | `P.M70825 34–35` | `def w800957 (U : Submodule ℂ X) (f : X →ₗ[ℂ] X) : ℂ := if h : ∀ x ∈ U, f x ∈ U then LinearMap.trace ℂ U (f.restrict h) else 0` | trace on a stable subspace |
+| `w238218` | `P.M05420 12–15` | `LinearMap.trace ℂ X f = LinearMap.trace ℂ U (f.restrict hU) + LinearMap.trace ℂ (X ⧸ U) (U.mapQ U f hU)` | trace split along a stable subspace |
+| `w372342` | `P.M15249 42` | `∀ g, U' ≤ U'.comap (σ g)` | stability of `U.comap Y.subtype` |
+| `w592256` | `P.M15249 45` | `w238218 (σ g) U' (w372342 g)` | the trace split applied to $\sigma(g)$ |
+| `w757708` | `P.M15249 46–49` | `LinearMap.trace ℂ U ((ρ g).restrict (hU g)) = LinearMap.trace ℂ U' ((σ g).restrict (w372342 g))` | the two stable-subspace traces agree |
+| `w149527` | `P.M15249 51` | `LinearMap.trace ℂ Y ((ρ g).restrict (hY g)) = LinearMap.trace ℂ Y (σ g)` | definitional equality |
+| `w573381` | `P.M15249 63` | `set v : X := (Fintype.card G : ℂ)⁻¹ • ∑ g, ρ g (y : X) with w573381` | defining equation of the averaged vector $v$ |
+| `w482259` | `P.M15249 64` | `v ∈ Y` | the average lies in $Y$ |
+| `w660710` | `P.M15249 65–69` | `∀ h, ρ h v = v` | the average is fixed |
+| `w961853` | `P.M15249 71–72` | `(Submodule.Quotient.mk (⟨v, w482259⟩ : Y) : Y ⧸ U') = 0` | the averaged class vanishes |
+| `w120694` | `P.M15249 73–75` | `(⟨v, w482259⟩ : Y) = (Fintype.card G : ℂ)⁻¹ • ∑ g, σ g y` | the average computed inside $Y$ |
+| `w062960` | `P.M15249 76–77` | `∀ g, (Submodule.Quotient.mk (σ g y) : Y ⧸ U') = Submodule.Quotient.mk y` | the class of $y$ is fixed |
+
+#### Passage 1: the quotient character (`P.M15249 31–55`)
+
+1. Restrict $\rho$ to $Y$ by `w099778 ρ Y hY` and call the restriction $\sigma$ (`P.M15249 40`).
+   Define $U'=U.\mathrm{comap}\;Y.\mathrm{subtype}$ (`P.M15249 41`).
+2. Stability of $U$ gives $U'\le U'.\mathrm{comap}\;\sigma(g)$ for every $g$.
+   This is `w372342` (`P.M15249 42`).
+3. The witness space is $W=Y\mathbin{/}U'$ with its inferred instances.
+   The witness representation is `w468125 σ U' w372342` (`P.M15249 43`).
+4. Apply `w238218` (`P.M05420 12–15`) to $\sigma(g)$, $U'$ and `w372342 g` (`P.M15249 42`).
+   The resulting instance `w592256` (`P.M15249 45`) gives
+
+   $$
+   \operatorname{tr}_Y(\sigma(g))
+   =\operatorname{tr}_{U'}\bigl(\sigma(g)|_{U'}\bigr)
+   +\operatorname{tr}_{Y/U'}\bigl(\overline{\sigma(g)}\bigr).
+   $$
+
+5. Since $U\le Y$, `Submodule.comapSubtypeEquivOfLe hUY` identifies $U'$ with $U$.
+   `w757708` uses `LinearMap.trace_conj'` to identify the trace on $U$ with the trace on $U'$ (`P.M15249 46–49`).
+6. The two `w800957` terms are unfolded with `dif_pos` at the stability proofs `hY g` and `hU g`, and `w757708` is rewritten in (`P.M15249 50`).
+7. `w149527` (`P.M15249 51`) is the definitional equality between the trace of the restricted operator and the trace of $\sigma(g)$.
+   Rewriting it and `w592256`, simplifying `Representation.character`, and normalizing the resulting ring expression closes the character identity by `rfl` (`P.M15249 52–55`).
+   The proved identity is
+
+   $$
+   \chi_{\rho'}(g)=\operatorname{tr}_Y\bigl(\rho(g)|_Y\bigr)-\operatorname{tr}_U\bigl(\rho(g)|_U\bigr).
+   $$
+
+#### Passage 2: the invariant space vanishes (`P.M15249 56–81`)
+
+1. Rewrite the zero-dimensional goal as equality of the invariant submodule with $\bot$, then as elimination of every invariant vector.
+   For $w$ in the invariant submodule, `hw'` unpacks fixedness under every quotient operator (`P.M15249 57–60`).
+2. Choose $y\in Y$ with $w=[y]$ by `Submodule.Quotient.mk_surjective` (`P.M15249 61`).
+3. The complex cast of $\#G$ is nonzero by `Nat.cast_ne_zero` and `Fintype.card_ne_zero` (`hc`, `P.M15249 62`).
+   This nonzero hypothesis is what later allows `inv_mul_cancel₀`.
+4. Set $v$ to the average, with defining equation `w573381` (`P.M15249 63`):
+
+   $$
+   v=\frac{1}{\#G}\sum_{g\in G}\rho(g)y.
+   $$
+
+   Each summand $\rho(g)y$ lies in $Y$ by `hY`.
+   Hence `w482259` shows $v\in Y$, since $Y$ is closed under sums and scalar multiplication (`P.M15249 64`).
+5. Reindexing the finite sum by left multiplication by $h$ gives $\rho(h)v=v$ for every $h$.
+   This is `w660710` (`P.M15249 65–69`).
+   Hence `hinv` applies, so $v\in U$ (`hvU`, `P.M15249 70`).
+6. Since $v\in U$, the class of $\langle v,w482259\rangle$ in $Y\mathbin{/}U'$ is zero.
+   This is `w961853` (`P.M15249 71–72`).
+7. Inside $Y$, the same average is $(\#G)^{-1}\sum_g\sigma(g)y$ (`w120694`, `P.M15249 73–75`).
+   Invariance of $w$ gives $[\sigma(g)y]=[y]$ for every $g$ (`w062960`, `P.M15249 76–77`).
+8. Substitute `w120694` (`P.M15249 73–75`) into `w961853` (`P.M15249 71–72`) and push the quotient map through the scalar sum.
+   Using `w062960` (`P.M15249 76–77`), `Finset.sum_const` and `Finset.card_univ` gives $(\#G)^{-1}\cdot(\#G\cdot[y])=0$, where the inner scalar is a natural number (`P.M15249 78–79`).
+   `Nat.cast_smul_eq_nsmul` turns it into a complex scalar and `smul_smul` gives $((\#G)^{-1}\cdot\#G)\cdot[y]=0$.
+   Cancellation by `inv_mul_cancel₀ hc` and `one_smul` leaves $[y]=0$ (`P.M15249 80`).
+9. Since $w=[y]$, this proves $w=0$ (`P.M15249 81`).
+
+A fixed **class** $[y]$ may have a representative $y$ that moves under the group action.
+The average $v$ is a genuine fixed vector with $[v]=[y]$, so `hinv` applies to it.
+
+**Traced and cited inputs.** The statement and the local proof steps above are traced directly in `P.M15249 31–81`.
+The project-local theorem `w238218` is cited at `P.M15249 45`.
+Its statement is read at `P.M05420 12–15`.
+Its proof is summarized, not traced line by line. It chooses bases of $U$ and $X\mathbin{/}U$, uses `Module.Basis.sumQuot`, and compares matrix traces (`P.M05420 16–32`).
+The definitions `w099778` and `w468125` are read at `P.M15249 14–25`.
+The project-local definition `w800957` is read at `P.M70825 34–35`. It is unfolded, not used as a hidden proof input.
+
+**Unexpanded external names.** The proof also uses standard Mathlib lemmas about traces, quotient modules, finite sums and scalar cancellation.
+They include `LinearMap.trace_conj'`, `Submodule.comapSubtypeEquivOfLe`, `Representation.character`, `Representation.mem_invariants`, `Submodule.finrank_eq_zero`, `eq_bot_iff`, `Submodule.mem_bot`, `Submodule.Quotient.mk_surjective`, `Nat.cast_ne_zero`, `Fintype.card_ne_zero`, `Submodule.Quotient.mk_eq_zero`, `Equiv.sum_comp`, `Equiv.mulLeft`, `Finset.sum_const`, `Finset.card_univ`, `Nat.cast_smul_eq_nsmul`, `smul_smul`, `inv_mul_cancel₀` and `one_smul`.
+They are cited as black-box rewriting inputs and are not expanded here.
 
 ## C. The quotient of two zeta functions
 
@@ -306,5 +407,5 @@ All numbered modules here are in `Arithmetic_part12of14.tar.gz`. With the archiv
 python3 scripts/inventory.py --read . project-zeros P.M13345 | cat -n
 ```
 
-A useful next translation is `P.M15249 31–81`. Preserve the distinction between a fixed vector and a fixed class.
+The quotient passage `P.M15249 31–81` is translated in the section on fixed cosets above.
 The regrouping in `P.M62316 82–175`, including ramified primes, is translated in the passage above.

@@ -3,19 +3,21 @@ import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.Certificates
 import EffectiveRoth
+import EffectiveSubspace
 import Statements.AbcInequalityRationals
 import Statements.EffectiveRoth
+import Statements.EffectiveSubspace
 import P.PrimeSelection.P.PrimeSelectionAndExplicitAbcBounds
 import P.PrimeSelection.A.AuxiliaryHeightEstimateAssembly
 import P.Arithmetic.P.PrimeParameterLiftFamily
 import Lean.Util.CollectAxioms
 
 /-!
-# One prime-selection bound for two teaching proofs
+# One prime-selection bound for three teaching proofs
 
 The three imports from the reading library supply a local estimate,
 a construction of lifts and the argument combining them. The final steps below use
-the teaching proofs and have the types published in the two statement files.
+the teaching proofs and have the types published in the three statement files.
 -/
 
 set_option autoImplicit false
@@ -42,7 +44,7 @@ theorem envelope_eq :
 theorem growth_eq :
     ArithmeticCore.PrimeBounds.explicitGrowth = explicitGrowth := rfl
 
-/-- Both arguments need a prime avoiding the same terminal vanishing
+/-- All three arguments need a prime avoiding the same terminal vanishing
 condition, with the growth bound fixed before choosing the finite sets. -/
 theorem select :
     UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing)
@@ -69,6 +71,11 @@ theorem rational_abc : AbcInequalityRationals.Statement := both_bounds.1
 theorem effective_roth : EffectiveRoth.Statement :=
   EffectiveRothReading.effective_roth_of_uniform_selection select
 
+/-- The number-field argument also uses the same selection bound.
+Its assembly supplies elimination and the auxiliary polynomial internally. -/
+theorem effective_subspace : EffectiveSubspace.Statement :=
+  EffectiveSubspaceReading.effective_subspace_of_uniform_selection select
+
 end SharedSelection
 
 open Lean in
@@ -77,7 +84,8 @@ run_cmd do
   for name in [``SharedSelection.uniform_eq, ``SharedSelection.prime_eq,
       ``SharedSelection.envelope_eq, ``SharedSelection.growth_eq,
       ``SharedSelection.select, ``SharedSelection.both_bounds,
-      ``SharedSelection.rational_abc, ``SharedSelection.effective_roth] do
+      ``SharedSelection.rational_abc, ``SharedSelection.effective_roth,
+      ``SharedSelection.effective_subspace] do
     let axioms ← collectAxioms name
     unless axioms.all (allowed.contains ·) do
       throwError "Unexpected axioms in {name}: {axioms}"
