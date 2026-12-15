@@ -1,0 +1,142 @@
+/- Reading edition
+Combines a quadratic norm inequality and modular-action equivariance for centered
+indicator filtrations to prove Gram upper bounds on scaled subobject functionals and
+step-controlled pair inequalities.
+-/
+
+import P.ExplicitBounds.S.ScaleParametersAndRepresentationAxioms
+import P.Auxiliary.C.ConeGenerationAndReduction
+import P.Auxiliary.C.CoordinateFiltrationsAndSupportBounds
+import P.Auxiliary.B.BoxSumAdditivityOfStepFiltrations
+import P.Filtrations.U.UltralimitCenteredSubspaceIndicators
+import P.PrimeCoordinates.B.BoundedDiscreteFiltrationGramExpansion
+import P.Auxiliary.P.PrimeDivisorsAndCodimensionProfiles
+import P.Auxiliary.B.BoundedStepFiltrationsIntegrals
+import P.Auxiliary.F.FiltrationRelativeIntegralBounds
+import P.Auxiliary.F.FiltrationBoxSumAndComposition
+import P.Auxiliary.L.LatticeFiltrationOperations
+import P.Auxiliary.M.MetricConeInnerProductsAndAddition
+import P.ExplicitBounds.L.LocalDegreeEstimateAssembly
+
+open scoped NNReal
+noncomputable section
+namespace ArithBounds.InfiniteDepthScaling
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+
+private theorem centered_add_centered {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
+  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
+    MetricCone.box_comm, Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+
+private theorem quadratic_norm_linearization_le {a v e s k δ : ℝ} (a0 : 0 ≤ a) (e0 : 0 ≤ e)
+    (e1 : e ≤ 1) (hK6 : 0 ≤ k) (δ0 : 0 ≤ δ) (hVSpec3 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s))
+    (hcs : s ≤ e * a) :
+    -a ^ 2 + δ * a + v * a + δ * v ≤ k * s + k ^ 2 / 2 + δ * (2 * a + k) := by
+  have hWitness : v ≤ a + k * e := by nlinarith [mul_nonneg hK6 e0, mul_le_mul_of_nonneg_left hcs hK6]
+  have hke : k * e ≤ k := mul_le_of_le_one_right hK6 e1
+  have hESq : k ^ 2 * e ^ 2 ≤ k ^ 2 := mul_le_of_le_one_right (sq_nonneg k) (pow_le_one₀ e0 e1)
+  have hValOne : δ * v ≤ δ * (a + k) := mul_le_mul_of_nonneg_left (by linarith) δ0
+  nlinarith [sq_nonneg (v - a)]
+
+theorem scaled_defect_le_gram_bound {A : ArithmeticModel} (d : DegreeTheory A) {C J δ X Y : ℝ} {q : Nat.Primes}
+    {Λ p : A.X q} {x : A.M.F} {T : A.M.Sub Unit} {R k : ℕ} (hC : d.BoxDefectLowerBound C) (hR : 1 ≤ R)
+    (hk : k ≤ R) (hx : A.isFiniteBasic x) (hxR : LocalModels.IsIntegerStep x R) (hT : A.Generated T)
+    (hΛ : (A.pl q).volume3 Λ = 0) (hp : (A.pl q).volume3 p = 0) (hIndexJ : 0 ≤ J) (hδ : 0 ≤ δ)
+    (hdist : Real.log (q : ℕ) * dist p Λ ≤ J * (norm2 x.center2 + δ))
+    (hRay : Real.log (q : ℕ) * (A.pl q).b x Λ + J * pairing2 x.center2 x.center2 - δ * J * norm2 x.center2 ≤
+      Real.log (q : ℕ) * (A.pl q).b x p)
+    (hX : -LocalDegreeBounds.adjustedFiltrationDegree d q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X) (hY :
+        LocalDegreeBounds.adjustedFiltrationDegree d q Λ x ≤ Y) :
+    k * LocalDegreeBounds.adjustedDegree3 d q p T ≤ X + Y + C * R * Real.log (2 * R) +
+      J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k)) := by
+  rw [inner_self] at hRay
+  set V := x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T
+  have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
+    ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
+  have hProduct3 := (LocalDegreeBounds.local_degree_estimates.boxSum A d q p hp).2 C x _ R hC hR hx ((ArithmeticModel.isFiniteBasic.indicator2
+      hT).smul _) hxR hIR
+  rw [(LocalDegreeBounds.local_degree_estimates.boxSum A d q p hp).1 T (k : ℝ≥0), NNReal.coe_natCast] at hProduct3
+  have hlip := (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d q p Λ hp hΛ).2.1 V)).1
+  have hxp : LocalDegreeBounds.adjustedFiltrationDegree d q p x = LocalDegreeBounds.adjustedFiltrationDegree d q Λ x + Real.log q * ((A.pl
+      q).b x Λ - (A.pl q).b x p) := by
+    unfold LocalDegreeBounds.adjustedFiltrationDegree; ring
+  have e1 : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
+    simpa using FourPointHeights.norm_truncation_le (EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator (M := A.M) T)
+  have hVSpec3 : norm2 V.center2 ^ 2 = norm2 x.center2 ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).center2 ^ 2 +
+      2 * ((k : ℝ) * pairing2 (Filtration2.indicator2 T).center2 x.center2) := by
+    rw [← centered_add_centered, Filtration2.truncation_smul, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.center2,
+      NNReal.coe_natCast, mul_pow]
+  have hcs : pairing2 (Filtration2.indicator2 T).center2 x.center2 ≤ norm2 (Filtration2.indicator2 T).center2 * norm2 x.center2 :=
+    (le_abs_self _).trans (abs_inner_le_norm_mul_norm _ _)
+  have key := mul_le_mul_of_nonneg_left (quadratic_norm_linearization_le (normOf_nonneg _)
+    (normOf_nonneg _) e1 (Nat.cast_nonneg k) hδ hVSpec3 hcs) hIndexJ
+  have hWeightEq := mul_le_mul_of_nonneg_left hdist (normOf_nonneg V.center2)
+  linarith
+
+private theorem modularAction_boolIndicator {A : ArithmeticModel} (g : finiteRenamingGroup) (T : A.M.Sub Unit) :
+    A.toEquivariantModel.modularAction g (Filtration2.indicator2 T) = Filtration2.indicator2 (LocalDegreeBounds.renameSubobject A g T) := by
+  refine Filtration2.ext (funext fun a => ?_)
+  rw [A.toEquivariantModel.actOn_step]
+  simp only [Filtration2.step_indicator]
+  split_ifs <;> simp [LocalDegreeBounds.renameSubobject]
+
+private theorem modularAction_centered {A : ArithmeticModel} (g : finiteRenamingGroup) (y : A.M.F) :
+    A.toEquivariantModel.modularAction g y.center2 = (A.toEquivariantModel.modularAction g y).center2 := by
+  change A.toEquivariantModel.modularAction g (y.translate2 (-y.mean2)) =
+    (A.toEquivariantModel.modularAction g y).translate2 (-(A.toEquivariantModel.modularAction g y).mean2)
+  rw [A.toEquivariantModel.actOn_shift, A.toEquivariantModel.degree_actOn]
+
+private theorem actSub_actSub_inv {A : ArithmeticModel} (g : finiteRenamingGroup) (S : A.M.Sub Unit) :
+    LocalDegreeBounds.renameSubobject A g (LocalDegreeBounds.renameSubobject A g⁻¹ S) = S := by
+  simp only [LocalDegreeBounds.renameSubobject]
+  rw [← A.act.mul g g⁻¹ Unit S, mul_inv_cancel, A.act.one]
+
+theorem pair_bound_of_filtration_step {A : ArithmeticModel} (d : DegreeTheory A) {J c coordValue eL eg : ℝ} {q : Nat.Primes}
+    {Λ p : A.X q} {g : finiteRenamingGroup} {x x' : A.M.F} {S K : A.M.Sub Unit} (hS : A.Generated S) (hK : A.Generated K)
+    (hp : (A.pl q).volume3 p = 0) (hIndexJ : 0 ≤ J) (hSK : (S ⊔ K) ⊓ x.step c ≤ K) (hSx : S ≤ x'.step 0)
+    (hU : ∀ T, T = S ⊔ K ∨ T = S ⊓ K → LocalDegreeBounds.adjustedDegree3 d q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2
+        + coordValue)
+    (hL : ∀ T, LocalDegreeBounds.adjustedDegree3 d q Λ T + J * pairing2 (Filtration2.indicator2 T).center2 x.center2 - eL ≤
+        LocalDegreeBounds.adjustedDegree3 d q p T)
+    (hg : Real.log (q : ℕ) * dist (g • p) p ≤ eg) :
+    LocalDegreeBounds.joinDefectAway A q S K ≤ J * c * ValuedLattice.rel S K - LocalDegreeBounds.adjustedDegree3 d q (g • Λ) S -
+        LocalDegreeBounds.adjustedDegree3 d q Λ K + 4 + 2 * coordValue +
+      2 * eL + eg + J * (dist (g • x) x + 2 * dist x x') := by
+  have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
+  have hSBasic := actSub_actSub_inv g S
+  have hS' : A.Generated (LocalDegreeBounds.renameSubobject A g⁻¹ S) := hS.act2 g⁻¹
+  have hsup := (LocalDegreeBounds.local_degree_estimates.hNumeratorNonneg A d q p S K hS hK).2
+  have hSlotP := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g p).2.1 _ hS'
+  have hSlotLambda := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g Λ).2.1 _ hS'
+  rw [hSBasic] at hSlotP hSlotLambda
+  have hgp : (A.pl q).volume3 (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
+  have t2 := (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d q (g • p) p hgp hp).1 S)).2
+  have e1 (T : A.M.Sub Unit) : pairing2 (Filtration2.indicator2 T).center2 x.center2 = pairing2 (Filtration2.indicator2 T) x - val T * x.mean2 := by
+    rw [Filtration2.inner_truncation hm, Filtration2.degree_indicator]
+  have hEqS : pairing2 (Filtration2.indicator2 (LocalDegreeBounds.renameSubobject A g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S
+      * x.mean2 := by
+    rw [← A.toEquivariantModel.inner_actOn g, modularAction_centered, modularAction_centered, modularAction_boolIndicator, hSBasic, Filtration2.inner_truncation hm, Filtration2.degree_indicator,
+      A.toEquivariantModel.degree_actOn]
+    rfl
+  have hSupStep := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hSK
+  have hInfStep := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hSx
+  have n1 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x' x
+  have hFirstBound4 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
+  have sampleDegrees := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)
+  have b1 := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_indicator_le_one hm S
+  have b2 := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_indicator_le_one hm (S ⊓ K)
+  have d1 : norm2 (Filtration2.indicator2 S) * dist x' x ≤ dist x x' := by
+    rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg b1
+  have d2 : norm2 (Filtration2.indicator2 (S ⊓ K)) * dist x x' ≤ dist x x' := mul_le_of_le_one_left dist_nonneg b2
+  have d3 : norm2 (Filtration2.indicator2 S) * dist x (g • x) ≤ dist (g • x) x := by
+    rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg b1
+  have hCongr3 : val (S ⊔ K) * x.mean2 + val (S ⊓ K) * x.mean2 = val S * x.mean2 + val K * x.mean2 := by
+    rw [← add_mul, ← add_mul, ValuedLattice.val_sup_add_val_inf2]
+  have hB : pairing2 (Filtration2.indicator2 (S ⊔ K)).center2 x.center2 + pairing2 (Filtration2.indicator2 (S ⊓ K)).center2 x.center2 -
+      pairing2 (Filtration2.indicator2 K).center2 x.center2 - pairing2 (Filtration2.indicator2 (LocalDegreeBounds.renameSubobject A g⁻¹ S)).center2 x.center2 ≤
+      c * ValuedLattice.rel S K + (dist (g • x) x + 2 * dist x x') := by
+    rw [e1, e1, e1, hEqS, ValuedLattice.rel_eq_val_sup_sub S K]
+    linarith
+  linarith [mul_le_mul_of_nonneg_left hB hIndexJ, hU (S ⊔ K) (Or.inl rfl), hU (S ⊓ K) (Or.inr rfl),
+    hL K, hL (LocalDegreeBounds.renameSubobject A g⁻¹ S)]
+
+end ArithBounds.InfiniteDepthScaling

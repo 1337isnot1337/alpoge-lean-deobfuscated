@@ -30,9 +30,9 @@ theorem sum_prod_le_pow_of_ordered_dependence (level2 : Q → ℕ) (P : Q → (Q
       have step : (Fintype.card A : ℝ) * ∑ z, ∏ q' ∈ insert q s, P q' z ≤ c * ∑ z, ∏ q' ∈ s, P q' z := by
         rw [← sum_update_eq_card_mul_sum q, mul_sum]
         refine sum_le_sum fun z _ => ?_
-        have hRest (a : A) : ∏ q' ∈ s, P q' (Function.update z q a) = ∏ q' ∈ s, P q' z :=
+        have hProdUpdate (a : A) : ∏ q' ∈ s, P q' (Function.update z q a) = ∏ q' ∈ s, P q' z :=
           prod_congr rfl fun q' hq' => hOneLe q' q z a (ne_of_mem_of_not_mem hq' hq).symm (hmax q' hq')
-        simp only [prod_insert hq, hRest, ← sum_mul]
+        simp only [prod_insert hq, hProdUpdate, ← sum_mul]
         exact mul_le_mul_of_nonneg_right (hsum q z) (prod_nonneg fun _ _ => h0 _ _)
       rw [card_insert_of_notMem hq, pow_succ, pow_succ', mul_assoc, mul_assoc]
       refine (mul_le_mul_of_nonneg_left step (by positivity)).trans ?_

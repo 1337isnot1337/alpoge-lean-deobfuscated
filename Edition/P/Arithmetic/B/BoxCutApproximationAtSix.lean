@@ -1,0 +1,293 @@
+/- Reading edition
+Combines rational degree estimates, renaming invariance and stabilizer projections to
+approximate the cut at six with distance error at most 12e.
+-/
+
+import P.Arithmetic.P.PreliminaryLevelApproximationFramework
+import P.PrimeCoordinates.L.LocalProbabilityAndIndependentCouplings
+import P.PrimeCoordinates.P.PrimePowerReductionAndLevelLifts
+
+open Filter
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithmeticCore.E.PreliminaryApproximation
+open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions
+
+namespace threePointCutEstimate
+
+section Word
+variable [ArithmeticCore.Scales.logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
+
+theorem generated_app (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ) [ArithmeticCore.Scales.Control (C : ℝ)]
+    (hOffNe : 36 * c + 183 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 36 * c + 183 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+    ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F) (R D : ℝ) (localLift : ∀ p, (𝒮 p).W.M.F)
+    (θ : ℝ≥0), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → IsRat d z R D →
+    R ≤ s.lam ^ c → D ≤ s.J → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) → (θ : ℝ) ≤ 2 * s.lam →
+    ∃ w, IsRat d w (3 * R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (3 * D + s.lam ^ C') ∧ ForMostGoodPrimes (s.invLambdaPow c) fun p =>
+      dist (B.g 6 • A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj B.pointAtSix (cutBoxAtSix θ B (localLift p)))) ≤
+          3 * dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) + 20 ∧
+        norm2 (fixedProj (cutBoxAtSix θ B (localLift p))) ≤ 3 * dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) + 20) := by
+  obtain ⟨C₁, hConstPos, pre⟩ := ArithmeticCore.Scales.exists_rat_indexed_cut_approx hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hConstantPos, proj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  set m := C₁ + C₂
+  refine ⟨m + 1, by omega, ?_⟩
+  filter_upwards [pre,
+    proj,
+    ArithmeticCore.Scales.wittAdditionPullback (n := n) hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_goodPrime_ge_seven h₀,
+    ArithmeticCore.Scales.eventually_le_lambda 18 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 3 m (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scales.eventually_lambda_power_absorption 5 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
+    with s pre proj wittAdditionPullback hSevenLe hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift θ hq hq' partitionEntropy hz hR hD fix hθ
+  clear hOffNe hConstPos hConstantPos
+  have h1 : 1 ≤ s.lam := by linarith
+  have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
+  have hRate : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))
+  have errorBound : 5 * s.invLambdaPow (c + 3) ≤ s.invLambdaPow c := by
+    rw [pow_zero, mul_one] at small
+    linarith [anti (show c + 0 + 1 ≤ c + 3 by omega)]
+  have step : ∀ a, 18 * s.lam ^ a ≤ s.lam ^ (a + 1) := fun a => by
+    rw [pow_succ, mul_comm]
+    gcongr
+  have pm : s.lam ^ C₁ ≤ s.lam ^ m ∧ s.lam ^ C₂ ≤ s.lam ^ m ∧ 0 ≤ s.lam ^ m :=
+    ⟨hLamPowMono (by omega), hLamPowMono (by omega), by positivity⟩
+  have low : 18 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := hl.trans (le_mul_of_one_le_right (by linarith) (one_le_pow₀ ht))
+  have range : 3 * R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 ≤ s.lam ^ (c + 3) := by
+    nlinarith [step c, step (c + 2), hLamPowMono (show c + 1 ≤ c + 2 by omega), hLamPowMono (show 2 ≤ c + 2 by omega),
+      mul_le_mul_of_nonneg_left hTLeL (show 0 ≤ s.lam by linarith), pow_nonneg (show 0 ≤ s.lam by linarith) c]
+  have height : 3 * D + 3 * s.lam ^ m ≤ 2 * s.J ^ 2 := by nlinarith
+  rw [← Lift.entropy_restriction_eq_log_sum B hq hq'] at partitionEntropy
+  obtain ⟨v, hIndexBound2, -, hvBound2⟩ := pre (fun i => B.g (sampleDegrees i) • z) R D B.I θ (fun _ => hz.g hA _)
+    (hR.trans (hLamPowMono (by omega))) hD partitionEntropy hθ
+  obtain ⟨u, hFamilyBound, -, hProjSpec⟩ := proj 𝒮 (restrictTo B.I) v _ _ (fun p => hDataZ p.1 (fun i => (sampleDegrees i : ℤ))
+    (fun i => B.g (sampleDegrees i) • localLift p) 6 ⊞₂ θ • indexElement (𝒮 p).W B.I) (coordinate_restriction_nondegenerate _).1 hIndexBound2 (by linarith) (by linarith)
+  have hLoc4 : Loc B.pointAtSix := Loc.rename2 ⟨_, coord_dependsOn_singleton q B.hXLoc⟩ _
+  obtain ⟨w, hwSpec, -, hwBound2⟩ := proj 𝒮 B.pointAtSix u _ _ (fun p => cutBoxAtSix θ B (localLift p)) hLoc4 hFamilyBound (by linarith) (by linarith)
+  have hPullbackU := wittAdditionPullback 𝒮 u _ _ (fun p => cutBoxAtSix θ B (localLift p)) hFamilyBound (by linarith) (by linarith)
+  refine ⟨(B.g 6)⁻¹ • w, (hwSpec.g hA _).mono (by linarith) (by linarith [step m]),
+    (((hvBound2.conj2 hProjSpec).conj2 hwBound2).conj2 hPullbackU).mono (by linarith [pos (c + 3)]) ?_⟩
+  rintro p ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
+  have h₁ := h₁ fun i => (𝒮 p).shiftIncrement (B.g (sampleDegrees i) • localLift p)
+  rw [← Lift.cutBoxAtSix_eq_stabilizerProj B hq hq' (hSevenLe p) _ (fix p), ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_indexElement,
+    ImportedHeightTransferSite.pushforward_integer_family_operation _ (injective_cast_zero_two_three (hSevenLe p))] at h₂
+  have component2 : ∀ g : RenamingGroup, dist (A.restrictValue p.1 (g • z)) ((𝒮 p).shiftIncrement (g • localLift p)) = dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) :=
+    fun g => by rw [reduce_smul_action, ImportedHeightTransferSite.pushforward_group_smul, _root_.dist_smul]
+  simp only [component2, Fin.sum_univ_three] at h₁
+  have h₂ := h₂.trans (add_le_add_left h₁ _)
+  rw [reduce_smul_action, smul_inv_smul]
+  exact ⟨by linarith, by linarith [pos (c + 3)]⟩
+end Word
+
+section Prime
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {s : Sc} {n : ℕ}
+
+omit [Fact p.Prime] in
+theorem reduce_linePoint {m : ℕ} (h : m ≤ n) (E₁ E₂ : SampleDomain → ZMod (p ^ n)) (c : ℤ) :
+    reduce2 p m ∘ linearCombo E₁ E₂ c = linearCombo (reduce2 p m ∘ E₁) (reduce2 p m ∘ E₂) c := by
+  have hr : ∀ x : ZMod (p ^ n), reduce2 p m x = ZMod.castHom (pow_dvd_pow p h) (ZMod (p ^ m)) x := fun x => by
+    rw [ZMod.castHom_apply, ZMod.cast_eq_val, reduce2]
+  funext ω
+  simp only [Function.comp, linearCombo, hr, map_add, map_mul, map_intCast]
+
+theorem disagreement_rename_reduceInteger {m : ℕ} [NeZero m] {E : SampleDomain → ZMod m} {V : SampleDomain → ℤ} (hE : Loc E) (hV : Loc V) (g : RenamingGroup) :
+    prob (fun ω => rename2 g E ω ≠ project2 m (rename2 g V) ω) = prob (fun ω => E ω ≠ project2 m V ω) :=
+  prob_rename g (FiniteProbability.loc_comp_binary hE hV fun e v => e ≠ (v : ZMod m))
+
+theorem exists_fixed_box_approximation (hBSpec : StabilizerProjectionBound) {ambient : ResidueClosureModel p} {lam η : ℝ} (S : ImportedHeightTransferSite ambient n lam η) {m : ℕ}
+    [NeZero m] {X : SampleDomain → ZMod m} (hX : Uniform2 X) {i : ℕ} (hi : i ≤ n) {x : LevelFunction S.W i} (hx : Eqv x)
+    {E₀ : SampleDomain → ZMod (p ^ n)} (h₀ : PrimePowerApproximation s E₀ (lift2 X)) (r : ambient.M.F) (e : ℝ) : ∃ a : S.W.M.F, Invariant2 X a ∧
+      ((∀ E, PrimePowerApproximation s E (lift2 X) → dist r (S.shiftIncrement (x.up n E)) ≤ e) → dist r (S.shiftIncrement a) ≤ e) := by
+  have ex : Eqv fun F : SampleDomain → ZMod (p ^ n) => x (reduce2 p i ∘ F) := hx.comp (balanced_reduce hi)
+  refine ⟨stabilizerProj X (x.up n E₀), fixed_proj _ _, fun H => hBSpec S hX.1 h₀.1.1 (ex.perm_apply_eq_of_fixes_torsion h₀.1) fun g hg => ?_⟩
+  rw [ex g E₀ h₀.1]
+  exact H _ (approx_rename_of_fixed h₀ hX.1 (integerLift_determined X) hg)
+
+variable {W : ResidueClosureModel p} [W.IsDense] {q q' : ℕ} [NeZero q] [NeZero q']
+
+omit [W.IsDense] in
+theorem sample_box_fixedByStabilizer {j : ℕ} {y : LevelFunction W (j + 1)} {y' : LevelFunction W j} (hy : Eqv y) (hy' : Eqv y')
+    {E E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 E E₂)) (v : Fin 3) :
+    Invariant2 (pair2 E E₂) (y (linearCombo E E₂ ((sampleDegrees v : ℤ) - 6)) ⊞₂ y'.up (j + 1) E₂) :=
+  fixed_box ((hy.perm_apply_eq_of_fixes_torsion (nondegenerate_line_point_pair hE _).toPaired).mono fun ω ω' h => by
+      simp only [linearCombo, Prod.mk.injEq] at h ⊢
+      rw [h.1, h.2])
+    (((hy'.comp (balanced_reduce (Nat.le_succ j))).perm_apply_eq_of_fixes_torsion hE.snd).mono (TowerApproximation.snd_factors_through_pair _ _))
+
+theorem smul_threePointCut (hp : 7 ≤ p) {j : ℕ} (θ : ℝ≥0) {y : LevelFunction W (j + 1)} {y' : LevelFunction W j} (hy : Eqv y) (hy' : Eqv y')
+    {E E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 E E₂)) (g : RenamingGroup) :
+    g • shiftedThreePointCut θ y y' E E₂ = shiftedThreePointCut θ y y' (rename2 g E) (rename2 g E₂) := by
+  rw [shiftedThreePointCut, shiftedThreePointCut, smul_cut_three_point hp hE.1 (sample_box_fixedByStabilizer hy hy' hE) θ g]
+  congr 1
+  funext v
+  rw [smul_box2, hy g _ (nondegenerate_line_point_pair hE _).toPaired, (hy'.comp (balanced_reduce (Nat.le_succ j))) g _ hE.snd]
+  rfl
+
+theorem exists_approx_energy (hExtend : IndependentExtension) (B : Box q q') (hs : TranscendenceBasisAlgSize s (p ^ n) q q') (hp : 7 ≤ p) {j : ℕ}
+    (hj : j < n) {θ : ℝ≥0} {y : LevelFunction W (j + 1)} {y' : LevelFunction W j} (hy : Eqv y) (hy' : Eqv y') {a a' : W.M.F} {e : ℝ}
+    (ha : ∀ E, PrimePowerApproximation s E (lift2 B.X) → dist a (y.up n E) ≤ 2 * e) (ha' : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist a' (y'.up n E) ≤ 2 * e)
+    (hfa2 : Invariant2 B.X a) (hfa' : Invariant2 B.Y a') {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E)
+    (hDetermined : prob (fun ω => E ω ≠ project2 _ (lift2 B.pointAtSix) ω) ≤ s.J⁻¹ ^ 4 / 2) :
+    ∃ (g : RenamingGroup) (E₂ : SampleDomain → ZMod (p ^ n)), rename2 g B.pointAtSix = B.pointAtSix ∧ Uniform2 (pair2 (rename2 g E) E₂) ∧
+      Indep B.Y (pair2 (rename2 g E) B.pointAtSix) ∧ Indep E₂ (pair2 (rename2 g E) B.pointAtSix) ∧
+      dist (cutBoxAtSix θ B (a ⊞₂ a')) (shiftedThreePointCut θ y y' (reduce2 p (j + 1) ∘ rename2 g E) (reduce2 p (j + 1) ∘ E₂)) ≤ 12 * e := by
+  have hSix := hs.nondegenerate_shifted_pair B 6
+  obtain ⟨g, hg, hi₁⟩ := hExtend (T := shiftedX B 6) (Z := B.Y) (E := E) hSix.linear_independent_of_cover hE.1
+  obtain ⟨H, hH, hHEval⟩ := hs.hLiftApprox B.Y hSix.snd
+  obtain ⟨g₂, hg₂, hi₂⟩ := hExtend (T := B.Y) (Z := pair2 (rename2 g E) (shiftedX B 6)) (E := H) hi₁.symm hH.1
+  set E₁ := rename2 g E
+  set E₂ := rename2 g₂ H
+  have hIndepPair2 : Indep E₂ (pair2 E₁ (shiftedX B 6)) := TowerApproximation.indep_of_determined_left hi₂ (TowerApproximation.fst_factors_through_pair _ _)
+  have hPairNondeg4 : Uniform2 (pair2 E₁ E₂) :=
+    nondegenerate_pair_iff.2 ⟨hE.rename2 g, hH.rename2 g₂, (TowerApproximation.indep_of_determined_right hIndepPair2 (TowerApproximation.fst_factors_through_pair _ _)).symm⟩
+  have hLocPair := hs.loc_integerLift_Y B
+  have hLoc4 : Loc (lift2 (shiftedX B 6)) := hSix.toPaired.1.of_determined (integerLift_determined _)
+  have h₁ : prob (fun ω => E₁ ω ≠ project2 _ (lift2 (shiftedX B 6)) ω) ≤ s.J⁻¹ ^ 4 / 2 := by
+    have := disagreement_rename_reduceInteger hE.1 hLoc4 g
+    rw [show rename2 g (lift2 (shiftedX B 6)) = lift2 (rename2 g (shiftedX B 6)) from rfl, show rename2 g (shiftedX B 6) = shiftedX B 6 from hg] at this
+    exact this.trans_le hDetermined
+  have h₂ : prob (fun ω => E₂ ω ≠ project2 _ (lift2 B.Y) ω) ≤ 2 * s.J⁻¹ ^ 5 := by
+    have := disagreement_rename_reduceInteger hH.1 hLocPair g₂
+    rw [show rename2 g₂ (lift2 B.Y) = lift2 (rename2 g₂ B.Y) from rfl, hg₂] at this
+    exact this.trans_le hHEval
+  have share := hs.share
+  have hInvJNonneg : 0 ≤ s.J⁻¹ ^ 5 := hs.badDensity_nonneg
+  have hGoodY : PrimePowerApproximation s E₂ (lift2 B.Y) := ⟨hH.rename2 g₂, h₂.trans (by linarith)⟩
+  have hjn : j + 1 ≤ n := hj
+  have hScale8 : Eqv fun F : SampleDomain → ZMod (p ^ n) => y (reduce2 p (j + 1) ∘ F) := hy.comp (balanced_reduce hjn)
+  have label : ∀ v : Fin 3, dist (B.g (sampleDegrees v) • (a ⊞₂ a'))
+      (y (linearCombo (reduce2 p (j + 1) ∘ E₁) (reduce2 p (j + 1) ∘ E₂) ((sampleDegrees v : ℤ) - 6)) ⊞₂ y'.up (j + 1) (reduce2 p (j + 1) ∘ E₂)) ≤
+        4 * e := fun v => by
+    set F := linearCombo E₁ E₂ ((sampleDegrees v : ℤ) - 6)
+    have hF : PrimePowerApproximation s F (lift2 (shiftedX B (sampleDegrees v))) := by
+      refine ⟨(nondegenerate_line_point_pair hPairNondeg4 _).toPaired, ?_⟩
+      refine (TowerApproximation.event_measure_le_add_of_imp_or (TowerApproximation.prob_or_le_add (TowerApproximation.prob_or_le_add h₁ h₂) (hs.shift_wraparound_prob_le B le_rfl))
+        (hs.shift_wraparound_prob_le B (sampleDegrees_le_six v)) fun ω e₁ e₂ => ?_).trans (by linarith)
+      simp only [not_or, not_not, project2] at e₁ e₂ ⊢
+      simp only [F, linearCombo, e₁.1.1, e₁.1.2, e₁.2, e₂]
+      push_cast
+      ring
+    have back := ha _ (hs.approx_shiftedX_rename_inv B hF)
+    have hu : Uniform2 (rename2 (B.g (sampleDegrees v))⁻¹ F) := hF.1.rename2 _
+    rw [← _root_.dist_smul (B.g (sampleDegrees v)), hScale8 _ _ hu, rename_inv_cancel] at back
+    rw [smul_box2, hfa' _ (B.fixCoord _), ← reduce_linePoint hjn]
+    have up' : y'.up (j + 1) (reduce2 p (j + 1) ∘ E₂) = y'.up n E₂ := by
+      simp only [LevelFunction.up]
+      congr 1
+      funext ω
+      exact reduce_reduce (Nat.le_succ j) hjn _
+    rw [up']
+    exact (dist_box_eq_of_compatible _ _ _ _).trans (by linarith [ha' E₂ hGoodY])
+  have hTransformedNondeg : Uniform2 (pair2 (reduce2 p (j + 1) ∘ E₁) (reduce2 p (j + 1) ∘ E₂)) := RowInterpolation.nondegenerate_pair_reduce hjn hjn hPairNondeg4
+  have hSamplesFixed : ∀ v : Fin 3, Invariant2 (pair2 B.X B.Y) (B.g (sampleDegrees v) • (a ⊞₂ a')) := fun v =>
+    fixedByStabilizer_shift_action B (fixed_box (hfa2.mono (TowerApproximation.fst_factors_through_pair _ _)) (hfa'.mono (TowerApproximation.snd_factors_through_pair _ _))) _
+  refine ⟨g, E₂, hg, hPairNondeg4, hi₁.symm, hIndepPair2, ?_⟩
+  have profile_le_add_abs := dist_cut_three_point_le_sum hp (B.exists_uniform_multiplier_of_lifts hs.two hs.hTwo).1 hTransformedNondeg.1 hSamplesFixed (sample_box_fixedByStabilizer hy hy' hTransformedNondeg) θ
+  simp only [Fin.sum_univ_three] at profile_le_add_abs
+  exact profile_le_add_abs.trans (by linarith [label 0, label 1, label 2])
+
+end Prime
+end threePointCutEstimate
+open threePointCutEstimate
+
+theorem combine_adjacent_models (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds) (hIndependent : IndependentExtension)
+    (hMain4 : StabilizerProjectionBound) : threePointCutEstimate := by
+  intro K A d C n acc s hn hAux2 hC 𝒮 k j B θ v v' R D ς e y y₄ y' hA adm hk hk' hj hθ hWitness hv' hR hD he heqv hEstimate
+    hX hY
+  obtain ⟨C₁, rfl, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction (C₀ := 10) hA le_rfl 2 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, rfl, cm_field_properties⟩ := generated_app (n := n) (C₀ := 10) hA le_rfl 2 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨box, cm_field_properties, sizes, hSevenLe, hl, ht, hIndexJ, small, -, -, pos, anti⟩ := ArithmeticCore.Scales.eventually_scale_iff.1
+    (box.and <| cm_field_properties.and <| (ArithmeticCore.Scales.eventually_forward_bounds_of_linear n le_rfl).and <| (ArithmeticCore.Scales.eventually_goodPrime_ge_seven le_rfl).and <|
+      (ArithmeticCore.Scales.eventually_le_lambda 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))).and <|
+      (ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))).and <|
+      (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 3 8 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))).and <|
+      (ArithmeticCore.Scales.eventually_lambda_power_absorption 2 0 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))).and ArithmeticCore.Scales.eventually_invPowers_pos_antitone) s adm.ok
+  obtain ⟨-, -, -, -, -, -, hIndexBound5, hlog⟩ := hScaleBounds adm
+  have hjn : j + 1 ≤ n := hj
+  have h1 : 1 ≤ s.lam := by linarith
+  have hJ1 : 1 ≤ s.J := by nlinarith [one_le_pow₀ (n := 8) h1]
+  have sz : ∀ p : PowerOfTwoConstraints 10 s.J, TranscendenceBasisAlgSize s (((p.1 : ℕ)) ^ n) (s.budget n 10 k) (s.budget n 10 1) := fun p => sizes p 1 k le_rfl (by omega)
+  have two := Sc.two_le_budget s n 10 k
+  have hTwo := Sc.two_le_budget s n 10 1
+  have uXY := B.exists_uniform_multiplier_of_lifts two hTwo
+  have hat : ∀ p : PowerOfTwoConstraints 10 s.J, 2 * s.J⁻¹ ^ 5 ≤ s.J⁻¹ ^ 4 / 2 := fun p => by
+    linarith [(sz p).share, (sz p).badDensity_nonneg]
+  have mono : Monotone fun i => (s.budget n 10 i : ℝ) := monotone_nat_of_le_succ fun i => by
+    have := hIndexBound5 i
+    have : (1 : ℝ) ≤ s.J ^ 45 := one_le_pow₀ hJ1
+    nlinarith [(s.budget n 10 i).cast_nonneg (α := ℝ)]
+  have hLogNonneg : 0 ≤ Real.log (size n s 0) := Real.log_nonneg (by exact_mod_cast (Sc.two_le_budget s n 10 _).trans' one_le_two)
+  have partitionEntropy : Real.log (s.budget n 10 k) + Real.log (s.budget n 10 1) ≤ ArithmeticCore.Scales.encoding_of_combined_input s ^ 2 := by
+    have l₁ := Real.log_le_log (by show (0 : ℝ) < s.budget n 10 k; exact_mod_cast (show 0 < s.budget n 10 k by omega)) (mono (show k ≤ 3 * n + 51 - 0 by omega))
+    have l₂ := Real.log_le_log (by show (0 : ℝ) < s.budget n 10 1; exact_mod_cast (show 0 < s.budget n 10 1 by omega)) (mono (show 1 ≤ 3 * n + 51 - 0 by omega))
+    have : (1 : ℝ) ≤ n := by exact_mod_cast adm.order
+    nlinarith
+  have lieCenter : ∀ p : PowerOfTwoConstraints 10 s.J, ∃ a : (𝒮 p).W.M.F, Invariant2 B.X a ∧ ((∀ E, PrimePowerApproximation s E (lift2 B.X) →
+      dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement ((y p).up n E)) ≤ e) → dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement a) ≤ e) := fun p => by
+    obtain ⟨E₀, hEZero, hpr⟩ := (sz p).eventually_sizeParams_of_large_radius B.X uXY.toPaired
+    exact exists_fixed_box_approximation hMain4 (𝒮 p) uXY.toPaired hjn (heqv p).1 ⟨hEZero, hpr.trans (by linarith [(sz p).share, (sz p).badDensity_nonneg])⟩ _ e
+  have hCenter : ∀ p : PowerOfTwoConstraints 10 s.J, ∃ a : (𝒮 p).W.M.F, Invariant2 B.Y a ∧ ((∀ E, PrimePowerApproximation s E (lift2 B.Y) →
+      dist (A.restrictValue p.1 v') ((𝒮 p).shiftIncrement ((y' p).up n E)) ≤ e) → dist (A.restrictValue p.1 v') ((𝒮 p).shiftIncrement a) ≤ e) := fun p => by
+    obtain ⟨E₀, hEZero, hpr⟩ := (sz p).hLiftApprox B.Y uXY.snd
+    exact exists_fixed_box_approximation hMain4 (𝒮 p) uXY.snd hj.le (heqv p).2 ⟨hEZero, hpr.trans (by linarith [(sz p).share, (sz p).badDensity_nonneg])⟩ _ e
+  choose a fa hAtom using lieCenter
+  choose a' fa' na' using hCenter
+  have hFixedPair : ∀ p, Invariant2 (pair2 B.X B.Y) (a p ⊞₂ a' p) := fun p =>
+    fixed_box ((fa p).mono (TowerApproximation.fst_factors_through_pair _ _)) ((fa' p).mono (TowerApproximation.snd_factors_through_pair _ _))
+  have routing_lower_bound : 9 ≤ s.lam ^ 2 := by nlinarith
+  have hJCube : s.J ≤ s.J ^ 3 := le_self_pow₀ hJ1 (by norm_num)
+  obtain ⟨z, hBoxMem, -, hzBound2⟩ := box v v' R R D D hWitness hv' (by linarith) (by linarith) (by linarith) (by linarith)
+  obtain ⟨w, hwSpec, hPartition2⟩ := cm_field_properties 𝒮 B z _ _ (fun p => a p ⊞₂ a' p) θ two hTwo partitionEntropy hBoxMem (by nlinarith)
+    (by rw [show 3 * 2 + 2 = 8 from rfl]; linarith) hFixedPair hθ
+  have lt := one_le_pow₀ (n := 2) ht
+  have hStep2 : s.lam ^ 9 ≤ s.lam ^ 255 := pow_le_pow_right₀ h1 (by norm_num)
+  refine ⟨B.g 6 • w, fun p => stabilizerProj B.pointAtSix (cutBoxAtSix θ B (a p ⊞₂ a' p)), (hwSpec.g hA _).mono (by nlinarith [mul_le_mul hl lt (by norm_num) (by linarith)])
+    (by rw [show 3 * 2 + 2 = 8 from rfl, show 36 * 2 + 183 = 255 from rfl]; nlinarith [pow_succ s.lam 8, mul_le_mul_of_nonneg_left hl (pow_nonneg (by linarith : (0 : ℝ) ≤ s.lam) 8)]), fun p => fixed_proj _ _, (((hzBound2.conj2 hPartition2).conj2 hX).conj2 hY).mono
+    (by rw [pow_zero, mul_one] at small; linarith) fun p ⟨⟨⟨hz, hw⟩, hx⟩, hy⟩ => ?_⟩
+  have hCoeffEq : s.invLambdaPow 2 ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le 2)
+  have hDist7 : dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (a p ⊞₂ a' p)) ≤ 2 * e + 1 := by
+    rw [ImportedHeightTransferSite.pushforward_add]
+    linarith [dist_triangle (A.restrictValue p.1 z) (A.restrictValue p.1 v ⊞₂ A.restrictValue p.1 v') ((𝒮 p).shiftIncrement (a p) ⊞₂ (𝒮 p).shiftIncrement (a' p)),
+      dist_box_eq_of_compatible (A.restrictValue p.1 v) (A.restrictValue p.1 v') ((𝒮 p).shiftIncrement (a p)) ((𝒮 p).shiftIncrement (a' p)), hAtom p hx, na' p hy]
+  have hFourth := (hEstimate p)
+  have hDistLe6 : ∀ E, PrimePowerApproximation s E (lift2 B.X) → dist (a p) ((y p).up n E) ≤ 2 * e := fun E hE => by
+    rw [← ImportedHeightTransferSite.dist_pushforward (𝒮 p)]
+    linarith [dist_triangle_left ((𝒮 p).shiftIncrement (a p)) ((𝒮 p).shiftIncrement ((y p).up n E)) (A.restrictValue p.1 v), hx E hE, hAtom p hx,
+      dist_comm (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (a p))]
+  have hInvMul : ∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist (a' p) ((y' p).up n E) ≤ 2 * e := fun E hE => by
+    rw [← ImportedHeightTransferSite.dist_pushforward (𝒮 p)]
+    linarith [dist_triangle_left ((𝒮 p).shiftIncrement (a' p)) ((𝒮 p).shiftIncrement ((y' p).up n E)) (A.restrictValue p.1 v'), hy E hE, na' p hy,
+      dist_comm (A.restrictValue p.1 v') ((𝒮 p).shiftIncrement (a' p))]
+  have controlled_approx_of_same_point := fun E : SampleDomain → ZMod ((p.1 : ℕ) ^ n) => exists_approx_energy (E := E) hIndependent B (sz p) (hSevenLe p) hj (θ := θ) (heqv p).1 (heqv p).2 hDistLe6 hInvMul (fa p) (fa' p)
+  refine ⟨?_, fun E' E₂' hEPrime => ?_, fun E hE hpr => ?_⟩
+  · rw [reduce_smul_action]
+    exact hw.1.trans (by linarith)
+  · obtain ⟨E₀, hEZero, hpr⟩ := (sz p).eventually_sizeParams_of_large_radius (shiftedX B 6) ((sz p).nondegenerate_shifted_pair B 6).toPaired
+    obtain ⟨g, E₂, -, hTransformedNondeg, -, -, hn⟩ := controlled_approx_of_same_point E₀ hEZero (hpr.trans (hat p))
+    obtain ⟨h, rfl, rfl⟩ := Uniform2.conj_pair (RowInterpolation.nondegenerate_pair_reduce hjn hjn hTransformedNondeg) hEPrime
+    rw [← smul_threePointCut (hSevenLe p) θ (heqv p).1 (heqv p).2 (RowInterpolation.nondegenerate_pair_reduce hjn hjn hTransformedNondeg), (fixed_proj_invariant_and_fixed _ _).1]
+    linarith [norm_global_proj_le_add_dist (shiftedThreePointCut θ (y p) (y' p) (reduce2 (p.1 : ℕ) (j + 1) ∘ rename2 g E₀) (reduce2 (p.1 : ℕ) (j + 1) ∘ E₂))
+      (cutBoxAtSix θ B (a p ⊞₂ a' p)), dist_comm (shiftedThreePointCut θ (y p) (y' p) (reduce2 (p.1 : ℕ) (j + 1) ∘ rename2 g E₀) (reduce2 (p.1 : ℕ) (j + 1) ∘ E₂))
+      (cutBoxAtSix θ B (a p ⊞₂ a' p)), hw.2]
+  · obtain ⟨g, E₂, hg, hTransformedNondeg, iY, hIndepPair2, hn⟩ := controlled_approx_of_same_point E hE hpr
+    have hJoint4 := RowInterpolation.nondegenerate_pair_reduce hjn hjn hTransformedNondeg
+    have hu : Invariant2 (pair2 B.Y (shiftedX B 6)) (cutBoxAtSix θ B (a p ⊞₂ a' p)) := by
+      have : Invariant2 (restrictTo B.I) (cutBoxAtSix θ B (a p ⊞₂ a' p)) := by
+        rw [Lift.cutBoxAtSix_eq_stabilizerProj B two hTwo (hSevenLe p) θ (hFixedPair p)]
+        exact fixed_proj _ _
+      exact this.mono (TowerApproximation.determined_by_trans (B.pair_index_mutual_dependence two hTwo).2 (pair_determined_by_shifted_pair B 6))
+    have hc := (fixed_cut_three_point (hSevenLe p) hJoint4.1 (sample_box_fixedByStabilizer (heqv p).1 (heqv p).2 hJoint4) θ).mono
+      (TowerApproximation.pair_determinedBy_restrict_union (TowerApproximation.snd_factors_through_pair _ _) (TowerApproximation.fst_factors_through_pair _ _))
+    have hApply2 := proj_eq_of_indep_factor iY (TowerApproximation.snd_factors_through_pair _ _) hu
+    have hDecompIndep := proj_eq_of_indep_factor (E := reduce2 (p.1 : ℕ) (j + 1) ∘ rename2 g E) (V := reduce2 (p.1 : ℕ) (j + 1) ∘ E₂) (TowerApproximation.indep_of_determined_left hIndepPair2 fun ω ω' h => congrArg (reduce2 (p.1 : ℕ) (j + 1)) h)
+      (fun ω ω' h => congrArg (reduce2 (p.1 : ℕ) (j + 1)) (congrArg Prod.fst h)) hc
+    have hEstimate12 : Eqv fun F : SampleDomain → ZMod ((p.1 : ℕ) ^ n) => y₄ p (reduce2 (p.1 : ℕ) (j + 1) ∘ F) := (hEstimate p).1.comp (balanced_reduce hjn)
+    have key : dist (stabilizerProj B.pointAtSix (cutBoxAtSix θ B (a p ⊞₂ a' p))) (y₄ p (reduce2 (p.1 : ℕ) (j + 1) ∘ rename2 g E)) ≤ 12 * e := by
+      rw [(hEstimate p).2 _ _ hJoint4, ← hApply2, shiftedThreePointCut, ← hDecompIndep]
+      exact (dist_proj_le2 _ _ _).trans hn
+    rw [← _root_.dist_smul g, fixed_proj _ _ g hg]
+    exact (hEstimate12 g E hE).symm ▸ key
+end ArithmeticCore.E.PreliminaryApproximation

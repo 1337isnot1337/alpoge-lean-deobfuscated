@@ -77,7 +77,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | Public statement | Entry drafts by project and part | Standalone proof |
 | --- | --- | --- |
 | [AbcInequalityFields](Guides/AbcInequalityFields.md) | [13](EntryPoints/project-13/AbcInequalityFields.lean) | Open |
-| [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [Conditional draft](RationalAbc.lean) |
+| [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [All 2,511 modules, uncompiled](Edition/Statements/AbcInequalityRationalsProved.lean) · [Conditional teaching draft](RationalAbc.lean) |
 | [AbcInequalityRelative](Guides/AbcInequalityRelative.md) | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | Open |
 | [ArtinHolomorphy](Guides/ArtinHolomorphy.md) | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
 | BogomolovMiyaokaYau | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | Open |

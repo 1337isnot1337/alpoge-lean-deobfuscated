@@ -12,14 +12,14 @@ namespace StatementData
 
 open NumberField Height IsDedekindDomain Real Module
 
-def naturalRadical2 (m : ℕ) : ℕ := ∏ p ∈ m.primeFactors, p
+def abcRadical (m : ℕ) : ℕ := ∏ p ∈ m.primeFactors, p
 
-def NaturalInequalityAt2 (ε K : ℝ) : Prop :=
-  ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c → (c : ℝ) ≤ K * (naturalRadical2 (a * b * c) : ℝ) ^ (1 + ε)
+def AbcInequalityAt (ε K : ℝ) : Prop :=
+  ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c → (c : ℝ) ≤ K * (abcRadical (a * b * c) : ℝ) ^ (1 + ε)
 
-def AbcConjecture : Prop := ∀ ε > 0, ∃ K, NaturalInequalityAt2 ε K
+def AbcConjecture : Prop := ∀ ε > 0, ∃ K, AbcInequalityAt ε K
 
-def EffectiveAbc : Prop := ∃ K : ℕ → ℕ, Computable K ∧ ∀ n : ℕ, NaturalInequalityAt2 (1 / (n + 1)) (K n)
+def EffectiveAbc : Prop := ∃ K : ℕ → ℕ, Computable K ∧ ∀ n : ℕ, AbcInequalityAt (1 / (n + 1)) (K n)
 
 variable {F : Type} [Field F] [NumberField F]
 

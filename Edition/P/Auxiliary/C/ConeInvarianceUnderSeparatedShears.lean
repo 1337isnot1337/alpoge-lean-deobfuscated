@@ -1,0 +1,133 @@
+/- Reading edition
+Shows that sufficiently separated coordinate scales permit additive updates preserving box
+distributions and derives cone image invariance using two intermediate coordinates and
+interlacing weights.
+-/
+
+module
+
+public import P.Auxiliary.F.FiniteDepthShearInvariance
+
+@[expose] public section
+
+open Filter Topology Asymptotics MeasureTheory
+open scoped NNReal BigOperators
+
+namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ConeLimitData
+open Function (update update_self update_of_ne update_idem update_comm)
+
+variable {R : GrowthScale} {ρ : Type} [Fintype ρ] [DecidableEq ρ] {V : ρ → IntegerProcess} {z : ρ → ℕ → ℝ}
+
+theorem box_family_update_add_dependent (h : R.JointBoxLaw V z) (α : ρ) (f : ℕ → (ρ → ℤ) → ℤ) (hf : ∀ i, DependsOn (f i) {α}ᶜ)
+    {s : ℕ → ℝ} (hs : R.BoxLaw (fun i ω => f i fun β => V β i ω) s)
+    (hle : ∀ᶠ i in (R.U : Filter ℕ), s i + Real.log (R.J i) ≤ z α i) :
+    R.JointBoxLaw (update V α fun i ω => V α i ω + f i fun β => V β i ω) z := by
+  refine (GrowthScale.box_update_add_small_shift h α f hf ⟨1, GrowthScale.IsInverseScaleError.mono' hs.le_ack_five_factorial_add (Eventually.of_forall fun _ => measureReal_nonneg) ?_⟩).1
+  filter_upwards [hle, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hIndexJ
+  have small : Real.exp (s i) ≤ 1 * Real.exp (z α i) / R.J i := by
+    rw [one_mul, le_div_iff₀ hIndexJ, ← Real.exp_log hIndexJ, ← Real.exp_add]
+    exact Real.exp_le_exp.2 hi
+  exact measureReal_mono fun ω hω => small.trans_lt hω
+
+theorem box_family_update_add_coord (h : R.JointBoxLaw V z) {α γ : ρ} (hNonzero : α ≠ γ)
+    (hle : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) : R.JointBoxLaw (update V α (V α + V γ)) z :=
+  box_family_update_add_dependent h α (fun _ x => x γ) (fun _ _ _ e => e γ hNonzero.symm) (h.coordinate2 γ) hle
+
+theorem K_update_add_of_tail_le (W : HeightModel R) (h : HeightModel.StructuralData R V) {α γ : ρ} (hNonzero : α ≠ γ)
+    (hs : ∃ s, R.BoxLaw (V α + V γ) s) {b : ρ × Fin R.n → ℝ≥0}
+    (hb : ∀ l, level2 (fun j => b (α, j)) l ≤ level2 (fun j => b (γ, j)) l) :
+    W.K (update V α (V α + V γ)) b = W.K V b := by
+  have := W.combination_update_elementary V α γ 1 1 b hNonzero h.1 h.2 (GrowthScale.exponential_bound_const 1) (GrowthScale.exponential_bound_const 1)
+    (Eventually.of_forall fun _ => one_ne_zero) (by simpa only [one_smul] using hs) hb
+  simpa only [one_smul] using this
+
+structure TranscendenceBasisAlgSize (R : GrowthScale) (u : ℕ → ℕ) (z : ρ → ℕ → ℝ) (α p q γ : ρ) : Prop where
+  hNeP : α ≠ p
+  hNeQ : α ≠ q
+  hAlphaNeGamma : α ≠ γ
+  hpq2 : p ≠ q
+  hGamma3 : q ≠ γ
+  pair : ∀ᶠ i in (R.U : Filter ℕ), z p i = z q i + 2 * Real.log (R.J i) ∧ Real.log (u i) + Real.log (R.J i) ≤ z q i
+  top : ∀ᶠ i in (R.U : Filter ℕ), z p i + Real.log (u i) + Real.log (R.J i) ≤ z α i
+  low : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z q i
+
+variable {u : ℕ → ℕ} {α p q γ : ρ}
+
+theorem eventually_log_J_nonneg : ∀ᶠ i in (R.U : Filter ℕ), 0 ≤ Real.log (R.J i) :=
+  (GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1).mono fun _ hIndexJ => Real.log_nonneg hIndexJ
+
+theorem scale_of_eventually_between {x y w : ℕ → ℝ} (hy : R.AdmissibleLogWidth y) (hw : R.AdmissibleLogWidth w)
+    (h : ∀ᶠ i in (R.U : Filter ℕ), y i ≤ x i ∧ x i ≤ w i) : R.AdmissibleLogWidth x := by
+  obtain ⟨c, hc, hw⟩ := hw.2
+  refine ⟨?_, c, hc, ?_⟩
+  · filter_upwards [hy.1, h] with i h₁ h₂ using h₁.trans h₂.1
+  · filter_upwards [hw, h] with i h₁ h₂ using h₂.2.trans h₁
+
+omit [DecidableEq ρ] in
+theorem TranscendenceBasisAlgSize.shifted_pair_scale (s : TranscendenceBasisAlgSize R u z α p q γ) (h : R.JointBoxLaw V z) : R.AdmissibleLogWidth fun i => z p i + Real.log (u i) := by
+  refine scale_of_eventually_between (h.2.1 p) (h.2.1 α) ?_
+  filter_upwards [s.top, eventually_log_J_nonneg] with i h₁ h₂
+  exact ⟨le_add_of_nonneg_right (Real.log_natCast_nonneg _), by linarith⟩
+
+omit [Fintype ρ] [DecidableEq ρ] in
+theorem TranscendenceBasisAlgSize.eventually_low_gap_top (s : TranscendenceBasisAlgSize R u z α p q γ) : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i := by
+  filter_upwards [s.pair, s.top, s.low, eventually_log_J_nonneg] with i h₁ h₂ h₃ h₄
+  linarith [h₁.1, Real.log_natCast_nonneg (u i)]
+
+omit [DecidableEq ρ] in
+theorem TranscendenceBasisAlgSize.coordinate2 (s : TranscendenceBasisAlgSize R u z α p q γ) (hu : (Place2.inf u).withinBounds R) (h : R.JointBoxLaw V z) :
+    R.BoxLaw (constantLift u • V p + V q) fun i => z p i + Real.log (u i) := by
+  let e : Unit ⊕ Unit ⊕ Empty ↪ ρ := ⟨Sum.elim (fun _ => p) (Sum.elim (fun _ => q) Empty.elim), by
+    rintro (_ | _ | ⟨⟨⟩⟩) (_ | _ | ⟨⟨⟩⟩) e
+    exacts [rfl, absurd e s.hpq2, absurd e.symm s.hpq2, rfl]⟩
+  have hRel : R.AdmissiblePathPair (fun _ : Unit => V p) (fun _ => V q) (Empty.elim : Empty → IntegerProcess) (z p) (z q) Empty.elim u :=
+    { hCoordFamily := by
+        convert h.comp e using 1 <;> funext k <;> rcases k with _ | _ | ⟨⟨⟩⟩ <;> rfl
+      hxSpec2 := s.pair.mono fun _ h => h.1
+      hyEq := hu.1.and (s.pair.mono fun _ h => h.2)
+      depth := hu.2.2 u rfl
+      hYSize := h.2.1 q
+      size := s.shifted_pair_scale h }
+  exact hRel.box_law_smul_left_add ()
+
+theorem TranscendenceBasisAlgSize.box_family_update_add_linear_form (s : TranscendenceBasisAlgSize R u z α p q γ) (hu : (Place2.inf u).withinBounds R) (h : R.JointBoxLaw V z) :
+    R.JointBoxLaw (update V α (V α + (constantLift u • V p + V q))) z :=
+  box_family_update_add_dependent h α (fun i x => u i * x p + x q) (fun _ _ _ e => by simp only [e p s.hNeP.symm, e q s.hNeQ.symm])
+    (s.coordinate2 hu h) s.top
+
+variable {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b c) {w : ρ × Fin R.n → ℝ≥0}
+
+theorem nu_K_update_add_linear_form (hn : 0 < R.n) (hu : (Place2.inf u).withinBounds R) (s : TranscendenceBasisAlgSize R u z α p q γ) (h : R.JointBoxLaw V z)
+    (hpq : InterlacingTails (fun j => w (p, j)) fun j => w (q, j)) (hAlphaP : ∀ j, w (α, j) = w (p, j)) :
+    W.ν (.inf u) (W.K (update V α (V α + (constantLift u • V p + V q))) w) = W.ν (.inf u) (W.K V w) := by
+  have h' := s.box_family_update_add_linear_form hu h
+  have hAux := W.proj_update_tripleForm hn hu (hu.2.2 u rfl) h s.hpq2 s.pair (s.shifted_pair_scale h) w hpq
+  have back := W.proj_update_tripleForm hn hu (hu.2.2 u rfl) h' s.hpq2 s.pair (s.shifted_pair_scale h) w hpq
+  have hUpdate : HeightModel.StructuralData R (update V p (constantLift u • V p + V q)) := by
+    have := (HeightModel.StructuralData.of_joint_box_law h).shearMatrix s.hpq2 (β := constantLift u) (χ := 1) hu.2.1
+      (hu.1.mono fun i hi => Int.natCast_ne_zero.2 (two_pos.trans_le hi).ne')
+      ⟨_, by simpa only [one_smul] using s.coordinate2 hu h⟩
+    simpa only [one_smul] using this
+  have flat := K_update_add_of_tail_le W.toHeightModel hUpdate s.hNeP (b := w)
+    ⟨_, by simpa only [update_self, update_of_ne s.hNeP] using h'.coordinate2 α⟩ fun l => by simp only [hAlphaP, le_refl]
+  simp only [Place2.tripleForm, update_of_ne s.hNeP.symm, update_of_ne s.hNeQ.symm] at hAux back
+  rw [update_self, update_of_ne s.hNeP, update_comm s.hNeP.symm] at flat
+  rw [← back, flat, hAux]
+
+theorem nu_K_update_add_via_pair (hn : 0 < R.n) (hu : (Place2.inf u).withinBounds R) (s : TranscendenceBasisAlgSize R u z α p q γ) (h : R.JointBoxLaw V z)
+    (hpq : InterlacingTails (fun j => w (p, j)) fun j => w (q, j)) (hAlphaP : ∀ j, w (α, j) = w (p, j))
+    (step_eq2 : ∀ j, w (q, j) = w (γ, j)) :
+    W.ν (.inf u) (W.K (update V α (V α + V γ)) w) = W.ν (.inf u) (W.K V w) := by
+  have low : ∀ {V' : ρ → IntegerProcess}, R.JointBoxLaw V' z → W.K (update V' q (V' q + V' γ)) w = W.K V' w := fun h' =>
+    K_update_add_of_tail_le W.toHeightModel (.of_joint_box_law h') s.hGamma3
+      ⟨_, by simpa only [update_self] using (box_family_update_add_coord h' s.hGamma3 s.low).coordinate2 q⟩ fun l => by simp only [step_eq2, le_refl]
+  have h' := box_family_update_add_coord h s.hAlphaNeGamma s.eventually_low_gap_top
+  rw [← nu_K_update_add_linear_form W hn hu s h' hpq hAlphaP, ← low (s.box_family_update_add_linear_form hu h'), ← low h,
+    ← nu_K_update_add_linear_form W hn hu s (box_family_update_add_coord h s.hGamma3 s.low) hpq hAlphaP]
+  congr 2
+  simp only [update_self, update_idem, update_of_ne s.hNeP.symm, update_of_ne s.hNeQ.symm, update_of_ne s.hAlphaNeGamma.symm,
+    update_of_ne s.hNeQ, update_of_ne s.hpq2, update_comm s.hNeQ]
+  congr 1
+  abel
+
+end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ConeLimitData

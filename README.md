@@ -2,14 +2,14 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc draft is conditional and uncompiled. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
+> **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc library draft covers all 2,511 source files. The separate teaching draft remains conditional. Neither has been compiled. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 81 whole-file drafts · 0 checked
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 740 of 100,481 original paths (0.74%) · 99 reading modules · 36,370 proposed names
+**[Proof library drafts](Edition/)** · 27,742 of 100,481 original paths (27.61%) · 2,642 reading modules · 49,046 proposed names
 
-![0.74% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![27.61% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
@@ -17,6 +17,10 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the mathematical guides](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
 ## Rational abc progress
+
+**The full source route is available as a draft.** Start at [the published theorem](Edition/Statements/AbcInequalityRationalsProved.lean), follow [the pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean), then [the prime selection argument](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean) and [the cutoff calculation](Edition/P/PrimeSelection/T/TowerBoundAssembly.lean). All 2,511 modules reachable from the wrapper recover their original source bytes. Names and explanations still need review.
+
+### Standalone teaching draft
 
 **6 of 10 milestones drafted** · 3 mathematical inputs open · 1 verification milestone open
 

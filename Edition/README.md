@@ -1,6 +1,6 @@
 # Reading the proof library · WIP
 
-Start with the [ordinary abc predicate](P/Auxiliary/A/AbcConjectureStatement.lean), shared by fourteen projects. The proof of the published explicit bound takes more work. The [rational abc guide](../RATIONAL_ABC.md) follows its main steps.
+Start with the [ordinary abc predicate](P/Auxiliary/A/AbcConjectureStatement.lean), shared by fourteen projects. The [published explicit bound](Statements/AbcInequalityRationalsProved.lean) imports [a pair of inequalities](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean). Those imports lead to 2,511 modules in all. The [rational abc guide](../RATIONAL_ABC.md) follows its main steps.
 
 For a small complete example, read [the integrability of an antitone function on a ray](P/Auxiliary/A/AntitoneIntegrableTail.lean). The first proof splits the ray at zero. The local fact `hIntervalIntegrable` supplies the finite piece. The final proof uses `hIntegrableAtTop` to identify the limit. The original release encoded both names.
 
@@ -20,7 +20,9 @@ The first command gives the path to the reading draft. The second reconstructs t
 
 The 15 projects contain 100,481 paths and 39,600 distinct file contents. A file can have identical text in two projects and import different versions of a lemma. We share one draft only when the original module name, file digest and all transitive imports agree. This gives 44,128 modules across the release. The 41 published statements are retained verbatim as comparison points.
 
-The [module index](Index/) lists the original projects, old and new module names, line indentation changes and local name overrides. The [name tables](Names/) record proposed readings, including names for files still in preparation. The same short string can mean quite different things in separate proofs. A local override takes priority in its own file. The [evidence table](../data/name-evidence.tsv) records the smaller set of explicit comparisons.
+The [module index](Index/) lists the original projects, old and new module names, layout changes and local name overrides. Layout records refer to one-based source lines. A triple of numbers records the line, old indentation and new indentation. A `b` triple records the line and indentation of a continuation added for readability. A `t` or `T` triple records the line and number of trailing spaces or tabs removed.
+
+The [name tables](Names/) record proposed readings, including names for files still in preparation. The same short string can mean quite different things in separate proofs. A local override takes priority in its own file. The [evidence table](../data/name-evidence.tsv) records the smaller set of explicit comparisons.
 
 ## What the checks establish
 

@@ -64,7 +64,7 @@ theorem iterate_mem_saturation (T : M →+ M) (hT : ∀ a : A, ∃ b : A, ∀ x,
     rcases hi.lt_or_eq with hi | rfl
     · exact le_saturation2 W (Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩)
     · exact hm
-  have hSpan : ∀ z ∈ W, T z ∈ hom_isSaturated W := fun z hz => by
+  have hTMapsIntoSaturation : ∀ z ∈ W, T z ∈ hom_isSaturated W := fun z hz => by
     induction hz using Submodule.span_induction with
     | mem z hz =>
       obtain ⟨i, rfl⟩ := hz
@@ -76,15 +76,15 @@ theorem iterate_mem_saturation (T : M →+ M) (hT : ∀ a : A, ∃ b : A, ∀ x,
       obtain ⟨b, hb⟩ := hT a
       rw [hb]
       exact (hom_isSaturated W).add_mem ((hom_isSaturated W).smul_mem _ hz) ((hom_isSaturated W).smul_mem _ (le_saturation2 W hz'))
-  have hPreserved : ∀ z ∈ hom_isSaturated W, T z ∈ hom_isSaturated W := fun z hz => by
-    obtain ⟨a, ha, hValMem⟩ := id hz
+  have hTSaturationStable : ∀ z ∈ hom_isSaturated W, T z ∈ hom_isSaturated W := fun z hz => by
+    obtain ⟨a, ha, hWitnessEq⟩ := id hz
     obtain ⟨b, hb⟩ := hT a
-    have h1 := hSpan _ hValMem
+    have h1 := hTMapsIntoSaturation _ hWitnessEq
     rw [hb] at h1
     exact mem_saturation_of_smul ha ((Submodule.add_mem_iff_left _ ((hom_isSaturated W).smul_mem b hz)).1 h1)
   induction k with
   | zero => exact hle 0 m.zero_le
-  | succ k ih => rw [Function.iterate_succ_apply']; exact hPreserved _ ih
+  | succ k ih => rw [Function.iterate_succ_apply']; exact hTSaturationStable _ ih
 
 theorem card_le_of_mem_saturation {m n : ℕ} {v : Fin m → M} {w : Fin n → M} (hw : LinearIndependent A w)
     (h : ∀ i, w i ∈ hom_isSaturated (Submodule.span A (Set.range v))) : n ≤ m := by
@@ -206,9 +206,9 @@ theorem IsSplitGadget.chartMatrix_det_ne_zero (h : IsSplitGadget T) (hT : ∀ f,
     (hp : f.natDegree < p) :
     (Matrix.of fun i k : Fin (f.natDegree + 1) => (T^[i] f).coeff k).det ≠ 0 := by
   intro h0
-  obtain ⟨g, hg, hMemSpan⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
+  obtain ⟨g, hg, hgVecMulZero⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
   refine hg (funext (Fintype.linearIndependent_iff.1 (h.linearIndependent_iterates hT hf hp) g ?_))
-  rw [sum_smul_eq_sum_monomial fun i => h.natDegree_iterate_le f i, hMemSpan]
+  rw [sum_smul_eq_sum_monomial fun i => h.natDegree_iterate_le f i, hgVecMulZero]
   simp
 end polynomial
 

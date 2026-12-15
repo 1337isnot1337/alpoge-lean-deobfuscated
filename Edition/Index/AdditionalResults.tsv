@@ -1,9 +1,130 @@
 projects	original	reading	layout	locals
 project-11	P.M71087	P.AdditionalResults.A.AbcAndUniformHeightStatements	-	-
+project-01 project-03	P.M93374	P.AdditionalResults.A.AbelianVarietiesAndGeometricPoints	-	-
+project-01 project-03	P.M82723	P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces	-	-
+project-01 project-03	P.M59754	P.AdditionalResults.A.AdditiveMapsAndRelativelyDenseSpans	-	-
+project-01 project-03	P.M18147	P.AdditionalResults.A.AlgebraicNumberEmbeddingRange	-	-
+project-01 project-03	P.M23809	P.AdditionalResults.A.AlgebraicNumberFixingSubgroups	-	-
+project-01 project-03	P.M95339	P.AdditionalResults.A.AlgebraicNumberInertiaPredicates	-	-
+project-01 project-03	P.M21320	P.AdditionalResults.A.AnalyticIdentityChart	-	-
+project-04	P.M91216	P.AdditionalResults.B.BoundedIntegerPolynomialDefinitions	-	-
+project-04	P.M62781	P.AdditionalResults.B.BoundedPolynomialClosureProperties	-	-
+project-01 project-03	P.M04378	P.AdditionalResults.C.ComplexAlgebraicElementsInEmbeddingRange	-	-
+project-01 project-03	P.M75231	P.AdditionalResults.C.ComplexAutomorphismExtensionAndFixedField	-	-
+project-01 project-03	P.M50096	P.AdditionalResults.C.ComplexEmbeddingsAndFixedElements	-	-
+project-01 project-03 project-zilber-pink	P.M06476	P.AdditionalResults.C.ComputableFunctionAndPredicateRules	-	-
+project-01 project-03	P.M19919	P.AdditionalResults.C.CoprimeFactorPowerDivisibility	-	-
+project-01 project-03	P.M32512	P.AdditionalResults.E.EventualPadicIntegrality	-	-
+project-01 project-03	P.M73137	P.AdditionalResults.E.ExponentialNaturalMultiples	-	-
+project-01 project-03	P.M74613	P.AdditionalResults.F.FiniteGaloisRestrictionAndPowers	-	-
+project-01 project-03	P.M37638	P.AdditionalResults.F.FiniteSupportOfGeometricPoints	-	-
+project-01 project-03	P.M96191	P.AdditionalResults.F.FiniteTorsionAndCommonGaloisSupport	-	-
+project-01 project-03	P.M05971	P.AdditionalResults.F.FiniteWitnessForNumberFieldStabilizer	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M51285	P.AdditionalResults.F.FourModuleCombinedImport	-	-
+project-01 project-03	P.M92338	P.AdditionalResults.G.GaloisActionOnAlgebraicIntegers	-	-
+project-01 project-03	P.M77149	P.AdditionalResults.G.GaloisActionOnGeometricPoints	-	-
+project-01 project-03	P.M77424	P.AdditionalResults.G.GaloisFixedAlgebraicNumberDescent	-	-
+project-01 project-03	P.M77115	P.AdditionalResults.G.GeometricIntegralityDescent	-	-
+project-01 project-03	P.M20880	P.AdditionalResults.G.GeometricMultiplicationAndTorsion	-	-
+project-01 project-03	P.M23563	P.AdditionalResults.G.GradingFromHomogeneousKernel	-	-
+project-01 project-03	P.M69822	P.AdditionalResults.I.InertiaFixedNormDescent	-	-
+project-04	P.M79720	P.AdditionalResults.L.LargePrimeEllipticTorsionGaloisImage	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M84332	P.AdditionalResults.L.LibraryRootAggregator	-	-
+project-01 project-03	P.M25754	P.AdditionalResults.L.LiftSixAlgebraicCoordinatePairs	-	-
+project-01 project-03	P.M05120	P.AdditionalResults.L.LocalAnalyticGroupLogarithm	-	-
+project-01 project-04	P.M06824	P.AdditionalResults.M.ManySortedComputableBoundPrinciple	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M77016	P.AdditionalResults.N.NineModuleAggregateImport	-	-
+project-01 project-03	P.M32290	P.AdditionalResults.N.NormalClosureDegreePowerBound	-	-
+project-01 project-03	P.M60988	P.AdditionalResults.N.NormalizationAndComplexSpecialization	-	-
 project-08	P.M48430	P.AdditionalResults.N.NumberFieldSerreUniformityStatement	-	-
+project-01 project-03	P.M84302	P.AdditionalResults.P.PadicDecompositionAndInertia	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M28993	P.AdditionalResults.P.PairedImportBundleB	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M38654	P.AdditionalResults.P.PairedImportBundleE	-	-
+project-01 project-03 project-zilber-pink	P.M12673	P.AdditionalResults.P.PeriodicFourierIntegralsAndGaussianSums	-	-
+project-01 project-03	P.M18824	P.AdditionalResults.P.PointwiseTopologyOnAlgebraMaps	-	-
+project-01 project-03	P.M32830	P.AdditionalResults.P.PowerMapNeighborhoodsAndPointLifts	t:28:1	-
+project-01 project-03	P.M68903	P.AdditionalResults.P.PrimeToPTorsionInertiaStatement	-	-
+project-01 project-03	P.M77176	P.AdditionalResults.P.PrimitiveRecursiveBinaryPower	-	-
+project-01 project-03 project-zilber-pink	P.M69022	P.AdditionalResults.P.PrimitiveRecursiveIntegerArithmetic	-	-
+project-01	P.M74354	P.AdditionalResults.P.PrimitiveRecursiveOracleCoding	t:52:1	-
 project-07	P.M51732	P.AdditionalResults.R.RationalTorsionUniformityStatements	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M98568	P.AdditionalResults.S.SevenModuleAggregateImport	-	-
 project-11	P.M23522	P.AdditionalResults.S.SharperTowerAbcStatements	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M09732	P.AdditionalResults.S.SingleModuleReexportA	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M31343	P.AdditionalResults.S.SingleModuleReexportC	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M34333	P.AdditionalResults.S.SingleModuleReexportD	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M45358	P.AdditionalResults.S.SingleModuleReexportF	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M52620	P.AdditionalResults.S.SingleModuleReexportG	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M53727	P.AdditionalResults.S.SingleModuleReexportH	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M91773	P.AdditionalResults.S.SingleModuleReexportI	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M98024	P.AdditionalResults.S.SingleModuleReexportJ	-	-
+project-01 project-03	P.M18501	P.AdditionalResults.S.SpectrumCompositionAndPointStructure	-	-
+project-01 project-03	P.M82644	P.AdditionalResults.S.StandardEtaleComplexCoordinates	t:68:1	-
+project-01 project-03 project-zilber-pink	P.M71913	P.AdditionalResults.T.ThetaFunctionsWithRealCharacteristics	-	-
+project-01 project-03 project-zilber-pink	P.M92845	P.AdditionalResults.T.ThetaSeriesBasicIdentities	-	-
 project-11	P.M26075	P.AdditionalResults.T.TowerBoundAbcStatements	-	-
+project-01 project-03	P.M83975	P.AdditionalResults.T.TranscendenceBasesAndFieldAutomorphisms	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M09523	P.AdditionalResults.T.TwoModuleReexportHub	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M85062	Q.AdditionalResults.A.AuxiliaryPolynomialConstruction	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M82482	Q.AdditionalResults.B.BinaryDecodingAndResidueCounts	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M15507	Q.AdditionalResults.B.BinaryFourierExpansionAndCharacterBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M87013	Q.AdditionalResults.B.BinarySortingNetworkKeyConsistency	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M79276	Q.AdditionalResults.B.BinaryWalshMatrixOrthogonality	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M17382	Q.AdditionalResults.B.BitIndicatorsAndBinaryEncoding	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M11462	Q.AdditionalResults.B.BoundedCongestionWiringSpecification	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M65999	Q.AdditionalResults.C.ClosedMetricClassesAndTangentCones	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M11302	Q.AdditionalResults.C.ClosureOfTensorDistanceSpaces	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M01956	Q.AdditionalResults.C.ComparatorLayersAndKeyConsistency	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M72748	Q.AdditionalResults.C.CoordinateDependenceAndCardinalityBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M56470	Q.AdditionalResults.D.DerivationKernelOnWittVariables	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M28248	Q.AdditionalResults.E.EigenFamilyCoefficientBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M11001	Q.AdditionalResults.E.EliminationOfOneVariable	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M36501	Q.AdditionalResults.E.EliminationWeightSumEstimate	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M50374	Q.AdditionalResults.E.EndpointCoordinateAgreement	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M29380	Q.AdditionalResults.E.EqualityTensorDistances	t:145:1	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M97701	Q.AdditionalResults.E.EvaluationNaturality	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M67946	Q.AdditionalResults.F.FalsePropositionIndicator	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M10576	Q.AdditionalResults.F.FiberPermutationsAndPortSelection	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13 project-zeros project-zilber-pink	Q.M04127	Q.AdditionalResults.F.FieldOfTwoElements	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M04940	Q.AdditionalResults.F.FiniteEqualityTensorsAndDistanceBounds	t:183:1	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M96863	Q.AdditionalResults.F.FiniteFieldParameterClass	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M84779	Q.AdditionalResults.F.FiniteSubsetRanking	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M51274	Q.AdditionalResults.F.FiniteSummandDecompositionRules	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M56457	Q.AdditionalResults.G.GeneratingMassEstimates	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M92097	Q.AdditionalResults.G.GeodesicExtensionAndSquaredDistance	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M15210	Q.AdditionalResults.G.GeometricSeriesMassBounds	-	w728137:hProdLe
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M19258	Q.AdditionalResults.I.IsolatingOneVariableAndDerivations	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M38002	Q.AdditionalResults.L.LocalFiltrationAndWeightedDivisibility	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M96161	Q.AdditionalResults.L.LowRankIdentityFromPolynomials	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M62093	Q.AdditionalResults.L.LowWeightZeroSlotReduction	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M64183	Q.AdditionalResults.M.MarginalSumsAndGeodesicInequalities	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M19235	Q.AdditionalResults.M.MultiplicativeFunctionalsOnCones	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M49862	Q.AdditionalResults.N.NonzeroSolutionByMassComparison	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M57844	Q.AdditionalResults.P.ParameterChoiceForMassInequality	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M04138	Q.AdditionalResults.P.PermutationIndexPartitionAndSwaps	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M05996	Q.AdditionalResults.P.PermutationLiftsAndCountingEstimates	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M63779	Q.AdditionalResults.P.PoleOrderFiltrationEstimate	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M94296	Q.AdditionalResults.P.PolynomialCoefficientBasics	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M38184	Q.AdditionalResults.R.RealCastOfBinaryPowers	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M07981	Q.AdditionalResults.R.ResultantTranslationAndWeightBounds	-	w008899:hNormalizedANeZero w009678:hBScaleNonZeroDivisor w047192:hADegreeLtF w277002:normalizedB w637900:hMappedAScaleNeZero w730691:hBScaleNeZero w779527:hBNormalization w780043:hAScaleNeZero w795580:hDDegreePos w986238:hANormalization
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M63624	Q.AdditionalResults.S.ShiftOperatorsAreEigenFamilies	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M54411	Q.AdditionalResults.S.ShiftedTeichmullerExpansions	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M59716	Q.AdditionalResults.S.SpectralDistancesFormMetricClass	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M31110	Q.AdditionalResults.T.TeichmullerScalingAndFilteredWitt	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M49307	Q.AdditionalResults.T.TensorFunctionalExtensionsByAveraging	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M09019	Q.AdditionalResults.T.TensorRestrictionCountsAndPowerBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M38425	Q.AdditionalResults.T.TensorRestrictionFunctionals	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13 project-zeros project-zilber-pink	Q.M15940	Q.AdditionalResults.T.TensorRestrictionsAndBinaryCharacters	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M58372	Q.AdditionalResults.T.TranslationCentralizersAndBinaryLifts	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M54146	Q.AdditionalResults.T.TriangularPolynomialElimination	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M43683	Q.AdditionalResults.T.TruncatedWittChartRepresentation	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M77866	Q.AdditionalResults.U.UniformVanishingPolynomialBound	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M46942	Q.AdditionalResults.V.ValueContextBudgetArithmetic	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M76212	Q.AdditionalResults.W.WeightCountsAndParallelogramLaw	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M18194	Q.AdditionalResults.W.WeightedDegreeAndOrderCalculus	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M28478	Q.AdditionalResults.W.WeightedMultiplicityFactorization	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M63675	Q.AdditionalResults.W.WiringFromAveragingContraction	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M32042	Q.AdditionalResults.W.WittAuxiliaryPolynomialSetup	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M28486	Q.AdditionalResults.W.WittChartFiltrationBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M90070	Q.AdditionalResults.W.WittTeichmullerLinearCoefficients	-	-
+project-01 project-02 project-04 project-05 project-09	R.M83389	R.AdditionalResults.S.SchemeCoproductClosedImmersions	-	-

@@ -35,6 +35,13 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "wrong version"):
             self.lib.recover(self.module)
 
+    def test_multiple_wraps_and_trailing_spaces(self):
+        body = b"f\n  x\n    y\ng\n  z\n"
+        edits = (("b", 1, 2), ("b", 1, 4), ("t", 1, 1), ("b", 2, 2))
+        self.assertEqual(edition.undo_spacing(body, edits), b"f x y \ng z\n")
+        with self.assertRaisesRegex(ValueError, "continuation"):
+            edition.undo_spacing(body, (("b", 1, 7),))
+
     def test_changed_proof(self):
         self.module.path.write_bytes(self.draft.replace(b"exact", b"apply"))
         with self.assertRaisesRegex(ValueError, "hash mismatch"):

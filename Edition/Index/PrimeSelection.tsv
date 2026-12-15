@@ -1,0 +1,43 @@
+projects	original	reading	layout	locals
+project-11	P.M02305	P.PrimeSelection.A.AuxiliaryHeightEstimateAssembly	-	-
+project-11	P.M72799	P.PrimeSelection.C.CoarsenedGradingWittLift	-	-
+project-11	P.M13441	P.PrimeSelection.C.CongruentWittConstraintTransfer	-	-
+project-11	P.M73290	P.PrimeSelection.E.EventualCoarseGradedLift	-	w305471:hOtherMem
+project-11	P.M45407	P.PrimeSelection.E.ExplicitCertificateCoefficientGrowth	-	-
+project-11	P.M35315	P.PrimeSelection.E.ExplicitGrowthPrimeWitnessReduction	-	w097175:witness w641148:hS w717004:ht w778835:hExplicit w824767:hBound
+project-11	P.M84465	P.PrimeSelection.E.ExplicitParameterBounds	-	-
+project-11	P.M06157	P.PrimeSelection.E.ExplicitPowerOfTwoBounds	-	w169742:hLTransBound w670006:hKPowBound w916375:hJNLeSquare
+project-11	P.M13835	P.PrimeSelection.G.GaussianCoordinateSumConcentration	-	w194465:hSigmaLe w300820:hProb w428092:hGaussSum w451795:hMeasEq
+project-11	P.M38660	P.PrimeSelection.G.GaussianStripBoxMassBounds	-	w055743:hbPos w143865:hnPos w238992:hGaussianExpLower w240261:hPolyWitness w324147:hCoordVarianceLower w329077:hCoordVariancePos w354342:hExpHalfSplit w376869:hScaleBound w491196:hInvSqrtMulSelf w532320:hCeilIndicatorNonneg w578199:hDepthPos w595136:hPNNonneg w740289:hDeltaSqDivLe w752557:hDeltaLeA w783857:hGaussianPDFNonneg w920957:hCoordVarianceCast w961853:hCoordVarianceNeZero
+project-11	P.M16142	P.PrimeSelection.G.GaussianStripDimensionFormula	-	w038678:hCoordUpperBound w059521:hIndicatorEstimate w107008:hLiftYLe w174694:hLowGap w186602:hSubInvariant w278090:hEventuallyLowGapTop w337904:hOmegaCondition w399353:hCLeRatio w458523:gapThreshold w465117:hSubConsequence w507258:hCellLengthLower w573381:point2 w633877:hTensorPowBinom w658714:hLengthYUpper w745081:hCAddNineCardLeSum w797250:hCellEstimate w881442:hLiftProperty w891906:hLiftRelEq w903181:hIndicatorRatioEqSum
+project-11	P.M86419	P.PrimeSelection.G.GaussianTailControlForMixedFiltration	-	w348245:hRatioBounds
+project-11	P.M28370	P.PrimeSelection.G.GradedCoordinateBlockEstimates	-	-
+project-11	P.M10111	P.PrimeSelection.G.GradedProjectionWeightCalculus	-	-
+project-11	P.M76083	P.PrimeSelection.G.GradedWittActionsAndNilpotence	-	-
+project-11	P.M50915	P.PrimeSelection.G.GridCornerScaleInequalities	-	-
+project-11	P.M74499	P.PrimeSelection.I.IntermediateScaleAndCutoffBounds	-	-
+project-11	P.M76110	P.PrimeSelection.J.JoinedConstraintWeightEstimates	-	-
+project-11	P.M43350	P.PrimeSelection.K.KernelBoundsForCoordinateProducts	-	-
+project-11	P.M83716	P.PrimeSelection.L.LatticeExpressionDistanceControl	-	-
+project-11	P.M59619	P.PrimeSelection.L.LatticeRealizationConversions	-	-
+project-11	P.M67108	P.PrimeSelection.L.LiftBoundReductionStatements	-	-
+project-11	P.M83101	P.PrimeSelection.L.LiftLevelSandwichProof	-	-
+project-11	P.M45432	P.PrimeSelection.L.LiftedSubspaceDimensionBounds	-	-
+project-11	P.M34782	P.PrimeSelection.O.OrderedWittOperatorPolynomialProducts	-	w220495:hTerm w236181:hBeta w247376:hMulEq w264725:hULe w466706:hLeBeta w684102:hSorted
+project-11	P.M95433	P.PrimeSelection.P.PrimeSelectionAndExplicitAbcBounds	b:18:4 b:18:4 b:18:4 b:18:4 b:22:6 b:30:4 b:30:4	w570589:deriveLogBound w719260:hCoefficientBound
+project-11	P.M39455	P.PrimeSelection.P.PrimeSelectionWithLatticeApproximation	-	w159769:hMHeightBound w710219:hMLeQ w800729:hExplicitBound
+project-11	P.M79791	P.PrimeSelection.R.ReductionVanishingViaCoefficients	-	-
+project-11	P.M68730	P.PrimeSelection.R.RelativeDimensionPreimageEstimate	-	-
+project-11	P.M24522	P.PrimeSelection.R.RuleExpressionPrimeWitnesses	-	w033666:hAuxOEstimate w060879:hLengthMulErrorLe w157548:hCancelN w218946:hCastAtomCountSumLe w241465:hKAtomCountLe w284538:hRuleBound w297358:hKAtomsBounded w309070:hSumFiniteIndexLe w350140:hEvalEstimate w369475:hRuleParamBound w379963:hFactorAtomsBounded w384016:hUpFactorBounds w403753:hDiagonalAtomConditions w423175:hQBound w446516:hSumAtomCountLe w469651:hEvalSupInf w528902:hRuleAuxBound w574061:hPEstimate w586233:hFiniteIndexLe w589363:thetaEval w603377:hThetaAtomsBounded w653227:hCastLengthLeM w676891:hSqLeCube w691526:hUpShiftedAtomBounds w694113:hFactorPairEstimate w723197:hFactors w727708:hAuxEstimate w734877:hIoLe w735657:hDiagonalAtomCountLe w753540:hWeightedSumDiff w753760:hKAtomConditions w780477:hMBound w784412:hNegPsiSumLe w804031:hDiagonalAtomsBounded w815056:hKLeM w819175:hSumLower w860464:hFactorEstimate w974735:hUpAtomCountLe
+project-11	P.M31216	P.PrimeSelection.S.ScaledWittLiftStructures	-	-
+project-11	P.M56765	P.PrimeSelection.S.ShiftedRuleCountingReduction	-	w314287:hNBound w387038:hFLeSuccMulSq w421781:hFourLeAuxHeight w450000:hCastKPos w499361:hSigmaMem w507001:hFourMulSuccLe w608183:hFourLeE w677179:hFourLeF w729626:hNotDvdProduct w764768:hReduction
+project-11	P.M77876	P.PrimeSelection.S.SpacingForSystemExistence	-	-
+project-11	P.M12451	P.PrimeSelection.T.TowerBoundAssembly	b:15:4 b:15:6 b:25:4 b:25:4 b:26:4 b:26:4 b:31:4 b:31:2 b:34:4 b:34:6	w570589:hAboveCutoff w719260:hCutoffBound
+project-11	P.M55470	P.PrimeSelection.T.TranslatedCellsRespectGrading	-	-
+project-11	P.M75652	P.PrimeSelection.U.UniformBoundedWittIndexChoice	-	w373745:hSpec
+project-11	P.M04963	P.PrimeSelection.U.UniformHeightConductorParameters	-	w058584:hkLeBound
+project-11	P.M57609	P.PrimeSelection.U.UniformLengthBoundAssembly	-	-
+project-11	P.M48219	P.PrimeSelection.W.WeightedWittPolynomialDivision	-	-
+project-11	P.M77216	P.PrimeSelection.W.WittAuxiliaryEstimateAssembly	-	-
+project-11	P.M76710	P.PrimeSelection.W.WittCoefficientOperatorConstruction	-	-
+project-11	P.M30284	P.PrimeSelection.W.WittVanishingAndDualWeightInclusion	-	w291740:hT w313712:hEzMemMap w629422:hMemProjectedMap

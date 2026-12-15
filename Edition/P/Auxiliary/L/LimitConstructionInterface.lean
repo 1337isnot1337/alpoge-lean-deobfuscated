@@ -1,0 +1,40 @@
+/- Reading edition
+Defines a structure bundling functionals, a dimension theory and a filtration-valued map
+on partition paths with additivity, lift and distance axioms, plus a predicate that
+integrated column dimensions of lifted paths converge to a functional.
+-/
+
+module
+
+public import P.AdditionalResults.S.SingleModuleReexportC
+
+@[expose] public section
+
+open MeasureTheory Filter Topology
+open scoped NNReal ENNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory
+open MetricCone CompleteCATZeroSpace
+set_option warn.classDefReducibility false
+universe u
+
+structure LimitConstruction where
+  J : Functional CoordSlot
+  Δ : ℕ → Functional CoordSlot
+  M : FiniteRankModel.{0} ℚ
+  F : PartitionPath CoordSlot → M.F
+  model : importedIsModel PartitionPath.IsAdapted2 J Δ
+  rep : DegreeCompatible PartitionPath.IsAdapted2 J M F
+  gen : ∀ (ι : Type) [Fintype ι], M.approxClosure (stepSet PartitionPath.IsAdapted2 F) ι = Set.univ
+  prod : DisjointDimensionProduct PartitionPath.IsAdapted2 F
+  add : ∀ I I' (x x' : PartitionPath CoordSlot), x.Adapted2 I → x'.Adapted2 I' → Disjoint I I' → F (x.add x') = F x ⊞₂ F x'
+  lift : ∀ (ϱ : ℝ≥0) I (x : PartitionPath CoordSlot), x.Adapted2 I → F (x.lift ϱ I) = (ϱ • F (PartitionPath.F (agreeOn I))) ⊞₂ F x
+  dist_lift : ∀ (ϱ : ℝ≥0) I (x x' : PartitionPath CoordSlot), x.Adapted2 I → x'.Adapted2 I →
+    dist (F (x.lift ϱ I)) (F (x'.lift ϱ I)) = dist (F x) (F x')
+
+def PointModel.tendstoFunctional (m : PointModel CoordSlot) (J : Functional CoordSlot) : Prop :=
+  ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 CoordSlot ρ κ) (I : Finset CoordSlot),
+    s.IsStandard PartitionPath.IsAdapted2 → s.On2 I →
+      Tendsto (fun ϱ : ℝ => integratedColumnDimension m.F (s.mapPaths (PartitionPath.lift ϱ I))) atTop (𝓝 (J s))
+
+end AuxiliaryTheory

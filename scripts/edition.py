@@ -73,6 +73,24 @@ def adjust_indents(body, changes, reverse=False):
     return b"\n".join(rows)
 
 
+def undo_spacing(body, edits):
+    """Join wrapped lines and put back any spaces at the ends of source lines."""
+    if not edits:
+        return body
+    lines = body.split(b"\n")
+    for kind, number, size in edits:
+        require(1 <= number <= len(lines) and 0 <= size <= 10000,
+                f"Invalid spacing edit on line {number}")
+        if kind == "b":
+            require(number < len(lines) and lines[number].startswith(b" " * size),
+                    f"Missing continuation after line {number}")
+            lines[number - 1] += b" " + lines.pop(number)[size:]
+        else:
+            require(kind in ("t", "T"), f"Unknown spacing operation {kind}")
+            lines[number - 1] += (b" " if kind == "t" else b"\t") * size
+    return b"\n".join(lines)
+
+
 @dataclass(frozen=True)
 class Module:
     projects: tuple
@@ -80,6 +98,7 @@ class Module:
     reading: str
     changes: tuple
     aliases: tuple = ()
+    spacing: tuple = ()
 
     @property
     def path(self):
@@ -103,8 +122,15 @@ class Library:
         for row in tables("Index"):
             projects = tuple(row["projects"].split())
             old, new = row["original"], row["reading"]
-            changes = tuple(tuple(map(int, edit.split(":"))) for edit in row["layout"].split()
-                            if edit != "-")
+            changes, spacing = [], []
+            for edit in row["layout"].split():
+                if edit == "-":
+                    continue
+                first, second, third = edit.split(":")
+                if first in ("b", "t", "T"):
+                    spacing.append((first, int(second), int(third)))
+                else:
+                    changes.append((int(first), int(second), int(third)))
             aliases = []
             for pair in row["locals"].split():
                 if pair == "-":
@@ -117,7 +143,7 @@ class Library:
                     f"Repeated local name in {new}")
             require(projects and re.fullmatch(r"[A-Za-z][\w.]*", new, re.ASCII)
                     and ".." not in new, f"Invalid module {new}")
-            module = Module(projects, old, new, changes, tuple(aliases))
+            module = Module(projects, old, new, tuple(changes), tuple(aliases), tuple(spacing))
             for project in projects:
                 key = project, old
                 require(key in self.hashes and key not in self.by_source, f"Unexpected source {key}")
@@ -151,6 +177,7 @@ class Library:
             return match[1] + ref.original.encode()
 
         body = IMPORT.sub(undo_import, body)
+        body = undo_spacing(body, module.spacing)
         body = adjust_indents(body, module.changes, reverse=True)
         body = restore_names(body, self.inverse, dict(module.aliases))
         expected = self.hashes[module.projects[0], module.original]

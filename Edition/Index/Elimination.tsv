@@ -1,0 +1,35 @@
+projects	original	reading	layout	locals
+project-11	P.M04806	P.Elimination.A.AlgebraicallyClosedWittElimination	-	w007366:hExistsG w036682:hFactPowLeP w054075:hGammaBound w089497:hEvalZero w095070:hExistsR w141829:hGPrimeMem w227398:hQMem w327009:hGPrimeSupported w368741:hGPrimeMemQ w369139:hGPrimeNeZero w391614:hGProp w551013:hRScale w573381:hvMemVars w624778:hdvNeZero w640775:hLowSpec w675626:hRScaled w736210:hGSpec2 w806785:hR w852667:hGBound w944467:hGSupportWeight
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M90908	P.Elimination.C.ComplementVariableLocalizationAndDescent	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M85644	P.Elimination.D.DivisorsPreserveVariableSupport	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M39999	P.Elimination.E.EliminateOneVariableFromTwoPolynomials	-	-
+project-11	P.M18430	P.Elimination.E.ExplicitWittGridAndEliminationBounds	-	-
+project-11	P.M86852	P.Elimination.E.ExtremalWeightsOfPolynomialProducts	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M90617	P.Elimination.F.FrobeniusSlicesAndIdealPowerBounds	-	-
+project-11	P.M58460	P.Elimination.G.GridVanishingFromSingleSlot	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M55705	P.Elimination.I.IdealPowerReductionByNormalization	-	-
+project-11	P.M21694	P.Elimination.I.IteratedHigherWittCoordinateElimination	-	w098429:hHeightLeY w424931:hDropApplied w438102:hCardComplErase w462571:hInd w560680:hCardCompl w713276:hRestNonempty w795580:hEst w871604:hCardPos
+project-11	P.M62557	P.Elimination.L.LowestWittCoordinateGridVanishing	-	-
+project-11	P.M26972	P.Elimination.L.LowestWittLayerFrobeniusExtraction	-	w054397:hBetaLePreimage w152520:hHNeZero w190203:hPPowPos w220495:hBetaTermLeOne w236181:hBetaMemImage w318080:hImageAZeroEqBeta w451967:hBetaSupportLevelZero w539980:hBetaMaximal w587322:coordEndomorphism w640775:hFrobeniusLiftX w795580:hHSupportIndexWeight w800715:hOffZeroLevelVanish w885866:hBetaLtPow
+project-11	P.M55106	P.Elimination.N.NonzeroLowestWittDerivative	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M79590	P.Elimination.N.NormalizationYieldsLeadingEliminant	-	-
+project-11	P.M93701	P.Elimination.O.OneDimensionalWittGridVanishing	-	-
+project-11	P.M78561	P.Elimination.P.PolynomialGridExtensionFromVanishing	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M13026	P.Elimination.P.PolynomialTowerTranscendenceBound	-	w573381:hAlgIndep
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M20280	P.Elimination.P.ProjectionPreservingNormalization	-	w002246:hVMemW w137811:hEllUNeZero w295639:hMonomialEqSmul w405861:hAevalGZero w571209:hWLeSupSpan w604614:hPiUZeroEqZero w682404:hPiUZero w736210:hGNeZero w745081:hLinNeZero w790503:hEllUZeroEqOne w795580:hSupDegreeEq w960814:hUZeroMemW
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M07592	P.Elimination.P.PurePowerNormalizationSpace	-	w406431:hSubmoduleFG w441061:hKerFinrankLeOne w462571:hRadPowGeOne w477261:hSpanLe w485066:hConstPowMem w573931:hSpanFinrank w826206:hScaleBound w890727:hMapEqSpan
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M78287	P.Elimination.Q.QuotientMonomialBasisAndDeterminantBounds	-	-
+project-11	P.M81542	P.Elimination.S.SingleHigherWittCoordinateElimination	-	-
+project-11	P.M36259	P.Elimination.S.SingleSlotWittCoefficientExtraction	-	w295639:hMonomialSplit w513829:hJEqI
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M37136	P.Elimination.W.WeightPreservingPolynomialRemainders	-	w081924:hCoeffAdd w167722:hGammaWeight w464011:hControl w487339:hCoeffEq w526626:hBeta w573381:hALeBeta w671410:hRemainder w713276:hSingleNeGamma w800715:hCoeffWeight w869157:hWeightEq
+project-11	P.M71548	P.Elimination.W.WeightedEliminationForWittShears	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M72643	P.Elimination.W.WeightedFiltrationMonicElimination	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M90124	P.Elimination.W.WeightedPolynomialEliminationPrinciples	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10 project-11 project-zilber-pink	P.M31342	P.Elimination.W.WeightedPurePowerDivisionBasis	-	w046396:hSpanLeRestrictSupport w104049:hGamma w112245:hIdealMemSpan w164261:hSubMemIdeal w191470:hMemSpanOfSupport w472162:hTopAux w736285:hRComplement w865760:hEvalEq
+project-11	P.M36572	P.Elimination.W.WittAdditionComplementShear	-	w573381:hV w651042:hVMem
+project-11	P.M17311	P.Elimination.W.WittDerivativeBoundsForIdealPowers	-	w795580:hIndexWeightAdd
+project-11	P.M30838	P.Elimination.W.WittDerivativeWeightsModuloIdeals	-	w084730:hCNotMem w157548:hProductDvd w373821:hleOne w741467:hFactor w748760:hCommonBound w795580:hTheta
+project-11	P.M44334	P.Elimination.W.WittDerivativesPreserveSupport	-	-
+project-11	P.M00775	P.Elimination.W.WittEliminationAndGridExtensionAssembly	-	-
+project-11	P.M63074	P.Elimination.W.WittEliminationScalarDescent	-	-
+project-11	P.M85002	P.Elimination.W.WittGridExtensionAndElimination	-	-

@@ -53,7 +53,7 @@ theorem coeff_prod_selector_eq_indicator {S : Finset V} {s₀ : V} (h : s₀ ∈
     by_cases e : s = s₀
     · rw [e]
     · exact H s (mem_erase.2 ⟨e, hs⟩)
-  exact fun u hu v hWitness => (H' u hu).trans (H' v hWitness).symm
+  exact fun u hu v hV => (H' u hu).trans (H' v hV).symm
 
 theorem conductorExponent_eq {M D τ h w : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) (hw : h + D = τ + w) :
     (((M - h) ^ 2 + τ * (M + 2 * D + (M - τ)) + 2 * (M - τ) * w : ℕ) : ℤ) =

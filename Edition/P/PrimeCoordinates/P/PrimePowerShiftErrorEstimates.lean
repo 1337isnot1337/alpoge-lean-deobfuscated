@@ -1,0 +1,136 @@
+/- Reading edition
+Constructs independent auxiliary variables to compare shifted and unshifted tower
+expressions, obtaining an error bound of 4δ + 1 for bounded shifts divisible by pʲ⁺¹.
+-/
+
+module
+
+public import P.PrimeCoordinates.T.TowerScaleAndBudgetBounds
+
+@[expose] public section
+
+open Filter Topology MeasureTheory
+open scoped NNReal ENNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory.PrimeCoordinates.TowerApproximation
+open MetricCone
+
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {s : Sc} {n C₀ : ℕ} (h : ParameterSet s n C₀ p)
+  {T : TowerConstants2 W n s.lam s.etaOfScale} {j : ℕ} (hj : j < n) {q q' : ℕ} [NeZero q] [NeZero q']
+  (hq : Real.log (Fintype.card (ZMod q)) ≤ s.J) {δ : ℝ} {yo : (SampleDomain → ZMod q) → W.M.F} (hS : TaggedSlotIndex T j δ yo)
+  (hP : ApproxPrimeShift T s j δ q' yo)
+  (eventually_sizeParams_of_large_radius : ∀ Y : SampleDomain → ZMod q', Uniform2 Y →
+    ∃ E : SampleDomain → ZMod (p ^ n), Uniform2 E ∧ prob (fun ω => E ω ≠ project2 _ (lift2 Y) ω) ≤ 2 * s.J⁻¹ ^ 5)
+include h hq hS hP eventually_sizeParams_of_large_radius
+
+theorem exists_independent_shift_comparison {Δ : Type} {X₁ : SampleDomain → ZMod q} {A : SampleDomain → Δ} {Z : SampleDomain → ℤ} (hX : Uniform2 X₁) (hi : Indep X₁ A)
+    (hDataZ : determinedBy Z A) {m : ℝ} (hm : ∀ ω, |(Z ω : ℝ)| ≤ m) (hRatioBound5 : m / q' ≤ s.J⁻¹ ^ 5) :
+    ∃ (X : SampleDomain → ZMod q) (E : SampleDomain → ZMod (p ^ n)), Uniform2 X ∧ Uniform2 E ∧ Indep X (pair2 E A) ∧ Indep E (pair2 X₁ A) ∧
+      dist (yo (shift2 X₁ fun ω => p * Z ω) ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j (shift2 E Z))
+        (yo X ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j (shift2 E Z)) ≤ 3 * δ + 1 ∧
+      dist (yo X₁ ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E) (yo X ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E) ≤ δ := by
+  obtain ⟨Y, hY, iY⟩ := exists_nondegenerate_indep (ZMod q') (hX.1.pair2 hi.2.1)
+  obtain ⟨E₀, hEZero, dist_le_of_le⟩ := eventually_sizeParams_of_large_radius Y hY
+  obtain ⟨E, hE, algE, derive2⟩ := exists_indep_coupling_le_error (V := project2 (p ^ n) (lift2 Y)) iY (by solveDeterminedBy) hEZero
+  have hat := derive2.trans dist_le_of_le
+  have hIndepX1 : Indep X₁ (pair2 (pair2 E Y) A) := (algE.box_assoc2 hi).2
+  obtain ⟨hNondegX, iX⟩ := nondegenerate_indep_integer_shift (V := fun ω => -(p * lift2 Y ω)) hX hIndepX1 (by solveDeterminedBy)
+  set X := shift2 X₁ fun ω => -(p * lift2 Y ω) with hLiftEq
+  have hIndepYA : Indep Y A := indep_of_determined_right iY (snd_factors_through_pair _ _)
+  have hIndepEXA : Indep E (pair2 X₁ A) := indep_of_determined_left algE (fst_factors_through_pair _ _)
+  obtain ⟨hYMeas, -⟩ := nondegenerate_indep_integer_shift hY hIndepYA hDataZ
+  obtain ⟨hFirst3, -⟩ := nondegenerate_indep_integer_shift hE (indep_of_determined_right hIndepEXA (snd_factors_through_pair _ _)) hDataZ
+  have wrap := (shift_wraparound_prob_le hY (indep_of_determined_right hIndepYA hDataZ) hm).trans hRatioBound5
+  obtain ⟨hFrame7, hFrame6⟩ := h.exists_rounded_average 4
+  obtain ⟨-, hSumEstimate3⟩ := h.exists_rounded_average 3
+  have hFactorShift : determinedBy (shift2 Y Z) (pair2 (pair2 E Y) A) := fun ω ω' e => by
+    simp only [pair2, Prod.mk.injEq] at e
+    simp only [shift2, e.1.2, hDataZ ω ω' e.2]
+  have hGoodX : PrimePowerApproximation s (shift2 E Z) (lift2 (shift2 Y Z)) := by
+    refine ⟨hFirst3, (event_measure_le_add_of_imp_or hat wrap fun ω h₁ h₂ => not_not.2 ?_).trans (by linarith)⟩
+    simp only [project2, not_not] at h₁ h₂ ⊢
+    rw [h₂, shift2, h₁, Int.cast_add]
+  have hStep11 := hP X (shift2 Y Z) (shift2 E Z) (nondegenerate_pair_linear_forms hNondegX hYMeas (indep_of_determined_right iX hFactorShift)) hGoodX
+  have hBase := hP X Y E (nondegenerate_pair_linear_forms hNondegX hY (indep_of_determined_right iX (by solveDeterminedBy))) ⟨hE, hat.trans (by linarith)⟩
+  have back : (shift2 X fun ω => p * lift2 Y ω) = X₁ := funext fun ω => by simp [hLiftEq, shift2]
+  rw [back] at hBase
+  refine ⟨X, E, hNondegX, hE, indep_of_determined_right iX (by solveDeterminedBy), hIndepEXA, ?_, hBase⟩
+  have u₁ := (nondegenerate_indep_integer_shift (V := fun ω => p * Z ω) hX hi fun ω ω' e => by simp only [hDataZ ω ω' e]).1
+  have secondVolume := (nondegenerate_indep_integer_shift (V := fun ω => p * lift2 (shift2 Y Z) ω) hNondegX iX fun ω ω' e => by
+    simp only [lift2, hFactorShift ω ω' e]).1
+  have up := controlled_approx_of_same_point h.two_le_J hq hS.eqv hS.up u₁ secondVolume ((prob_mono fun ω hNonzero hw => hNonzero (by
+    simp only [shift2, hLiftEq] at hw ⊢
+    rw [hw]; push_cast; ring)).trans (wrap.trans (by linarith)))
+  have := h.four_mul_scale_bound_le_one h.upper_scale_bounds.2
+  have := dist_box_le_right (yo (shift2 X₁ fun ω => p * Z ω)) (yo (shift2 X fun ω => p * lift2 (shift2 Y Z) ω))
+    (upperScaleNN s.etaOfScale s.lam • T.G j (shift2 E Z))
+  linarith [dist_triangle (yo (shift2 X₁ fun ω => p * Z ω) ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j (shift2 E Z))
+    (yo (shift2 X fun ω => p * lift2 (shift2 Y Z) ω) ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j (shift2 E Z))
+    (yo X ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j (shift2 E Z))]
+
+include hj
+theorem dist_prime_power_shift_le {m : ℝ} (hRatioBound5 : m / q' ≤ s.J⁻¹ ^ 5) {X₁ : SampleDomain → ZMod q} {V : SampleDomain → ℤ} (hX : Uniform2 X₁) (hi : Indep X₁ V)
+    (hV : ∀ ω, (p : ℤ) ^ (j + 1) ∣ V ω ∧ |(V ω : ℝ)| ≤ m) : dist (yo (shift2 X₁ V)) (yo X₁) ≤ 4 * δ + 1 := by
+  have hp : (p : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne p
+  have div : ∀ ω, (p : ℤ) * (V ω / p) = V ω := fun ω =>
+    Int.mul_ediv_cancel' ((dvd_pow_self _ j.succ_ne_zero).trans (hV ω).1)
+  have small : ∀ ω, |((V ω / p : ℤ) : ℝ)| ≤ m := fun ω => by
+    refine le_trans ?_ (hV ω).2
+    exact_mod_cast Int.abs_ediv_le_abs _ _
+  have hLow2 : determinedBy (fun ω => V ω / p) V := by solveDeterminedBy
+  obtain ⟨X, E, -, hENondegenerate2, -, algE, d₁, d₀⟩ := exists_independent_shift_comparison h hq hS hP eventually_sizeParams_of_large_radius hX hi hLow2 small hRatioBound5
+  have target_matches : T.G j (shift2 E fun ω => V ω / p) = T.G j E := by
+    refine T.congrMod j hj.le _ _ (nondegenerate_indep_integer_shift hENondegenerate2 (indep_of_determined_right algE (snd_factors_through_pair _ _)) hLow2).1 hENondegenerate2 fun ω => ?_
+    have : (p : ℤ) ^ j ∣ V ω / p := by
+      rw [← mul_dvd_mul_iff_left hp, div, ← pow_succ']
+      exact (hV ω).1
+    simpa [shift2] using (Int.castRingHom (ZMod (p ^ n))).map_dvd this
+  simp only [target_matches, div] at d₁
+  have symmetric2 := T.up_symmetric j hj.le
+  have cancel := (dist_box_and_assoc_of_indep algE ((symmetric2.outputNode E hENondegenerate2).smul (upperScaleNN s.etaOfScale s.lam)) (fixed_smul_of_determined_by symmetric2.eqv hENondegenerate2 (factors_through_self _) _)
+    ((hS.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_indep_integer_shift hX hi (factors_through_self V)).1).mono (by solveDeterminedBy)) ((hS.eqv.perm_apply_eq_of_fixes_torsion hX).mono (fst_factors_through_pair _ _))).1
+  rw [← cancel, box_comm _ (yo (shift2 X₁ V)), box_comm _ (yo X₁)]
+  linarith [dist_triangle_right (yo (shift2 X₁ V) ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E) (yo X₁ ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E)
+    (yo X ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E)]
+
+theorem dist_neg_prime_lift_shift_box_le (hRatioBound5 : (p : ℝ) ^ n / q' ≤ s.J⁻¹ ^ 5) {X₁ : SampleDomain → ZMod q} {E' : SampleDomain → ZMod (p ^ n)}
+    (hu : Uniform2 (pair2 X₁ E')) : dist (yo (shift2 X₁ fun ω => -(p * lift2 E' ω)) ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E')
+      (yo X₁ ⊞₂ upperScaleNN s.etaOfScale s.lam • T.G j E') ≤ 4 * δ + 1 := by
+  obtain ⟨hX, hNondegEPrime, hi⟩ := nondegenerate_pair_iff.1 hu
+  have hLow2 : determinedBy (fun ω => -lift2 E' ω) E' := by solveDeterminedBy
+  obtain ⟨X, E, hNondegX, hENondegenerate2, iX, algE, d₁, d₀⟩ := exists_independent_shift_comparison h hq hS hP eventually_sizeParams_of_large_radius hX hi hLow2
+    (m := (p : ℝ) ^ n) (fun ω => by simpa using abs_integerLift_le_modulus E' ω) hRatioBound5
+  simp only [mul_neg] at d₁
+  set R := upperScaleNN s.etaOfScale s.lam
+  have symmetric2 := T.up_symmetric j hj.le
+  have hIndepEEPrime : Indep E E' := indep_of_determined_right algE (snd_factors_through_pair _ _)
+  obtain ⟨uD, totalDepth⟩ := nondegenerate_indep_integer_shift hENondegenerate2 hIndepEEPrime hLow2
+  have hGBound : ∀ {L}, Uniform2 L → InFixedPolar (R • T.G j L) := fun hL => (symmetric2.outputNode _ hL).smul R
+  have hScaledFixed : ∀ {L}, Uniform2 L → Invariant2 L (R • T.G j L) := fun hL => fixed_smul_of_determined_by symmetric2.eqv hL (factors_through_self _) R
+  have flat : R • T.G j (shift2 E fun ω => -lift2 E' ω) ⊞₂ R • T.G j E' = R • T.G j E ⊞₂ R • T.G j E' := by
+    have := T.G_le_self j hj.le _ _ (nondegenerate_pair_linear_forms uD hNondegEPrime totalDepth)
+    rw [show (fun ω => shift2 E (fun ω => -lift2 E' ω) ω + E' ω) = E from funext fun ω => by simp [shift2, integer_lift_cast_eq]] at this
+    rw [← smul_box, ← smul_box, this]
+  have move : ∀ {X₂ : SampleDomain → ZMod q}, Uniform2 X₂ → Indep E (pair2 X₂ E') →
+      (yo X₂ ⊞₂ R • T.G j (shift2 E fun ω => -lift2 E' ω)) ⊞₂ R • T.G j E' = R • T.G j E ⊞₂ (yo X₂ ⊞₂ R • T.G j E') ∧
+      (yo X₂ ⊞₂ R • T.G j E) ⊞₂ R • T.G j E' = R • T.G j E ⊞₂ (yo X₂ ⊞₂ R • T.G j E') := fun {X₂} secondVolume i₂ => by
+    have hFixE := (hS.eqv.perm_apply_eq_of_fixes_torsion secondVolume).mono (fst_factors_through_pair X₂ E')
+    have fb := (hScaledFixed hNondegEPrime).mono (snd_factors_through_pair X₂ E')
+    have i₃ := (nondegenerate_indep_integer_shift hENondegenerate2 i₂ (determined_by_trans hLow2 (snd_factors_through_pair _ _))).2
+    constructor
+    · rw [box_comm (yo X₂), ← (dist_box_and_assoc_of_indep i₃ (hGBound uD) (hScaledFixed uD) hFixE fb).2, box_interchange_of_indep i₃ (hGBound uD) (hScaledFixed uD) hFixE fb, flat,
+        box_interchange_of_indep i₂ (hGBound hENondegenerate2) (hScaledFixed hENondegenerate2) hFixE fb]
+    · rw [box_comm (yo X₂), ← (dist_box_and_assoc_of_indep i₂ (hGBound hENondegenerate2) (hScaledFixed hENondegenerate2) hFixE fb).2]
+  have u₁ := (nondegenerate_indep_integer_shift (V := fun ω => -(p * lift2 E' ω)) hX hi (by solveDeterminedBy)).1
+  have i₁ : Indep E (pair2 (shift2 X₁ fun ω => -(p * lift2 E' ω)) E') := indep_of_determined_right algE (by solveDeterminedBy)
+  have hIndepE : Indep E (pair2 X E') := (iX.box_assoc2 hIndepEEPrime).2
+  have e₁ := (dist_box_le_right _ _ (R • T.G j E')).trans d₁
+  have e₀ := (dist_box_le_right _ _ (R • T.G j E')).trans d₀
+  rw [(move u₁ i₁).1, (move hNondegX hIndepE).1] at e₁
+  rw [(move hX algE).2, (move hNondegX hIndepE).2] at e₀
+  have fb := (hScaledFixed hNondegEPrime).mono (snd_factors_through_pair X₁ E')
+  rw [← (dist_box_and_assoc_of_indep algE (hGBound hENondegenerate2) (hScaledFixed hENondegenerate2) (fixed_box ((hS.eqv.perm_apply_eq_of_fixes_torsion u₁).mono (by solveDeterminedBy)) fb)
+    (fixed_box ((hS.eqv.perm_apply_eq_of_fixes_torsion hX).mono (fst_factors_through_pair _ _)) fb)).1]
+  exact (dist_triangle_right _ _ _).trans ((add_le_add e₁ e₀).trans_eq (by ring))
+
+end AuxiliaryTheory.PrimeCoordinates.TowerApproximation

@@ -74,12 +74,12 @@ theorem approxBySignTables.mono {N J : ℕ} {θ acc acc' : ℝ} (h : acc ≤ acc
 theorem hardHalfApprox.implies_hardFineApprox (H : hardHalfApprox) : hardFineApprox := by
   obtain ⟨δ, C, hδ, H⟩ := H
   refine ⟨δ, C + 1, hδ, (H.and_eventually (Filter.eventually_ge_atTop 1)).mono ?_⟩
-  rintro N ⟨hN, h1⟩ J hIndexJ hI
+  rintro N ⟨hN, h1⟩ J hJ hI
   obtain ⟨k, hk⟩ : ∃ k, (C + 1) * N = k + 1 := ⟨(C + 1) * N - 1, by have : 1 ≤ (C + 1) * N := Nat.mul_pos (by omega) h1; omega⟩
   have h2 := hI.scale_pow_two k
   have e1 : (2 : ℝ) ^ k * (1 / 2 ^ ((C + 1) * N)) = 1 / 2 := by rw [hk, pow_succ]; field_simp
   rw [e1] at h2
-  refine hN J hIndexJ (h2.mono ?_)
+  refine hN J hJ (h2.mono ?_)
   have e2 : 2 * (C + 1) * N = k + (C * N + (N + 1)) := by nlinarith
   rw [e2, pow_add, pow_add]
   have : (1 : ℝ) ≤ 2 ^ (N + 1) := one_le_pow₀ (by norm_num)

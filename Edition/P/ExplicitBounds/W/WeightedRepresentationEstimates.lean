@@ -1,0 +1,239 @@
+/- Reading edition
+Establishes stability of weighted representations under renaming, frame perturbation,
+scaling and box sums, then compares filtration distances, centered Gram products and norms
+with weight estimates.
+-/
+
+import P.ExplicitBounds.B.BoundedFiltrationOperations
+import P.ExplicitBounds.S.SymmetrizationLawsAssembly
+
+open scoped NNReal
+noncomputable section
+namespace ArithBounds.InfiniteDepthScaling
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+
+namespace ScaleParameters
+variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}
+  {σ : Type} [Fintype σ] [DecidableEq σ]
+
+
+private theorem approximation_mono : TowerApproximation2.approxParameterMonotonicity := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, h, -⟩ := TowerApproximation2.general_approximation_statements; exact h
+
+private theorem approximation_rename : TowerApproximation2.approxRenaming := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+      TowerApproximation2.general_approximation_statements; exact h
+
+private theorem approximation_change_frame : TowerApproximation2.approxFamilyReplacement := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+      TowerApproximation2.general_approximation_statements; exact h
+
+private theorem weight_families_invariant : TowerApproximation2.towerFrameEquivariance := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := TowerApproximation2.general_approximation_statements; exact h
+
+private theorem weight_rep_extend_by_zero : TowerApproximation2.towerApproxZeroExtension := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+      TowerApproximation2.general_approximation_statements
+  exact h
+
+private theorem weight_rep_box_sum : TowerApproximation2.towerApproxAddition := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+    TowerApproximation2.general_approximation_statements
+  exact h
+
+private theorem weight_rep_smul : TowerApproximation2.towerApproxScaling := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+    TowerApproximation2.general_approximation_statements
+  exact h
+
+private theorem weight_rep_gram_bound : TowerApproximation2.towerApproxDistanceGramBounds := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+    TowerApproximation2.general_approximation_statements
+  exact h
+
+private theorem weight_rep_norm_moment_bounds : TowerApproximation2.towerApproxNormMomentBounds := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+    TowerApproximation2.general_approximation_statements
+  exact h
+
+private theorem weight_rep_centered_gram_bound : TowerApproximation2.towerApproxCenteredGramBound := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+    h, -⟩ := TowerApproximation2.general_approximation_statements
+  exact h
+
+private theorem frame_condition_of_product_law : TowerApproximation2.modApproxOfProductUniform :=
+    TowerApproximation2.general_approximation_statements.1
+
+private theorem frame_control_of_approximation : Symmetrization.NearFixedPullback := by
+  obtain ⟨-, -, -, -, -, -, -, -, h, -⟩ := Symmetrization.symmetrization_laws_hold coupling_laws_hold height_prime_laws_hold
+      TowerApproximation2.general_approximation_statements; exact h
+
+private theorem frame_condition_mono {S : PrimeFrameData d n} {Z : σ → IntRandomVariable} {p p' m : ℝ} (hDataZ :
+    TowerApproximation2.primeBlockLiftExistence S Z p m)
+    (hp : p ≤ p') : TowerApproximation2.primeBlockLiftExistence S Z p' m := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hMono, -⟩ :=
+    coupling_laws_hold
+  obtain ⟨B, hB, hW⟩ := hDataZ
+  exact ⟨B, hB, fun P hP hBControl => (hW P hP hBControl).imp fun E hE => hMono _ Z E p p' hE hp⟩
+
+private theorem frame_condition_rename {S : PrimeFrameData d n} {Z : σ → IntRandomVariable} {p m : ℝ} (hDataZ :
+    TowerApproximation2.primeBlockLiftExistence S Z p m)
+    (hL : ∀ α, Loc (Z α)) (g : finiteRenamingGroup) : TowerApproximation2.primeBlockLiftExistence S (renameFamily g Z) p m := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hMove, -⟩ := coupling_laws_hold
+  obtain ⟨B, hB, hW⟩ := hDataZ
+  exact ⟨B, hB, fun P hP hBControl => (hW P hP hBControl).elim fun E hE => ⟨_, hMove _ Z E p hE hL g⟩⟩
+
+private theorem frame_condition_change_frame {S : PrimeFrameData d n} {Z Z' : σ → IntRandomVariable} {p m π : ℝ} (hDataZ :
+    TowerApproximation2.primeBlockLiftExistence S Z p m)
+    (hZ' : FamilyDisagreementBound Z Z' π) : TowerApproximation2.primeBlockLiftExistence S Z' (p + π) m := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, incidentLineFiber, -⟩ := coupling_laws_hold
+  obtain ⟨B, hB, hW⟩ := hDataZ
+  exact ⟨B, hB, fun P hP hBControl => (hW P hP hBControl).imp fun E hE => incidentLineFiber _ Z Z' E p π hE hZ'⟩
+
+private theorem weight_rep_zero (S : PrimeFrameData d n) (Z : σ → IntRandomVariable) (p m : ℝ) (hm : 0 ≤ m) :
+    TowerApproximation2.towerApproximation S Z 0 0 0 p m := by
+  refine ⟨∅, by simpa using hm, fun P hP _ E hE => ?_⟩
+  have hζ := (S.hDependent P hP).smul E 0 0 hE.1
+  simp only [_root_.smul_zero, MetricCone.zero_smul'] at hζ
+  have hr := ArithmeticModel.reduce_smul P (0 : ℝ≥0) (0 : A.M.F)
+  simp only [MetricCone.zero_smul'] at hr
+  simp [hζ, hr]
+
+theorem representsWeights.mono (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {y : A.M.F}
+    {e e' : ℝ} {i i' c c' : ℕ} (hy : K.representsWeights Z a y e i c) (he : e ≤ e') (hi : i' ≤ i)
+    (hc : c ≤ c') : K.representsWeights Z a y e' i' c' :=
+  ⟨hy.1.mono h hc, approximation_mono _ _ _ _ _ _ _ _ _ _ hy.2 he
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) h.hProb2.1.le)
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) h.mu_nonneg)⟩
+
+theorem representsWeights.smul (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {y : A.M.F}
+    {e : ℝ} {i c : ℕ} (g : finiteRenamingGroup) (hDataZ : ∀ α, Loc (Z α)) (hy : K.representsWeights Z a y e i c) :
+    K.representsWeights (renameFamily g Z) a (g • y) e i c :=
+  ⟨hy.1.smul h g, approximation_rename _ _ _ _ _ _ _ g hy.2 (weight_families_invariant K.level a).1 hDataZ⟩
+
+theorem representsWeights.change_frame (h : K.NumericalBounds3) {Z Z' : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0}
+    {y : A.M.F} {e : ℝ} {i c : ℕ} (hDataZ : FamilyDisagreementBound Z Z' K.π) (hy : K.representsWeights Z a y e (i + 1) c) :
+    K.representsWeights Z' a y e i c := by
+  refine ⟨hy.1, ?_⟩
+  have h' := approximation_change_frame _ _ _ _ _ _ _ Z' K.π hy.2 hDataZ
+  rwa [Nat.cast_succ, add_one_mul, add_sub_cancel_right] at h'
+
+theorem representsWeights.boxSum (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a b : σ × Fin n → ℝ≥0}
+    {y y' : A.M.F} {e e' : ℝ} {i c c' : ℕ} (hy : K.representsWeights Z a y e i c)
+    (hy' : K.representsWeights Z b y' e' i c') (hc : c + c' ≤ K.Q ^ 60) :
+    K.representsWeights Z (a + b) (y ⊞₂ y') (e + e' + 1) i (c + c' + 1) := by
+  have hLow4 := hy.1.low h ((Nat.le_add_right c c').trans hc)
+  have hLow := hy'.1.low h ((Nat.le_add_left c' c).trans hc)
+  refine ⟨hy.1.boxSum h hy'.1 hc, approximation_mono _ _ _ _ _ _ _ _ _ _
+    (weight_rep_box_sum _ _ _ _ _ _ _ _ _ _ _ hy.2 hy'.2 hLow4 hLow) ?_ le_rfl ?_⟩
+  · linarith [h.trace_error_le_one]
+  · push_cast
+    linarith [h.levelBounds3.2.1]
+
+theorem representsWeights.shift_nsmul (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {y : A.M.F}
+    {e : ℝ} {i c : ℕ} (N : ℕ) (hy : K.representsWeights Z a y e i c) :
+    K.representsWeights Z ((N : ℝ≥0) • a) ((N : ℝ≥0) • y) (N * e) i ((N + 1) * c) := by
+  have hrep := weight_rep_smul _ _ _ _ _ _ _ (N : ℝ≥0) hy.2
+  rw [NNReal.coe_natCast] at hrep
+  refine ⟨(hy.1.shift_nsmul h N).mono h (Nat.mul_le_mul_right c N.le_succ),
+    approximation_mono _ _ _ _ _ _ _ _ _ _ hrep le_rfl le_rfl ?_⟩
+  have := mul_nonneg (mul_nonneg N.cast_nonneg c.cast_nonneg) h.mu_nonneg
+  push_cast
+  linarith
+
+theorem representsWeights.scale_by_k_of_small (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0}
+    {y : A.M.F} {e : ℝ} {i : ℕ} (hs : K.smallFiltration y) (hy : K.representsWeights Z a y e i 1) :
+    K.representsWeights Z ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * e) i 1 := by
+  have hrep := weight_rep_smul _ _ _ _ _ _ _ (K.k : ℝ≥0) hy.2
+  rw [NNReal.coe_natCast] at hrep
+  exact ⟨hs.scaled_by_k_bounded h hy.1.1, hrep⟩
+
+theorem represents_zero (h : K.NumericalBounds3) (Z : σ → IntRandomVariable) (i : ℕ) : K.representsWeights Z 0 0 0 i 0 :=
+  ⟨bounded_zero2 h, weight_rep_zero _ _ _ _ (by simp)⟩
+
+theorem representsWeights.extend_by_zero (h : K.NumericalBounds3) {τ : Type} [Fintype τ] [DecidableEq τ] {f : τ → σ}
+    {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {b : τ × Fin n → ℝ≥0} {y : A.M.F} {e : ℝ} {i c : ℕ}
+    (hf : Function.Injective f) (hab : ∀ β j, a (f β, j) = b (β, j))
+    (ha : ∀ x, x.1 ∉ Set.range f → a x = 0) (hy : K.representsWeights (Z ∘ f) b y e i c) :
+    K.representsWeights Z a y e i c := by
+  have hb : (fun x : τ × Fin n => a (f x.1, x.2)) = b := funext fun x => hab x.1 x.2
+  refine ⟨hy.1, weight_rep_extend_by_zero _ ⟨f, hf⟩ _ _ _ _ _ _ ?_ ha⟩
+  change TowerApproximation2.towerApproximation K.level (Z ∘ f)
+      (fun x : τ × Fin n => a (f x.1, x.2)) y e _ _
+  rw [hb]
+  exact hy.2
+
+theorem representsWeights.to_frame_control (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {y : A.M.F}
+    {e : ℝ} {i c : ℕ} (hy : K.representsWeights Z a y e i c) :
+    Symmetrization.NearFixedOfApprox K.level Z y e (i * K.π) (c * K.μ) := by
+  have hs := frame_control_of_approximation K.level Z Z _ y e _ _ 0 (fun _ => AddMonoidHom.id _) hy.2
+    (weight_families_invariant K.level a).1 ⟨∅, by simp, fun _ _ _ => ⟨fun x => ⟨x, rfl⟩, fun _ => rfl⟩⟩
+  rwa [add_zero] at hs
+
+theorem frame_conditions_of_size_bounds (h : K.NumericalBounds3) {Z Z' : σ → IntRandomVariable} {z : σ → ℝ} (g : finiteRenamingGroup)
+    (hDataZ : ApproxProductUniform Z z 0) (hz : ∀ α, K.xScale ≤ z α) (hcard : Fintype.card σ ≤ K.Q ^ 15) :
+    TowerApproximation2.primeBlockLiftExistence K.level Z K.π 0 ∧ TowerApproximation2.primeBlockLiftExistence K.level Z (10 * K.π) 0 ∧
+      (FamilyDisagreementBound (renameFamily g Z) Z' K.π → TowerApproximation2.primeBlockLiftExistence K.level Z' (10 * K.π) 0) := by
+  have hsum : ∑ α, 2 * Real.exp (n * K.level.width2 - z α) ≤ K.π := calc
+    _ ≤ ∑ _α : σ, 2 * Real.exp (n * K.level.width2 - K.xScale) :=
+        Finset.sum_le_sum fun α _ => by have := hz α; gcongr
+    _ = Fintype.card σ * (2 * Real.exp (n * K.level.width2 - K.xScale)) := by simp
+    _ ≤ 100 * (K.Q : ℝ) ^ 15 * Real.exp (n * K.level.width2 - K.xScale) := by
+        have hc : (Fintype.card σ : ℝ) ≤ (K.Q : ℝ) ^ 15 := by exact_mod_cast hcard
+        nlinarith [Real.exp_pos (n * K.level.width2 - K.xScale), h.q_pow_pos 15]
+    _ ≤ (K.Q : ℝ) ^ 60 * Real.exp (n * K.level.width2 - K.xScale) := by
+        gcongr; exact h.hundred_mul_q_pow_le_real (by norm_num)
+    _ ≤ K.π := h.hProb2.2.2
+  have hπ := h.hProb2.1
+  have h₁ : TowerApproximation2.primeBlockLiftExistence K.level Z K.π 0 := frame_condition_mono (frame_condition_of_product_law K.level Z z 0
+      hDataZ) (by linarith)
+  exact ⟨h₁, frame_condition_mono h₁ (by linarith),
+    fun hZ' => frame_condition_mono (frame_condition_change_frame (frame_condition_rename h₁ hDataZ.1 g) hZ') (by linarith)⟩
+
+theorem representsWeights.distance_gram_and_norm_bounds (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a b : σ × Fin n → ℝ≥0}
+    {y y' : A.M.F} {e e' : ℝ} {i i' c c' : ℕ} (hDataZ : TowerApproximation2.primeBlockLiftExistence K.level Z (10 * K.π) 0)
+    (hy : K.representsWeights Z a y e i c) (hy' : K.representsWeights Z b y' e' i' c') (hi : 10 ≤ i)
+    (hi' : 10 ≤ i') (hc : c + c' ≤ K.Q ^ 59) :
+    |dist y y' - TowerApproximation2.coefficientDistance K.level a b| ≤ e + e' + 1 ∧
+      |pairing2 y.center2 y'.center2 - TowerApproximation2.blockGramForm K.level (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
+        e * TowerApproximation2.coefficientDistance K.level b 0 + e' * (TowerApproximation2.coefficientDistance K.level a 0 + 2 *
+            e) + 1 ∧
+      |norm2 y.center2 - TowerApproximation2.coefficientDistance K.level a 0| ≤ e ∧ |y.mean2| ≤ e ∧
+          TowerApproximation2.coefficientDistance K.level a a = 0 := by
+  have hμ := h.mu_nonneg
+  have hCardMulLe : c + c' ≤ K.Q ^ 60 :=
+    hc.trans (Nat.pow_le_pow_right (by linarith [h.qLarge]) (by norm_num))
+  have hApply : (c : ℝ) * K.μ + c' * K.μ + 0 + K.level.degreeErrorBudget < K.level.primeDivisors.card := by
+    refine h.lt_prime_card_of_le_budget ?_
+    have hUpper2 : ((c + c' : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 59 := by exact_mod_cast hc
+    have hQ := h.hundred_mul_q_pow_le_real (i := 59) (j := 60) (by norm_num)
+    push_cast at hUpper2
+    nlinarith [h.levelBounds3.2.1, h.one_le_q_pow_real 59]
+  have hcMuLtCard : (c : ℝ) * K.μ + 0 < K.level.primeDivisors.card := by
+    nlinarith [h.levelBounds3.1, c'.cast_nonneg (α := ℝ)]
+  have hcPrimeMuLtCard : (c' : ℝ) * K.μ + 0 < K.level.primeDivisors.card := by
+    nlinarith [h.levelBounds3.1, c.cast_nonneg (α := ℝ)]
+  have hLow4 := hy.1.low h ((Nat.le_add_right c c').trans hCardMulLe)
+  have hLow := hy'.1.low h ((Nat.le_add_left c' c).trans hCardMulLe)
+  have hp : ∀ j : ℕ, 10 ≤ j → 10 * K.π ≤ j * K.π := fun j hj =>
+    mul_le_mul_of_nonneg_right (by exact_mod_cast hj) h.hProb2.1.le
+  have r : TowerApproximation2.towerApproximation K.level Z a y e (10 * K.π) (c * K.μ) :=
+    approximation_mono _ _ _ _ _ _ _ _ _ _ hy.2 le_rfl (hp i hi) le_rfl
+  have r' : TowerApproximation2.towerApproximation K.level Z b y' e' (10 * K.π) (c' * K.μ) :=
+    approximation_mono _ _ _ _ _ _ _ _ _ _ hy'.2 le_rfl (hp i' hi') le_rfl
+  have hD := weight_rep_gram_bound _ _ _ _ _ _ _ _ _ _ _ _ r r' hLow4 hLow hDataZ hApply
+  have hI := weight_rep_centered_gram_bound _ _ _ _ _ _ _ _ _ _ _ _ r r' hLow4 hLow hDataZ hApply
+  have hN := weight_rep_norm_moment_bounds _ _ _ _ _ _ _ _ r hDataZ hcMuLtCard
+  have hN' := weight_rep_norm_moment_bounds _ _ _ _ _ _ _ _ r' hDataZ hcPrimeMuLtCard
+  have hStepError := h.trace_error_le_one
+  have hInit2 : 0 ≤ K.level.stepApproximationError := Real.sqrt_nonneg _
+  have heBound2 : 0 ≤ e' := (abs_nonneg _).trans hN'.2.2
+  have hny : norm2 y ≤ TowerApproximation2.coefficientDistance K.level a 0 + e := by linarith [(abs_le.1 hN.1).2]
+  refine ⟨hD.1.trans
+      (by linarith), hI.trans ?_, hN.2.1, hN.2.2,
+      by simp [TowerApproximation2.coefficientDistance, TowerApproximation2.blockGramForm]⟩
+  nlinarith [mul_le_mul_of_nonneg_left hny heBound2]
+
+end ScaleParameters
+
+end ArithBounds.InfiniteDepthScaling

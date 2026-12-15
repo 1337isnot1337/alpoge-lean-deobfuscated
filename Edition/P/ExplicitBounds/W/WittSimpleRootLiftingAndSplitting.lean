@@ -1,0 +1,66 @@
+/- Reading edition
+Lifts simple roots of reduced monic polynomials over perfect fields and obtains linear
+factorizations with distinct residues over algebraically closed fields.
+-/
+
+import P.ExplicitBounds.W.WittPolynomialCoefficientFormula
+
+section
+
+noncomputable section
+
+namespace ArithBounds.WittRootLifting
+
+open Polynomial
+
+variable {p : ℕ} [Fact p.Prime] {Ω : Type} [Field Ω]
+
+theorem exists_witt_root_of_simple_root [CharP Ω p] [PerfectRing Ω p] (g : (WittVector p Ω)[X])
+    (hg : g.Monic) (a : Ω) (ha : (g.map WittVector.constantCoeff).eval a = 0)
+    (hd : (derivative (g.map WittVector.constantCoeff)).eval a ≠ 0) :
+    ∃ θ : WittVector p Ω, g.eval θ = 0 ∧ θ.coeff 0 = a := by
+  have hmem := WittVector.mem_span_p_iff_coeff_zero_eq_zero (p := p) (k := Ω)
+  obtain ⟨θ, hθ, hThetaCongr⟩ := HenselianRing.is_henselian g hg (WittVector.teichmuller p a)
+    (by rw [hmem, eval_coeff_zero, WittVector.teichmuller_coeff_zero, ha])
+    (by
+      refine (WittVector.isUnit_of_coeff_zero_ne_zero _ ?_).map _
+      rwa [eval_coeff_zero, WittVector.teichmuller_coeff_zero, ← derivative_map])
+  refine ⟨θ, hθ, ?_⟩
+  have h : WittVector.constantCoeff (θ - WittVector.teichmuller p a) = 0 := (hmem _).1 hThetaCongr
+  rw [map_sub, sub_eq_zero] at h
+  exact h.trans (WittVector.teichmuller_coeff_zero p a)
+
+theorem splits_with_distinct_residues [CharP Ω p] [IsAlgClosed Ω] (W : (WittVector p Ω)[X])
+    (hW : W.Monic) (hs : (W.map WittVector.constantCoeff).Separable) :
+    ∃ Θ : Fin W.natDegree → WittVector p Ω, W = ∏ i, (X - C (Θ i)) ∧
+      Function.Injective fun i => (Θ i).coeff 0 := by
+  classical
+  set w := W.map WittVector.constantCoeff
+  have hcard : w.roots.toFinset.card = W.natDegree := by
+    rw [Multiset.toFinset_card_of_nodup (nodup_roots hs), IsAlgClosed.card_roots_eq_natDegree,
+      hW.natDegree_map]
+  let e : Fin W.natDegree ≃ w.roots.toFinset := (Finset.equivFinOfCardEq hcard).symm
+  have hRootLift (i : Fin W.natDegree) :
+      ∃ θ : WittVector p Ω, W.eval θ = 0 ∧ θ.coeff 0 = (e i : Ω) := by
+    have ha : w.eval (e i : Ω) = 0 :=
+      (mem_roots (hW.map _).ne_zero).1 (Multiset.mem_toFinset.1 (e i).2)
+    refine exists_witt_root_of_simple_root W hW _ ha ?_
+    simpa only [coe_aeval_eq_eval] using
+      hs.aeval_derivative_ne_zero (x := (e i : Ω)) (by rwa [coe_aeval_eq_eval])
+  choose Θ hΘ hThetaPos using hRootLift
+  have hinj : Function.Injective fun i ↦ (Θ i).coeff 0 := fun i j hij ↦
+    e.injective (Subtype.ext (by simpa only [hThetaPos] using hij))
+  refine ⟨Θ, ?_, hinj⟩
+  have hle : Finset.univ.val.map Θ ≤ W.roots :=
+    (Multiset.le_iff_subset (Finset.univ.nodup.map (hinj.of_comp (f := (·.coeff 0))))).2
+      fun t ht ↦ by
+        obtain ⟨i, -, rfl⟩ := Multiset.mem_map.1 ht
+        exact (mem_roots hW.ne_zero).2 (hΘ i)
+  have heq : Finset.univ.val.map Θ = W.roots :=
+    Multiset.eq_of_le_of_card_le hle (by simpa using card_roots' W)
+  have hRootsCard : Multiset.card W.roots = W.natDegree := by rw [← heq]; simp
+  conv_lhs => rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hW hRootsCard, ← heq]
+  rw [Multiset.map_map]
+  rfl
+
+end ArithBounds.WittRootLifting
