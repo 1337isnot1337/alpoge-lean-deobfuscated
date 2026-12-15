@@ -20,5 +20,9 @@ For source line numbers, use the original project named in the guide. [Look up a
 | `EffectiveRoth` | [Effective Roth through a lower bound for binary forms](EffectiveRoth.md) |
 | `EffectiveSubspace` | [Effective Subspace and the height of a hyperplane](EffectiveSubspace.md) |
 | `MordellPlaneCurves` | [How genus enters the height bound for plane curves](MordellPlaneCurves.md) |
+| `SkolemPositivity` | [Skolem positivity and the sign of a residue class](SkolemPositivity.md) |
+| `SkolemProblem` | [Skolem’s problem and the first zero](SkolemProblem.md) |
+| `UniformMordellCount` | [Uniform Mordell count and the role of the field discriminant](UniformMordellCount.md) |
+| `UniformMordellCountSharp` | [Uniform Mordell Count Sharp and the model threshold](UniformMordellCountSharp.md) |
 | `ZilberPinkConjecture` | [Zilber–Pink through optimal subvarieties](ZilberPinkConjecture.md) |
 | `ZilberPinkHeights` | [Zilber–Pink heights and the choice of coordinates](ZilberPinkHeights.md) |

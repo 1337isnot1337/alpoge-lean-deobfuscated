@@ -106,14 +106,14 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | SerreUniformityQuestion | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | Open |
 | ShafarevichVarieties | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | Open |
 | SharpMordellConjecture | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
-| SkolemPositivity | [03](EntryPoints/project-03/SkolemPositivity.lean) | Open |
-| SkolemProblem | [03](EntryPoints/project-03/SkolemProblem.lean) | Open |
+| [SkolemPositivity](Guides/SkolemPositivity.md) | [03](EntryPoints/project-03/SkolemPositivity.lean) | Open |
+| [SkolemProblem](Guides/SkolemProblem.md) | [03](EntryPoints/project-03/SkolemProblem.lean) | Open |
 | SzpiroConjecture | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | Open |
 | SzpiroConjectureSharp | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | Open |
 | TorsionConjecture | [01](EntryPoints/project-01/TorsionConjecture.lean) | Open |
 | UniformBombieriLang | [04](EntryPoints/project-04/UniformBombieriLang.lean) | Open |
-| UniformMordellCount | [08](EntryPoints/project-08/UniformMordellCount.lean) | Open |
-| UniformMordellCountSharp | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | Open |
+| [UniformMordellCount](Guides/UniformMordellCount.md) | [08](EntryPoints/project-08/UniformMordellCount.lean) | Open |
+| [UniformMordellCountSharp](Guides/UniformMordellCountSharp.md) | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | Open |
 | VojtaConjecture | [06](EntryPoints/project-06/VojtaConjecture.lean) | Open |
 | [ZilberPinkConjecture](Guides/ZilberPinkConjecture.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | Open |
 | [ZilberPinkHeights](Guides/ZilberPinkHeights.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | Open |
