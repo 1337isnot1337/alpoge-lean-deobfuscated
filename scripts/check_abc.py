@@ -186,7 +186,7 @@ run_cmd do
       ``UniformTransfer.uniform_prime_selection, ``UniformTransfer.pointwise_transfer,
       ``UniformTransfer.extended_input_bounds, ``UniformTransfer.extended_point_admissible,
       ``UniformTransfer.extended_relations_vanish, ``UniformTransfer.vanishing_transfer,
-      ``UniformTransfer.pointwise_transfer_of_stages,
+      ``UniformTransfer.substitution_descent, ``UniformTransfer.pointwise_transfer_of_stage_lift,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
@@ -541,9 +541,8 @@ def uniform_comparisons(directory):
         "  exact lift hn hι hκ hφ hnk hs w513829 hC p hi (P := P) hP",
         "end",
         "section",
-        original(directory, "P.M69435", (9, 9), (158, 168)).replace(
-            "theorem w729798", "example (descent : RationalAbcReading.UniformTransfer.SubstitutionDescent)", 1),
-        "  exact descent k hn J z u τ hpq E hP hz' h0",
+        original(directory, "P.M69435", (9, 9), (158, 168)).replace("theorem w729798", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.substitution_descent k hn J z u τ hpq E hP hz' h0",
         "end",
         original(directory, "P.M44798", (89, 89)),
         """
@@ -569,8 +568,8 @@ example : @w330807 = @heightScale ∧ @w495231 = @factorSlot ∧ @w468229 = @ext
 example (bounds : ExtendedInputBounds) (admissible : ExtendedPointAdmissible)
     (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : originalPointwiseTransfer :=
   pointwise_transfer bounds admissible relations transfer
-example (lift : StageLift) (descent : SubstitutionDescent) : originalPointwiseTransfer :=
-  pointwise_transfer_of_stages lift descent
+example (lift : StageLift) : originalPointwiseTransfer :=
+  pointwise_transfer_of_stage_lift lift
 
 example : @w629505 = @coordinateWeights ∧ @w727109 = @homogenizingCoordinate ∧
     @w931646 = @coordinateDegrees ∧ @w223043 = @weightedDegree ∧ @w746791 = @homogenizeToDegree ∧
