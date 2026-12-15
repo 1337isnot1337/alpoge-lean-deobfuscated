@@ -66,10 +66,23 @@ def main():
     query = parser.add_mutually_exclusive_group()
     query.add_argument("--read", nargs=3, metavar=("ARCHIVE_DIR", "PROJECT", "MODULE"),
                        help="write the original Lean file to stdout after checking its SHA-256")
+    query.add_argument("--name", metavar="CODE", help="show local evidence for a coded name")
     query.add_argument("--copies", nargs=2, metavar=("PROJECT", "MODULE"))
     args = parser.parse_args()
     if args.rebuild:
         rebuild(args.rebuild)
+    if args.name:
+        with (ROOT / "data/name-evidence.tsv").open() as stream:
+            rows = csv.DictReader(stream, delimiter="\t")
+            found = False
+            for row in rows:
+                if row["original"] == args.name:
+                    print("{project} {module}:{line} → {suggestion} ({basis}, "
+                          "{comparison}:{comparisonLine})".format_map(row))
+                    found = True
+            if not found:
+                parser.error(f"No recorded comparisons for {args.name}")
+        return
     with gzip.open(INDEX, "rt") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     if args.copies or args.read:

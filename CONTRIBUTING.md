@@ -27,6 +27,14 @@ Record the source above each translated block, for example `-- Project 11 · P.M
 
 Use [the equality index](data/names.tsv) for correspondences established by the source. Explain inferred names in the relevant module. Leave missing estimates as explicit hypotheses. Introduce no placeholders or new axioms. Add new standalone abc modules to the import graph rooted at [RationalAbc](RationalAbc.lean).
 
+## Look up a coded name
+
+Run `python3 scripts/inventory.py --name w719260`. Each [comparison](data/name-evidence.tsv) gives the original project, module, line and the location of the proposed reading. An `alias` comes from an explicit renaming. The labels `namespace`, `declaration` and `body` record comparisons with the corresponding parts of a reading draft. For a `block`, the line numbers locate the starts of matching declaration blocks in the proof library and the published definitions.
+
+For example, project 11 uses `w351061.w719260` for the tower function. P.M12451 line 31 also uses `w719260` as a local hypothesis about a bound. Check the full name and local context before reusing a reading.
+
+To reproduce the 360 block comparisons, run `python3 scripts/align.py ARITHMETIC_DIRECTORY data` with the extracted upstream directory containing the project folders. It checks source digests and matches declarations after normalizing whitespace and substituting ASCII identifiers. Each retained block has at least three distinct substitutions. A match suggests a name. Lean must still check any claimed equality.
+
 ## Report what you checked
 
 Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.

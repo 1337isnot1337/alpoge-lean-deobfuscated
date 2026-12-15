@@ -22,6 +22,23 @@ def rows(name):
         yield from csv.DictReader(stream, delimiter="\t")
 
 
+def check_evidence(sources):
+    drafts = {}
+    for row in rows("name-evidence.tsv"):
+        project, module = row["project"], row["module"]
+        check(1 <= int(row["line"]) <= sources.get((project, module), 0),
+              f"Invalid source in name evidence: {project} {module}")
+        target = row["comparison"]
+        n = int(row["comparisonLine"])
+        if row["basis"] == "block":
+            check(1 <= n <= sources.get((project, target), 0), f"Invalid block: {target}:{n}")
+        else:
+            if target not in drafts:
+                drafts[target] = Path(target).read_text().splitlines()
+            check(1 <= n <= len(drafts[target]) and row["suggestion"] in drafts[target][n - 1],
+                  f"Update name evidence for {row['original']} at {target}:{n}")
+
+
 def check_entries(sources):
     targets = set()
     for row in rows("targets.tsv"):
@@ -99,6 +116,7 @@ def main():
         key = row["project"], row["module"]
         check(key not in sources, f"Duplicate source path {key}")
         sources[key] = int(row["lines"])
+    check_evidence(sources)
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
     check_count(readme, "upstream modules", upstream, "README.md")
