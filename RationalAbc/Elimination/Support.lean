@@ -9,8 +9,9 @@ Alpöge–Anonymous–Claude. If a nonzero polynomial uses only variables in S,
 every divisor uses only variables in S. The degree in each variable is
 additive under multiplication of nonzero polynomials over a field.
 
-This is an independent teaching lemma using Mathlib, not the upstream
-proof or a hypothesis about it.
+The original argument is retained, with descriptive names and an explicit
+natural-number positivity argument replacing the final `omega` step. The
+standalone proof imports Mathlib only; no upstream proof is imported.
 -/
 
 open MvPolynomial
@@ -22,7 +23,7 @@ def DivisorPreservesSupport : Prop :=
   ∀ (σ K : Type) [Field K] (S : Set σ) (F R : MvPolynomial σ K),
     R ≠ 0 → R ∈ supported K S → F ∣ R → F ∈ supported K S
 
--- Project 11 · P.M85644 · lines 7–17
+-- Project 11 · P.M85644 · lines 7–17 · adapted
 theorem divisor_preserves_support : DivisorPreservesSupport := by
   intro σ K _ S F R hR hRS hDiv
   obtain ⟨G, rfl⟩ := hDiv

@@ -795,6 +795,7 @@ w612017	frobComb_neg2
 w612022	hEq5
 w612032	hMuBound2
 w612035	coordinate_selection_consequence
+w612099	selectionBound_primrec
 w612125	comap_row_preimage
 w612150	extremal_of_le_S_sq
 w612176	exists_block_pderiv_zero_elimination
@@ -825,6 +826,7 @@ w612586	hDisjIJK
 w612590	ExampleConductorEleven
 w612598	EventuallyPeriodicSet
 w612599	hBZeroTZeroIndep
+w612610	binaryFormDehomogenize
 w612622	normalized_height_aeval_le
 w612643	reduce_down
 w612648	dim_matrix_step_constraints_eq
@@ -2038,6 +2040,7 @@ w630320	valuation_eq_of_modEq_pow
 w630341	hBPrimeNondeg
 w630365	AbelianSetting2
 w630441	hSumEstimate6
+w630445	perFormWeightedValueBound_of_effective
 w630459	tagged_tensor_ne_zero
 w630465	funCalc_mul_indicator_of_const
 w630478	cubicGrowth
@@ -2477,6 +2480,7 @@ w636689	projectiveForm_one
 w636690	hDep
 w636706	invariant_power_bound_of_natural
 w636708	thirdScaleBound
+w636718	weightedValueLowerBound_of_uniformIntegerVanishing
 w636720	fintypePropArrow
 w636724	relation_input_of_product_coords
 w636736	hu0Spec
@@ -2755,6 +2759,7 @@ w641082	universal_form_parameterization
 w641086	hShiftPairBijective
 w641096	inTriple
 w641148	hundred_le_lam
+w641148	weightSumLtDegree
 w641176	abs_two_cubic_of_large_x
 w641183	aeval_shifted_solution_ne_zero
 w641189	extremal_iff_S_eq
@@ -3800,12 +3805,14 @@ w656620	hDegBound3
 w656627	join_defect_le_step_gap_mul_rel
 w656635	analyticAt_weierstrassP_shift
 w656636	hCardLeT3
+w656644	weightedConstantC1FromBound
 w656669	combined_chart_penalty_le
 w656676	doubling_step
 w656684	action2
 w656693	inf_biUnion_erase_eq_empty
 w656708	sum_supported_selector_assignments
 w656764	hJoint4
+w656764	signedCoordinatePoly
 w656812	not_factorial_dvd_descFactorial_large
 w656904	v_mul_torus
 w656921	exists_admissible_of_ultralimit
@@ -3908,6 +3915,7 @@ w658202	hDistReduceSat
 w658205	hSqCompare
 w658215	hKLower4
 w658236	hOppA
+w658245	selectionBound
 w658276	short_desc_factorial_contradiction
 w658283	hSupportedJoin
 w658285	basis_coord_zero_or_one
@@ -4361,6 +4369,7 @@ w665105	finset_box_sum_insert_of_flat
 w665127	eventually_lambda_power_absorption
 w665134	hTAux
 w665188	fixing_subgroup_apply_eq_self
+w665223	binaryFormDehomogenize_eval
 w665234	weightedCoordSum_one_eq_sum
 w665304	exists_qExpansion_j_sub_shift_div
 w665314	integrable_sq_diff
@@ -4675,6 +4684,7 @@ w670290	simple_step_data
 w670331	product_density_near_bound
 w670333	graded_family_eq_top
 w670345	IsAdmissible2
+w670347	WeightedConstantsGiveMordellThresholds
 w670360	dim_step_inf_eq
 w670384	polynomialGrowth
 w670397	directional_loss_nonneg
@@ -5963,6 +5973,7 @@ w690189	pow_dvd_pow_of_le_mul
 w690193	DiscriminantHeightBound
 w690237	hConst2
 w690259	aeval_law_mem_and_reduce
+w690265	RothParametersExist
 w690284	intervalIntegral_antitone_bounds
 w690291	hTripleLast
 w690305	hN1Le
@@ -6074,6 +6085,7 @@ w691979	mollify
 w692003	ImportedIsGeneral
 w692013	zmultiples_symm_of_prime_order
 w692025	hOneLeGn
+w692047	computableWeightedValueBound_of_constants
 w692062	hIdealNeBot
 w692097	FibresAndZerosToAffineCoordinates
 w692107	total_degree_clear_denominators_le
@@ -6391,6 +6403,7 @@ w696842	hWitness6
 w696844	sup_mem_graphClosure
 w696857	resultant_ne_zero_of_coprime
 w696864	exists_geodesic_embedding_of
+w696871	binaryPointSupNorm
 w696890	hShiftLiftMismatchBound
 w696894	block_diagonal_mul_block
 w696899	zero_coeff_power_product_mem_span

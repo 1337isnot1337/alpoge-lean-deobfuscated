@@ -1,0 +1,11 @@
+projects	original	reading	layout	locals
+project-11	P.M05058	P.Roth.A.AuxiliaryPolynomialReductions	-	w214124:H0
+project-11	P.M38082	P.Roth.B.BinaryFormDehomogenization	-	w264725:hvanish w713276:hne
+project-11	P.M21204	P.Roth.B.BinomialTailThueSiegelVariants	-	-
+project-11	P.M94612	P.Roth.C.CoeffNormLowerBound	-	-
+project-11	P.M64819	P.Roth.C.CubicMahlerMeasureApproximation	-	w214124:H0
+project-11	P.M74725	P.Roth.P.PolynomialTowerParameters	-	-
+project-11	P.M10391	P.Roth.R.RothParameterStatements	-	-
+project-11	P.M71398	P.Roth.R.RothThresholdArithmetic	-	w001029:hlamEq w021406:hKe4 w122819:hsQuarter w246520:hlxLower w281186:hJpos w331628:hlyLower w430520:hKe w499992:hdk4 w513829:hJ w605702:hlam w721173:hsScaled w722886:hy3 w740422:hlamNonneg w800715:hkappaLower w844682:logLower w974735:hkappaUpper
+project-11	P.M97282	P.Roth.W.WeightedHomogeneousValueBounds	-	w214124:H0
+project-11	P.M02079	P.Roth.W.WeightedRothReductions	-	w010438:hBComputable w214124:heightBound w459030:hBeta_le_gap w463900:hLogHeight_one_le w713276:hHessianJacobianNe w784561:hRootApprox w809222:hOrder_three_le w819175:hC0_one_le w821773:hC1_nonneg w966046:hLargeHeight

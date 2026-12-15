@@ -364,6 +364,7 @@ w105718	base_F_mem_pull
 w105727	hPos9
 w105730	sigmaAux
 w105734	le_of_asymptotic_const
+w105740	CubicRootApproximationMahlerWithThresholds
 w105747	box_indep_of_quotient_remainder
 w105786	gauss_sum_mem_cyclotomic_ring
 w105796	rulesUPrime
@@ -561,6 +562,7 @@ w108701	hSupport5
 w108727	parameter_mem_filtration_of_span_top
 w108739	action_eq_zero_of_no_preimage
 w108753	integer_log_height_sign_mul
+w108769	EffectiveCoprimeFormValueBound
 w108786	hUpperBound7
 w108811	hValidDerived
 w108821	arithmeticAction_mul
@@ -687,6 +689,7 @@ w110504	list_sum_of_fn_eq_sum
 w110528	smul_point_out_equiv
 w110546	hBasicBound
 w110581	hajNe
+w110591	CoprimeFormValueLogBoundFamily
 w110603	single_and_two_curve_prime_bounds
 w110606	rowSupportCount
 w110614	base_penalty_nonneg
@@ -1001,6 +1004,7 @@ w115550	someInclusion_mulVec_none
 w115552	polynomial_map_zero_of_map
 w115561	scaled_pair_cancels_input
 w115587	hCompact2
+w115591	log_binaryPolyCoeffL1Norm_nonneg
 w115600	hDeltaLe6
 w115601	geometric_arithmetic_inputs
 w115607	PolynomialPowerExponentBound
@@ -1543,12 +1547,14 @@ w123472	hSections
 w123524	common_zero_bound
 w123614	map_multMatrix_pull_le
 w123660	wt_blank
+w123670	CoprimeFormValueLogBound
 w123675	weighted_tail_eq_of_nondegenerate
 w123694	generic_fiber_pairing_lower_bound
 w123700	val_iSup_le_tsum
 w123713	hSupportEq
 w123727	weight_embedState
 w123738	hSPowLeR
+w123765	ComputableWeightedValueBound
 w123776	hModelBound
 w123794	lieTarget
 w123803	goodPrimeLength
@@ -2347,6 +2353,7 @@ w136683	hNormAux2
 w136694	hVPairNondeg
 w136695	TwistedTheta
 w136706	hcPrimeEq
+w136728	weightedPointHeight
 w136764	separable_of_disc_ne_zero
 w136803	hTPowLe5
 w136827	bounded_complexity_set_condition
@@ -3174,6 +3181,7 @@ w149056	exists_strict_preserving_rel
 w149075	cAuxD
 w149080	scaled_disc_condition_iff
 w149097	hkDef3
+w149115	chernoffStepParameter
 w149138	hDepthLower
 w149143	le_ratio_pow_window_count
 w149160	hNZeroKappaLeXPow
@@ -3600,6 +3608,7 @@ w155925	hLogQAll
 w155931	stabilizer_card_by_j
 w155944	log_discr_le_radical_and_degree
 w155963	IsJacobiForm
+w155979	SelectionImpliesRestrictedRangeBound
 w156005	hThetaMulPow
 w156008	eval_lower_eq_geometric_lower
 w156030	admissibleScales_of_disjoint
@@ -4253,6 +4262,7 @@ w166482	shift_placement_ne_none_of_active
 w166518	Realization2
 w166532	injective_app_of_preserves_dim
 w166534	hOneLeMSqWidth
+w166550	ExistsSelectionBound
 w166576	finitePair_sub_le
 w166583	scaledWeightFiltration
 w166590	mixedOrbitRel
@@ -4673,6 +4683,7 @@ w172486	pullbackSubring
 w172530	hTNeZero
 w172548	hCeilYLeTwice
 w172563	TranscendencePlaces
+w172585	binaryFormDehomogenize_natDegree_le
 w172597	FullGeodesicSlope
 w172601	additive_nonneg_eq_mul_one
 w172616	hCastPr
@@ -5072,6 +5083,7 @@ w178992	hOneLeHeight
 w179001	AnalyticDerivationFlows
 w179016	curve_relation_above_explicit_bound
 w179018	boundedBy_rounded_truncation
+w179026	CoprimeFormValueBoundWithConstant
 w179049	mem_restricted_stabilizer_iff
 w179061	extension_zero
 w179062	hNOApplied
@@ -5545,6 +5557,7 @@ w186651	interpretation_nonempty
 w186652	Ground2
 w186666	hOneLe10
 w186671	hPhiNeZero2
+w186674	EffectiveCubicRootApproximationMahler
 w186693	norm_mul_le_pow_add
 w186729	eventually_forward_bounds_of_linear
 w186742	candidate_search_of_effective_bounds
@@ -5988,6 +6001,7 @@ w192890	hFirstMomentBound
 w192893	extendedRep_step_succ
 w192894	hVEqDMulE
 w192895	extendedSystem_totalDegree_le
+w192940	graphRelationPoly
 w192982	mem_range_closureInclusion_iff
 w192991	WithoutComplexMultiplication2
 w193018	hLengthScaledLe

@@ -8,6 +8,7 @@ w000060	hMaxP
 w000074	remainder_support_avoids_insert
 w000095	hProductNonneg
 w000117	threePointData_chart_eq_cast
+w000119	SquarefreeHomogeneousForm
 w000124	hGraphTendsto
 w000142	distance_le_of_sq_interpolation
 w000164	OppositeApproximation
@@ -22,6 +23,7 @@ w000284	nonneg3
 w000290	UnitOff2
 w000300	exists_perm_of_counts_eq
 w000307	errorBound
+w000344	binaryCubicCoeffMax
 w000344	hCube2
 w000349	hMapCondition
 w000424	stack_submodules_top
@@ -184,6 +186,7 @@ w002479	coeff_combinePoly
 w002485	rational_matrix_mul_inv
 w002486	hOneLeBetaTau
 w002491	hLogHnNonneg
+w002529	polynomialRothIndexBound
 w002544	abs_first_moment_le_of_bounded
 w002550	hUControl2
 w002555	IsRoundedProfile
@@ -427,6 +430,7 @@ w006251	scaleAt_mem_sizes_and_ge_base
 w006258	degree_expansion_bound
 w006271	functional_mul_expand
 w006282	diagonal_torus_one_one
+w006371	RothTypeApproximationWithConstant
 w006382	pairHeightBudget
 w006388	exists_supported_coeffs_of_mem_V
 w006406	hDLe6
@@ -468,6 +472,7 @@ w006794	hasDefectBound_b_cancels
 w006805	reduce_indicator
 w006821	pointCoordSet
 w006822	sup_order_eq_of_valuation_pow
+w006829	CubicBoundsWithThresholds
 w006830	hVZeroEq
 w006831	thetaTranslate_smul
 w006837	YSpace
@@ -1064,6 +1069,7 @@ w015888	FilteredTaylorSeriesRepresentation
 w015907	hUCubeEEq
 w015909	half_assembleLine
 w015933	graded_lift_le_iff
+w015975	EffectiveWeightedValueBound
 w015980	norm_nat_mul_prime_part_eq_one
 w015992	le_sum_of_mem2
 w015995	imaginary_ratio_estimate
@@ -1812,6 +1818,7 @@ w027828	measurable_set_floor_mismatch
 w027831	hX3_2
 w027847	tendsto_qSeries_atImInfty
 w027870	eventually_one_le_log_J
+w027890	binomialUpperTail
 w027929	DegreeLe2
 w027935	hTransfer6
 w027984	incident_line_basis_zero
@@ -2683,6 +2690,7 @@ w041346	genericY
 w041352	limitProj_zero
 w041358	mapRefl
 w041374	hVarpiPos2
+w041377	graphPoint
 w041381	hPowNPos
 w041430	scaled_level_dist_le_half
 w041440	extension_value_step_le
@@ -2792,6 +2800,7 @@ w043008	DigitShearGeometry
 w043038	nonintegral_period_sum_not_mem
 w043051	hFirstMomentZero6
 w043069	line_point_add
+w043097	exists_small_nonvanishing_negative_point
 w043107	log_height_one_nonneg
 w043117	finite_zero_height_points
 w043128	opposite_growth_lower_sum_except
@@ -2836,6 +2845,7 @@ w043537	MeasureLatticeStability
 w043539	hOneLeCardBound
 w043544	eventual_abs_deg_bound
 w043545	period_representation_of_chart_bounds
+w043546	ComputableRothTypeApproximation
 w043553	exists_ab_presentation
 w043570	three_dvd_admissible_level
 w043575	injectivity_of_fraction_field_data
@@ -3458,6 +3468,7 @@ w053435	iterated_exp_le_ack_six
 w053468	approx_rename
 w053473	dimension_lead
 w053532	pairReflection_mapsLevels
+w053542	RothParameterConditions
 w053544	integral_abs_le_sqrt_mul_sqrt
 w053546	count_threshold_circuit
 w053551	hPointwiseLe
@@ -3561,6 +3572,7 @@ w054907	hFortyLeVarpi
 w054919	hHeightTri
 w054927	hLogQOnePrimeLe
 w054934	hPiId
+w054939	AuxiliaryConstructionExists
 w054946	hLeCeilQ
 w054954	LatticeInterpolation
 w054985	hDAux8
@@ -4741,6 +4753,7 @@ w073131	row_entropy_le_binEntropy_add_log
 w073156	hSqrtLe10
 w073176	hLogQLeU
 w073237	bounded_coannihilator_annihilator
+w073250	weightsCoprime
 w073250	wittAdditionPullback
 w073265	approx_U_by_lower_height
 w073281	instFintype4
@@ -5357,6 +5370,7 @@ w082246	hkDef2
 w082284	coeff_X_pow_mul2
 w082289	hFiveDivTLeOne
 w082290	hMixEq
+w082325	WeightedBoundImpliesHomogeneousBound
 w082330	hTwoPowLe3
 w082334	neg_conj_mem_siegel
 w082349	torus_conjugation_input
@@ -5511,6 +5525,7 @@ w084595	exists_lower_trdeg_of_box_bound
 w084597	g_submodular
 w084624	log_height_le_sum_ratio_heights
 w084656	hFractionBound
+w084692	weightedConstantC0FromBound
 w084693	substitution_lift_map
 w084702	hDegSome
 w084730	hCBound3
@@ -5808,6 +5823,7 @@ w089943	three_factor_integral_bound
 w089973	hDistAux
 w089985	hWMulNonneg
 w090020	norm_projective_sum
+w090082	ComputableFormAndDysonBounds
 w090086	cone_gram_smul_left
 w090100	hDetAux
 w090124	PointBoundsFromFieldInputs
@@ -6006,6 +6022,7 @@ w093067	TamagawaDivisorBound
 w093081	constantFamily2
 w093123	hPairAction
 w093142	radical_power_at_one_fiftieth
+w093181	ComputableCoprimeFormValueBound
 w093183	restrict_eq_of_embed_eq
 w093199	matrix_pair_ex_reindex
 w093220	dist_prod_place_map_le
@@ -6341,6 +6358,7 @@ w098301	frobComb_add_coeffs
 w098321	hMulVecInjective
 w098342	germToFunctionField_appLE_eq_appTop
 w098372	ImportedBelow
+w098372	TowerBelow
 w098394	Bounds5
 w098403	integral_scaled_sub_sq_eq
 w098414	stepCount_le_pow_add_one

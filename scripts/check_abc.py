@@ -141,37 +141,73 @@ run_meta do
 """
 
 
+DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev) ([\w.']+)")
+SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|section|end)(?: ([\w.']+))?")
+
+
+def declarations(file, text):
+    """Index the line-oriented declarations and scopes used by the weighted-count files."""
+    # These files have single-line comments and non-nested module doc comments.
+    text = re.sub(r"--[^\n]*|/-.*?-/", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
+    scopes, result = [], {}
+    for number, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if scope := SCOPE.fullmatch(line):
+            command, label = scope.groups()
+            if command == "namespace" and not label:
+                raise SystemExit(f"{file}:{number}: missing namespace name")
+            if command == "end":
+                if not scopes or (label and label != scopes[-1][1]):
+                    raise SystemExit(f"{file}:{number}: unmatched {line}")
+                scopes.pop()
+            else:
+                # Sections must be popped at 'end' but do not qualify names.
+                scopes.append((command, label))
+        elif head := DECLARATION.match(line):
+            prefix = [name for command, name in scopes if command == "namespace"]
+            result[str(number)] = (head[1], ".".join([*prefix, head[2]]))
+    return result
+
+
+def check_reference(index, file, line, kind, name):
+    if not line or not re.fullmatch(r"[1-9][0-9]*", line):
+        raise SystemExit(f"{file}: expected a positive declaration line for {name}, got {line!r}")
+    actual = index.get(line)
+    if actual is None:
+        raise SystemExit(f"{file}:{line}: no declaration for {name}")
+    if actual != (kind, name):
+        raise SystemExit(f"{file}:{line}: expected {kind} {name}, found {actual[0]} {actual[1]}")
+
+
 def declaration_pairs(source):
     """Check the file and line references before looking up fully qualified Lean names."""
+    sources = {module: declarations(module, source(module)) for module in WEIGHT_MODULES}
+    drafts = {}
     pairs = []
     seen, readings = set(), set()
     with (ROOT / "data/weighted-count.tsv").open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
-            module, line = row["source_module"], int(row["source_line"])
-            if row["project"] != "project-11" or module not in WEIGHT_MODULES:
+            module, line = row["source_module"], row["source_line"]
+            if row["project"] != "project-11" or module not in sources:
                 raise SystemExit(f"Unknown source in weighted-count index: {module}")
-            src = source(module).splitlines()[line - 1]
-            path = ROOT / row["reading_file"]
-            dst = path.read_text(encoding="utf-8").splitlines()[int(row["reading_line"]) - 1]
             a, b = row["source_name"], row["reading_name"]
-            for text, name in [(src, a), (dst, b)]:
-                head = DECLARATION.match(text)
-                if not head or head[1] != row["kind"] or not name.endswith("." + head[2]):
-                    raise SystemExit(f"Check the reference to {name} in data/weighted-count.tsv")
+            check_reference(sources[module], module, line, row["kind"], a)
+            file = row["reading_file"]
+            if file not in drafts:
+                path = (ROOT / file).resolve()
+                if path.suffix != ".lean" or not path.is_relative_to(ROOT):
+                    raise SystemExit(f"Expected a project Lean file for {b}, got {file}")
+                drafts[file] = declarations(file, path.read_text(encoding="utf-8"))
+            check_reference(drafts[file], file, row["reading_line"], row["kind"], b)
             if b in readings:
                 raise SystemExit(f"Repeated reading declaration in weighted-count index: {b}")
             readings.add(b)
             seen.add((module, line))
             pairs.append(f"(`{a}, `{b})")
-    expected = {(mod, i) for mod in WEIGHT_MODULES
-                for i, line in enumerate(source(mod).splitlines(), 1)
-                if DECLARATION.match(line)}
+    expected = {(mod, i) for mod, index in sources.items() for i in index}
     if seen != expected or len(pairs) != len(expected):
         raise SystemExit("Missing, extra or duplicate source rows in data/weighted-count.tsv")
     return pairs
-
-
-DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev) ([\w.']+)")
 
 
 def all_weights(directory):
