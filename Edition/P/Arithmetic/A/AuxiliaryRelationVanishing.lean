@@ -13,7 +13,7 @@ open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 namespace AuxiliaryArithmeticData
 variable {F : Type} [Field F] [NumberField F] {r : ℕ} (R : AuxiliaryArithmeticData F r)
 
-theorem cast_m_one_eq_product : (R.M₁ : 𝓞 F) = (R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.nb * R.hNormHeight2 := by
+theorem cast_m_one_eq_product : (R.M₁ : 𝓞 F) = (R.aScale : 𝓞 F) ^ r * (R.differenceScale : 𝓞 F) ^ r * R.hInPolar * R.nb * R.hNormHeight2 := by
   simp only [M₁]; push_cast; ring
 
 theorem cast_mu_eq_mul : (R.μ : 𝓞 F) = (R.M₀ : 𝓞 F) * R.M₁ := by
@@ -21,22 +21,22 @@ theorem cast_mu_eq_mul : (R.μ : 𝓞 F) = (R.M₀ : 𝓞 F) * R.M₁ := by
 
 theorem requiredDegree : R.α ^ r * (R.U * R.a₁) = (R.M₁ : 𝓞 F) * R.a := by
   have hARelation : (R.hInPolar : 𝓞 F) * R.a = R.U * R.a₂ := R.hARelation
-  have hz : R.ζ ^ r * R.α ^ r = (R.toRatSubalgebra : 𝓞 F) ^ r := by rw [← mul_pow, R.eα]
+  have hz : R.ζ ^ r * R.α ^ r = (R.aScale : 𝓞 F) ^ r := by rw [← mul_pow, R.eα]
   rw [cast_m_one_eq_product]; simp only [a₁]
-  linear_combination (R.U * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2 * R.a₂) * hz -
-    ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2) * hARelation
+  linear_combination (R.U * (R.differenceScale : 𝓞 F) ^ r * R.nb * R.hNormHeight2 * R.a₂) * hz -
+    ((R.aScale : 𝓞 F) ^ r * (R.differenceScale : 𝓞 F) ^ r * R.nb * R.hNormHeight2) * hARelation
 
 theorem hB10 : R.β ^ r * (R.V * R.b₁) = (R.M₁ : 𝓞 F) * (R.c - R.a) := by
   have expansionSize : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.expansionSize
-  have hx : R.ξ ^ r * R.β ^ r = (R.hbStep : 𝓞 F) ^ r := by rw [← mul_pow, R.eβ]
+  have hx : R.ξ ^ r * R.β ^ r = (R.differenceScale : 𝓞 F) ^ r := by rw [← mul_pow, R.eβ]
   rw [cast_m_one_eq_product]; simp only [b₁]
-  linear_combination (R.V * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2 * R.b₂) * hx -
-    ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2) * expansionSize
+  linear_combination (R.V * (R.aScale : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2 * R.b₂) * hx -
+    ((R.aScale : 𝓞 F) ^ r * (R.differenceScale : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2) * expansionSize
 
 theorem mul_c_one_eq_scaled_c : R.W * R.c₁ = (R.M₁ : 𝓞 F) * R.c := by
   have hCRelation : (R.hNormHeight2 : 𝓞 F) * R.c = R.W * R.c₂ := R.hCRelation
   rw [cast_m_one_eq_product]; simp only [c₁]
-  linear_combination -((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.nb) * hCRelation
+  linear_combination -((R.aScale : 𝓞 F) ^ r * (R.differenceScale : 𝓞 F) ^ r * R.hInPolar * R.nb) * hCRelation
 
 end AuxiliaryArithmeticData
 

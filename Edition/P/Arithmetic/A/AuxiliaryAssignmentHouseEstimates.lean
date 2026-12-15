@@ -35,8 +35,8 @@ theorem one_le_ex2 (r : ℕ) (hr : 2 ≤ r) (j : Fin (r ^ 2 + 1)) : 1 ≤ ex r j
 set_option maxHeartbeats 1000000 in
 theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := by
   intro hL F _ _ r hr X R hB hh
-  obtain ⟨hX, ha, hb, quarterMin, hDistLe, presentationDegreeBound, hGcdAux, gcd, radius, ⟨hADeg, hALog, hAMonic⟩, ⟨hBDeg, hBLog, hBMonic⟩, ⟨hCDeg, hCLog, hCMonic⟩,
-    ⟨hPrevDeg, hPrevLog, hPrevMonic⟩, ⟨hLastDeg, hLastLog, hLastMonic⟩, hLogBound44, hLogHouseLe7⟩ := hB
+  obtain ⟨hX, ha, hb, denominatorHouseBound, numeratorHouseBound, differenceHouseBound, hGcdAux, gcd, radius, ⟨hADeg, hALog, hAMonic⟩, ⟨hBDeg, hBLog, hBMonic⟩, ⟨hCDeg, hCLog, hCMonic⟩,
+    ⟨hPrevDeg, hPrevLog, hPrevMonic⟩, ⟨hLastDeg, hLastLog, hLastMonic⟩, bezoutLogBound, bezoutHouseBound⟩ := hB
   obtain ⟨hna, hnb, hnc, hsa, hsb, hsc⟩ := R.hn
   have lmul : ∀ x y : 𝓞 F, logHouse (x * y) ≤ logHouse x + logHouse y := fun x y => (hL F x y).1
   have add_le_tower_succ2 : ∀ x y : 𝓞 F, logHouse (x + y) ≤ max (logHouse x) (logHouse y) + 1 := fun x y => (hL F x y).2.1
@@ -114,8 +114,8 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
     rw [integer_log_height_eq_log_abs2 _ hs] at h2
     have h3 := mul_le_mul_of_nonneg_left h1 hr0
     linarith
-  have hHeightA : integerLogHeight (R.toRatSubalgebra ^ r) ≤ T := pow_mem_of_mem2 _ hsa hPrevDeg
-  have hHeightB : integerLogHeight (R.hbStep ^ r) ≤ T := pow_mem_of_mem2 _ hsb hLastDeg
+  have hHeightA : integerLogHeight (R.aScale ^ r) ≤ T := pow_mem_of_mem2 _ hsa hPrevDeg
+  have hHeightB : integerLogHeight (R.differenceScale ^ r) ≤ T := pow_mem_of_mem2 _ hsb hLastDeg
   have hIntLogHeight : ∀ s : ℤ, s ≠ 0 → Real.log |(s : ℝ)| ≤ (r : ℝ) ^ 4 * (finrank ℚ F : ℝ) * L → integerLogHeight s ≤ T := fun s hs h1 => by
     rw [integer_log_height_eq_log_abs2 _ hs]; linarith
   have hHeightNa : integerLogHeight R.hInPolar ≤ T := hIntLogHeight _ hna hADeg
@@ -124,10 +124,10 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
   have pm := logHeight_mul_le2
   have hMOneHeight : integerLogHeight R.M₁ ≤ 5 * T := by
     unfold AuxiliaryArithmeticData.M₁
-    have := pm (R.toRatSubalgebra ^ r * R.hbStep ^ r * R.hInPolar * R.nb) R.hNormHeight2
-    have := pm (R.toRatSubalgebra ^ r * R.hbStep ^ r * R.hInPolar) R.nb
-    have := pm (R.toRatSubalgebra ^ r * R.hbStep ^ r) R.hInPolar
-    have := pm (R.toRatSubalgebra ^ r) (R.hbStep ^ r)
+    have := pm (R.aScale ^ r * R.differenceScale ^ r * R.hInPolar * R.nb) R.hNormHeight2
+    have := pm (R.aScale ^ r * R.differenceScale ^ r * R.hInPolar) R.nb
+    have := pm (R.aScale ^ r * R.differenceScale ^ r) R.hInPolar
+    have := pm (R.aScale ^ r) (R.differenceScale ^ r)
     linarith
   have hMuHeight : integerLogHeight R.μ ≤ 7 * T := by
     unfold AuxiliaryArithmeticData.μ; have := pm R.M₀ R.M₁; linarith
@@ -189,30 +189,30 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
     have := hDivBound (6 * T) (by linarith)
     linarith
   have eq_zero_of_rat_smul_mem_lattice : logHouse (auxVarValues R AuxVar2.prodA) ≤ H + 18 * T := by
-    have e : auxVarValues R AuxVar2.prodA = ((R.μ * (R.hbStep ^ r * R.nb * R.hNormHeight2 * R.hInPolar) : ℤ) : 𝓞 F) * (R.a * R.ζ ^ r) := by
+    have e : auxVarValues R AuxVar2.prodA = ((R.μ * (R.differenceScale ^ r * R.nb * R.hNormHeight2 * R.hInPolar) : ℤ) : 𝓞 F) * (R.a * R.ζ ^ r) := by
       show (R.μ : 𝓞 F) * R.U * R.a₁ = _
       unfold AuxiliaryArithmeticData.a₁; push_cast
-      linear_combination (-((R.μ : 𝓞 F) * R.ζ ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2)) * hARelation
+      linear_combination (-((R.μ : 𝓞 F) * R.ζ ^ r * (R.differenceScale : 𝓞 F) ^ r * R.nb * R.hNormHeight2)) * hARelation
     rw [e]
-    have h1 := lmul ((R.μ * (R.hbStep ^ r * R.nb * R.hNormHeight2 * R.hInPolar) : ℤ) : 𝓞 F) (R.a * R.ζ ^ r)
+    have h1 := lmul ((R.μ * (R.differenceScale ^ r * R.nb * R.hNormHeight2 * R.hInPolar) : ℤ) : 𝓞 F) (R.a * R.ζ ^ r)
     rw [lint] at h1
-    have := pm R.μ (R.hbStep ^ r * R.nb * R.hNormHeight2 * R.hInPolar)
-    have := pm (R.hbStep ^ r * R.nb * R.hNormHeight2) R.hInPolar
-    have := pm (R.hbStep ^ r * R.nb) R.hNormHeight2
-    have := pm (R.hbStep ^ r) R.nb
+    have := pm R.μ (R.differenceScale ^ r * R.nb * R.hNormHeight2 * R.hInPolar)
+    have := pm (R.differenceScale ^ r * R.nb * R.hNormHeight2) R.hInPolar
+    have := pm (R.differenceScale ^ r * R.nb) R.hNormHeight2
+    have := pm (R.differenceScale ^ r) R.nb
     linarith
   have conj_tensorPow_mem : logHouse (auxVarValues R AuxVar2.base_specialization) ≤ H + 18 * T := by
-    have e : auxVarValues R AuxVar2.base_specialization = ((R.μ * (R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 * R.nb) : ℤ) : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
+    have e : auxVarValues R AuxVar2.base_specialization = ((R.μ * (R.aScale ^ r * R.hInPolar * R.hNormHeight2 * R.nb) : ℤ) : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
       show (R.μ : 𝓞 F) * R.V * R.b₁ = _
       unfold AuxiliaryArithmeticData.b₁; push_cast
-      linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * expansionSize
+      linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.aScale : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * expansionSize
     rw [e]
-    have h1 := lmul ((R.μ * (R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 * R.nb) : ℤ) : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)
+    have h1 := lmul ((R.μ * (R.aScale ^ r * R.hInPolar * R.hNormHeight2 * R.nb) : ℤ) : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)
     rw [lint] at h1
-    have := pm R.μ (R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 * R.nb)
-    have := pm (R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2) R.nb
-    have := pm (R.toRatSubalgebra ^ r * R.hInPolar) R.hNormHeight2
-    have := pm (R.toRatSubalgebra ^ r) R.hInPolar
+    have := pm R.μ (R.aScale ^ r * R.hInPolar * R.hNormHeight2 * R.nb)
+    have := pm (R.aScale ^ r * R.hInPolar * R.hNormHeight2) R.nb
+    have := pm (R.aScale ^ r * R.hInPolar) R.hNormHeight2
+    have := pm (R.aScale ^ r) R.hInPolar
     linarith
   have hScaledHeight2 : ∀ y : 𝓞 F, logHouse y ≤ H + 6 * T → logHouse ((R.μ : 𝓞 F) * (R.M₁ : 𝓞 F) * y) ≤ H + 18 * T := fun y hy => by
     have e : (R.μ : 𝓞 F) * (R.M₁ : 𝓞 F) * y = ((R.μ * R.M₁ : ℤ) : 𝓞 F) * y := by push_cast; ring
@@ -257,36 +257,36 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
     have h3 := mul_le_mul_of_nonneg_left hWHouse hDSubOneNonneg
     linarith
   have hA1House : logHouse R.a₁ ≤ (finrank ℚ F : ℝ) * H + 11 * ((finrank ℚ F : ℝ) * T) := by
-    have e : R.a₁ = ((R.hbStep ^ r * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.ζ ^ r * R.a₂) := by
+    have e : R.a₁ = ((R.differenceScale ^ r * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.ζ ^ r * R.a₂) := by
       unfold AuxiliaryArithmeticData.a₁; push_cast; ring
     rw [e]
-    have h1 := lmul ((R.hbStep ^ r * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) (R.ζ ^ r * R.a₂)
+    have h1 := lmul ((R.differenceScale ^ r * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) (R.ζ ^ r * R.a₂)
     rw [lint] at h1
-    have := pm (R.hbStep ^ r * R.nb) R.hNormHeight2
-    have := pm (R.hbStep ^ r) R.nb
+    have := pm (R.differenceScale ^ r * R.nb) R.hNormHeight2
+    have := pm (R.differenceScale ^ r) R.nb
     linarith
   have lb1 : logHouse R.b₁ ≤ (finrank ℚ F : ℝ) * H + 11 * ((finrank ℚ F : ℝ) * T) := by
-    have e : R.b₁ = ((R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.ξ ^ r * R.b₂) := by
+    have e : R.b₁ = ((R.aScale ^ r * R.hInPolar * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.ξ ^ r * R.b₂) := by
       unfold AuxiliaryArithmeticData.b₁; push_cast; ring
     rw [e]
-    have h1 := lmul ((R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 : ℤ) : 𝓞 F) (R.ξ ^ r * R.b₂)
+    have h1 := lmul ((R.aScale ^ r * R.hInPolar * R.hNormHeight2 : ℤ) : 𝓞 F) (R.ξ ^ r * R.b₂)
     rw [lint] at h1
-    have := pm (R.toRatSubalgebra ^ r * R.hInPolar) R.hNormHeight2
-    have := pm (R.toRatSubalgebra ^ r) R.hInPolar
+    have := pm (R.aScale ^ r * R.hInPolar) R.hNormHeight2
+    have := pm (R.aScale ^ r) R.hInPolar
     linarith
   have reduce_sum_smul : logHouse R.c₁ ≤ (finrank ℚ F : ℝ) * H + 12 * ((finrank ℚ F : ℝ) * T) := by
-    have e : R.c₁ = ((R.toRatSubalgebra ^ r * R.hbStep ^ r * R.hInPolar * R.nb : ℤ) : 𝓞 F) * R.c₂ := by
+    have e : R.c₁ = ((R.aScale ^ r * R.differenceScale ^ r * R.hInPolar * R.nb : ℤ) : 𝓞 F) * R.c₂ := by
       unfold AuxiliaryArithmeticData.c₁; push_cast; ring
     rw [e]
-    have h1 := lmul ((R.toRatSubalgebra ^ r * R.hbStep ^ r * R.hInPolar * R.nb : ℤ) : 𝓞 F) R.c₂
+    have h1 := lmul ((R.aScale ^ r * R.differenceScale ^ r * R.hInPolar * R.nb : ℤ) : 𝓞 F) R.c₂
     rw [lint] at h1
-    have := pm (R.toRatSubalgebra ^ r * R.hbStep ^ r * R.hInPolar) R.nb
-    have := pm (R.toRatSubalgebra ^ r * R.hbStep ^ r) R.hInPolar
-    have := pm (R.toRatSubalgebra ^ r) (R.hbStep ^ r)
+    have := pm (R.aScale ^ r * R.differenceScale ^ r * R.hInPolar) R.nb
+    have := pm (R.aScale ^ r * R.differenceScale ^ r) R.hInPolar
+    have := pm (R.aScale ^ r) (R.differenceScale ^ r)
     linarith
   have hSZeroBound3 : logHouse R.s₀ ≤ (finrank ℚ F : ℝ) * H + 7 * ((finrank ℚ F : ℝ) * T) := by
     have h1 := mul_le_mul_of_nonneg_left hlc hFinrankNonneg
-    linarith only [hLogHouseLe7, h1, hBezoutLe, hTLeRankT]
+    linarith only [bezoutHouseBound, h1, hBezoutLe, hTLeRankT]
   have hT0House : logHouse R.t₀ ≤ 2 * ((finrank ℚ F : ℝ) * H) + 16 * ((finrank ℚ F : ℝ) * T) := by
     have e : R.t₀ * R.c = (R.M₀ : 𝓞 F) + -(R.s₀ * R.a) := by linear_combination hBezout3
     have h1 := prime_dvd_degree R.t₀ R.c hc0

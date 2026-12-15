@@ -113,45 +113,45 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
   have zc : auxVarValues R AuxVar2.c = (R.μ : 𝓞 F) * R.M₁ * R.c := rfl
   have hAssignMEqMuSq : auxVarValues R AuxVar2.m = (R.μ : 𝓞 F) ^ 2 := rfl
   have hEnergyEqPhi : auxVarValues R AuxVar2.energy = R.φ := rfl
-  have hAssignProdA : auxVarValues R AuxVar2.prodA = ((R.μ * R.hbStep ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.a * R.ζ ^ r) := by
+  have hAssignProdA : auxVarValues R AuxVar2.prodA = ((R.μ * R.differenceScale ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.a * R.ζ ^ r) := by
     have hARelation : (R.hInPolar : 𝓞 F) * R.a = R.U * R.a₂ := R.hARelation
     show (R.μ : 𝓞 F) * R.U * R.a₁ = _
     simp only [AuxiliaryArithmeticData.a₁]; push_cast
-    linear_combination (-((R.μ : 𝓞 F) * R.ζ ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2)) * hARelation
+    linear_combination (-((R.μ : 𝓞 F) * R.ζ ^ r * (R.differenceScale : 𝓞 F) ^ r * R.nb * R.hNormHeight2)) * hARelation
   have hAssignProdB : auxVarValues R AuxVar2.base_specialization =
-      ((R.μ * R.toRatSubalgebra ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
+      ((R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
     have expansionSize : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.expansionSize
     show (R.μ : 𝓞 F) * R.V * R.b₁ = _
     simp only [AuxiliaryArithmeticData.b₁]; push_cast
-    linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * expansionSize
+    linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.aScale : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * expansionSize
   have hMZeroHeightBound : integerLogHeight R.M₀ ≤ ((finrank ℚ F : ℝ) + cubicDegreeBound2 (finrank ℚ F)) * onePlusLogAbsDiscriminant F :=
-    integer_log_height_le_of_log_abs_le _ hSc (by have := hB.hLogBound44; have := hB.gcd; linarith)
-  have hSaHeightLe : integerLogHeight R.toRatSubalgebra ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hsa hB.aBalance.1
-  have lsb : integerLogHeight R.hbStep ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hSb hB.cBalance2.1
-  have hNaHeightLe : integerLogHeight R.hInPolar ≤ (r : ℝ) ^ 4 * finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hna hB.toRatSubalgebra.1
+    integer_log_height_le_of_log_abs_le _ hSc (by have := hB.bezoutLogBound; have := hB.gcd; linarith)
+  have hSaHeightLe : integerLogHeight R.aScale ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hsa hB.aBalance.1
+  have lsb : integerLogHeight R.differenceScale ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hSb hB.cBalance2.1
+  have hNaHeightLe : integerLogHeight R.hInPolar ≤ (r : ℝ) ^ 4 * finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hna hB.haStep.1
   have hNbHeightLe : integerLogHeight R.nb ≤ (r : ℝ) ^ 4 * finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hnb hB.hbStep.1
   have hNcHeightLe : integerLogHeight R.hNormHeight2 ≤ (r : ℝ) ^ 4 * finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hnc hB.sc.1
-  have hMOneHeightBound : integerLogHeight R.M₁ ≤ integerLogHeight (R.toRatSubalgebra ^ r) + integerLogHeight (R.hbStep ^ r) + integerLogHeight R.hInPolar + integerLogHeight R.nb + integerLogHeight R.hNormHeight2 :=
+  have hMOneHeightBound : integerLogHeight R.M₁ ≤ integerLogHeight (R.aScale ^ r) + integerLogHeight (R.differenceScale ^ r) + integerLogHeight R.hInPolar + integerLogHeight R.nb + integerLogHeight R.hNormHeight2 :=
     integer_log_height_mul_five_le _ _ _ _ _
   have hMuHeightLeSum : integerLogHeight R.μ ≤ integerLogHeight R.M₀ + integerLogHeight R.M₁ := logHeight_mul_le2 _ _
-  have hHeightSaPow := integer_log_height_pow_le3 R.toRatSubalgebra r
-  have hSbPowHeight := integer_log_height_pow_le3 R.hbStep r
-  have hRMulSaHeightLe : (r : ℝ) * integerLogHeight R.toRatSubalgebra ≤ r * (finrank ℚ F * onePlusLogAbsDiscriminant F) := mul_le_mul_of_nonneg_left hSaHeightLe (by positivity)
-  have hRMulSbHeightLe : (r : ℝ) * integerLogHeight R.hbStep ≤ r * (finrank ℚ F * onePlusLogAbsDiscriminant F) := mul_le_mul_of_nonneg_left lsb (by positivity)
-  have lia : integerLogHeight (R.μ * R.hbStep ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤
-      integerLogHeight R.μ + integerLogHeight (R.hbStep ^ r) + integerLogHeight R.hInPolar + integerLogHeight R.nb + integerLogHeight R.hNormHeight2 := integer_log_height_mul_five_le _ _ _ _ _
-  have lib : integerLogHeight (R.μ * R.toRatSubalgebra ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤
-      integerLogHeight R.μ + integerLogHeight (R.toRatSubalgebra ^ r) + integerLogHeight R.hInPolar + integerLogHeight R.nb + integerLogHeight R.hNormHeight2 := integer_log_height_mul_five_le _ _ _ _ _
+  have hHeightSaPow := integer_log_height_pow_le3 R.aScale r
+  have hSbPowHeight := integer_log_height_pow_le3 R.differenceScale r
+  have hRMulSaHeightLe : (r : ℝ) * integerLogHeight R.aScale ≤ r * (finrank ℚ F * onePlusLogAbsDiscriminant F) := mul_le_mul_of_nonneg_left hSaHeightLe (by positivity)
+  have hRMulSbHeightLe : (r : ℝ) * integerLogHeight R.differenceScale ≤ r * (finrank ℚ F * onePlusLogAbsDiscriminant F) := mul_le_mul_of_nonneg_left lsb (by positivity)
+  have lia : integerLogHeight (R.μ * R.differenceScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤
+      integerLogHeight R.μ + integerLogHeight (R.differenceScale ^ r) + integerLogHeight R.hInPolar + integerLogHeight R.nb + integerLogHeight R.hNormHeight2 := integer_log_height_mul_five_le _ _ _ _ _
+  have lib : integerLogHeight (R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤
+      integerLogHeight R.μ + integerLogHeight (R.aScale ^ r) + integerLogHeight R.hInPolar + integerLogHeight R.nb + integerLogHeight R.hNormHeight2 := integer_log_height_mul_five_le _ _ _ _ _
   obtain ⟨K, hK⟩ : ∃ K : ℝ, K = ((finrank ℚ F : ℝ) + cubicDegreeBound2 (finrank ℚ F)) * onePlusLogAbsDiscriminant F +
       3 * r * finrank ℚ F * onePlusLogAbsDiscriminant F + 6 * (r : ℝ) ^ 4 * finrank ℚ F * onePlusLogAbsDiscriminant F := ⟨_, rfl⟩
-  have hSecondProductHeight : integerLogHeight (R.μ * R.hbStep ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤ K := by rw [hK]; linarith
-  have hFirstProductHeight : integerLogHeight (R.μ * R.toRatSubalgebra ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤ K := by rw [hK]; linarith
-  have ha0 : logHouse (auxVarValues R AuxVar2.prodA) ≤ integerLogHeight (R.μ * R.hbStep ^ r * R.hInPolar * R.nb * R.hNormHeight2) + logHouse (R.a * R.ζ ^ r) := by
-    have := Lmul ((R.μ * R.hbStep ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) (R.a * R.ζ ^ r)
+  have hSecondProductHeight : integerLogHeight (R.μ * R.differenceScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤ K := by rw [hK]; linarith
+  have hFirstProductHeight : integerLogHeight (R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) ≤ K := by rw [hK]; linarith
+  have ha0 : logHouse (auxVarValues R AuxVar2.prodA) ≤ integerLogHeight (R.μ * R.differenceScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) + logHouse (R.a * R.ζ ^ r) := by
+    have := Lmul ((R.μ * R.differenceScale ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) (R.a * R.ζ ^ r)
     rw [Lint] at this; rw [hAssignProdA]; exact this
   have hProdBLogHouseLe : logHouse (auxVarValues R AuxVar2.base_specialization) ≤
-      integerLogHeight (R.μ * R.toRatSubalgebra ^ r * R.hInPolar * R.nb * R.hNormHeight2) + logHouse ((R.c - R.a) * R.ξ ^ r) := by
-    have := Lmul ((R.μ * R.toRatSubalgebra ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)
+      integerLogHeight (R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2) + logHouse ((R.c - R.a) * R.ξ ^ r) := by
+    have := Lmul ((R.μ * R.aScale ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)
     rw [Lint] at this; rw [hAssignProdB]; exact this
   have n746359 : (finrank ℚ F : ℝ) * logHouse (R.a * R.ζ ^ r) ≤ logNorm2 R.a + finrank ℚ F * (r * onePlusLogAbsDiscriminant F) := by
     have := mul_le_mul_of_nonneg_left hB.aBalance.2.1 hD.le
@@ -170,11 +170,11 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
   have hBLogNormBounds := hLogNormBounds (R.c - R.a) hB.hb
   have hCLogNormBounds := hLogNormBounds R.c R.hc
   have hANorm2 : logNorm2 R.a ≤ finrank ℚ F * (StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1)) := by
-    have := mul_le_mul_of_nonneg_left hB.hDistLe6 hD.le; linarith [hALogNormBounds.2]
+    have := mul_le_mul_of_nonneg_left hB.numeratorHouseBound hD.le; linarith [hALogNormBounds.2]
   have ub : logNorm2 (R.c - R.a) ≤ finrank ℚ F * (StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1) + 1) := by
-    have := mul_le_mul_of_nonneg_left hB.productPowerCoeffMatrix hD.le; linarith [hBLogNormBounds.2]
+    have := mul_le_mul_of_nonneg_left hB.differenceHouseBound hD.le; linarith [hBLogNormBounds.2]
   have hCNorm2 : logNorm2 R.c ≤ finrank ℚ F * (StatementData.ht X + onePlusLogAbsDiscriminant F) := by
-    have := mul_le_mul_of_nonneg_left hB.quarterMin hD.le; linarith [hCLogNormBounds.2]
+    have := mul_le_mul_of_nonneg_left hB.denominatorHouseBound hD.le; linarith [hCLogNormBounds.2]
   have ta := mul_le_mul_of_nonneg_left hANorm2 hInvRNonneg
   have tb := mul_le_mul_of_nonneg_left ub hInvRNonneg
   have hInvRMulBound := mul_le_mul_of_nonneg_left hCNorm2 hInvRNonneg
@@ -201,7 +201,7 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
     show logNorm2 ((∏ j, R.hANorm2 j ^ (ex r j - 1)) * (∏ j, R.ub j ^ (ex r j - 1)) *
       (∏ j, R.hCNorm2 j ^ (ex r j - 1))) = _
     rw [hLogNormMul _ _ (mul_ne_zero hga hgb) hWLogNorm, hLogNormMul _ _ hga hgb]
-  have hNaAux := hB.toRatSubalgebra.2.2
+  have hNaAux := hB.haStep.2.2
   have hNbAux := hB.hbStep.2.2
   have hNcAux := hB.sc.2.2
   rw [e2] at hNaAux hNbAux hNcAux
@@ -254,7 +254,7 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
         (∏ j, R.hCNorm2 j ^ (ex r j - 1))) ≤ _
       linarith
     have hUaProdLogHouseLe : logHouse (∏ j, R.hANorm2 j ^ (ex r j - 1)) ≤ logHouse R.a + (r : ℝ) ^ 4 * onePlusLogAbsDiscriminant F :=
-      hB.toRatSubalgebra.2.1 (fun j => ex r j - 1) (fun j => Nat.sub_le _ _)
+      hB.haStep.2.1 (fun j => ex r j - 1) (fun j => Nat.sub_le _ _)
     have hUbProdLogHouseLe : logHouse (∏ j, R.ub j ^ (ex r j - 1)) ≤ logHouse (R.c - R.a) + (r : ℝ) ^ 4 * onePlusLogAbsDiscriminant F :=
       hB.hbStep.2.1 (fun j => ex r j - 1) (fun j => Nat.sub_le _ _)
     have hUcProdLogHouseLe : logHouse (∏ j, R.hCNorm2 j ^ (ex r j - 1)) ≤ logHouse R.c + (r : ℝ) ^ 4 * onePlusLogAbsDiscriminant F :=
@@ -265,7 +265,7 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
     have hLE : onePlusLogAbsDiscriminant F ≤ (cubicDegreeBound2 (finrank ℚ F) : ℝ) * onePlusLogAbsDiscriminant F := le_mul_of_one_le_left hLDNonneg hOneLeBezout
     have Q : logHouse (∏ j, R.hANorm2 j ^ (ex r j - 1)) + logHouse (∏ j, R.ub j ^ (ex r j - 1)) +
         logHouse (∏ j, R.hCNorm2 j ^ (ex r j - 1)) ≤ 10 * StatementData.ht X := by
-      have := hB.hDistLe6; have := hB.productPowerCoeffMatrix; have := hB.quarterMin
+      have := hB.numeratorHouseBound; have := hB.differenceHouseBound; have := hB.denominatorHouseBound
       linarith
     have h3 := mul_le_mul_of_nonneg_left (h2.trans Q) hD.le
     linarith
