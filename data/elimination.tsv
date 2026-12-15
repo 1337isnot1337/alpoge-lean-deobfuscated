@@ -163,3 +163,17 @@ project-11	P.M19226	150	w357961.w560388.w846893.w425627.w261480	theorem	Rational
 project-11	P.M19226	165	w357961.w560388.w846893.w425627.w516070	theorem	RationalAbcReading.Elimination.linearIndependent_derivative_iterates	RationalAbc/Elimination/SaturatedIterateDeterminant.lean	190
 project-11	P.M19226	189	w357961.w560388.w846893.w425627.w279396.v548843	theorem	RationalAbcReading.Elimination.PolynomialDerivationPreservesDegree.linearIndependent_iterates	RationalAbc/Elimination/SaturatedIterateDeterminant.lean	215
 project-11	P.M19226	199	w357961.w560388.w846893.w425627.w279396.v121621	theorem	RationalAbcReading.Elimination.PolynomialDerivationPreservesDegree.det_ne_zero	RationalAbc/Elimination/SaturatedIterateDeterminant.lean	226
+project-11	P.M44118	168	w357961.w560388.w846893.w797683	theorem	RationalAbcReading.Elimination.constantCoeff_wittDerivative	RationalAbc/Elimination/ComplementTranslation.lean	109
+project-11	P.M90124	7	w439130.w846084.w548576	def	RationalAbcReading.Elimination.NaturalWeightBound	RationalAbc/Elimination/IdealPowerDescent.lean	27
+project-11	P.M00775	22	w439130.w846084.w479054	def	RationalAbcReading.Elimination.TranslationOnComplement	RationalAbc/Elimination/ComplementTranslation.lean	31
+project-11	P.M36572	9	w439130.w846084.v140219	theorem	RationalAbcReading.Elimination.coeff_killCompl_mapDomain	RationalAbc/Elimination/ComplementTranslation.lean	38
+project-11	P.M36572	26	w439130.w846084.w509001	theorem	RationalAbcReading.Elimination.weight_mapDomain	RationalAbc/Elimination/ComplementTranslation.lean	56
+project-11	P.M36572	31	w439130.w846084.w186963	theorem	RationalAbcReading.Elimination.weight_eq_sum_slotDegree	RationalAbc/Elimination/ComplementTranslation.lean	62
+project-11	P.M36572	38	w439130.w846084.w826270	theorem	RationalAbcReading.Elimination.weight_add_of_slotDegree_add	RationalAbc/Elimination/ComplementTranslation.lean	70
+project-11	P.M36572	45	w439130.w846084.w653050	theorem	RationalAbcReading.Elimination.pow_le_slotDegree_of_ne_zero	RationalAbc/Elimination/ComplementTranslation.lean	78
+project-11	P.M36572	50	w439130.w846084.w122871	theorem	RationalAbcReading.Elimination.slotDegree_single_one	RationalAbc/Elimination/ComplementTranslation.lean	84
+project-11	P.M36572	54	w439130.w846084.w734369	theorem	RationalAbcReading.Elimination.slotDegree_of_variable_derivative	RationalAbc/Elimination/ComplementTranslation.lean	89
+project-11	P.M36572	61	w439130.w846084.w218811	def	RationalAbcReading.Elimination.expandOnComplement	RationalAbc/Elimination/ComplementTranslation.lean	97
+project-11	P.M36572	65	w439130.w846084.w781040	theorem	RationalAbcReading.Elimination.coeff_expandOnComplement	RationalAbc/Elimination/ComplementTranslation.lean	102
+project-11	P.M36572	70	w439130.w846084.w417270	theorem	RationalAbcReading.Elimination.translation_on_complement	RationalAbc/Elimination/ComplementTranslation.lean	126
+project-11	P.M90124	42	w439130.w846084.w473735	structure	RationalAbcReading.Elimination.ComplementShift	RationalAbc/Elimination/ComplementTranslation.lean	24
