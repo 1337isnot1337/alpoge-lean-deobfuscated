@@ -184,6 +184,9 @@ run_cmd do
       ``Preliminary.localBounds_of_exponent, ``Preliminary.minimum_grid_extension,
       ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
       ``UniformTransfer.uniform_prime_selection,
+      ``Lifts.HadamardSpace.exists_geodesic, ``Lifts.HadamardSpace.cn_inequality,
+      ``Lifts.MetricCone.coneInner_le_mul_coneNorm, ``Lifts.MetricCone.coneInner_smul_left,
+      ``Lifts.four_mul_dist_half_sq, ``Lifts.dist_half_smul_le, ``Lifts.half_scale_distance,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
