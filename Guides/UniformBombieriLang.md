@@ -5570,6 +5570,306 @@ See the [reading box and intersection proofs](../Edition/P/SpecialPoints/D/Degre
 [colon witnesses and the assembly](../Edition/P/SpecialPoints/D/DegreeBoundsForMinimalPrimesOfVarieties.lean#L109-L146),
 and [normal-position and trace estimates](../Edition/P/SpecialPoints/D/DegreeTruncatedIdealsAndNormalPositions.lean#L16-L180).
 
+### From degree bounds to bounded coefficients in fibre ideals
+
+The degree-only theorem above does not bound the algebraic complexity of the coefficients of its generators.
+The continuation in [P.M42371 13–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L13-L139) and [P.M00476 15–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L15-L84) proves a stronger statement for invariant sets and supplies the framework's fibre-ideal and subspace bounds.
+In this intermediate argument $A(j,R)$ denotes the $j$-fold iterate of $\operatorname{ack}(6,-)$ (see [P.M31363 8–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L8-L9)).
+The initial budget must satisfy $65536\le R$.
+The coefficient predicate in the general field argument means having a nonzero integer polynomial certificate of bounded degree and absolute coefficients.
+The final statement instead requires exceptional numbers over $\overline{\mathbb Q}$, and uses $U(j,g)$.
+These are separate quantitative predicates; the conversion between them is part of the proof.
+
+#### Invariance of polynomial equations and quantified conditions
+
+In [P.M42371 13–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L13-L26), the integer polynomial certifying a field element at budget $R$ also certifies it at every larger budget.
+For $n\le R$ and $1\le R$, the polynomial $T-n$ over the integers certifies the natural number $n$ in the field.
+The degree is one and all coefficient absolute values are at most $R$.
+For a finite family of monomials of degree at most $R$, each with coefficient one, the total degree of the sum is at most $R$.
+The coefficient at an exponent counts the members having that exponent.
+If the family has at most $R$ members, every such coefficient has the bounded natural-number certificate.
+This includes repeated exponents, for which a coefficient need not be one.
+The empty family, a single constant monomial and a single variable give the bounded polynomials $0$, $1$ and $X_i$ respectively.
+
+Write $\mathcal D_R(S)$ for the invariant-predicate abbreviation w671894 in P.M42371 11.
+The comparison in [P.M31363 44–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L44-L47) tests equality of the evaluations of two polynomials satisfying the degree-and-coefficient predicate at $R$.
+A predicate is invariant when agreement on these tests transfers membership from one tuple to the other.
+The comparison is symmetric.
+In [P.M42371 27–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L27-L35), agreement on the larger set of bounded tests implies agreement at the original smaller budget, giving monotonicity of invariance.
+Conjunctions and disjunctions transfer their component predicates.
+The rule for an indexed universal family transfers each of its predicates at the same budget.
+For an implication $P\Rightarrow Q$, transfer the antecedent from the target tuple back to the original tuple.
+Apply the implication there, then transfer the consequent forward.
+The reverse transfer of the antecedent uses symmetry of the comparison.
+Equality of two evaluated functions is invariant if both functions are given by bounded polynomials.
+The two evaluation identities in the hypothesis identify the functions with their corresponding polynomial tests.
+
+In [P.M42371 36–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L36-L43), the coordinate pullback lemma requires an injective map of index types identifying the selected coordinates.
+Renaming along this map cannot increase the total degree.
+Every nonzero coefficient of the renamed polynomial is an original coefficient, by the coefficient formula for injective renaming.
+Every zero coefficient has the bounded zero certificate.
+Thus the renamed polynomial satisfies the same size predicate.
+The evaluation of that polynomial on the larger tuple is its original evaluation on the selected tuple.
+Agreement of the larger tuples therefore transfers agreement of the selected coordinates.
+The injectivity condition matters: the proof does not claim that noninjective renaming preserves individual coefficients.
+All subsequent coordinate selections and permutations must satisfy this condition.
+
+Quantification uses the stronger equivalence-extension theorem, rather than just the Boolean rules.
+In [P.M42371 44–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L44-L48), both the dimension of the parameter tuple and the dimension of the quantified tuple must be at most $R$.
+For an existential assertion, extend the bounded agreement of the two parameter tuples to agreement of the full tuples, including a chosen witness.
+The extension theorem supplies the new witness and agreement at $R$ when the parameters agree at $A(1,R)$.
+The original invariant predicate then transfers to the new witness.
+For universal quantification, choose an arbitrary value of the quantified tuple at the target.
+Use the same extension theorem backwards to construct a tuple at the source.
+Apply the source universal assertion and transfer its predicate to the target using symmetry.
+Thus each tuple quantifier costs an application of $A(1,-)$.
+The coordinate dimensions of products add, and the dimension of $F^\sigma$ is $|\sigma|$ (lines 49–50).
+The unit type contributes no coordinates.
+
+The coordinate equality tests in lines 52–56 follow from bounded evaluation equality using one variable for the chosen coordinate.
+In particular the equality of corresponding coordinates in two coefficient tuples is invariant whenever $1\le R$.
+For the next construction put $D=\sigma\to\operatorname{Fin}(d+1)$ and write $P_c$ for the box polynomial associated to a tuple $c:D\to F$.
+The polynomial $P_c$ itself need not have bounded coefficients as $c$ varies.
+The zero-test lemma [P.M42371 57–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L57-L68) instead uses a universal polynomial in the coefficient and point variables:
+$$
+Q(C,X)=\sum_{\mu\in D} C_\mu X^{\operatorname{ex}(\mu)}.
+$$
+Each term has degree at most $1+|\sigma|d$.
+There are $|D|$ terms.
+The monomial-sum bound applies when these two quantities are at most $R$.
+The evaluation calculation splits the exponent into the coefficient coordinate of exponent one and the point coordinates, and expands the finite sum.
+It gives $Q(c,x)=P_c(x)$.
+Therefore $P_c(x)=0$ is an invariant test on the combined tuple $(c,x)$.
+This is how arbitrary coefficient tuples can occur in the quantified argument.
+
+#### Normalized generators of colon spaces
+
+The lemma small in [P.M42371 69–102](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L69-L102) works over an algebraically closed field $F$.
+Assume the equivalence-extension and bounded-fibre-witness inputs for equality comparison.
+Let $S(a,x)$ be invariant at budget $R$ and fix the parameter $a$.
+Let $I_a$ be the vanishing ideal of its fibre.
+Given a coefficient tuple $g:D\to F$, the relevant coefficient space is
+$$
+W_g=\{v:P_gP_v\in I_a\}.
+$$
+The source assumes that the given set of coefficient tuples $U$ equals this space, expressed by the equivalence e.
+It also assumes a uniquely normalized vector $v$ with membership in $U$, coordinate $v_i=1$, and $v_j=0$ for every $j\in Z$.
+The normalization coordinates $i,Z$ are fixed throughout the lemma.
+Besides $65536\le R$, the size assumptions are $|\sigma|\le R$, $\dim_F\alpha+2|D|\le R$ and $1+|\sigma|d\le R$.
+Here $\alpha$ is the parameter type with its finite coordinate description.
+
+The proof first encodes normalized membership in $W_g$ using the equivalence
+$$
+P_gP_v\in I_a
+\quad\Longleftrightarrow\quad
+\forall x,\ S(a,x)\Rightarrow
+(P_g(x)=0\ \lor\ P_v(x)=0).
+$$
+Evaluation of a product is the product of evaluations; the zero-product equivalence uses the field structure.
+Pull back the fibre predicate and each of the two universal polynomial tests to the full tuple $(a,g,v,x)$.
+The three coordinate inclusions select the appropriate blocks and are injective.
+The implication and disjunction rules preserve invariance at $R$.
+Universal quantification in $x$ increases the budget to $A(1,R)$.
+The dimension conditions needed for this use of equivalence extension follow from the hypotheses of small.
+The equations $v_i=1$ and $v_j=0$ are then imposed at the increased budget.
+The indexed universal-family rule imposes all the zero-coordinate conditions without another tuple quantifier.
+This produces the predicate h1 in P.M42371 80–87.
+
+Next express the uniqueness of a normalized vector with fixed $(a,g)$.
+Conjoin h1 with the assertion that every coefficient tuple satisfying h1 equals $v$.
+Equality of these tuples is expressed by equality of each coordinate, using the earlier coordinate tests.
+The pullback selects the alternative coefficient tuple while leaving $(a,g)$ fixed.
+Universal quantification over that alternative tuple costs one more increase in budget.
+Monotonicity allows the original h1 assertion at the new budget as well.
+The resulting h2 is invariant at $A(1,A(1,R))=A(2,R)$.
+It encodes normalized membership and uniqueness together.
+
+Now existentially quantify the coefficient tuple $g$.
+The coordinate permutation places $(a,v)$ in the parameter block and $g$ in the quantified block.
+Because this permutation is injective, the preceding coordinate pullback rule applies.
+The existential rule raises the budget to $A(3,R)$.
+The resulting predicate h3 asks whether there exists a coefficient tuple for which $v$ is uniquely normalized in the associated colon space.
+The given $g$ provides a witness that h3 holds for $v$.
+In particular the coefficient tuple $g$ is no longer a fixed parameter of h3.
+
+The next step proves that the fibre of h3 at $a$ is countable.
+For every possible $g$, the colon identity of P.M60531 106–109 identifies $W_g$ with the inverse image under the box polynomial map of
+$$
+\bigcap_{\substack{p\in\operatorname{Min}(I_a)\\P_g\notin p}}p.
+$$
+The set of minimal primes is finite by Noetherianity.
+The selected subfamilies therefore lie in the finite family of subsets of the minimal-prime set.
+For each such subset, consider the normalized vectors in the corresponding inverse-image space which are unique with the given normalization.
+That set is subsingleton: any two elements satisfy the same normalization, and either uniqueness assertion gives equality.
+The union of these subsingleton sets over the finite family is countable.
+Every vector satisfying h3 lies in that union by choosing the subfamily selected by its witness.
+The source uses this countability in the second clause of the bounded-fibre-witness theorem, not its first existential clause.
+The second clause bounds the actual given vector, whereas the first would only supply some bounded witness.
+Its budget becomes $A(2,A(3,R))=A(5,R)$.
+The conclusion w816339 is the relative-coordinate predicate of [P.M31363 50–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L50-L52).
+For every coordinate of $v$ it supplies a bounded polynomial on the parameter coordinates and one additional coordinate, vanishing at that value but not identically zero after specializing the parameter.
+The witness depends on $a$, not on the coefficients of the previously chosen separator.
+
+#### Applying the degree theorem with its two distinct syzygy budgets
+
+The assembly [P.M42371 103–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L103-L139) takes a finite family $\mathcal F$ of at most $R$ polynomials, each of degree at most $R$.
+Membership in $S\subseteq F^\sigma$ is determined by the zero/nonzero tests of this family.
+Assume $F$ algebraically closed of characteristic zero, $|\sigma|\le R$ and $65536\le R$.
+For $I=I(S)$, it gives the count of minimal primes and degree generation of $I$ and each minimal prime at $A(4,R)$.
+With the additional invariance, equivalence-extension and bounded-fibre hypotheses, it also gives generation using degree-$A(8,R)$ polynomials whose coefficients are zero or bounded roots.
+These stronger hypotheses are not needed for the degree-only conclusion.
+
+In line 109 the syzygy input is obtained uniformly at every budget $x\ge R$ using w735293 of [P.M05099 13–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05099.lean#L13-L14).
+That result gives the homogeneous syzygy-generator degree bound $\operatorname{ack}(6,x)$.
+Its inhomogeneous conclusion is not needed here.
+For the finite-pattern theorem of P.M60531 124–140, the source makes the exact assignments
+$$
+\begin{aligned}
+d&=R, & e&=E(2,R), & N&=E(6,Y),\\
+Y&=\operatorname{ack}(6,E(5,R)),&
+B&=\operatorname{ack}(6,E(8,Y)).
+\end{aligned}
+$$
+Here $E$ is the tower function used in the source.
+The first syzygy budget is $E(5,R)$ with degree bound $Y$.
+The second is $E(8,Y)$ with degree bound $B$.
+Both are admissible because they are at least $R$.
+The proof records $R\le Y$, $R\le B$, $E(2,R)\le Y$ and $Y+E(2,R)\le E(1,Y)$ before applying the finite-pattern theorem.
+The initial degree $R$ is at least three.
+
+The individual inequalities in P.M42371 120–123 supply the remaining hypotheses of that theorem.
+The first power estimate bounds $R^{8^{|\sigma|}}$ by $e$.
+The number of patterns times the component bound, $2^{|\mathcal F|}e$, is at most $N$.
+The first matrix budget admits both $|\sigma|$ and $e(e+e+e)$.
+The second admits $|\sigma|$, $|\sigma|(Y+e)$ and $N(Y+e+1)^{|\sigma|}+1$.
+The tower estimates also bound $Y+e$ and $N(Y+e)$ by $B$.
+Thus the previously proved theorem applies with two different linear-system bounds.
+It yields at most $N$ minimal primes, generation of every relevant $q$ in degree $B$, and a separator $g$ of degree at most $B$ satisfying $gf\in I\iff f\in q$.
+
+The comparison at lines 124–126 establishes $E(4,B)\le A(3,R)$.
+After substituting the definition of $B$, the tower-versus-Ackermann comparison w671346 at index four bounds its tower extension.
+Monotonicity of $\operatorname{ack}(6,-)$ and the addition inequality control the enlarged argument.
+Substitute the definition of $Y$ and apply the analogous comparison at index nine.
+The final comparison w435526 uses the admissible lower bound on $R$.
+These inequalities combine to give the three iterates in $A(3,R)$.
+The source then enlarges to $B\le A(4,R)$.
+The count estimate follows since $N=E(6,Y)\le E(8,Y)\le B$.
+The degree-generation equality at $A(4,R)$ follows by monotonicity of truncation and its containment in the original ideal.
+
+For the conditional coefficient assertion, the ideal-span comparison and the normalized-vector spanning theorem reduce generation of $q$ to its uniquely normalized box coefficient tuples.
+The box uses $d=B$, and a separator polynomial $g$ of degree at most $B$ is reconstructed from its coefficients in this same box.
+The colon identity for $g$ gives precisely the space equality required by small.
+Every chosen normalized generator has the required uniqueness.
+The box dimension is $(B+1)^{|\sigma|}\le E(2,B)$.
+The two box dimensions together, including the zero-dimensional unit parameter, and the degree requirement $1+|\sigma|B$ are at most $E(4,B)$.
+By the previous comparison, $A(3,R)$ admits all these budgets.
+The original invariance assumption is increased to this budget before applying small.
+Its result has budget $A(5,A(3,R))=A(8,R)$.
+The unit parameter supplies no coordinates, so the relative-coordinate witness is exactly the bounded-root predicate w254209 in P.M42371 103.
+The degree of each box polynomial is at most $|\sigma|B$, also admitted by $A(8,R)$.
+Every exponent either comes from the box, with its coefficient equal to an entry of the bounded vector, or has coefficient zero.
+This proves the coefficient-bounded ideal-span inclusion.
+It does not require that the original polynomials in $\mathcal F$ have bounded coefficients.
+
+#### Descending a bounded root to an exceptional number
+
+In [P.M00476 15–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L15-L24), put $F=\overline{\mathbb Q}$ and let $K$ be an $F$-field.
+The lemma lift takes a polynomial $f$ over $K$ of degree at most $g$ with every coefficient the image of an exceptional element of $F$ at $g$.
+Choose one such preimage for every exponent.
+Sum the monomials of the support of $f$ using those coefficients to construct a polynomial $P$ over $F$.
+Mapping coefficients to $K$ recovers the support expansion of $f$.
+Injectivity of the coefficient map preserves support, hence total degree.
+The same injectivity identifies every coefficient of $P$ with its chosen preimage, including coefficients outside the support.
+Thus $P$ has the bounded polynomial predicate at $g$ and maps to $f$.
+This argument uses actual scalar preimages, not a coefficient-linear-functional descent.
+
+For [P.M00476 25–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L25-L42), assume $K$ algebraically closed and that $x$ has a bounded-root witness at $g$.
+The witness polynomial vanishes at $((),x)$ and has some nonzero evaluation at $((),t)$.
+The additional-consequences input converts each general field coefficient certificate to a preimage over $F$ exceptional at $g+2$.
+Both the degree and these coefficient bounds fit within $U(1,g)$.
+Apply lift at this budget.
+The original coordinate type is $\operatorname{Empty}\sqcup\operatorname{Unit}$ and can be renamed injectively to $\operatorname{Unit}$.
+The evaluation identity in lines 30–31 identifies evaluation of the renamed polynomial after scalar extension with the original evaluation.
+The renamed polynomial cannot be zero because the witness had a nonzero evaluation.
+If $x$ were transcendental over $F$, the singleton tuple with entry $x$ would have injective polynomial evaluation.
+That contradicts the nonzero polynomial vanishing at $x$.
+Thus $x$ is algebraic over $F$.
+Since $F$ is algebraically closed, the irreducible minimal polynomial of $x$ has degree one, giving a preimage $c\in F$.
+Injectivity of the algebra map transfers the vanishing relation to this $c$.
+The injective-renaming bound controls the polynomial size at $U(1,g)$.
+The polynomial closure input applied to the singleton tuple gives the exceptional-number bound at $U(1,U(1,g))=U(2,g)$.
+This is the quantitative conclusion of v485831; algebraicity by itself would not give the required size certificate.
+
+#### The fibre bounds and the bounded subspace generators
+
+The framework statement is w955294 in [P.M89610 44–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L44-L47), proved by w012859 in [P.M00476 45–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L45-L84).
+Let $K$ be an algebraically closed $F$-field, and let the parameter and point types satisfy $|\kappa|+|\sigma|\le g$.
+The first assertion assumes $K$ uncountable and an invariant set $S$ of combined tuples.
+Fix $a:\kappa\to K$ and write $S_a=\{x:(a,x)\in S\}$.
+The field embedding from $F$ supplies characteristic zero of $K$.
+The polynomial closure theorem gives a finite set of all bounded $F$-polynomials in the combined coordinates, of cardinality at most $U(1,g)$.
+For each such polynomial define $\phi(P)$ over $K$ by extending coefficients and substituting constants $a_i$ for parameter coordinates and variables for point coordinates.
+Both types of substitutions have degree at most one.
+The total-degree substitution estimate and support inclusion for the coefficient map give $\deg\phi(P)\le\deg P$.
+The composition rule for evaluation gives $\phi(P)(x)=P(a,x)$.
+In the proof this is checked on the two kinds of coordinate variables.
+The image family of polynomials under $\phi$ is finite, with cardinality no larger than the original family.
+Its members have degree at most $g$, even though their coefficients need not satisfy the original exceptional-number predicate.
+Agreement of two points on the image-family zero tests implies agreement of the combined tuples on all bounded original zero tests.
+Therefore membership in $S_a$ transfers by the assumed invariance of $S$.
+
+Apply the geometric theorem at $R=U(2,g)$.
+This admits the point dimension, the degrees and the cardinality of the specialized family, and satisfies $65536\le R$.
+The first conclusions give the count and degree bounds at $A(4,U(2,g))$.
+The framework comparison coreA_le_U and monotonicity bound this quantity by $U(9,g)$.
+This proves the count of minimal primes and the degree generation of the fibre vanishing ideal and each of its minimal primes.
+There is no coefficient bound required after this parameter specialization.
+
+For the stronger coefficient conclusion, the source explicitly assumes that $\kappa$ is empty.
+Only in this case the coordinate injection at lines 79–84 identifies the combined tuple with the point tuple in the unit-parameter formulation.
+Cases involving a left-summand index are discharged by emptiness of $\kappa$.
+The right-summand index map is injective by equality of the corresponding point indices.
+The evaluation identity for this map recovers the combined tuple.
+The additional-consequences input turns the original bounded vanishing-test invariance into the general equality-comparison invariance.
+The coordinate pullback supplies the unit-parameter invariant predicate required by the coefficient theorem.
+Its equivalence-extension and bounded-fibre-witness inputs come from the additional-consequences theorem, using uncountability for the witness theorem.
+
+This gives generators of degree at most $A(8,U(2,g))$ whose coefficients are either zero or bounded roots.
+The growth comparison bounds that budget by $U(10,g)$.
+For each bounded-root coefficient, v485831 gives a preimage in $F$ exceptional at the twice-increased budget.
+Composition monotonicity places the resulting bound within $U(15,g)$.
+For zero coefficients use the exceptional number zero at the same final budget.
+The total-degree bound also lies within $U(15,g)$.
+The polynomial lift lemma supplies a bounded $F$-polynomial whose coefficient extension is the given generator.
+Thus $q$ lies in the span of those members of $q$ which are images of bounded polynomials over $F$.
+The reverse inclusion is immediate from membership of each generator in $q$.
+This proves the conditional equality at $U(15,g)$, without asserting it for nonempty parameter types.
+
+The second assertion of the framework is about a subspace $V\subseteq F^\sigma$ invariant under bounded vanishing tests.
+The proof handles this assertion first, at lines 47–55.
+Use the uniquely normalized vector spanning theorem and take such a vector $c\in V$, with specified coordinate $c_i=1$ and prescribed zero coordinates.
+The bounded-representative clause of the equivalence-extension input at $U(1,g)$ gives $c'$ with exceptional entries at $U(9,U(1,g))$ and agreement of bounded tests.
+The monotonicity of agreement transfers membership to $c'\in V$.
+Testing the coordinate variables proves $c_j=0\iff c'_j=0$ for every $j$.
+In particular $c'_i\ne0$.
+The vector $(c'_i)^{-1}c'$ remains in $V$, has coordinate $i$ equal to one and satisfies every prescribed zero condition.
+Uniqueness of the normalized vector gives $c=(c'_i)^{-1}c'$.
+The growth comparison enlarges the entry bound of $c'$ to $U(15,g)$.
+Hence $c$ belongs to the span of vectors in $V$ whose coordinates are exceptional at $U(15,g)$.
+The proof does not bound the scalar $(c'_i)^{-1}$ or the entries of the normalized vector itself.
+The normalized spanning theorem gives the desired inclusion of all of $V$ in this span.
+The reverse inclusion follows from the subspace property.
+
+In the framework assembly [P.M69090 35–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69090.lean#L35-L41), line 39 uses w012859 with the previously proved additional consequences, equivalence extension and polynomial closure.
+The output retains three distinct conclusions: $U(9,g)$ for the number and degree generation of fibre minimal primes, $U(15,g)$ for scalar-extended bounded polynomial generators in the empty-parameter case, and $U(15,g)$ for spanning vectors of invariant subspaces.
+The subsequent component-cover argument uses the count and degree generation, rather than the stronger coefficient conclusion.
+
+See the [reading invariance rules](../Edition/P/SpecialPoints/F/FieldDefinabilityAndMinimalPrimes.lean#L17-L74),
+[normalized colon-space witness](../Edition/P/SpecialPoints/F/FieldDefinabilityAndMinimalPrimes.lean#L75-L108),
+[degree and coefficient bounds](../Edition/P/SpecialPoints/F/FieldDefinabilityAndMinimalPrimes.lean#L109-L145),
+[exceptional coefficient lift](../Edition/P/AdditionalResults/F/FiberIdealsAndSubspaceGenerators.lean#L21-L48),
+and [fibre and subspace assembly](../Edition/P/AdditionalResults/F/FiberIdealsAndSubspaceGenerators.lean#L51-L90).
+
 ### Bounding irreducible components via universal equations
 
 The component bound used in the recursive cover is obtained in [P.M69354 13–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L13-L92). Work over an uncountable algebraically closed field $k$ of characteristic zero and assume $N\le\sigma$. Let $X\subseteq k^N$ be cut out by a family $T$ of polynomials of total degree at most $\sigma$. `exists_bounded_irreducible_cover` (original `w534536`) expresses $X$ as a finite union of nonempty irreducible closed subsets, with both the number of subsets and their defining degree bounded by $U(9,b(\sigma))$, where
