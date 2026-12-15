@@ -8,7 +8,7 @@ field properties.
 import Statements.TorsionConjecture
 import P.AdditionalResults.A.AbelianVarietyBoundAssembly
 
-namespace TorsionConjecture2
+namespace TorsionConjectureProof
 
 open Module
 
@@ -51,4 +51,4 @@ theorem iff : TorsionConjecture.Statement ↔ (Clause ∧ (type_of% @TorsionPoin
 theorem published_result : TorsionConjecture.Statement :=
   iff.2 ⟨torsionClauseOfTwoVarietyResult TorsionPoints2.twoVarietyResultProof, TorsionPoints2.cmFieldPropertiesProof⟩
 
-end TorsionConjecture2
+end TorsionConjectureProof

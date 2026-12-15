@@ -1,6 +1,17 @@
 /- Reading edition
-Finds a nonzero integer combination of independent real vectors whose absolute coordinates
-raised to the dimension are bounded by the absolute determinant.
+P.M23327 · A closed cube at Minkowski’s volume threshold
+
+For d > 0, the ℤ-span of the independent rows v is a lattice of covolume
+D = |det v|.
+On Fin d → ℝ the norm is the maximum absolute coordinate, so the closed ball
+of radius c = D^(1/d) is the cube [−c,c]ᵈ. Its volume (2c)ᵈ = 2ᵈ D meets
+Minkowski’s bound exactly. The compact, convex, centrally symmetric case allows
+equality (source lines 14–29).
+A nonzero lattice point in this cube satisfies |x i|ᵈ ≤ D for every i (lines 30–36).
+
+For rows (2,0) and (1,2), D = 4 and c = 2. The point (−1,2) lies on the boundary.
+The open square contains only the zero lattice point, since |2n| < 2 and
+|2m + n| < 2 force the integer coefficients n and m to vanish.
 -/
 
 import P.NumberFields.L.LatticeBoundsAndMultilinearInterpolation

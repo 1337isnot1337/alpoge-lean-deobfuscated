@@ -222,6 +222,44 @@ The term $\pi_J$ restores the overlap counted twice. Exponentiating the correspo
 The group has order four, $I$ is trivial and $J=G$. At the identity the character equals $4+1-2-2=1$.
 If instead $K_1\subseteq K_2$, the quotient space vanishes because the two spaces of coset functions are nested. In that case $f=1$ works.
 
+### Two conjugate cubic fields leave the sign character
+
+Let $a=\sqrt[3]{2}$ be real and $\omega$ a primitive cube root of unity.
+Take $K_1=\mathbb Q(a)$ and $K_2=\mathbb Q(\omega a)$. Together they
+generate the splitting field $M=\mathbb Q(a,\omega)$ of $X^3-2$.
+It has degree six since $X^3-2$ is Eisenstein at $2$ and $\omega$ is
+nonreal. Thus $G$ permutes the three roots as $S_3$.
+
+The two point stabilizers $H_1,H_2$ have order two and intersect trivially.
+Their set product has only four elements, but the two transpositions
+generate all six permutations. This is why
+[`embedded_fixing_inf`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L33-L43)
+(`P.M86696 28–38`) uses the subgroup **join**. It gives $K_1\cap K_2=\mathbb Q$.
+
+Each $\pi_{H_i}$ counts fixed roots. Indeed, $H_i x$ corresponds to
+$x^{-1}$ applied to the chosen root, so right multiplication by $g$
+acts on the roots by $g^{-1}$. For $I$ the cosets are singletons, so
+only the identity fixes any. For $J$ there is just one coset, fixed
+by every permutation. Substituting these counts into
+[`exists_rep_inclusion_exclusion`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L39-L60)
+([`P.M13345 33–54`](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-zeros/src/P/M13345.lean#L33-L54))
+gives the full character.
+
+| Type of $g$ | $\pi_I$ | $\pi_J$ | $\pi_{H_1}$ | $\pi_{H_2}$ | $\chi_V$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Identity | 6 | 1 | 3 | 3 | 1 |
+| Transposition | 0 | 1 | 1 | 1 | $-1$ |
+| Three-cycle | 0 | 1 | 0 | 0 | 1 |
+
+The quotient is the sign representation. On the two cosets of $A_3$,
+even permutations fix both cosets and odd permutations exchange them.
+Hence $\chi_V+\pi_G=\pi_{A_3}$. The fixed field of $A_3$ is
+$\mathbb Q(\omega)$ since cycling the three roots preserves their
+successive ratio $\omega$. Thus
+[`dedekindZeta_intermediate_eq_exp`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L96-L101)
+(`P.M13345 90–95`) identifies the entire factor from E on $\Re s>1$ by
+$f(s)\zeta_{\mathbb Q}(s)=\zeta_{\mathbb Q(\omega)}(s)$.
+
 ### Returning to the algebraic closure
 
 [The transport lemma](../EntryPoints/project-zeros/DedekindConjectureE.lean#L19-L36) matches ideals of each norm through a ring equivalence.

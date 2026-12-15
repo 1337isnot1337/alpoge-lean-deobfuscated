@@ -176,6 +176,53 @@ Bounds on how closely powers of $\ell$ approach $1$ and $z$ enter here too.
 `P.M43685 177–198` gives a bounded search for a negative value starting beyond any prescribed $M$, using the phase $2\pi(m\xi-t-\eta)$.
 `P.M38139 80–102` takes the start beyond the sign threshold and transfers negativity to the recurrence.
 
+### A count-six example where the two indices matter
+
+Can the leading term be nonnegative at every index and the class still
+fail the stability test? Take $a=3+4i$ and the integer sequence
+
+$$
+u_n=n(5^n-\Re(a^n))+\Im(a^n).
+$$
+
+It satisfies the order-six recurrence with characteristic polynomial
+$(X-5)^2(X^2-6X+25)^2$. Indeed, each of $5,a,\bar a$ occurs with a
+linear polynomial coefficient, so applying the shift minus that base
+twice kills its term. In the [source's list order](../Edition/Statements/SkolemPositivity.lean#L16-L20)
+the coefficients are `[-15625, 13750, -5775, 1460, -231, 22]` and the
+initial terms are `[0, 6, 88, 770, 4272, 13694]`. Thus $H=15625$ suffices.
+
+Use residue zero and take $L$ to be [`skolemPeriod 6`](../Edition/Statements/SkolemPositivity.lean#L34-L37).
+Put $\rho=5^L$ and $\ell=(a/5)^L$. The number $a/5$ has infinite order
+since its sum with its inverse is $6/5$, which is not an algebraic integer.
+Thus the three bases $\rho,\rho\ell,\rho\bar\ell$ remain distinct.
+All have modulus $\rho$ and all three coefficients still have degree one,
+giving [dominant count](../Edition/Statements/SkolemPositivity.lean#L84-L94) six.
+The coefficient polynomials in that order are $Lx$, $(-Lx-i)/2$ and
+$(-Lx+i)/2$. Evaluating them at $x$ while retaining the powers at $m$ gives
+
+$$
+D(x,m)=\rho^m\big(Lx(1-\Re(\ell^m))+\Im(\ell^m)\big).
+$$
+
+* The [oscillation test](../Edition/Statements/SkolemPositivity.lean#L99-L100)
+  fails because $E(m)=\rho^m L(1-\Re(\ell^m))\ge0$.
+* The [stability test](../Edition/Statements/SkolemPositivity.lean#L96-L97)
+  fails too. Fix any large $x$. The powers of $\ell$ are dense on the
+  unit circle, so we can find $\ell^m=e^{-i\theta}$ with $0<\theta<\pi$
+  as small as needed. Then $D(x,m)<0$ exactly when
+  $Lx<\sin\theta/(1-\cos\theta)=\cot(\theta/2)$.
+* The [critical form](../Edition/Statements/SkolemPositivity.lean#L102-L114)
+  holds with $z=1$, $A=L$, $B=1$, $C=0$. In particular $0<1<7L$.
+  This one class therefore violates the tame promise.
+
+The distinction is that the actual term is $u_{Lm}=D(m,m)$. For a
+negative term the angle must now satisfy $\cot(\theta/2)>Lm$ at the
+very index that produces it. Density alone gives no such rate.
+In the source, [`tame_dichotomy_assembly_holds`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L33-L46)
+uses the exclusion of the critical form. The proof passes `hD.2` to both
+searches for a negative term (`P.M48845 27–40`).
+
 ## The actual finite tests
 
 For a qualifying nonempty class, **P** 133–143 gives computable $K=K(k,H)$ and $K'=K'(k,H)$ with one of two outcomes.

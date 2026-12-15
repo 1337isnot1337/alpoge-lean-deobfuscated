@@ -8,10 +8,10 @@ import P.Zeta.U.UnconditionalRiemannConsequences
 
 set_option autoImplicit false
 
-namespace Arithmetic3
+namespace ExtendedRiemannHypothesisProof
 
 theorem eq_of_pairing_components_eq : ExtendedRiemannHypothesis.Statement = ZetaTheory.internalERH := rfl
 
 theorem published_result : ExtendedRiemannHypothesis.Statement := ZetaTheory.Consequences.erhProof
 
-end Arithmetic3
+end ExtendedRiemannHypothesisProof

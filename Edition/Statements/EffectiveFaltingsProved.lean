@@ -15,7 +15,7 @@ set_option maxSynthPendingDepth 3
 
 noncomputable section
 
-namespace LocalCharts2
+namespace EffectiveFaltingsProof
 
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem degreeDependentBoundEqEvalAtSum (a : ℕ → ℕ) : growthValue a = fun g d => a (g + d) := rfl
@@ -33,6 +33,6 @@ theorem fiveIteratesSatisfyEffectiveFaltingsBounds : EffectiveFaltings.Statement
 theorem published_result : EffectiveFaltings.Statement :=
   ⟨⟨_, fiveIteratesSatisfyEffectiveFaltingsBounds⟩, FaltingsCosetsBridge.additionLawsExistIff.mpr _root_.AbelianSetting2.importedAdditionLawsExistProof⟩
 
-end LocalCharts2
+end EffectiveFaltingsProof
 
 end

@@ -19,9 +19,11 @@ MODULES = ["P.M07174", "P.M71087", "P.M24050", "P.M44073",
            "P.M86726", "P.M72165", "P.M15763", "P.M63382"]
 # Replayed in full after the excerpts below, whose declarations they use.
 LATE_MODULES = ["P.M15595", "P.M93117", "P.M47223", "P.M45237", "P.M21472", "P.M16585"]
+# Replayed in full after the late excerpts below: P.M75345 uses w022911 (P.M74234, lines 58–60).
+FINAL_MODULES = ["P.M75345"]
 # Every declaration of these modules must appear in the table.
 COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M93117",
-            "P.M47223", "P.M45237", "P.M21472", "P.M16585"]
+            "P.M47223", "P.M45237", "P.M21472", "P.M16585", "P.M75345"]
 
 # Excerpts: line ranges replayed after MODULES (after LATE_MODULES for those marked `late`), in
 # the namespace and with the open commands of their module. `scope` maps a source line number to
@@ -29,16 +31,17 @@ COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M9311
 # declarations; the rest of each module needs imports outside this replay.
 # - P.M66928, lines 14–15: the size root. The rest of the module is not used. Line 11 also opens
 #   w439130.w759970, which is not part of this replay and is not used by lines 14–15.
-# - P.M75345, lines 16–19: the composition of the four steps; lines 21–49: three lemmas on the
-#   size root; lines 51–61: the logarithm of the size root. Lines 63–97 are not translated.
+# - P.M22568: the nine definitions used by P.M45237, P.M21472, P.M16585, P.M74488, P.M74234 and
+#   P.M47790 (line 47). The rest of the module is not used.
 # - P.M72228, lines 13–78: the conductor. Lines 80–94 are not used.
 # - P.M47790, P.M38960 and P.M60503: the statements of the conductor comparison. Line 9 of
 #   P.M38960 also opens w387988.w304991, which is not part of this replay and is not used by
-#   lines 64–67. Lines 24–41 of P.M47790: the Tamagawa product and the Tamagawa bound.
+#   lines 64–67. Lines 24–41 of P.M47790: the Tamagawa product and the Tamagawa bound; lines
+#   43–48: the three bounds in terms of the conductor.
+# - P.M17286, line 8: the statement proved by P.M75345, lines 63–97. Line 10 needs P.M47790,
+#   lines 50–56, which use declarations outside this replay.
 # - P.M22359, lines 85–86: the statement of the divisor bound proved in P.M47223. The rest of
 #   the module needs imports outside this replay.
-# - P.M22568: the nine definitions used by P.M45237, P.M21472, P.M16585, P.M74488 and P.M74234.
-#   The rest of the module is not used.
 # - P.M74488, lines 54–58: the composition of the steps of the analytic bound. The rest of the
 #   module is not used.
 # - P.M74234, lines 58–60: its application, replayed after LATE_MODULES, whose theorems it uses.
@@ -50,14 +53,19 @@ EXCERPTS = [
                      "CongruenceSubgroup",
                      "open w351061 Real Module NumberField Height UpperHalfPlane CongruenceSubgroup"),
                 12: ("open scoped MatrixGroups ModularForm Classical",) * 2}),
-    dict(module="P.M75345", ranges=[(16, 19), (21, 49), (51, 61)], end="end w387988",
-         scope={12: ("namespace w387988",) * 2, 14: ("open w351061 Real",) * 2}),
+    dict(module="P.M22568",
+         ranges=[(10, 11), (13, 13), (23, 23), (25, 26), (81, 85), (89, 90), (92, 93), (95, 95),
+                 (187, 188)], end="end w387988",
+         scope={6: ("namespace w387988",) * 2,
+                8: ("open w351061 IsDedekindDomain NumberField Real Module MeasureTheory",) * 2}),
     dict(module="P.M72228", ranges=[(13, 78)], end="end w387988.w007212",
          scope={9: ("namespace w387988.w007212",) * 2, 11: ("open WeierstrassCurve",) * 2}),
-    dict(module="P.M47790", ranges=[(16, 22), (24, 41), (58, 65)], end="end w387988",
+    dict(module="P.M47790", ranges=[(16, 22), (24, 41), (43, 48), (58, 65)], end="end w387988",
          scope={7: ("namespace w387988",) * 2,
                 9: ("open w351061 w387988.w007212 Real WeierstrassCurve CongruenceSubgroup",) * 2,
                 10: ("open scoped Classical",) * 2}),
+    dict(module="P.M17286", ranges=[(8, 8)], end="end w387988",
+         scope={6: ("namespace w387988",) * 2}),
     dict(module="P.M38960", ranges=[(64, 67)], end="end w387988.w007212",
          scope={7: ("namespace w387988.w007212",) * 2,
                 9: ("open w351061 w387988.w304991 WeierstrassCurve",
@@ -67,18 +75,13 @@ EXCERPTS = [
     dict(module="P.M22359", ranges=[(85, 86)], end="end w387988",
          scope={7: ("namespace w387988",) * 2,
                 9: ("open w351061 IsDedekindDomain NumberField Real Module",) * 2}),
-    dict(module="P.M22568",
-         ranges=[(10, 11), (13, 13), (23, 23), (25, 26), (81, 85), (89, 90), (92, 93), (95, 95),
-                 (187, 188)], end="end w387988",
-         scope={6: ("namespace w387988",) * 2,
-                8: ("open w351061 IsDedekindDomain NumberField Real Module MeasureTheory",) * 2}),
     dict(module="P.M74488", ranges=[(54, 58)], end="end w387988",
          scope={6: ("namespace w387988",) * 2, 8: ("open w351061",) * 2}),
     dict(module="P.M74234", ranges=[(58, 60)], end="end w387988", late=True,
          scope={35: ("namespace w387988",) * 2}),
 ]
 EXCERPT_MODULES = [e["module"] for e in EXCERPTS]
-SOURCES = MODULES + EXCERPT_MODULES + LATE_MODULES
+SOURCES = MODULES + EXCERPT_MODULES + LATE_MODULES + FINAL_MODULES
 
 # The Kodaira symbols are an inductive type. A second declaration in the replay would be a
 # different type, so the remaining source text uses the reading type through an abbreviation,
@@ -115,7 +118,7 @@ FILES = ["SzpiroRationals/Basic.lean", "SzpiroRationals/GcdScaledAbc.lean",
          "SzpiroRationals/DivisorCount.lean", "SzpiroRationals/TamagawaBound.lean",
          "SzpiroRationals/CurveArea.lean", "SzpiroRationals/CubicIntegrability.lean",
          "SzpiroRationals/CurveAreaLowerBound.lean", "SzpiroRationals/FaltingsHeightIntBound.lean",
-         "SzpiroRationals/AnalyticBound.lean"]
+         "SzpiroRationals/AnalyticBound.lean", "SzpiroRationals/ThreeConductorBounds.lean"]
 
 RANGE = re.compile(r"-- Project 10 · (P\.M\d+) · lines (\d+)–(\d+)")
 # The example checks, which scripts/check_examples.py replays with its own record. It finds
@@ -468,10 +471,9 @@ def comparison(directory):
     check_inductive_rows(rows)
     names = ", ".join(f"``{name}" for name in theorem_names(rows))
     # The root module does not import the conductor files, so that the recorded example check
-    # of SzpiroRationals/CheckFromPublishedAbc.lean keeps its fingerprint. Import the two files
-    # that end the chains of the other files.
-    code = ("import SzpiroRationals\nimport SzpiroRationals.TamagawaBound\n"
-            "import SzpiroRationals.AnalyticBound\nimport Lean\n"
+    # of SzpiroRationals/CheckFromPublishedAbc.lean keeps its fingerprint. Import the file that
+    # ends the chains of the other files.
+    code = ("import SzpiroRationals\nimport SzpiroRationals.ThreeConductorBounds\nimport Lean\n"
             + AUDIT.replace("NAMES", names))
     if directory:
         wanted = [r for r in inventory.indexed_rows()
@@ -494,6 +496,7 @@ def comparison(directory):
             *(excerpt_text(e, sources[e["module"]]) for e in EXCERPTS if not e.get("late")),
             *(rename_constructors(replay_text(sources[m])) for m in LATE_MODULES),
             *(excerpt_text(e, sources[e["module"]]) for e in EXCERPTS if e.get("late")),
+            *(replay_text(sources[m]) for m in FINAL_MODULES),
             COMPARE.replace("PAIRS", pairs),
         ])
     return code, sources
@@ -513,7 +516,8 @@ def main():
                              for e in EXCERPTS)
         rows = table_rows()
         inductives = sum(r["kind"] == "inductive" for r in rows)
-        print(f"Replayed {len(MODULES) + len(LATE_MODULES)} project 10 modules and the excerpts "
+        print(f"Replayed {len(MODULES) + len(LATE_MODULES) + len(FINAL_MODULES)}"
+              " project 10 modules and the excerpts "
               f"{excerpts}, compared {len(rows) - inductives} declarations with isDefEq and "
               f"{inductives} inductive declaration constructor by constructor.")
     else:

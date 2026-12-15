@@ -15,7 +15,7 @@ set_option maxHeartbeats 1000000
 
 noncomputable section
 
-namespace WeightCut
+namespace EffectiveFaltingsCosetsProof
 
 theorem definitions_eq :
     @EffectiveFaltingsCosets.AbelianSetting.Algebraic = @_root_.AbelianSetting2.Algebraic2 ∧
@@ -86,7 +86,7 @@ theorem offCosetsWithIff (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem off_cosets_with_iff (a : ℕ → ℕ) :
     (EffectiveFaltingsCosets.AbelianSetting.OffCosetsWith a fun g d => a (g + d)) ↔ _root_.AbelianSetting2.importedOffCosetsWith a (growthValue a) :=
-  WeightCut.offCosetsWithIff a _
+  EffectiveFaltingsCosetsProof.offCosetsWithIff a _
 
 theorem uniform (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetsUniform a B ↔ _root_.ArithmeticResults.LogCotangent2.importedCosetsUniform a B := by
@@ -99,7 +99,7 @@ theorem uniform (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem cosets_uniform_iff (a : ℕ → ℕ) :
     (EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetsUniform a fun g d => a (g + d)) ↔ _root_.ArithmeticResults.LogCotangent2.importedCosetsUniform a (growthValue a) :=
-  WeightCut.uniform a _
+  EffectiveFaltingsCosetsProof.uniform a _
 
 theorem list (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetListWith a B ↔ _root_.ArithmeticResults.LogCotangent2.importedCosetListWith a B := by
@@ -112,7 +112,7 @@ theorem list (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
 open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem listSum (a : ℕ → ℕ) :
     (EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetListWith a fun g d => a (g + d)) ↔ _root_.ArithmeticResults.LogCotangent2.importedCosetListWith a (growthValue a) :=
-  WeightCut.list a _
+  EffectiveFaltingsCosetsProof.list a _
 
 theorem constant_size_c_eq : @EffectiveFaltingsCosets.Arithmetic.ConstantTuple.constantSizeC = @_root_.ArithmeticCore.ConstantTuple2.importedConstantSizeC := rfl
 
@@ -190,7 +190,7 @@ theorem cut (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (e : ℕ → ℕ) :
 
 theorem cutOutInWeightIff : EffectiveFaltingsCosets.CutOutInWeight ↔ (type_of% @_root_.AbelianSetting2.importedCutOutInWeightTheorem) := by
   unfold EffectiveFaltingsCosets.CutOutInWeight
-  rw [WeightCut.cut]
+  rw [EffectiveFaltingsCosetsProof.cut]
 
 theorem target_matches : EffectiveFaltingsCosets.Statement ↔
     (((∀ j : ℕ, Computable (_root_.ArithmeticCore.V.Vojta.jump2^[j] _root_.ArithmeticCore.EffectiveDiophantineBounds2.importedVojtaConst)) ∧
@@ -221,6 +221,6 @@ theorem exceptionalCosetsCutOutInWeight : EffectiveFaltingsCosets.CutOutInWeight
 theorem published_result : EffectiveFaltingsCosets.Statement :=
   ⟨explicitVojtaCosetBounds, ackermannCosetBounds, exceptionalCosetsCutOutInWeight⟩
 
-end WeightCut
+end EffectiveFaltingsCosetsProof
 
 end

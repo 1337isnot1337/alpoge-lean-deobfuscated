@@ -106,3 +106,6 @@ project-10	P.M16585	40	w387988.w646609	theorem	SzpiroRationals.faltingsHeightInt
 project-10	P.M74488	54	w387988.w587507	theorem	SzpiroRationals.faltingsHeightIntBound_of_steps	SzpiroRationals/AnalyticBound.lean	34
 project-10	P.M74234	58	w387988.w022911	theorem	SzpiroRationals.abcImpliesFaltingsHeightIntBound	SzpiroRationals/AnalyticBound.lean	45
 project-10	P.M75345	51	w387988.w467298	theorem	SzpiroRationals.log_sizeRoot	SzpiroRationals/AnalyticBound.lean	54
+project-10	P.M47790	43	w387988.w906181	def	SzpiroRationals.AbcImpliesConductorBounds	SzpiroRationals/ThreeConductorBounds.lean	31
+project-10	P.M17286	8	w387988.w335321	def	SzpiroRationals.ComparisonAndTamagawaBoundImplyConductorBounds	SzpiroRationals/ThreeConductorBounds.lean	41
+project-10	P.M75345	63	w387988.w689739	theorem	SzpiroRationals.comparisonAndTamagawaBoundImplyConductorBounds	SzpiroRationals/ThreeConductorBounds.lean	46

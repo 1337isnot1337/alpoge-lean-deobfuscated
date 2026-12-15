@@ -1,6 +1,6 @@
 ---
 name: Claim a passage
-about: Take on a proof passage or an exposition task
+about: Improve a passage in the published Lean proof or verify its build
 title: "Claim [declaration or topic]"
 ---
 
@@ -18,13 +18,13 @@ title: "Claim [declaration or topic]"
 
 - [ ] Descriptive names with references to the original declarations
 - [ ] Comments on the key steps
-- [ ] New or revised exposition
+- [ ] Source guide linked to the renamed proof
 
 ## Files to edit
 
 ## Build status
 
-<!-- Say whether you plan to run `lake build RationalAbc`. Report the result in your pull request, or state that the edit is uncompiled. -->
+<!-- List the affected Edition modules or statement entries. Say which source, build or entry checks you plan to run. -->
 
 ## Questions or blockers
 

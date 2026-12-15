@@ -1,10 +1,10 @@
 # Reading the proof library · WIP
 
-Start with the [ordinary abc predicate](P/Auxiliary/A/AbcConjectureStatement.lean), shared by fourteen projects. The [published explicit bound](Statements/AbcInequalityRationalsProved.lean) imports [a pair of inequalities](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean). Those imports lead to 2,511 modules in all. The [rational abc guide](../RATIONAL_ABC.md) follows its main steps.
+Start with the [rational abc theorem](Statements/AbcInequalityRationalsProved.lean#L21-L22). The published proof calls `ArithmeticCore.rational_abc`, which takes [the first of two bounds](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56). The [joint proof](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30-L50) gives the precise list of inputs. [Follow them in order](../RATIONAL_ABC.md).
 
-For a small complete example, read [the integrability of an antitone function on a ray](P/Auxiliary/A/AntitoneIntegrableTail.lean). The first proof splits the ray at zero. The local fact `hIntervalIntegrable` supplies the finite piece. The final proof uses `hIntegrableAtTop` to identify the limit. The original release encoded both names.
+For other results, select **Read Lean** in the [proof table](STATUS.md#proofs). Each file preserves the release’s proof steps. The [entry checks](../EntryPoints/README.md#results) record which conclusions and assumptions have been checked against the release.
 
-[See coverage for each of the 56 entry points](STATUS.md). For a short chain from the final statement to the cutoff calculation, run
+For a short chain from the final statement to the cutoff calculation, run
 
 ```sh
 python3 scripts/routes.py --path project-11 Statements.AbcInequalityRationalsProved P.M12451
