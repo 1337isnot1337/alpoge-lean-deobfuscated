@@ -59,3 +59,5 @@ as well as the value of the counting-set definition. It requires the
 three standard axioms on both sides and rejects use of the Edition
 module by any of the three adapted declarations. No tarball or
 downstream module is needed for replay.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49507082019) passed exact comparisons, standard axioms only, and the proof dependency audit.
