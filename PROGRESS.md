@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**603 whole-file translations** · **549 checked translations** · 54 drafts remaining
+**604 whole-file translations** · **550 checked translations** · 54 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **547** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **548** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -60,6 +60,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M06270 | [Polynomial weight filtrations and two-variable elimination](EffectiveSubspace/EliminationWittLift.lean) · [Checked](VERIFICATION.md#elimination-through-two-selected-coordinates) |
 | P.M06486 | [Homogenization, coefficient recovery and degree bounds](MordellPlaneCurves/Arith/PolynomialHeights.lean) · [Checked](VERIFICATION.md#mordell-arithmetic) |
 | P.M06609 | [Truncation and discretization](RationalAbc/LocalEstimate/FiltrationOperations.lean) · [Checked](VERIFICATION.md#filtration-sums-and-changes-of-level) |
+| P.M06831 | [Twist the first line by the last digit](RationalAbc/LocalEstimate/BlockShift.lean) · [Checked](VERIFICATION.md#a-twist-by-the-last-digit) |
 | P.M07083 | [Positive-input bounds from two-stage prime selection and a witness](EffectiveRoth/PrimeContradiction.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M07101 | [Testing the projection inequality](RationalAbc/Lifts/ConePairing.lean) · [Checked](VERIFICATION.md#cone-pairing-and-doubled-midpoints) |
 | P.M07410 | [Discretizing the weights and keeping the factor margin](RationalAbc/Fixed/Choices.lean) · [Checked](VERIFICATION.md#discretization-and-admissibility) |

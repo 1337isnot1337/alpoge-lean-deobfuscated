@@ -90,6 +90,7 @@ import check_filtration_levels
 import check_filtration_symmetry
 import check_gaussian_projectors
 import check_spectral_evaluation
+import check_block_shift
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -193,6 +194,7 @@ ABC_SUITES = (
     | check_filtration_symmetry.SUITES
     | check_gaussian_projectors.SUITES
     | check_spectral_evaluation.SUITES
+    | check_block_shift.SUITES
 )
 SUITES = ("abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

@@ -2140,12 +2140,27 @@ To repeat the check after building the renamed imports, run
 The [older integration example](Integration/Lifts.lean) still illustrates how
 to supply the half-scale estimate from the standalone library.
 
+## A twist by the last digit
+
+The shift is finitely generated. The specialized cancellation law in
+[BlockMetric](RationalAbc/LocalEstimate/BlockMetric.lean) packages the coordinate
+complement and its finiteness assumptions. The proof still has to split the
+shift along that complement, once for each of the two coordinates. For the
+join and meet it only needs the inclusion from level m to level m + 1.
+
+The `abc-block-shift` replay compares all ten declarations in archive P.M06831, including the shift submodule definition. The [single-block pairing laws](RationalAbc/LocalEstimate/BlockMetric.lean#L71) are the eight assumptions at archive P.M30832:62–70. The replay shares these laws with the reading. For divisibility it uses the natural representative modulo p^(m+1). The cancellation proof checks the original splitting equality for each coordinate of the identity basis. The supporting lemma proves the finite case directly from the pairing formulas. The replay also compares each of the eight block-law fields in both directions.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M06831 | [Twist the first line by the last digit](RationalAbc/LocalEstimate/BlockShift.lean#L76) — The original and twisted lines have the same join and meet as the original line and the shift submodule. Modularity turns those identities into an equality of filtration sums. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
 of the [Arithmetic archive](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html)
 in one directory, run
 
+python3 scripts/verification.py abc-block-shift ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M06831	15	w357961.w560388.w779380.w049257.w044751	abbrev	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.shiftSpace	RationalAbc/LocalEstimate/BlockShift.lean	28
+project-11	P.M06831	17	w357961.w560388.w779380.w049257.w991473	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.shiftSpace_fg	RationalAbc/LocalEstimate/BlockShift.lean	30
+project-11	P.M06831	20	w357961.w560388.w779380.w049257.w493612	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.level_le_span	RationalAbc/LocalEstimate/BlockShift.lean	33
+project-11	P.M06831	24	w357961.w560388.w779380.w049257.w263650	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.level_le_hyperplane	RationalAbc/LocalEstimate/BlockShift.lean	37
+project-11	P.M06831	27	w357961.w560388.w779380.w049257.w170315	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.levels_disjoint	RationalAbc/LocalEstimate/BlockShift.lean	40
+project-11	P.M06831	30	w357961.w560388.w779380.w049257.w472223	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.twist_join	RationalAbc/LocalEstimate/BlockShift.lean	43
+project-11	P.M06831	38	w357961.w560388.w779380.w049257.w263121	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.twist_meet	RationalAbc/LocalEstimate/BlockShift.lean	51
+project-11	P.M06831	60	w357961.w560388.w779380.w049257.w809191	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.sum_eq_shift	RationalAbc/LocalEstimate/BlockShift.lean	73
+project-11	P.M06831	63	w357961.w560388.w779380.w049257.w625695	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.twist_sum	RationalAbc/LocalEstimate/BlockShift.lean	76
+project-11	P.M06831	68	w357961.w560388.w779380.w049257.w254586	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockShift.shift_cancels	RationalAbc/LocalEstimate/BlockShift.lean	81
