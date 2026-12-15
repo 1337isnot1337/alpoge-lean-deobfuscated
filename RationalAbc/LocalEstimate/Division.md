@@ -12,7 +12,9 @@ $$
 
 says exactly that $D_a Q(y)=0$ for every $a$ of weight **at most** $x$. See [the support criterion](TranslationWeights.lean). In particular the derivative at the cutoff must vanish too.
 
-Every exponent in the support after translation comes from one whose degree in each slot was at least as large. In a slot where the shift vanishes those degrees agree. Two consequences will be used separately.
+In slot $l$, the degree of a monomial with exponents $a$ is $\sum_j a(l,j)p^j$. Each Witt coordinate at level $j$ contributes $p^j$ per copy. Ordinary total degree can increase under Witt addition.
+
+Every monomial after translation comes from one whose degree in each slot was at least as large in this weighted sense. The two degrees agree in every slot where the shift vanishes. We use two consequences.
 
 * For nonnegative weights, translating a polynomial of weight at most $x$ preserves that upper bound.
 * If the shift vanishes in every slot of nonzero weight, it preserves the lower bound as well. It can still change the polynomial in the remaining slots.
@@ -39,7 +41,7 @@ For example, take one slot of depth one and work at zero. Its only variable $X$ 
 
 ## How much of the center matters?
 
-In characteristic $p$, the first $d$ Witt components of $p^d$ are zero. Therefore $y_l\equiv y'_l\pmod{p^{d_l}}$ gives the same truncated coordinate in slot $l$ of depth $d_l$. For an indicator weight on $T$, it suffices to know this for $l\in T$. Differences outside $T$ do not affect the lower bound. [P.M81580](Congruence.lean) also allows enlarging $T$ after the center changes.
+Over a coefficient ring of characteristic $p$, the first $d$ Witt components of the integer $p^d$ are zero. Therefore $y_l\equiv y'_l\pmod{p^{d_l}}$ gives the same truncated coordinate in slot $l$ of depth $d_l$. For an indicator weight on $T$, it suffices to know this for $l\in T$. Differences outside $T$ do not affect the lower bound. [P.M81580](Congruence.lean) also allows enlarging $T$ after the center changes.
 
 Finally [the two interpretations](Constraints.lean) use $N'=(1-e)N$. On a point constraint the rescaled threshold is $((1-e)\theta-e+e)N=\theta N'$. On a weight constraint it is $((1-e)\gamma+e-e)N=\gamma N'$. The polynomial already belongs to the space of weight strictly below $N'$ in either case.
 

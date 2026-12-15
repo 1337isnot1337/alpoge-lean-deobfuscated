@@ -57,3 +57,21 @@ class WeightedCountTest(unittest.TestCase):
         self.source = self.source.replace("end Aux", "end Inner")
         with self.assertRaisesRegex(SystemExit, "P.M00001:4: unmatched end Inner"):
             self.pairs()
+
+    def test_partial_map_checks_names_and_allows_unmapped_declarations(self):
+        self.pairs()
+        partial = self.table.with_name("elimination.tsv")
+        partial.write_text(self.table.read_text())
+        source = self.source + "theorem other : True := trivial\n"
+        pairs = check_abc.checked_pairs(lambda _: source, partial.name)
+        self.assertEqual(pairs, ["(`A.B.Inner.step, `Reading.Coord.step)"])
+        partial.write_text(partial.read_text().replace("A.B.Inner.step", "Other.Inner.step"))
+        with self.assertRaisesRegex(SystemExit, "found def A.B.Inner.step"):
+            check_abc.checked_pairs(lambda _: source, partial.name)
+
+    def test_partial_map_rejects_repeated_sources(self):
+        self.pairs()
+        partial = self.table.with_name("elimination.tsv")
+        partial.write_text(self.table.read_text() + self.table.read_text().splitlines(True)[1])
+        with self.assertRaisesRegex(SystemExit, "Repeated source"):
+            check_abc.checked_pairs(lambda _: self.source, partial.name)

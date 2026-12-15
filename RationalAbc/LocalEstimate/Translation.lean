@@ -5,7 +5,7 @@ import RationalAbc.Membership.FactorMembership
 
 Use Witt addition to move a prescribed point to the origin. The coefficients
 of the resulting polynomial are the Witt derivatives at that point. Translation
-can only lower slot degrees, and preserves them on slots where the shift is zero.
+can only lower p-weighted slot degrees and preserves them where the shift is zero.
 -/
 
 open MvPolynomial
