@@ -1,7 +1,7 @@
 /- Reading edition
 P.M31451 · Why do a positive proportion of the numbers aⁿ − 1 have a new simple prime?
 
-Call p new for n if p divides aⁿ − 1 exactly once and a has order exactly n modulo p. The
+Let a ≥ 2. Call p new for n if p divides aⁿ − 1 exactly once and a has order exactly n modulo p. The
 hypothesis says that the part of aⁿ − 1 made of repeated primes is at most C a^(2εn), with
 C = (K a²)². It is used at ε = 1/24, where it reads C a^(n/12).
 

@@ -2,8 +2,9 @@
 P.M33265 · The non-Wieferich count with explicit constants
 
 This is the argument of P.M31451 and P.M55954 for a natural number K, with every constant
-written out. Let N = ⌊log X / log a⌋ and c = 84 + 24⌊log₂ K⌋. The result is
-N ≤ 5(number of non-Wieferich primes up to X + c). The constant c does not depend on a.
+written out. Let a ≥ 2, N = ⌊log X / log a⌋ and c = 84 + 24⌊log₂ K⌋. Let w be the number of primes
+p ≤ X with p ∤ a and a^(p − 1) ≢ 1 modulo p². The result is N ≤ 5(w + c). The constant c does not
+depend on a.
 
 Where 84 and 24 come from (source lines 130–193). Let n have prime reciprocal sum at most
 5/6, and suppose no prime divides aⁿ − 1 exactly once with a of order n. The powerful part
