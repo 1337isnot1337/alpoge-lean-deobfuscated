@@ -5,9 +5,9 @@ import RationalAbc.LocalEstimate.GaussianRegression
 
 Reading edition of project 11, P.M86419, lines 101–109 and 147–153.
 The last theorem separates the probability calculation in lines 178–190
-from the construction of the joint law on cells. The assumptions on the
-covariance matrix, the last column and the total variance are proved
-in the application to the lattice.
+from the construction of the joint law on cells. It assumes κ > 0, a
+centered Gaussian law for each linear combination and the covariance
+identities. The application to the lattice supplies these hypotheses.
 -/
 
 open MeasureTheory ProbabilityTheory

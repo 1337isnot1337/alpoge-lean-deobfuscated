@@ -13,7 +13,7 @@ import P.M77897
 For a pair (x, y) at level j the threshold has linear predictor
 x + (j x + y) / (j + 1). Its unexplained variance is at most 2κ.
 The joint Gaussian bound therefore controls a threshold event over
-any measurable cell where the predictor stays below the cutoff by s.
+any measurable cell with predictor at most c − s, for s ≥ 0 and κ > 0.
 
 Reading edition of project 11, P.M86419. The predictor and its variance
 are in RationalAbc.LocalEstimate.ThresholdRegression, which also proves
@@ -154,7 +154,7 @@ private theorem threshold_splits_flattened (β : σ) (a : ℝ) :
 
 -- Project 11 · P.M86419 · lines 111–119
 -- Within one coordinate the covariance of two selectors at levels
--- i and k is min(i, k) κ. Sum over the three selectors.
+-- i, k ≤ n is min(i, k) κ. Sum over the three selectors.
 include d in
 private theorem level_threshold_covariance (β : σ) (q : σ × Bool) {i : ℕ} (hi : i ≤ n) :
     polarization (ζ E (levelSelector n q i)) (ζ E (thresholdWeights n j β)) =
