@@ -226,3 +226,43 @@ at i. The complementary projections are 1 − q and 1 − π. The two image
 inclusions give π(1 − q) = 0 and (1 − π)q = 0. Hence π = πq = q.
 A subspace that splits over every measurable cell has trace stable
 under every π, which is the grading required by P.M57609 lines 17–20.
+
+## From floor labels to an approximate lift
+
+[ApproximateLifts](ApproximateLifts.lean), P.M73290, composes the trace
+of each subspace with a finite grid lift. Its scale s is chosen before
+the space and before the approximation. For fixed approximation parameter
+c and tolerance η > 0, use the scale for c + 1. Eventually D is large
+enough that s + 1 ≤ pᴰ and c ≤ pᴰ.
+
+### Comparing the two grids
+
+At a coordinate β of level j, put q = pᴰ. The first grid has label h,
+the difference of the two floors above. The second grid has label d.
+The hypotheses give
+
+```text
+|q y − h| < 1,             |h pʲ − d| ≤ s.
+```
+
+The first inequality follows by subtracting two fractional parts.
+For the second, divide by pʲ and use pʲ ≥ 1. Dividing both estimates
+by q gives |y − d/(q pʲ)| ≤ 2. This comparison works in both directions.
+Every block is supported over its radius-two neighborhood, and a lifted
+cell lies in the range of the blocks within two of some sample in it.
+If a block is too far out, that neighborhood is empty and the block is zero.
+
+For a translated threshold only the upper bound on h is needed. Here
+s + 1 ≤ q gives y ≤ d/(q pʲ) + 1. With the margin of 3 in the threshold
+hypothesis this leaves a spare unit per selected coordinate. A nonempty
+selection therefore pays for c/q ≤ 1. The empty selection is handled
+separately using the top subspace.
+
+### Length and grading
+
+The finite lift changes a trace of length t to a length between t and
+(1 + η)t. The trace length is at most one since the original measure
+is a probability measure. The multiplicative error is thus at most η
+in absolute length. Finally [CellTrace](CellTrace.lean) supplies grading
+on the first grid, and the finite lift preserves it on the second.
+The resulting package is the input of P.M57609 lines 21–23.
