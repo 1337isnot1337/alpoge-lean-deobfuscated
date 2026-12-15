@@ -1,0 +1,15 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M83101	14	w439130.w873140.w635289	theorem	RationalAbcReading.Original.second_coordinate_bounds	Integration/LiftWeightBounds.lean	42
+project-11	P.M83101	21	w439130.w873140.w288301	theorem	RationalAbcReading.Original.truncatedStrip_subset_outer	Integration/LiftWeightBounds.lean	49
+project-11	P.M83101	26	w439130.w873140.w073283	theorem	RationalAbcReading.Original.measurable_near_grid_point	Integration/LiftWeightBounds.lean	54
+project-11	P.M83101	38	w439130.w873140.w665234	theorem	RationalAbcReading.Original.gridWeight_one	Integration/LiftWeightBounds.lean	68
+project-11	P.M83101	41	w439130.w873140.w658876	theorem	RationalAbcReading.Original.scale_absorbs_errors	Integration/LiftWeightBounds.lean	71
+project-11	P.M83101	59	w439130.w873140.w897555	theorem	RationalAbcReading.Original.weight_lower_bound_of_tail	Integration/LiftWeightBounds.lean	92
+project-11	P.M83101	74	w439130.w873140.w006023	theorem	RationalAbcReading.Original.liftWeightBounds	Integration/LiftWeightBounds.lean	110
+project-11	P.M16142	17	w439130.w873140.w751150	theorem	RationalAbcReading.Original.outer_diff_strip	Integration/LiftThresholdBounds.lean	57
+project-11	P.M16142	34	w439130.w873140.w193239	theorem	RationalAbcReading.Original.strip_subset_outer	Integration/LiftThresholdBounds.lean	75
+project-11	P.M16142	42	w439130.w873140.w600197	theorem	RationalAbcReading.Original.translation_fixes_cells	Integration/LiftThresholdBounds.lean	85
+project-11	P.M16142	63	w439130.w873140.w668826	theorem	RationalAbcReading.Original.cell_length_difference	Integration/LiftThresholdBounds.lean	108
+project-11	P.M16142	74	w439130.w873140.w064260	theorem	RationalAbcReading.Original.translated_length_difference	Integration/LiftThresholdBounds.lean	120
+project-11	P.M16142	82	w439130.w873140.w170257	theorem	RationalAbcReading.Original.injective_of_unit	Integration/LiftThresholdBounds.lean	131
+project-11	P.M16142	90	w439130.w873140.w951539	theorem	RationalAbcReading.Original.liftThresholdBounds	Integration/LiftThresholdBounds.lean	141

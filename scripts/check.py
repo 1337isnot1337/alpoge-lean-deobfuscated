@@ -170,6 +170,8 @@ def main():
     projections = check_abc.checked_pairs(
         source, "coefficient-projections.tsv", check_local_lifts.PROJECTION_MODULES
     )
+    local_bounds = check_local_lifts.bound_pairs(source)
+    print(f"Checked {len(local_bounds)} local bound pairs")
     print(f"Checked {len(projections)} coefficient projection pairs")
     print(f"Checked {len(pairs)} complete-module pairs and {len(elimination)} elimination pairs")
     check_count(readme, f"declarations in {len(check_abc.WEIGHT_MODULES)} project 11 modules",

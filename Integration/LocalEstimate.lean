@@ -4,13 +4,13 @@ import Integration.LocalGeometry
 import Integration.LocalArithmetic
 import P.M72799
 import P.M77216
-import P.M83101
+import Integration.LiftWeightBounds
 import P.M86419
 import P.M73290
 import P.M43350
 import Integration.LowWeightProjection
 import P.M68730
-import P.M16142
+import Integration.LiftThresholdBounds
 import Integration.TranslatedSpan
 import Integration.GridShifts
 import P.M55470
@@ -44,7 +44,8 @@ monomial shift law and invertibility for constant coefficient one.
 Integration.CoefficientProjections constructs the operators used in
 the low-weight projection proof. Integration.LiftWordBounds propagates
 the threshold error through joins and meets, keeping weight atoms exact.
-The other inputs come from project 11.
+Integration.LiftWeightBounds and Integration.LiftThresholdBounds
+supply the two atomic bounds. Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -61,8 +62,6 @@ open w439130.w873140 renaming
   w150068 → traceOfCellSets,               -- P.M55470, line 64
   w825460 → assembleApproximateLifts,      -- P.M73290, line 232
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
-  w006023 → liftWeightBounds,              -- P.M83101, line 74
-  w951539 → liftThresholdBounds,           -- P.M16142, line 90
   w250036 → coordinateKernelBound,         -- P.M28370, line 150
   w824233 → boxKernelLowerBound,           -- P.M43350, line 83
   w468892 → upperRelativeBound,            -- P.M76110, line 104
