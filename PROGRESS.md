@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **211 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **155** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **212 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **156** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -162,6 +162,7 @@ There are **211 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
 | P.M85093 | [Good reduction outside the primes dividing a bounded resultant product](EffectiveRoth/GoodReduction.lean) |
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
+| P.M86419 | [Extend the geometric point by thresholds](Integration/ThresholdExtension.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
 | P.M90617 | [Descend from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean) |

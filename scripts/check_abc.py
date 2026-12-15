@@ -153,6 +153,8 @@ run_cmd do
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
       ``LocalEstimate.gaussian_upper_tail, ``LocalEstimate.residual_product_law,
       ``LocalEstimate.joint_gaussian_tail, ``LocalEstimate.map_flattenPairs,
+      ``LocalEstimate.pairPredictor_apply, ``LocalEstimate.pairPredictor_variance,
+      ``LocalEstimate.pair_threshold_tail,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
       ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
       ``LocalEstimate.local_division, ``LocalEstimate.congruent_point_mono,

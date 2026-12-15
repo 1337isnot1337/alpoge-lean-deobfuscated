@@ -11,7 +11,7 @@ Start with [Witt coordinates](WittCoordinates.lean) for the polynomial variables
 5. [UniformSelection](UniformSelection.lean) combines [the local estimate](LocalEstimate.lean) with [the lifting argument](Lifts.lean). [LocalParameters](LocalParameters.lean) supplies the [height and scale inequalities](../RationalAbc/LocalEstimate.md) to the original assembly. [LocalGeometry](LocalGeometry.lean) supplies the [Gaussian slab and box estimates](../RationalAbc/LocalEstimate/Gaussian.md). [LocalArithmetic](LocalArithmetic.lean) supplies [local division and congruence transfer](../RationalAbc/LocalEstimate/Division.md). [TranslatedSpan](TranslatedSpan.lean) applies [finite-dimensional duality](../RationalAbc/LocalEstimate/TranslatedSpan.md) to common vanishing. [LowWeightProjection](LowWeightProjection.lean) supplies [the lift length and coefficient bounds](../RationalAbc/LocalEstimate/Projection.md). [GridShifts](GridShifts.lean) supplies the [monomial shift and unit laws](../RationalAbc/LocalEstimate/GridShifts.md). [CoefficientProjections](CoefficientProjections.md) constructs the coefficient family from the ordered product of the grid factors. [The two atomic estimates](LocalBounds.md) control weights and translated thresholds. [LiftWordBounds](LiftWordBounds.lean) propagates them through lattice expressions. [The kernel estimates](LocalBounds.md#the-box-outside-the-kernel) bound the length lost to the product of coordinate shifts. [CellTrace](CellTrace.lean) shows that splitting over measurable cells gives a graded trace. [ApproximateLifts](ApproximateLifts.lean) composes it with the finite grid lift. The [two relative length bounds](LocalBounds.md#bounds-on-relative-length) compare the translated span and the surviving box with the original cells.
 6. [RationalAbc](RationalAbc.lean) restores the original vanishing predicate, uses the upstream prime-selection estimate, and applies the readable cutoff proof. The last theorem targets the public statement and requests an axiom report.
 
-The integration still imports 2,447 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,446 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 
@@ -37,6 +37,8 @@ A second Lean process checks [22 declarations](../data/grid-lifts.tsv), includin
 
 The third replay checks the [cell representation](CellRepresentation.lean), P.M72799. It includes the Witt lifting theorem from P.M91836 and the required polynomial and p-adic inputs. Lean compares [28 declaration types](../data/cell-representation.tsv) and three definition bodies, then audits the public theorem. Use `--part cells` to run this comparison separately. The [guide](LocalBounds.md#coarsening-the-grid) traces the support restrictions on the action.
 
+[ThresholdExtension](ThresholdExtension.lean), P.M86419, adds an extra threshold to each pair. Its [probability calculation](../RationalAbc/LocalEstimate/ThresholdRegression.lean) builds independently. Run `python3 scripts/check_local_assembly.py ARCHIVE_DIR` to compare the two definitions and two arithmetic lemmas in Lean. The [source map](../data/local-assembly.tsv) covers all 23 declarations. The proof that realizes the joint law on the lattice still needs the original imports. See the [threshold guide](LocalBounds.md#thresholds-on-a-pair).
+
 Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
 
 ```sh
@@ -51,7 +53,7 @@ for unit in AuxiliaryPolynomial Elimination WittCoordinates Vanishing Predicates
             GridBlocks ProjectionFactors CoefficientProjections LiftWeightBounds LiftThresholdBounds \
             LiftWordBounds CoordinateKernel BoxKernel \
             RelativeUpperBound RelativeLowerBound CellTrace UniformLiftScale ApproximateLifts \
-            CellRepresentation \
+            CellRepresentation ThresholdExtension \
             LocalEstimate Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
 done
