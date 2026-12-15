@@ -1,7 +1,35 @@
 /- Reading edition
-Defines an explicit computable factorial-type bound and shows that period data of
-isomorphic abelian varieties carry polarizations comparable up to that bound, giving an
-effective polarized isomorphism bound.
+P.M68889 · How far apart can polarizations on isomorphic abelian varieties be?
+
+A and B are isomorphic abelian varieties of dimension g over a number field K, and t ≥ 2g. Each
+has uniformization data (P.M01729): a real matrix j of size 2g for the complex structure on the
+period lattice, and matrices for the Galois action on torsion points. Write j, ρ for A and
+j', ρ' for B. E and E' are polarization forms of exponent t! for j and j' (P.M10297), with
+ρ(s)ᵀ E ρ(s) = χ(s) E and ρ'(s)ᵀ E' ρ'(s) = χ(s) E' for the same χ. Finally, every additive
+φ : End(j) → ℤ has some b in End(j) with trace(a b) = t! φ(a) for all a in End(j). Then there is
+an invertible integer matrix w that carries j to j' and each ρ(s) to ρ'(s), such that
+  jᵀ (c E − wᵀ E' w) and jᵀ (c wᵀ E' w − E) are positive semidefinite
+with c = polarizationComparisonConst t (source lines 92–114).
+
+1. The isomorphism as a matrix (lines 49–74). By P.M33288 the isomorphism A → B and its inverse
+   are given on torsion points by integer matrices a and b, and a satisfies a j = j' a. The
+   product b a represents the identity of A, as the matrix 1 does. Both therefore agree modulo
+   every N, so b a = 1 and a is invertible. The isomorphism is defined over K, so it commutes
+   with the Galois action and ρ'(s) a = a ρ(s).
+2. Both forms on A (lines 18–37). The matrix aᵀ E' a is a polarization form for j, again of
+   exponent t!, and it is invariant under ρ and χ.
+3. Choose the isomorphism. Line 106 uses Galois stability of End(j) from P.M33288. Applying
+   P.M67127 to E and aᵀ E' a gives a unit u commuting with j and every ρ(s), with uᵀ aᵀ E' a u
+   bounded by a multiple of E. Take w = a u (lines 101–114).
+4. The other direction. P.M30911 turns this upper bound into a bound for E by a multiple of
+   wᵀ E' w. The constant c in line 76 is the sum of the two bounds. Enlarging a multiple keeps the
+   difference positive semidefinite (lines 83–90).
+
+The last theorem (lines 116–123) assumes EffectiveTraceDualAndPolarization β for a computable β.
+For the fields and abelian varieties in that statement, it gives the trace duality above with a
+factor (H n)! for a computable H. Forms of exponent k! are then treated with t = H n + k + 2 β n,
+and the first of the two inequalities gives EffectivePolarizedIsomorphismBound β. P.M23438 uses
+the comparison with both inequalities.
 -/
 
 import P.Periods.P.PeriodMatricesAndGaloisHomomorphisms
@@ -108,16 +136,16 @@ theorem Isomorphic2.exists_polarization_comparison {K : ComplexSubfield} [Number
   have card : Fintype.card (symplecticIndex g) ≤ t := by
     rw [Fintype.card_sum, Fintype.card_fin]
     omega
-  obtain ⟨u, unit', hEquivariant, hFormEq, small⟩ := exists_equivariant_unit_bounded_form _ _ F.complex F.law χ E (aᵀ * E' * a) t card dual hE
+  obtain ⟨u, unit', hComplex, hGalois, small⟩ := exists_equivariant_unit_bounded_form _ _ F.complex F.law χ E (aᵀ * E' * a) t card dual hE
     (hPolarE.conj_of_intertwines unit la) inv (fun s => (inv' s).conj_of_intertwines (hIsoEq s)) fun s a ha => (galois_descent_of_period_matrices K A A e g F F a ha).1 s
   have linear : IntertwinesComplex F.complex F'.complex (a * u) := by
     unfold IntertwinesComplex at *
-    rw [map_intCast_mul4, mul_assoc, hEquivariant, ← mul_assoc, la, mul_assoc]
+    rw [map_intCast_mul4, mul_assoc, hComplex, ← mul_assoc, la, mul_assoc]
   have pos := (hPolarE.conj_of_intertwines (unit.mul unit') linear).positive
   rw [show uᵀ * (aᵀ * E' * a) * u = (a * u)ᵀ * E' * (a * u) by simp only [transpose_mul, mul_assoc]] at small
   refine ⟨a * u, unit.mul unit', linear, fun s => ?_, posSemidef_smul_sub_mono hE.positive small le_self_add,
-    posSemidef_smul_sub_mono pos (hE.list_reverse2 t.factorial_ne_zero pos small card) le_add_self⟩
-  rw [IntertwinesGalois, map_intCast_mul4, ← mul_assoc, hIsoEq s, mul_assoc, hFormEq s, mul_assoc]
+    posSemidef_smul_sub_mono pos (hE.reverse_comparison t.factorial_ne_zero pos small card) le_add_self⟩
+  rw [IntertwinesGalois, map_intCast_mul4, ← mul_assoc, hIsoEq s, mul_assoc, hGalois s, mul_assoc]
 
 theorem polarizationComparisonBound_of_traceDual {β : ℕ → ℕ} (hβ : Computable β) (b : EffectiveTraceDualAndPolarization β) : EffectivePolarizedIsomorphismBound β := by
   obtain ⟨H, hH, b⟩ := b

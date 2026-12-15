@@ -1,6 +1,38 @@
 /- Reading edition
-Uses equivariant block matrices, adjoints and trace duality to obtain a computable
-factorial bound for polarizations formed by sums of translated pullbacks.
+P.M97644 · How does averaging over a finite group give a polarization of bounded exponent?
+
+j is a real matrix of size at most t, and G is a finite group with at most t elements. It acts on
+End(j) (P.M10297) by ring automorphisms α s that preserve traces. For each s in G there is a
+polarization form E s for j of exponent k = t!. If a and b in End(j) satisfy E u · b = aᵀ · E s,
+then E (γu) · α γ (b) = (α γ (a))ᵀ · E (γs) for every γ in G. Finally, every additive
+φ : End(j) → ℤ has some b in End(j) with trace(a b) = k φ(a) for all a in End(j). The last theorem
+(source lines 199–223) gives y 1, …, y r in End(j) such that
+  S = Σ_i Σ_s α s (y i)ᵀ · E s · α s (y i)
+is a polarization form for j of exponent H(t)!, where H is computable. Each term is positive
+semidefinite after multiplication by jᵀ. The work is to make S invertible with a bounded exponent.
+
+1. A ring (lines 34–59). Let 𝓡 consist of the G × G matrices A over End(j) with
+   A(γs, γu) = α γ (A(s, u)) that have an adjoint A* over End(j), E u · A*(u, s) = A(s, u)ᵀ · E s.
+   For each y : G → End(j) the matrix with entries k · α s (y(s⁻¹u)) is in 𝓡. The factor k makes
+   its adjoint integral (lines 61–70).
+2. The embedding (lines 73–118). View A as an integer matrix of size |G| times the size of j. The
+   block diagonal matrix with blocks jᵀ(E s) is positive definite, so P.M26914 applies. Since the
+   α s preserve traces, ⟨A, C*⟩ = trace(A C) = |G| · Σ_u trace(A(1, u) C(u, 1)).
+3. Duality (lines 120–138). Every additive φ : 𝓡 → ℤ has some C in 𝓡 with ⟨A, C⟩ = |G| k³ φ(A). By
+   P.M82692, elements of bounded norm then generate 𝓡 up to nonzero multiples (lines 211–215).
+4. The averaging element (lines 216–221). Let ε be the matrix in 𝓡 with all entries k · 1. Then
+   ε² = c ε with c = |G| k, which is at most t · t!. P.M87177 gives x i in 𝓡 with x i ε = c · x i,
+   some w in 𝓡, and m = (combinedBoundWithExtraFactor (equivariantPolarizationBound t))! with
+     w · Σ_i (x i)* (x i) = m ε.
+5. Why this is an average (lines 145–158). x i ε = c · x i says that |G| times each entry of x i
+   is the sum of its row. So the rows are constant, and x i (s, u) = α s (y i) with
+   y i = x i (1, 1). Hence E u times the entry (u, 1) of Σ_i (x i)* (x i) is S, for every u.
+6. The inverse (lines 160–167). Choose integer matrices E' u with E' u · E u = k · 1. The entry
+   (1, 1) of the equation in step 4, multiplied by k, becomes X S = m k² · 1 with
+   X = Σ_u w(1, u) · E' u. So det S ≠ 0, the semidefinite matrix jᵀS is positive definite, and S
+   has exponent (m k²)! = H(t)! (lines 170–188).
+
+P.M39478 passes from an infinite group to this finite case.
 -/
 
 import P.Periods.P.PolarizedEndomorphismTraceLemmas
@@ -213,13 +245,13 @@ theorem exists_computable_polarization_bound : AveragedPolarizationBound := by
   have dim : Module.finrank ℝ (EuclideanSpace ℝ ((G × κ) × G × κ)) ≤ t * t * (t * t) := by
     rw [finrank_euclideanSpace, Fintype.card_prod, Fintype.card_prod]
     gcongr
-  have hHeightProp : F.GeneratedByShort (equivariantPolarizationBound t) := fun A => by
+  have hGenerated : F.GeneratedByShort (equivariantPolarizationBound t) := fun A => by
     obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual dim AdjointEmbedding.isSeparated2 (by positivity) (exists_dual_element inner hL dual) A
     refine ⟨n, n₀, AddSubgroup.closure_mono (fun b hb => ?_) hn⟩
     refine LE.le.trans (α := ℝ) hb (Nat.cast_le.2 (le_add_right ?_))
     gcongr
   have hε : ∀ s u, (L 1).1 s u = t.factorial • 1 := fun s u => by rw [hL, Pi.one_apply, map_one]
-  obtain ⟨r, x, w, hx, hw⟩ := hHeightProp.exists_adjoint_sum_of_scaled_idem (dim.trans (le_add_left le_self_add))
+  obtain ⟨r, x, w, hx, hw⟩ := hGenerated.exists_adjoint_sum_of_scaled_idem (dim.trans (le_add_left le_self_add))
     (mul_ne_zero G₀ k₀) (le_add_left (le_add_left (Nat.mul_le_mul_right _ hG))) (e := L 1)
     (Subtype.ext (Matrix.ext fun s u => by
       rw [Subring.coe_mul, mul_apply, AddSubmonoidClass.coe_nsmul, Matrix.smul_apply]

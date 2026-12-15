@@ -1,6 +1,28 @@
 /- Reading edition
-Constructs a Euclidean realization of a faithful integral matrix representation with a
-compatible positive definite form, recovering the prescribed adjoint and trace pairing.
+P.M26914 · How does a ring of integer matrices become a lattice with its adjoint map?
+
+R is a ring with an injective ring homomorphism r to the integer n × n matrices. P is a real
+positive definite matrix, and adj : R → R satisfies P r(adj a) = r(a)ᵀ P for every a. The theorem
+(source lines 24–64) embeds R additively in the real n × n matrices, with their entries as
+Euclidean coordinates, such that
+  ⟨a, b⟩ = trace(r(a) r(adj b)).
+It also gives the other properties of an AdjointEmbedding (P.M97936) with the given map adj.
+
+1. The space (lines 7–22). On real matrices, ⟨A, B⟩ = trace(A Bᵀ) is the sum of the products of
+   the entries. The Cauchy–Schwarz inequality for each entry of A B gives ‖A B‖ ≤ ‖A‖ ‖B‖.
+2. The change of basis (lines 31–45). Write P = UᵀU with U invertible, and put V = U⁻¹ and
+   ρ(a) = U r(a) V. This is multiplicative. The condition on adj becomes ρ(adj a) = ρ(a)ᵀ, so the
+   given adjoint is now the transpose.
+3. The inner product (lines 46–48). ⟨ρ(a), ρ(b)⟩ = trace(ρ(a) ρ(adj b)) = trace(U r(a adj b) V).
+   The factors U and V cancel under the trace. So this number is the trace of an integer matrix,
+   although ρ(a) itself has real entries.
+
+Left multiplication by ρ(a) is the required linear map. Its adjoint is left multiplication by
+ρ(a)ᵀ = ρ(adj a), and its norm is at most ‖ρ(a)‖ by step 1 (lines 55–63). The embedding is
+injective because r is injective and U, V are invertible (line 64).
+
+P.M49154 uses only step 1 of this module. It repeats the change of basis with two different
+forms, one on each side. P.M97644 uses the theorem itself.
 -/
 
 import P.AdditionalResults.I.IntegralRingAndShortBasisStructures
