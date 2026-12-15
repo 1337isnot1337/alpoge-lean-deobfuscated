@@ -10,6 +10,26 @@ from check_abc import (
 GAUSSIAN_MODULES = ("P.M11322", "P.M36161")
 
 
+def homogeneous_jet_comparisons(directory):
+    """Replay both substitution modules and check the five imported matrices."""
+    modules = ("P.M85138", "P.M51964")
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-homogeneous-jets.tsv", modules)
+    prefix = "RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.JetSteps"
+    for source, reading in (("w881701", "linearForm"), ("w741098", "changeMatrix"),
+                            ("w781849", "evaluation"), ("w165934", "multiply")):
+        pairs.append(f"(`w357961.w904492.{source}, `{prefix}.{reading})")
+    pairs.append("(`w357961.w996693, `RationalAbcReading.LocalGeometry.LinearSystems.selectionMatrix)")
+    return "\n".join([
+        "noncomputable section", "open Polynomial", "namespace w357961",
+        "variable {ι κ : Type}", original(directory, "P.M64373", (78, 79)),
+        "namespace w904492", original(directory, "P.M75980", (26, 32)),
+        "end Ring", "end w904492", "end w357961", "end",
+        original(directory, "P.M85138", (7, 132)), "end",
+        original(directory, "P.M51964", (8, 63)), "end",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def gaussian_comparisons(directory):
     """Replay both modules plus the tail definition and two numerical corollaries."""
     def source(module):
@@ -594,6 +614,41 @@ def score_chart_comparisons(directory):
     ])
 
 
+def frame_operator_comparisons(directory):
+    """Check the nine frame and indicator lemmas, including the private first_column."""
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-frame-operators.tsv", ("P.M59765",))
+    # Re-elaborate the source matrices, the affine ratio, and the stability
+    # predicate. Use the reading's common lattice and filtration operations.
+    aliases = {
+        "w322504": "ValuedSpace", "M.F": "M.UnitFiltration",
+        "tov747052.w775052": "toSubmoduleModel.endomorphismAlgebra",
+        "v945542": "mapEnd", "Sub.w257148": "Sub.mapEnd_bot",
+        "w551076": "actOnFiltration_eq_of_stable", "w610807": "actOnFiltration",
+        "w560912.w767154": "LatticeFiltration.step_zero",
+        "w560912.v777704": "indicatorFiltration", "w560912.w340612": "step_indicator",
+        "w560912.w880964": "IsOpposite", "w560912.w911999": "CancelsOnIndicator",
+        "w836857": "actOnFiltration_box", "w767119": "coneInner_actOnFiltration",
+    }
+    text = "\n".join([
+        "noncomputable section",
+        "namespace w357961.w080701",
+        "open Matrix RationalAbcReading.LocalGeometry.LinearSystems",
+        "open LatticeFiltration SubmoduleModel Coordinates.GaussianGrid",
+        original(directory, "P.M01480", (12, 15)), "end",
+        original(directory, "P.M01480", (92, 92)),
+        "section", original(directory, "P.M64412", (13, 13), (23, 24)), "end",
+        original(directory, "P.M59765", (11, 11)),
+        original(directory, "P.M33961", (38, 38)),
+        original(directory, "P.M41338", (17, 17)),
+        original(directory, "P.M70407", (17, 22)), "end Stab",
+        original(directory, "P.M59765", (13, 61)), "end",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+    for old, new in aliases.items():
+        text = text.replace(old, new)
+    return text
+
+
 def rational_frame_comparisons(directory):
     """Replay the ten theorems of the rational frame construction."""
     pairs = checked_pairs(lambda module: original(directory, module), "abc-rational-frame.tsv", ("P.M19157",))
@@ -866,6 +921,7 @@ example {ι : Type} [Finite ι] (dep : ι → ℕ) :
 
 SUITES = {
     "abc-coordinates": coordinate_comparisons,
+    "abc-homogeneous-jets": homogeneous_jet_comparisons,
     "prime-selection": prime_replay,
     "abc-constraints": constraint_comparisons,
     "abc-stage-predicates": stage_predicate_comparisons,
@@ -881,6 +937,7 @@ SUITES = {
     "abc-score-basis": score_basis_comparisons,
     "abc-score-charts": score_chart_comparisons,
     "abc-rational-frame": rational_frame_comparisons,
+    "abc-frame-operators": frame_operator_comparisons,
     "abc-rational-sections": rational_section_comparisons,
     "abc-rational-action": rational_action_comparisons,
     "abc-score-limit": score_limit_comparisons,

@@ -2289,6 +2289,39 @@ The `abc-witt-symbols` replay compares all of archive P.M72738, including privat
 | --- | --- |
 | P.M72738 | [Additivity modulo an ideal power](RationalAbc/LocalEstimate/WittSymbols.lean#L277) — For odd p and 2h ≡ 1 mod pⁿ, the finite signed symbol evaluates to the (n−1)-fold Witt Frobenius modulo pⁿ. The coefficient formula checks all j < n. Additivity and the integer-cast formula descend through the ideal criterion. The case n = 0 uses the whole ring as the zeroth ideal power. |
 
+## Frames and cancellation on an indicator
+
+The [nine theorem pairs](data/abc-frame-operators.tsv) cover P.M59765.
+The replay uses the original two shears, their three-factor product,
+the ratio and the frame matrices. The common filtration action is
+`actOnFiltration`, and the original stepwise stability condition is
+definitionally equal to the one in the reading. The test also looks
+up the private `first_column` in WeightAction. No infinite-field
+assumption is used for these nine statements.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M59765 | [Finite and infinite frames](RationalAbc/LocalEstimate/FrameOperators.lean#L28-L38) place the target point in the first column. Three shears produce the matrix interchanging the coordinate lines. |
+| P.M59765 lines 22–42 | [The inverse target frame](RationalAbc/LocalEstimate/WeightAction.lean#L127-L135) clears the lower left entry. For [two distinct points](RationalAbc/LocalEstimate/FrameOpposition.lean#L30-L46) choose both columns at once. For finite points a and b, scaling the second column by the inverse of b − a gives determinant one. |
+| P.M59765 lines 44–60 | [Transport by a unit](RationalAbc/LocalEstimate/FrameOperators.lean#L41-L73) fixes zero, and fixes the indicator of a stable subspace. Preservation of the cone sum gives opposition. Pairing the two moved directions with the fixed indicator preserves cancellation. |
+
+## Substitution and multiplication of homogeneous jets
+
+The [29 declaration pairs](data/abc-homogeneous-jets.tsv) cover
+P.M85138 and P.M51964. The replay also compares four imported
+matrices at P.M75980 lines 28–32 and the selection matrix at
+P.M64373 line 79. All five supporting definitions are checked on
+commutative rings. Only the last determinant lemma of P.M85138
+requires a field. Neither of the two modules assumes an infinite
+field.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M85138 | [Coefficient columns](RationalAbc/LocalEstimate/HomogeneousJets.lean#L31-L80) retain the first e coefficients. Reconstruction needs a strict bound on degree, so a column of length zero represents only the zero polynomial. |
+| P.M85138 lines 63–102 | [Homogeneous evaluation](RationalAbc/LocalEstimate/HomogeneousJets.lean#L84-L123) fixes the degree before evaluation. For e positive, the affine monomial of index i acquires a second coordinate to the power e − 1 − i. At infinity this retains precisely the top coefficient. |
+| P.M85138 lines 104–130 | [Composition reverses order](RationalAbc/LocalEstimate/HomogeneousJets.lean#L128-L157) because the matrices act by substitution. The proof applies the preceding evaluation identity over the polynomial ring, with two linear forms in place of the query coordinates. |
+| P.M51964 | [Convolution](RationalAbc/LocalEstimate/JetConvolution.lean#L25-L51) selects coefficient pairs with a prescribed sum of indices. The multiplication identity requires both intermediate degree bounds. [Changing coordinates or evaluating](RationalAbc/LocalEstimate/JetConvolution.lean#L56-L70) commutes with this product when the prescribed degrees are added. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2309,6 +2342,8 @@ python3 scripts/verification.py abc-resolution-changes ARCHIVE_DIR
 python3 scripts/verification.py abc-block-diagonal ARCHIVE_DIR
 python3 scripts/verification.py abc-dyadic-limits ARCHIVE_DIR
 python3 scripts/verification.py abc-witt-symbols ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-operators ARCHIVE_DIR
+python3 scripts/verification.py abc-homogeneous-jets ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

@@ -29,7 +29,7 @@ variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
 def nodeLevels (b : Fin k → K) (z : OnePoint K → LatticeFiltration (M.Sub Unit))
     (v : Fin k) (a : ℤ) : Submodule K M.W := slotSubspace ((z (b v)).step a)
 
-private theorem product_test {e : ℕ} {A : Fin e → M.Sub Unit} {u : Fin e → M.W} :
+theorem product_test {e : ℕ} {A : Fin e → M.Sub Unit} {u : Fin e → M.W} :
     u ∈ (productSpace (M := M) A).1 ↔ ∀ j, u j ∈ slotSubspace (A j) := by
   rw [productSpace, ← Finset.inf_univ_eq_iInf, Sub.mem_finset_inf]
   have coord (j : Fin e) : matrixAction M.W

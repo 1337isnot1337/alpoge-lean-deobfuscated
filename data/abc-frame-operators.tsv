@@ -1,0 +1,10 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M59765	13	w357961.w080701.w359919	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.infinity_frame	RationalAbc/LocalEstimate/FrameOperators.lean	28
+project-11	P.M59765	15	w357961.w080701.w601980	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.finite_frame	RationalAbc/LocalEstimate/FrameOperators.lean	31
+project-11	P.M59765	17	w357961.w080701.w004024	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.three_shears	RationalAbc/LocalEstimate/FrameOperators.lean	34
+project-11	P.M59765	22	w357961.w080701.w186847	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.first_column	RationalAbc/LocalEstimate/WeightAction.lean	127
+project-11	P.M59765	27	w357961.w080701.w463395	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.frame_for_pair	RationalAbc/LocalEstimate/FrameOpposition.lean	30
+project-11	P.M59765	44	w357961.w080701.w355980	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.act_zero	RationalAbc/LocalEstimate/FrameOperators.lean	41
+project-11	P.M59765	49	w357961.w080701.w901143	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.act_indicator	RationalAbc/LocalEstimate/FrameOperators.lean	51
+project-11	P.M59765	55	w357961.w080701.w647146	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.act_opposite	RationalAbc/LocalEstimate/FrameOperators.lean	63
+project-11	P.M59765	58	w357961.w080701.w690641	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightAction.act_cancel	RationalAbc/LocalEstimate/FrameOperators.lean	68

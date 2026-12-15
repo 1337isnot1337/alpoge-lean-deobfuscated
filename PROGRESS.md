@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**624 whole-file translations** · **573 checked translations** · 51 drafts remaining
+**627 whole-file translations** · **576 checked translations** · 51 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **564** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **567** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -307,6 +307,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M51821 | [Matrix entry sizes and orthogonal vector bounds](EffectiveSubspace/Basic.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M51868 | [Sylvester rank and degree of the gcd](MordellPlaneCurves/Arith/PolynomialHeights.lean) · [Checked](VERIFICATION.md#mordell-arithmetic) |
 | P.M51915 | [Degrees and support after the Witt substitution](RationalAbc/UniformTransfer/SubstitutionDegrees.lean) · [Checked](VERIFICATION.md#substitution-and-lifting-through-the-stages) |
+| P.M51964 | [Convolution of coefficient columns](RationalAbc/LocalEstimate/JetConvolution.lean) · [Checked](VERIFICATION.md#substitution-and-multiplication-of-homogeneous-jets) |
 | P.M52006 | [From Boolean elements to measurable sets](RationalAbc/LocalEstimate/JointCells.lean) · [Checked](VERIFICATION.md#boolean-cells-and-l-coordinates) |
 | P.M52152 | [Factorial bounds and successive minima product](EffectiveSubspace/BranchB1.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
 | P.M52415 | [Admissible subspaces](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
@@ -355,6 +356,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M59360 | [Strict increase of the level moment](RationalAbc/LocalEstimate/WeightSupports.lean) · [Checked](VERIFICATION.md#slot-weights-and-the-strict-moment-increase) |
 | P.M59446 | [Carry terms in Witt addition](RationalAbc/Elimination/ClosedSupportDerivative.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
 | P.M59505 | [Constructing and restricting filtrations](RationalAbc/LocalEstimate/LatticeFiltrations.lean) · [Checked](VERIFICATION.md#real-filtrations-of-a-valued-lattice) |
+| P.M59765 | [Frames and cancellation on an indicator](RationalAbc/LocalEstimate/FrameOperators.lean) · [Checked](VERIFICATION.md#frames-and-cancellation-on-an-indicator) |
 | P.M59922 | [Size and loss bounds for a fixed system](RationalAbc/Fixed/Data.lean) · [Checked](VERIFICATION.md#fixedsystem-inputs) |
 | P.M60500 | [Geometric sums in independent coordinates](RationalAbc/Weights/Geometric.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M60512 | [The distance as a second moment](RationalAbc/LocalEstimate/FiltrationMetric.lean) · [Checked](VERIFICATION.md#the-filtration-metric) |
@@ -500,6 +502,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M84607 | [Matrix presentation and descent](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M85002 | [Grid extension and elimination](RationalAbc/Elimination/Assembly.lean) and [integration](Integration/Elimination.lean) · [Checked](VERIFICATION.md#assembly-of-grid-extension-and-elimination) |
 | P.M85093 | [Good reduction outside the primes dividing a bounded resultant product](EffectiveRoth/GoodReduction.lean) · [Checked](VERIFICATION.md#effective-roth) |
+| P.M85138 | [Substitution in homogeneous jets](RationalAbc/LocalEstimate/HomogeneousJets.lean) · [Checked](VERIFICATION.md#substitution-and-multiplication-of-homogeneous-jets) |
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) · [Checked](VERIFICATION.md#polynomial-elimination) |
 | P.M86073 | [Averaging one step at a time](RationalAbc/Lifts/GeodesicOrbits.lean) · [Checked](VERIFICATION.md#invariant-centers-and-averages-over-finite-orbits) |
 | P.M86354 | [Witt pseudo-inverses and minor elimination ideals](EffectiveSubspace/Basic.lean) · [Checked](VERIFICATION.md#effective-subspace) |

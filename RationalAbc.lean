@@ -241,6 +241,27 @@ import RationalAbc.LocalEstimate.CongruenceReduction
 import RationalAbc.LocalEstimate.InterpolatedPath
 import RationalAbc.LocalEstimate.SectionConstraints
 import RationalAbc.LocalEstimate.JetSaturation
+import RationalAbc.LocalEstimate.NormalizedComparison
+import RationalAbc.LocalEstimate.InterpolationDegrees
+import RationalAbc.LocalEstimate.IndexedEstimate
+import RationalAbc.LocalEstimate.InterpolationExceptions
+import RationalAbc.LocalEstimate.InterpolationReduction
+import RationalAbc.LocalEstimate.NodeComparisons
+import RationalAbc.LocalEstimate.IndexedStability
+import RationalAbc.LocalEstimate.SectionGraph
+import RationalAbc.LocalEstimate.SectionSpecialization
+import RationalAbc.LocalEstimate.SectionComparison
+import RationalAbc.LocalEstimate.SectionHermite
+import RationalAbc.LocalEstimate.SectionNullity
+import RationalAbc.LocalEstimate.SectionCharges
+import RationalAbc.LocalEstimate.SectionNodeDegree
+import RationalAbc.LocalEstimate.BoundedShears
+import RationalAbc.LocalEstimate.JetEvaluation
+import RationalAbc.LocalEstimate.ShearExtension
+import RationalAbc.LocalEstimate.OffNodeJets
+import RationalAbc.LocalEstimate.DoubledDirections
+import RationalAbc.LocalEstimate.BoundedWeightTransfer
+import RationalAbc.LocalEstimate.JetConvolution
 import RationalAbc.ThreeNodeResponse
 
 /-!

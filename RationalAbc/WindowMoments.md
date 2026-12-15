@@ -835,6 +835,194 @@ representative in $A_e(1)$ for every $x$, since step $-R$ is the whole
 space. Diagonal control alone then gives every value at the query.
 This branch needs neither the chosen section nor cancellation.
 
+### Finite support gives polynomial shears
+
+Let $\pi_i$ be the weight projections and suppose that $\pi_i=0$
+outside $-m\le i<m$. In a lower shear, a term of displacement
+$\ell$ sends the block $j$ into $j-\ell$. To see this, set the
+parameter to one in the lower block law and use orthogonality of
+the projections. The upper shear similarly sends $j$ into $j+\ell$.
+Thus on each pair of blocks only one term can contribute, and
+$\ell>2m$ contributes nowhere. [Summing the blocks](LocalEstimate/BoundedShears.lean)
+gives polynomial formulas of degree at most $2m$ for both shears.
+The diagonal sum uses the same finite support. This is P.M83111
+lines 26–33 and 76–116.
+
+### Why the two coefficient properties hold
+
+Here is a direct proof for these finite nodes over an algebraically
+closed field. The archive uses a more general length comparison in
+P.M49581 lines 154–211 and 252–292. Write $D=Q^2$ and let $m$ be
+the capped generator length $\min(e,2d+1)$.
+
+**Cancellation.** Suppose $(X-s)w$ belongs to $A_e(f+1)$ for a
+polynomial column $w$ of length $f$. The case $f=0$ is trivial.
+[Divide the shifts](LocalEstimate/JetDivision.lean) in
+$(X-s)Dw$ by $X-s$ to obtain
+$$
+(X-s)Dw=u+(X-s)v.
+$$
+Here $u$ is constrained of length $m$, since each shift has scalar
+remainder, and $v$ is in the shifted span of length $f+2d$. The
+difference $Dw-v$ is already polynomial and becomes $u$ after
+multiplication by $X-s$, so it has a representative of length $m$.
+It also [passes the node tests](LocalEstimate/JetNodeTests.lean).
+Dividing $Dw$ by $Q$ leaves $Qw$, allowed at every node by step
+$-R$. Dividing $v$ by $Q$ passes because polynomial shifts preserve
+the local lattices. These two facts put $Dw-v$ in the constrained
+space of length $m$. Adding back $v$ gives
+[$w\in A_e(f)$](LocalEstimate/JetCancellation.lean).
+
+**Evaluation.** For $f\le e$ pad a column with zeros. To lower
+length $f+1$ with $e\le f$, choose $t\ne s$ outside the nodes.
+Every $w\in A_e(f+1)$ admits $u\in A_e(e)$ matching its value at
+$t$. Indeed the same division at $t$ gives a short remainder with
+value $D(t)w(t)$, and $D(t)\ne 0$. Now
+$$
+w+\frac{X-s}{s-t}u
+$$
+has value $w(s)$ at $s$ and vanishes at $t$. Cancel $X-t$ to
+get a column of length $f$ with value $w(s)/(s-t)$ at $s$.
+The image is linear, so the nonzero scalar causes no loss.
+[Induction on length](LocalEstimate/JetEvaluation.lean) gives
+diagonal control and hence `jet_section_formula`. This discharges
+the section comparison in `WeightAction.projected_transfer` over
+algebraically closed fields. The compatible rational action is
+still required.
+
+### Extending the action from K to K(X)
+
+Take an infinite field $K$. A matrix $g$ over $K(X)$ specializes
+at all but finitely many $c\in K$. Say that a $K(X)$-linear map
+$F$ realizes $g$ when, outside a finite exceptional set, it carries
+a vector with value $x$ at $c$ to one with value $\rho(g(c))x$.
+The exceptional set is chosen before the vector. This is a
+different construction of the public conclusion of P.M28492 lines
+148–194. The private theorem at lines 129–147 also handles
+extensions other than $K(X)$.
+
+For the [two shears](LocalEstimate/ShearValues.lean), use their
+finite polynomials and specialize term by term. Composition preserves
+the condition. Every determinant-one matrix over $K(X)$ is a product
+of shears, which gives existence. For [uniqueness](LocalEstimate/GenericValues.lean),
+test on $1\otimes x$. If two candidate images agree at almost all
+$c$, every scalar coordinate of their difference has numerator zero
+at infinitely many points. Thus it is the zero polynomial. This
+explains the infinite-field requirement. Over a finite field the
+cofinite condition gives no information.
+
+[Choose the unique operator](LocalEstimate/GenericAction.lean)
+for each matrix. The product and identity laws give a group action.
+The [torus formula](LocalEstimate/LiftedAction.lean) follows by
+specialization where both $t$ and $t^{-1}$ are regular, since its
+exponents $-2i-1$ may be negative.
+
+A prescribed evaluation point might lie in the exceptional set.
+To remove that restriction, [factor into shears](LocalEstimate/LocalShears.lean)
+again, now over the ring of functions regular at that point.
+In the first column, either the lower entry or the sum of the two
+entries is a unit by the determinant identity. At most one row
+addition is needed before pivoting. [Apply the shear formulas](LocalEstimate/ShearExtension.lean)
+in this factorization. They preserve regular vectors of every
+shear-stable subspace at any point, including infinity, and give
+the required specialization at every finite point where the matrix
+is regular.
+
+### Where the denominator can be dropped
+
+The [off-node comparison](LocalEstimate/OffNodeJets.lean) needs only
+a field and distinct finite nodes, with common integral radius $R$.
+At a finite query $t$ outside the nodes we have $D(t)\ne 0$. If
+$e\le 2d+1$, a shifted generator evaluated at $t$ is a scalar
+multiple of the original value. Dividing by $D(t)$ gives one
+inclusion. Multiplication by $D$ already lies among the permitted
+linear combinations of shifts, giving the converse.
+
+For $e\ge 2d+1$, every vector $x$ occurs as a value. The polynomial
+$Dx$ passes all the [local coefficient tests](LocalEstimate/SectionConstraints.lean)
+and its value is $D(t)x$. In the cleared family the constant vector
+$x$ itself works, because $Dx$ has length at most $2d+1$. This
+identifies the two images in P.M49581 lines 285 and 294 at $(t,1)$.
+In particular the comparison needed for the arithmetic calculation
+works over the rational numbers as well as the residue field.
+
+### The bounded case of projected transfer
+
+For $K$ algebraically closed and weights supported in $[-m,m)$,
+[combine the two constructions](LocalEstimate/GeometricTransfer.lean).
+The extension of the action supplies the representation of P.M83111
+lines 118–122. Its projections and shears are the original ones by
+construction. The jet comparison gives the rational sections. The
+projected transfer of P.M96181 lines 26–37 now follows directly for
+the directions attached to that action.
+
+The [doubled directions](LocalEstimate/DoubledDirections.lean)
+have integral jumps at $2i+1$ and radius $2m$. This supplies the
+integrality needed to pass to an even fibre. The theorem
+`bounded_even_fibre` still asks for the interpolation laws
+`IntegralJetSteps` and `ProjectiveCovariance`, as well as centered
+directions and the identification of their steps with the prescribed
+weight cuts.
+
+### From opposite weight cuts to transfer at real weights
+
+An integer weight index $i$ corresponds to the level $i+1/2$.
+The [Weyl matrix](LocalEstimate/WeightReflection.lean) exchanges
+the coordinate lines and conjugates the diagonal torus to its inverse.
+A nonzero matrix block from $j$ to $i$ therefore requires
+$t^{-2i-1}=t^{2j+1}$ for every nonzero $t$. Over an infinite
+field this forces $i=-1-j$. The archive has extra identities for
+its representation in P.M83922 lines 43–49. Our argument uses
+infinitude in their place.
+
+In particular the upper cut at $k$ becomes the strict lower cut
+at $-k$. At infinity this is the [opposite filtration](LocalEstimate/OppositeDirections.lean).
+The two first moments are negatives, but the coordinate change
+preserves the distribution. Both moments vanish. For any two
+distinct directions, take [a single frame](LocalEstimate/FrameOpposition.lean)
+with those two columns up to scaling. Any admissible subspace is
+stable under that frame. Its [indicator is fixed](LocalEstimate/FrameOperators.lean),
+so transporting the two opposite filtrations preserves cancellation
+on it.
+
+The [bounded case of transfer](LocalEstimate/BoundedWeightTransfer.lean)
+now supplies both conclusions of P.M35418 lines 25–27. The identity
+for even weights extends to nonnegative real weights by prime-power
+scaling and the four-point estimate. Cancellation holds at every
+step of each admissible background filtration. This requires an
+action with bounded weight support, the integral jet formula,
+the four-point estimate and convergence of
+the inverse Frobenius jet approximations. Passing to unbounded
+representations and to general configurations requires further work.
+
+### Why changing the projective coordinates preserves the answer
+
+[Substitution](LocalEstimate/HomogeneousJets.lean) acts on a column
+of length $e$ as a homogeneous form of degree $e-1$ when $e>0$.
+For instance the constant polynomial represented at length three
+corresponds to $Y^2$. It vanishes at infinity. This is why
+[multiplication](LocalEstimate/JetConvolution.lean) and
+[evaluation](LocalEstimate/JetSubstitution.lean) use prescribed degrees.
+
+Fix a projective change of coordinates. Apply each inverse Frobenius
+iterate to its matrix entries as well as to the points.
+In [local coordinates](LocalEstimate/ProjectiveNodes.lean) the matrix
+now takes the second axis into the second axis. A monomial with
+exponent $i$ can contribute only at indices $j\ge i$, where the
+filtration cut $R-j$ admits a larger subspace. This [preserves the
+constraints](LocalEstimate/JetPullback.lean). The permitted shifts
+transform into linear combinations of shifts of the same degree bound.
+
+Each node factor changes by a nonzero scalar. Their product can be
+cancelled inside a subspace [before evaluating](LocalEstimate/JetDenominator.lean).
+The denominator itself may vanish at the query. Thus the argument also
+works at a node. The inverse frame gives the reverse inclusion.
+The two [sequences of approximations](LocalEstimate/JetCovariance.lean)
+agree term by term, proving projective covariance from the jet limits.
+This discharges the change-of-coordinates input of the bounded transfer
+theorem. It still requires the integral formula and the four-point
+estimate in addition to those limits and the bounded representation.
+
 ## The polynomial calculation behind the active range
 
 On the projective line over $\mathbf F_p$, write a quotient as $g/f$

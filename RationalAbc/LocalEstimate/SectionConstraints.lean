@@ -89,6 +89,19 @@ theorem node_coefficient (hb : Function.Injective b) {e : ℕ} (v : Fin k)
   rw [← extendFunctional_sum, h, map_smul, eq, map_mul, map_pow, embed_parameter, power, smul_eq_mul]
   ring
 
+-- The final step of P.M76080 lines 107–112 uses only the local tests
+-- when a polynomial representative of the required length is already given.
+theorem constraints_of_polynomial (hb : Function.Injective b)
+    (cover : ∀ v, v ∈ N ↔ ∃ j, (b j : OnePoint K) = v) {e : ℕ} {x : Fin e → M.W} {w}
+    (tests : ∀ v, w ∈ localLattice (b v) (nodeLevels b z v))
+    (hx : vectorPolynomial K e x = embedPolynomial (halfModulus b (fun _ => R)) • w) :
+    x ∈ (constraints N id R ⊥ (fun v => (z v).step) e).1 := by
+  refine (constraint_test cover).2 fun v => ?_
+  let t := changeMatrix (nodeMatrix (b v : OnePoint K)) e
+  have hu : matrixAction M.W t (matrixAction M.W t⁻¹ x) = x := by
+    rw [← matrixAction_mul_apply, Matrix.mul_nonsing_inv _ (invertible_translate _ _), matrixAction_one_apply]
+  exact ⟨_, node_coefficient hb v (tests v) (by rw [← vectorPolynomial_translate, hu, hx]), hu⟩
+
 -- Project 11 · P.M76080 · lines 94–112
 theorem constraints_of_section [IsAlgClosed K]
     (hb : Function.Injective b) (cover : ∀ v, v ∈ N ↔ ∃ j, (b j : OnePoint K) = v)
@@ -112,10 +125,6 @@ theorem constraints_of_section [IsAlgClosed K]
   obtain ⟨x, hx⟩ := polynomial_reconstruction _ regular (halfModulus_ne_zero b (fun _ => R))
     (c := c) (e := e) (by simpa [degree_halfModulus, node_count hb cover] using he)
     (by rw [mul_smul, inv_smul_smul₀ hQ]; exact hw.infty)
-  refine ⟨x, (constraint_test cover).2 fun v => ?_, hx⟩
-  let t := changeMatrix (nodeMatrix (b v : OnePoint K)) e
-  have hu : matrixAction M.W t (matrixAction M.W t⁻¹ x) = x := by
-    rw [← matrixAction_mul_apply, Matrix.mul_nonsing_inv _ (invertible_translate _ _), matrixAction_one_apply]
-  exact ⟨_, node_coefficient hb v (hw.node v) (by rw [← vectorPolynomial_translate, hu, hx]), hu⟩
+  exact ⟨x, constraints_of_polynomial hb cover hw.node hx, hx⟩
 
 end RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame

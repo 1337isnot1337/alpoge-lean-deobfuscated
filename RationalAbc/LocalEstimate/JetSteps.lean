@@ -5,11 +5,11 @@ import RationalAbc.LocalEstimate.QuotientTransfer
 /-!
 # A finite output step in ambient coordinates
 
-Take a quotient by O. Represent a subspace of the quotient by its
-preimage in the original module. To take a matrix image we must then
-add the subspace of vectors killed by the quotient. For a matrix
-preimage or an intersection there is no such correction. The same
-formulas with O = ⊥ give the original calculation.
+A subspace modulo O is represented by its preimage, which contains
+the corresponding power of O. All our K-matrices preserve these
+powers by Sub.map_pow_le. Thus preimages and intersections need no
+correction. Matrix images must be enlarged by the target power.
+Taking O = ⊥ gives the original calculation.
 
 The level estimate below uses just monotonicity of these operations.
 Identifying the resulting coefficient spaces with the steps of an
@@ -32,17 +32,17 @@ def nodeMatrix (s : OnePoint K) : Matrix (Fin 2) (Fin 2) K :=
 
 def representative (s : OnePoint K) : K × K := s.elim (1, 0) fun a => (a, 1)
 
-def linearForm (g : Matrix (Fin 2) (Fin 2) K) (i : Fin 2) : K[X] :=
+def linearForm {K : Type} [CommRing K] (g : Matrix (Fin 2) (Fin 2) K) (i : Fin 2) : K[X] :=
   C (g i 0) * X + C (g i 1)
 
 /-- Change the two homogeneous coordinates on forms of degree e − 1. -/
-def changeMatrix (g : Matrix (Fin 2) (Fin 2) K) (e : ℕ) : Matrix (Fin e) (Fin e) K :=
+def changeMatrix {K : Type} [CommRing K] (g : Matrix (Fin 2) (Fin 2) K) (e : ℕ) : Matrix (Fin e) (Fin e) K :=
   fun i j => (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j)).coeff i
 
-def evaluation (p : K × K) (e : ℕ) : Matrix Unit (Fin e) K :=
+def evaluation {K : Type} [CommRing K] (p : K × K) (e : ℕ) : Matrix Unit (Fin e) K :=
   fun _ i => p.1 ^ (i : ℕ) * p.2 ^ (e - 1 - i)
 
-def multiply (q : K[X]) (e e' : ℕ) : Matrix (Fin e') (Fin e) K :=
+def multiply {K : Type} [CommRing K] (q : K[X]) (e e' : ℕ) : Matrix (Fin e') (Fin e) K :=
   fun r i => (q * X ^ (i : ℕ)).coeff r
 
 variable {M : ValuedSpace.{0} K}
@@ -54,7 +54,7 @@ def productSpace {e : ℕ} (A : Fin e → M.Sub Unit) : M.Sub (Fin e) :=
 
 -- Project 11 · P.M91655 · lines 25–35
 -- The common radius R is the one used in P.M67832 lines 24–38.
--- w915440 uses all j < e. P.M49581 lines 28–30 derive a second
+-- Here we test every j < e. P.M49581 lines 28–30 derive a second
 -- description using truncation for integral data. See clipRound_tail.
 variable (N : Finset (OnePoint K)) (σ : OnePoint K → OnePoint K) (R : ℕ)
   (O : M.Sub Unit) (z : OnePoint K → ℝ → M.Sub Unit)
@@ -77,10 +77,10 @@ def coefficients (e : ℕ) : M.Sub (Fin e) :=
 
 -- Project 11 · P.M07097 · line 30
 -- Project 11 · P.M49581 · line 285
--- P.M67832 line 38 uses the filtration defined even at the nodes.
--- P.M49581 line 128 guards a simpler formula valid away from the nodes.
-/-- Evaluate each coefficient vector c whose product with the denominator
-belongs to the span. This evaluation also applies at input nodes. -/
+-- We use the unguarded evaluation of P.M67832 line 38, even at nodes.
+-- P.M49581 line 128 defines a separate version guarded at the nodes.
+/-- Evaluate f at the query, with f ranging over columns for which D·f
+belongs to the shifted span. The level sets the column length e. -/
 def output (s : OnePoint K) (a : ℝ) : M.Sub Unit :=
   let e := (((N.card * R : ℕ) : ℤ) - ⌈a⌉ + 1).toNat
   (coefficients N σ R O z e).map (evaluation (representative (σ s)) e) ⊔ O
@@ -99,12 +99,12 @@ theorem output_mono {O O' : M.Sub Unit} {z z' : OnePoint K → ℝ → M.Sub Uni
   exact sup_le_sup (Sub.map_mono2 _ (Sub.comap_mono2 _ (shifts _ _))) hO
 
 -- Project 11 · P.M86677 · lines 43–44
-/-- This is the only condition on the query in P.M49581 line 285. -/
+/-- The chosen query vector meets the nonvanishing test in P.M49581 line 285. -/
 theorem representative_ne_zero (s : OnePoint K) : representative s ≠ 0 := by
   cases s <;> simp [representative]
 
 -- Consequence of integral_clipRound and P.M49581 lines 20–21.
-/-- The coefficient restriction in the native model is vacuous for every j ≥ 2R. -/
+/-- For j ≥ 2R the real level R − j is at most −R, so this test is vacuous. -/
 theorem clipRound_tail {A : Type} [CompleteValuedLattice A]
     (x : LatticeFiltration A) {R j : ℕ} (h : 2 * R ≤ j) :
     (clipRound R x).step (R - j : ℝ) = ⊤ := by
