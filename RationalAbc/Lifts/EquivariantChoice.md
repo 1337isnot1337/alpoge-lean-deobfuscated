@@ -16,8 +16,9 @@ This gives $g x_0 = k x_0$. We can now define $f(g a_0) = g x_0$ without
 remembering which symmetry we used.
 
 [The extension](EquivariantChoice.lean#L112-L134) uses a globally fixed default
-on the other orbits. This is an extra hypothesis. Equivariance determines the
-values on the first orbit and leaves freedom elsewhere.
+on the other orbits. This is sufficient for the extension. More generally,
+each new orbit needs a value fixed by the stabilizer of its representative.
+Such a value need not be fixed by the whole group.
 
 [Equivariant choice](EquivariantChoice.lean#L199-L221) applies this construction
 to the visible part `index b` of a state `b`. The assumption `conj'` takes the base
@@ -30,7 +31,8 @@ the admissible set.
 - [choose_model](EquivariantChoice.lean#L228-L245) follows P.M42538, lines 12–37.
   The formula is known to commute with symmetries that preserve the background
   $Z$. For each admissible draw $E$, the proof uses a symmetry that sends the
-  base draw to $E$ and fixes $Z$ at the same time.
+  base draw to $E$ and fixes $Z$ at the same time. Separately, `hfix` says that
+  every symmetry fixing the base draw fixes the base answer, even if it moves $Z$.
 - [choose_fourth_term](EquivariantChoice.lean#L252-L272) follows P.M43316, lines
   13–28 and 33–46. The formula uses two draws. Its value at the base pair must be
   fixed by **every** symmetry preserving the first draw alone. This is exactly
@@ -38,7 +40,9 @@ the admissible set.
 - [extend_independence](EquivariantChoice.lean#L302-L332) follows P.M27786, lines
   7–26. First move $Z$ to coordinates disjoint from those of $(E,T)$. Use
   independence on disjoint supports. Then choose a symmetry taking the moved
-  $Z$ back to $Z$ while fixing $T$. It can change $E$, which is why the conclusion
+  $Z$ back to $Z$ while fixing $T$. In the source, equality in law of $(T,σ Z)$
+  and $(T,Z)$ gives this symmetry by conjugacy. Here its existence is the
+  hypothesis `conj'`. It can change $E$, which is why the conclusion
   asserts independence of $(g E,T)$ and $Z$ for **some** $g$.
 
 The Lean file proves these implications for abstract group actions. The original
