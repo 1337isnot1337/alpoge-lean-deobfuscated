@@ -51,6 +51,44 @@ Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\l
 4. **Round the coefficient with the correct sign.** In `P.M11458 197–234` the input uses $1/(j+1)$. For $h_A\ge0$, choose $j=J$. For $h_A\le0$, choose $j=0$. In the latter case $h_A\le\varepsilon h_A$ if $\varepsilon\le1$, and otherwise the lower bound gives $h_A\le\varepsilon h_A+\varepsilon\log N$. This explains the extra $\varepsilon\log N$. Avoiding $Z_{\max(G(g),B)}$ eliminates both possible relation exceptions.
 5. **Normalize and forget the data.** `P.M11458 242–285, 301–317` uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. `P.M11458 287–297` chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` (`Statements.VojtaConjecture 347–359`). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
 
+### Why the sign of $h_A$ decides the choice of $j$
+
+Write $x$ for the normalized $A$-height $h_A$ above. The rounding step
+finds some $j\le J=\lfloor\varepsilon^{-1}\rfloor_+$ such that
+$x/(j+1)\le\varepsilon x+\varepsilon\log N$, where $\varepsilon\log N\ge0$
+(`P.M11458 205–207`). The coefficient $1/(j+1)$ is what the height bound
+supplies, so this inequality is exactly the replacement of that
+coefficient by $\varepsilon$, at the price of $\varepsilon\log N$.
+
+If $x\ge0$, take $j=J$. Since $\varepsilon^{-1}<J+1$, we have
+$1/(J+1)\le\varepsilon$. Multiplying by $x\ge0$ and then adding the
+nonnegative term $\varepsilon\log N$ gives the required inequality
+(`P.M11458 210–213`).
+
+If $x\le0$, take $j=0$, so the coefficient is $1$ and the required
+inequality is $x\le\varepsilon x+\varepsilon\log N$. When
+$\varepsilon\le1$ this follows because $x\le0$ gives
+$\varepsilon x\ge x$, and $\varepsilon\log N\ge0$. When $\varepsilon>1$
+it needs the modulus clause, which asserts
+$-\log N\le x$ for a point outside the exceptional set at level $G(g)$
+(`P.M92435 32–36`). Outside $Z_{\max(G(g),B)}$ implies outside that
+smaller exceptional set, since these sets grow with the level
+(`P.M11458 151–153` and `P.M11458 208`). Then
+$\varepsilon x+\varepsilon\log N-x=(\varepsilon-1)(x+\log N)+\log N\ge0$,
+which is the case split at `P.M11458 214–218`.
+
+The same $j$ is then fed into the height bound. Its two relation
+alternatives are excluded at level $G(g)$ and at a level depending on
+$g$, $j$ and $d$ that is at most $B$
+respectively, both inside the level $\max(G(g),B)$ already avoided, so
+only the height alternative at coefficient $1/(j+1)$ remains
+(`P.M11458 219–223`). Dividing the resulting inequality by
+$[k:\mathbb Q]$ and using $[F:\mathbb Q]=[F:k][k:\mathbb Q]$ puts the
+error term over $[F:\mathbb Q]$, where it is at most the assumed $X$;
+the auxiliary $R$ from step 3 is then rewritten by its logarithm and
+$W$ and the target inequality are unfolded, leaving a linear consequence
+(`P.M11458 224–234`).
+
 Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
