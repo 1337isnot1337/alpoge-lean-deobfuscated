@@ -21,6 +21,7 @@ run_cmd do
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
+      ``Elimination.weighted_remainder_bound,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -168,7 +169,7 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (14, 34), (89, 90), (92, 95), (102, 102)),
+        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
         """
 section
@@ -179,6 +180,8 @@ example : w898168 = PolynomialDependence := rfl
 example : w068381 = SubspaceReduction := rfl
 example : @w755146 = @BoxGenerators := rfl
 example : w784897 = UniqueBoxRemainder := rfl
+example : @w635421 = @NestedWeightBound := rfl
+example : w708594 = WeightedRemainderBound := rfl
 example : w212733 = DivisorPreservesSupport := rfl
 example : w864461 = EliminateVariableFromPair := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
@@ -188,6 +191,7 @@ example : w144530 = ProductWeightExtremes := rfl
 example : w898168 := polynomial_dependence
 example : w068381 := reduce_subspace_preserving_image
 example : w784897 := unique_box_remainder
+example : w708594 := weighted_remainder_bound
 example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
