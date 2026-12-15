@@ -1,6 +1,24 @@
 /- Reading edition
-Specializes the rational power gap bound at ε = 1/4 to show that sufficiently large powers
-(3/2)ᵏ stay more than (3/4)ᵏ from every integer.
+P.M23335 · Why does (3/2)ᵏ stay more than (3/4)ᵏ away from every integer?
+
+This is proved for all large k. The hypothesis is the bound of P.M84047 at ε = 1/4 with some
+K > 0. For a = 3, b = 2 and T = |(3/2)ᵏ − q| it says
+  3^(−k/4) / (K · 12^(5/4)) ≤ T^(5/4).
+The fourth power removes the fractional exponents: 3^(−k) ≤ K⁴ 12⁵ T⁵.
+
+Now suppose T ≤ (3/4)ᵏ for some integer q (source lines 15–25). Then
+1 ≤ K⁴ 12⁵ (3 · (3/4)⁵)ᵏ, and 3 · (3/4)⁵ = 729/1024 is less than 1. So the assumption gives
+  (1024/729)ᵏ ≤ K⁴ 12⁵
+(lines 26–33), which is false for large k. In other words, abc at ε = 1/4 keeps T above a
+constant times 3^(−k/5), and 3^(−1/5) ≈ 0.803 is larger than 3/4.
+
+The first theorem states the condition on k explicitly: k ≥ 1 and K⁴ 12⁵ < (1024/729)ᵏ. With
+K = 1 the second inequality would hold from k = 37 on. P.M75014 uses this version for its
+bound with an explicit K. The second theorem only needs that some k₀ satisfies the condition.
+It takes k₀ + 1 as the threshold, which also gives k ≥ 1 (lines 35–39). The threshold does not
+depend on q.
+
+The number 3/4 is the one needed for the remainder of 3ᵏ modulo 2ᵏ, see P.M68909.
 -/
 
 module
