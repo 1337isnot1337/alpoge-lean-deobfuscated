@@ -31,7 +31,7 @@ variable (G : ℕ → ℕ)
 def ScalarExtensionEquiv : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (τ' : Type) [Fintype τ'] (y' : τ' → E.K) (x : E.K),
   Fintype.card τ' = Fintype.card E.τ → E.StructuralData g y' → AlgOfSize2 g E.y x → AlgOfSize2 (G g) y' x
 
-def SmallHeightExistence : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (γ κ μ : Type) [Fintype γ] [Fintype κ] [Fintype μ]
+def BoundedCommonDenominatorSpanStatement : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (γ κ μ : Type) [Fintype γ] [Fintype κ] [Fintype μ]
   (w : γ → E.K) (e : κ → E.K) (v : μ → E.K), (∀ i, E.y i ∈ gen w) → E.StructuralData g w → E.StructuralData g e → Fintype.card μ ≤ g →
   (∀ m, AlgOfSize2 g E.y (v m) ∧ v m ∈ Submodule.span (gen w) (Set.range e)) →
     ∃ (Q : MvPolynomial γ ℤ) (P : μ → κ → MvPolynomial γ ℤ), Bounded2 (G g) Q ∧ (∀ m k, Bounded2 (G g) (P m k)) ∧
@@ -39,14 +39,14 @@ def SmallHeightExistence : Prop := ∀ (E : IndependentParameterField) (g : ℕ)
 
 end
 
-def ChangeOfTranscendenceBasis : Prop := ∀ G, HasTranscendenceBound G → ScalarExtensionEquiv fun g => G (g + 1)
+def ScalarExtensionEquivOfTranscendenceBound : Prop := ∀ G, HasTranscendenceBound G → ScalarExtensionEquiv fun g => G (g + 1)
 
-def SmallHeightExistenceStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → ∀ G, Good G → SpanBoundOverParameterExtension G → Quot G → SmallHeightExistence G^[4]
+def SmallHeightExistenceStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → ∀ G, Good G → SpanBoundOverParameterExtension G → Quot G → BoundedCommonDenominatorSpanStatement G^[4]
 
 def SpanBoundStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → IndependentParameterSelection → CoordinateRelationIffCoeffRelations → ∀ G, Good G →
-  ScalarExtensionEquiv (fun g => G (g + 1)) → SmallHeightExistence G^[4] → IndependentSectionsOfPeriodBounds G → CramerQuotientBound G → Span G^[10]
+  ScalarExtensionEquiv (fun g => G (g + 1)) → BoundedCommonDenominatorSpanStatement G^[4] → IndependentSectionsOfPeriodBounds G → CramerQuotientBound G → Span G^[10]
 
-def GridExtensionOfVanishingStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → IndependentParameterSelection → CoordinateRelationIffCoeffRelations → ChangeOfTranscendenceBasis →
+def GridExtensionOfVanishingStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → IndependentParameterSelection → CoordinateRelationIffCoeffRelations → ScalarExtensionEquivOfTranscendenceBound →
   SmallHeightExistenceStep → SpanBoundStep → SpanOfLiftAndSizeBounds
 
 end ArithmeticCore.V.Vojta.Size2

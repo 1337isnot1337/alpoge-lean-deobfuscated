@@ -10,3 +10,5 @@ project-02	P.M14599	P.GeometricBounds.P.PointedDifferentialStatements	-	-
 project-02	P.M74981	P.GeometricBounds.P.PointedReductionHeightStatements	-	-
 project-02 project-03 project-04 project-08	P.M84763	P.GeometricBounds.R.RootDifferenceHeightStatements	-	-
 project-02	P.M18744	P.GeometricBounds.S.SharpnessStatements	-	-
+project-02 project-04	P.M94074	P.GeometricBounds.S.SuperellipticHeightStatements	-	-
+project-02 project-04	P.M02339	P.GeometricBounds.U.UniformExplicitBoundStatements	-	-

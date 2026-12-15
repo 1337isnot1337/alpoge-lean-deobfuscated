@@ -62,7 +62,7 @@ private lemma place_aeval_eq_one_of_eval_ne_zero {Ω : Type} [Field Ω] [Algebra
 variable {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K δ Λ) (i : K →+* AlgNumbers)
   {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) (y : Ω)
 
-theorem BoundedMonicModel.iterated_quotient_is_integral (hModel4 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hN : poleClearingNumeratorBound)
+theorem BoundedMonicModel.iterated_quotient_is_integral (hModel4 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hN : IteratedDerivativeNumeratorBound)
     (hg : M.PresentsFunctionField i C y) {A : (𝓞 K)[X][X]} {L : ℝ} (hA : HasBivariateSizeBound A (2 * δ ^ 3) L) :
     IsIntegral (Algebra.adjoin AlgNumbers {C.t})
       (C.iteratedWeightedDerivative (evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.R)) δ (2 * δ ^ 4)

@@ -117,7 +117,7 @@ def ExistsBoundedModelWithHeightControl : Prop := ∀ (δ : ℕ) (K : Type) [Fie
         ∃ t₀ y₀ : K, evalBivariate (RingHom.id K) t₀ y₀ M.g = 0 ∧ StatementData.ht (P j) ≤
             (δ + 2) ^ 6 * (H + 1 + StatementData.ht t₀)
 
-def poleClearingNumeratorBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ L : ℝ) (M : BoundedMonicModel K δ Λ)
+def IteratedDerivativeNumeratorBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ L : ℝ) (M : BoundedMonicModel K δ Λ)
     (i : K →+* AlgNumbers)
   (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) (y : Ω) (A : (𝓞 K)[X][X]), M.PresentsFunctionField i C y →
     HasBivariateSizeBound A (2 * δ ^ 3) L → ∃ A' : (𝓞 K)[X][X], HasBivariateSizeBound A' (14 * δ ^ 8) (L + (δ + 2) ^ 10 * (Λ + 1)) ∧
@@ -125,16 +125,16 @@ def poleClearingNumeratorBound : Prop := ∀ (K : Type) [Field K] [NumberField K
       C.iteratedWeightedDerivative (ev (.C M.R)) δ (2 * δ ^ 4) (ev A / ev (.C M.Δ)) =
           ev A' / ev (.C M.Δ) ^ (2 * δ ^ 5 + 1)
 
-def boundedAdaptedGenerator : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ : ℝ) (M : BoundedMonicModel K δ Λ)
+def BoundedAdaptedGeneratorExists : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ : ℝ) (M : BoundedMonicModel K δ Λ)
     (i : K →+* AlgNumbers)
   (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) (y : Ω), M.PresentsFunctionField i C y →
     ∃ A : (𝓞 K)[X][X], HasBivariateSizeBound A (14 * δ ^ 8) ((δ + 2) ^ 12 * (Λ + 1)) ∧
       let ev := evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y
       C.isAdaptedGenerator (ev A / ev (.C M.Δ) ^ (2 * δ ^ 5 + 1))
-def adaptedGeneratorReduction : Prop := finitePlaceAndIntegralityBounds → localDerivativeEstimate → poleClearingOperatorBounds → ramifiedPlaceUniformizerBound → poleClearingNumeratorBound →
-    boundedAdaptedGenerator
+def adaptedGeneratorReduction : Prop := finitePlaceAndIntegralityBounds → localDerivativeEstimate → poleClearingOperatorBounds → ramifiedPlaceUniformizerBound → IteratedDerivativeNumeratorBound →
+    BoundedAdaptedGeneratorExists
 
-def integralElementEquationBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ m n : ℕ) (Λ L : ℝ)
+def IntegralQuotientEquationBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ m n : ℕ) (Λ L : ℝ)
     (M : BoundedMonicModel K δ Λ)
   (i : K →+* AlgNumbers) (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) (y : Ω) (A : (𝓞 K)[X][X]),
       M.PresentsFunctionField i C y →
@@ -147,7 +147,7 @@ def integralElementEquationBound : Prop := ∀ (K : Type) [Field K] [NumberField
       ∀ t₀ y₀ : K, evalBivariate (RingHom.id K) t₀ y₀ M.g = 0 →
         StatementData.ht t₀ ≤ Λ + 1 ∨ ∃ s₀ : K, G.eval₂ (MvPolynomial.eval ![1, t₀]) s₀ = 0
 
-def boundedPolynomialDataReduction : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
+def BoundedWeightedModelReduction : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
     (G : MvPolynomial (Fin 2) K)
   (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ N ≤ δ, ∃ (G' : (hFLe3 K)[X]) (α β : K) (lam : hFLe3 K), Data2 (28 * δ ^ 9) N G' α β lam ∧
@@ -157,6 +157,6 @@ def boundedPolynomialDataReduction : Prop := ∀ (δ : ℕ) (K : Type) [Field K]
         ∃ s t : K, G'.eval₂ (MvPolynomial.eval ![1, t]) s = 0 ∧ StatementData.ht (P j) ≤
             (δ + 2) ^ 6 * (H + 1 + StatementData.ht t)
 def polynomialDataFromModelBounds : Prop :=
-  ExistsBoundedModelWithHeightControl → ramifiedPlaceUniformizerBound → boundedAdaptedGenerator → integralElementEquationBound → shiftedNormDenominatorBound → dataFromNormDenominatorBound → boundedPolynomialDataReduction
+  ExistsBoundedModelWithHeightControl → ramifiedPlaceUniformizerBound → BoundedAdaptedGeneratorExists → IntegralQuotientEquationBound → shiftedNormDenominatorBound → dataFromNormDenominatorBound → BoundedWeightedModelReduction
 
 end ArithBounds.FunctionFieldReduction

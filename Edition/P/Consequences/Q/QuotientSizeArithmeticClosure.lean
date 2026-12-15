@@ -19,28 +19,28 @@ section Laws
 variable {σ : Type} {g g' : ℕ} {P Q : MvPolynomial σ ℤ}
 
 private theorem bounded_mono (h : g ≤ g') (hP : Bounded2 g P) : Bounded2 g' P :=
-  (polynomial_bound_properties_hold σ σ g g' P P).1 h hP
+  (polynomial_bound_properties2 σ σ g g' P P).1 h hP
 
 private theorem bounded_zero : Bounded2 g (0 : MvPolynomial σ ℤ) :=
-  (polynomial_bound_properties_hold σ σ g g 0 0).2.1
+  (polynomial_bound_properties2 σ σ g g 0 0).2.1
 
 private theorem bounded_C_of_nat_abs_le (m : ℤ) (hm : m.natAbs ≤ 2 ^ g) : Bounded2 g (C m : MvPolynomial σ ℤ) :=
-  (polynomial_bound_properties_hold σ σ g g 0 0).2.2.2.1 m hm
+  (polynomial_bound_properties2 σ σ g g 0 0).2.2.2.1 m hm
 
 private theorem bounded_one : Bounded2 g (1 : MvPolynomial σ ℤ) := by
   simpa using bounded_C_of_nat_abs_le (σ := σ) (g := g) 1 Nat.one_le_two_pow
 
 private theorem bounded_neg2 (hP : Bounded2 g P) : Bounded2 g (-P) :=
-  (polynomial_bound_properties_hold σ σ g g P P).2.2.2.2.1 hP
+  (polynomial_bound_properties2 σ σ g g P P).2.2.2.2.1 hP
 
 private theorem bounded_add2 (hP : Bounded2 g P) (hQ : Bounded2 g Q) : Bounded2 (g + 1) (P + Q) :=
-  (polynomial_bound_properties_hold σ σ g g P Q).2.2.2.2.2.1 hP hQ
+  (polynomial_bound_properties2 σ σ g g P Q).2.2.2.2.2.1 hP hQ
 
 private theorem bounded_mul9 (hP : Bounded2 g P) (hQ : Bounded2 g' Q) : Bounded2 (g + g') (P * Q) :=
-  (polynomial_bound_properties_hold σ σ g g' P Q).2.2.2.2.2.2.1 hP hQ
+  (polynomial_bound_properties2 σ σ g g' P Q).2.2.2.2.2.2.1 hP hQ
 
 private theorem support_card_le_two_pow_of_bounded2 (hP : Bounded2 g P) : P.support.card ≤ 2 ^ g :=
-  (polynomial_bound_properties_hold σ σ g g P P).2.2.2.2.2.2.2.2.2.2.1 hP
+  (polynomial_bound_properties2 σ σ g g P P).2.2.2.2.2.2.2.2.2.2.1 hP
 
 end Laws
 

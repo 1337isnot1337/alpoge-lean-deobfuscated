@@ -79,7 +79,7 @@ private theorem exists_dual_derivations_of_regular [Fintype ι] [DecidableEq ι]
   rw [← this]
   simp [hj, pderiv_map, M, aeval_def, algebraMap_int_eq, mul_comm]
 
-private theorem coeff_kill_compl {σ τ R : Type*} [CommSemiring R] {f : σ → τ}
+private theorem coeff_kill_compl_eq_coeff_map_domain {σ τ R : Type*} [CommSemiring R] {f : σ → τ}
     (hf : Function.Injective f) (P : MvPolynomial τ R) (r : σ →₀ ℕ) :
     (killCompl hf P).coeff r = P.coeff (r.mapDomain f) := by
   classical
@@ -105,7 +105,7 @@ private theorem kill_compl_pderiv_div_monomial {σ τ : Type*} {f : σ → τ}
     killCompl hf ((pderiv o P).divMonomial γ) =
       C ((γ o + 1 : ℕ) : ℤ) * killCompl hf (P.divMonomial (γ + Finsupp.single o 1)) := by
   ext r
-  rw [coeff_C_mul, coeff_kill_compl, coeff_kill_compl, coeff_divMonomial, coeff_divMonomial,
+  rw [coeff_C_mul, coeff_kill_compl_eq_coeff_map_domain, coeff_kill_compl_eq_coeff_map_domain, coeff_divMonomial, coeff_divMonomial,
     coeff_pderiv]
   simp [Finsupp.mapDomain_of_notMem_range _ _ ho, add_right_comm, mul_comm]
 
@@ -205,7 +205,7 @@ private theorem pderiv_mem_complement_ideal {T : Finset ι} {o : Option ι}
     exact add_mem (Ideal.mul_mem_left _ _ ih) (Ideal.mul_mem_right _ _ hb)
 
 variable (F) in
-private noncomputable def witt_filtration_criterion [DecidableEq ι] (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ)
+private noncomputable def liftSubstitutionHom [DecidableEq ι] (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ)
     (h : MvPolynomial ι ℤ) : MvPolynomial (Option ι) ℤ →+* MvPolynomial ι F :=
   (map (Int.castRingHom F)).comp
     (aeval fun o : Option ι => o.elim h fun i => if i ∈ T then X i else ρ i).toRingHom
@@ -213,12 +213,12 @@ private noncomputable def witt_filtration_criterion [DecidableEq ι] (T : Finset
 private theorem substitution_mem_eval_ker_pow [DecidableEq ι] {T : Finset ι} {ρ : ι → MvPolynomial ι ℤ}
     {x : ι → F} (hρ : ∀ i ∉ T, aeval x (ρ i) = 0) (h : MvPolynomial ι ℤ)
     {Q : MvPolynomial (Option ι) ℤ} {k : ℕ} (hQ : Q ∈ complementVariableIdeal T ^ k) :
-    witt_filtration_criterion F T ρ h Q ∈ RingHom.ker (eval x) ^ k := by
-  have hle : (complementVariableIdeal T).map (witt_filtration_criterion F T ρ h) ≤ RingHom.ker (eval x) := by
+    liftSubstitutionHom F T ρ h Q ∈ RingHom.ker (eval x) ^ k := by
+  have hle : (complementVariableIdeal T).map (liftSubstitutionHom F T ρ h) ≤ RingHom.ker (eval x) := by
     rw [Ideal.map_le_iff_le_comap, complementVariableIdeal, Ideal.span_le]
     rintro _ ⟨o, ho, rfl⟩
     obtain ⟨i, hi, rfl⟩ := exists_some_of_not_mem_option_range ho
-    simpa [witt_filtration_criterion, hi, aeval_def, algebraMap_int_eq] using hρ i hi
+    simpa [liftSubstitutionHom, hi, aeval_def, algebraMap_int_eq] using hρ i hi
   refine Ideal.pow_right_mono hle k ?_
   rw [← Ideal.map_pow]
   exact Ideal.mem_map_of_mem _ hQ
@@ -226,11 +226,11 @@ private theorem substitution_mem_eval_ker_pow [DecidableEq ι] {T : Finset ι} {
 private theorem eval_substitution_eq_aeval_kill_compl [DecidableEq ι] {T : Finset ι} {ρ : ι → MvPolynomial ι ℤ}
     {x : ι → F} (hρ : ∀ i ∉ T, aeval x (ρ i) = 0) (h : MvPolynomial ι ℤ)
     (Q : MvPolynomial (Option ι) ℤ) :
-    eval x (witt_filtration_criterion F T ρ h Q) = aeval (fun o : Option T => o.elim (aeval x h) fun t => x t)
+    eval x (liftSubstitutionHom F T ρ h Q) = aeval (fun o : Option T => o.elim (aeval x h) fun t => x t)
       (killCompl (Option.map_injective Subtype.val_injective) Q) := by
   have hf : Function.Injective (Option.map (Subtype.val : T → ι)) :=
     Option.map_injective Subtype.val_injective
-  suffices (eval x).comp (witt_filtration_criterion F T ρ h) =
+  suffices (eval x).comp (liftSubstitutionHom F T ρ h) =
       (aeval fun o : Option T => o.elim (aeval x h) fun t => x t).toRingHom.comp
         (killCompl hf).toRingHom from congr($this Q)
   refine MvPolynomial.ringHom_ext (fun a => ?_) fun o => ?_
@@ -238,18 +238,18 @@ private theorem eval_substitution_eq_aeval_kill_compl [DecidableEq ι] {T : Fins
   rcases o with _ | i
   · have := killCompl_rename_app hf (X none : MvPolynomial (Option T) ℤ)
     simp only [rename_X, Option.map_none] at this
-    simp [witt_filtration_criterion, this, aeval_def, algebraMap_int_eq]
+    simp [liftSubstitutionHom, this, aeval_def, algebraMap_int_eq]
   · by_cases hi : i ∈ T
     · have := killCompl_rename_app hf (X (some ⟨i, hi⟩) : MvPolynomial (Option T) ℤ)
       simp only [rename_X, Option.map_some] at this
-      simp [witt_filtration_criterion, hi, this]
+      simp [liftSubstitutionHom, hi, this]
     · have : killCompl hf (X (some i) : MvPolynomial (Option ι) ℤ) = 0 := by
         refine killCompl_monomial_eq_zero_of_notMem_range hf 1 (a := some i) (by simp) ?_
         rintro ⟨_ | ⟨t, ht⟩, hto⟩
         · cases hto
         · cases hto
           exact hi ht
-      simpa [witt_filtration_criterion, hi, this, aeval_def, algebraMap_int_eq] using hρ i hi
+      simpa [liftSubstitutionHom, hi, this, aeval_def, algebraMap_int_eq] using hρ i hi
 
 private theorem iterated_pderiv_vanishes_at_point [Finite ι] [DecidableEq ι] {T : Finset ι}
     {ρ : ι → MvPolynomial ι ℤ} {x : ι → F} (hρ : ∀ i ∉ T, aeval x (ρ i) = 0)
@@ -258,7 +258,7 @@ private theorem iterated_pderiv_vanishes_at_point [Finite ι] [DecidableEq ι] {
       eval x (D j (map (Int.castRingHom F) (ρ i))) = if i = j then 1 else 0)
     (l : List (Option ι)) (hl : ∀ o ∈ l, o ∉ Set.range (Option.map (Subtype.val : T → ι)))
     (Q : MvPolynomial (Option ι) ℤ) (hQ : Q ∈ complementVariableIdeal T ^ l.length)
-    (hQx : witt_filtration_criterion F T ρ h Q ∈ RingHom.ker (eval x) ^ (l.length + 1)) :
+    (hQx : liftSubstitutionHom F T ρ h Q ∈ RingHom.ker (eval x) ^ (l.length + 1)) :
     aeval (fun o : Option T => o.elim (aeval x h) fun t => x t)
       (killCompl (Option.map_injective Subtype.val_injective)
         (l.foldl (fun q o => pderiv o q) Q)) = 0 := by
@@ -273,7 +273,7 @@ private theorem iterated_pderiv_vanishes_at_point [Finite ι] [DecidableEq ι] {
     refine ih (fun o' ho' => hl o' (List.mem_cons_of_mem _ ho')) _ ?_ ?_
     · simpa using derivation_ideal_pow_succ_mem (pderiv (some j)) (K := ⊤)
         (fun _ _ => Submodule.mem_top) _ _ hQ
-    set Φ := witt_filtration_criterion F T ρ h
+    set Φ := liftSubstitutionHom F T ρ h
     have hDAux7 := derivation_ideal_pow_succ_mem (D j) (K := ⊤) (fun _ _ => Submodule.mem_top) _ _ hQx
     rw [Ideal.mul_top, derivation_int_polynomial_chain_rule] at hDAux7
     have key : Φ (pderiv (some j) Q) = ∑ o', Φ (pderiv o' Q) * D j (Φ (X o')) -
@@ -291,9 +291,9 @@ private theorem iterated_pderiv_vanishes_at_point [Finite ι] [DecidableEq ι] {
     · simpa using derivation_ideal_pow_succ_mem (pderiv (some i)) (K := ⊤)
         (fun _ _ => Submodule.mem_top) _ _ hQ
     rw [RingHom.mem_ker, map_sub]
-    simp [Φ, witt_filtration_criterion, hi, hD i hi j hj]
+    simp [Φ, liftSubstitutionHom, hi, hD i hi j hj]
 
-theorem homogeneousLiftFromLevelZero : AlgebraicSizeOfRegularRelation := by
+theorem base_homogeneous_lift_extraction : AlgebraicSizeOfRegularRelation := by
   intro ι F _ _ _ _ T ρ x h g hx hW
   obtain ⟨W, hWNeZero, hFrame, hWx⟩ := hW
   obtain ⟨D, hD⟩ := exists_dual_derivations_of_regular T ρ x hx
@@ -313,11 +313,11 @@ theorem homogeneousLiftFromLevelZero : AlgebraicSizeOfRegularRelation := by
     have := monomial_mem_variable_ideal_pow (S := (Set.range (Option.map (Subtype.val : T → ι)))ᶜ)
       (Finsupp.toMultiset (complementExponents T s)) fun _ => not_mem_range_of_mem_complement
     rwa [Finsupp.toMultiset_toFinsupp] at this
-  have hPhiAux11 : witt_filtration_criterion F T ρ h W = 0 := by
+  have hPhiAux11 : liftSubstitutionHom F T ρ h W = 0 := by
     have : (aeval fun o : Option ι => o.elim h fun i => if i ∈ T then X i else ρ i) W = 0 := by
       convert hWx using 3 <;>
         exact Algebra.algebra_ext _ _ fun r => by rw [eq_intCast, eq_intCast]
-    simp only [witt_filtration_criterion, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, this,
+    simp only [liftSubstitutionHom, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, this,
       map_zero]
   have hEvalZero := iterated_pderiv_vanishes_at_point hx.1 h hD l hl W hWMem2
     (by rw [hPhiAux11]; exact zero_mem _)
@@ -327,13 +327,13 @@ theorem homogeneousLiftFromLevelZero : AlgebraicSizeOfRegularRelation := by
   refine ⟨killCompl hf (W.divMonomial (complementExponents T s₀)), fun h0 => ?_, ?_, by simpa [hc] using hEvalZero⟩
   · have := congr_arg (fun P : MvPolynomial (Option T) ℤ =>
       P.coeff ((retainedExponents T s₀).comapDomain _ hf.injOn)) h0
-    simp only [coeff_kill_compl, coeff_divMonomial,
+    simp only [coeff_kill_compl_eq_coeff_map_domain, coeff_divMonomial,
       Finsupp.mapDomain_comapDomain _ hf _ (retained_support_subset_range T s₀), add_comm (complementExponents T s₀),
       retained_add_complement_exponents] at this
     exact mem_support_iff.mp hs₀ (by simpa using this)
   refine bounded_of_coeff_embedding hFrame _ (fun r => complementExponents T s₀ + r.mapDomain _)
     (fun r₁ r₂ hr => Finsupp.mapDomain_injective hf (add_left_cancel hr))
-    (fun r => by rw [coeff_kill_compl, coeff_divMonomial]) fun r => ?_
+    (fun r => by rw [coeff_kill_compl_eq_coeff_map_domain, coeff_divMonomial]) fun r => ?_
   rw [Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl,
     Finsupp.sum_mapDomain_index (fun _ => rfl) fun _ _ _ => rfl]
   exact Nat.le_add_left _ _

@@ -58,7 +58,7 @@ open ParameterizedMinimalCountReduction in
 theorem parameterized_minimal_count_reduction : ParameterizedMinimalCountReduction := by
   intro hMainBound hLAuxiliary hMReal hBoundAux n c g π J hIndexJ m T hm hCardSmall hT
   classical
-  rw [reductionConstant] at hIndexJ
+  rw [generatorCountThreshold] at hIndexJ
   have he : (n + 4) ^ 2 + 3 ≤ (n + 4) ^ 4 ∧ (n + 1) * (n + 2) * 2 ≤ (n + 4) ^ 4 := by
     have h : 4 ^ 2 ≤ (n + 4) ^ 2 := Nat.pow_le_pow_left (by omega) 2
     have h' : (n + 1) * (n + 2) ≤ (n + 4) ^ 2 := by nlinarith

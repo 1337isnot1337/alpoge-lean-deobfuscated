@@ -186,7 +186,7 @@ private theorem log_house_le_norm_height_factor {x L : ℝ} (a N d : ℕ) (hL : 
 theorem adjoin_root_norm_coeff_log_house_le :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (G H : (MvPolynomial (Fin 2) (𝓞 F))[X]) (L : ℝ), 0 ≤ L →
-      RingAdmissible a N G → H.natDegree ≤ N →
+      WeightedMonicFormOverRing a N G → H.natDegree ≤ N →
       (∀ i, (H.coeff i).totalDegree ≤ a * N) →
       (∀ i m, Real.log (max 1 (house (((G.coeff i).coeff m : 𝓞 F) : F))) ≤ L) →
       (∀ i m, Real.log (max 1 (house (((H.coeff i).coeff m : 𝓞 F) : F))) ≤ L) →

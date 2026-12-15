@@ -99,7 +99,7 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
   classical
   cases d with
   | zero =>
-    have hS : {K : Subfields2 | finrank ℚ K.1 = 0 ∧ (discr K.1).natAbs ≤ M ∧
+    have hS : {K : EmbeddedNumberField | finrank ℚ K.1 = 0 ∧ (discr K.1).natAbs ≤ M ∧
         ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m} = ∅ := by
       ext K
       simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
@@ -156,9 +156,9 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
       have h2 : Real.exp (Real.log M) = M := Real.exp_log hMPos
       have h3 : Real.exp (Real.log M) ≤ Real.exp J := Real.exp_le_exp.mpr (by linarith)
       linarith
-    set P : Subfields2 → Prop := fun K => finrank ℚ K.1 = n + 1 ∧ (discr K.1).natAbs ≤ M ∧
+    set P : EmbeddedNumberField → Prop := fun K => finrank ℚ K.1 = n + 1 ∧ (discr K.1).natAbs ≤ M ∧
       ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m with hP
-    have hgen : ∀ K : Subfields2, P K → ∃ α : (Fin (n + 1) → Fin (n + 1)) → K.1,
+    have hgen : ∀ K : EmbeddedNumberField, P K → ∃ α : (Fin (n + 1) → Fin (n + 1)) → K.1,
         IntermediateField.adjoin ℚ (Set.range α) = ⊤ ∧ ∀ π, α π = 0 ∨
           ∃ z, FieldCounting.MinimalConjugateVector m π z ∧ ‖z‖ ≤ Real.exp ((2 : ℝ) ^ (g + 4) ^ 2 * J) ∧
             z 0 = FieldCounting.FieldEmbeddings.restrict2 K (α π) := by
@@ -185,7 +185,7 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
               mul_le_mul_of_nonneg_right hCastCodingSumLe (by linarith)
           _ ≤ (2 : ℝ) ^ (g + 4) ^ 2 * J := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     choose α hAdjoinTop3 hGeneratorSpec3 using hgen
-    let γ : Subfields2 → (Fin (n + 1) → Fin (n + 1)) → ℂ := fun K π =>
+    let γ : EmbeddedNumberField → (Fin (n + 1) → Fin (n + 1)) → ℂ := fun K π =>
       if h : P K then FieldCounting.FieldEmbeddings.restrict2 K (α K h π) else 0
     have hinj : Set.InjOn γ {K | P K} := by
       intro K₁ h₁ K₂ h₂ hg
@@ -203,7 +203,7 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
       rw [FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₁ _ (hAdjoinTop3 K₁ h₁'),
           FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₂ _ (hAdjoinTop3 K₂ h₂'), hAlphaFunctionsEq]
     set E : ℝ := Real.exp (J / (2 : ℝ) ^ (g + 4) ^ 2) with hE
-    have hbound : ∀ t : Finset Subfields2, ↑t ⊆ {K | P K} → (t.card : ℝ) ≤ (E + 1) ^ N := by
+    have hbound : ∀ t : Finset EmbeddedNumberField, ↑t ⊆ {K | P K} → (t.card : ℝ) ≤ (E + 1) ^ N := by
       intro t ht
       let T : (Fin (n + 1) → Fin (n + 1)) → Finset ℂ := fun π => (t.image fun K => γ K π).erase 0
       have hT : ∀ π, ((T π).card : ℝ) ≤ E := by

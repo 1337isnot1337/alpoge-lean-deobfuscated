@@ -23,7 +23,7 @@ def isInertial {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞
     (σ : L ≃ₐ[ℚ] L) : Prop :=
   ∀ x : 𝓞 L, w.valuation L (σ x - x) < 1
 
-def isLocalPower {K : Type} [Field K] [NumberField K] (m l : ℕ) (z : K) : Prop :=
+def HasPowerValuationsAwayFrom {K : Type} [Field K] [NumberField K] (m l : ℕ) (z : K) : Prop :=
   ∀ w : HeightOneSpectrum (𝓞 K), (m : 𝓞 K) ∉ w.asIdeal → ∃ y : K, w.valuation K z =
       w.valuation K y ^ l
 
@@ -35,25 +35,25 @@ def ramifiedHasInertia : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Fie
   (w : HeightOneSpectrum (𝓞 L)) (p : ℕ), Nonempty (K →ₐ[ℚ] L) → p.Prime → (p : 𝓞 L) ∈ w.asIdeal →
     (p : ℤ) ∣ discr K → ∃ σ, isInertial w σ ∧ embeddingIndex K σ ≠ 0
 
-def inertiaIndexDvdDiscr : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
+def InertiaIndexPowerDvdDiscriminant : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
     [IsGalois ℚ L]
   (w : HeightOneSpectrum (𝓞 L)) (p : ℕ) (σ : L ≃ₐ[ℚ] L), p.Prime → (p : 𝓞 L) ∈ w.asIdeal →
     isInertial w σ → (p : ℤ) ^ embeddingIndex K σ ∣ discr K
 
-def indexDvdDiscr : Prop := ∀ (K : Subfields2) (p : ℕ), p.Prime → (p : ℤ) ∣ discr K.1 →
+def RamifiedPrimeHasIndexPowerDivisor : Prop := ∀ (K : EmbeddedNumberField) (p : ℕ), p.Prime → (p : ℤ) ∣ discr K.1 →
   ∃ σ, index K σ ≠ 0 ∧ (p : ℤ) ^ index K σ ∣ discr K.1
 
 def kummerDiscrPrimes : Prop := ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M]
     [Algebra K M]
   (m l p : ℕ) (z : K) (θ : M), z ≠ 0 → θ ^ l = algebraMap K M z →
-    IntermediateField.adjoin K {θ} = ⊤ → isLocalPower m l z → p.Prime → (p : ℤ) ∣ discr M →
+    IntermediateField.adjoin K {θ} = ⊤ → HasPowerValuationsAwayFrom m l z → p.Prime → (p : ℤ) ∣ discr M →
         p ∣ l * m ∨ (p : ℤ) ∣ discr K
 
-def kummerCountBound : Prop := ∀ (K M ι : Type) [Field K] [CharZero K] [Field M] [Algebra K M]
+def RadicalClassesPerExtensionBound : Prop := ∀ (K M ι : Type) [Field K] [CharZero K] [Field M] [Algebra K M]
     [FiniteDimensional K M]
   [Fintype ι] (l : ℕ) (θ : ι → M), 0 < l → (∀ i, θ i ≠ 0 ∧ θ i ^ l ∈ (algebraMap K M).range) →
     (∀ i j, θ i / θ j ∈ (algebraMap K M).range → i = j) → Fintype.card ι ≤ l ^ finrank K M
 
-def inertiaImpliesIndex : Prop := ramifiedHasInertia → inertiaIndexDvdDiscr → indexDvdDiscr
+def IndexPowerDivisibilityFromInertia : Prop := ramifiedHasInertia → InertiaIndexPowerDvdDiscriminant → RamifiedPrimeHasIndexPowerDivisor
 
 end ArithBounds.FieldCounting.DiscriminantTools

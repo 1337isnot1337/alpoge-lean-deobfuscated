@@ -30,7 +30,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_primePower_withinBounds (n 
     withinBounds ((p.1 : ℕ) ^ n) s.lam s.etaOfScale (2 * s.J⁻¹ ^ 4) (20 * s.lam)⁻¹ s.t := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_entropy_error_le 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.canTransfer.eventually_le_log (n * (C₀ + 1)) (ArithmeticCore.canTransfer.n_mul_succ_le_T n C₀),
+    ArithmeticCore.canTransfer.eventually_le_log (n * (C₀ + 1)) (ArithmeticCore.canTransfer.n_mul_c_add_one_le_t n C₀),
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_lambda 80 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_J 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with

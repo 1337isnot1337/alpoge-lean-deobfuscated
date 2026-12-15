@@ -12,9 +12,9 @@ namespace ArithmeticCore.EffectiveMordell2
 open NumberField Polynomial D
 
 def baseSupplementStatement : Prop := ∀ a N d : ℕ,
-  ControlledApproximation.CurvePointHeightBound a N d ((15 * a * N * d : ℝ) ^ (16 * 10 ^ 7 * d)) ((15 * a * N * d : ℝ) ^ (31 * 10 ^ 14 * d))
+  ControlledApproximation.WeightedParameterHeightBound a N d ((15 * a * N * d : ℝ) ^ (16 * 10 ^ 7 * d)) ((15 * a * N * d : ℝ) ^ (31 * 10 ^ 14 * d))
 
-def sourceSuperelliptic : Prop := ∀ N m d : ℕ, sourceSuperellipticCondition N m →
+def sourceSuperelliptic : Prop := ∀ N m d : ℕ, SuperellipticDegreeCondition N m →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ f : F[X], Squarefree f → f.natDegree = m → ∀ s t : F, s ^ N = f.eval t →
       StatementData.ht t ≤ (15 * (m + 1) * d : ℝ) ^ (2 * 10 ^ 8 * d) * (1 + sourceHU f + Real.log |(discr F : ℝ)|) +

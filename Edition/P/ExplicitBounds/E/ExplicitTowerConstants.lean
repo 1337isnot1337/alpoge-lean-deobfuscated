@@ -12,20 +12,20 @@ section
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
 open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity _root_.StatementData ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 CountingFieldsBounds2.FieldCountReductions
 
-def fiveExponentialsConstant2 (d g : ℕ) : ℕ := expTower 5 (2 ^ (7 * (d + 4) ^ 4) * (g + 1) ^ 6)
+def fiveLevelFieldCountConstant (d g : ℕ) : ℕ := expTower 5 (2 ^ (7 * (d + 4) ^ 4) * (g + 1) ^ 6)
 
-def CountsFiveExponentials2 : Prop := UnramifiedOutsideWith2 fiveExponentialsConstant2 ∧
-  DiscriminantMultiplicityWith2 fiveExponentialsConstant2 ∧ NearlyLinearWith2 fiveExponentialsConstant2 ∧ MalleUpperWith2 fiveExponentialsConstant2 ∧
-      ClassGroupTorsionWith2 fun d l g => fiveExponentialsConstant2 ((d + 1) * l) g
+def FiveLevelFieldAndTorsionBounds : Prop := UnramifiedOutsideWith2 fiveLevelFieldCountConstant ∧
+  DiscriminantMultiplicityWith2 fiveLevelFieldCountConstant ∧ NearlyLinearWith2 fiveLevelFieldCountConstant ∧ MalleUpperWith2 fiveLevelFieldCountConstant ∧
+      ClassGroupTorsionWith2 fun d l g => fiveLevelFieldCountConstant ((d + 1) * l) g
 
-def reductionConstant (n c g : ℕ) : ℕ := expTower 4 (10 ^ 7 * (2 ^ (n + 4) ^ 4 * (c + g + 1)) ^ 6)
+def generatorCountThreshold (n c g : ℕ) : ℕ := expTower 4 (10 ^ 7 * (2 ^ (n + 4) ^ 4 * (c + g + 1)) ^ 6)
 
 def ParameterizedMinimalCountReduction : Prop :=
   MinimalPolynomialCoefficientBound → LinearFormDerivativeControl → MinimalPolynomialRigidity → RigidIntegerPointCount →
-      FieldCountReductions.BoundedGeneratorCount reductionConstant
+      FieldCountReductions.BoundedGeneratorCount generatorCountThreshold
 
 def FiveExponentialComparisons : Prop := (∀ d g, supportCountConstant (FieldCountReductions.recursiveCountingConstant FieldCountReductions.generatorHeightExponent
-    reductionConstant) d g ≤
-  fiveExponentialsConstant2 d g) ∧ ∀ d l g, localPowerCountConstant fiveExponentialsConstant2 d l g ≤ fiveExponentialsConstant2 ((d + 1) * l) g
+    generatorCountThreshold) d g ≤
+  fiveLevelFieldCountConstant d g) ∧ ∀ d l g, powerClassCountConstant fiveLevelFieldCountConstant d l g ≤ fiveLevelFieldCountConstant ((d + 1) * l) g
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

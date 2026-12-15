@@ -96,7 +96,7 @@ def Unramified2 : Prop := ∀ (g : ℕ) (ι F : Type) [Fintype ι] [Field F] [Ch
   (ρ : ι → MvPolynomial ι ℤ) (x : ι → F), Fintype.card ι ≤ g → (∀ i ∉ T, Bounded2 g (ρ i)) → IsRegularSystemAt T ρ x →
     ∀ l, AlgOfSize2 (G g) (fun t : T => x t) (x l)
 
-def ProjectionPreservingNormalization : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ] [Fintype ι] (c : γ → E.K) (z : ι → E.K),
+def IntegralNormalization2 : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ] [Fintype ι] (c : γ → E.K) (z : ι → E.K),
   E.StructuralData g c → E.StructuralData g z → ∃ (r : ℕ) (ℓ : Fin r → ι → ℤ), E.StructuralData (G g) (fun k => ∑ i, ℓ k i * z i) ∧
     AlgebraicIndependent (gen c) (fun k => ∑ i, ℓ k i * z i) ∧
     ∀ i, IsIntegral (Algebra.adjoin (gen c) (Set.range fun k => ∑ i, ℓ k i * z i)) (z i)
@@ -136,9 +136,9 @@ def DerivationBoundOfSimpleRelation : Prop := ∀ G G', Lift G G' → Arithmetic
 def SpecialisationOfQuotientBound : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → SpecialisationVanishingBound G'
 def PolynomialDependenceOfCount : Prop := ∀ G G', Lift G G' → Count2 G → PolynomialFamilyDependenceBound G'
 def RegularSystemBoundOfDependence : Prop := ∀ G G', Lift G G' → AlgebraicSizeOfRegularRelation → PolynomialFamilyDependenceBound G → Unramified2 G'
-def NormalizationOfRelativeRelation : Prop := ∀ G G', IteratedLift 1 G G' → ArithmeticSizeBounds G → RelativeSimpleRelationBound G → ProjectionPreservingNormalization G'
+def NormalizationOfRelativeRelation : Prop := ∀ G G', IteratedLift 1 G G' → ArithmeticSizeBounds G → RelativeSimpleRelationBound G → IntegralNormalization2 G'
 def IntegralBoundOfNormalization : Prop := ∀ G G', Lift G G' → MonicRelationDegreeBound → IndependentSectionsOfPeriodBounds G → RelativeSimpleRelationBound G → Span G →
-  ProjectionPreservingNormalization G → Integral G'
+  IntegralNormalization2 G → Integral G'
 def PrimitiveElementOfRelativeRelation : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → RelativeSimpleRelationBound G → isNormalizedIntegral G'
 
 def SizeEstimatesOfThreeJumps : Prop := ArithmeticBoundsOfLift → QuotientDetBoundsOfArithmetic → CountOfLift → TranscendenceBoundOfLift → RelativeRelationOfDependence → MonicRootBoundOfLift → ParameterQuotientOfMonicRootBound →

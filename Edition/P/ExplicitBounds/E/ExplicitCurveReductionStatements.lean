@@ -28,7 +28,7 @@ def curveRelations (G : (MvPolynomial (Fin 2) R)[X]) (m0 : R) : Fin 2 → MvPoly
 
 end
 
-structure RingAdmissible {R : Type} [CommRing R] (a N : ℕ) (G : (MvPolynomial (Fin 2) R)[X]) :
+structure WeightedMonicFormOverRing {R : Type} [CommRing R] (a N : ℕ) (G : (MvPolynomial (Fin 2) R)[X]) :
     Prop where
   monic : G.Monic
   natDegree_eq : G.natDegree = N
@@ -42,7 +42,7 @@ structure ReducedCurveData {K : Type} [Field K] (a N : ℕ) (G : (hFLe3 K)[X]) (
   lamHomogeneous : lam.IsHomogeneous (a - 1)
   irreducible : Irreducible G
   commonDivisor : ∀ h : hFLe3 K, h ∣ upper_companion G (derivative G) →
-    h ∣ upper_companion G (hFixSmul G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
+    h ∣ upper_companion G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
 
 def discriminantPower (a N : ℕ) : ℕ := 8 * a * N ^ 2
 
@@ -50,7 +50,7 @@ def witnessWeightBound (a N : ℕ) : ℕ := discriminantPower a N * (a * N + 2) 
 
 def relationWeightCutoff (a N : ℕ) : ℕ := witnessWeightBound a N + 100 * a ^ 2 * N ^ 4 + 5
 
-def heightScaleFactor (a N d : ℕ) : ℕ := 2 * (d + 1) * relationWeightCutoff a N
+def curveSelectionDegreeBound (a N d : ℕ) : ℕ := 2 * (d + 1) * relationWeightCutoff a N
 
 def fiveVariableWeights (a : ℕ) : Fin 5 → ℝ := ![1, a, 1, 1, 1]
 
@@ -63,7 +63,7 @@ def SingleWittWitnessStatement : Prop :=
   ∀ (a N p : ℕ) [Fact p.Prime], relationWeightCutoff a N < p →
   ∀ (G : (MvPolynomial (Fin 2) (WittVector p (PrimeFieldClosure p)))[X]) (m0 : WittVector p (PrimeFieldClosure p))
     (ζ : Fin 5 → WittVector p (PrimeFieldClosure p)) (α β : PrimeFieldClosure p) (lam : hFLe3 (PrimeFieldClosure p)),
-    RingAdmissible a N G →
+    WeightedMonicFormOverRing a N G →
     ReducedCurveData a N (G.map (MvPolynomial.map wittReduction)) α β lam →
     MvPolynomial.eval ![0, 1] (upper_companion (G.map (MvPolynomial.map wittReduction))
       (derivative (G.map (MvPolynomial.map wittReduction)))) ≠ 0 →
@@ -114,17 +114,17 @@ def LargeHeightReductionStatement (boundFn2 : ℕ → ℕ → ℕ → ℕ) : Pro
       (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ heightParam ∧
       (∀ l, Real.log (max 1 (house (z l : F))) ≤ heightParam * fiveVariableWeights a l * J ∧
         heightParam * fiveVariableWeights a l ≤ 1 / 5) ∧
-      (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ heightScaleFactor a N d ∧
+      (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ curveSelectionDegreeBound a N d ∧
         (∀ m, Q * Real.log (max 1 (house (((curveRelations poly4 m0 i).coeff m : 𝓞 F) : F))) ≤ J) ∧
         MvPolynomial.eval z (curveRelations poly4 m0 i) = 0) ∧
       ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z 0)) ≤ J / 5 ∧
-      (d * witnessWeightBound a N * heightParam : ℝ) + 1 / heightScaleFactor a N d ≤
+      (d * witnessWeightBound a N * heightParam : ℝ) + 1 / curveSelectionDegreeBound a N d ≤
         (witnessWeightBound a N + 1 : ℕ) * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z 0)) / J) ∧
-      M ≠ 0 ∧ ArithmeticCore.integerLogHeight M ≤ heightScaleFactor a N d * J ∧
+      M ≠ 0 ∧ ArithmeticCore.integerLogHeight M ≤ curveSelectionDegreeBound a N d * J ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M →
-        heightScaleFactor a N d < p →
+        curveSelectionDegreeBound a N d < p →
         ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : hFLe3 (PrimeFieldClosure p)),
-          RingAdmissible a N (poly4.map (MvPolynomial.map σ)) ∧
+          WeightedMonicFormOverRing a N (poly4.map (MvPolynomial.map σ)) ∧
           ReducedCurveData a N ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
             α' β' homogeneousCoeffs ∧
           MvPolynomial.eval ![0, 1]

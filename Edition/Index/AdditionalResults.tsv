@@ -18,7 +18,11 @@ project-01 project-03	P.M19034	P.AdditionalResults.A.AnalyticChartsDerivationsAn
 project-01 project-03	P.M72959	P.AdditionalResults.A.AnalyticChartsForAbelianVarieties	-	v657442:specMapOfRingHom v807956:exists_local_chart_transition w384715:hasCompatibleGaloisLift
 project-01 project-03	P.M92640	P.AdditionalResults.A.AnalyticConeAndPolynomialRoots	-	-
 project-01 project-03	P.M21320	P.AdditionalResults.A.AnalyticIdentityChart	-	-
+project-04 project-06 project-07	P.M35388	P.AdditionalResults.A.AnticommutingMatrixTraceZero	-	-
 project-11	P.M91011	P.AdditionalResults.A.ArithmeticPairHeightConjectures	-	w107538:derivBasis w339672:fMem w501751:hAdjoinTop16 w548865:xMem w965591:logWronskian
+project-02 project-03	P.M74835	P.AdditionalResults.B.BasePointFreePencilTrick	-	v232594:order_mul3 v750528:divisorSpaceDimension w055743:hBNeZero w385141:Divisor3 w563048:coordinateData w837436:principal_divisor_mul w916034:divisor_space_mono
+project-01	P.M32315	P.AdditionalResults.B.BoundedHeightPointEnumeration	-	v152324:leftMulMatrixOfCoords v307400:EffectiveArithmeticOracles w939384:bivariateOfCoeffLists
+project-01	P.M02253	P.AdditionalResults.B.BoundedHeightSearchCorrectness	-	v152324:leftMulMatrixOfCoords v307400:EffectiveArithmeticOracles v936090:mem_box_of_mulHeight_le w914569:norm_embedding_le_mulHeight2 w939384:bivariateOfCoeffLists
 project-04	P.M91216	P.AdditionalResults.B.BoundedIntegerPolynomialDefinitions	-	w450958:BoundedPolynomialCalculus w596923:BoundedPolynomial
 project-04	P.M62781	P.AdditionalResults.B.BoundedPolynomialClosureProperties	-	w027250:apply_le_sum_exponents w113725:le_two_pow_self2 w248387:bounded_mul8 w450958:BoundedPolynomialCalculus w596923:BoundedPolynomial w670129:bounded_option_equiv_left w795580:hSumSupport w809582:option_equiv_left_rename_some w903527:bounded_rename6
 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-12	P.M96688	P.AdditionalResults.B.BoundedTruncationSpecializationFiniteness	-	-
@@ -45,11 +49,13 @@ project-01 project-03 project-04 project-zilber-pink	P.M42655	P.AdditionalResult
 project-01 project-03	P.M72377	P.AdditionalResults.C.CountableCoverOfGaloisStabilizers	-	-
 project-05 project-10	P.M77165	P.AdditionalResults.D.DegreeDependentNumberFieldAbcTower	-	-
 project-02 project-03 project-06 project-11	P.M22873	P.AdditionalResults.D.DegreeOneMorphismsAndFunctionFieldTowers	-	v750528:divisorSpaceDimension v838904:FunctionFieldMorphism v926655:finite_valuation_ne_one3 v939934:isomorphism_properties v961944:IsUnramified2 w020667:hPullEq w126749:ramification_index_pos w201548:ev_map w350113:valuation_sub_ev_lt_one w368920:hMProp w563048:coordinateData w875580:pull_apply
+project-01 project-04 project-zilber-pink	P.M36797	P.AdditionalResults.D.DerivationConstantsAndDifferentiatedCurve	-	-
 project-02 project-03 project-06	P.M77348	P.AdditionalResults.D.DifferentialDivisorAndSpaces	-	w385141:Divisor3 w563048:coordinateData
 project-02 project-03 project-06	P.M64776	P.AdditionalResults.D.DifferentialDivisorsAndLocalOrders	-	v232594:order_mul3 w563048:coordinateData w573381:hValExp w910817:valuation_derivation_le_uniformizer
 project-02 project-03 project-06	P.M85791	P.AdditionalResults.D.DimensionDropAtTwoPoints	-	v599583:is_canonical_divisor v750528:divisorSpaceDimension w000035:hCSpec w385141:Divisor3 w563048:coordinateData w613443:exists_differential_with_divisor
 project-02 project-03 project-06 project-11	P.M35733	P.AdditionalResults.D.DivisorDegreesAndRiemannRochDimensions	t:146:1	v160903:finite_dimensional_and_dimension_le_of_sub v179057:finrank_adjoin_eq_of_mutual_mem v245173:finite_dimensional v248950:degree_le_finrank_of_zeros v709014:exists_separating_function_regular_on v728609:card_le_bound v750528:divisorSpaceDimension v777704:nonneg_finsupp_induction w020316:hProductReduction w073840:degree_nonneg2 w127529:IsPoleDivisor w140793:hInj w141057:exists_place_valuation_sub_constant_lt_one w166225:hDim w178913:finite_evaluation_fibers w187560:hwSpec w247127:hwApprox w285968:hRR w303567:hDeg w322848:sub_constant w350113:valuation_sub_ev_lt_one w362701:ev_eq_of_residue w385141:Divisor3 w456038:hSubGtOne w462446:hAux w465394:hENonneg w475049:hSubEqOne w494408:valuation_algebra_map_le_one w563048:coordinateData w583709:hTagCapacity w617143:hConstReduction w628217:IsTranscendentalParameter w725473:finite_valuation_lt_one2 w747348:hbOne w824431:hMulLe w916034:divisor_space_mono
 project-01	P.M79463	P.AdditionalResults.E.EffectiveCompactnessByTermModels	-	v201439:decodeEntry2 v401834:encodeCons v547797:exists_computable_counterexample_bound v600458:extendAtSort v651521:exists_oracle_constraints v817128:imp2 v888235:assignmentOfSequence w072722:polynomial_independence_lift_of_ratios w130284:congr3 w273546:and_forall w901829:sortCarrier
+project-01	P.M74849	P.AdditionalResults.E.EffectiveCurvePointEnumeration	-	w165908:AbcHeightBound w332342:EffectiveCurveHeightBoundOfAbc w541206:HasEventualRiemannRochDimension w570589:logRadical3 w650212:IsIrreducibleHighGenusCurve w939384:bivariateOfCoeffLists
 project-05	P.M11679	P.AdditionalResults.E.EffectiveDiophantineBoundStatements	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M78463	P.AdditionalResults.E.EffectiveWeightedTangentHeightBounds	-	-
 project-01 project-03	P.M63582	P.AdditionalResults.E.EliminationForScaledPolynomialSystems	-	v282432:IsConstructiblePredicate v343910:isConstructible_eq_zero v560486:not2
@@ -60,10 +66,12 @@ project-01	P.M75697	P.AdditionalResults.E.EventualPolynomialCountingEstimate	-	-
 project-01 project-03	P.M69859	P.AdditionalResults.E.EventualTorsionInvariance	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-10	P.M23522	P.AdditionalResults.E.ExplicitAbcAndHeightTowerBounds	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M26075	P.AdditionalResults.E.ExplicitAbcTowerBounds	-	-
+project-04 project-07	P.M71870	P.AdditionalResults.E.ExplicitLargePrimeTorsionCriterion	-	-
 project-01 project-02 project-03 project-06	P.M66801	P.AdditionalResults.E.ExplicitSharpHeightInequality	-	-
 project-01 project-03	P.M73137	P.AdditionalResults.E.ExponentialNaturalMultiples	-	-
 project-02 project-03 project-06	P.M01915	P.AdditionalResults.F.FiberSeparatorsAndDerivativeBounds	-	v109832:over_iff_image_eq v456744:order_pos_iff_valuation_lt_one w085608:hfNeZero3 w094685:hEvalNormOne w121965:hWNormLeOne w126749:ramification_index_pos w237745:hScaledNatDegree w252856:hDeltaNeZero w308026:hPhiNeZero w350113:valuation_sub_ev_lt_one w350689:hOneLtVal w362701:ev_eq_of_residue w484462:hGDegLeWeight w563048:coordinateData w579066:hwNeZero2 w579870:hGPosDegree w627839:hPowNormLeDelta w631577:hIntegral35 w693883:hJMemRange w713276:hPlacesNe w723505:hGMonic w795580:hIndexWeightEq w995687:ValuationSection
 project-01 project-03	P.M16361	P.AdditionalResults.F.FiniteFieldDataForGeometricPoints	-	-
+project-04 project-06 project-07	P.M65369	P.AdditionalResults.F.FiniteFieldDeterminantLinearFibers	-	-
 project-01 project-03	P.M74613	P.AdditionalResults.F.FiniteGaloisRestrictionAndPowers	-	w242266:exists_finite_galois_restriction
 project-01 project-03	P.M48759	P.AdditionalResults.F.FinitePlaceEmbeddingsAndNormProducts	-	v558972:residueFieldCard w855205:exists_galois_conj_of_under_eq
 project-01 project-03	P.M52781	P.AdditionalResults.F.FinitePlaceValuationNormComparison	-	v570682:valuation_le_one_iff_norm_le_one3
@@ -99,13 +107,16 @@ project-01 project-03	P.M64351	P.AdditionalResults.I.InertiaFixesRootsOfUnity	-	
 project-01 project-03	P.M07061	P.AdditionalResults.I.InertiaThresholdMonotonicity	-	-
 project-01 project-03	P.M94544	P.AdditionalResults.I.IntegralAffineCoordinatesForPoints	-	v208099:RepresentsPoint2 v657442:specMapOfRingHom w289150:CoordinateChart w925507:exists_representative_of_spec_factorization
 project-01 project-03	P.M39862	P.AdditionalResults.I.IntegralPadicNormExponentCondition	-	-
+project-04 project-06 project-07	P.M18232	P.AdditionalResults.I.IntegralPrimitiveElementHouseBound	-	w549901:house_le_of_forall_infinite_place_le
 project-02 project-03 project-06	P.M71587	P.AdditionalResults.I.IntegralityViaPlaceValuations	-	v232594:order_mul3 w085608:hfNeZero3 w415429:hPolyEq w563048:coordinateData w586492:hValNonneg w592256:hTraceEq w693447:hqMonic w866371:order_nonneg_iff_valuation_le_one2 w937357:hValLower
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-09 project-10	P.M67750	P.AdditionalResults.J.JacobianMinorHeightBound	-	-
 project-04	P.M79720	P.AdditionalResults.L.LargePrimeEllipticTorsionGaloisImage	-	-
 project-01 project-04 project-zilber-pink	P.M62824	P.AdditionalResults.L.LegendreSubgroupDifferentialSystem	-	w569116:AlgebraicCurveData
 project-07 project-08 project-12	P.M86504	P.AdditionalResults.L.LibraryExportWrapper	-	-
+project-07 project-08 project-12	P.M92417	P.AdditionalResults.L.LibraryImportForwarder	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M84332	P.AdditionalResults.L.LibraryRootAggregator	-	-
 project-01 project-03	P.M25754	P.AdditionalResults.L.LiftSixAlgebraicCoordinatePairs	-	-
+project-04 project-06 project-07	P.M05463	P.AdditionalResults.L.LinearFiberCountsInSL2	-	-
 project-01 project-03	P.M05120	P.AdditionalResults.L.LocalAnalyticGroupLogarithm	-	v720589:exists_nat_inv_smul_norm_lt v883496:exists_add_hom_of_locally_additive v983619:exists_local_additive_error_bound
 project-02 project-03 project-06 project-11	P.M23183	P.AdditionalResults.L.LocalGeneratorsAndDerivationBounds	-	w277002:hbNe w303567:hEqOne w350113:valuation_sub_ev_lt_one w353047:hNeBot w456038:hLeOne w475049:hRep w563048:coordinateData w824431:hPrime
 project-11	P.M26212	P.AdditionalResults.L.LocalPowerExport	-	-
@@ -117,6 +128,7 @@ project-01 project-04	P.M06824	P.AdditionalResults.M.ManySortedComputableBoundPr
 project-05 project-10	P.M72671	P.AdditionalResults.M.MillionScaleAbcAndHeightBounds	-	-
 project-02 project-03 project-06	P.M22562	P.AdditionalResults.M.MinimalPolynomialDerivativeDenominators	-	w004698:hFIntegralAdjoin w169777:hYIntegralField w291879:hAdjoinEqTop w563048:coordinateData w713276:hMinpolyDerivNeZero w771466:hYIntegralAdjoin
 project-07 project-08 project-12	P.M57370	P.AdditionalResults.M.ModuleInterfaceForwarding	-	-
+project-07 project-08 project-12	P.M20268	P.AdditionalResults.M.ModuleReexportWrapper	-	-
 project-01 project-03	P.M89297	P.AdditionalResults.M.MultihomogeneousLawGaloisDescent	-	v325187:mapSupportedCoefficients v602443:HasMultihomogeneousRepresentation w242266:exists_finite_galois_restriction
 project-01 project-03	P.M10839	P.AdditionalResults.M.MultihomogeneousPolynomialEval	-	w201548:eval_commutes_with_ring_hom w970788:exists_coefficient_projections
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M77016	P.AdditionalResults.N.NineModuleAggregateImport	-	-
@@ -137,10 +149,13 @@ project-01 project-03 project-zilber-pink	P.M12673	P.AdditionalResults.P.Periodi
 project-02 project-03 project-06 project-11	P.M71027	P.AdditionalResults.P.PlaceFibersAndRamifiedDivisorPullback	-	v109832:over_iff_image_eq v232594:order_mul3 v456744:order_pos_iff_valuation_lt_one v838904:FunctionFieldMorphism v926655:finite_valuation_ne_one3 v961944:IsUnramified2 w007417:image_eq_of_preserves_regularity w085608:hfNeZero3 w113080:comp_image_and_ramification_index w126749:ramification_index_pos w141057:exists_place_valuation_sub_constant_lt_one w201548:ev_map w306334:exists_div_of_single_pole_functions w350113:valuation_sub_ev_lt_one w362701:ev_eq_of_residue w385141:Divisor3 w563048:coordinateData w831533:one_image w866371:order_nonneg_iff_valuation_le_one2 w875580:pull_apply
 project-02 project-03 project-06	P.M41523	P.AdditionalResults.P.PlaceSumsOverSimpleFieldFibers	-	v456744:order_pos_iff_valuation_lt_one w065186:hXiOrderEqNegOne w350113:valuation_sub_ev_lt_one w413557:hWCast w472461:hXiOrderNeg w506766:hDerivX2 w563048:coordinateData w592256:hTraceMulNegSq w631577:hWProperty w713276:hWNeZero w866371:order_nonneg_iff_valuation_le_one2 w966920:hXiInvProperty
 project-02 project-03 project-06	P.M54361	P.AdditionalResults.P.PlacesOfASimpleFunctionField	-	w126749:ramification_index_pos w563048:coordinateData
+project-01	P.M83346	P.AdditionalResults.P.PlaneAutomorphismPeriodicAndSmallPoints	-	v319926:sumAbsLogHeights w133511:CoveredByCommonPeriodicCurves w509195:PolynomialRingAut w697109:HaveCommonNonzeroPower w949109:periodicPoints
 project-01 project-03	P.M26732	P.AdditionalResults.P.PointBaseChangeAndTorsionLifting	-	w289150:CoordinateChart w513030:nonempty_ringHom_complex
 project-01 project-03	P.M18824	P.AdditionalResults.P.PointwiseTopologyOnAlgebraMaps	-	w373976:tendsto_iff_forall_eval
+project-02 project-03	P.M14472	P.AdditionalResults.P.PoleDivisorMultiplicationSurjectivity	-	v750528:divisorSpaceDimension w085608:hfNeZero3 w385141:Divisor3 w563048:coordinateData w795580:hIndexWeightEq
 project-02 project-03 project-06	P.M88252	P.AdditionalResults.P.PoleOrderReductionByExactForms	-	w350113:valuation_sub_ev_lt_one w472461:hOrderSubEq w563048:coordinateData
 project-01 project-03	P.M32830	P.AdditionalResults.P.PowerMapNeighborhoodsAndPointLifts	t:28:1	-
+project-04 project-06 project-07	P.M91430	P.AdditionalResults.P.PrimeIdealNormValuationDecomposition	t:56:1	-
 project-04 project-06 project-07	P.M92290	P.AdditionalResults.P.PrimeIdealsDividingNorms	-	-
 project-01 project-03	P.M68903	P.AdditionalResults.P.PrimeToPTorsionInertiaStatement	-	-
 project-04 project-06 project-07	P.M28787	P.AdditionalResults.P.PrimesAvoidingExponentHaveDegreeOne	-	-
@@ -160,6 +175,7 @@ project-07 project-08 project-12	P.M88644	P.AdditionalResults.P.PublicModuleForw
 project-05 project-10	P.M79514	P.AdditionalResults.Q.QuadrupleAbcAndTripleHeightTowers	-	-
 project-01 project-03	P.M62600	P.AdditionalResults.Q.QuotientActionLiftAndTwoTorsion	-	-
 project-04 project-06 project-07	P.M54864	P.AdditionalResults.R.RationalApproximationOfRealKernel	-	-
+project-04 project-06 project-07	P.M82401	P.AdditionalResults.R.RationalKernelRelativeApproximation	-	-
 project-01 project-03	P.M52004	P.AdditionalResults.R.RationalLatticeAndPadicValueGroup	-	-
 project-01 project-03	P.M15561	P.AdditionalResults.R.RationalLatticeResiduesAndCharacters	-	-
 project-01 project-03	P.M50399	P.AdditionalResults.R.RationalThetaAxiomsAndCoords	-	w359708:NonvanishingOnTorsionCosets
@@ -183,6 +199,7 @@ project-01 project-02 project-03 project-04 project-05 project-06 project-07 pro
 project-11	P.M23522	P.AdditionalResults.S.SharperTowerAbcStatements	-	-
 project-02 project-03 project-06	P.M56218	P.AdditionalResults.S.SimplePoleLogDerivativeCorrection	-	w029106:hfNeZero w220495:hEvalProduct w226291:hJointEqTwo w261930:hOffDiagValueOne w290617:hExistsLocalFunction w350113:valuation_sub_ev_lt_one w563048:coordinateData w606310:hfVal w641150:hDerivEqOneAdd
 project-07 project-08 project-12	P.M15695	P.AdditionalResults.S.SingleDependencyWrapper	-	-
+project-07 project-08 project-12	P.M99342	P.AdditionalResults.S.SingleModuleForwarder	-	-
 project-11	P.M60333	P.AdditionalResults.S.SingleModuleReexport	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M09732	P.AdditionalResults.S.SingleModuleReexportA	-	-
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	P.M31343	P.AdditionalResults.S.SingleModuleReexportC	-	-
@@ -199,6 +216,7 @@ project-04 project-06 project-07	P.M48855	P.AdditionalResults.S.SumOfValuationsO
 project-01 project-03 project-zilber-pink	P.M96375	P.AdditionalResults.T.TensorDomainByClearingDenominators	-	-
 project-01 project-03	P.M63081	P.AdditionalResults.T.ThetaDataAndBihomogeneousAddition	-	v229546:hermitianForm v885827:IsFullLattice2 w433119:standardLattice2
 project-01 project-03 project-zilber-pink	P.M71913	P.AdditionalResults.T.ThetaFunctionsWithRealCharacteristics	-	-
+project-01 project-03	P.M09232	P.AdditionalResults.T.ThetaGrowthAndHermitianPositivity	-	v229546:hermitianForm v885827:IsFullLattice2
 project-01 project-03 project-zilber-pink	P.M92845	P.AdditionalResults.T.ThetaSeriesBasicIdentities	-	w976298:hPos22
 project-01 project-03	P.M19314	P.AdditionalResults.T.ThetaTorsionActionCompatibility	-	-
 project-11	P.M26219	P.AdditionalResults.T.ThreeModuleAggregator	-	-
@@ -228,6 +246,7 @@ project-01 project-03	P.M82970	P.AdditionalResults.U.UniformPadicCoordinateEstim
 project-01 project-03	P.M96908	P.AdditionalResults.V.VanishingOfHomogeneousPolynomialsOnCones	-	v393700:exists_vanishing_order_conditions w018069:eq_zero_of_vanishing_at_finite_set
 project-01 project-04 project-zilber-pink	P.M20746	P.AdditionalResults.W.WeierstrassCoordinatePointMaps	-	w223984:theta_mem_projective_cone
 project-13	P.M65388	P.AdditionalResults.W.WeightedBlockHeights	-	-
+project-01	P.M06768	P.AdditionalResults.W.WeightedDynamicsAndInfinitesimalSymmetries	-	v201174:weightDiagonalPart v528738:HasSubexponentialNormalizedIterates w269636:weightedDilation w564082:OppositeWeightBracketCentralizesNegatives w654877:IsWeightedHomogeneousMap w746031:IsHolomorphicFlowPreserving
 project-11	P.M78463	P.AdditionalResults.W.WeightedTangentMinorHeightBounds	-	w313156:Arithmetic4
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M85062	Q.AdditionalResults.A.AuxiliaryPolynomialConstruction	-	w015062:copy_index_apply w478423:weighted_order_of_constraints_eq_zero w513030:exists_copy_index_of_support_le w808137:wittMatrix w974735:hWtBound
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-11 project-12 project-13	Q.M82482	Q.AdditionalResults.B.BinaryDecodingAndResidueCounts	-	-

@@ -112,14 +112,14 @@ theorem exists_combination_with_frame_approx (W : ResidueClosureModel p) (n : �
   obtain ⟨𝒥, hK, e⟩ := exists_system_recovering_tower h hd T hp ⟨h0, h4⟩
   obtain ⟨targetSystem, hK', e'⟩ := c.exists_pushforward_combination_family 𝒥 hK
   have ex : HasFrameApproximation 𝒥 := frame_approximation_of_scheme S ⟨h, hd⟩ L 𝒥 fun l j E hE => by rw [e l j E hE, hT]
-  exact ⟨targetSystem, ⟨hK', ex.of_core_map c e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, expTower (T l) (h l l.2)⟩,
+  exact ⟨targetSystem, ⟨hK', ex.of_core_map c e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, towerConstantsOfData (T l) (h l l.2)⟩,
     fun j E hE => (e' _ _).trans (congrArg c.of_core_map (e l j E hE))⟩⟩
 end Prime
 
 theorem separated_approx_of_degree_estimates {A : ArithmeticModel} (d : DegreeTheory A) {C} (h : d.DegreeEstimates C) :
     SeparatedScaleApproximation d fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥 := by
   intro n C₀ C₁ h₀
-  obtain ⟨c, hc⟩ := eventually_level_bound (n := n) h h₀ C₁
+  obtain ⟨c, hc⟩ := exists_uniform_tower_approx_exponent (n := n) h h₀ C₁
   obtain ⟨b₀, hb⟩ := eventually_of_lambda_in_log_pow_band (hc.and ((eventually_size_and_log_bounds n (C₀ := C₀) (by omega)).and (eventually_scale_pos.and (eventually_mul_lambda_pow_le_J 2 1))))
   refine ⟨b₀, fun b hb₀ => ⟨max (b * c) (10 * ((n + 4) * C₀ + 21)), ?_⟩⟩
   filter_upwards [hb b hb₀, eventually_ge_atTop (7 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 3]

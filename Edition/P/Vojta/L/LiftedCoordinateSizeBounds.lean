@@ -11,7 +11,7 @@ public import P.Vojta.A.AlgebraicSizeEstimateAssembly
 namespace ArithmeticCore.V.Vojta
 open MvPolynomial
 
-private theorem polynomial_bound_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
+private theorem bounded_mono61 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
     (hP : Bounded2 g P) : Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
@@ -22,10 +22,10 @@ private theorem bounded_X {σ : Type} {g : ℕ} (hg : 1 ≤ g) (i : σ) :
   simp only [support_X, Finset.sum_singleton, coeff_X]
   exact Nat.one_le_two_pow
 
-private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {g g' : ℕ} {y : τ → K} {x : K}
+private theorem algOfSize_mono17 {τ K : Type} [CommRing K] {g g' : ℕ} {y : τ → K} {x : K}
     (h : g ≤ g') (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, hz⟩ := hx
-  exact ⟨H, hH, polynomial_bound_mono h hb, hz⟩
+  exact ⟨H, hH, bounded_mono61 h hb, hz⟩
 
 namespace Size2
 
@@ -48,7 +48,7 @@ theorem coordinate_size_bounds_of_lift : RegularSystemBoundOfDependence := by
       · exact hρ i hi
   have h := hSetAux ι F T ρ x (X l) (G g) hx (hHeightEstimates g ι _ hcard hf)
   rw [aeval_X] at h
-  exact alg_of_size_mono2 (growth_le_of_lift hG g) h
+  exact algOfSize_mono17 (growth_le_of_lift hG g) h
 
 end Size2
 end ArithmeticCore.V.Vojta

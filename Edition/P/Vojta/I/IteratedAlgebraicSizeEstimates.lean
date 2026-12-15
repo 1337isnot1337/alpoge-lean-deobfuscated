@@ -15,14 +15,14 @@ open MvPolynomial
 
 variable {G : ℕ → ℕ}
 
-private lemma polynomial_bound_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
+private lemma bounded_mono86 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
 private lemma alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, he⟩ := hx
-  exact ⟨H, hH, polynomial_bound_mono h hb, he⟩
+  exact ⟨H, hH, bounded_mono86 h hb, he⟩
 
 private lemma alg_of_size_intCast {τ K : Type} [CommRing K] (y : τ → K) {k : ℕ} (m : ℤ) (hk : 1 ≤ k)
     (hm : m.natAbs + 1 ≤ 2 ^ k) : AlgOfSize2 k y (m : K) := by
@@ -49,14 +49,14 @@ private lemma alg_of_size_intCast {τ K : Type} [CommRing K] (y : τ → K) {k :
 private lemma add_two_le_growth (hG : Good G) (b : ℕ) : b + 2 ≤ G b :=
   (Nat.le_self_pow (by omega) _).trans (hG.2 b)
 
-private lemma iterate_growth_mono_in_count (hG : Good G) {k k' : ℕ} (h : k ≤ k') (g : ℕ) : G^[k] g ≤ G^[k'] g :=
+private lemma growth_iterate_mono9 (hG : Good G) {k k' : ℕ} (h : k ≤ k') (g : ℕ) : G^[k] g ≤ G^[k'] g :=
   hG.1.monotone_iterate_of_le_map ((Nat.le_add_right g 2).trans (add_two_le_growth hG g)) h
 
-private lemma growth_iterates_monotone {E : IndependentParameterField} (hG : Good G) {g k k' : ℕ} {x : E.K} (h : k ≤ k')
+private lemma alg_of_size_iterate_mono3 {E : IndependentParameterField} (hG : Good G) {g k k' : ℕ} {x : E.K} (h : k ≤ k')
     (hx : AlgOfSize2 (G^[k] g) E.y x) : AlgOfSize2 (G^[k'] g) E.y x :=
-  alg_of_size_mono2 (iterate_growth_mono_in_count hG h g) hx
+  alg_of_size_mono2 (growth_iterate_mono9 hG h g) hx
 
-private lemma weight_sub_add_split (hA : ArithmeticSizeBounds G) {E : IndependentParameterField} {g k : ℕ} {a b : E.K} (ha : AlgOfSize2 (G^[k] g) E.y a)
+private lemma alg_of_size_add_iterate_succ (hA : ArithmeticSizeBounds G) {E : IndependentParameterField} {g k : ℕ} {a b : E.K} (ha : AlgOfSize2 (G^[k] g) E.y a)
     (hb : AlgOfSize2 (G^[k] g) E.y b) : AlgOfSize2 (G^[k + 1] g) E.y (a + b) := by
   rw [Function.iterate_succ_apply']
   exact (hA E _ a b ha hb).1
@@ -88,17 +88,17 @@ private lemma alg_of_size_multiset_prod (hA : ArithmeticSizeBounds G) (hG : Good
   | empty => simpa using alg_of_size_intCast_one_iterate hG E (g := g) 1 Nat.one_le_two_pow
   | cons a S ih =>
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons]
-    exact alg_of_size_mul_iterate hA (growth_iterates_monotone hG (k := 0) (by omega) (hw a)) ih
+    exact alg_of_size_mul_iterate hA (alg_of_size_iterate_mono3 hG (k := 0) (by omega) (hw a)) ih
 
 private lemma alg_of_size_finset_sum (hA : ArithmeticSizeBounds G) (hG : Good G) {E : IndependentParameterField} {g T : ℕ} (hT : 1 ≤ T) {α : Type}
     (s : Finset α) (f : α → E.K) (hf : ∀ a ∈ s, AlgOfSize2 (G^[T] g) E.y (f a)) :
     AlgOfSize2 (G^[T + s.card] g) E.y (∑ a ∈ s, f a) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using growth_iterates_monotone hG hT (alg_of_size_intCast_one_iterate hG E (g := g) 0 (by simp))
+  | empty => simpa using alg_of_size_iterate_mono3 hG hT (alg_of_size_intCast_one_iterate hG E (g := g) 0 (by simp))
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.card_insert_of_notMem ha, ← add_assoc]
-    exact weight_sub_add_split hA (growth_iterates_monotone hG (by omega) (hf a (by simp)))
+    exact alg_of_size_add_iterate_succ hA (alg_of_size_iterate_mono3 hG (by omega) (hf a (by simp)))
       (ih fun b hb => hf b (by simp [hb]))
 
 private lemma alg_of_size_aeval_iterate (hA : ArithmeticSizeBounds G) (hG : Good G) {E : IndependentParameterField} {g : ℕ} {ι : Type} (w : ι → E.K)
@@ -111,7 +111,7 @@ private lemma alg_of_size_aeval_iterate (hA : ArithmeticSizeBounds G) (hG : Good
     simp only [smul_eq_mul, mul_one] at this
     exact this.trans hP.2
   rw [aeval_def, eval₂_eq]
-  refine growth_iterates_monotone hG (by omega) (alg_of_size_finset_sum hA hG (T := g + 2) (by omega) _ _ fun d hd => ?_)
+  refine alg_of_size_iterate_mono3 hG (by omega) (alg_of_size_finset_sum hA hG (T := g + 2) (by omega) _ _ fun d hd => ?_)
   have hProdBound : ∏ i ∈ d.support, w i ^ d i = (d.toMultiset.map w).prod := by
     rw [Finset.prod_multiset_map_count, Finsupp.toFinset_toMultiset]
     simp [Finsupp.count_toMultiset]
@@ -121,27 +121,27 @@ private lemma alg_of_size_aeval_iterate (hA : ArithmeticSizeBounds G) (hG : Good
   have hc : (P.coeff d).natAbs ≤ 2 ^ g :=
     (Finset.single_le_sum (f := fun a => (P.coeff a).natAbs) (fun _ _ => Nat.zero_le _) hd).trans hP.2
   rw [hProdBound, eq_intCast]
-  exact alg_of_size_mul_iterate hA (k := g + 1) (growth_iterates_monotone hG (by omega) (alg_of_size_intCast_one_iterate hG E _ hc))
-    (growth_iterates_monotone hG (by omega) (alg_of_size_multiset_prod hA hG w hw _))
+  exact alg_of_size_mul_iterate hA (k := g + 1) (alg_of_size_iterate_mono3 hG (by omega) (alg_of_size_intCast_one_iterate hG E _ hc))
+    (alg_of_size_iterate_mono3 hG (by omega) (alg_of_size_multiset_prod hA hG w hw _))
 
 private lemma alg_of_size_det_iterate (hA : ArithmeticSizeBounds G) (hG : Good G) {E : IndependentParameterField} {g : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι E.K) (hcard : Fintype.card ι ≤ g) (hM : ∀ i j, AlgOfSize2 g E.y (M i j)) :
     AlgOfSize2 (G^[g + 2 + g.factorial] g) E.y M.det := by
   rw [Matrix.det_apply']
-  refine growth_iterates_monotone hG ?_ (alg_of_size_finset_sum hA hG (T := g + 2) (by omega) _ _ fun σ _ => ?_)
+  refine alg_of_size_iterate_mono3 hG ?_ (alg_of_size_finset_sum hA hG (T := g + 2) (by omega) _ _ fun σ _ => ?_)
   · rw [Finset.card_univ, Fintype.card_perm]
     exact Nat.add_le_add_left (Nat.factorial_le hcard) _
   · have hs : ((Equiv.Perm.sign σ : ℤ)).natAbs ≤ 2 ^ g := by
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h, Nat.one_le_two_pow]
     rw [Finset.prod_eq_multiset_prod]
-    refine alg_of_size_mul_iterate hA (k := g + 1) (growth_iterates_monotone hG (by omega) (alg_of_size_intCast_one_iterate hG E _ hs))
-      (growth_iterates_monotone hG ?_ (alg_of_size_multiset_prod hA hG (fun i => M (σ i) i) (fun i => hM _ _) _))
+    refine alg_of_size_mul_iterate hA (k := g + 1) (alg_of_size_iterate_mono3 hG (by omega) (alg_of_size_intCast_one_iterate hG E _ hs))
+      (alg_of_size_iterate_mono3 hG ?_ (alg_of_size_multiset_prod hA hG (fun i => M (σ i) i) (fun i => hM _ _) _))
     show Finset.univ.card + 1 ≤ g + 1
     rw [Finset.card_univ]
     omega
 
-private lemma extended_state_factor_count_le (hG : Good G) (g : ℕ) : g + 4 + 2 ^ g ≤ G^[99] g ∧ g + 2 + g.factorial ≤ G^[99] g := by
-  have h2 : G (G g) ≤ G^[99] g := iterate_growth_mono_in_count hG (k := 2) (by norm_num) g
+private lemma pow_and_factorial_bounds_le_growth_iterate (hG : Good G) (g : ℕ) : g + 4 + 2 ^ g ≤ G^[99] g ∧ g + 2 + g.factorial ≤ G^[99] g := by
+  have h2 : G (G g) ≤ G^[99] g := growth_iterate_mono9 hG (k := 2) (by norm_num) g
   have h1 := add_two_le_growth hG (G g)
   have h0 := hG.2 g
   have hq : (g + 2) ^ (g + 2) = (g + 2) ^ g * (g + 2) ^ 2 := pow_add _ _ _
@@ -161,18 +161,18 @@ theorem extended_size_bounds_of_iterated_lift : QuotientDetBoundsOfArithmetic :=
   have hG : Good G := hIndexJ.1
   have hfin : ∀ {E : IndependentParameterField} {g k : ℕ} {x : E.K}, k ≤ G^[99] g → AlgOfSize2 (G^[k] g) E.y x →
       AlgOfSize2 (G' g) E.y x :=
-    fun hk hx => alg_of_size_mono2 ((iterate_growth_mono_in_count hG hk _).trans (hIndexJ.2 _)) hx
+    fun hk hx => alg_of_size_mono2 ((growth_iterate_mono9 hG hk _).trans (hIndexJ.2 _)) hx
   intro E g ι
   constructor
   · rintro w x hw ⟨a, b, ha, hb, hNonneg6, hab⟩
     have hx : x = aeval w a * (aeval w b)⁻¹ := by
       rw [← hab, mul_comm, ← mul_assoc, inv_mul_cancel₀ hNonneg6, one_mul]
     rw [hx]
-    refine hfin (k := g + 2 + 2 ^ g + 2) (by have := (extended_state_factor_count_le hG g).1; omega) ?_
-    exact alg_of_size_mul_iterate hA (growth_iterates_monotone hG (by omega) (alg_of_size_aeval_iterate hA hG w hw a ha))
+    refine hfin (k := g + 2 + 2 ^ g + 2) (by have := (pow_and_factorial_bounds_le_growth_iterate hG g).1; omega) ?_
+    exact alg_of_size_mul_iterate hA (alg_of_size_iterate_mono3 hG (by omega) (alg_of_size_aeval_iterate hA hG w hw a ha))
       (alg_of_size_inv_iterate hA (alg_of_size_aeval_iterate hA hG w hw b hb))
   · intro _ _ M hcard hM
-    exact hfin (extended_state_factor_count_le hG g).2 (alg_of_size_det_iterate hA hG M hcard hM)
+    exact hfin (pow_and_factorial_bounds_le_growth_iterate hG g).2 (alg_of_size_det_iterate hA hG M hcard hM)
 
 end Size2
 end ArithmeticCore.V.Vojta

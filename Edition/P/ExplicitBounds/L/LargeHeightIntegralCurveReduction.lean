@@ -35,7 +35,7 @@ theorem height_bound_or_integral_model :
        ∃ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
          (m0 : 𝓞 F)
          (z : Fin 5 → 𝓞 F),
-        RingAdmissible a N poly4 ∧
+        WeightedMonicFormOverRing a N poly4 ∧
         Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) ∧
         (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ (combinedConstant
           (heightReductionConstant heightConstant3) cubicConstant) a N d * dataHeight G α β lam) ∧
@@ -47,7 +47,7 @@ theorem height_bound_or_integral_model :
           heightConstant3) cubicConstant) a N d * dataHeight G α β lam) ∧
         Real.log (max 1 (house ((m0 : 𝓞 F) : F))) ≤ (combinedConstant (heightReductionConstant
           heightConstant3) cubicConstant) a N d * dataHeight G α β lam ∧
-        (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ heightScaleFactor a N d ∧
+        (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ curveSelectionDegreeBound a N d ∧
           (∀ m, Real.log (max 1 (house (((curveRelations poly4 m0 i).coeff m : 𝓞 F) : F))) ≤
             (combinedConstant (heightReductionConstant heightConstant3) cubicConstant) a N d *
               dataHeight G α β lam) ∧
@@ -137,9 +137,9 @@ theorem le_threshold_bounds (c1 cSecond cThird : ℕ → ℕ → ℕ → ℕ) (a
       _ ≤ _ := by gcongr <;> omega
 
 private theorem scale_factor_lower_bounds {a N d : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) (hd : 1 ≤ d) :
-    2 * (10 * max a d) ≤ d * heightScaleFactor a N d ∧
-      1 + 4 * d * (a * N ^ 2 + 1) ≤ 10 * max a d * heightScaleFactor a N d := by
-  unfold heightScaleFactor relationWeightCutoff
+    2 * (10 * max a d) ≤ d * curveSelectionDegreeBound a N d ∧
+      1 + 4 * d * (a * N ^ 2 + 1) ≤ 10 * max a d * curveSelectionDegreeBound a N d := by
+  unfold curveSelectionDegreeBound relationWeightCutoff
   have hu : a * N ^ 2 ≤ a ^ 2 * N ^ 4 :=
     Nat.mul_le_mul (Nat.le_self_pow two_ne_zero a) (Nat.pow_le_pow_right (by omega) (by norm_num))
   have hau : a ≤ a * N ^ 2 := Nat.le_mul_of_pos_right _ (by positivity)
@@ -173,9 +173,9 @@ theorem large_height_scale_estimates (c1 cSecond cThird : ℕ → ℕ → ℕ �
       (h + c1 a N d * X) / ((10 * max a d : ℕ) * h) * a ≤ 1 / 5 ∧
       lx ≤ (10 * max a d : ℕ) * h / 5 ∧
       (d * witnessWeightBound a N * ((h + c1 a N d * X) / ((10 * max a d : ℕ) * h)) : ℝ) +
-          1 / heightScaleFactor a N d ≤
+          1 / curveSelectionDegreeBound a N d ≤
         (witnessWeightBound a N + 1 : ℕ) * (lx / ((10 * max a d : ℕ) * h)) ∧
-      lE ≤ heightScaleFactor a N d * ((10 * max a d : ℕ) * h) := by
+      lE ≤ curveSelectionDegreeBound a N d * ((10 * max a d : ℕ) * h) := by
   intro a N d J₀ Q ha hN hd X h lx lE hX hHPos hlo hHigh3 hEMem7
   obtain ⟨boundExponent, hKAddTwo, hExponentAux, hExponentBound, hFurtherBound, hFinalBound⟩ := le_threshold_bounds c1 cSecond cThird a N d J₀ Q
   obtain ⟨s1, s2⟩ := scale_factor_lower_bounds ha hN hd
@@ -189,10 +189,10 @@ theorem large_height_scale_estimates (c1 cSecond cThird : ℕ → ℕ → ℕ �
   have hFurtherBelow := below _ hFurtherBound
   have hFinalBelow := below _ hFinalBound
   push_cast at e1 e2 hAuxBelow hExponentBelow hFurtherBelow hFinalBelow
-  have r1 : (2 : ℝ) * ((10 * max a d : ℕ) : ℝ) ≤ d * heightScaleFactor a N d := by
+  have r1 : (2 : ℝ) * ((10 * max a d : ℕ) : ℝ) ≤ d * curveSelectionDegreeBound a N d := by
     exact_mod_cast s1
   have r2 : (1 : ℝ) + 4 * d * (a * N ^ 2 + 1) ≤
-      ((10 * max a d : ℕ) : ℝ) * heightScaleFactor a N d := by
+      ((10 * max a d : ℕ) : ℝ) * curveSelectionDegreeBound a N d := by
     exact_mod_cast s2
   have hTenALeTenMax : (10 : ℝ) * a ≤ ((10 * max a d : ℕ) : ℝ) := by
     have := le_max_left a d
@@ -202,14 +202,14 @@ theorem large_height_scale_estimates (c1 cSecond cThird : ℕ → ℕ → ℕ �
     exact_mod_cast (by omega : 10 * d ≤ 10 * max a d)
   have hOneLeCastA : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hOneLeCastD : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hCastBoundPos : (0 : ℝ) < heightScaleFactor a N d := by
-    have : 0 < heightScaleFactor a N d := by
-      unfold heightScaleFactor relationWeightCutoff; positivity
+  have hCastBoundPos : (0 : ℝ) < curveSelectionDegreeBound a N d := by
+    have : 0 < curveSelectionDegreeBound a N d := by
+      unfold curveSelectionDegreeBound relationWeightCutoff; positivity
     exact_mod_cast this
   rw [Nat.cast_add_one]
   set m : ℝ := ((10 * max a d : ℕ) : ℝ)
   set c : ℝ := (c1 a N d : ℝ)
-  set k : ℝ := (heightScaleFactor a N d : ℝ)
+  set k : ℝ := (curveSelectionDegreeBound a N d : ℝ)
   set n : ℝ := (witnessWeightBound a N : ℝ)
   have hc0 : 0 ≤ c := Nat.cast_nonneg _
   have hNNonneg : 0 ≤ n := Nat.cast_nonneg _

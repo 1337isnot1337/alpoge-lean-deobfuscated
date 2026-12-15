@@ -15,7 +15,7 @@ section Integer
 
 variable {σ : Type*}
 
-theorem absoluteValue_intCast_le_abs2 {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (n : ℤ) :
+theorem absolute_value_int_cast_le_abs4 {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (n : ℤ) :
     v (n : F) ≤ |(n : ℝ)| := by
   have hNatCastAbsLe : ∀ m : ℕ, v (m : F) ≤ m := by
     intro m
@@ -39,7 +39,7 @@ noncomputable def homogenizeToDegree5 (D : ℕ) (b : MvPolynomial ι ℤ) : MvPo
   ∑ s ∈ b.support, monomial (Finsupp.single none (D - s.degree)) (b.coeff s) * rename some
       (monomial s 1)
 
-theorem homogenize_is_homogeneous3 {D : ℕ} {b : MvPolynomial ι ℤ}
+theorem is_homogeneous_homogenize_to_degree2 {D : ℕ} {b : MvPolynomial ι ℤ}
     (hb : ∀ s ∈ b.support, s.degree ≤ D) : (homogenizeToDegree5 D b).IsHomogeneous D := by
   refine IsHomogeneous.sum _ _ _ fun s hs => ?_
   have hs' : s.degree ≤ D := hb s hs
@@ -62,7 +62,7 @@ section PrimeUnder
 
 variable {F : Type*} [Field F]
 
-theorem mapped_coeff_abs_sum_le {σ : Type*} (v : AbsoluteValue F ℝ) (q : MvPolynomial σ ℤ) :
+theorem sum_abs_coeff_map_le_sum_abs_coeff {σ : Type*} (v : AbsoluteValue F ℝ) (q : MvPolynomial σ ℤ) :
     ((map (Int.castRingHom F) q).coeff.sum fun _ c => v c) ≤
         ∑ s ∈ q.support, |(q.coeff s : ℝ)| := by
   calc ((map (Int.castRingHom F) q).coeff.sum fun _ c => v c)
@@ -70,9 +70,9 @@ theorem mapped_coeff_abs_sum_le {σ : Type*} (v : AbsoluteValue F ℝ) (q : MvPo
     _ ≤ ∑ s ∈ q.support, v ((map (Int.castRingHom F) q).coeff s) :=
       Finset.sum_le_sum_of_subset_of_nonneg (support_map_subset _ _) fun _ _ _ => v.nonneg _
     _ ≤ ∑ s ∈ q.support, |(q.coeff s : ℝ)| := Finset.sum_le_sum fun s _ => by
-      simpa [coeff_map] using absoluteValue_intCast_le_abs2 v (q.coeff s)
+      simpa [coeff_map] using absolute_value_int_cast_le_abs4 v (q.coeff s)
 
-theorem finprod_le_one {α : Type*} {f : α → ℝ} (h0 : ∀ x, 0 ≤ f x) (h1 : ∀ x, f x ≤ 1) :
+theorem finprod_le_one_of_nonneg_of_le_one2 {α : Type*} {f : α → ℝ} (h0 : ∀ x, 0 ≤ f x) (h1 : ∀ x, f x ≤ 1) :
     ∏ᶠ x, f x ≤ 1 := by
   by_cases hf : (Function.mulSupport f).Finite
   · rw [finprod_eq_prod f hf]
@@ -81,7 +81,7 @@ theorem finprod_le_one {α : Type*} {f : α → ℝ} (h0 : ∀ x, 0 ≤ f x) (h1
 
 variable [NumberField F]
 
-theorem mul_height_bound_le_coeff_sum_pow {κ σ : Type*} (h : κ → MvPolynomial σ ℤ) {A : ℝ} (hA : 1 ≤ A)
+theorem max_mul_height_bound_le_pow_finrank {κ σ : Type*} (h : κ → MvPolynomial σ ℤ) {A : ℝ} (hA : 1 ≤ A)
     (hsum : ∀ j, ∑ s ∈ (h j).support, |((h j).coeff s : ℝ)| ≤ A) :
     max (mulHeightBound fun j => map (Int.castRingHom F) (h j)) 1 ≤ A ^ finrank ℚ F := by
   refine max_le ?_ (one_le_pow₀ hA)
@@ -94,8 +94,8 @@ theorem mul_height_bound_le_coeff_sum_pow {κ σ : Type*} (h : κ → MvPolynomi
   · rw [← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
     refine Finset.prod_le_prod₀ (fun v _ => pow_nonneg (Real.iSup_nonneg fun j => hCoeffAbsSumNonneg _ j) _)
       fun v _ => pow_le_pow_left₀ (Real.iSup_nonneg fun j => hCoeffAbsSumNonneg _ j) ?_ _
-    exact Real.iSup_le (fun j => (mapped_coeff_abs_sum_le _ _).trans (hsum j)) (by linarith)
-  · refine finprod_le_one (fun v => Real.iSup_nonneg fun j =>
+    exact Real.iSup_le (fun j => (sum_abs_coeff_map_le_sum_abs_coeff _ _).trans (hsum j)) (by linarith)
+  · refine finprod_le_one_of_nonneg_of_le_one2 (fun v => Real.iSup_nonneg fun j =>
         le_max_of_le_right zero_le_one)
       fun v => Real.iSup_le (fun j => max_le (Real.iSup_le (fun s => ?_) zero_le_one) le_rfl)
           zero_le_one
@@ -117,19 +117,19 @@ open Height
 
 variable {K : Type*} [Field K]
 
-theorem prod_selected_pair_eq_coordinate {n : ℕ} (y : Fin n → K) (i : Fin n) :
+theorem prod_selected_pair_eq_coord {n : ℕ} (y : Fin n → K) (i : Fin n) :
     ∏ a, (![y a, 1] : Fin 2 → K) (if a = i then 0 else 1) = y i := by
   rw [Finset.prod_eq_single i (fun a _ ha => by simp [ha]) (by simp)]
   simp
 
-theorem logHeight_le_sum_logHeightOne [AdmissibleAbsValues K] {n : ℕ} (y : Fin n → K) :
+theorem log_height_le_sum_log_height_single [AdmissibleAbsValues K] {n : ℕ} (y : Fin n → K) :
     logHeight y ≤ ∑ i, logHeight₁ (y i) := by
   have hx : ∀ a : Fin n, (![y a, 1] : Fin 2 → K) ≠ 0 := fun a h => by
     simpa using congrFun h 1
   have hy : y = (fun I : Fin n → Fin 2 => ∏ a, (![y a, 1] : Fin 2 → K) (I a)) ∘
       fun i a => if a = i then 0 else 1 := by
     funext i
-    exact (prod_selected_pair_eq_coordinate y i).symm
+    exact (prod_selected_pair_eq_coord y i).symm
   calc logHeight y
       = logHeight ((fun I : Fin n → Fin 2 => ∏ a, (![y a, 1] : Fin 2 → K) (I a)) ∘
           fun i a => if a = i then 0 else 1) := by rw [← hy]
@@ -138,7 +138,7 @@ theorem logHeight_le_sum_logHeightOne [AdmissibleAbsValues K] {n : ℕ} (y : Fin
     _ = ∑ a, logHeight (![y a, 1] : Fin 2 → K) := logHeight_fun_prod_eq hx
     _ = ∑ i, logHeight₁ (y i) := by simp [logHeight₁_eq_logHeight]
 
-theorem normalized_tuple_height_bound : NormalizedPointStatement := fun _ _ _ _ y _ => logHeight_le_sum_logHeightOne y
+theorem affine_height_subadditive : NormalizedPointStatement := fun _ _ _ _ y _ => log_height_le_sum_log_height_single y
 
 end ArithmeticCore.V.Bounded2
 
@@ -154,24 +154,24 @@ section AuxSection3
 
 variable {K : Type*} [Field K]
 
-theorem one_le_coeff_sup_of_monic (v : AbsoluteValue K ℝ) {N : ℕ} {c : ℕ → K} (hc : c N = 1) :
+theorem one_le_iSup_abs_coeff_of_monic (v : AbsoluteValue K ℝ) {N : ℕ} {c : ℕ → K} (hc : c N = 1) :
     1 ≤ ⨆ i : Fin (N + 1), v (c i) := by
   have h := le_ciSup (Finite.bddAbove_range fun i : Fin (N + 1) => v (c i)) (Fin.last N)
   simpa [hc] using h
 
-theorem abs_coeff_le_coeff_sup (v : AbsoluteValue K ℝ) {N : ℕ} (c : ℕ → K) {i : ℕ} (hi : i ≤ N) :
+theorem abs_coeff_le_iSup (v : AbsoluteValue K ℝ) {N : ℕ} (c : ℕ → K) {i : ℕ} (hi : i ≤ N) :
     v (c i) ≤ ⨆ j : Fin (N + 1), v (c j) :=
   le_ciSup (f := fun j : Fin (N + 1) => v (c j)) (Finite.bddAbove_range _) ⟨i, by omega⟩
 
-theorem root_pow_eq_neg_sum {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K}
+theorem pow_eq_neg_sum_of_monic_relation {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K}
     (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) : α ^ N = -∑ i ∈ range N, c i * α ^ i := by
   rw [sum_range_succ, hc, one_mul] at h
   linear_combination h
 
-theorem max_root_one_le_twice_coeff_sup (v : AbsoluteValue K ℝ) {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K}
+theorem root_le_two_mul_iSup_abs_coeff (v : AbsoluteValue K ℝ) {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K}
     (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) :
     max (v α) 1 ≤ 2 * ⨆ i : Fin (N + 1), v (c i) := by
-  have hM := one_le_coeff_sup_of_monic v hc
+  have hM := one_le_iSup_abs_coeff_of_monic v hc
   set M := ⨆ i : Fin (N + 1), v (c i)
   rcases le_or_gt (v α) 1 with hr | hr
   · rw [max_eq_right hr]
@@ -180,11 +180,11 @@ theorem max_root_one_le_twice_coeff_sup (v : AbsoluteValue K ℝ) {N : ℕ} {c :
   set r := v α
   have hbound : r ^ N ≤ M * ∑ i ∈ range N, r ^ i :=
     calc r ^ N = v (α ^ N) := (v.map_pow α N).symm
-      _ = v (∑ i ∈ range N, c i * α ^ i) := by rw [root_pow_eq_neg_sum hc h, v.map_neg]
+      _ = v (∑ i ∈ range N, c i * α ^ i) := by rw [pow_eq_neg_sum_of_monic_relation hc h, v.map_neg]
       _ ≤ ∑ i ∈ range N, v (c i * α ^ i) := v.sum_le _ _
       _ = ∑ i ∈ range N, v (c i) * r ^ i := sum_congr rfl fun i _ => by rw [v.map_mul, v.map_pow]
       _ ≤ ∑ i ∈ range N, M * r ^ i := sum_le_sum fun i hi =>
-          mul_le_mul_of_nonneg_right (abs_coeff_le_coeff_sup v c (by simp at hi; omega)) (by positivity)
+          mul_le_mul_of_nonneg_right (abs_coeff_le_iSup v c (by simp at hi; omega)) (by positivity)
       _ = M * ∑ i ∈ range N, r ^ i := (mul_sum _ _ _).symm
   have hrN : 0 < r ^ N := pow_pos (by linarith) N
   have hPowMulSubLe : r ^ N * (r - 1) ≤ M * (r ^ N - 1) :=
@@ -197,16 +197,16 @@ theorem max_root_one_le_twice_coeff_sup (v : AbsoluteValue K ℝ) {N : ℕ} {c :
     linarith
   linarith
 
-theorem max_root_one_le_coeff_sup_nonarch (v : AbsoluteValue K ℝ) (hWitness : IsNonarchimedean v)
+theorem nonarch_root_le_iSup_abs_coeff (v : AbsoluteValue K ℝ) (hWitness : IsNonarchimedean v)
     {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K} (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) :
     max (v α) 1 ≤ ⨆ i : Fin (N + 1), v (c i) := by
-  have hM := one_le_coeff_sup_of_monic v hc
+  have hM := one_le_iSup_abs_coeff_of_monic v hc
   set M := ⨆ i : Fin (N + 1), v (c i)
   rcases le_or_gt (v α) 1 with hr | hr
   · rw [max_eq_right hr]
     exact hM
   rw [max_eq_left hr.le]
-  have hCoeffEstimate := root_pow_eq_neg_sum hc h
+  have hCoeffEstimate := pow_eq_neg_sum_of_monic_relation hc h
   set r := v α
   rcases N with _ | N
   · simp at hCoeffEstimate
@@ -218,7 +218,7 @@ theorem max_root_one_le_coeff_sup_nonarch (v : AbsoluteValue K ℝ) (hWitness : 
       _ = v (∑ i ∈ range (N + 1), c i * α ^ i) := by rw [hCoeffEstimate, v.map_neg]
       _ ≤ v (c i * α ^ i) := hle
       _ = v (c i) * r ^ i := by rw [v.map_mul, v.map_pow]
-      _ ≤ M * r ^ N := mul_le_mul (abs_coeff_le_coeff_sup v c (by omega))
+      _ ≤ M * r ^ N := mul_le_mul (abs_coeff_le_iSup v c (by omega))
           (pow_le_pow_right₀ hr.le hi') (by positivity) (by linarith)
   have hrN : 0 < r ^ N := pow_pos (by linarith) N
   rw [pow_succ] at hbound
@@ -230,14 +230,14 @@ section PrimeUnder
 
 variable {K : Type*} [Field K] [AdmissibleAbsValues K]
 
-theorem finiteMulSupport_max_abs_one (x : K) :
+theorem finite_mul_support_nonarch_abs_values (x : K) :
     Function.HasFiniteMulSupport fun v : AdmissibleAbsValues.nonarchAbsVal (K := K) =>
       max ((v : AbsoluteValue K ℝ) x) 1 := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp [Function.HasFiniteMulSupport]
   · exact (AdmissibleAbsValues.hasFiniteMulSupport hx).comp (g := fun t : ℝ => max t 1) (by simp)
 
-theorem finiteMulSupport_coordinate_sup {N : ℕ} {c : ℕ → K} (hc : c N = 1) :
+theorem finite_mul_support_iSup_abs_coeff {N : ℕ} {c : ℕ → K} (hc : c N = 1) :
     Function.HasFiniteMulSupport fun v : AdmissibleAbsValues.nonarchAbsVal (K := K) =>
       ⨆ i : Fin (N + 1), (v : AbsoluteValue K ℝ) (c i) := by
   have heq : (fun v : AdmissibleAbsValues.nonarchAbsVal (K := K) =>
@@ -245,13 +245,13 @@ theorem finiteMulSupport_coordinate_sup {N : ℕ} {c : ℕ → K} (hc : c N = 1)
       fun v : AdmissibleAbsValues.nonarchAbsVal (K := K) =>
         ⨆ i : Fin (N + 1), max ((v : AbsoluteValue K ℝ) (c i)) 1 := by
     funext v
-    have h1 := one_le_coeff_sup_of_monic (v : AbsoluteValue K ℝ) hc
+    have h1 := one_le_iSup_abs_coeff_of_monic (v : AbsoluteValue K ℝ) hc
     exact le_antisymm (ciSup_mono (Finite.bddAbove_range _) fun i => le_max_left _ _)
-      (ciSup_le fun i => max_le (abs_coeff_le_coeff_sup (v : AbsoluteValue K ℝ) c i.is_le) h1)
+      (ciSup_le fun i => max_le (abs_coeff_le_iSup (v : AbsoluteValue K ℝ) c i.is_le) h1)
   rw [heq]
-  exact Function.HasFiniteMulSupport.iSup fun i => finiteMulSupport_max_abs_one (c i)
+  exact Function.HasFiniteMulSupport.iSup fun i => finite_mul_support_nonarch_abs_values (c i)
 
-theorem mulHeight_root_le_of_monic {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K}
+theorem mul_height_root_le_of_monic_relation {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α : K}
     (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) :
     mulHeight₁ α ≤ 2 ^ totalWeight K * mulHeight (fun e : Fin (N + 1) => c e) := by
   have hb : (fun e : Fin (N + 1) => c e) ≠ 0 := fun h0 => by
@@ -259,7 +259,7 @@ theorem mulHeight_root_le_of_monic {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α 
     simp [hc] at this
   rw [mulHeight₁_eq, mulHeight_eq hb]
   have hnn : ∀ v : AbsoluteValue K ℝ, 0 ≤ ⨆ i : Fin (N + 1), v (c i) := fun v =>
-    zero_le_one.trans (one_le_coeff_sup_of_monic v hc)
+    zero_le_one.trans (one_le_iSup_abs_coeff_of_monic v hc)
   have hMaxProd : (Multiset.map (fun v : AbsoluteValue K ℝ => max (v α) 1)
       AdmissibleAbsValues.archAbsVal).prod ≤ 2 ^ totalWeight K *
       (Multiset.map (fun v : AbsoluteValue K ℝ => ⨆ i : Fin (N + 1), v (c i))
@@ -267,16 +267,16 @@ theorem mulHeight_root_le_of_monic {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α 
     calc _ ≤ (Multiset.map (fun v : AbsoluteValue K ℝ => 2 * ⨆ i : Fin (N + 1), v (c i))
           AdmissibleAbsValues.archAbsVal).prod :=
           Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => zero_le_one.trans (le_max_right _ _))
-            (fun v _ => max_root_one_le_twice_coeff_sup v hc h)
+            (fun v _ => root_le_two_mul_iSup_abs_coeff v hc h)
       _ = _ := by
           rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate]
           rfl
   have hnon : ∏ᶠ v : AdmissibleAbsValues.nonarchAbsVal (K := K), max ((v : AbsoluteValue K ℝ) α) 1 ≤
       ∏ᶠ v : AdmissibleAbsValues.nonarchAbsVal (K := K), ⨆ i : Fin (N + 1),
           (v : AbsoluteValue K ℝ) (c i) :=
-    finprod_le_finprod₀ (finiteMulSupport_max_abs_one α)
-      (fun v => zero_le_one.trans (le_max_right _ _)) (finiteMulSupport_coordinate_sup hc)
-      (fun v => max_root_one_le_coeff_sup_nonarch _
+    finprod_le_finprod₀ (finite_mul_support_nonarch_abs_values α)
+      (fun v => zero_le_one.trans (le_max_right _ _)) (finite_mul_support_iSup_abs_coeff hc)
+      (fun v => nonarch_root_le_iSup_abs_coeff _
         (AdmissibleAbsValues.isNonarchimedean _ v.2) hc h)
   have hCoeffSupProdNonneg : 0 ≤ (Multiset.map (fun v : AbsoluteValue K ℝ => ⨆ i : Fin (N + 1), v (c i))
       AdmissibleAbsValues.archAbsVal).prod :=
@@ -294,10 +294,10 @@ theorem mulHeight_root_le_of_monic {N : ℕ} {c : ℕ → K} (hc : c N = 1) {α 
 
 end PrimeUnder
 
-theorem logHeight_root_le_of_monic {F : Type*} [Field F] [NumberField F] {N : ℕ} {c : ℕ → F}
+theorem log_height_root_le_of_monic_relation {F : Type*} [Field F] [NumberField F] {N : ℕ} {c : ℕ → F}
     (hc : c N = 1) {α : F} (h : ∑ i ∈ range (N + 1), c i * α ^ i = 0) :
     logHeight₁ α ≤ logHeight (fun e : Fin (N + 1) => c e) + finrank ℚ F * Real.log 2 := by
-  have key := mulHeight_root_le_of_monic hc h
+  have key := mul_height_root_le_of_monic_relation hc h
   rw [NumberField.totalWeight_eq_finrank] at key
   have h1 := one_le_mulHeight₁ α
   have h2 : (0 : ℝ) < 2 ^ finrank ℚ F := by positivity
@@ -311,7 +311,7 @@ theorem logHeight_root_le_of_monic {F : Type*} [Field F] [NumberField F] {N : �
         rw [Real.log_mul h2.ne' hpos.ne', Real.log_pow]
         ring
 
-theorem logHeight_root_le : RootHeightStatement := by
+theorem root_height_bound2 : RootHeightStatement := by
   intro F _ _ p α hp hRoot
   have ha : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hp
   set c : ℕ → F := fun i => p.leadingCoeff⁻¹ * p.coeff i
@@ -329,7 +329,7 @@ theorem logHeight_root_le : RootHeightStatement := by
     funext e
     simp [c, smul_eq_mul]
   rw [← logHeight_smul_eq_logHeight _ (inv_ne_zero ha), hNormalizedCoeffs]
-  exact logHeight_root_le_of_monic hc hsum
+  exact log_height_root_le_of_monic_relation hc hsum
 
 end ArithmeticCore.V.Bounded2
 

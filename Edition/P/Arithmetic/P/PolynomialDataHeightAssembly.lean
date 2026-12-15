@@ -129,7 +129,7 @@ private lemma height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd 
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith) (by norm_num)) (by linarith)
   linarith
 
-theorem height_bound_of_auxiliary_results : polynomialDataFromModelBounds := by
+theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := by
   intro hExtension hU hGBound hCF hIndep hStandard δ K _ _ i G H hWeight hLargeHeight hH
   classical
   obtain ⟨M, Ω, _, _, C, y, g, hgen, hHomogeneous, hg2, hGenusAux, hPeriod⟩ := hExtension δ K i G H hWeight hLargeHeight hH

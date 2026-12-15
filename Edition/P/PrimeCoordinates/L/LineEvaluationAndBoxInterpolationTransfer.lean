@@ -132,7 +132,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_box_interpolation_bound (n 
     ArithmeticCore.canTransfer.eventually_exception_rate_bounds,
     ArithmeticCore.canTransfer.eventually_exception_rate_dominates,
     ArithmeticCore.canTransfer.eventually_scale_pos,
-    ArithmeticCore.canTransfer.eventually_le_log n (ArithmeticCore.canTransfer.le_T (n : ℝ))]
+    ArithmeticCore.canTransfer.eventually_le_log n (ArithmeticCore.canTransfer.linear_approach_le_t (n : ℝ))]
     with s shadow hat patchState clip ⟨hw, hi⟩ ⟨exceptionRateNNReal, _, hThetaLower, hτ, clippedFloor⟩ ⟨hTheta13, _, hπ⟩ ⟨ht, hl, hIndexJ⟩ hn p target3 S j hj B yo δ R e r
     anchor h hR hm hr hr' hz he
   clear hCoeffAux3

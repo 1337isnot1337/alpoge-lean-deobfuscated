@@ -107,7 +107,7 @@ theorem exists_exceptional_test_polynomial {G : ℕ → ℕ} (hG : Good G) (e : 
   set S := (polynomialBox σ e).filter fun H => H ≠ 0 ∧ Bounded2 e H
   refine ⟨∏ H ∈ S, H, ?_, ?_, ?_⟩
   · have hProdBound : Bounded2 (S.card * e) (∏ H ∈ S, H) :=
-      ((polynomial_bound_properties_hold σ (MvPolynomial σ ℤ) e e 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 S id
+      ((polynomial_bound_properties2 σ (MvPolynomial σ ℤ) e e 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 S id
         fun H hH => (Finset.mem_filter.1 hH).2.2).2
     refine bounded_mono23 hProdBound ?_
     calc S.card * e ≤ (2 ^ (e + 1) + 1) ^ (e + 1) ^ Fintype.card σ * e :=

@@ -28,7 +28,7 @@ private theorem computable_baseBound2 {a N : α → ℕ} (ha : Computable a)
 
 theorem computable_scaledBound {a N d : α → ℕ} (ha : Computable a) (hN : Computable N)
     (hd : Computable d) :
-    Computable fun x => heightScaleFactor (a x) (N x) (d x) :=
+    Computable fun x => curveSelectionDegreeBound (a x) (N x) (d x) :=
   computable_nat_mul (computable_nat_mul (computable_nat_const 2) (computable_nat_add hd (computable_nat_const 1))) (computable_nat_add (computable_nat_add (computable_baseBound2 ha hN)
     (computable_nat_mul (computable_nat_mul (computable_nat_const 100) (computable_nat_pow ha (computable_nat_const 2))) (computable_nat_pow hN (computable_nat_const 4)))) (computable_nat_const 5))
 
@@ -37,7 +37,7 @@ theorem computable_combinedBound {B growthBound2 : ℕ → ℕ} {boundFn2 : ℕ 
     (hComputable5 : Computable (fun q : ℕ × ℕ × ℕ => boundFn2 q.1 q.2.1 q.2.2))
     {a N d : α → ℕ} (ha : Computable a) (hN : Computable N) (hd : Computable d) :
     Computable fun x => curveHeightBoundFromEstimates B growthBound2 boundFn2 (a x) (N x) (d x) := by
-  have hs : Computable fun x => growthBound2 (heightScaleFactor (a x) (N x) (d x)) :=
+  have hs : Computable fun x => growthBound2 (curveSelectionDegreeBound (a x) (N x) (d x)) :=
     hO.comp (computable_scaledBound ha hN hd)
   have hb := hB.comp hs
   exact computable_nat_mul (hComputable5.comp (ha.pair (hN.pair hd)))

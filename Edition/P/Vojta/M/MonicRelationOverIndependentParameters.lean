@@ -15,7 +15,7 @@ open MvPolynomial
 
 variable {κ K ι : Type} [Field κ] [Field K] [Algebra κ K]
 
-private theorem eval_option_equiv_left (z : ι → K) (x : K) (P : MvPolynomial (Option ι) κ) :
+private theorem eval2_option_equiv_left_eq_aeval (z : ι → K) (x : K) (P : MvPolynomial (Option ι) κ) :
     (optionEquivLeft κ ι P).eval₂ (aeval z).toRingHom x =
       aeval (fun o : Option ι => o.elim x z) P := by
   induction P using MvPolynomial.induction_on with
@@ -41,7 +41,7 @@ theorem exists_bounded_monic_relation : MonicRelationDegreeBound := by
     Module.isTorsionFree_iff_algebraMap_injective.2 hinj
   obtain ⟨Q, hQ⟩ := minpoly.isIntegrallyClosed_dvd hint (p := optionEquivLeft κ ι P) <| by
     rw [Polynomial.aeval_def]
-    exact (eval_option_equiv_left z x P).trans hPx
+    exact (eval2_option_equiv_left_eq_aeval z x P).trans hPx
   set W := minpoly (MvPolynomial ι κ) x
   set e := optionEquivLeft κ ι
   have hPFactor : P = e.symm W * e.symm Q := by

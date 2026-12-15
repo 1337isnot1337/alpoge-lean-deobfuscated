@@ -77,14 +77,14 @@ private theorem house_bezout_equation_coeff_le {F : Type} [Field F] [NumberField
 theorem exists_bounded_integral_coordinates :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (s' t' : F) (Λ : ℝ), 0 ≤ Λ → 1 ≤ a → 2 ≤ N →
-      RingAdmissible a N poly4 →
+      WeightedMonicFormOverRing a N poly4 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
       MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       MvPolynomial.eval ![1, t'] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (mapToField poly4).eval₂ (MvPolynomial.eval ![1, t']) s' = 0 →
       (∀ w : InfinitePlace F, w t' ≤ 2) →
       ∃ (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F),
-        (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ heightScaleFactor a N d ∧
+        (∀ i, (curveRelations poly4 m0 i).totalDegree ≤ curveSelectionDegreeBound a N d ∧
           (∀ m, Real.log (max 1 (house (((curveRelations poly4 m0 i).coeff m : 𝓞 F) : F))) ≤
             cubicConstant a N d * (1 + Λ + Real.log |(discr F : ℝ)|)) ∧
           MvPolynomial.eval z (curveRelations poly4 m0 i) = 0) ∧
@@ -145,13 +145,13 @@ theorem exists_bounded_integral_coordinates :
     exists_bounded_integral_coordinates2 x z _ hx hh hLogDiscLe hxh hHouseZ hHouseNorm hNormLower (Ideal.absNorm_mem I)
   obtain ⟨y, -, hy0, hyh⟩ := exists_integral_scaled_root_house_le hG (by omega) hc hBound x z hzx
     (Real.one_le_exp (by linarith)) (hxh.trans (Real.exp_le_exp.2 (by linarith))) hHouseZ
-  have hANLe : a * N ≤ heightScaleFactor a N (finrank ℚ F) := by
+  have hANLe : a * N ≤ curveSelectionDegreeBound a N (finrank ℚ F) := by
     have : a * N ≤ relationWeightCutoff a N := by
       unfold relationWeightCutoff
       nlinarith [Nat.zero_le (witnessWeightBound a N), Nat.le_mul_of_pos_right (a * N) (by positivity :
         0 < a * N ^ 3)]
     exact this.trans (Nat.le_mul_of_pos_left _ (by positivity))
-  have hTwoLe : 2 ≤ heightScaleFactor a N (finrank ℚ F) := le_trans (by nlinarith) hANLe
+  have hTwoLe : 2 ≤ curveSelectionDegreeBound a N (finrank ℚ F) := le_trans (by nlinarith) hANLe
   have hNormEq : ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) = NumberFieldReduction2.logNorm2 x := by
     rw [ArithmeticCore.integerLogHeight, NumberFieldReduction2.logNorm2, max_eq_right hN1]
   have hCoeffHouse : ∀ i m, house (((poly4.coeff i).coeff m : 𝓞 F) : F) ≤ Real.exp Λ := fun i m =>

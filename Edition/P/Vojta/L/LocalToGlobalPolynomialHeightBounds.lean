@@ -159,7 +159,7 @@ theorem absVal_sum_le_card_mul {ι : Type} (v : AbsoluteValue K ℝ) (s : Finset
   (v.sum_le s g).trans ((Finset.sum_le_sum h).trans (by simp))
 
 omit [AdmissibleAbsValues K] in
-theorem nonarchimedean_sum_le2 {ι : Type} (v : AbsoluteValue K ℝ) (hWitness : IsNonarchimedean v)
+theorem abs_val_sum_le_of_nonarchimedean {ι : Type} (v : AbsoluteValue K ℝ) (hWitness : IsNonarchimedean v)
     (s : Finset ι) (g : ι → K) {B : ℝ} (hB : 0 ≤ B) (h : ∀ i ∈ s, v (g i) ≤ B) : v (∑ i ∈ s, g i) ≤ B := by
   classical
   induction s using Finset.induction_on with
@@ -210,7 +210,7 @@ theorem monic_root_sup_le_coeff_sup {L : ℕ} (v : AbsoluteValue K ℝ) (b : Fin
     rw [map_one]
     exact hcM
 
-theorem logHeight_root_le_of_monic {L : ℕ} (a : Fin (L + 1) → K) (ha : a (Fin.last L) ≠ 0) (y : K)
+theorem log_height_root_le_of_sum_eq_zero {L : ℕ} (a : Fin (L + 1) → K) (ha : a (Fin.last L) ≠ 0) (y : K)
     (hy : ∑ l, a l * y ^ (l : ℕ) = 0) :
     logHeight₁ y ≤ Multiset.card (archAbsVal (K := K)) * Real.log (L + 1) + logHeight a := by
   set b : Fin (L + 1) → K := (a (Fin.last L))⁻¹ • a with hbDef
@@ -232,7 +232,7 @@ theorem logHeight_root_le_of_monic {L : ℕ} (a : Fin (L + 1) → K) (ha : a (Fi
       simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one]
       have h := monic_root_sup_le_coeff_sup v b hb y hby le_rfl fun g B hB hg => by
         rw [one_mul]
-        exact nonarchimedean_sum_le2 v (isNonarchimedean v hWitness) Finset.univ g hB fun l _ => hg l
+        exact abs_val_sum_le_of_nonarchimedean v (isNonarchimedean v hWitness) Finset.univ g hB fun l _ => hg l
       simpa using h)
   simpa using this
 
@@ -331,7 +331,7 @@ theorem exists_logHeight_aeval_linear_bound [CharZero K] {n L : ℕ} (Q : Fin (L
     (fun v hWitness => by
       simpa using hloc v 1 fun l B hB h => by
         rw [one_mul]
-        exact nonarchimedean_sum_le2 v (isNonarchimedean v hWitness) _ _ hB h)
+        exact abs_val_sum_le_of_nonarchimedean v (isNonarchimedean v hWitness) _ _ hB h)
   simp only [Finset.univ_unique, Finset.sum_singleton] at this
   linarith
 

@@ -13,7 +13,7 @@ namespace ArithmeticCore.V.PairHeightApplications
 
 open Module TrivSqZeroExt
 
-theorem exists_rat_derivation_on_basis {K : Type} [Field K] [CharZero K] {ι : Type} {x : ι → K}
+theorem exists_derivation_of_transcendence_basis2 {K : Type} [Field K] [CharZero K] {ι : Type} {x : ι → K}
     (hx : IsTranscendenceBasis ℚ x) (v : ι → K) : ∃ D : Derivation ℚ K K, ∀ i, D (x i) = v i := by
   classical
   let hSigmaNonneg : (MvPolynomial ι ℚ) →ₐ[ℚ] TrivSqZeroExt K K := MvPolynomial.aeval fun i => inl (x i) + inr (v i)
@@ -95,7 +95,7 @@ theorem not_alg_indep_of_derivation_basis {K : Type} [Field K] [CharZero K] {n :
   classical
   obtain ⟨T, hSqrtBound, hT⟩ := exists_isTranscendenceBasis_superset (R := ℚ) (s := Set.range s) hs.to_subtype_range
   choose D hD using fun j : Fin (n + 1) =>
-    exists_rat_derivation_on_basis hT fun t : T => if (t : K) = s j then (1 : K) else 0
+    exists_derivation_of_transcendence_basis2 hT fun t : T => if (t : K) = s j then (1 : K) else 0
   have hDs : ∀ j l, D j (s l) = if l = j then 1 else 0 := by
     intro j l
     rw [show s l = ((⟨s l, hSqrtBound ⟨l, rfl⟩⟩ : T) : K) from rfl, hD j, hs.injective.eq_iff]
