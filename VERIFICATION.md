@@ -1804,6 +1804,14 @@ The [dimension ledger](data/abc-dual-dimensions.tsv) pairs all 45 declarations a
 | P.M19582 | [Dimension of a translated annihilator](RationalAbc/LocalEstimate/DualDimensions.lean#L131). Reflect each slot’s levels to exchange ordinary and dual weights. Translation by y and by −y preserve the truncation, so translation changes no dimensions here. |
 | P.M30009 | [Kernel from the low and high images](RationalAbc/LocalEstimate/DualCoefficients.lean#L170). Surjectivity from low dual weights and equality of dimensions give injectivity on that summand. If high weights map to zero, they therefore constitute exactly the kernel. |
 
+## Distances in small filtration quotients
+
+The [ledger](data/abc-quotient-metric.tsv) covers all seven declarations of P.M83693 in [QuotientMetric](RationalAbc/LocalEstimate/QuotientMetric.lean). The [replay](scripts/check_quotient_metric.py) includes all three private integral lemmas. It uses the same lattice and filtration transport as the cutoff comparison, including P.M26432. There are no new definitions.
+
+| Original module | Proof review |
+| --- | --- |
+| P.M83693 | [Distances in small filtration quotients](RationalAbc/LocalEstimate/QuotientMetric.lean#L35) — At bounded levels, each directed error integrates over a rectangle of area 4R². Summing the two directions and doubling bounds the loss of squared distance by 16R² times the value of the subspace removed. Truncating both inputs controls the four tails since restriction is nonexpansive. The final CAT(0) estimate bounds the squared error in a homogeneous contraction’s preservation of the doubled midpoint by the loss of squared distance. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1955,6 +1963,7 @@ python3 scripts/verification.py abc-character-factorization ARCHIVE_DIR
 python3 scripts/verification.py abc-character-reversal ARCHIVE_DIR
 python3 scripts/verification.py abc-character-lift ARCHIVE_DIR
 python3 scripts/verification.py abc-dual-dimensions ARCHIVE_DIR
+python3 scripts/verification.py abc-quotient-metric ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

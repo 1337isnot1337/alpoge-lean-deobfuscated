@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**563 whole-file translations** · **501 checked translations** · 62 drafts remaining
+**564 whole-file translations** · **502 checked translations** · 62 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **507** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **508** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -446,6 +446,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M83340 | [Definitions](RationalAbc/SizeWindow.lean) · [Geometric sums](RationalAbc/SizeMass.lean#L22) · [Level and mass estimates](RationalAbc/SizeMass.lean#L39) · [Checked](VERIFICATION.md#prime-selection) |
 | P.M83421 | [Shifting a union of blocks](RationalAbc/LocalEstimate/PointedShifts.lean) · [Checked](VERIFICATION.md#shift-operators-for-the-pointed-lift) |
 | P.M83562 | [Complements at atoms](RationalAbc/LocalEstimate/FiltrationOpposition.lean) · [Checked](VERIFICATION.md#opposition-images-and-cancellation) |
+| P.M83693 | [Distances in small filtration quotients](RationalAbc/LocalEstimate/QuotientMetric.lean) · [Checked](VERIFICATION.md#distances-in-small-filtration-quotients) |
 | P.M83716 | [Propagating lift errors through lattice words](RationalAbc/LocalEstimate/GeometryLifts.lean) and [integration](Integration/LiftWordBounds.lean) · [Checked](VERIFICATION.md#concrete-lift-estimates) |
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M84465 | [Explicit height for the local estimate](RationalAbc/LocalEstimate/Height.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
