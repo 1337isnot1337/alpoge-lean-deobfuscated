@@ -1,5 +1,5 @@
-import RationalAbc.Auxiliary
-import P.M55483
+import RationalAbc.Certificates
+import P.M53904
 
 /-!
 # Constructing the auxiliary polynomial
@@ -7,8 +7,8 @@ import P.M55483
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M29792.
 
 P.M53904, lines 65–70, combines twelve arguments into a pair of
-conclusions. RationalAbc.Weights and RationalAbc.Auxiliary now supply
-the first eleven arguments.
+conclusions. We supply all twelve arguments from the standalone proof
+and apply the assembly theorem at its original type.
 
 The harmonic inequality makes the weighted count of constraints smaller
 than the weighted count of available monomials. After the frame change
@@ -22,8 +22,8 @@ The standalone theorem RationalAbcReading.Auxiliary.auxiliary_polynomial
 proves this conclusion without importing any upstream modules.
 
 For the second conclusion, P.M55483 applies the elimination hypothesis
-to obtain a family of homogeneous certificates. This is the only argument
-of the assembly theorem still supplied by the original project.
+to obtain a family of homogeneous certificates. Its dyadic parameters
+differ from the ones used for the rational abc cutoff.
 -/
 
 namespace RationalAbcReading.Original.Auxiliary
@@ -36,7 +36,7 @@ open w439130 renaming w616844 → CertificateFamily
 open w439130.w286904 renaming
   w506519 → AuxiliaryPolynomialExists,
   w671148 → certificateDepth,
-  w995894 → certificateDegreeBound,
+  w995894 → familyDegreeBound,
   w278427 → assemblePolynomialAndCertificates
 
 -- Keep P.M29792's argument order and names at this boundary.
@@ -54,12 +54,12 @@ open RationalAbcReading.Auxiliary renaming
   support_to_divisibility → supportToDivisibility,      -- P.M84377, line 289, w361381
   derivative_divisibility → derivativeDivisibilityLoss, -- P.M68349, line 137, w312812
   support_to_vanishing → supportToVanishing             -- P.M42692, line 76, w250288
-open w439130.w286904 renaming w701910 → eliminationToCertificates -- P.M55483, line 40
+open RationalAbcReading.Certificates renaming family_from_elimination → eliminationToCertificates -- P.M55483, w701910
 
 -- Project 11 · P.M29792 · lines 16–19 · adapted
--- Supply the eleven translated lemmas through the local aliases above.
+-- Supply the twelve translated lemmas through the local aliases above.
 private theorem polynomial_and_certificates :
-    AuxiliaryPolynomialExists ∧ (Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound) :=
+    AuxiliaryPolynomialExists ∧ (Elimination → CertificateFamily 4 certificateDepth familyDegreeBound) :=
   assemblePolynomialAndCertificates
     weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount
     explicitHarmonicInequality linearChangeWeights substitutionSupport
@@ -73,7 +73,7 @@ theorem auxiliary_polynomial : AuxiliaryPolynomialExists :=
   polynomial_and_certificates.1
 
 -- Project 11 · P.M29792 · lines 24–25
-theorem certificates_of_elimination : Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound :=
+theorem certificates_of_elimination : Elimination → CertificateFamily 4 certificateDepth familyDegreeBound :=
   polynomial_and_certificates.2
 
 end RationalAbcReading.Original.Auxiliary

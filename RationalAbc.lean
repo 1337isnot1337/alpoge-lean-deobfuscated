@@ -2,7 +2,7 @@ import RationalAbc.Factorization
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
-import RationalAbc.Auxiliary
+import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.ProductWeights
 
@@ -10,8 +10,9 @@ import RationalAbc.Elimination.ProductWeights
 # Rational abc and the logarithmic gap
 
 Reading edition of project 11, P.M95433 lines 21–27 and P.M51623 lines 23–37.
-The numerical cutoff is explicit. The remaining mathematical work is to
-specialize the two predicates and prove the three hypotheses below.
+The numerical cutoff is explicit. The first theorem isolates three
+inputs. The second fixes the certificate predicate and reduces its
+construction to elimination.
 
 The same inequality for large c yields two results. In the first, j depends
 only on the requested exponent. In the second, j depends on c itself.
@@ -29,5 +30,16 @@ theorem abc_and_logGap_of_prime_selection (V : PrimeVanishing) {cert : Certifica
     (heightEnvelope explicitGrowth) uniform
   exact ⟨abc_of_threshold_family _ above cutoff_bound,
     logGap_of_threshold_family _ above cutoff_bound⟩
+
+-- Project 11 · P.M51623 · lines 23–37 · adapted
+-- Supply the construction from P.M58921 with the proved auxiliary polynomial.
+-- The arithmetic implication and uniform prime selection are still hypotheses.
+theorem abc_and_logGap_of_elimination (V : PrimeVanishing)
+    (eliminate : Certificates.Elimination)
+    (deduce : LogBoundFromCertificate Certificates.homogeneousCertificate (PrimeSelection V))
+    (uniform : UniformFiniteBound (PrimeSelection V) (heightEnvelope explicitGrowth)) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_prime_selection V (Certificates.certificate_from_balance eliminate)
+    deduce uniform
 
 end RationalAbcReading
