@@ -89,7 +89,9 @@ of two by adding one inside the ninth tower.
 
 The harder implication runs through number-field heights. In `P.M64160 99–115`,
 negating the disjunction gives two simultaneous upper bounds. The bridge
-`P.M64160 54–61` turns them into an existence claim called `v581810`.
+`P.M64160 54–61` turns them into the existence claim
+[`LocalConcentration`](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L116-L125)
+(`v581810`).
 The proof in `P.M37201 142–158` builds a finite set of primes containing the
 supports of $A$ and $C$ and applies the preceding selection estimates.
 
@@ -114,12 +116,47 @@ polynomial of total degree at most $E$ and sum of absolute coefficients at
 most $2^E$. The unit estimate requires the absence of such a relation on
 the specified tuple, including the auxiliary element.
 
+### How the proof bounds the heights of ratios
+
 The height used here is `logHeight₁` divided by $[F:\mathbb Q]$
 (`P.M77800 45–49`). Set
 $\rho=\sum_{q\in S}\Delta_q\log\mathrm Nq/[F:\mathbb Q]$.
-`P.M23267 154–272` compare weighted local
-closeness with the unit estimate, bound $\rho$, and hence bound the weighted
-mean height of the ratios over large sets by some $H_0$.
+For each large set, average the height of $c/c_0$ over its ordered pairs.
+Sum these averages with the original weights of the large sets. The
+[first bound](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L18-L25)
+on this sum is $H_1=\log 2+2K_1\rho$, where
+[the application](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L343-L345)
+takes $K_1=u$ and $\kappa=1/u$. The difficulty is that $\rho$ still
+depends on the primes and the depths $\Delta_q$.
+
+In the [exclusion argument](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L142-L156)
+(`P.M23267 137–272`),
+the letters $A,B,C$ now denote real numbers. In the unit estimate, $A$
+is the coefficient of $T$, $C$ is `coeffSum2` and $\delta=\kappa^2/(384K_1)$
+denotes the local `ε`.
+Here $r$ bounds the field degree, $k$ bounds the number of units $u_j$
+and $D$ controls the proportion of exceptional tuples. The proof
+[sets](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L168-L176)
+$T=8H_1/\kappa$ and $B=r\rho+(A+\delta k)T+C$.
+[Comparing weighted closeness](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L224-L244)
+with the [unit estimate and its two errors](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L184-L215) gives
+
+$$
+\frac{k\kappa\rho}{3}\le B+
+\frac{k\rho}{3}\frac{D+k}{R_0}+\frac{2k\rho}{3T}H_1.
+$$
+
+The [last term](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L245-L255)
+equals $k\kappa\rho/12$ by the choice of $T$. The preceding term is
+at most as large since $(D+k)/R_0\le\kappa/4$.
+This leaves $k\kappa\rho/6\le B$.
+
+Now [expand $B$](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L256-L277).
+The choice of $k$ gives
+$r+16AK_1/\kappa\le k\kappa/8-1$, and $\delta kT$ adds $k\kappa/24$
+to the coefficient of $\rho$. The total is at most $k\kappa/6-1$.
+Subtracting leaves $\rho\le 8(A+\delta k)\log 2/\kappa+C=\rho_1$.
+Thus the weighted sum is at most $H_0=\log 2+2K_1\rho_1$.
 
 Now fix $c_0$ in a large set. Division by $c_0$ is injective. The small-height
 count allows at most half the set to have ratio height at most $8H_0+1$
