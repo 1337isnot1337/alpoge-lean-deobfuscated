@@ -1,7 +1,27 @@
 /- Reading edition
-Proves weighted total degree is multiplicative on powers. Factors a nonzero polynomial
-into a part dividing a power of a low-degree auxiliary polynomial times a part whose
-irreducible multiplicities are all small.
+Q.M28478 (project-zilber-pink) · Splitting off high-multiplicity irreducible factors
+
+Over `[Field k]` with an arbitrary weight `w : σ → ℕ` (no positivity needed). As in Q.M32042 and
+Q.M18194, `WeightedDegeneration w N P` (`w821299`) means `weightedTotalDegree w P ≤ N`.
+
+In `WittAuxiliary.Factorization3` (`w071471`):
+· `weightedTotalDegree_one` (`w899930`, source lines 16–18): `weightedTotalDegree w 1 = 0`.
+· `weightedTotalDegree_pow` (`w863627`, 19–23): for `F ≠ 0` and `a : ℕ` (including `a = 0`),
+  `weightedTotalDegree w (F ^ a) = a * weightedTotalDegree w F` via `weightedTotalDegree_mul`.
+· `gen` (24–53): for `0 < s` and `P ≠ 0`, produces `H, U, P₁ : MvPolynomial σ k` and `r : ℕ`
+  such that `H ≠ 0`, `P = U * P₁`, `U ∣ H ^ r`,
+  `s * weightedTotalDegree w H ≤ 2 * weightedTotalDegree w U`, and every irreducible `F` and
+  `a : ℕ` with `F ^ a ∣ P₁` satisfies the strict inequality `2 * a < s`. Proved by well-founded
+  induction on `DvdNotUnit`: if some irreducible `F` divides `P` to a power `a` with `s ≤ 2 * a`
+  (forcing `0 < a` since `0 < s`), strip `F ^ a` into `U` and a single copy of `F` into `H`, then
+  recurse on the cofactor `Q` (33–49); otherwise return `H = 1`, `U = 1`, `P₁ = P`, `r = 0`
+  (50–53).
+
+Main theorem `WittAuxiliary.split` (source lines 56–65): assumes `P ≠ 0`,
+`WeightedDegeneration w N P`, `0 < s` and `N ≤ M * s` (M and N may be 0; M = 0 forces N = 0). It
+applies `Factorization3.gen`, bounds `weightedTotalDegree w U ≤ N ≤ M * s` via
+`WeightedDegeneration.of_dvd3` on `U ∣ P`, and cancels `0 < s` from
+`s * weightedTotalDegree w H ≤ s * (2 * M)` to obtain `WeightedDegeneration w (2 * M) H`.
 -/
 
 module
@@ -45,7 +65,7 @@ theorem gen (w : σ → ℕ) {s : ℕ} (hs : 0 < s) (P : MvPolynomial σ k) (hP 
     have hlt : DvdNotUnit Q (F ^ a * Q) :=
       ⟨hQ, F ^ a, fun hu => hF.not_isUnit (isUnit_of_dvd_unit (dvd_pow_self F ha.ne') hu),
         mul_comm _ _⟩
-    obtain ⟨H, U, P₁, r, hH, hQe, hU, hIndexWeightEq, hP₁⟩ := ih Q hlt hQ
+    obtain ⟨H, U, P₁, r, hH, hQe, hU, hScaledDegLe, hP₁⟩ := ih Q hlt hQ
     have hUNeZero : U ≠ 0 := left_ne_zero_of_mul (hQe ▸ hQ)
     refine ⟨F * H, F ^ a * U, P₁, a + r, mul_ne_zero hF0 hH, by rw [hQe]; ring, ?_, ?_, hP₁⟩
     · rw [mul_pow]
@@ -63,7 +83,7 @@ theorem split (w : σ → ℕ) {P : MvPolynomial σ k} {N s M : ℕ} (hP : P ≠
     (hs : 0 < s) (hM : N ≤ M * s) : ∃ H U P₁ : MvPolynomial σ k, ∃ r : ℕ, H ≠ 0 ∧
       WeightedDegeneration w (2 * M) H ∧ P = U * P₁ ∧ U ∣ H ^ r ∧
       ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P₁ → 2 * a < s := by
-  obtain ⟨H, U, P₁, r, hH, hPe, hU, hIndexWeightEq, hP₁⟩ := Factorization3.gen w hs P hP
+  obtain ⟨H, U, P₁, r, hH, hPe, hU, hScaledDegLe, hP₁⟩ := Factorization3.gen w hs P hP
   refine ⟨H, U, P₁, r, hH, ?_, hPe, hU, hP₁⟩
   have hUle : weightedTotalDegree w U ≤ N := (weighted_degree_iff_total N U).1 (hN.of_dvd3 hP ⟨P₁, hPe⟩)
   rw [weighted_degree_iff_total]
