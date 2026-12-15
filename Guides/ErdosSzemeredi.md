@@ -117,7 +117,7 @@ the specified tuple, including the auxiliary element.
 The height used here is `logHeight₁` divided by $[F:\mathbb Q]$
 (`P.M77800 45–49`). Set
 $\rho=\sum_{q\in S}\Delta_q\log\mathrm Nq/[F:\mathbb Q]$.
-`P.M23267 154–178` and `P.M23267 220–272` compare weighted local
+`P.M23267 154–272` compare weighted local
 closeness with the unit estimate, bound $\rho$, and hence bound the weighted
 mean height of the ratios over large sets by some $H_0$.
 

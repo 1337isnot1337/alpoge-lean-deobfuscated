@@ -42,7 +42,8 @@ In [LiftThresholdBounds](LiftThresholdBounds.lean), P.M16142, take the
 nonempty set U of coordinates over the selected slots. Write
 c = |U| A − θN. The symmetry translating the half-space preserves length,
 the outer region and the part discarded outside the strip. Subtracting
-the discarded length leaves precisely the Gaussian mass in the strip.
+the discarded length reduces the comparison to Gaussian mass in the strip,
+with the length tolerance retained.
 
 Compare the half-spaces cut at c and at c + 9|U|. The deeper one maps
 inside the required grid region. Indeed, the grid constraint uses
@@ -104,6 +105,7 @@ the lift is graded. The two contributions are bounded separately.
 
 * In `hTailLoss`, the length of W lost at the cut is at most the mass of
   the event that some second coordinate is at least R, plus 1/(4σ).
+  Here [R = σ²](../RationalAbc/LocalEstimate/Parameters.lean#L24-L36).
 * In `hGaussian`, the length of the cut inside H is at most the mass of
   the wider box with intervals [Δ, 2Δ + 6], times exp(−(a − 1)²/4),
   plus 1/(4σ). The wider intervals account for the error of 3 in the lift.
@@ -163,7 +165,8 @@ in the join contains that tail.
 
 Thus the lifted grid atom at z is below the grid join. On the right only
 an inclusion into the lift of B is used. There is no error per point.
-The threshold error on the left and the lift comparison give
+The threshold error on the left and the lift comparison give the following
+bound. The last inequality uses b ≥ 1.
 
 ```text
 rel(A, B) ≤ ((18/5)b + 3/4)/σ + 1/(4σ) ≤ 5b/σ.
@@ -189,8 +192,9 @@ kernel formulas gives
 length(H) − length(U) ≤ rel(f(H), C).
 ```
 
-The shifted box f(H) lies in the lifted threshold since x ≥ e. The
-relative triangle inequality allows the grid evaluation C to be
+For the shifted box f(H), each summand in the threshold test is at most
+Δ + 9. The scale conditions give b(Δ + 9) ≤ eN ≤ xN, so the box lies
+in the lifted threshold. The relative triangle inequality allows C to be
 replaced by the lift of the original word, at cost 5b/σ per leaf.
 The box loss 3b/(2σ) and one lift tolerance 1/(4σ) together cost at
 most another 5b/σ. This leaves the lower bound

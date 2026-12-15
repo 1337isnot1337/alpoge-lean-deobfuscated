@@ -16,7 +16,7 @@ $$
 \left\{\rho\left(g,\sum_q 1/m_q\right):f\text{ a local model}\right\}\right),
 $$
 
-where $\rho(g,s)=3s$ if $3s\le g-1$ and $\rho(g,s)=2g-2-(g-1)^2/(3s)$ otherwise. The count uses extended natural numbers. With no local model, $\nu_\ell=\infty$ and $\tau_\ell=2g-2$. Write $b_\ell=\min(2g-2,3\nu_\ell)$, taking the minimum **before** conversion to a natural number. See `Statements.BogomolovMiyaokaYau 211–225, 238–251`.
+where $\rho(g,s)=3s$ if $3s\le g-1$ and $\rho(g,s)=2g-2-(g-1)^2/(3s)$ otherwise. The count uses extended natural numbers. With no local model, $\nu_\ell=\infty$ and $\tau_\ell=2g-2$. Write $b_\ell=\min(2g-2,3\nu_\ell)$, taking the minimum **before** conversion to a natural number. See `Statements.BogomolovMiyaokaYau 211–225, 238–251, 285`.
 
 ## 1. ComputableBounds
 
