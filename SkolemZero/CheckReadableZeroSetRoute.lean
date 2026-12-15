@@ -33,9 +33,17 @@ run_cmd do
       seen := seen.insert n
       if n == archived || n == bypass then
         throwError "Assembly delegates to an original assembly: {n}"
-      if let some info := env.find? n then
-        for k in info.getUsedConstantsAsSet do
-          unless seen.contains k do pending := pending.push k
+      -- The Edition and teaching route are the only modules that can
+      -- refer back to the original assembly or contain a teaching milestone.
+      let inRoute := match env.getModuleIdxFor? n with
+        | none => true
+        | some idx =>
+          let owner := env.header.moduleNames[idx.toNat]!
+          (`P.Roth).isPrefixOf owner || (`SkolemZero).isPrefixOf owner
+      if inRoute then
+        if let some info := env.find? n then
+          for k in info.getUsedConstantsAsSet do
+            unless seen.contains k do pending := pending.push k
   for d in required do
     unless seen.contains d do
       throwError "Missing teaching milestone in the assembly: {d}"
