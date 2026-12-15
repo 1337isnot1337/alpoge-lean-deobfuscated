@@ -1,7 +1,10 @@
 /- Reading edition
-Develops projection identities and finite sums on flat subcones, then proves that uniform
-barycenters of bounded sequences with disjoint support converge to their common
-projection.
+To reorder a box sum in a flat subcone, pair it with any point of that
+subcone. Flatness turns the pairing into a sum of real numbers, which is
+unchanged by a permutation. Both folds remain in the subcone, so testing
+against each of them gives squared distance zero. The later estimates
+show that uniform barycenters of a bounded sequence with separated support
+converge to the common projection.
 -/
 
 module

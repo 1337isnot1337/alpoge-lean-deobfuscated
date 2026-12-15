@@ -1,7 +1,9 @@
 /- Reading edition
-Defines tangent-realization subcones, box sums and averages, establishes projection
-estimates onto closed convex subcones, and identifies projections onto fixed subspaces
-with stabilizer projections of localized variables.
+The finite cone sum folds box addition over a list of indices. On a flat
+subcone the permutation lemma lets us move a newly inserted index to the
+front, so its value can be added to the old sum. The module also compares
+projection norms for closed convex subcones and identifies fixed-point
+projections of localized variables using stabilizers.
 -/
 
 module
@@ -121,7 +123,7 @@ theorem uniform_barycenter_properties (u : ℕ → X) (N : ℕ) :
   have h0 : ∀ i ∈ range (N + 1), (0 : ℝ) ≤ 1 / (N + 1) := fun _ _ => by positivity
   have h1 : ∑ _i ∈ range (N + 1), (1 / (N + 1 : ℝ)) = 1 := by simp; field_simp
   have hip := inner_barycenter_bounds (range (N + 1)) _ u h0 h1
-  refine ⟨fun z => ?_, ?_, fun u' => ?_, fun 𝒦 hK2 hu => CompleteCATZeroSpace.barycenter_mem _ _ u h0 h1 hK2
+  refine ⟨fun z => ?_, ?_, fun u' => ?_, fun 𝒦 hClosedConvex hu => CompleteCATZeroSpace.barycenter_mem _ _ u h0 h1 hClosedConvex
     fun i hi => hu i (Nat.lt_succ_iff.mp (mem_range.mp hi))⟩
   · simpa [← mul_sum, div_eq_inv_mul, PrimeCoordinates.prefixBarycenter] using hip.1 z
   · unfold PrimeCoordinates.prefixBarycenter
@@ -174,11 +176,11 @@ theorem finset_box_sum_insert_of_flat {𝒦 : Set X} (h : FlatSubcone 𝒦) {σ 
     (((Finset.cons_eq_insert a s ha) ▸ Finset.toList_cons ha).map u)
     (by simpa only [List.forall_mem_map, Finset.mem_toList] using hu)
 
-theorem eq_zero_of_zsmul_eq_zero {baseSet4 outerSet innerSet : Set X} (h₀ : IsBoxCone baseSet4) (c₀ : IsClosed baseSet4) (h₁ : IsBoxCone outerSet)
+theorem eq_zero_of_zsmul_eq_zero {comparisonCone outerSet innerSet : Set X} (h₀ : IsBoxCone comparisonCone) (c₀ : IsClosed comparisonCone) (h₁ : IsBoxCone outerSet)
     (c₁ : IsClosed outerSet)
-    (h₂ : IsBoxCone innerSet) (c₂ : IsClosed innerSet) (h : ∀ y ∈ innerSet, proj outerSet y ∈ baseSet4) (u : X) :
-    norm2 (proj outerSet u) ^ 2 + norm2 (proj innerSet u) ^ 2 ≤ norm2 u ^ 2 + norm2 (proj baseSet4 u) ^ 2 := by
-  have : dist u (proj baseSet4 u) ^ 2 ≤ dist u (proj outerSet (proj innerSet u)) ^ 2 := by
+    (h₂ : IsBoxCone innerSet) (c₂ : IsClosed innerSet) (h : ∀ y ∈ innerSet, proj outerSet y ∈ comparisonCone) (u : X) :
+    norm2 (proj outerSet u) ^ 2 + norm2 (proj innerSet u) ^ 2 ≤ norm2 u ^ 2 + norm2 (proj comparisonCone u) ^ 2 := by
+  have : dist u (proj comparisonCone u) ^ 2 ≤ dist u (proj outerSet (proj innerSet u)) ^ 2 := by
     gcongr; exact dist_proj_le (IsBoxCone.closed_convex_nonempty h₀ c₀) u (h _ (proj_mem (IsBoxCone.closed_convex_nonempty h₂ c₂) u))
   linarith [dist_proj_sq_le (IsBoxCone.closed_convex_nonempty h₁ c₁) u (proj innerSet u), EquivariantIndependence.norm_sq_eq_proj_norm_sq_add_dist_sq h₀ c₀ u,
     EquivariantIndependence.norm_sq_eq_proj_norm_sq_add_dist_sq h₁ c₁ u, EquivariantIndependence.norm_sq_eq_proj_norm_sq_add_dist_sq h₂ c₂ u]
@@ -298,7 +300,7 @@ private theorem renaming_sdiff_of_fixes {k : Equiv.Perm SampleDomain} {J I : Fin
   · simpa [c, hFactorNeZero6] using agree_on_iff.1 hab m (Finset.mem_sdiff.2 ⟨hm, hFactorNeZero6⟩)
 
 private theorem supported_on_smul_of_move {I I' : Finset CoordSlot} {z : X} (hz : SupportedOn I z) {q : RenamingGroup}
-    (hWidthPos3 : (agreeOn I).move (q : Equiv.Perm SampleDomain) = agreeOn I')
+    (hMoveAgreement : (agreeOn I).move (q : Equiv.Perm SampleDomain) = agreeOn I')
     (hoff : (agreeOff I).move (q : Equiv.Perm SampleDomain) = agreeOff I') : SupportedOn I' (q • z) := by
   intro h J hh hd
   set k : RenamingGroup := q⁻¹ * h * q
@@ -306,7 +308,7 @@ private theorem supported_on_smul_of_move {I I' : Finset CoordSlot} {z : X} (hz 
       (h : Equiv.Perm SampleDomain) ((q : Equiv.Perm SampleDomain) a) := fun a => by simp [k]
   have hm := move_agree_off_of_disjoint hh hd
   obtain ⟨J₀, hJ₀⟩ := (k.2 : IsLocalRenaming (k : Equiv.Perm SampleDomain))
-  have hk := renaming_sdiff_of_fixes (I := I) hJ₀ (fun a => (move_iff_apply hWidthPos3 _ _).2 (by
+  have hk := renaming_sdiff_of_fixes (I := I) hJ₀ (fun a => (move_iff_apply hMoveAgreement _ _).2 (by
       rw [hPermCompEq, agree_on_iff]; exact fun m hm => agree_off_iff.1 (hh.1 _) m (Finset.disjoint_left.1 hd hm)))
     fun a b hab => by
       rw [move_iff_apply hoff, hPermCompEq, hPermCompEq, ← move_iff_apply hm]
