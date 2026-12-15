@@ -61,6 +61,53 @@ THEOREMS = [
     "exceptional_gap_criterion",
     "perturbed_basis_bound",
     "galois_closure_bound",
+    "unitFormFinalExponent_le",
+    "integralOverheadLowerBound",
+    "unitForm_archimedeanExistence",
+    "unitForm_finitePlaceExistence_of_bezout",
+    "multiUnit_finitePlaceExistence_of_bezout",
+    "unitFormWitnessAssemblySpec",
+    "multiUnitWitnessAssemblySpec",
+    "normalizedToExcessReduction",
+    "excessToIntegralOrthogonalReduction",
+    "uniformNFPrimeSelectionReduction",
+    "nfPrimeDegreeRelaxation",
+    "bounded_normal_of_scaled_forms",
+    "exceptional_subspace_of_minima_gap",
+    "subspace_height_le_list_height_bound",
+    "wedge_height_bound_assembly",
+    "exists_complementary_wedge_system",
+    "integer_relation_descent_bound",
+    "exists_annihilator_height_le",
+    "exists_perm_mulVec_norm_bound",
+    "integer_relation_height_bound",
+    "multiUnit_binaryFormCertAssembly",
+    "unitForm_productClosureAssembly",
+    "multiUnit_productClosureAssembly",
+    "unitForm_weightedEvalReduction",
+    "unitForm_evalDivisibilityReduction",
+    "unitForm_binaryFormReductionAssembly",
+    "multiUnit_exactWeightEvalReduction",
+    "multiUnit_weightedEvalReduction",
+    "unitFormMinorExistence_of_specs",
+    "twoTermGcdReductionSpec",
+    "integerRoundingSpec",
+    "multiUnitExplicitCutoffComputable",
+    "unit_sum_not_exceptional",
+    "unit_sum_log_reduction",
+    "log_gap_height_reduction",
+    "subspace_log_decoupled_reduction",
+    "primeDegreeShiftBound_holds",
+    "subspace_explicit_bound_of_inputs",
+    "archimedean_explicit_bound_of_inputs",
+    "subspace_decoupled_bound_of_inputs",
+    "subspace_log_explicit_bound_of_inputs",
+    "unit_sum_height_explicit_bound_of_inputs",
+    "general_position_proximity_explicit_bound_of_inputs",
+    "composedSubspaceBound_le_singleBound",
+    "subspaceCoreBound_of_specs",
+    "effective_subspace_of_elimination_and_uniform_selection",
+    "effective_subspace_of_uniform_selection",
 ]
 
 AUDIT = (
@@ -96,6 +143,12 @@ example : @EffectiveSubspace.Arithmetic.Roth.Subspace.singleBound = @singleBound
 example : EffectiveSubspace.ExplicitBounds.SubspaceTheorem.exists_hyperplane_of_singleBound =
     EffectiveSubspaceStatement := rfl
 example : EffectiveSubspace.Statement = EffectiveSubspaceStatement := rfl
+
+example (uniform : RationalAbcReading.UniformFiniteBound
+    (RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing)
+    (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth)) :
+    EffectiveSubspace.Statement :=
+  effective_subspace_of_uniform_selection uniform
 
 example : @w439130.v447140.v804606.w467041 = @infiniteNorm := rfl
 example : @w439130.v447140.v804606.w369295 = @finiteNorm := rfl
