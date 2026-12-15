@@ -28,7 +28,7 @@ structure ConjugationLimitExt (ι : ℕ ↪ ℕ) (S T : admissibleDefect K (fini
     pairing2 (E'.i.toFiltration3 x) (E.i.toFiltration3 y) = t
   tgtConverges : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.tgt.a.toFiltration3 (approx p ι n) x) y = t) →
     pairing2 (E'.i'.toFiltration3 x) (E.i'.toFiltration3 y) = t
-private theorem exists_ultralimit_of_mass_one {M Ω : FiniteRankModel.{0} K} (U : DimensionUltraproduct (hyperfilter ℕ) (fun _ => M) Ω) (one : M.mass2 = 1)
+private theorem pairing_lim_const_eq_of_eventually {M Ω : FiniteRankModel.{0} K} (U : DimensionUltraproduct (hyperfilter ℕ) (fun _ => M) Ω) (one : M.mass2 = 1)
     {x : ℕ → M.F} (hx : IsFlatAt (hyperfilter ℕ) (N := fun _ => M) x) (y : M.F) {t : ℝ}
     (h : ∀ᶠ n in atTop, pairing2 (x n) y = t) : pairing2 (U.lim x) (U.lim fun _ => y) = t :=
   tendsto_nhds_unique (U.tendsto_scaled_inner (fun _ => one) hx (IsFlatAt.const y))
@@ -45,9 +45,9 @@ theorem exists_shift_weighted_dist_le (ι : ℕ ↪ ℕ) (S : admissibleDefect K
     rw [(hj x).2, E.dimension_map_lim (hj x).1, (hj' _).2]
     simp only [EquivariantDimensionMap.toFiltration_equivariant]
   · show pairing2 (j.toFiltration3 x) _ = t
-    rw [(hj x).2, E.source_embedding_eq_lim_const]; exact exists_ultralimit_of_mass_one E.U S.src.one (hj x).1 y h
+    rw [(hj x).2, E.source_embedding_eq_lim_const]; exact pairing_lim_const_eq_of_eventually E.U S.src.one (hj x).1 y h
   · show pairing2 (j'.toFiltration3 x) _ = t
-    rw [(hj' x).2, E.target_embedding_eq_lim_const]; exact exists_ultralimit_of_mass_one E.U' S.tgt.one (hj' x).1 y h
+    rw [(hj' x).2, E.target_embedding_eq_lim_const]; exact pairing_lim_const_eq_of_eventually E.U' S.tgt.one (hj' x).1 y h
 section LiftTransport
 variable {ι : ℕ ↪ ℕ} {O P : AdmissibleData K (finitaryGL p)} (i : EquivariantEmbedding O.a P.a)
   (j : EquivariantEmbedding O.a (P.a.comp (reindexHom p ι)))

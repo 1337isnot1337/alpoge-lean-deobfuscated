@@ -46,7 +46,7 @@ private theorem measurable_slice {D : ℕ} {Θ : ℝ} {a : ℕ → ℝ → ℝ�
 private theorem slice_le_one {D : ℕ} {Θ : ℝ} (a : ℕ → ℝ → ℝ≥0) (α j : ℕ) (μ : ℝ) : slice D Θ a α j μ ≤ 1 :=
   min_le_left _ _
 
-private theorem tiltedWeights_le_bound {N n M : ℕ} (f : Fin N → ℤ → ℕ) (η : ℝ) (r : ℕ) (β : Fin N × Fin n × Fin M)
+private theorem tiltedWeights_eq_sum_add {N n M : ℕ} (f : Fin N → ℤ → ℕ) (η : ℝ) (r : ℕ) (β : Fin N × Fin n × Fin M)
     (i : Fin (r + 1)) (j : ℕ) (μ : ℝ) :
     tiltedProfileWeights (n := n) f 1 η r 1 β i j μ = (∑ k' : Fin n, profile2 f 1 η (β.1, k', β.2.2) j μ) +
       ((r : ℝ) / 2 + (1 - 2 * μ / (3 * 1)) * ProjectiveLineShells.rho2 r i).toNNReal * profile2 f 1 η β j μ := by
@@ -56,7 +56,7 @@ private theorem measurable_tiltedWeights {N n M : ℕ} (f : Fin N → ℤ → �
     (i : Fin (r + 1)) (j : ℕ) : Measurable (tiltedProfileWeights (n := n) f 1 η r 1 β i j) := by
   rw [show tiltedProfileWeights (n := n) f 1 η r 1 β i j = fun μ => (∑ k' : Fin n, profile2 f 1 η (β.1, k', β.2.2) j μ) +
       ((r : ℝ) / 2 + (1 - 2 * μ / (3 * 1)) * ProjectiveLineShells.rho2 r i).toNNReal * profile2 f 1 η β j μ from
-    funext (tiltedWeights_le_bound f η r β i j)]
+    funext (tiltedWeights_eq_sum_add f η r β i j)]
   refine (Finset.measurable_sum _ fun k' _ => measurable_to_bounded_step5 _ _ _ _).add
     (Measurable.mul ?_ (measurable_to_bounded_step5 _ _ _ _))
   exact (measurable_const.add ((measurable_const.sub ((measurable_id.const_mul 2).div_const _)).mul_const
@@ -94,7 +94,7 @@ private theorem shiftedProfile_support {N n M : ℕ} (f : Fin N → ℤ → ℕ)
 private theorem tiltedWeights_on_small_window {N n M : ℕ} (f : Fin N → ℤ → ℕ) (η : ℝ) (β : Fin N × Fin n × Fin M)
     (i : Fin (fiftyTimes n + 1)) (j : ℕ) {μ : ℝ} (hμ1 : 1 < μ) (hMuLeThreeHalves : μ ≤ 3 / 2) :
     (tiltedProfileWeights (n := n) f 1 η (fiftyTimes n) 1 β i j μ : ℝ) ≤ 51 * n := by
-  rw [tiltedWeights_le_bound, NNReal.coe_add, NNReal.coe_sum, NNReal.coe_mul, Real.coe_toNNReal']
+  rw [tiltedWeights_eq_sum_add, NNReal.coe_add, NNReal.coe_sum, NNReal.coe_mul, Real.coe_toNNReal']
   have h1 : ∑ k' : Fin n, (profile2 f 1 η (β.1, k', β.2.2) j μ : ℝ) ≤ n := by
     calc _ ≤ ∑ idx10 : Fin n, (1 : ℝ) :=
           Finset.sum_le_sum fun k' _ => by exact_mod_cast to_bounded_step_of_height_le_one _ _ _ _ _
