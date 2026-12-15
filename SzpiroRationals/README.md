@@ -14,7 +14,9 @@ the abc inequality and the comparison. Two more files
 [bound the Tamagawa product](#the-tamagawa-product-in-terms-of-the-conductor) by the conductor
 under the same hypotheses and a bound for the Tamagawa product by the number of divisors of `|Δ|`.
 Five further files [bound `faltingsHeightInt`](#faltingsheightint-in-terms-of-the-conductor) by
-the conductor under the abc inequality and the comparison.
+the conductor under the abc inequality and the comparison. One more file proves
+[the three bounds together](#the-three-bounds-together), as the source does, under the abc
+inequality, the comparison and the bound for the Tamagawa product.
 
 For an integral Weierstrass equation `W`, write `c₄`, `c₆` and `Δ` for its invariants, so that
 `c₄³ − c₆² = 1728 Δ`. For integers `x` and `k`, `weightedRadical x k` is the product over primes
@@ -472,6 +474,55 @@ here. The other hypotheses are those of line 64 in the source order. The theorem
 the axiom audit only. This reading does not prove the sharp statement `OverRationals` of
 `Statements.SzpiroConjectureSharp` (lines 241–247 in the numbering of the archive).
 
+## The three bounds together
+
+[ThreeConductorBounds.lean](ThreeConductorBounds.lean) imports `TamagawaBound.lean` and
+`AnalyticBound.lean`. The root module does not import it.
+
+[`AbcImpliesConductorBounds`](ThreeConductorBounds.lean#L31-L36) (`P.M47790`, lines 43–48) says:
+for `0 < ε`, `ε < 1/5`, `1 ≤ K` and `NaturalInequalityAt ε K`, every globally minimal integral `W`
+with `Δ ≠ 0` and every `N` equal to `conductor (W.baseChange ℚ)` satisfy
+
+    max(|c₄|³, c₆², 1728 |Δ|) ≤ sizeRoot ε K N ^ 12,
+    faltingsHeightInt W ≤ log (sizeRoot ε K N),
+    tamagawaProduct W ≤ (2k)^(2^k) · sizeRoot ε K N ^ (12/k)   for every k ≥ 1.
+
+[`ComparisonAndTamagawaBoundImplyConductorBounds`](ThreeConductorBounds.lean#L41-L42)
+(`P.M17286`, line 8) says that `WeightedRadicalDividesConductor` and `TamagawaProductBound` imply
+it. [`comparisonAndTamagawaBoundImplyConductorBounds`](ThreeConductorBounds.lean#L46-L81)
+(`P.M75345`, lines 63–97, `w689739`) proves this implication. Its proof is the source proof, line
+for line. So the conjunction assumes the comparison, the Tamagawa bound, and the abc inequality at
+`(ε, K)` with `0 < ε < 1/5` and `1 ≤ K`, and its `N` is `conductor (W.baseChange ℚ)` as defined in
+`P.M72228`.
+
+The three adapted theorems above take the hypotheses of line 64 in the same order.
+`tamagawaProduct_le_of_abc_of_conductor` keeps the Tamagawa bound;
+`invariantBound_of_abc_of_conductor` and `faltingsHeightInt_le_log_sizeRoot` omit it. Their
+conclusions are the three conjuncts.
+
+* From the conjunction, `.2.2` gives `tamagawaProduct_le_of_abc_of_conductor` with the same
+  hypotheses. `.1` and `.2.1` give the other two only under `TamagawaProductBound` in addition,
+  which they do not assume and which is not proved here (the source proves it as `w174176`,
+  `P.M64755`, lines 108–110).
+* Conversely, under `WeightedRadicalDividesConductor` and `TamagawaProductBound`, the three
+  adapted theorems give the conjunction by `⟨_, _, _⟩`.
+
+Not part of this reading:
+
+* `w190578` (`P.M56423`, lines 9–11), which applies `w689739` to the comparison and the Tamagawa
+  bound;
+* `w322033` (`P.M04824`, lines 9–10), which supplies them from their source proofs `w137817` and
+  `w174176`;
+* `w066376` (`P.M04824`, lines 15–25), which specializes `ε` and `K`;
+* the proofs of `w093067`, of the comparison and of the three local facts about Tate forms
+  (`OggFormula`, `TateNormalFormExists`, `AdditiveDiscValuationBound`);
+* the identification of `conductor` with the conductor of the statement;
+* `Statements.SzpiroConjectureProvedB` (lines 70–78) and `Statements.SzpiroConjectureSharpProvedQ`
+  (lines 82–92).
+
+The conjunction does not prove `OverRationals` of `Statements.SzpiroConjectureSharp` (lines
+241–247 in the numbering of the archive).
+
 ## Replay from the repository root
 
 ```sh
@@ -481,28 +532,29 @@ python3 scripts/check_szpiro.py ARCHIVE_DIR
 
 `ARCHIVE_DIR` contains `Arithmetic_part10of14.tar.gz`. The replay imports all of Mathlib because
 `P.M07174` does. The script compiles the six files of the four steps, the three conductor
-files, `ConductorBound.lean`, `DivisorCount.lean`, `TamagawaBound.lean` and the five files of
-the previous section with `lake env lean`, as for [LogGrowth](../LogGrowth/README.md), and
-checks that every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. It stops if
-a Lean file of the reading, other than the `Check*.lean` example checks, which
-`scripts/check_examples.py` handles, is missing from that list; it looks at
-`SzpiroRationals.lean` and the files directly in `SzpiroRationals/`, not in subfolders. After
-checking all twenty-four source files against the inventory, it replays:
+files, `ConductorBound.lean`, `DivisorCount.lean`, `TamagawaBound.lean`, the five files of
+the `faltingsHeightInt` section and `ThreeConductorBounds.lean` with `lake env lean`, as for
+[LogGrowth](../LogGrowth/README.md), and checks that every theorem uses only `propext`,
+`Classical.choice` and `Quot.sound`. It stops if a Lean file of the reading, other than the
+`Check*.lean` example checks, which `scripts/check_examples.py` handles, is missing from that
+list; it looks at `SzpiroRationals.lean` and the files directly in `SzpiroRationals/`, not in
+subfolders. After checking all twenty-five source files against the inventory, it replays:
 
 1. the eight source files `P.M07174`, `P.M71087`, `P.M24050`, `P.M44073`, `P.M86726`, `P.M72165`,
    `P.M15763` and `P.M63382`;
 2. lines 14–15 of `P.M66928`;
-3. lines 16–19, 21–49 and 51–61 of `P.M75345`;
+3. lines 10–11, 13, 23, 25–26, 81–85, 89–90, 92–93, 95 and 187–188 of `P.M22568`;
 4. lines 13–78 of `P.M72228`;
-5. lines 16–22, 24–41 and 58–65 of `P.M47790`;
-6. lines 64–67 of `P.M38960`;
-7. lines 55–64 of `P.M60503`;
-8. lines 85–86 of `P.M22359`;
-9. lines 10–11, 13, 23, 25–26, 81–85, 89–90, 92–93, 95 and 187–188 of `P.M22568`;
+5. lines 16–22, 24–41, 43–48 and 58–65 of `P.M47790` (line 47 uses `w217776` of `P.M22568`);
+6. line 8 of `P.M17286`;
+7. lines 64–67 of `P.M38960`;
+8. lines 55–64 of `P.M60503`;
+9. lines 85–86 of `P.M22359`;
 10. lines 54–58 of `P.M74488`;
 11. the six source files `P.M15595`, `P.M93117`, `P.M47223`, `P.M45237`, `P.M21472` and
     `P.M16585`;
-12. lines 58–60 of `P.M74234`, which use theorems of the last three.
+12. lines 58–60 of `P.M74234`, which use theorems of the last three;
+13. the source file `P.M75345`, which uses `w022911` of `P.M74234`.
 
 Each excerpt is replayed in the namespace and with the open commands of its module. Line 9 of
 `P.M38960` also opens `w387988.w304991`, and line 11 of `P.M66928` also opens
@@ -535,14 +587,14 @@ alone cannot establish that elaboration in the original project was identical.
 The text check only guards the inductive declaration and the specified words
 in `Conductor.lean`.
 
-Lean compares 106 of the 107 rows of the
-[declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 48 definitions by type and
-value, and 58 theorems by type. `Meta.isDefEq` ignores whether a binder is explicit or implicit,
+Lean compares 109 of the 110 rows of the
+[declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 50 definitions by type and
+value, and 59 theorems by type. `Meta.isDefEq` ignores whether a binder is explicit or implicit,
 so the script also compares these annotations along the binders that both types write out. The
-107th row, the inductive, is established by the comparison of the two inductive declarations
+110th row, the inductive, is established by the comparison of the two inductive declarations
 described above. The map covers every
 declaration of `P.M86726`, `P.M72165`, `P.M15763`, `P.M63382`, `P.M15595`, `P.M93117`,
-`P.M47223`, `P.M45237`, `P.M21472` and `P.M16585`.
+`P.M47223`, `P.M45237`, `P.M21472`, `P.M16585` and `P.M75345`.
 Without `ARCHIVE_DIR` the script checks the map against the teaching proof and runs the axiom
 audit. The five compositions that are not source declarations,
 `explicitInvariantPowerBound_of_abcInequality`, `conductorComparison_of_tateData`,
@@ -568,10 +620,10 @@ or a `pp.` option outside comments. This scan reads the text in the same way as 
 check, so it does not see such an option after a string literal containing `/-`.
 
 The private lemmas of the source are public here so that their types can be compared.
-Of `P.M75345` lines 16–19, 21–49 and 51–61 are translated, and
+Every declaration of `P.M75345` is translated, `w689739` (lines 63–97) as
+`comparisonAndTamagawaBoundImplyConductorBounds`, and
 `invariantBound_of_abc_of_conductor`, `faltingsHeightInt_le_log_sizeRoot` and
-`tamagawaProduct_le_of_abc_of_conductor` adapt the three conclusions of `w689739`. The theorem
-`w689739` itself is not part of this draft. Neither are the proof of the Tamagawa bound
-`w093067`, the proofs of the three local hypotheses (Tate's algorithm), the
-identification of `conductor` with the conductor of the statement
+`tamagawaProduct_le_of_abc_of_conductor` adapt its three conclusions. Not part of this draft
+are the proof of the Tamagawa bound `w093067`, the proofs of the three local hypotheses
+(Tate's algorithm), the identification of `conductor` with the conductor of the statement
 (`Statements.SzpiroConjectureProvedB`, lines 29–68), the sharp statement and part A.
