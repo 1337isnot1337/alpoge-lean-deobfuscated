@@ -120,6 +120,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
+| `Notes/HeightRecursion` | [Why can the 9 in the discriminant bound be replaced by 2?](Notes/HeightRecursion/README.md) |
 | `Notes/NumberFieldHeightExtension` | [How does logarithmic tuple height scale under a field extension?](Notes/NumberFieldHeightExtension/README.md) |
 | `Notes/GaloisHeightDescent` | [How can a Galois-stable span descend with a height bound?](Notes/GaloisHeightDescent/README.md) |
 | `Notes/PathHeight` | [How much height can a detour add?](Notes/PathHeight/README.md) |
