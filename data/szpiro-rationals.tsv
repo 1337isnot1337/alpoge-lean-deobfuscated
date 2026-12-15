@@ -36,6 +36,10 @@ project-10	P.M63382	26	w387988.w267067	theorem	SzpiroRationals.weightedRadical_m
 project-10	P.M63382	38	w387988.w399264	theorem	SzpiroRationals.weightedRadical_1728_le	SzpiroRationals/InvariantBound.lean	64
 project-10	P.M63382	49	w387988.w913522	theorem	SzpiroRationals.invariantPowerBound_of_radicalPowerBound	SzpiroRationals/InvariantBound.lean	76
 project-10	P.M75345	16	w387988.w636706	theorem	SzpiroRationals.explicitInvariantPowerBound_of_abc	SzpiroRationals.lean	34
+project-10	P.M66928	14	w387988.w707298	def	SzpiroRationals.sizeRoot	SzpiroRationals/ConductorBound.lean	34
+project-10	P.M75345	21	w387988.w980737	theorem	SzpiroRationals.sizeRoot_mono	SzpiroRationals/ConductorBound.lean	39
+project-10	P.M75345	32	w387988.w055908	theorem	SzpiroRationals.sizeRoot_pos	SzpiroRationals/ConductorBound.lean	51
+project-10	P.M75345	40	w387988.w466370	theorem	SzpiroRationals.sizeRoot_pow_twelve	SzpiroRationals/ConductorBound.lean	61
 project-10	P.M72228	13	w387988.w007212.w594332	inductive	SzpiroRationals.KodairaSymbol	SzpiroRationals/Conductor.lean	38
 project-10	P.M72228	23	w387988.w007212.w594332.w514445	def	SzpiroRationals.KodairaSymbol.componentCount	SzpiroRationals/Conductor.lean	51
 project-10	P.M72228	35	w387988.w007212.w022120	def	SzpiroRationals.HasCoefficientOrders	SzpiroRationals/Conductor.lean	65

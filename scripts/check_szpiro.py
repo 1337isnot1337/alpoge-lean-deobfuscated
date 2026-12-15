@@ -25,13 +25,22 @@ COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M9311
 # their module. `scope` maps a source line number to the expected text and the command emitted
 # in the replay. The excerpts use only replayed declarations; the rest of each module needs
 # imports outside this replay.
-# - P.M75345, lines 16–19: the composition of the four steps.
+# - P.M66928, lines 14–15: the size root. The rest of the module is not used. Line 11 also opens
+#   w439130.w759970, which is not part of this replay and is not used by lines 14–15.
+# - P.M75345, lines 16–19: the composition of the four steps; lines 21–49: three lemmas on the
+#   size root. Lines 51–97 are not translated.
 # - P.M72228, lines 13–78: the conductor. Lines 80–94 are not used.
 # - P.M47790, P.M38960 and P.M60503: the statements of the conductor comparison. Line 9 of
 #   P.M38960 also opens w387988.w304991, which is not part of this replay and is not used by
 #   lines 64–67.
 EXCERPTS = [
-    dict(module="P.M75345", ranges=[(16, 19)], end="end w387988",
+    dict(module="P.M66928", ranges=[(14, 15)], end="end w387988",
+         scope={9: ("namespace w387988",) * 2,
+                11: ("open w351061 w439130.w759970 Real Module NumberField Height UpperHalfPlane "
+                     "CongruenceSubgroup",
+                     "open w351061 Real Module NumberField Height UpperHalfPlane CongruenceSubgroup"),
+                12: ("open scoped MatrixGroups ModularForm Classical",) * 2}),
+    dict(module="P.M75345", ranges=[(16, 19), (21, 49)], end="end w387988",
          scope={12: ("namespace w387988",) * 2, 14: ("open w351061 Real",) * 2}),
     dict(module="P.M72228", ranges=[(13, 78)], end="end w387988.w007212",
          scope={9: ("namespace w387988.w007212",) * 2, 11: ("open WeierstrassCurve",) * 2}),
@@ -69,7 +78,8 @@ INDUCTIVE_NAMESPACE = "OriginalKodaira"
 INDUCTIVE_RANGE_COMMENT = "-- Project 10 · P.M72228 · lines 13–21"
 
 # Theorems with no source declaration, checked by the axiom audit only.
-COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality", "conductorComparison_of_tateData"]
+COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality", "conductorComparison_of_tateData",
+                "invariantBound_of_abc_of_conductor"]
 
 # Compiled in this order with `lake env lean`, as for LogGrowth and PrimeIntervals. A library
 # entry in lakefile.toml would change the fingerprint of every recorded edition build.
@@ -78,7 +88,7 @@ FILES = ["SzpiroRationals/Basic.lean", "SzpiroRationals/GcdScaledAbc.lean",
          "SzpiroRationals/InvariantBound.lean", "SzpiroRationals.lean",
          # Not imported by the root module; see `comparison`.
          "SzpiroRationals/Conductor.lean", "SzpiroRationals/ExponentBounds.lean",
-         "SzpiroRationals/ConductorComparison.lean"]
+         "SzpiroRationals/ConductorComparison.lean", "SzpiroRationals/ConductorBound.lean"]
 
 RANGE = re.compile(r"-- Project 10 · (P\.M\d+) · lines (\d+)–(\d+)")
 
@@ -114,6 +124,68 @@ def check_reading_side(rows):
             if module not in lengths or not 1 <= int(a) <= int(b) <= lengths[module]:
                 raise SystemExit(f"{path.relative_to(ROOT)}: invalid source range {module} {a}–{b}")
     return readings
+
+
+# A `theorem` or `lemma` command at the start of a line, after indentation, attributes written on
+# the same line and modifiers.
+THEOREM = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|nonrec|public)[ \t]+)*"
+                     r"(?:theorem|lemma)[ \t]+([^\s(:{\[]+)")
+SCOPE = re.compile(r"^[ \t]*(namespace|section|end)\b[ \t]*([^\s]*)")
+
+
+def strip_comments(text):
+    """Blank out line comments and (nested) block comments, docstrings included, keeping the
+    line breaks."""
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        two = text[i:i + 2]
+        if two == "/-":
+            depth, i = depth + 1, i + 2
+        elif depth and two == "-/":
+            depth, i = depth - 1, i + 2
+        elif not depth and two == "--":
+            while i < len(text) and text[i] != "\n":
+                i += 1
+        else:
+            out.append(text[i] if text[i] == "\n" or not depth else " ")
+            i += 1
+    return "".join(out)
+
+
+def declared_theorems(file, text):
+    """The full names of the theorems and lemmas declared in `text`, with the namespaces opened by
+    `namespace` and closed by `end`. Sections are tracked so that their `end` is not taken for
+    the end of a namespace."""
+    scopes, names = [], []
+    for number, line in enumerate(strip_comments(text).splitlines(), 1):
+        if match := SCOPE.match(line):
+            kind, name = match.groups()
+            if kind == "namespace":
+                scopes.append(("namespace", name))
+            elif kind == "section":
+                scopes.append(("section", name))
+            elif not scopes or scopes[-1][1] != name:
+                raise SystemExit(f"{file}:{number}: unexpected `{line.strip()}`")
+            else:
+                scopes.pop()
+        elif match := THEOREM.match(line):
+            name = match.group(1)
+            if name.startswith("_root_."):
+                names.append(name[len("_root_."):])
+            else:
+                prefix = [n for kind, n in scopes if kind == "namespace"]
+                names.append(".".join([*prefix, name]))
+    return names
+
+
+def check_audit_coverage(rows):
+    """Every `theorem` or `lemma` command of the compiled files that THEOREM recognizes is audited:
+    its full name has a row or is listed in COMPOSITIONS."""
+    audited = set(theorem_names(rows))
+    for file in FILES:
+        for name in declared_theorems(file, (ROOT / file).read_text(encoding="utf-8")):
+            if name not in audited:
+                raise SystemExit(f"{file}: {name} is neither in {TABLE.name} nor in COMPOSITIONS")
 
 
 def check_source_side(rows, sources):
@@ -277,6 +349,13 @@ run_meta do
     let reading ← getConstInfo b
     unless ← isDefEq source.type reading.type do
       throwError "Different types for {a} and {b}"
+    -- `isDefEq` ignores binder annotations. Compare them along the binders that both types
+    -- write out.
+    let rec binders : Expr → Expr → Bool
+      | .forallE _ _ s i, .forallE _ _ r j => i == j && binders s r
+      | _, _ => true
+    unless binders source.type reading.type do
+      throwError "Different binder annotations for {a} and {b}"
     if source.isDefinition then
       definitions := definitions + 1
       unless ← isDefEq (mkConst source.name) (mkConst b) do
@@ -324,23 +403,45 @@ def theorem_names(rows):
     return names + [f"SzpiroRationals.{name}" for name in COMPOSITIONS]
 
 
+# The compiler's warning for a declaration that uses `sorry`. Under `pp.explicit` it names
+# `sorryAx` instead.
+SORRY = re.compile(r"declaration uses [`']?sorry(?:Ax)?\b")
+# Options that can silence or reword that warning. The compiled files may not mention them.
+WARNING_OPTIONS = re.compile(r"warn\.sorry|\bpp\.")
+
+
+def check_warning_options(file, text):
+    if match := WARNING_OPTIONS.search(strip_comments(text)):
+        raise SystemExit(f"{file}: `{match.group(0)}` may hide the warning for sorry")
+
+
 def build():
     subprocess.run(["lake", "build", "RationalAbc.Reduction"], cwd=ROOT, check=True)
     for file in FILES:
+        check_warning_options(file, (ROOT / file).read_text(encoding="utf-8"))
         olean = ROOT / ".lake/build/lib/lean" / Path(file).with_suffix(".olean")
         olean.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["lake", "env", "lean", "-o", str(olean), file], cwd=ROOT, check=True)
+        result = subprocess.run(["lake", "env", "lean", "-o", str(olean), file], cwd=ROOT,
+                                capture_output=True, text=True)
+        print(result.stdout, end="")
+        print(result.stderr, end="", file=sys.stderr)
+        if result.returncode:
+            raise subprocess.CalledProcessError(result.returncode, result.args)
+        # An `example` or a declaration without a row is not in the axiom audit.
+        if SORRY.search(result.stdout + result.stderr):
+            raise SystemExit(f"{file} uses sorry")
 
 
 def comparison(directory):
     sources = {}
     rows = table_rows()
     check_reading_side(rows)
+    check_audit_coverage(rows)
     check_inductive_rows(rows)
     names = ", ".join(f"``{name}" for name in theorem_names(rows))
     # The root module does not import the conductor files, so that the recorded example check
     # of SzpiroRationals/CheckFromPublishedAbc.lean keeps its fingerprint. Import the last one.
-    code = ("import SzpiroRationals\nimport SzpiroRationals.ConductorComparison\nimport Lean\n"
+    code = ("import SzpiroRationals\nimport SzpiroRationals.ConductorBound\nimport Lean\n"
             + AUDIT.replace("NAMES", names))
     if directory:
         wanted = [r for r in inventory.indexed_rows()
