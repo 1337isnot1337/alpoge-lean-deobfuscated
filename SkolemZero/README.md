@@ -56,3 +56,5 @@ dependencies and rejects any nonstandard axiom or transitive use of the
 three original proofs. The teaching file imports the shared specification
 only. The replay does not change the default Lake target or the Edition
 build records.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49501799128) passed the type, axiom and proof dependency checks.
