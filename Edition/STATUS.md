@@ -40,7 +40,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 464 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
 | [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 3,282 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
 | [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 3,800 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
-| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 4,144 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
+| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 4,149 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
 | [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 3,008 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 6,211 / 6,211 | 3,945 / 6,211 | [Read Lean](Statements/HeightConjectureProved.lean) |
 | [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 9,943 / 9,943 | 5,204 / 9,943 | [Read Lean](Statements/LangSilvermanConjectureProved.lean) |
