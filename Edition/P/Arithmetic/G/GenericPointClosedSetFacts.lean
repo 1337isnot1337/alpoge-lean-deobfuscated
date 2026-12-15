@@ -45,7 +45,7 @@ private theorem exists_proper_closed_isUnitAt_of_finite (Φ : Set V.K) (hΦ : Φ
     by_contra hn
     exact hx (Set.mem_iUnion₂.mpr ⟨f, hf, hn⟩)
 
-private theorem exists_proper_closed_supset_support (D : V.Divisor2) : ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ D.exists_proper_closed_supset_support ⊆ Z := by
+private theorem exists_proper_closed_supset_support (D : V.Divisor2) : ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ D.support2 ⊆ Z := by
   obtain ⟨U, hGenericMem3, hU⟩ := D.locally (genericPoint V.X)
   obtain ⟨U', hUOpen, hU'⟩ := exists_open_genericPoint_unit (D.eqn (genericPoint V.X))
   refine ⟨⟨((U ⊓ U' : V.X.Opens) : Set V.X)ᶜ, (U ⊓ U').isOpen.isClosed_compl⟩, ?_, ?_⟩
