@@ -71,3 +71,13 @@ project-10	P.M93117	21	w387988.w026316	theorem	SzpiroRationals.integralConductor
 project-10	P.M93117	31	w387988.w387742	theorem	SzpiroRationals.conductor_eq_prod_primeFactors	SzpiroRationals/ConductorComparison.lean	63
 project-10	P.M93117	50	w387988.w112949	theorem	SzpiroRationals.prod_pow_padicValNat_dvd	SzpiroRationals/ConductorComparison.lean	88
 project-10	P.M93117	61	w387988.w385480	theorem	SzpiroRationals.conductorComparison_of_exponentBounds	SzpiroRationals/ConductorComparison.lean	102
+project-10	P.M47790	24	w387988.w311478	def	SzpiroRationals.nonsingularPoints	SzpiroRationals/TamagawaBound.lean	38
+project-10	P.M47790	29	w387988.w111975	def	SzpiroRationals.localIndex	SzpiroRationals/TamagawaBound.lean	46
+project-10	P.M47790	32	w387988.w283458	def	SzpiroRationals.tamagawaProduct	SzpiroRationals/TamagawaBound.lean	52
+project-10	P.M47790	37	w387988.w093067	def	SzpiroRationals.TamagawaProductBound	SzpiroRationals/TamagawaBound.lean	61
+project-10	P.M22359	85	w387988.w307547	def	SzpiroRationals.DivisorCountBound	SzpiroRationals/DivisorCount.lean	98
+project-10	P.M47223	8	w387988.w807105	lemma	SzpiroRationals.succ_le_max_mul_pow	SzpiroRationals/DivisorCount.lean	24
+project-10	P.M47223	21	w387988.w446588	lemma	SzpiroRationals.one_add_inv_two_mul_le_two_rpow	SzpiroRationals/DivisorCount.lean	39
+project-10	P.M47223	33	w387988.w791142	lemma	SzpiroRationals.max_one_div_two_rpow_sub_one_le	SzpiroRationals/DivisorCount.lean	53
+project-10	P.M47223	43	w387988.w891139	lemma	SzpiroRationals.primeFactor_succ_le	SzpiroRationals/DivisorCount.lean	66
+project-10	P.M47223	72	w387988.w564066	theorem	SzpiroRationals.divisorCountBound	SzpiroRationals/DivisorCount.lean	103
