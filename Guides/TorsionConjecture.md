@@ -69,7 +69,7 @@ Let $\Lambda$ be the inverse image of $H$ in the doubled integer lattice. The su
 $$
 \operatorname{tr}((N_nx-y)z)=0
 $$
-for every integral $z$ commuting with that complex structure. Here the subgroup parameter in `Hom` is trivial. The next section traces where $N_n$ and the uniform bound $X$ come from (`P.M98369 31–65` and `P.M35410 120–123`).
+for every integral $z$ commuting with that complex structure. Here the subgroup parameter in `Hom` is trivial. [The bounded projection](#where-the-bounded-projection-comes-from) explains where $N_n$ and the uniform bound $X$ come from (`P.M98369 31–65` and `P.M35410 120–123`).
 
 Now lift $p$ to an integral vector $q$ and fix an index $k$. Define
 $$
@@ -83,6 +83,63 @@ For $(u,v)\in\Lambda$, the difference $u_k-v_k$ is divisible by $n$ and $(q,q)\i
 3. Commutation with the complex structure gives $CJ=-JC$. Therefore $JCJ=C$, whereas cyclicity gives $\operatorname{tr}(JCJ)=\operatorname{tr}(CJ^2)=-\operatorname{tr}C$. Hence $\operatorname{tr}C=0$ (`P.M58824 75–91`).
 
 This proves $N_np_k=0$ for every $k$ (`P.M58824 146–150`).
+
+### Why one multiplier works for every vector at a fixed level
+
+<!-- passage-translation:start -->
+The [conditional torsion theorem](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L38)
+uses $J^2=-1$ and the [bounded projection hypothesis](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L73-L76)
+for the doubled representation with trivial subgroup. In project 01,
+`P.M58824:96–150` proves it as `w872523.P.tor`. The order of choices
+in [lines 97–103](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L102-L108)
+is the key. Fix $n>0$, build the subgroup $H$, then choose
+$0<N\le X$ **before** the vector $p$ and the coordinate $k$.
+The [conclusion](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L91-L92)
+allows $N$ to depend on $n$.
+
+#### Why the subgroup is stable
+
+Write $\rho_n$ for reduction modulo $n$. Here $c$ need only be a group
+endomorphism. [The diagonal equalizer](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L18-L56)
+consists of pairs $(p,p)$ for which $\rho_n(c(s))p=\rho_n(s)p$ for
+every $s$. Applying the doubled action at $s$ leaves the two halves equal.
+For any $t$, the new common vector satisfies
+
+$$
+\rho_n(c(t))\rho_n(s)p
+=\rho_n(c(t))\rho_n(c(s))p
+=\rho_n(c(ts))p
+=\rho_n(ts)p
+=\rho_n(t)\rho_n(s)p.
+$$
+
+These are the two checks in `P.M58824:35–51`. The equalizer condition
+is used first at $s$, then at $ts$.
+
+#### Two uses of divisibility by the level
+
+1. **To apply the projection.** Lift $p$ to an integer vector $q$.
+   For $(u,v)\in\Lambda$, write $u_k-v_k=nt$. The
+   [difference matrix](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L58-L64)
+   sends $(u,v)$ to $n\,t(q,q)$. Since $t(q,q)$ reduces into $H$,
+   this lies in $n\Lambda$ (lines 104–120). The projection now
+   supplies a matrix $y$ satisfying the same lattice condition.
+2. **To compare the two traces.** Each $n e_{\mathrm{inl}\,i}$ reduces
+   to zero, so $y(n e_{\mathrm{inl}\,i})=n m'$ for some $m'\in\Lambda$.
+   Cancel $n$ over the integers. The column $y e_{\mathrm{inl}\,i}$ itself
+   lies in $\Lambda$, so its two halves agree modulo $n$
+   ([lines 131–145](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L136-L150)).
+
+Write $A_0,C_0$ for the upper-left and lower-left blocks of $y$.
+Testing trace orthogonality against the projection onto the first copy
+gives $Nq_k=\operatorname{tr}A_0$ (lines 121–130). The column argument
+gives $\operatorname{tr}A_0\equiv\operatorname{tr}C_0\pmod n$.
+Finally, [the lower-left block anticommutes with $J$](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L80-L96).
+Since $J^2=-1$, we get $JC_0J=C_0$, but cyclicity gives
+$\operatorname{tr}(JC_0J)=-\operatorname{tr}C_0$. Thus the trace
+vanishes over the reals and hence over the integers. [Reducing the result](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L151-L155)
+gives $Np_k=0$ modulo $n$, including when $n$ is even.
+<!-- passage-translation:end -->
 
 ## Where the bounded projection comes from
 

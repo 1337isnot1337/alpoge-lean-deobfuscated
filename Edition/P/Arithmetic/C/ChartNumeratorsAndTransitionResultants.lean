@@ -69,7 +69,7 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
   {e : Fin (gridDimension s.σ.g d) → X.K} (C : ChartFrameData la X e) (A B : s.σ.Γ)
 
 private theorem is_plane_model (c : s.σ.Γ) : IsPlaneModel (C.chartX3 c) (C.chartY3 c) (C.G c) :=
-  (C.localCharts c).is_plane_model
+  (C.localCharts c).plane_model
 
 private theorem chart_polynomial_natDegree (c : s.σ.Γ) : (C.G c).natDegree = s.σ.chartDegree2 :=
   (C.localCharts c).natDegree_eq3 s.σ.two_le
