@@ -1,3 +1,4 @@
 project	entry	sha256	review
 project-11	AbcInequalityRationals	ec2a194da72f26da768bb61f2231d0bb39df06976ff39b27ec1b096653e5a6a5	The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement.
 project-11	EffectiveRoth	b82d8663450d74c317561909ce4d7e416c598d08b2de714e2bbfe2be9339b4eb	The explicit denominator threshold agrees by reduction. The internal approximation theorem has the entire published type, including its quantifiers.
+project-11	MordellPlaneCurves	c64a5507acfac0772d4813b15cf3b3f2dffc4785cef051bfba6c3720d824b240	HasLargeHeight encodes irreducibility and genus at least two. The bound on coefficient heights is a separate hypothesis in the plane curve theorem.
