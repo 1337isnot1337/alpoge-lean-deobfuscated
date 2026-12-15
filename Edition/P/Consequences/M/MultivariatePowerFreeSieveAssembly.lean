@@ -1,6 +1,41 @@
 /- Reading edition
-Combines residue cube counts, periodic box estimates, Euler product tail control, and a
-further counting hypothesis to derive a parametric multivariate estimate.
+P.M37003 · Counting power-free values of a polynomial in a box, under a height bound
+
+Let F be an integer polynomial in n variables that is squarefree over ℚ, with total degree at
+most e and all coefficients at most H in absolute value. Let k ≥ 2, and let a and b be natural
+numbers, which may be zero. For a box B let N(B) be the number of x in B such that F(x) is
+nonzero and not divisible by p^k for any prime p. If X is at least an explicit threshold, then
+for every box B in [−X, X]^n with side lengths at least X^(1/(a + 1)),
+
+  | N(B) − c |B| | ≤ |B| / (b + 1).
+
+Here c is the density from P.M94607. The theorem assumes EffectiveProjectiveLineIndexBound C, a
+height bound with explicit constants C for integer polynomials in one variable that are
+separable over ℚ. The threshold depends on C. It is used only through the statement T(n) of
+P.M18932, which is also a hypothesis here and is proved in P.M25550. The other hypotheses of
+the module are proved in P.M19267, P.M46276 and P.M94607.
+
+Let z be the cutoff of T(n) for 3b + 2 in place of b. Since (3b + 2) + 1 = 3(b + 1), T(n) says
+that in every box allowed for a large enough X at most |B| / (3(b + 1)) points have p² ∣ F(x)
+for some prime p > z (lines 103–109). This one estimate is used twice.
+
+  For the given box (line 110). Let A be the number of x in B with p^k ∤ F(x) for all p ≤ z.
+  Then N(B) is at most A, and it falls short of A by at most |B| / (3(b + 1)), because k ≥ 2
+  (lines 113–142).
+
+  For all large boxes (lines 111–112). P.M94607 turns the estimate into
+  0 ≤ P_z − c ≤ 1 / (3(b + 1)).
+
+It remains to compare A with P_z |B|. The condition p^k ∤ F(x) for all p ≤ z has period Q in
+each coordinate, where Q is the product of p^k over p ≤ z. By P.M19267 and P.M46276 the
+difference is at most (2nQ / L) |B| with L = X^(1/(a + 1)) (lines 85–100). Now Q ≤ 4^(kz)
+(lines 39–44), and the threshold contains (6n(b + 1) 4^(kz) + 1)^(a + 1), so L is larger than
+6n(b + 1) Q. This makes the third error at most |B| / (3(b + 1)) as well (lines 66–79 and
+143–152).
+
+Each error is at most one third of |B| / (b + 1) (lines 153–162). The argument has the shape of
+P.M15945 for one variable. There the tail of the product is bounded by counting roots modulo
+p^k.
 -/
 
 module
@@ -58,7 +93,7 @@ private lemma le_rpow_inv_succ_of_pow_le {M X : ℝ} (a : ℕ) (hM : 0 ≤ M) (h
   rwa [h2] at h1
 
 theorem multivariate_bound_of_sieve_estimates : EffectiveDensityFromSieveBounds := by
-  intro hFirstStep hCurveAux hIndep hTailContraction C hC n F hF e H hFH k hk a b X hX lo hi hIntegralBound
+  intro hCubeCount hPeriodicCount hEulerTail hSquareTail C hC n F hF e H hFH k hk a b X hX lo hi hBox
   set z := largeSquarePrimeCutoff n e H a (3 * b + 2) with hz
   have hInvPos : (0 : ℝ) < 1 / ((a : ℝ) + 1) := by positivity
   have hInvLeOne : 1 / ((a : ℝ) + 1) ≤ 1 := by
@@ -98,22 +133,22 @@ theorem multivariate_bound_of_sieve_estimates : EffectiveDensityFromSieveBounds 
   have hG₀ : (#{x ∈ Icc (0 : Fin n → ℤ) (fun _ => (Q : ℤ) - 1) | goodPred x} : ℝ) =
       (Q : ℝ) ^ n * partialLocalDensityProduct F k z := by
     subst hGoodPred
-    convert hFirstStep n F k z
+    convert hCubeCount n F k z
   have hQPowPos : (0 : ℝ) < (Q : ℝ) ^ n := pow_pos (by exact_mod_cast hQPos) n
-  have hCurveCount := hCurveAux n goodPred Q hQPos hPeriodic lo hi (X ^ (1 / ((a : ℝ) + 1))) hRootPos
-    fun i => (hIntegralBound i).2.2
-  rw [hG₀, mul_div_assoc, mul_div_cancel_left₀ _ hQPowPos.ne'] at hCurveCount
+  have hBoxError := hPeriodicCount n goodPred Q hQPos hPeriodic lo hi (X ^ (1 / ((a : ℝ) + 1))) hRootPos
+    fun i => (hBox i).2.2
+  rw [hG₀, mul_div_assoc, mul_div_cancel_left₀ _ hQPowPos.ne'] at hBoxError
   have hb : (0 : ℝ) < (b : ℝ) + 1 := by positivity
   have h3 : ((3 * b + 2 : ℕ) : ℝ) + 1 = 3 * ((b : ℝ) + 1) := by push_cast; ring
   have hLargeX : ∀ X' ≥ ((largeSquareBoxThreshold C n e H a (3 * b + 2) : ℕ) : ℝ), ∀ lo' hi' : Fin n → ℤ,
       IsAdmissibleBox2 X' (1 / ((a : ℝ) + 1)) lo' hi' →
         (largePrimeSquareBoxCount F z lo' hi' : ℝ) ≤ 1 / (3 * ((b : ℝ) + 1)) * #(Icc lo' hi') := by
-    intro X' hX' lo' hi' hIntegralBound2
-    refine (hTailContraction C hC n F hF e H hFH a (3 * b + 2) X' hX' lo' hi' hIntegralBound2).trans (le_of_eq ?_)
+    intro X' hX' lo' hi' hBox2
+    refine (hSquareTail C hC n F hF e H hFH a (3 * b + 2) X' hX' lo' hi' hBox2).trans (le_of_eq ?_)
     rw [h3]
     ring
-  have hT := hLargeX X hThresholdLe2.ge lo hi hIntegralBound
-  have hD := hIndep n F k z (1 / (3 * ((b : ℝ) + 1))) (1 / ((a : ℝ) + 1))
+  have hT := hLargeX X hThresholdLe2.ge lo hi hBox
+  have hD := hEulerTail n F k z (1 / (3 * ((b : ℝ) + 1))) (1 / ((a : ℝ) + 1))
     ((largeSquareBoxThreshold C n e H a (3 * b + 2) : ℕ) : ℝ) hk hInvPos hInvLeOne hLargeX
   have hCountLe : (powerFreeBoxCount F k lo hi : ℝ) ≤ #{x ∈ Icc lo hi | goodPred x} := by
     unfold powerFreeBoxCount
@@ -159,7 +194,7 @@ theorem multivariate_bound_of_sieve_estimates : EffectiveDensityFromSieveBounds 
   have hEMul := mul_le_mul_of_nonneg_right he hN
   have hD1 := mul_le_mul_of_nonneg_right hD.1 hN
   have hD2Mul := mul_le_mul_of_nonneg_right hD.2 hN
-  have hB := abs_le.1 hCurveCount
+  have hB := abs_le.1 hBoxError
   have hw : (#(Icc lo hi) : ℝ) / ((b : ℝ) + 1) =
       3 * (1 / (3 * ((b : ℝ) + 1)) * #(Icc lo hi)) := by
     field_simp

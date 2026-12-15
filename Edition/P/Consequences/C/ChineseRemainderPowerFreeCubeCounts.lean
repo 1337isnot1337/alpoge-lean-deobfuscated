@@ -1,6 +1,25 @@
 /- Reading edition
-Uses the Chinese remainder theorem to factor the count of residue vectors avoiding
-specified prime powers into a product of local counts and densities.
+P.M19267 · Exact count of residue vectors avoiding p^k for all p ≤ z
+
+Let F be any integer polynomial in n variables, let k and z be natural numbers, which may be
+zero, and let Q be the product of p^k over the primes p ≤ z. Write R(q) for the number of x in
+{0, …, q − 1}^n with q ∣ F(x). Then the number of x in {0, …, Q − 1}^n such that p^k ∤ F(x) for
+every prime p ≤ z is exactly
+
+  Q^n · product over p ≤ z of (1 − R(p^k) / p^(kn)).
+
+Reduction modulo a and modulo b maps {0, …, ab − 1}^n into the product of the two smaller
+cubes. For coprime positive a and b the map is injective, and both sides have (ab)^n elements,
+so it is a bijection (lines 33–61). Whether p^k divides F(x) depends only on x modulo any
+multiple of p^k (lines 63–80). An induction over the primes p ≤ z therefore turns the count
+into a product of one count for each p (lines 82–106). For a single p the count is
+p^(kn) − R(p^k), and dividing by p^(kn) gives the factor above (lines 108–131).
+
+For F = X, k = 2 and z = 3 this says that 36 · (3/4) · (8/9) = 24 of the residues modulo 36 are
+divisible neither by 4 nor by 9.
+
+P.M94607 and P.M37003 combine this with P.M46276 to count in boxes that are not residue cubes.
+P.M07883 uses the case n = 1.
 -/
 
 module
