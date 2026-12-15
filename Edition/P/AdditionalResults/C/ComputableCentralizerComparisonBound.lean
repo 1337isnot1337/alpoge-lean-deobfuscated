@@ -1,7 +1,33 @@
 /- Reading edition
-Combines matrix product estimates and finite counting to obtain a computable comparison
-bound for two compatible forms after an integral automorphism commuting with the given
-matrices.
+P.M12575 · When are two forms comparable after a unit that commutes with given matrices?
+
+P and Q are admissible for the same integer matrices A a and the same t (P.M29362). Both have
+independent integer vectors of value at most t, as many as the dimension, and the dimension and
+the number of matrices are at most t. The result is an integer matrix u with integer inverse such
+that u commutes with every A a and Q[u x] ≤ C(t) P[x] for every real x. The bound C(t), called
+centralizerComparisonBound t, depends only on t and is a computable function.
+
+1. P.M18693 gives a list of admissible forms F 0 = P, …, F n = Q with steps of bounded ratio
+   (source lines 108–110). By P.M97943 each F i has a unimodular matrix g i whose columns have
+   F i-value at most s = shortBasisValueBound t (lines 111–114).
+2. The matrices (g i)⁻¹ A a (g i) have entries at most b = transitionEntryBound t. Their columns
+   are coordinates of vectors with small F i-value, so the last part of P.M97943 applies (lines
+   115–124 and 142–144). For the same reason the entries of (g (i + 1))⁻¹ g i are at most b,
+   because F (i + 1) is at most a bounded multiple of F i (lines 145–150).
+3. Label g i by the family (g i)⁻¹ A a (g i). There are at most (2b + 1)^(t³) possible labels
+   (lines 89–101). Two units g and g' have the same label exactly when g' g⁻¹ commutes with every
+   A a. The proof uses both directions (lines 130–141).
+4. By P.M26696, g n = u g 0 w with u commuting with every A a and w a product of at most
+   (2b + 1)^(t³) steps. This is where the dependence on n disappears.
+5. Therefore u g 0 = g n w⁻¹, and the entries of w⁻¹ are at most (tb + 1)^((2b + 1)^(t³)), called
+   transitionProductEntryBound t (lines 20–30 and 151–163). The columns of u g 0 have bounded
+   Q-value.
+6. The columns of g 0 are now short for P and for the form x ↦ Q[u x]. The comparison in P.M97943
+   gives the claim (lines 165–177).
+
+The first lemmas bound products of integer matrices and values of integer combinations. The proof
+that C(t) is computable is in lines 73–82. P.M80916 applies the theorem to two embeddings of the
+same lattice in a Euclidean space.
 -/
 
 import P.AdditionalResults.C.ControlledChainsOfQuadraticForms

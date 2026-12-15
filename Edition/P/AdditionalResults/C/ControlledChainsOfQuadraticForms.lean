@@ -1,6 +1,31 @@
 /- Reading edition
-Proves convexity of the boundedness conditions and constructs finite chains retaining
-independent short vectors with explicit comparison bounds between consecutive forms.
+P.M18693 · How can two admissible forms be joined by steps of bounded ratio?
+
+P and Q are admissible for the same matrices A a and the same t (P.M29362), the dimension is at
+most t, and both have independent integer vectors of value at most ρ, where ρ ≥ (t + 2)^(2t). The
+result is a finite list of admissible forms P = F 0, …, F n = Q. Each has independent integer
+vectors of value at most ρ, and
+  F (i + 1) ≤ (2 + formComparisonBound t (2tρ)) · F i.
+This factor depends only on t and ρ. The number n of steps is finite, but no bound is given.
+
+The conditions on an admissible form are preserved by (1 − ε)P + εQ for 0 < ε < 1 (source lines
+20–32). Short vectors could be lost, so each step takes this mean and then replaces it by the
+smaller form G of P.M88458 (line 75). Progress is measured by
+  Φ(F) = F[y 1] + F[y 2] + …
+for the fixed short vectors y i of Q. So Φ(Q) ≤ tρ (lines 38–45).
+
+- If Φ(P) ≤ 2tρ, the vectors y i are short for both forms. The comparison in P.M97943 gives
+  Q ≤ formComparisonBound t (2tρ) · P, and the list is P, Q (lines 65–73).
+- Otherwise Φ(Q) ≤ tρ < Φ(P)/2. Then Φ(G) ≤ (1 − ε)Φ(P) + εΦ(Q) is less than Φ(P) − εtρ, and
+  tρ ≥ 1. So Φ falls by at least ε in each step. The induction is on a number k with Φ(P) ≤ kε
+  (lines 58–62 and 77–88).
+
+Why one step has a bounded ratio (lines 93–99): choose a natural number c with Φ(P) ≤ c and
+Φ(Q) ≤ c. P.M97943 gives Q ≤ formComparisonBound t c · P, and ε is chosen with
+ε · formComparisonBound t c ≤ 1 (lines 49–57). Hence εQ ≤ P and G ≤ (1 − ε)P + εQ ≤ 2P. The
+number ε depends on P and Q. It influences only the number of steps.
+
+P.M12575 removes the dependence on n.
 -/
 
 import P.AdditionalResults.E.EquivariantLatticeContraction
@@ -39,7 +64,7 @@ theorem AdmissibleForm.convex_combination (hP : AdmissibleForm A adj t P) (hQ : 
 theorem exists_admissible_path (ht : Fintype.card κ ≤ t) (hρ : shortVectorValueBound t ≤ ρ) (hP : AdmissibleForm A adj t P)
     (hQ : AdmissibleForm A adj t Q) (p : HasShortBasis ρ P) (q : HasShortBasis ρ Q) : ∃ (n : ℕ) (F : ℕ → Matrix κ κ ℝ), F 0 = P ∧ F n = Q ∧
       (∀ i ≤ n, AdmissibleForm A adj t (F i) ∧ HasShortBasis ρ (F i)) ∧
-        ∀ i < n, ImportedBelow (2 + formComparisonBound t (2 * t * ρ)) (F (i + 1)) (F i) := by
+        ∀ i < n, FormLeMul (2 + formComparisonBound t (2 * t * ρ)) (F (i + 1)) (F i) := by
   obtain ⟨y, y₀, hy⟩ := id q
   let Φ : Matrix κ κ ℝ → ℝ := fun F => ∑ i, quadForm2 F ((↑) ∘ y i)
   have single : ∀ F : Matrix κ κ ℝ, F.PosDef → ∀ i, quadForm2 F ((↑) ∘ y i) ≤ Φ F := fun F h i =>
@@ -49,7 +74,7 @@ theorem exists_admissible_path (ht : Fintype.card κ ≤ t) (hρ : shortVectorVa
     rw [nsmul_eq_mul, Finset.card_univ]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 ht) (Nat.cast_nonneg _))
   have below : ∀ (c : ℕ) F, AdmissibleForm A adj t F → (∀ i, quadForm2 Q ((↑) ∘ y i) ≤ c) → Φ F ≤ c →
-      ImportedBelow (formComparisonBound t c) Q F := fun c F h k le =>
+      FormLeMul (formComparisonBound t c) Q F := fun c F h k le =>
     form_le_of_common_short_rows ht hQ.posDef h.posDef h.separated y₀ k fun i => (single F h.posDef i).trans le
   obtain ⟨c, hc⟩ := exists_nat_ge (max (Φ P) (Φ Q))
   rw [max_le_iff] at hc
@@ -67,28 +92,28 @@ theorem exists_admissible_path (ht : Fintype.card κ ≤ t) (hρ : shortVectorVa
   induction k generalizing P with
   | zero | succ k ih => ?_
   all_goals
-    by_cases controlled_approx_of_same_point : Φ P ≤ (2 * t * ρ : ℕ)
+    by_cases hPhiSmall : Φ P ≤ (2 * t * ρ : ℕ)
     · refine ⟨1, fun i => i.casesOn P fun _ => Q, rfl, rfl, ?_, ?_⟩
       · rintro (_ | i) -
         exacts [⟨hP, p⟩, ⟨hQ, q⟩]
       · rintro (_ | i) hi
-        · refine fun x => (below _ P hP (fun i => ((single Q hQ.posDef i).trans hPhiQLe).trans ?_) controlled_approx_of_same_point x).trans ?_
+        · refine fun x => (below _ P hP (fun i => ((single Q hQ.posDef i).trans hPhiQLe).trans ?_) hPhiSmall x).trans ?_
           · exact_mod_cast (by nlinarith : t * ρ ≤ 2 * t * ρ)
           · exact mul_le_mul_of_nonneg_right (by simp) (value_nonneg_of_pos_def hP.posDef x)
         · omega
-  · exact absurd (hk.trans (by simp; positivity)) controlled_approx_of_same_point
+  · exact absurd (hk.trans (by simp; positivity)) hPhiSmall
   obtain ⟨G, hG, g, le⟩ := (hP.convex_combination hQ ε₀ ε₁).exists_smaller_form_with_short_vectors ht
-  simp only [ImportedBelow, one_mul, value_linear_combination2] at le
+  simp only [FormLeMul, one_mul, value_linear_combination2] at le
   have hConvexBound : Φ G ≤ (1 - ε) * Φ P + ε * Φ Q := by
     simp only [Φ, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun i _ => le _
   have one : (1 : ℝ) ≤ t * ρ := by
     rcases Nat.eq_zero_or_pos t with rfl | pos
     · have : IsEmpty κ := Fintype.card_eq_zero_iff.1 (Nat.le_zero.1 ht)
-      exact absurd (by simp [Φ]) controlled_approx_of_same_point
+      exact absurd (by simp [Φ]) hPhiSmall
     · exact_mod_cast Nat.mul_pos pos ρ₁
-  push_cast at controlled_approx_of_same_point hk
-  rw [not_le] at controlled_approx_of_same_point
+  push_cast at hPhiSmall hk
+  rw [not_le] at hPhiSmall
   have hRhoG : HasShortBasis ρ G := g.imp fun x k => ⟨k.1, fun i => (k.2 i).trans (Nat.cast_le.2 hρ)⟩
   obtain ⟨n, F, rfl, last, all, step⟩ := ih hG hRhoG (by nlinarith) (by nlinarith)
   refine ⟨n + 1, fun i => i.casesOn P F, rfl, last, ?_, ?_⟩

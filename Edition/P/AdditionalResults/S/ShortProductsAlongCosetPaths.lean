@@ -1,6 +1,26 @@
 /- Reading edition
-Factors the endpoint of a group path into a subgroup element, its starting point and an
-allowed product whose length is bounded by the number of coset labels.
+P.M26696 · Why can a long path in a group be replaced by a short one, up to a subgroup?
+
+G need not be commutative. Let g 0, …, g n be a path whose steps (g i)⁻¹ g (i + 1) lie in a set T.
+Each g has a label c(g), and the labels on the path lie in a finite set C. Elements with equal
+labels differ by a left factor from the subgroup H, and multiplying by H on the left does not
+change a label. Then g n = u · g 0 · w, where u ∈ H and w is a product of at most |C| elements
+of T. The bound for w does not depend on n.
+
+If n ≤ |C|, take u = 1 and the product of all steps (source lines 11–18). Otherwise the n + 1
+positions have at most |C| labels, so g i and g (i + d) have the same label for some d > 0 (lines
+19–26). Put h = g (i + d) (g i)⁻¹, which lies in H. The new path is
+  h g 0, …, h g i = g (i + d), g (i + d + 1), …, g n
+with n − d steps (lines 28–33). Its labels are still in C. Its steps are steps of the old path,
+because (h g k)⁻¹ (h g (k + 1)) = (g k)⁻¹ g (k + 1) (lines 35–46). By induction the end is
+u' · h g 0 · w, and u = u' h (lines 47–48).
+
+Multiplying on the left by H and taking steps on the right is what makes this work without
+commutativity. The element u is not bounded. P.M55537 has a version for commutative groups that
+also writes the subgroup factor through short words.
+
+P.M12575 applies this to integer matrices with integer inverse. There H consists of those that
+commute with given matrices.
 -/
 
 import Mathlib

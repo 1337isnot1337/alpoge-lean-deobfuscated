@@ -1,6 +1,37 @@
 /- Reading edition
-Constructs commuting contractions that preserve lattice separation and produce a smaller
-compatible quadratic form admitting a full set of independent short integral vectors.
+P.M88458 · How can a form be made small without losing its lower bound on integer vectors?
+
+Let P be admissible for the integer matrices A a with constant t, as defined in P.M29362, in
+dimension at most t. The result is a form Q ≤ P, admissible for the same matrices and the same
+t, and an integer matrix of nonzero determinant whose rows have Q-value at most (t + 2)^(2t).
+
+Factor P = UᵀU and put L x = U x. Then P[x] = ‖L x‖², and A a becomes a linear map B a with
+‖B a v‖ ≤ t ‖v‖ (source lines 126–132 and 151–163). The proof looks for a contraction S that
+commutes with every B a, and takes Q[x] = ‖S L x‖² (lines 173–184).
+
+The short vectors are found one at a time. Suppose r independent ones have norm at most ρ. Let W
+be their real span, and let some lattice vector lie outside W. There are two cases.
+
+1. Some B a takes one of the short vectors out of W. The image is again a lattice vector, and
+   its norm is at most tρ. It is the next short vector, and S is the identity (lines 81–86).
+2. Every B a maps W into W. The adjoint of B a is again one of these maps, so every B a also
+   preserves the orthogonal complement of W. Halving the complement part of all vectors therefore
+   commutes with the action. The proof takes the least number n ≥ 0 of halvings after which some
+   lattice vector outside W has norm at most rρ + 2 (lines 31–39). Such an n exists: subtracting
+   integer multiples of the short vectors makes the part in W at most rρ, and repeated halving
+   makes the other part small.
+
+The second case keeps the lower bound 1 on nonzero lattice vectors (lines 54–66). Those in W do
+not move, and for n = 0 nothing moves. If n ≥ 1, then after n − 1 halvings every lattice vector
+outside W still had norm above rρ + 2. One more halving at most halves a norm, so the norm now
+exceeds (rρ + 2) / 2 ≥ 1.
+
+In dimension one with P[x] = 100x² and r = 0, the bound is 2. The norm of the vector 1 goes
+10, 5, 2.5, 1.25, and Q[x] = 1.5625x².
+
+For r ≤ t and ρ ≥ 1 both bounds are at most (t + 2)ρ (lines 68–86). Hence r vectors can be found
+with norm at most (t + 2)^r, and the dimension ends the process at r ≤ t (lines 88–122). Squaring
+gives (t + 2)^(2t). P.M18693 applies the result to a mean of two forms.
 -/
 
 import P.AdditionalResults.B.BoundedIntegralMatrixActions
@@ -29,7 +60,7 @@ private structure CommutingContraction (B : σ → V →ₗ[ℝ] V) (S : V →�
 
 private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {ι : M →+ V}
     (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V}
-    (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W)
+    (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (hStable : ∀ a, ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (∀ k, S (ι (x k)) = ι (x k)) ∧ S (ι y) ∉ W ∧ ‖S (ι y)‖ ≤ r * ρ + 2 := by
   classical
@@ -47,7 +78,7 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
   let p : V →ₗ[ℝ] V := W.starProjection
   let S : V →ₗ[ℝ] V := p + ((1 / 2) ^ Nat.find ex : ℝ) • (LinearMap.id - p)
   have hS : ∀ v, S v = scaleOrthComplement W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
-  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => scaleOrth_comm_action adjoint bounded_images_form_sublattice _ a v⟩, fun m hm => ?_,
+  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => scaleOrth_comm_action adjoint hStable _ a v⟩, fun m hm => ?_,
     fun k => scaleOrth_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h => hy (mem_of_scaleOrth_mem hs.ne' h), hn⟩
   · rw [hS] at h
     rwa [scaleOrth_of_mem _ (mem_of_scaleOrth_mem hs.ne' (h ▸ W.zero_mem))] at h
@@ -109,17 +140,17 @@ private theorem exists_contraction_with_short_basis (adjoint : ∀ a, ∃ a', �
         push Not at h
         exact H ⟨S, r, x, h1, h2, h3, h, fun k => (h4 k).trans
           (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-      obtain ⟨S', y, hAdjointPairs, hkAddTwo, hLower, hWeightedMul, hDiffMem⟩ := contract_to_extend_short_family (ι := S.toAddMonoidHom.comp ι) (T := T) adjoint bound
+      obtain ⟨S', y, hContract, hSeparated, hFixed, hOutside, hShort⟩ := contract_to_extend_short_family (ι := S.toAddMonoidHom.comp ι) (T := T) adjoint bound
         (fun a m => (congrArg S (hT a m)).trans (h1.comm a _)) h2 (by omega) (Nat.one_le_pow _ _ (by omega)) h4 out
       have e : (fun k => (S' ∘ₗ S) (ι ((Fin.cons y x : Fin (r + 1) → M) k))) =
           Fin.cons (S' (S (ι y))) fun k => S (ι (x k)) := by
         funext k
-        refine Fin.cases rfl (fun k => hLower k) k
-      refine ⟨S' ∘ₗ S, Fin.cons y x, ⟨fun v hWitness => hAdjointPairs.ne_zero _ (h1.ne_zero v hWitness),
-        fun v => (hAdjointPairs.norm_le _).trans (h1.norm_le v), fun a v => (congrArg S' (h1.comm a v)).trans (hAdjointPairs.comm a _)⟩, hkAddTwo,
-        e ▸ linearIndependent_finCons.2 ⟨h3, hWeightedMul⟩, fun k => ?_⟩
-      refine Fin.cases (hDiffMem.trans_eq (by push_cast; ring)) (fun k => ?_) k
-      exact (congrArg norm (hLower k)).trans_le
+        refine Fin.cases rfl (fun k => hFixed k) k
+      refine ⟨S' ∘ₗ S, Fin.cons y x, ⟨fun v hWitness => hContract.ne_zero _ (h1.ne_zero v hWitness),
+        fun v => (hContract.norm_le _).trans (h1.norm_le v), fun a v => (congrArg S' (h1.comm a v)).trans (hContract.comm a _)⟩, hSeparated,
+        e ▸ linearIndependent_finCons.2 ⟨h3, hOutside⟩, fun k => ?_⟩
+      refine Fin.cases (hShort.trans_eq (by push_cast; ring)) (fun k => ?_) k
+      exact (congrArg norm (hFixed k)).trans_le
         ((h4 k).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega))))
   obtain ⟨S, x, -, -, h, -⟩ := key (t + 1) le_rfl
   have := h.fintype_card_le_finrank
@@ -152,7 +183,7 @@ private theorem exists_det_ne_zero_of_spanning {r : ℕ} {x : Fin r → κ → �
   rw [← Int.cast_det, h, Int.cast_zero]
 
 theorem AdmissibleForm.exists_smaller_form_with_short_vectors (h : AdmissibleForm A adj t P) (ht : Fintype.card κ ≤ t) :
-    ∃ Q, AdmissibleForm A adj t Q ∧ HasShortBasis (shortVectorValueBound t) Q ∧ ImportedBelow 1 Q P := by
+    ∃ Q, AdmissibleForm A adj t Q ∧ HasShortBasis (shortVectorValueBound t) Q ∧ FormLeMul 1 Q P := by
   obtain ⟨L, hL⟩ := exists_euclidean_equiv_of_pos_def h.posDef
   have hWitness : ∀ x, quadForm2 P x = ‖L x‖ ^ 2 := fun x => by rw [quadForm2, ← hL, real_inner_self_eq_norm_sq]
   let B : σ → EuclideanSpace ℝ κ →ₗ[ℝ] EuclideanSpace ℝ κ := fun a => L.conj ((A a).map (↑)).mulVecLin
