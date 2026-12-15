@@ -1,6 +1,27 @@
 /- Reading edition
-Combines radical estimates, a prime product bound and a triple inequality to derive a
-bound for equations of the form zᵈ+r=c·n!.
+P.M19354 · What does abc say about z^d + r = c · n! ?
+
+Let z, r and c be nonzero integers and d ≥ 1. The integer abc inequality with ε > 0
+and constant K gives
+  |z|^d ≤ K (|z| |r| |c| 4^n)^(1 + ε).
+On the right, |z| appears without the exponent d, and n! is replaced by 4^n.
+
+Apply abc to z^d, r and −c · n!, which have sum 0. Let g be the gcd of the first two. It
+divides the third as well. The radical (the product of the distinct primes) of the three
+quotients by g is bounded factor by factor (source lines 16–63).
+- rad(z^d/g) ≤ rad(z^d) = rad(z) ≤ |z| (lines 30–34).
+- g · rad(r/g) ≤ g · |r/g| = |r|. This uses up the factor g in the abc inequality (lines
+  35–44).
+- rad(c · n!/g) ≤ rad(c) rad(n!) ≤ |c| 4^n. Every prime dividing n! is at most n, and the
+  product of these primes is at most 4^n by P.M30532 (lines 45–53).
+
+For 11² − 1 = 5! we have g = 1, and the radical of 121 · 1 · 120 is 11 · 30 = 330. The bound
+is 11 · 4⁵ = 11264.
+
+The abc inequality contains g · ρ^(1 + ε), where ρ is the radical above. Since g ≥ 1, this is
+at most (gρ)^(1 + ε), and the bound for gρ applies (lines 65–78). Here K ≥ 0, because
+|z|^d is positive. The same step occurs in P.M21766. P.M62777 takes r = R(z),
+with R the remainder of P.M13568.
 -/
 
 module
