@@ -23,10 +23,13 @@ For source line numbers, use the original project named in the guide. [Look up a
 | `EffectiveRoth` | [Effective Roth through a lower bound for binary forms](EffectiveRoth.md) |
 | `EffectiveShafarevich` | [Effective Shafarevich for curves](EffectiveShafarevich.md) |
 | `EffectiveSubspace` | [Effective Subspace and the height of a hyperplane](EffectiveSubspace.md) |
+| `ErdosSzemeredi` | [Erdős–Szemerédi over number fields](ErdosSzemeredi.md) |
+| `FourTermEquation` | [A four-term height bound, including one zero coordinate](FourTermEquation.md) |
 | `FueterPolyaConjecture` | [Fueter–Pólya over three domains](FueterPolyaConjecture.md) |
 | `FueterPolyaExplicit` | [Fueter–Pólya explicit injectivity over the rationals](FueterPolyaExplicit.md) |
 | `HeightConjecture` | [Stable height and the slope $g/2$](HeightConjecture.md) |
 | `MordellPlaneCurves` | [How genus enters the height bound for plane curves](MordellPlaneCurves.md) |
+| `PolynomialValues` | [Polynomial values on a lattice and packing a sector](PolynomialValues.md) |
 | `ShafarevichVarieties` | [Shafarevich for hypersurfaces and projective varieties](ShafarevichVarieties.md) |
 | `SharpMordellConjecture` | [Sharp Mordell and the choice of ψ-height](SharpMordellConjecture.md) |
 | `SkolemPositivity` | [Skolem positivity and the sign of a residue class](SkolemPositivity.md) |

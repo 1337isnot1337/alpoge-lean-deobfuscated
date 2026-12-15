@@ -34,17 +34,17 @@ A statement split across several projects needs every part. Follow a statement l
 | [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,510 / 2,564 | In progress |
 | [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 2,066 / 3,268 | In progress |
 | [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,510 / 2,716 | In progress |
-| ErdosSzemeredi | project-03 | 2,100 / 3,736 | In progress |
+| [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 2,100 / 3,736 | In progress |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 6 / 3,707 | In progress |
-| FourTermEquation · A | project-12 | 2,069 / 3,282 | In progress |
+| [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 2,069 / 3,282 | In progress |
 | [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 2,071 / 3,800 | In progress |
 | [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 2,070 / 4,149 | In progress |
 | [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 2,097 / 3,008 | In progress |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 2,161 / 6,211 | In progress |
 | LangSilvermanConjecture | project-01 | 2,204 / 9,943 | In progress |
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,510 / 2,696 | In progress |
-| PolynomialValues · A | project-07 | 2,071 / 3,800 | In progress |
-| PolynomialValues · B | project-07 | 2,071 / 3,818 | In progress |
+| [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 2,071 / 3,800 | In progress |
+| [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 2,071 / 3,818 | In progress |
 | SerreUniformityQuestion · WA | project-06 | 2,100 / 4,255 | In progress |
 | SerreUniformityQuestion · WB | project-04 | 2,101 / 3,993 | In progress |
 | SerreUniformityQuestion · WC | project-08 | 2,103 / 3,446 | In progress |
