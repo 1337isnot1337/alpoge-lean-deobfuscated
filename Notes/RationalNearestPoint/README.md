@@ -7,8 +7,8 @@ $\beta\cdot\beta=\frac{16}5$.
 
 Compactness would give a nearest real point, but the source works over
 $\mathbb Q$, where bounded closed sets need not be compact. For comparison,
-the convex function $(x^2-2)^2$ has no least value at a rational point of
-$[1,2]$. [A Newton step](Check.lean#L49) from $x$ to
+the function $(x^2-2)^2$, which is convex on $[1,2]$, has no least value at a
+rational point of this interval. [A Newton step](Check.lean#L49) from $x$ to
 $\frac12(x+2/x)$ always makes it smaller. Squared length avoids this
 problem because its nearest points come from linear equations.
 
