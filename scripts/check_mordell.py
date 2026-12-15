@@ -20,6 +20,19 @@ THEOREMS = [
     "pole_clearing_of_local_derivative",
     "weighted_model_of_auxiliary_results",
     "data_of_norm_denominator_bound",
+    "function_field_over_places",
+    "diff_op_poly_approx",
+    "derivative_expansion",
+    "algebraic_relation",
+    "good_element_reduction",
+    "integral_model_existence",
+    "genus_derivative",
+    "model_ramification",
+    "change_of_model",
+    "single_place_witt_auxiliary",
+    "Arith.product_witt_auxiliary",
+    "Arith.superellipticModelSpec_holds",
+    "Arith.smoothPlaneModelSpec_holds",
     "Arith.homogenize_dvd_of_dvd_dehomogenize",
     "Arith.nat_degree_gcd_dehomogenize_add_lt",
     "Arith.differential_equation_of_product",
@@ -32,8 +45,25 @@ THEOREMS = [
     "Arith.exists_homogeneous_pow_decomposition",
     "Arith.witt_add_carry_is_homogeneous",
     "Arith.pderiv_one_witt_add_carry",
+    "Arith.resultantNorm_isHomogeneous",
+    "Arith.wronskian_and_syzygy_rank_dichotomy",
+    "Arith.dvd_sub_const_mul_derivative",
+    "Arith.irreducible_map_superellipticForm",
+    "Arith.totalDegree_eq_zero_of_dvd_superelliptic_resultants",
+    "Arith.weightedDegCalculus_holds",
+    "Arith.weightedDegFactor_holds",
+    "Arith.jacobianBracket_nonvanishing",
+    "Arith.wittLiftCongruence_one",
+    "Arith.absoluteLogHeight_ratio_le_or_exists_shear_root",
+    "Arith.irreducible_liftBivariateForm_normalizedShear",
+    "Arith.bivariatePolyHeight_normalizedShear_le",
+    "Arith.depthTwoNonvanishing_holds",
+    "Arith.mulLeftDimensionBound_holds",
+    "Arith.exists_wittLiftCongruence_eval_ne_zero",
+    "Arith.exists_integral_fiveVar_witness_of_infinitePlaces_le_two",
     "mordell_plane_curves_of_model_and_arithmetic",
     "mordell_plane_curves_of_geometry_and_arithmetic",
+    "mordell_plane_curves_of_arithmetic",
 ]
 
 AUDIT = (
@@ -128,6 +158,22 @@ example (hInt : w403962.w578840.w016441) (hRam : w403962.w578840.w970938)
     (hGen : w403962.w578840.v269328) (hArith : w439130.w180618.v406768) :
     MordellPlaneCurves.Statement :=
   mordell_plane_curves_of_geometry_and_arithmetic hInt hRam hGood hRel hGen hArith
+
+example : w403962.w578840.w309656 := pole_clearing_of_local_derivative
+example : w403962.w578840.w462383 := data_of_norm_denominator_bound
+example : w403962.w578840.w809937 := weighted_model_of_auxiliary_results
+example : w403962.w578840.w993289 := function_field_over_places
+example : w403962.w578840.w259900 := diff_op_poly_approx
+example : w403962.w578840.w626652 := derivative_expansion
+example : w403962.w578840.w154517 := algebraic_relation
+example : w403962.w578840.w002584 := good_element_reduction
+example : w403962.w578840.w016441 := integral_model_existence
+example : w403962.w578840.v269328 := genus_derivative
+example : w403962.w578840.w970938 := model_ramification
+example : w403962.w578840.w632277 := change_of_model
+
+example (hArith : w439130.w180618.v406768) : MordellPlaneCurves.Statement :=
+  mordell_plane_curves_of_arithmetic hArith
 
 example : w403962.w180618.m09518Statement = MordellPlaneCurves.Statement := rfl
 
