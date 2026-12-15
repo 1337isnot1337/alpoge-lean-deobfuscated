@@ -464,6 +464,334 @@ Two field properties complete the argument. The relative algebraic closedness of
 
 The general-type condition descends from $K(v(w))$ to $F(w)$ by P.M19827 196–230. The generic-point test and the Nullstellensatz allow applying any $F$-linear functional $K\to F$ to the coefficients of a polynomial-evaluation relation. After clearing denominators, an $F$-linearly independent family in $F(\xi)$ therefore stays linearly independent over $K$. All the resulting coefficients vanish under every such functional, so are zero. Applying this to monomials in a transcendence basis gives algebraic independence over $K$, and consequently the equality of transcendence degrees required by the earlier general-type descent theorem. The ratio field over $F$ is nontrivial because otherwise each $v(w_i)$ would belong to the image of $F$ in $K$, contradicting the original nontriviality over $K$. This supplies the precise field and polynomial data for the call to P.M05357. See the [reading proof](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L368-L519) and its [auxiliary model and size lemmas](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L190-L357).
 
+### Why the generic-point test permits descent of the coefficient field
+
+This expands the two field properties at the end of the preceding section.
+The original is project-04 [P.M19827 196–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L196-L230) (`toF`, `w177561`, `v341924`, `w877883`) and [232–251](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L232-L251) (`w281695`). Compare the [reading proof](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L201-L256).
+
+Write $I_\Omega(x)$ for the evaluation kernel over $\Omega$. The finite coordinate tuple $\xi$ lies in an extension $L$ of $K$, with $\Omega\subseteq F\subseteq K\subseteq L$ and $F$ algebraically closed. The hypothesis `hK` (line 200) says that every polynomial over $K$ vanishing at $\xi$ vanishes at each $x\in K^\nu$ satisfying $I_\Omega(\xi)\subseteq I_\Omega(x)$. This is an implication about relations, not an assertion that every such $x$ has the full kernel of $\xi$.
+
+**Return from the closed field to the generic tuple (`toF`, lines 196–198).** Map the ideal $I_\Omega(\xi)$ into $F[X_i:i\in\nu]$ by mapping its coefficients. The tuple $\xi$ satisfies every polynomial in the resulting image set. If a polynomial $P$ over $F$ vanishes at every $F$-valued solution of this set, the earlier vanishing lemma `w844245` implies $P(\xi)=0$. This uses algebraic closedness of $F$, not of $L$. In particular the test applies to a polynomial with arbitrary coefficients in $F$, even though the solution set is defined by relations over $\Omega$.
+
+**Apply a linear functional to coefficients (`w177561`, lines 202–209).** Suppose $m_a$ are polynomials over $F$, $c_a\in K$, and for a finite index set $S$,
+
+$
+\sum_{a\in S}c_a m_a(\xi)=0.
+$
+
+For each admissible $x\in F^\nu$, its image in $K^\nu$ still satisfies the kernel inclusion, since the embedding preserves evaluations. The hypothesis `hK` therefore gives $\sum_a c_a m_a(x)=0$ in $K$. Now let $\phi:K\to F$ be any $F$-linear map. Applying it to this identity gives
+
+$
+\sum_{a\in S}\phi(c_a)m_a(x)=0.
+$
+
+Apply `toF` to the polynomial with coefficients $\phi(c_a)$ to obtain the same identity at $\xi$. The linear map is applied to a relation evaluated at an $F$-valued solution, not directly to elements of $L$; no multiplicativity of $\phi$ is assumed.
+
+**Clear denominators before extending linear independence (`v341924`, lines 210–220).** Let $(\psi_a)$ be an $F$-linearly independent family in $F(\xi)$. Choose polynomials $p_a,q_a$ over $F$ with $q_a(\xi)\ne0$ and $p_a(\xi)=q_a(\xi)\psi_a$. For a finite relation $\sum_{a\in S}c_a\psi_a=0$ over $K$, put
+
+$
+D=\prod_{b\in S}q_b(\xi),\qquad
+m_a=p_a\prod_{b\in S\setminus\{a\}}q_b.
+$
+
+Then $D\ne0$ and $m_a(\xi)=D\psi_a$ for $a\in S$. Apply `w177561` to the relation $\sum_a c_a m_a(\xi)=0$. Cancellation of $D$ yields $\sum_a\phi(c_a)\psi_a=0$. Independence over $F$ implies $\phi(c_a)=0$ for all $a\in S$. Since this holds for every $F$-linear functional on $K$, the dual-separation lemma implies $c_a=0$. This proves independence over $K$ without assuming $K/F$ is finite.
+
+**Match the transcendence degrees (`w877883`, lines 221–230).** Let $J:E\hookrightarrow L$ be the given $F$-embedding of the finitely generated extension $E/F$, with image in $F(\xi)$. Corestrict $J$ to $E'=K(J(E))$ and call this map $j$. By construction $K(j(E))=E'$. Choose a transcendence basis $z$ of $E/F$. The monomials in $J(z)$ are linearly independent over $F$ and belong to $F(\xi)$; the preceding lemma makes them linearly independent over $K$. Hence $j(z)$ is algebraically independent over $K$. The earlier algebraicity lemma `w897264.v784864`, applied to $j$, $z$ and the generation property, gives algebraicity of $E'$ over $K(j(z))$. Thus $j(z)$ is a transcendence basis and
+
+$
+\operatorname{trdeg}_K E'=\operatorname{trdeg}_F E.
+$
+
+The proof invokes the supplied `GeneralTypeDescends` input with this equality and the generation property. This transfers general type of $E'/K$ to $E/F$; it does not establish general-type descent independently of that input.
+
+**Relative algebraic closedness over the smaller field (`w281695`, lines 232–251).** Here characteristic zero is required for $\Omega$, and $F/\Omega$ is algebraic as well as algebraically closed. An element $a\in\Omega(\xi)$ algebraic over $\Omega$ is represented by $c\in F$: its minimal polynomial over $F$ is irreducible and of degree one. Choose $p,q$ over $\Omega$ with $p(\xi)=q(\xi)c$ and $q(\xi)\ne0$. Map the polynomial $p-cq$ to $K$ and apply `hK`. Injectivity of $F\hookrightarrow K$ gives
+
+$
+p(x)=q(x)c\quad\text{for every }x\in F^\nu\text{ with }I_\Omega(\xi)\subseteq I_\Omega(x).
+$
+
+There is at least one such $x$ with $q(x)\ne0$: otherwise `toF` applied to the coefficient-mapped polynomial $q$ would imply $q(\xi)=0$. For each $\Omega$-automorphism $\sigma$ of $F$, the tuple $\sigma(x)$ satisfies the same kernel inclusion. Since $p,q$ have coefficients over $\Omega$, their evaluations commute with $\sigma$, giving both
+
+$
+p(\sigma(x))=q(\sigma(x))c,\qquad
+p(\sigma(x))=q(\sigma(x))\sigma(c).
+$
+
+The denominator remains nonzero, so $\sigma(c)=c$. The algebraic closure $F/\Omega$ in characteristic zero is Galois; the fixed-field lemma `InfiniteGalois.mem_bot_iff_fixed` implies $c$ comes from $\Omega$. This proves that $\Omega$ is relatively algebraically closed in $\Omega(\xi)$.
+
+### How the bounded equations control the model and its coefficients
+
+The following details expand the bounded-coordinate and coefficient steps in the
+preparation theorem above. Use $k_0=\overline{\mathbb Q}$ and retain the model
+fields and embeddings of `pre`. The size predicates here are the predicates of
+the released proof, rather than logarithmic heights or bounds on extension degrees.
+
+**Transporting a size certificate (P.M19827 259–261, `w064912`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L259-L261);
+[reading `size_at_most_map_iff`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L264-L266).
+For a field homomorphism $j:R\to L$, the predicate
+$S_g(z,a)$ (`BoundedAlgebraicPresentation z g a`) holds if and only if
+$S_g(j\circ z,j(a))$ holds. Its integer-polynomial witness is the same in
+both directions. The cardinality condition, nonzero polynomial condition and
+size condition are unchanged. With the `none` coordinate denoting $a$, the
+identity of evaluations is
+
+$
+H(j(a),j(z))=j(H(a,z)).
+$
+
+The coefficient map is the integer algebra map induced by $j$; injectivity of
+$j$ gives the reverse implication for vanishing. No algebraic independence of
+$z$ is required for this lemma.
+
+**Why the joint ideal is a minimal prime (P.M19827 262–284, `w750059`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L262-L284);
+[reading `bounded_generators_of_defect_ideal_equations`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L267-L289).
+Take $e:\iota\to\Omega$ generating $\Omega/k_0$ and $\rho:\nu\to R$.
+Let $g\ge1$, $|\iota|+|\nu|\le g$; the parameter kernel $I_{k_0}(e)$
+satisfies `KernelConsequences g`. The family $T$ consists of polynomials in the
+joint variables satisfying `productCoeff g`. The hypothesis `gen` is the
+following equivalence for every field extension $E/\Omega$ and tuple $x$:
+
+$
+I_\Omega(\rho)\subseteq I_\Omega(x)
+\quad\Longleftrightarrow\quad
+A_e(x)=0\text{ for every }A\in T.
+$
+
+Here $A_e$ is obtained by evaluating just the parameter variables of $A$ at
+$e$, leaving the other variables indeterminate. In the polynomial ring
+$k_0[X_i,Y_l]$ define
+
+$
+J=\big(T\cup\{P(X):P\in I_{k_0}(e),\ \operatorname{productCoeff}(g,P)\}\big),
+\qquad I=I_{k_0}(e,\rho).
+$
+
+The source uses the injection `Sum.inl` for the parameter-only polynomials.
+The reindexing rule preserves their size bound because the injection is
+one-to-one and $g\ge1$. Both types of generators lie in $I$: for $T$ use
+`gen` at $\rho$ and for the parameter-only polynomials use evaluation after
+renaming. Thus $J\subseteq I$, and $I$ is prime as an evaluation kernel in a
+field. To apply the supplied `tupleAndIdealClosureBounds` input, it remains to
+show minimality of $I$ over $J$.
+
+Let $\mathfrak p$ be any prime satisfying $J\subseteq\mathfrak p\subseteq I$.
+In lines 271–274 the source realizes $\mathfrak p$ as the kernel of a tuple
+$x$ in the field
+
+$
+E=\operatorname{Frac}(k_0[X,Y]/\mathfrak p).
+$
+
+Its coordinates are the images of the residue classes of the variables.
+For every joint polynomial $Q$,
+
+$
+Q(x)=0\quad\Longleftrightarrow\quad Q\in\mathfrak p.
+$
+
+Indeed evaluation is the quotient map followed by the injective map into the
+fraction field. Write $x_X,x_Y$ for the two restrictions of the tuple.
+Pulling $\mathfrak p$ back along the parameter-variable inclusion gives a
+parameter ideal contained in $I_{k_0}(e)$, since $\mathfrak p\subseteq I$.
+It contains all size-$g$ members of $I_{k_0}(e)$ because $J\subseteq\mathfrak p$.
+The `KernelConsequences` hypothesis gives the reverse ideal inclusion, so
+$I_{k_0}(x_X)=I_{k_0}(e)$. This is where bounded generation of the parameter
+relations is needed; having just a finite list of arbitrary relations would
+not suffice.
+
+The field-lifting lemma `w329800.S.w620623` now supplies a $k_0$-embedding
+$\phi:\Omega\to E$ sending $e_i$ to $(x_X)_i$. The source makes $E$ an
+$\Omega$-algebra using this map and supplies the scalar tower over $k_0$.
+Thus the combined tuple is $(\phi(e),x_Y)$. For $A\in T$ the containment
+$J\subseteq\mathfrak p$ gives $A(x)=0$. The identity `ev` turns this into
+$A_e(x_Y)=0$, so `gen` gives $I_\Omega(\rho)\subseteq I_\Omega(x_Y)$.
+For every $Q\in I$, its specialization $Q_e$ belongs to $I_\Omega(\rho)$
+by `ev`. Hence $Q_e(x_Y)=0$, and applying `ev` again gives $Q(x)=0$.
+Consequently $Q\in\mathfrak p$. This proves $I\subseteq\mathfrak p$, and
+therefore $I=\mathfrak p$.
+
+The minimal-prime part of the closure input now gives bounded generators for
+$I$ at size $U(25,g)$. Along with the coordinate count bound this is precisely
+`BoundedDefectTuple (U 25 g) (e,ρ)`. Neither the equality $J=I$ nor a bound on
+all elements of $I$ is asserted. The application in `pre` uses $g=2s+2$ here,
+and only subsequently invokes the coordinate-size estimate at $U(65,2s+2)$.
+
+**Changing integer-polynomial certificates to $k_0$-polynomials
+(P.M19827 287–291, `w176594`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L287-L291);
+[reading `exists_relation_of_size_at_most`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L292-L296).
+If $S_g(z,a)$ and $|\tau|+1\le g$, take its nonzero integer polynomial $H$ in
+variables `Option τ`, with `none` evaluated at $a$. Mapping coefficients to
+$k_0$ gives a nonzero polynomial $P$ because the integer coefficient map is
+injective in characteristic zero. The supplied polynomial-closure input gives
+`productCoeff (g+2) P`, and evaluation commutes with coefficient mapping. Thus
+
+$
+P\ne0,\qquad \operatorname{productCoeff}(g+2,P),\qquad P(a,z)=0.
+$
+
+This lemma does not itself need independence of the coordinates $z$. Its
+converse is not asserted at the same size; the later contradiction argument
+uses a separate closure property to get an integer-polynomial certificate.
+
+**Quantitative algebraicity from a separating polynomial
+(P.M19827 292–319, `w215399`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L292-L319);
+[reading `size_at_most_of_separating_polynomial`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L297-L324).
+Assume $|\tau|+|\iota|+1\le g$ and $S_g(z,\eta_i)$ for all parameter
+coordinates $\eta_i$. Let $P$ satisfy `productCoeff g` and suppose
+$P(c,\eta)=0$ but $P(c',\eta)\ne0$. The target is $S_{U(10,g+2)}(z,c)$.
+The nonvanishing at the alternative $c'$ is essential: it rules out the
+possibility that specializing the parameters makes $P$ the zero polynomial.
+
+The polynomial-closure input reduces the required integer-polynomial
+certificate to existence of a nonzero $k_0$-polynomial satisfying
+`productCoeff (g+2)` that vanishes at $(c,z)$. It accounts for the growth
+indices $9$ and $1$, combined by the identity for $U$ to give $10$.
+Argue by contradiction that no such polynomial exists.
+
+Choose $E$ to be the algebraic closure of the fraction field of the polynomial
+ring in `Option τ` variables over $k_0$. The images $y$ of those variables in
+$E$ are algebraically independent. Therefore the two tuples
+
+$
+(c,z)\quad\text{and}\quad(y_{\mathrm{none}},y\circ\mathrm{some})
+$
+
+have identical vanishing tests for polynomials satisfying `productCoeff (g+2)`:
+only the zero polynomial can vanish at either tuple. Apply the supplied
+`equivalenceExtension` input to extend this agreement by the tuple $(c',\eta)$.
+It provides a tuple $w$ in $E$, indexed by `Option ι`, for which the combined
+tuples $((c,z),(c',\eta))$ and $(y,w)$ have identical bounded vanishing tests.
+This is bounded equivalence, not an isomorphism of the fields generated by the
+tuples.
+
+In lines 302–308 the helper `mv` makes this agreement available on any
+injectively selected subtuple. Rename the variables of the polynomial by the
+chosen injection into `Option τ ⊕ Option ι`, use the size reindexing rule,
+and then use the evaluation identity for `rename`. The result is an
+if-and-only-if for vanishing, so it also transfers nonvanishing. The three
+selections used in the proof are distinct:
+
+- distinguished coordinate from the first block and parameters from the second;
+- the whole second block, including its distinguished coordinate;
+- one parameter from the second block and all basis coordinates from the first.
+
+The first two selections transfer $P(c,\eta)=0$ and $P(c',\eta)\ne0$ to
+
+$
+P(y_{\mathrm{none}},w\circ\mathrm{some})=0,
+\qquad P(w_{\mathrm{none}},w\circ\mathrm{some})\ne0.
+$
+
+The separating-polynomial lemma `w468864` gives that $y_{\mathrm{none}}$
+is algebraic over $k_0(w\circ\mathrm{some})$. Next, for each $i$, apply
+`w176594` to $S_g(z,\eta_i)$. This supplies a nonzero polynomial $Q_i$ of
+size $g+2$ vanishing at $(\eta_i,z)$. The third selection transfers that
+relation to $(w_{\mathrm{some}(i)},y\circ\mathrm{some})$.
+Algebraic independence of $y\circ\mathrm{some}$ ensures the polynomial,
+viewed in the distinguished variable with coefficients evaluated at those
+basis coordinates, is nonzero. The degree lemma `w712138.S.v201174` therefore
+gives algebraicity of each $w_{\mathrm{some}(i)}$ over
+$k_0(y\circ\mathrm{some})$.
+
+Finally algebraicity is preserved in the field generated by the parameters
+and is transitive. The source uses `w509251` and `w250809` for these steps,
+obtaining that $y_{\mathrm{none}}$ is algebraic over
+$k_0(y\circ\mathrm{some})$. This contradicts algebraic independence of the
+whole tuple $y$, since `none` is not in the range of `some`. Thus the required
+bounded nonzero relation exists, and the closure input gives exactly the
+size-$U(10,g+2)$ certificate claimed by the lemma.
+
+The argument does not require independence of the original $z$: independence
+belongs to the comparison tuple $y$. This distinction is necessary in using
+`w215399` before the later bounded-evaluation lemmas, which explicitly assume
+independence of $z$.
+
+**The evaluation budget (P.M19827 322–327, `w260096`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L322-L327);
+[reading `hIndexBound5`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L327-L332).
+From this point onward the source assumes $z$ algebraically independent over
+$k_0$. Suppose $S_G(z,w_l)$ for $l\in\iota$ and let $f_j$, $j\in\gamma$, be
+polynomials over $k_0$ in the $\iota$ variables, satisfying `productCoeff G`.
+The budget hypothesis is
+
+$
+|\iota|+|\gamma|+|\tau|+2\le G.
+$
+
+The polynomial-closure input first bounds the polynomial sum $\sum_j f_j$ at
+size $U(1,G)$. The relation certificates for the coordinates $w_l$ may be
+increased from $G$ to this size by monotonicity. The bounded rational
+expression input applies to this polynomial as a rational expression with
+unit denominator. The algebraically independent basis is the hypothesis of
+the corresponding closure rule; applying that rule at the enlarged budget
+produces
+
+$
+S_{U(2,G)}\left(z,\sum_{j\in\gamma}f_j(w)\right).
+$
+
+The equalities `map_sum` and `U_add 1 1` identify the result with the claimed
+sum and the two successive size increases. This is not a bound obtained by
+adding the individual algebraic degrees of the summands. It is the closure
+rule for a bounded expression in a common tuple.
+
+**Coefficients as additional variables (P.M19827 339–349, `w824522`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L339-L349);
+[reading `size_at_most_aeval`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L344-L354).
+Let $A$ be a polynomial over $F$ evaluated at a tuple $\xi$ in an extension
+$L/F$. Its coordinates and all its mapped support coefficients satisfy
+$S_G(z,-)$. Put $S=\operatorname{supp}(A)$. The source requires
+
+$
+2|S|+|\nu|+|\tau|+\deg A+2\le G.
+$
+
+Use variables indexed by $S\sqcup\nu$. The first block is evaluated at the
+images of the coefficients $A_m$ for $m\in S$; the second at $\xi$. For each
+support monomial $m$, form the polynomial over $k_0$
+
+$
+f_m(X,Y)=X_m\prod_{i\in\nu}Y_i^{m_i}.
+$
+
+Its total degree is at most $1+\deg A$, and every coefficient is either $0$
+or $1$. The source establishes the required size predicate from these two
+facts using the monomial coefficient formula. In the sum lemma the new
+variable set has size $|S|+|\nu|$ and the summand index set has size $|S|$.
+This accounts for the two occurrences of $|S|$ in the budget, not a square
+of the number of monomials. The assumed inequalities supply both the degree
+bound for the summands and the index bound for the sum lemma.
+
+Evaluation of $f_m$ at the combined tuple is the mapped coefficient times
+the corresponding monomial value of $\xi$. The support expansion of $A$
+therefore identifies the sum of these evaluations with $A(\xi)$. The
+conclusion is $S_{U(2,G)}(z,A(\xi))$. The polynomial's coefficients need not
+lie in $k_0$; they have been treated as bounded inputs, while the auxiliary
+polynomials really do have coefficients in $k_0$. The zero polynomial is
+also included, with an empty support sum.
+
+**Division consumes one further step (P.M19827 350–352, `w913342`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L350-L352);
+[reading `size_at_most_div`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L355-L357).
+If $S_G(z,a)$, $S_G(z,b)$, $b\ne0$ and $|\tau|+2\le G$, apply the rational
+expression closure input to the two-coordinate tuple $(a,b)$ and the
+numerator and denominator polynomials $X_0,X_1$. Their size bounds are the
+coordinate-polynomial bounds. The last two conditions of the rational
+expression certificate are the nonzero denominator and the equality
+$b(a/b)=a$. This proves $S_{U(1,G)}(z,a/b)$.
+
+In `pre` the evaluation estimate is used at budget $G$ and the division
+estimate at budget $U(2,G)$. The resulting $U(3,G)$ bound is then converted
+by `w176594` to a nonzero relation of total degree at most $U(3,G)+2$.
+It is important that the same tuple $j\circ z$ is used throughout; the
+coefficient and coordinate certificates are over the same basis. The
+nonzero denominator is transported from the original ratio presentation
+by the injective model map, rather than being obtained from a size bound.
+
 ### Transferring dominance between parameter fibres
 
 The result in [P.M29087 205–221](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M29087.lean#L205-L221), original `w087040`, reading `uniform_dominance_transfer`, takes a bounded family of equations $T$ and two parameter tuples $\kappa,\eta$ in an algebraically closed uncountable field $K$ over $\overline{\mathbb Q}$. For the parameter index set $\iota$ and ambient dimension $N$, assume $|\iota|+N\le s$ and that every $A\in T$ satisfies `productCoeff s` (P.M16746 24–25). Write $X_\lambda$ for the fibre at $\lambda$. The tuple $\eta$ satisfies the bounded-defect predicate and $\kappa$ satisfies the framework conditions relative to $I(\eta)$ at the prescribed larger budget. The conclusion is that a dominance witness for $X_\kappa$ implies a dominance witness for $X_\eta$. The fibres may differ, and the index of the new witness may change.
