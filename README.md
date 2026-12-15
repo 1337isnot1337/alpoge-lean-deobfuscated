@@ -16,7 +16,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
-**[Effective Roth](EffectiveRoth.lean#L41-L57)** · The standalone proof reduces the published statement to two inputs. One is a [lower bound on the value of a binary form](EffectiveRoth/Basic.lean#L67-L71) at positive coprime integers after a change of coordinates. The other says the resulting cutoff fits inside the published cutoff. [Follow the change of coordinates](EffectiveRoth/PositiveReduction.lean) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
+**[Effective Roth](EffectiveRoth.lean#L84-L101)** · The standalone argument now derives the [positive-input bound](EffectiveRoth/PrimeContradiction.lean#L85) by contradiction. It needs two-stage prime selection, [parameters](EffectiveRoth/PointWeights.lean#L38) with a [nonvanishing witness](EffectiveRoth/PrimeContradiction.lean#L62-L72), and a comparison of the resulting cutoff with the published cutoff. [Follow the change of coordinates](EffectiveRoth/PositiveReduction.lean) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
 ## Rational abc progress
 
