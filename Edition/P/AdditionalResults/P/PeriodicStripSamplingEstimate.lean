@@ -1,6 +1,28 @@
 /- Reading edition
-Derives an explicit bound for a periodic holomorphic function near the real axis from its
-strip bound and samples on an odd grid.
+P.M49429 · Bounding a periodic function near the real line from n real samples
+
+Let φ be holomorphic with period 1 and |φ| ≤ M on the strip |Im t| ≤ Y. Let n be odd with
+1/n ≤ Y, and let |φ(j/n)| ≤ ε for 0 ≤ j < n. For |Im t| ≤ 1/n the theorem gives
+|φ(t)| ≤ 24nε + 12(M + nε exp(πnY))/sinh(πnY) (source lines 11–168).
+
+Take the interpolant P and S(t) = sin(πnt) from P.M15326. The zeros of S are real and simple,
+and φ − P vanishes at each of them. By P.M75267 the quotient q = (φ − P)/S is holomorphic in
+the strip and continuous up to its edges (lines 25–43). On the edges |Im t| = Y we have
+|S| ≥ sinh(πnY) and |φ − P| ≤ M + nε exp(πnY), which bounds |q| there (lines 98–126).
+
+The strip is unbounded, so an edge bound alone is not enough. The proof first shows that q is
+bounded. Adding 1 to t preserves φ − P and changes the sign of S, so |q| has period 1. The
+zeros of S are handled separately with derivatives (lines 44–65). By continuity q is bounded
+on the rectangle 0 ≤ Re t ≤ 1, |Im t| ≤ Y, and by periodicity on the whole strip
+(lines 67–96). The Phragmén–Lindelöf theorem then extends the edge bound to the interior
+(lines 127–138).
+
+For |Im t| ≤ 1/n we have |P(t)| ≤ nε exp(π) ≤ 24nε and |S(t)| ≤ cosh(π) ≤ 12
+(lines 145–159). The result follows from φ = P + S · q. When πnY is large the bound is close
+to 48nε + 24M exp(−πnY).
+
+P.M08531 uses the theorem for many samples. P.M70286 uses the case n = 1, ε = 0, where the
+bound is 12M/sinh(πY).
 -/
 
 import Mathlib
@@ -14,11 +36,11 @@ namespace CyclicIsogenyBounds.PeriodMethod.AnalyticInterpolation
 open Complex Set Filter Topology Metric
 
 theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.PeriodicStripSamplingBound := by
-  intro φ Y M ε n hodd hYPos hε hd hper hM hApprox t ht
+  intro φ Y M ε n hodd hInvLeY hε hd hper hM hApprox t ht
   obtain ⟨p, hp⟩ := hodd
   have hn : 0 < n := by omega
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hY : 0 < Y := lt_of_lt_of_le (by positivity) hYPos
+  have hY : 0 < Y := lt_of_lt_of_le (by positivity) hInvLeY
   have hMNonneg : 0 ≤ M := le_trans (norm_nonneg _) (hM 0 (by simp; linarith))
   have hClosureStrip : closure (im ⁻¹' Ioo (-Y) Y) = {t : ℂ | |t.im| ≤ Y} := by
     rw [Complex.closure_preimage_im, closure_Ioo (by linarith)]
@@ -45,8 +67,8 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
   have hout : ∀ z ∈ closure (im ⁻¹' Ioo (-Y) Y), z ∉ im ⁻¹' Ioo (-Y) Y → gridSine n z ≠ 0 :=
     fun z _ hz h0 => hz (hZerosInStrip z h0)
   have hQuotAnalytic := diff_cont_on_cl_extended_quotient hUo hgd hSineDiff hgContOn hZeroData hout
-  have hcont : ContinuousOn (denominator_mul_inv_height_pow_le g (gridSine n)) {t : ℂ | |t.im| ≤ Y} := hClosureStrip ▸ hQuotAnalytic.continuousOn
-  have hanti : ∀ u : ℂ, |u.im| ≤ Y → denominator_mul_inv_height_pow_le g (gridSine n) (u + 1) = - denominator_mul_inv_height_pow_le g (gridSine n) u := by
+  have hcont : ContinuousOn (extendedQuotient g (gridSine n)) {t : ℂ | |t.im| ≤ Y} := hClosureStrip ▸ hQuotAnalytic.continuousOn
+  have hanti : ∀ u : ℂ, |u.im| ≤ Y → extendedQuotient g (gridSine n) (u + 1) = - extendedQuotient g (gridSine n) u := by
     intro u hu
     by_cases hs0 : gridSine n u = 0
     · have hgAtZero := hZerosInStrip u hs0
@@ -60,7 +82,7 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
       rw [hDerivPeriodic, deriv_grid_sine_add_one_of_odd hp, div_neg]
     · have hs1 : gridSine n (u + 1) ≠ 0 := by rw [gridSine_add_one hp]; exact neg_ne_zero.2 hs0
       rw [extended_quotient_of_ne_zero hs1, extended_quotient_of_ne_zero hs0,           hgPeriodic u hu, gridSine_add_one hp, div_neg]
-  have hNormPeriodic : ∀ m : ℕ, ∀ u : ℂ, |u.im| ≤ Y → ‖denominator_mul_inv_height_pow_le g (gridSine n) (u + m)‖ = ‖denominator_mul_inv_height_pow_le g (gridSine n) u‖ := by
+  have hNormPeriodic : ∀ m : ℕ, ∀ u : ℂ, |u.im| ≤ Y → ‖extendedQuotient g (gridSine n) (u + m)‖ = ‖extendedQuotient g (gridSine n) u‖ := by
     intro m
     induction m with
     | zero => intro u _; simp
@@ -69,7 +91,7 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
       have hk : |(u + (k : ℂ)).im| ≤ Y := by simpa using hu
       rw [Nat.cast_succ, ← add_assoc, hanti _ hk, norm_neg, ih u hu]
 
-  obtain ⟨quotBound, hQuotBound⟩ : ∃ quotBound : ℝ, ∀ z ∈ (re ⁻¹' Icc 0 1 ∩ im ⁻¹' Icc (-Y) Y), ‖denominator_mul_inv_height_pow_le g (gridSine n) z‖ ≤ quotBound := by
+  obtain ⟨quotBound, hQuotBound⟩ : ∃ quotBound : ℝ, ∀ z ∈ (re ⁻¹' Icc 0 1 ∩ im ⁻¹' Icc (-Y) Y), ‖extendedQuotient g (gridSine n) z‖ ≤ quotBound := by
     have hRectSubsetStrip : re ⁻¹' Icc 0 1 ∩ im ⁻¹' Icc (-Y) Y ⊆ {t : ℂ | |t.im| ≤ Y} := by
       intro z hz; simp only [mem_inter_iff, mem_preimage, mem_Icc] at hz
       show |z.im| ≤ Y
@@ -86,7 +108,7 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
       have h2 : |z.im| ≤ Y := abs_le.2 hz.2
       linarith
     exact hCompact.exists_bound_of_continuousOn (hcont.mono hRectSubsetStrip)
-  have hbound : ∀ z : ℂ, |z.im| ≤ Y → ‖denominator_mul_inv_height_pow_le g (gridSine n) z‖ ≤ quotBound := by
+  have hbound : ∀ z : ℂ, |z.im| ≤ Y → ‖extendedQuotient g (gridSine n) z‖ ≤ quotBound := by
     intro z hz
     have hFracMem : z - (⌊z.re⌋ : ℂ) ∈ re ⁻¹' Icc 0 1 ∩ im ⁻¹' Icc (-Y) Y := by
       have h1 := Int.floor_le z.re
@@ -102,7 +124,7 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
       rw [← hNormPeriodic m z hz, ← this]; exact hQuotBound _ hFracMem
   have hSinhPos : 0 < Real.sinh (Real.pi * n * Y) := Real.sinh_pos_iff.2 (by positivity)
   have hEdgeBound : ∀ z : ℂ, |z.im| = Y →
-      ‖denominator_mul_inv_height_pow_le g (gridSine n) z‖ ≤ (M + n * ε * Real.exp (Real.pi * n * Y)) / Real.sinh (Real.pi * n * Y) := by
+      ‖extendedQuotient g (gridSine n) z‖ ≤ (M + n * ε * Real.exp (Real.pi * n * Y)) / Real.sinh (Real.pi * n * Y) := by
     intro z hz
     have hSineNorm := abs_sinh_le_norm_grid_sine n z
     have habs : |Real.sinh (Real.pi * n * z.im)| = Real.sinh (Real.pi * n * Y) := by
@@ -130,7 +152,7 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
     rw [div_le_div_iff₀ (by linarith) hSinhPos]
     nlinarith [norm_nonneg (g z), mul_le_mul_of_nonneg_left hSineNorm hA]
   have hPL : ∀ z : ℂ, |z.im| ≤ Y →
-      ‖denominator_mul_inv_height_pow_le g (gridSine n) z‖ ≤ (M + n * ε * Real.exp (Real.pi * n * Y)) / Real.sinh (Real.pi * n * Y) := by
+      ‖extendedQuotient g (gridSine n) z‖ ≤ (M + n * ε * Real.exp (Real.pi * n * Y)) / Real.sinh (Real.pi * n * Y) := by
     intro z hz
     have hz' := abs_le.1 hz
     refine PhragmenLindelof.horizontal_strip (a := -Y) (b := Y) hQuotAnalytic ?_ ?_ ?_ hz'.1 hz'.2
@@ -142,10 +164,10 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
     · intro w hw; exact hEdgeBound w (by rw [hw, abs_neg, abs_of_pos hY])
     · intro w hw; exact hEdgeBound w (by rw [hw, abs_of_pos hY])
 
-  have htS : |t.im| ≤ Y := ht.trans hYPos
+  have htS : |t.im| ≤ Y := ht.trans hInvLeY
   have hnt : (n : ℝ) * |t.im| ≤ 1 := by
     have := (le_div_iff₀ hnR).1 ht; linarith
-  have hDecomp : φ t = periodicInterpolant φ p n t + gridSine n t * denominator_mul_inv_height_pow_le g (gridSine n) t := by
+  have hDecomp : φ t = periodicInterpolant φ p n t + gridSine n t * extendedQuotient g (gridSine n) t := by
     rw [mul_extended_quotient (hgZeroAtZeros t), hg]; ring
   have hInterpBound : ‖periodicInterpolant φ p n t‖ ≤ 24 * n * ε := by
     refine (norm_periodic_interpolant_le φ hp hApprox t).trans ?_
@@ -164,8 +186,8 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
     nlinarith [Real.pi_pos]
   have hPLApplied := hPL t htS
   rw [hDecomp]
-  calc ‖periodicInterpolant φ p n t + gridSine n t * denominator_mul_inv_height_pow_le g (gridSine n) t‖
-      ≤ ‖periodicInterpolant φ p n t‖ + ‖gridSine n t‖ * ‖denominator_mul_inv_height_pow_le g (gridSine n) t‖ := by
+  calc ‖periodicInterpolant φ p n t + gridSine n t * extendedQuotient g (gridSine n) t‖
+      ≤ ‖periodicInterpolant φ p n t‖ + ‖gridSine n t‖ * ‖extendedQuotient g (gridSine n) t‖ := by
         rw [← norm_mul]; exact norm_add_le _ _
     _ ≤ 24 * n * ε + 12 * ((M + n * ε * Real.exp (Real.pi * n * Y)) / Real.sinh (Real.pi * n * Y)) :=
         add_le_add hInterpBound (mul_le_mul hst hPLApplied (norm_nonneg _) (by norm_num))

@@ -1,6 +1,24 @@
 /- Reading edition
-Constructs a periodic Fourier interpolant, proves exact interpolation on the rational
-grid, and bounds the kernel and sine factor on complex strips.
+P.M15326 · Interpolating a function of period 1 at the points j/n
+
+Let n = 2p + 1 and K(u) = ∑ exp(2πimu) over −p ≤ m ≤ p. The interpolant is
+P(t) = (1/n) ∑ⱼ φ(j/n) K(t − j/n) with 0 ≤ j < n (source lines 11–15). For an integer e,
+K(e/n) is n if n divides e and 0 otherwise (lines 33–56), so P(j/n) = φ(j/n). Both K and P
+have period 1 (lines 19–31). If φ also has period 1 on the strip |Im t| ≤ Y, then φ = P at
+every point k/n with k an integer (lines 58–95 and 266–287).
+
+The role of wⁿ − rⁿ in P.M23739 is taken by S(t) = sin(πnt) (line 17). Its zeros are the
+points k/n, all real and simple (lines 153–171). Its size comes from the identity
+|sin z|² = sin²(Re z) + sinh²(Im z) (lines 103–110), which gives
+|sinh(πn Im t)| ≤ |S(t)| ≤ cosh(πn Im t) (lines 118–131).
+
+The choice n = 2p + 1 enters twice. The frequencies in K have absolute value at most p, so
+|P(t)| ≤ nε exp(2πp |Im t|) when |φ(j/n)| ≤ ε (lines 207–264). Since 2p < n, this exponent
+is at most the πn |Im t| that governs S. Also S(t + 1) = −S(t) (lines 143–145), so |S| has
+period 1.
+
+Lines 173–199 prove exp(π) < 23.5 and cosh(π) ≤ 12. P.M49429 uses them at |Im t| ≤ 1/n, and
+they become its constants 24 and 12.
 -/
 
 import Mathlib
@@ -38,25 +56,25 @@ theorem periodic_interpolant_add_one (φ : ℂ → ℂ) (p n : ℕ) (t : ℂ) : 
 theorem fourier_kernel_at_grid {p n : ℕ} (hn : 0 < n) (e : ℤ) :
     fourierKernel p n ((e : ℂ) / (n : ℂ)) = if (n : ℤ) ∣ e then (n : ℂ) else 0 := by
   have hω := root_is_primitive hn
-  have hValNeZero : hermitianDomain2 n ≠ 0 := hω.ne_zero hn.ne'
+  have hValNeZero : unitRoot n ≠ 0 := hω.ne_zero hn.ne'
   have hExpTerm : ∀ i : ℕ, Complex.exp (2 * (Real.pi : ℂ) * I * (((i : ℤ) - p : ℤ) : ℂ) *
-      ((e : ℂ) / (n : ℂ))) = hermitianDomain2 n ^ (-(p : ℤ) * e) * (hermitianDomain2 n ^ e) ^ i := by
+      ((e : ℂ) / (n : ℂ))) = unitRoot n ^ (-(p : ℤ) * e) * (unitRoot n ^ e) ^ i := by
     intro i
     have h1 : 2 * (Real.pi : ℂ) * I * (((i : ℤ) - p : ℤ) : ℂ) * ((e : ℂ) / (n : ℂ)) =
         ((((i : ℤ) - p) * e : ℤ) : ℂ) * (2 * (Real.pi : ℂ) * I / (n : ℂ)) := by push_cast; ring
     rw [h1, Complex.exp_int_mul]
-    change hermitianDomain2 n ^ (((i : ℤ) - p) * e) = _
+    change unitRoot n ^ (((i : ℤ) - p) * e) = _
     rw [← zpow_natCast, ← zpow_mul, ← zpow_add₀ hValNeZero]
     congr 1; ring
   unfold fourierKernel
   rw [Finset.sum_congr rfl (fun i _ => hExpTerm i), ← Finset.mul_sum]
   split_ifs with hdvd
-  · have h1 : hermitianDomain2 n ^ e = 1 := (hω.zpow_eq_one_iff_dvd e).2 hdvd
-    have h2 : hermitianDomain2 n ^ (-(p : ℤ) * e) = 1 := by rw [mul_comm, zpow_mul, h1, one_zpow]
+  · have h1 : unitRoot n ^ e = 1 := (hω.zpow_eq_one_iff_dvd e).2 hdvd
+    have h2 : unitRoot n ^ (-(p : ℤ) * e) = 1 := by rw [mul_comm, zpow_mul, h1, one_zpow]
     rw [h2, h1]; simp
-  · have h1 : hermitianDomain2 n ^ e ≠ 1 := fun h => hdvd ((hω.zpow_eq_one_iff_dvd e).1 h)
+  · have h1 : unitRoot n ^ e ≠ 1 := fun h => hdvd ((hω.zpow_eq_one_iff_dvd e).1 h)
     rw [geom_sum_eq h1]
-    have h2 : (hermitianDomain2 n ^ e) ^ n = 1 := by
+    have h2 : (unitRoot n ^ e) ^ n = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hω.pow_eq_one, one_zpow]
     rw [h2]; simp
 
@@ -253,10 +271,10 @@ theorem norm_periodic_interpolant_le (φ : ℂ → ℂ) {p n : ℕ} (hn : n = 2 
       intro j hj
       rw [norm_mul]
       have hk := norm_fourier_kernel_le hn (t - (j : ℂ) / (n : ℂ))
-      have hMapAux4 : (t - (j : ℂ) / (n : ℂ)).im = t.im := by
+      have hImEq : (t - (j : ℂ) / (n : ℂ)).im = t.im := by
         have : (j : ℂ) / (n : ℂ) = (((j : ℝ) / n : ℝ) : ℂ) := by push_cast; try rfl
         rw [this, Complex.sub_im, Complex.ofReal_im, sub_zero]
-      rw [hMapAux4] at hk
+      rw [hImEq] at hk
       exact mul_le_mul (hNormSmall3 j (Finset.mem_range.1 hj)) hk (norm_nonneg _) hε
     refine (Finset.sum_le_sum this).trans ?_
     simp
@@ -282,12 +300,12 @@ theorem error_vanishes_at_grid_sine_zero (φ : ℂ → ℂ) {p n : ℕ} (hn : n 
     have h2 : ((((k % n).toNat : ℕ) : ℤ) : ℂ) = ((k % n : ℤ) : ℂ) := by rw [hApply5]
     push_cast at h2
     rw [← h1, ← h2]; field_simp
-  have hMapAux4 : ((((k % n).toNat : ℕ) : ℂ) / n).im = 0 := by
+  have hImEq : ((((k % n).toNat : ℕ) : ℂ) / n).im = 0 := by
     have : (((k % n).toNat : ℕ) : ℂ) / (n : ℂ) = (((((k % n).toNat : ℕ) : ℝ) / n : ℝ) : ℂ) := by
       push_cast; try rfl
     rw [this, Complex.ofReal_im]
   refine ⟨?_, ?_⟩
-  · rw [periodic_interpolant_at_grid φ hnNonneg k, hDivDecomp, periodic_on_strip_add_int hper _ _ (by rw [hMapAux4, abs_zero]; exact hY), sub_self]
+  · rw [periodic_interpolant_at_grid φ hnNonneg k, hDivDecomp, periodic_on_strip_add_int hper _ _ (by rw [hImEq, abs_zero]; exact hY), sub_self]
   · have : (k : ℂ) / (n : ℂ) = (((k : ℝ) / n : ℝ) : ℂ) := by push_cast; try rfl
     rw [this, Complex.ofReal_im]
 
