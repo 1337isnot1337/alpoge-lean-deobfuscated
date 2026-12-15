@@ -65,7 +65,7 @@ private theorem GaloisThetaCover.exists_doubling (Y : GaloisThetaCover g q m C �
     ∃ D : Fin m → MvPolynomial (Fin m) ℂ,
     (∀ i, (D i).IsHomogeneous 4) ∧ ∀ a i,
       eval (Y.coord11 a) (D i) = Y.coord11 (2 • a) i := by
-  obtain ⟨D, hD⟩ := Y.isCover.exists_doubling
+  obtain ⟨D, hD⟩ := Y.isCover.exists_doubling_polynomials
   exact ⟨D, fun i => (hD i).1, fun a i => ((hD i).2 _).symm.trans (congrArg _ (smul_comm _ _ _))⟩
 
 private theorem GaloisThetaCover.IsGoodCorrespondence.exists_doubling (h : Y.IsGoodCorrespondence Y' d S) (hG : Y.IsHomogeneousRelationMap Y' d S G)
