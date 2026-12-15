@@ -27,8 +27,8 @@ A statement split across several projects needs every part. Follow a statement l
 | [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 3,011 / 3,011 | 3,011 / 3,011 | [Read Lean](Statements/ClassGroupsAndFieldsProved.lean) |
 | [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 448 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedC.lean) |
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 448 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
-| [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,847 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
-| [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,847 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
+| [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,848 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
+| [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,848 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
 | [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 3,648 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
 | [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,963 / 2,963 | 2,963 / 2,963 | [Read Lean](Statements/EffectiveMordellSharpProvedA.lean) |
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 4,263 / 4,263 | 3,123 / 4,263 | [Read Lean](Statements/EffectiveMordellSharpProvedB.lean) |
@@ -56,10 +56,10 @@ A statement split across several projects needs every part. Follow a statement l
 | [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 5,328 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
 | [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,869 / 2,869 | 2,869 / 2,869 | [Read Lean](Statements/SkolemPositivityProved.lean) |
 | [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 3,109 / 3,109 | 3,109 / 3,109 | [Read Lean](Statements/SkolemProblemProved.lean) |
-| [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 4,558 / 4,558 | 3,649 / 4,558 | [Read Lean](Statements/SzpiroConjectureProvedA.lean) |
-| [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 4,074 / 4,074 | 4,059 / 4,074 | [Read Lean](Statements/SzpiroConjectureProvedB.lean) |
-| [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 4,466 / 4,466 | 3,124 / 4,466 | [Read Lean](Statements/SzpiroConjectureSharpProvedF.lean) |
-| [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 4,074 / 4,074 | 4,059 / 4,074 | [Read Lean](Statements/SzpiroConjectureSharpProvedQ.lean) |
+| [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 4,558 / 4,558 | 3,658 / 4,558 | [Read Lean](Statements/SzpiroConjectureProvedA.lean) |
+| [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 4,074 / 4,074 | 4,074 / 4,074 | [Read Lean](Statements/SzpiroConjectureProvedB.lean) |
+| [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 4,466 / 4,466 | 3,125 / 4,466 | [Read Lean](Statements/SzpiroConjectureSharpProvedF.lean) |
+| [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 4,074 / 4,074 | 4,074 / 4,074 | [Read Lean](Statements/SzpiroConjectureSharpProvedQ.lean) |
 | [TorsionConjecture](../Guides/TorsionConjecture.md) | project-01 | 6,566 / 6,566 | 3,331 / 6,566 | [Read Lean](Statements/TorsionConjectureProved.lean) |
 | [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 6,043 / 6,043 | 4,113 / 6,043 | [Read Lean](Statements/UniformBombieriLangProved.lean) |
 | [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 3,740 / 3,740 | 3,729 / 3,740 | [Read Lean](Statements/UniformMordellCountProved.lean) |
