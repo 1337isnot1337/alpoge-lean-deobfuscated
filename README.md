@@ -69,6 +69,8 @@ The lift has exact weight $\delta$, so [projecting the ideal expression](Rationa
 
 In [stage one](RationalAbc/Membership/FirstStage.lean), substitute coordinates for each factor and [expand in Taylor terms](RationalAbc/Membership/FactorMembership.lean). Above the degree bound $N$, the derivative vanishes. For weights between $1$ and $N$, the evaluated monomial lies in the relation space. Below weight one, the vanishing condition supplies the required power of the factor. The bounds on the remaining multipliers put the embedded certificate space in the first stage.
 
+To see exactly where stage one enters, read [the intermediate theorem](RationalAbc.lean#L78-L88). It takes first-stage membership as a hypothesis and uses weight transfer to reach stage two. [The combined theorem](RationalAbc.lean#L67-L76) supplies the proof of that hypothesis.
+
 In [stage two](RationalAbc/Membership/SecondStage.lean), let $h$ be the certificate of degree $\delta\le\kappa$. We need [two decompositions](RationalAbc/Membership/BinaryForms.lean) of the same polynomial, one for each $\ell\in\{Y,X+Y\}$.
 
 $$
