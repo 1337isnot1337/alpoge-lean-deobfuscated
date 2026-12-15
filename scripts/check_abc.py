@@ -132,6 +132,20 @@ run_cmd do
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
       ``WeightedPoint.radical_bound, ``abc_and_logGap_of_second_stage,
       ``UniformTransfer.extended_size_bounds, ``UniformTransfer.uniform_transfer,
+      ``Preliminary.terminal_reduction,
+      ``Preliminary.product_cutoff, ``Preliminary.product_weights,
+      ``Preliminary.product_reduction, ``Preliminary.product_extension,
+      ``Preliminary.terminal_of_transfers, ``Preliminary.factor_transfer,
+      ``Preliminary.copy_transfer, ``Preliminary.relation_transfer,
+      ``Preliminary.terminal_vanishing, ``Preliminary.local_reduction,
+      ``Preliminary.preliminary_transfer_of_grid, ``Preliminary.uniform_prime_selection_of_grids,
+      ``Preliminary.uniform_local_selection, ``Preliminary.uniform_prime_selection_of_rules,
+      ``Preliminary.explicit_raw_rule_estimate,
+      ``Preliminary.discretize, ``Preliminary.evaluation_bound, ``Preliminary.expanded_representative,
+      ``Preliminary.expanded_admissibility, ``Preliminary.stage_systems_well_formed,
+      ``Preliminary.stage_separated, ``Preliminary.fixed_reduction,
+      ``Preliminary.localBounds_of_exponent, ``Preliminary.minimum_grid_extension,
+      ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
       ``UniformTransfer.uniform_prime_selection,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
@@ -472,6 +486,360 @@ end
     ])
 
 
+def preliminary_comparisons(directory):
+    """After uniform_comparisons. Reuse the reading types for nominal rule records."""
+    # The two renamed fields directly reference the corresponding reading records.
+    # Keep the original local and uniform quantifiers, thresholds and inequalities.
+    rules = original(directory, "P.M67108", (63, 68), (77, 84), (88, 90), (93, 94))
+    rules = rules.replace(".v783589", ".All").replace(".v855993", ".WellFormed")
+    rules = rules.replace("(.t r.z {f.ϖ} r.θ)", "(.atPoint r.z {f.ϖ} r.θ)")
+    header = original(directory, "P.M86123", (121, 131)).strip()
+    if not header.startswith("theorem w461425 ") or not header.endswith(" := by") or header.count(") :\n") != 1:
+        raise ValueError("Expected the project 11 fixed-system reduction header")
+    reduction = header.removeprefix("theorem w461425 ").removesuffix(" := by").replace(") :\n", "),\n")
+    variables = original(directory, "P.M86123", (25, 25)).strip().removeprefix("variable ")
+    return "\n".join([
+        "section",
+        "set_option smartUnfolding false",
+        original(directory, "P.M35199", (5, 5), (9, 13), (46, 46)),
+        original(directory, "P.M18430", (15, 15), (17, 18), (25, 32), (47, 47)),
+        original(directory, "P.M87160", (6, 8), (17, 25)),
+        original(directory, "P.M09895", (16, 23), (38, 43), (114, 114)),
+        original(directory, "P.M09223", (18, 18), (20, 20), (32, 32)),
+        original(directory, "P.M67108", (5, 5), (10, 12), (14, 14)),
+        """
+open RationalAbcReading RationalAbcReading.Preliminary
+open w439130 w439130.E w439130.w873140 w403962.v823908
+open RationalAbcReading.LocalEstimate renaming LatticeExpression → w689164, Constraint → w667447
+open RationalAbcReading.Preliminary renaming
+  RuleSystem → w673368,
+  sourceTest → v466245, AdmissibleData → w077423, LengthBounds → w877795,
+  ThresholdAtLeast → w714560, Parameters → v074912, LocalBounds → w949130,
+  Choices → w095908, stageSystem → w462499, vertexThreshold → w940986
+""",
+        rules,
+        "def originalLocalReduction : Prop := ∀ " + variables + " " +
+        reduction.replace(".v855993", ".WellFormed").replace("v074912.sz", "Parameters.sz")
+        .replace("w600693", "ChosenGridExtension"),
+        original(directory, "P.M86123", (170, 171)).replace("theorem w250139", "example", 1),
+        "  exact scaled_error_le_slack hk hs",
+        original(directory, "P.M86123", (194, 196)).replace("theorem w266498", "example", 1),
+        "  exact iteration_cost_le_amplification hk a s n",
+        """
+example : w846084.w158538 = GridExtension := rfl
+example : w846084.w892680 = factorialGridBound := rfl
+example : w600693 = GridExtension recursiveGridBound := rfl
+example : w004386 = slack := rfl
+example : w310640 = gridOrder := rfl
+example : w204082 = countFactor := rfl
+example : w673512 = inputScale := rfl
+example : w564828.w783123 = amplificationFactor := rfl
+example : w262951 = amplifiedGrowth := rfl
+example : w903476 = RuleInequalities := rfl
+example : w123803 = LocalSelection := rfl
+example : w522312 = Separated := rfl
+example : w731778 = UniformLocalSelection := rfl
+example : originalLocalReduction = LocalReduction := rfl
+example : w035431 = PreliminaryTransfer := rfl
+example (hRec : w600693) (hReduce : originalLocalReduction) : w035431 :=
+  uniform_preliminary_selection hRec hReduce
+end
+""",
+    ])
+
+
+def fixed_comparisons(directory):
+    """After preliminary_comparisons, reuse the same nominal records and stage system."""
+    # Replay the original predicates for the discretization and data transfer.
+    # Alias only the existing records, stage system, and their projection names.
+    def excerpt(module, *ranges):
+        text = original(directory, module, *ranges)
+        return text.replace("v074912.sz", "Parameters.sz").replace(".v855993", ".WellFormed")
+
+    variables = excerpt("P.M86123", (25, 25)).strip().removeprefix("variable ")
+    header = excerpt("P.M86123", (67, 87)).strip()
+    if not header.startswith("theorem w941036 ") or not header.endswith(" := by") or header.count(") :\n") != 1:
+        raise ValueError("Expected the project 11 terminal vanishing header")
+    terminal = header.removeprefix("theorem w941036 ").removesuffix(" := by").replace(") :\n", "),\n")
+    return "\n".join([
+        """
+section
+set_option smartUnfolding false
+open scoped NNReal
+open MvPolynomial RationalAbcReading.Preliminary
+open w439130 w439130.E w439130.w949381
+open RationalAbcReading.LocalEstimate renaming LatticeExpression → w689164, Constraint → w667447
+open RationalAbcReading.Preliminary renaming
+  Parameters → v074912, LocalBounds → w949130,
+  AdmissibleData → w077423, LengthBounds → w877795, stageSystem → w462499
+attribute [local instance] slotDecidableEq
+""",
+        excerpt("P.M09895", (10, 10), (25, 25), (31, 36), (46, 46), (48, 48), (53, 59),
+                (85, 103), (113, 114)),
+        excerpt("P.M87160", (6, 6), (29, 30), (42, 45)),
+        "end w403962.v823908",
+        excerpt("P.M58491", (6, 6), (9, 38)),
+        excerpt("P.M71072", (5, 5), (16, 20), (28, 29), (42, 44), (49, 49), (104, 106)),
+        excerpt("P.M65210", (6, 6), (12, 12), (90, 124), (170, 194)),
+        "open w403962 w403962.v823908 w403962.w895625 w403962.w980814",
+        excerpt("P.M67705", (59, 61)),
+        "def originalTerminalReduction : Prop := ∀ " + variables + " " +
+        terminal.replace("w600693", "ChosenGridExtension"),
+        excerpt("P.M56978", (48, 59)).replace("theorem w602794", "example", 1),
+        "  exact expanded_representative",
+        """
+example : @w193424 = @expandedPoint := rfl
+example : @w061883 = @expandedNumerator := rfl
+example : @w479237 = @expandedExponent := rfl
+example : @w797570 = @CongruentPoints := rfl
+example : w300359 = EvaluationBound := rfl
+example : w300359 := evaluation_bound
+example : @w778776 = @Approximates := rfl
+example : @w706972 = @FactorBounds := rfl
+example : @w492506 = @Discretization := rfl
+example : @w101307 = @StageSystemsWellFormed := rfl
+example : @w414963 = @SlotWeightBound := rfl
+example : @w528266 = @Admissibility := rfl
+example : originalTerminalReduction = TerminalReduction := rfl
+example (h : originalTerminalReduction) : originalLocalReduction := fixed_reduction h
+
+variable [v074912]
+example : w492506 := discretize
+example : w101307 := stage_systems_well_formed
+example : w414963 := slot_weight_le_one
+example : w528266 := expanded_admissibility
+""",
+        "section",
+        excerpt("P.M86123", (25, 25)).replace("[v074912] ", ""),
+        excerpt("P.M86123", (53, 55)).replace("theorem w745599", "example", 1),
+        "  exact stage_separated hk he w938749 x",
+        "end",
+        "end",
+    ])
+
+
+def terminal_comparisons(directory):
+    """After fixed_comparisons, replay the stage and product statements."""
+    # The common language for the two readings consists of the nominal records,
+    # constraints, their interpretation and the stage system on those records.
+    def excerpt(module, *ranges):
+        text = original(directory, module, *ranges)
+        return (text.replace("v074912.sz", "Parameters.sz").replace("w600693", "ChosenGridExtension")
+                .replace("w689164", "LatticeExpression").replace("w667447", "Constraint")
+                .replace(".t ", ".atPoint ").replace("w465421", "truncatedConstraints"))
+
+    return "\n".join([
+        """
+section
+set_option smartUnfolding false
+open scoped NNReal
+open MvPolynomial RationalAbcReading.Preliminary RationalAbcReading.LocalEstimate
+open w357961 w357961.w560388.w846893 w439130 w439130.E
+open RationalAbcReading.Preliminary renaming
+  Parameters → v074912, LocalBounds → w949130, LengthBounds → w877795,
+  stageSystem → w462499, ruleTest → w988748
+attribute [local instance] slotDecidableEq
+""",
+        excerpt("P.M09895", (10, 10), (27, 29), (55, 56), (61, 67), (85, 87), (105, 114)),
+        excerpt("P.M87160", (6, 6), (27, 28), (32, 40)),
+        "end w403962.v823908",
+        excerpt("P.M65210", (6, 6), (12, 12), (126, 149)),
+        "end w403962.w895625",
+        "open w403962 w403962.v823908 w403962.w895625",
+        """
+example : @w692926 = @activeSlots := rfl
+example : w273444 = cumulativeWeight := rfl
+example : w001238 = stageMultiplicity := rfl
+example : @w809312 = @originalCoordinate := rfl
+example : @w928214 = @embedPolynomial := rfl
+example : @w658734 = @newStage := rfl
+example : @w075097 = @ProductExtension := rfl
+example (products : ∀ [v074912], w075097) : originalTerminalReduction :=
+  terminal_reduction products
+example (products : ∀ [v074912], w075097) : originalLocalReduction :=
+  fixed_reduction (terminal_reduction products)
+""",
+        excerpt("P.M67705", (71, 76), (164, 179)).replace("theorem w073883", "example", 1),
+        """  exact rule_length_lt_one span hL hk hn hρ hu hp hN hy he w938749 w396452
+    w727006 w350140 w328243 hR i
+end
+""",
+    ])
+
+
+def product_weight_comparisons(directory):
+    """After terminal_comparisons, check both weight inputs to P.M13230."""
+    return "\n".join([
+        """
+section
+set_option smartUnfolding false
+open scoped NNReal
+open MvPolynomial RationalAbcReading.Preliminary
+open w357961 w357961.w560388.w846893
+open RationalAbcReading.Preliminary renaming Parameters → v074912
+attribute [local instance] slotDecidableEq
+""",
+        original(directory, "P.M71072", (5, 5), (16, 16), (28, 29), (42, 42),
+                 (45, 48), (51, 51), (61, 63), (104, 106)),
+        original(directory, "P.M65210", (6, 6), (12, 12), (151, 164)).replace(
+            "v074912.sz", "Parameters.sz"),
+        "end w403962.w895625",
+        original(directory, "P.M87160", (6, 6), (128, 140)),
+        """
+open w403962.v823908 w403962.w895625
+example : @w629505 = @slotWeight := rfl
+example : @w479210 = @restrictedWeight := rfl
+example : @w066917 = @ProductCutoff := rfl
+example [v074912] : w066917 := product_cutoff
+example : w042320 = ProductWeights := rfl
+example : w042320 := product_weights
+end
+""",
+    ])
+
+
+def product_comparisons(directory):
+    """Replay both grids and the six transfer statements after product_weight_comparisons."""
+    # Use the shared lattice expressions throughout. The two original predicates
+    # for each branch should differ only by their choice of grid test.
+    def excerpt(module, *ranges):
+        text = original(directory, module, *ranges)
+        return (text.replace("w439130.w949381.w465421", "truncatedConstraints")
+                .replace("w439130.w667447", "Constraint").replace("w667447", "Constraint")
+                .replace("w689164", "LatticeExpression").replace(".v350108", ".joinList")
+                .replace(".t ", ".atPoint ").replace("v074912.w623496", "Parameters.grid")
+                .replace("v074912.w521024", "Parameters.grid_le"))
+
+    return "\n".join([
+        """
+section
+set_option smartUnfolding false
+open scoped NNReal
+open MvPolynomial RationalAbcReading.Preliminary RationalAbcReading.LocalEstimate
+open w357961 w357961.w560388.w846893 w439130
+open RationalAbcReading.Preliminary renaming Parameters → v074912
+attribute [local instance] slotDecidableEq
+""",
+        excerpt("P.M09895", (10, 10), (55, 56), (61, 62), (69, 85), (114, 114)),
+        excerpt("P.M87160", (6, 6), (11, 15), (47, 126), (140, 140)),
+        excerpt("P.M71072", (5, 5), (16, 16), (22, 26), (28, 29), (42, 42),
+                (51, 59), (104, 106)),
+        excerpt("P.M65210", (6, 6), (12, 12), (24, 88), (166, 168)),
+        "end w403962.w895625",
+        """
+open w403962 w403962.w895625
+example : @v823908.w140159 = @fullGridTest := rfl
+example : @w140159 = @gridTest := rfl
+example : @v823908.w534803 = @baseTest := rfl
+example : @v823908.w736890 = @MeetsTest := rfl
+example : @v823908.w005523 = @copyPolynomial := rfl
+example : @v823908.w212192 = @copyDifference := rfl
+example : v823908.w966416 = RelationTransfer fullTests := rfl
+example : v823908.w819789 = FactorTransfer fullTests := rfl
+example : v823908.w794577 = CopyTransfer fullTests := rfl
+example [v074912] : w966416 = RelationTransfer chosenTests := rfl
+example [v074912] : w819789 = FactorTransfer chosenTests := rfl
+example [v074912] : w794577 = CopyTransfer chosenTests := rfl
+example [v074912] : w579666 = ProductReduction := rfl
+example [v074912] : w579666 := product_reduction
+example [v074912] (r : v823908.w966416) (f : v823908.w819789) (c : v823908.w794577) :
+    w075097 := product_extension r f c
+example (r : v823908.w966416) (f : v823908.w819789) (c : v823908.w794577) :
+    originalTerminalReduction := terminal_of_transfers r f c
+example (r : v823908.w966416) (f : v823908.w819789) (c : v823908.w794577) :
+    originalLocalReduction := fixed_reduction (terminal_of_transfers r f c)
+end
+""",
+    ])
+
+
+def full_transfer_comparisons():
+    """Use the source declarations already replayed by product_comparisons."""
+    return """
+section
+set_option smartUnfolding false
+open RationalAbcReading.Preliminary w403962.v823908
+
+example : w966416 := relation_transfer
+example : w819789 := factor_transfer
+example : w794577 := copy_transfer
+example : originalTerminalReduction := terminal_vanishing
+example : originalLocalReduction := local_reduction
+example (hRec : w600693) : w035431 := preliminary_transfer_of_grid hRec
+end
+"""
+
+
+def local_assembly_comparisons(directory):
+    """Run after full_transfer_comparisons. Reuse its original grid and local predicates."""
+    def scaling(*ranges):
+        return (original(directory, "P.M56765", *ranges)
+                .replace("w689164", "LatticeExpression").replace("w667447", "Constraint")
+                .replace("w300223", "rescaleConstraint").replace("w673368", "RuleSystem")
+                .replace("v922959", "Rule"))
+
+    return "\n".join([
+        """
+namespace OriginalScaling
+open RationalAbcReading RationalAbcReading.Preliminary RationalAbcReading.LocalEstimate
+open w439130 w403962.v823908
+open w439130.w873140 (w262951)
+open w403962.w089526 (originalPointwiseTransfer)
+set_option smartUnfolding false
+""",
+        # The repeated arithmetic definitions live in this private comparison namespace.
+        original(directory, "P.M67108", (6, 9), (13, 13)),
+        scaling((10, 17)),
+        "end w731238",
+        scaling((46, 46), (48, 48)),
+        scaling((73, 77)).replace("theorem w106077", "example", 1),
+        "  exact rescale_rule_inequalities he w681963 hF hη pos h",
+        """
+example : @w932840 = @rescaleRule := rfl
+example : w405816 = rescaleSystem := rfl
+example : w693083 = scaledGrowth := rfl
+example : w761092 = heightEnvelope := rfl
+example (D : LocalLengthModel) (hD : LocalLengthEstimate D) {L : ℕ → ℕ → ℕ} (hL : RawRuleEstimate D L) :
+    w731778 (w693083 L) := uniform_local_selection D hD L hL
+example (D : LocalLengthModel) (hD : LocalLengthEstimate D) {L : ℕ → ℕ → ℕ} (hL : RawRuleEstimate D L)
+    (hRec : w600693) (hGrid : w846084.w158538 w846084.w892680) (bridge : originalPointwiseTransfer) :
+    w564828.w877623 v285448 (w761092 L) :=
+  uniform_prime_selection_of_rules D hD hL hRec hGrid bridge
+end OriginalScaling
+""",
+    ])
+
+
+def rule_sizes_comparisons(directory):
+    """The original bounds use the same finite set and the same explicit growth function."""
+    def header(module, start, stop, name):
+        text = original(directory, module, (start, stop)).strip()
+        if not text.startswith("theorem " + name + " ") or not text.endswith(" := by"):
+            raise ValueError("Unexpected proof boundary for " + name)
+        return text.replace("theorem " + name, "example", 1)
+
+    return "\n".join([
+        """
+namespace OriginalSizes
+open RationalAbcReading RationalAbcReading.Preliminary
+set_option smartUnfolding false
+""",
+        original(directory, "P.M14276", (137, 142)),
+        "example : w227886 = firstSize := rfl",
+        "example : w799146 = requiredSizes := rfl",
+        header("P.M58663", 54, 57, "w595403").replace("w799988", "ScaleBounds"),
+        "  exact requiredSizes_bounds w619423 hQ hn ht",
+        header("P.M77876", 35, 36, "w859533").replace("w403962.w847092", "orderCutoff"),
+        "  exact log_le_scale hn hT w513829 h",
+        """
+example (D : LocalLengthModel) (C : ℕ → ℝ → ℝ → Finset ℝ → Prop)
+    (build : SizeConstruction C) (select : SelectionFromSizes C D) :
+    RawRuleEstimate D explicitGrowth := explicit_raw_rule_estimate C build select
+end OriginalSizes
+""",
+    ])
+
+
 def integration_proof(bridge):
     """Replay a bridge after supplying its original dependencies in the current environment."""
     text = (ROOT / f"Integration/{bridge}.lean").read_text(encoding="utf-8")
@@ -634,6 +1002,10 @@ def comparisons(directory):
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
+                      preliminary_comparisons(directory), fixed_comparisons(directory),
+                      terminal_comparisons(directory), product_weight_comparisons(directory),
+                      product_comparisons(directory), full_transfer_comparisons(),
+                      local_assembly_comparisons(directory), rule_sizes_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
@@ -864,7 +1236,8 @@ def main():
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
               "local scale, height, Gaussian bounds, division, congruence and translated span, "
-              "elimination inputs, certificates, "
+              "elimination inputs, certificates, preliminary and fixed-system reductions, "
+              "product and terminal transfers, rule rescaling and size estimates, "
               "weighted point, both membership stages, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
