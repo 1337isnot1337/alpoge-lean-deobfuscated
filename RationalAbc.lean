@@ -326,6 +326,9 @@ import RationalAbc.LocalEstimate.SlopeWindows
 import RationalAbc.LocalEstimate.DefectProducts
 import RationalAbc.LocalEstimate.SourceMotion
 import RationalAbc.LocalEstimate.MovedEndpoints
+import RationalAbc.LocalEstimate.DoubleTransfer
+import RationalAbc.LocalEstimate.ResidueJetLimits
+import RationalAbc.LocalEstimate.ResidueIntegrals
 import RationalAbc.ThreeNodeResponse
 
 /-!
