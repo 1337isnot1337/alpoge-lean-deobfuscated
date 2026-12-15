@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**606 whole-file translations** · **552 checked translations** · 54 drafts remaining
+**606 whole-file translations** · **554 checked translations** · 52 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -52,7 +52,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M04381 | [Unit form witness data and stage cutoffs](EffectiveSubspace/SpineA.lean) · [Checked](VERIFICATION.md#witness-records-and-the-volume-reduction) |
 | P.M04806 | [Recover a homogeneous certificate over an algebraically closed field](RationalAbc/Elimination/ClosedFieldElimination.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
 | P.M04901 | [Vanishing and weight bounds under grid substitution](RationalAbc/Elimination/GridSubstitution.lean) · [Digit estimates](RationalAbc/Membership/Evaluation.lean) · [Difference bound](RationalAbc/Elimination/NegativeDigitFiltration.lean) · [Transport](RationalAbc/Elimination/GridVanishingTransport.lean) · [Checked](VERIFICATION.md#substitution-on-the-integer-grid) |
-| P.M04926 | [Class-group torsion from the power-class count](ClassGroupsAndFields/TorsionClasses.lean) |
+| P.M04926 | [Class-group torsion from the power-class count](ClassGroupsAndFields/TorsionClasses.lean) · [Checked](VERIFICATION.md#counting-number-fields) |
 | P.M05519 | [Integral approximation bounds at archimedean places](EffectiveSubspace/SpineB.lean) · [Checked](VERIFICATION.md#adelic-frames-and-transfer-specifications) |
 | P.M05615 | [Homogenization in weighted degree](RationalAbc/UniformTransfer/Homogenization.lean) · [Checked](VERIFICATION.md#uniform-transfer) |
 | P.M05734 | [The Artin–Hasse congruence](RationalAbc/LocalEstimate/ArtinHasseCoefficients.lean) · [Checked](VERIFICATION.md#an-integral-witt-character) |
@@ -550,7 +550,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M98521 | [Prime lifts and radius doubling](WorkedExamples/PrimeLifts.lean) · [Checked](VERIFICATION.md#prime-lifts-from-the-triangular-induction) |
 | P.M98918 | [Correcting the ray quotient](RationalAbc/Lifts/GeodesicEstimates.lean) · [Checked](VERIFICATION.md#ray-limits-boolean-cubes-and-mean-bounds) |
 | P.M99057 | [Unit weight embedding](RationalAbc/ProductCutoff.lean), [Lifted factor and relation weights](RationalAbc/ProductWeights.lean) · [Checked](VERIFICATION.md#weight-bounds-for-the-lifted-inputs) |
-| P.M99130 | [Generators of the l-torsion classes](ClassGroupsAndFields/TorsionClasses.lean) |
+| P.M99130 | [Generators of the l-torsion classes](ClassGroupsAndFields/TorsionClasses.lean) · [Checked](VERIFICATION.md#counting-number-fields) |
 | P.M99340 | [Adelic lattice minima and successive span constructions](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
 | P.M99666 | [Nilpotence up to the slot depth](RationalAbc/LocalEstimate/GradedCoefficients.lean) · [Checked](VERIFICATION.md#removing-a-frobenius-factor) |
 | P.M99878 | [From midpoint geometry to order](RationalAbc/LocalEstimate/FiltrationOperations.lean) · [Checked](VERIFICATION.md#filtration-sums-and-changes-of-level) |

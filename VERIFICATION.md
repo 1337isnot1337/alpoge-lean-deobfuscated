@@ -1008,11 +1008,11 @@ The comparison checks the two strengthened weight lemmas after removing the unus
 
 ## Counting number fields
 
-The [ten-module map](data/classgroups.tsv) covers 49 named declarations
-including 37 definitions and abbreviations. The replay separately checks
+The [twelve-module map](data/classgroups.tsv) covers 58 named declarations
+including 39 definitions and abbreviations. The replay separately checks
 the anonymous number field instance from P.M51584, the export in P.M26212
 as a dependency and the 20 declarations of the [published statement](ClassGroupsAndFields/Statement.lean).
-Only the ten complete proof modules enter the ledger. The last proof
+Only the twelve complete proof modules enter the ledger. The last proof
 in [the overview](ClassGroupsAndFields.lean) composes the two reductions.
 The counting bound for fields unramified outside m remains a hypothesis.
 
@@ -1028,6 +1028,8 @@ The counting bound for fields unramified outside m remains a hypothesis.
 | P.M09632 | [Removing the discriminant cutoff](ClassGroupsAndFields/RemoveCutoff.lean#L49). Assume the discriminant divisibility law and the cutoff count. For a degree $d$ field with discriminant primes dividing $m$, use the cutoff $m^{d^2+1}$. Taking the saving parameter $(d^2+1)(g+1)-1$ cancels $d^2+1$ in the exponent and leaves $m^{1/(g+1)}$. |
 | P.M14822 | [Bounding the radical](ClassGroupsAndFields/MalleUpper.lean#L20-L62). Suppose each ramified prime contributes a nonzero index whose prime power divides the discriminant. If every nonzero index is at least a, pairwise coprimality lets us multiply the divisibilities and bound the a-th power of the radical by the absolute discriminant. |
 | P.M64306 | [Counting possible radicals](ClassGroupsAndFields/MalleUpper.lean#L65-L115). For positive a and an absolute discriminant at most X, take the union over integers from 1 through ⌊X^(1/a)⌋. Applying the count for fields unramified outside each integer contributes the other exponent, 1/(g+1). Both that count and the index divisibility law remain hypotheses. |
+| P.M99130 | [Separate the generators of torsion classes](ClassGroupsAndFields/TorsionClasses.lean#L25-L98). The ideal of each generator is an ℓth power, so all its prime exponents are multiples of ℓ. If two generators differ by an ℓth power in the field, clearing its denominator gives equal ℓth powers of ideals. Positivity of ℓ permits cancellation, so the original classes coincide. |
+| P.M04926 | [Apply the power-class count](ClassGroupsAndFields/TorsionClasses.lean#L105-L118) with the absolute discriminant as the exceptional modulus. Nonvanishing of the discriminant gives a positive modulus, and every prime dividing the discriminant divides that modulus. The family of distinct power classes then bounds the cardinality of the ℓ-torsion subgroup. |
 
 ## Stage predicates
 
