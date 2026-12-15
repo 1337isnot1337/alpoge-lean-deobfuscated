@@ -104,9 +104,10 @@ The proof establishes $e>0$ before taking logs (`P.M29870 174–185` and
 `P.M29870 207–226`). Set
 $n=12(\lfloor\log_2 D\rfloor+1)(t+1)^2+2$,
 $\kappa=2+2\varepsilon/3$ and $\beta=\varepsilon/12$.
-`P.M10391 25–27` gives the parameters. `P.M29870 27–34` starts the
-admissibility argument and `P.M29870 187–206` checks the cutoff and applies
-the estimate. Its left side is now $(d-5\varepsilon/6)H$.
+The [parameter definitions](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L31-L33) (`P.M10391 25–27`)
+give $n$ and the step $12t+11$ that yields $\beta$. The
+[application](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L192-L210)
+(`P.M29870 187–205`) checks the cutoff and uses the estimate with left side $(d-5\varepsilon/6)H$.
 
 The cutoff also pays for $K+(n-1)\sigma\le\varepsilon\log y/6$
 (`P.M29870 227–246`). To see the cancellation, first use $\log|x|\le H$.
@@ -123,6 +124,31 @@ For $e>1$, split at $|x|=2Ly$. Below that size use $P_S\ge1/(|x|y)$
 directly. Above it, $e\ge |x|/(2y)$ by the root bound. Both give
 $eP_S\ge1/(2Ly^2)$, sufficient because $\log(2L)<\varepsilon\log y$
 (`P.M29870 161–173` and `P.M29870 247–266`).
+
+## Why the dimension grows quadratically in $t+1$
+
+The [first alternative](../Edition/P/Roth/P/ParametrizedAdmissibilityBounds.lean#L16)
+for admissibility requires $\kappa\ge2$ and
+[$D(4(\kappa-1))^n\le\kappa^{2n}$](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L40).
+Dividing by $\kappa^{2n}$ gives $Dq^n\le1$, where
+$q=4(\kappa-1)/\kappa^2$. How many factors of $q$ suffice to halve the product?
+
+In `P.M29870 27–104`, write $T=t+1$. With $\kappa=2+2/(3T)$, the
+[choice of $M=3T(3T+2)$](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L32-L60)
+gives $q(1+1/M)=1$. Since $T\ge1$, we have $M\le15T^2$.
+[Bernoulli’s inequality](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L61-L84)
+gives
+
+$$
+(1+1/M)^{4T^2}\ge1+4T^2/M\ge19/15.
+$$
+
+Cubing gives at least $2$, so $q^{12T^2}\le1/2$.
+Now $r=\lfloor\log_2 D\rfloor+1$ such blocks suffice because $D<2^r$.
+The [last step](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L85-L109)
+uses $0\le q\le1$ to discard the extra two powers in $n=12T^2r+2$.
+They [ensure $n\ge2$](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L204-L209)
+when the proof applies the estimate to $XYF$.
 
 ## Where the explicit constant enters
 
