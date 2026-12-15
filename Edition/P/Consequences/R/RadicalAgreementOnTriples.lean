@@ -1,7 +1,21 @@
 /- Reading edition
-Shows primes dividing a number divide anything with equal radical, bounds a triple
-product's radical by y − x when three consecutive radicals agree, and deduces a quadratic
-bound.
+P.M75139 · Can x, x + 1, x + 2 and y, y + 1, y + 2 have the same radicals?
+
+Let 0 < x < y and rad(x + i) = rad(y + i) for i = 0, 1, 2. Assume the abc inequality for coprime
+positive integers at ε = 1/2 with constant K. The result is y ≤ K².
+
+If a prime p divides y + i, it also divides x + i, because the radicals are equal. So p divides
+the difference y − x (source lines 23–25). This holds for i = 0, 1, 2, and therefore
+rad(y(y + 1)(y + 2)) divides y − x (lines 19–31). Since x < y, the difference is positive, and
+the radical is at most y − x ≤ y (lines 18–19 and 42–44).
+
+The three consecutive integers also form an abc triple,
+  1 + y(y + 2) = (y + 1)²
+(lines 37–39). With the bound for the radical, abc gives y² ≤ (y + 1)² ≤ K y^(3/2), so √y ≤ K
+(lines 51–63).
+
+For x = 2 and y = 8 the radicals agree at i = 0 and i = 1: they are 2, 2 and 3, 3. The primes 2
+and 3 of 8 · 9 do divide 8 − 2 = 6. At i = 2 they differ, since rad(4) = 2 and rad(10) = 10.
 -/
 
 module

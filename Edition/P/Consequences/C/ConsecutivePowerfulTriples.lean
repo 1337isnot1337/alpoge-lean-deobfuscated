@@ -1,6 +1,20 @@
 /- Reading edition
-Bounds the squared radical of the product of three consecutive powerful numbers by (n+1)³
-and derives the stated consequence under radical hypotheses.
+P.M86338 · How does abc bound three consecutive powerful numbers?
+
+A positive integer is powerful if p² divides it for every prime p that divides it. Suppose n,
+n + 1 and n + 2 are powerful, and assume the abc inequality for coprime positive integers at
+ε = 1/6 with constant K. The result is n + 1 ≤ K⁴.
+
+For a powerful m we have rad(m)² ≤ m. Let N = n + 1 and let R be the radical of n(n + 2)N². The
+square on N does not change the radical, so
+  R² ≤ n(n + 1)(n + 2) ≤ N³,
+because n(n + 2) = N² − 1 (source lines 11–26). On the other hand, 1 + n(n + 2) = N² is an abc
+triple with no common factor (lines 31–35). Therefore
+  N² ≤ K R^(7/6) ≤ K N^(7/4), since (3/2)(7/6) = 7/4
+(lines 41–48). This leaves N^(1/4) ≤ K, and the fourth power is the claim (lines 53–62). The
+argument needs (3/2)(1 + ε) < 2, that is ε < 1/3, to leave a positive power of N.
+
+The numbers 8 = 2³ and 9 = 3² are powerful, but 10 is not.
 -/
 
 module
@@ -16,12 +30,12 @@ open StatementData
 private theorem radical_powerful_triple_sq_le (hRadical18 : NaturalRadicalProperties) (hKFullBound2 : KFullRadicalPowerBound)
     {n : ℕ} (h0 : IsPowerful2 n) (h1 : IsPowerful2 (n + 1)) (h2 : IsPowerful2 (n + 2)) :
     abcRadical (1 * (n * (n + 2)) * (n + 1) ^ 2) ^ 2 ≤ (n + 1) ^ 3 := by
-  obtain ⟨hmul, hAddProp, -, -⟩ := hRadical18
+  obtain ⟨hmul, hRadicalPow, -, -⟩ := hRadical18
   have hRadFactorLe : abcRadical (1 * (n * (n + 2)) * (n + 1) ^ 2) ≤ abcRadical n * abcRadical (n + 2) * abcRadical (n + 1) := by
     rw [one_mul]
     calc abcRadical (n * (n + 2) * (n + 1) ^ 2) ≤ abcRadical (n * (n + 2)) * abcRadical ((n + 1) ^ 2) := hmul _ _
       _ ≤ abcRadical n * abcRadical (n + 2) * abcRadical (n + 1) := by
-        rw [hAddProp _ _ two_pos]
+        rw [hRadicalPow _ _ two_pos]
         exact Nat.mul_le_mul_right _ (hmul _ _)
   calc abcRadical (1 * (n * (n + 2)) * (n + 1) ^ 2) ^ 2
       ≤ (abcRadical n * abcRadical (n + 2) * abcRadical (n + 1)) ^ 2 := Nat.pow_le_pow_left hRadFactorLe 2
