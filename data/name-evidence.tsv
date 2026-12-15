@@ -286,6 +286,7 @@ v718286	HasGoodReduction	block	project-02	P.M83574	68	Statements.EffectiveShafar
 v720516	IsImage	block	project-02	P.M55608	9	Statements.SharpMordellConjecture	604
 v721114	Small	block	project-zilber-pink	P.M08830	40	Statements.ZilberPinkHeights	385
 v724479	coord	block	project-04	P.M33750	15	Statements.BombieriLangHypersurface	96
+v724991	OriginalRuleSize	alias	project-11	P.M67108	87	Integration/RawRules.lean	19
 v732368	admissible	declaration	project-11	P.M31216	111	RationalAbc/LocalEstimate/PairConstraints.lean	48
 v732650	importedTangent	alias	project-05	Statements.EffectiveFaltingsCosetsProved	22	EntryPoints/project-05/EffectiveFaltingsCosets.lean	37
 v732650	importedTangent	body	project-05	Statements.EffectiveFaltingsCosetsProved	22	EntryPoints/project-05/EffectiveFaltingsCosets.lean	99
@@ -600,6 +601,7 @@ w074223	importedPsiExists	alias	project-02	Statements.SharpMordellConjectureProv
 w074223	importedPsiExists	body	project-02	Statements.SharpMordellConjectureProved	16	EntryPoints/project-02/SharpMordellConjecture.lean	67
 w074223	importedPsiExists	body	project-02	Statements.SharpMordellConjectureProved	51	EntryPoints/project-02/SharpMordellConjecture.lean	106
 w074788	AllVarietiesOccurInFamilies	block	project-03	P.M60722	32	Statements.HeightConjecture	232
+w077423	OriginalAdmissibleData	alias	project-11	P.M67108	71	Integration/RawRules.lean	20
 w078076	IsRegularAt	block	project-06	P.M72878	81	Statements.VojtaConjecture	137
 w078688	IsValue	block	project-02	P.M06154	29	Statements.SharpMordellConjecture	385
 w079463	ridoutBound	alias	project-03	Statements.EffectiveRidoutProved	13	EntryPoints/project-03/EffectiveRidout.lean	13
@@ -3662,6 +3664,7 @@ w901453	toImportedLogForms	body	project-05	Statements.EffectiveFaltingsCosetsPro
 w903181	importedSums	alias	project-03	Statements.ErdosSzemerediProved	6	EntryPoints/project-03/ErdosSzemeredi.lean	16
 w903181	importedSums	body	project-03	Statements.ErdosSzemerediProved	6	EntryPoints/project-03/ErdosSzemeredi.lean	32
 w903466	MetricCone	declaration	project-11	P.M70436	13	RationalAbc/Lifts/MetricCone.lean	209
+w903476	OriginalRuleInequalities	alias	project-11	P.M67108	75	Integration/RawRules.lean	21
 w903774	importedSkolemDecidable	alias	project-03	Statements.SkolemProblemProved	15	EntryPoints/project-03/SkolemProblem.lean	25
 w903774	importedSkolemDecidable	body	project-03	Statements.SkolemProblemProved	15	EntryPoints/project-03/SkolemProblem.lean	59
 w903946	WeilFamily	block	project-02	P.M82969	17	Statements.SharpMordellConjecture	696

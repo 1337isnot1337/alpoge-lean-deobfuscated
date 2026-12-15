@@ -16,6 +16,9 @@ namespace RationalAbcReading.Original
 open w439130 w439130.w873140 w439130.E
 open w357961.w560388 (w689164 w816080)
 open LocalEstimate Preliminary
+open w439130.E.w541061 renaming v724991 → OriginalRuleSize
+open w439130.E renaming w077423 → OriginalAdmissibleData
+open w439130.w873140 renaming w903476 → OriginalRuleInequalities
 
 variable {ι V : Type}
 
@@ -73,13 +76,13 @@ theorem write_wellFormed {T : RuleSystem} (h : T.WellFormed) : (writeSystem T).v
 
 -- Project 11 · P.M64596 · lines 59–66 · adapted
 theorem write_size {T : RuleSystem} {s : LocalParameters} {m : ℕ} (h : RuleSize T s m) :
-    w541061.v724991 (writeSystem T) ⟨s.A, s.ε, s.A_pos, s.ε_pos⟩ m :=
+    OriginalRuleSize (writeSystem T) ⟨s.A, s.ε, s.A_pos, s.ε_pos⟩ m :=
   ⟨write_wellFormed h.wf, h.tau, h.k, h.A, h.e, h.N, h.N_lower⟩
 
 -- Project 11 · P.M44363 · lines 14–21 · adapted
 theorem write_admissible {T : RuleSystem} {Q : ℕ} {J : ℝ} {q : ℕ}
     {y : T.V → T.ι → ℤ} {e : T.V → T.ι → ℕ} (h : AdmissibleData T Q J q y e) :
-    w077423 (writeSystem T) Q J q y e := by
+    OriginalAdmissibleData (writeSystem T) Q J q y e := by
   refine ⟨h.zero, h.adm, h.small, ?_, ?_⟩
   · intro r hmem
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hmem
@@ -97,7 +100,7 @@ theorem write_admissible {T : RuleSystem} {Q : ℕ} {J : ℝ} {q : ℕ}
 theorem read_ruleInequalities (T : RuleSystem) (threshold : T.V → ℝ)
     (len : w689164 (w667447 T.ι T.V) → w689164 (w667447 T.ι T.V) → ℝ)
     (dp : T.V → T.ι → ℝ) (u η : ℝ)
-    (h : w903476 (writeSystem T) threshold len dp u η) :
+    (h : OriginalRuleInequalities (writeSystem T) threshold len dp u η) :
     RuleInequalities T threshold (fun x y => len (writeConstraints x) (writeConstraints y)) dp u η := by
   intro r hr
   have hrule := h (writeRule r) (List.mem_map.mpr ⟨r, hr, rfl⟩)
@@ -114,14 +117,14 @@ variable (D : WordLengthModel)
 -- representatives in that order. Only bundle the geometric data.
 def RuleEstimate (L : ℕ → ℕ → ℕ) : Prop :=
   ∀ (T : w673368) (t : T.V → ℝ) (s : w816080) (m : ℕ) (J : ℝ),
-    w541061.v724991 T s m → (∀ r ∈ T.rules, 0 ≤ t r.z ∧ t r.z ≤ T.k) →
+    OriginalRuleSize T s m → (∀ r ∈ T.rules, 0 ≤ t r.z ∧ t r.z ≤ T.k) →
     L T.n m ≤ J → ∀ M : ℤ, M ≠ 0 → v023688 M ≤ m * J →
     ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
-    ∀ y e, w077423 T (L T.n m) J q y e →
+    ∀ y e, OriginalAdmissibleData T (L T.n m) J q y e →
       ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (σ : ℝ) (w : D.Witness p T.n T.dep σ),
         ¬ (p : ℤ) ∣ q * M ∧ m ≤ σ ∧ σ ^ 3 ≤ p ∧
         ∀ y', (∀ v, w093809 q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) →
-          w903476 T t (D.length s w y') (fun v l => v023688 (y v l) / J) 0 (1 / m)
+          OriginalRuleInequalities T t (D.length s w y') (fun v l => v023688 (y v l) / J) 0 (1 / m)
 
 theorem read_ruleEstimate {L : ℕ → ℕ → ℕ} (h : D.RuleEstimate L) : RawRuleEstimate D.toReading L := by
   intro T t s m J hsize ht hJ M hM hMJ
