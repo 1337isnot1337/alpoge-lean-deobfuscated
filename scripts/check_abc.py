@@ -37,6 +37,8 @@ run_cmd do
       ``Elimination.coeff_restrictToCoordinate, ``Elimination.prime_nsmul_singleCoordinateFamily,
       ``Elimination.eval_singleCoordinate_expand, ``Elimination.multiplicative_eval_nsmul,
       ``Elimination.coeff_prime_shift, ``Elimination.eval_above_depth,
+      ``Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift,
+      ``Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero,
       ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.finite_weight_sublevel,
