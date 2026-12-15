@@ -1,7 +1,34 @@
 /- Reading edition
-Uses logarithmic estimates and 2-adic valuations to exclude factorial product
-representations of long descending factorials above an explicit threshold under the stated
-size restrictions.
+P.M29662 · The case m > 10 log₂ n: too few factors 2
+
+Let P = n(n − 1)⋯(n − m + 1) with 2m < n and m > 10 log₂ n. Let l be a list of numbers between 2
+and b that contains b, with b + m ≤ n. The theorem (source lines 151–155) says that the product
+of a! over l is not P once n ≥ 2(B + 4)² + 4⁵⁰, where B = 2¹¹⁰⁰⁰. No radical bound is needed.
+
+Suppose the product is P. Put L = log n, v = v₂(P), the exponent of 2 in P, and
+c = max(b, B + 4).
+
+Upper bound for P. P.M78044 gives log a! ≤ v₂(a!)(log c − 9/10) for each a in l. Adding these
+inequalities (lines 10–23) gives log P ≤ v(log c − 9/10) (lines 77–80), and v ≤ m + log₂ n by
+P.M30681 (lines 61–65).
+Lower bound for P. Each of the m factors exceeds n/2, so log P ≥ m(L − log 2) (lines 81–90).
+Together (lines 91–92)
+  m(L − log 2) ≤ (m + log₂ n)(log c − 9/10).
+
+Two consequences follow.
+  Since c ≤ n, this gives m(9/10 − log 2) ≤ log₂ n · L, hence m ≤ 5 log₂ n · L (lines 94–97).
+  The constant 9/10 in P.M78044 has to be larger than log 2 < 0.694 for this step.
+  Since log₂ n < m/10, it also gives L − log 2 ≤ (11/10)(log c − 9/10) (lines 98–101). So c
+  cannot be much smaller than n.
+
+Both choices of c contradict the second consequence.
+  If c = B + 4, then n ≥ 2c² gives L − log 2 ≥ 2 log c (lines 102–111).
+  If c = b ≥ B + 4, then b! divides P. So b − ⌊log₂ b⌋ − 1 ≤ v₂(b!) ≤ v, which gives
+  b ≤ m + 2⌊log₂ n⌋ + 1 ≤ 12L² by the first consequence (lines 113–129). Then log b is at most
+  log 12 + 2 log L, which is too small because L ≥ 100 log 2 (lines 130–149). The summand 4⁵⁰ in
+  the threshold is there to give this lower bound for L.
+
+Here log₂ n is the real logarithm unless it is rounded down explicitly.
 -/
 
 module
@@ -34,7 +61,7 @@ private theorem desc_factorial_contra_of_log_bound (B : ℕ) (hB : ∀ b : ℕ, 
       Real.log (a.factorial : ℝ) ≤ (padicValNat 2 a.factorial : ℝ) * (Real.log b - 9 / 10))
     (n m b : ℕ) (l : List ℕ) (hn : 2 * (B + 4) ^ 2 + 4 ^ 50 ≤ n) (hmLt4 : 2 * m < n)
     (hbmLe : b + m ≤ n) (hLogLt6 : 10 * Real.logb 2 n < m) (hl : ∀ a ∈ l, 2 ≤ a ∧ a ≤ b) (hbl : b ∈ l)
-    (hProductSqBound : (l.map Nat.factorial).prod = n.descFactorial m) : False := by
+    (hFactorialProduct : (l.map Nat.factorial).prod = n.descFactorial m) : False := by
   have hLogTwoLower := Real.log_two_gt_d9
   have hLogTwoLt := Real.log_two_lt_d9
   have hLogFour : Real.log 4 = 2 * Real.log 2 := by
@@ -83,7 +110,7 @@ private theorem desc_factorial_contra_of_log_bound (B : ℕ) (hB : ∀ b : ℕ, 
   have hLogPUpper : Real.log (P : ℝ) ≤ K * t := by
     have := log_factorial_prod_le_two_val_mul t c (fun a ha => hB c hBLeC a ha) l
       (fun a ha => le_trans (hl a ha).2 (le_max_left _ _))
-    rwa [hProductSqBound] at this
+    rwa [hFactorialProduct] at this
   have hLogPLower : m * (L - Real.log 2) ≤ Real.log (P : ℝ) := by
     have h1 : ((n + 1 - m) ^ m : ℕ) ≤ P := Nat.pow_sub_le_descFactorial n m
     have hPowLeP : ((n + 1 - m : ℕ) : ℝ) ^ m ≤ (P : ℝ) := by exact_mod_cast h1
@@ -120,7 +147,7 @@ private theorem desc_factorial_contra_of_log_bound (B : ℕ) (hB : ∀ b : ℕ, 
     rw [hcb] at ht hLogLe29
     have hbCastPos : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
     have hdvd : b.factorial ∣ P := by
-      rw [← hProductSqBound]; exact List.dvd_prod (List.mem_map.2 ⟨b, hbl, rfl⟩)
+      rw [← hFactorialProduct]; exact List.dvd_prod (List.mem_map.2 ⟨b, hbl, rfl⟩)
     have hvb : padicValNat 2 b.factorial ≤ K :=
       (padicValNat_dvd_iff_le hP0).1 (((padicValNat_dvd_iff_le (Nat.factorial_ne_zero b)).2 le_rfl).trans hdvd)
     have hlb : Nat.log 2 b ≤ Nat.log 2 n := Nat.log_mono_right (by lia)
@@ -156,8 +183,8 @@ private theorem desc_factorial_contra_of_log_bound (B : ℕ) (hB : ∀ b : ℕ, 
 
 theorem long_desc_factorial_prod_impossible (n m b : ℕ) (l : List ℕ) (hn : factorialProductThreshold ≤ n) (hmLt4 : 2 * m < n)
     (hbmLe : b + m ≤ n) (hLogLt6 : 10 * Real.logb 2 n < m) (hl : ∀ a ∈ l, 2 ≤ a ∧ a ≤ b) (hbl : b ∈ l)
-    (hProductSqBound : (l.map Nat.factorial).prod = n.descFactorial m) : False := by
+    (hFactorialProduct : (l.map Nat.factorial).prod = n.descFactorial m) : False := by
   exact desc_factorial_contra_of_log_bound (2 ^ 11000) (fun _ hc _ ha => log_factorial_le_two_adic hc ha) n m b l hn hmLt4 hbmLe hLogLt6
-    hl hbl hProductSqBound
+    hl hbl hFactorialProduct
 
 end ArithmeticResults

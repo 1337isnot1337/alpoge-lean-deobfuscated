@@ -1,7 +1,26 @@
 /- Reading edition
-Defines a monotone primitive recursive threshold function and uses a factorial lower bound
-to rule out smooth falling factorials divisible by b! for large n under a parametric bound
-hypothesis.
+P.M27215 · The case 2 ≤ m < 100: b! is too large
+
+Write P = n(n − 1)⋯(n − m + 1) with 2m < n. Suppose every prime dividing P is at most b and b!
+divides P. The theorem (source lines 52–100) excludes this for 2 ≤ m < 100 once n reaches the
+threshold of line 13, taken at k = K(2, 2, 1). Here K is the constant from the uniform radical
+bound for polynomial values (P.M25951).
+
+The radical bound for X(X − 1), in the form of P.M04881, gives
+  √n ≤ k rad(n(n − 1)).
+Since n(n − 1) divides P, its primes are at most b, so its radical is at most 4ᵇ by P.M81424.
+Hence n ≤ k² 16ᵇ (lines 57–70). In the other direction b! ≤ P ≤ nᵐ ≤ n⁹⁹ (lines 71–75).
+Together these two bounds give
+  b! ≤ k¹⁹⁸ 16^(99b).
+
+A factorial grows faster than that. The proof uses b! ≥ ⌊b/3⌋ᵇ, which follows from bᵇ/b! ≤ eᵇ
+and e < 3 (lines 34–50). Put B = 3 · 16¹⁰⁰ + 198k.
+  If b ≥ B, then k¹⁹⁸ < 2^(198k) ≤ 16ᵇ and 16¹⁰⁰ ≤ ⌊b/3⌋, so k¹⁹⁸ 16^(99b) < 16^(100b) ≤ b!,
+  a contradiction (lines 83–100).
+  If b < B, then n ≤ k² 16ᴮ, which is below the threshold k² 16ᴮ + 1 (lines 77–82).
+
+Lines 15–32 show that the threshold is monotone and primitive recursive in k. P.M66548 uses
+both facts for the bound that it assembles.
 -/
 
 module
