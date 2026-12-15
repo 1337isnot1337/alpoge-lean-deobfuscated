@@ -348,10 +348,11 @@ python3 scripts/check_szpiro.py ARCHIVE_DIR
 `ARCHIVE_DIR` contains `Arithmetic_part10of14.tar.gz`. The replay imports all of Mathlib because
 `P.M07174` does. The script compiles the six files of the four steps, the three conductor
 files, `ConductorBound.lean`, `DivisorCount.lean` and `TamagawaBound.lean` with `lake env lean`,
-as for
-[LogGrowth](../LogGrowth/README.md), and checks that every theorem uses only `propext`,
-`Classical.choice` and `Quot.sound`. After checking all eighteen source files against the
-inventory, it replays:
+as for [LogGrowth](../LogGrowth/README.md), and checks that every theorem uses only `propext`,
+`Classical.choice` and `Quot.sound`. It stops if a Lean file of the reading, other than the
+`Check*.lean` example checks, which `scripts/check_examples.py` handles, is missing from that
+list; it looks at `SzpiroRationals.lean` and the files directly in `SzpiroRationals/`, not in
+subfolders. After checking all eighteen source files against the inventory, it replays:
 
 1. the eight source files `P.M07174`, `P.M71087`, `P.M24050`, `P.M44073`, `P.M86726`, `P.M72165`,
    `P.M15763` and `P.M63382`;

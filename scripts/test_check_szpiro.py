@@ -112,6 +112,17 @@ class SzpiroTableTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             check_szpiro.excerpt_text(excerpt, "\n".join(lines))
 
+    def test_every_reading_file_is_compiled(self):
+        check_szpiro.check_compiled_files()
+        with patch.object(check_szpiro, "FILES", check_szpiro.FILES[:-1]):
+            with self.assertRaises(SystemExit):
+                check_szpiro.check_compiled_files()
+
+    def test_example_checks_are_not_demanded(self):
+        names = ["SzpiroRationals/CheckFromPublishedAbc.lean", "SzpiroRationals/CheckOther.lean",
+                 "SzpiroRationals/Basic.lean", "SzpiroRationals/Unlisted.lean"]
+        self.assertEqual(check_szpiro.uncompiled_files(names), ["SzpiroRationals/Unlisted.lean"])
+
     def test_divisor_statement_excerpt_keeps_its_scope(self):
         excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M22359")
         lines = [""] * 86

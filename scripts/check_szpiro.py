@@ -1,7 +1,7 @@
 """Build and audit SzpiroRationals, optionally comparing the original project 10 declarations."""
 import argparse
 import csv
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -98,6 +98,25 @@ FILES = ["SzpiroRationals/Basic.lean", "SzpiroRationals/GcdScaledAbc.lean",
          "SzpiroRationals/DivisorCount.lean", "SzpiroRationals/TamagawaBound.lean"]
 
 RANGE = re.compile(r"-- Project 10 · (P\.M\d+) · lines (\d+)–(\d+)")
+# The example checks, which scripts/check_examples.py replays with its own record. It finds
+# them with the same pattern, `directory.glob("Check*.lean")`.
+EXAMPLE_PATTERN = "Check*.lean"
+
+
+def uncompiled_files(paths):
+    """The paths (relative to ROOT) that are neither in FILES nor example checks."""
+    return sorted(p for p in paths
+                  if p not in FILES and not PurePosixPath(p).match(EXAMPLE_PATTERN))
+
+
+def check_compiled_files():
+    """Every Lean file of the reading is compiled and audited here, other than the `Check*.lean`
+    example checks, which scripts/check_examples.py handles. The guard looks at
+    SzpiroRationals.lean and the files directly in SzpiroRationals/, not in subfolders."""
+    present = [p.relative_to(ROOT).as_posix()
+               for p in [ROOT / "SzpiroRationals.lean", *(ROOT / "SzpiroRationals").glob("*.lean")]]
+    if missing := uncompiled_files(present):
+        raise SystemExit(f"Lean files missing from FILES: {missing}")
 
 
 def table_rows():
@@ -442,6 +461,7 @@ def build():
 def comparison(directory):
     sources = {}
     rows = table_rows()
+    check_compiled_files()
     check_reading_side(rows)
     check_audit_coverage(rows)
     check_inductive_rows(rows)
