@@ -24,9 +24,9 @@ noncomputable section
 variable [V : Val]
 variable {ι κ I : Type} {s s' α α' T D lo hi x : ℕ}
 
-lemma LocalRelation.norm_le_of_boundedBy (f : LocalRelation) (hV : V.withinBounds D lo hi) (v) : norm2 D (f.ev v) ≤ 2 := by
+lemma LocalRelation.norm_from_zero_le (f : LocalRelation) (hV : V.withinBounds D lo hi) (v) : norm2 D (f.ev v) ≤ 2 := by
   rcases f with f | c
-  · exact (IsSign.coe _).norm_le_of_boundedBy.trans one_le_two
+  · exact (IsSign.coe _).norm_from_zero_le.trans one_le_two
   · simp only [LocalRelation.ev, Sum.elim_inr]
     split_ifs
     exacts [norm_mono_le_two ((hV _).2.2 _), by simp]
@@ -37,11 +37,11 @@ lemma LocalRelation.f670928 (f : LocalRelation) (hV : V.withinBounds D lo hi) (v
     split_ifs
     exacts [supportedIn_mono _ (hV _).1 (hV _).2.1, IsSign.one2.f670928]
 
-lemma hasSizeBound.norm_le_of_boundedBy {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) : norm2 D (Φ x) ≤ 2 ^ (2 * s) := by
+lemma hasSizeBound.norm_from_zero_le {Φ : (ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (hV : V.withinBounds D lo hi) (x) : norm2 D (Φ x) ≤ 2 ^ (2 * s) := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := h
   have term : ∀ a : A → F, norm2 D (∏ c, (rel c).ev fun t => Sum.elim x a (arg c t)) ≤ 2 ^ s := fun a =>
     calc _ ≤ _ := norm_prod_le ..
-      _ ≤ ∏ _c : C, (2 : ℝ) := prod_le_prod₀ (fun _ _ => normOf_nonneg ..) fun c _ => (rel c).norm_le_of_boundedBy hV _
+      _ ≤ ∏ _c : C, (2 : ℝ) := prod_le_prod₀ (fun _ _ => normOf_nonneg ..) fun c _ => (rel c).norm_from_zero_le hV _
       _ ≤ 2 ^ s := by rw [prod_const, card_univ]; exact pow_le_pow_right₀ one_le_two h2
   rw [h3]
   calc _ ≤ _ := norm_sum_le2 ..
@@ -140,7 +140,7 @@ lemma subst_computed_inputs [Fintype κ] (ten_pow_eight_le_T : 10 ^ 8 ≤ T) {μ
       fun i y => Φ i fun g => Sum.elim (y g) fun k => G i (fun p => y p.1 (r p.2)) (g, k) :=
   (((basis2 ten_pow_eight_le_T (fun i => @reindex_vars Val.empty2 _ _ _ _ (h i) (Equiv.prodSumDistrib _ μ κ).symm) (by simpa) h2).reindex2
     (Sum.map r id)).mul H).sum2.mono (by omega) le_rfl fun i y =>
-    (sum_congr rfl fun b _ => congrArg (· * _) (boolIndicator_congr (by simp [funext_iff]))).trans
+    (sum_congr rfl fun b _ => congrArg (· * _) (bool_indicator_congr (by simp [funext_iff]))).trans
       (sum_indicator_eq_mul_right (fun g k => G i (fun p => y p.1 (r p.2)) (g, k)) _)
 end hasFamilySizeWithAdvice
 

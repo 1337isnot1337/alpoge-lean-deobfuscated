@@ -21,7 +21,7 @@ namespace AuxiliaryTheory.PlanarValuation.CoordinateFiltrations
 section len
 variable {M : StrictMeasuredSystem.{0} ℚ}
 
-theorem rel_add_rel_eq_rel_sup_add_rel_inf {A B K : M.toSubmoduleModel.Sub Unit} (hA : K ≤ A) (hB : K ≤ B) :
+theorem rel_sup_add_rel_inf {A B K : M.toSubmoduleModel.Sub Unit} (hA : K ≤ A) (hB : K ≤ B) :
     M.rel (A ⊔ B) K + M.rel (A ⊓ B) K = M.rel A K + M.rel B K := by
   rw [M.rel_add hB le_sup_right, M.rel_add (le_inf hA hB) (inf_le_left : A ⊓ B ≤ A), M.rel_sup_left, M.rel_refl]
   ring
@@ -107,21 +107,21 @@ theorem rel_unit_interval_eq_one : ρ.M.rel (ρ.U ⟨0, 0⟩ ⊔ ρ.K ⟨0, 0⟩
 
 theorem nonempty_unit_interval_model : Nonempty (UnitIntervalModel ρ) := nonempty_interval_dimension_model _ _ _ le_sup_right (by simp [rel_unit_interval_eq_one h])
 
-theorem rel_cuts_ne_top (e : E) (b c : ℝ) : ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) ≠ ∞ :=
+theorem rel_coordinate_submodule_ne_top (e : E) (b c : ℝ) : ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) ≠ ∞ :=
   ne_top_of_le_ne_top (by rw [rel_vector_sup_base h]; exact ENNReal.ofReal_ne_top) (ρ.M.rel_mono_left (coordinate_le_const_sup_base ρ e b c) _)
 
 theorem ofReal_coordinate_tail (e : E) (b : ℝ) : ENNReal.ofReal (coordinateTail ρ e b) = ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) :=
-  ENNReal.ofReal_toReal (rel_cuts_ne_top h ρ e b 0)
+  ENNReal.ofReal_toReal (rel_coordinate_submodule_ne_top h ρ e b 0)
 
 theorem coordinate_tail_antitone (e : E) : Antitone (coordinateTail ρ e) := fun _ _ hb =>
-  ENNReal.toReal_mono (rel_cuts_ne_top h ρ e _ 0) (ρ.M.rel_mono_left (coordinate_mono ρ e le_rfl hb) _)
+  ENNReal.toReal_mono (rel_coordinate_submodule_ne_top h ρ e _ 0) (ρ.M.rel_mono_left (coordinate_mono ρ e le_rfl hb) _)
 
 theorem coordinate_tail_le_one (e : E) (b : ℝ) : coordinateTail ρ e b ≤ 1 := by
   refine ENNReal.toReal_le_of_le_ofReal zero_le_one ?_
   rw [ENNReal.ofReal_one, ← rel_unit_interval_eq_one h ρ]
   exact ρ.M.rel_mono_left (coordinate_le_const_sup_base ρ _ _ _) _
 
-theorem upper_tail_factor_le_quarter (e : E) (b : ℝ) : coordinateTail ρ e b ≤ Real.exp (‖e‖ ^ 2 / 2) * Real.exp (-b) := by
+theorem coordinate_mass_le_exp (e : E) (b : ℝ) : coordinateTail ρ e b ≤ Real.exp (‖e‖ ^ 2 / 2) * Real.exp (-b) := by
   have := ρ.M.rel_mono_left (coordinate_le_vector_sup_base ρ e b (-b)) (ρ.K ⟨0, 0⟩)
   rw [neg_add_cancel, rel_vector_sup_base h, add_comm, Real.exp_add] at this
   exact ENNReal.toReal_le_of_le_ofReal (by positivity) this
@@ -129,12 +129,12 @@ theorem upper_tail_factor_le_quarter (e : E) (b : ℝ) : coordinateTail ρ e b �
 private theorem opposite_tail_sum_eq (e : E) (b b' : ℝ) : coordinateTail ρ e b + coordinateTail ρ (-e) b' =
     (ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, 0⟩ ⊔ ρ.coordinateSubmodule (-e) b' ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) +
       ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, 0⟩ ⊓ ρ.coordinateSubmodule (-e) b' ⟨0, 0⟩) (ρ.K ⟨0, 0⟩)).toReal := by
-  rw [rel_add_rel_eq_rel_sup_add_rel_inf (base_le_coordinate ρ _ _ _) (base_le_coordinate ρ _ _ _),
-    ENNReal.toReal_add (rel_cuts_ne_top h ρ _ _ _) (rel_cuts_ne_top h ρ _ _ _), coordinateTail, coordinateTail]
+  rw [rel_sup_add_rel_inf (base_le_coordinate ρ _ _ _) (base_le_coordinate ρ _ _ _),
+    ENNReal.toReal_add (rel_coordinate_submodule_ne_top h ρ _ _ _) (rel_coordinate_submodule_ne_top h ρ _ _ _), coordinateTail, coordinateTail]
 
 theorem one_le_opposite_tail_sum (e : E) (b : ℝ) : 1 ≤ coordinateTail ρ e b + coordinateTail ρ (-e) (-b) := by
   rw [opposite_tail_sum_eq h, h.coordinate_submodule_sup, rel_unit_interval_eq_one h, ENNReal.toReal_add ENNReal.one_ne_top
-    (ne_top_of_le_ne_top (rel_cuts_ne_top h ρ _ _ _) (ρ.M.rel_mono_left inf_le_left _))]
+    (ne_top_of_le_ne_top (rel_coordinate_submodule_ne_top h ρ _ _ _) (ρ.M.rel_mono_left inf_le_left _))]
   simp
 
 theorem separated_tail_sum_le_one (e : E) {b b' : ℝ} (hb : b' < b) : coordinateTail ρ e b + coordinateTail ρ (-e) (-b') ≤ 1 := by
@@ -147,7 +147,7 @@ theorem separated_tail_sum_le_one (e : E) {b b' : ℝ} (hb : b' < b) : coordinat
 
 theorem one_sub_tail_le_exp (e : E) (b : ℝ) : 1 - coordinateTail ρ e b ≤ Real.exp (‖e‖ ^ 2 / 2) * Real.exp b := by
   have h₁ := one_le_opposite_tail_sum h ρ e b
-  have h₂ := upper_tail_factor_le_quarter h ρ (-e) (-b)
+  have h₂ := coordinate_mass_le_exp h ρ (-e) (-b)
   rw [norm_neg, neg_neg] at h₂
   linarith
 
@@ -187,7 +187,7 @@ private theorem iInf_read_coordinate_eq_bot (e : E) : ⨅ b, W.read Unit (ρ.coo
     simpa using Real.tendsto_exp_neg_atTop_nhds_zero.const_mul (Real.exp (‖e‖ ^ 2 / 2))
   refine ge_of_tendsto' lim fun b => le_trans (ValuedLattice.val_mono3 (iInf_le _ b)) ?_
   rw [val_read_coordinate_eq_tail]
-  exact upper_tail_factor_le_quarter h ρ e b
+  exact coordinate_mass_le_exp h ρ e b
 
 omit h in
 private theorem integrableOn_mul_exp_neg (C : ℝ) : IntegrableOn (fun a : ℝ => a * (C * Real.exp (-a))) (Ioi 0) := by
@@ -201,7 +201,7 @@ private theorem integrableOn_mul_tail_pos (e : E) : IntegrableOn (fun a => a * c
     (measurable_id.mul (coordinate_tail_antitone h ρ e).measurable).aestronglyMeasurable
     (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
   rw [Real.norm_of_nonneg (mul_nonneg (le_of_lt ha) (coordinate_tail_nonneg ρ e a))]
-  exact mul_le_mul_of_nonneg_left (upper_tail_factor_le_quarter h ρ e a) (le_of_lt ha)
+  exact mul_le_mul_of_nonneg_left (coordinate_mass_le_exp h ρ e a) (le_of_lt ha)
 
 private theorem integrableOn_mul_one_sub_tail_neg (e : E) : IntegrableOn (fun a => a * (1 - coordinateTail ρ e a)) (Iio 0) := by
   have int : IntegrableOn (fun a : ℝ => -a * (Real.exp (‖e‖ ^ 2 / 2) * Real.exp a)) (Iio 0) := by
@@ -222,10 +222,10 @@ theorem is_filtration_read_coordinate (e : E) : IsFiltration fun b => W.read Uni
 
 def importedProjectiveLevelBound (e : E) : Filtration2 (W.N.Sub Unit) := Filtration2.of_dist_le2 _ (is_filtration_read_coordinate h W e)
 
-theorem weight_shift_le_of_one_le (e : E) (b : ℝ) : (importedProjectiveLevelBound h W e).step b = W.read Unit (ρ.coordinateSubmodule e b ⟨0, 0⟩) := rfl
+theorem step_eq_read_coordinate_submodule (e : E) (b : ℝ) : (importedProjectiveLevelBound h W e).step b = W.read Unit (ρ.coordinateSubmodule e b ⟨0, 0⟩) := rfl
 
 theorem measure_real_Ici_eq_tail (e : E) (b : ℝ) : (importedProjectiveLevelBound h W e).extendedGroupLaw.real (Ici b) = coordinateTail ρ e b := by
-  rw [Filtration2.distribution_Ici, weight_shift_le_of_one_le, val_read_coordinate_eq_tail]
+  rw [Filtration2.distribution_Ici, step_eq_read_coordinate_submodule, val_read_coordinate_eq_tail]
 
 instance (e : E) : IsProbabilityMeasure (importedProjectiveLevelBound h W e).extendedGroupLaw :=
   isProbabilityMeasure_iff_real.2 (by rw [Filtration2.distribution_univ, unit_interval_mass_eq_one h])

@@ -110,14 +110,14 @@ theorem infClosed_copyIndex_image : InfClosed (copyIndex r '' (N.L ι : Set (N.t
 def imageLattice (ι : Type) [Fintype ι] : Sublattice (r.N.toSubmoduleModel.Sub ι) :=
   ⟨copyIndex r '' (N.L ι : Set (N.toSubmoduleModel.Sub ι)), supClosed_copyIndex_image r, infClosed_copyIndex_image r h⟩
 
-theorem copy_index_indicator_mem (hA : A ∈ N.L ι) : copyIndex r A ∈ imageLattice r h ι := ⟨A, hA, rfl⟩
+theorem copy_index_mem_image_lattice (hA : A ∈ N.L ι) : copyIndex r A ∈ imageLattice r h ι := ⟨A, hA, rfl⟩
 
-theorem copyIndex_surjective_imageLattice : Function.Surjective fun A : N.L ι => (⟨_, copy_index_indicator_mem r h A.2⟩ : imageLattice r h ι) := by
+theorem copyIndex_surjective_imageLattice : Function.Surjective fun A : N.L ι => (⟨_, copy_index_mem_image_lattice r h A.2⟩ : imageLattice r h ι) := by
   rintro ⟨_, A, hA, rfl⟩
   exact ⟨⟨A, hA⟩, rfl⟩
 
 def imageLatticeOrderIso (ι : Type) [Fintype ι] : N.L ι ≃o imageLattice r h ι :=
-  RelIso.ofSurjective (OrderEmbedding.ofMapLEIff (fun A : N.L ι => (⟨_, copy_index_indicator_mem r h A.2⟩ : imageLattice r h ι))
+  RelIso.ofSurjective (OrderEmbedding.ofMapLEIff (fun A : N.L ι => (⟨_, copy_index_mem_image_lattice r h A.2⟩ : imageLattice r h ι))
     fun _ B => copyIndex_le_iff r (vanishingBaseTail_of_mem h B.2)) (copyIndex_surjective_imageLattice r h)
 
 @[simp] theorem coe_imageLatticeOrderIso (A : N.L ι) : (imageLatticeOrderIso r h ι A).1 = copyIndex r A.1 := rfl
@@ -136,7 +136,7 @@ theorem mem_imageLattice_of_tendsto_rel (S : ℕ → r.N.toSubmoduleModel.Sub ι
     (lim : Tendsto (fun n => r.N.rel (S n) T + r.N.rel T (S n)) atTop (𝓝 0)) : T ∈ imageLattice r h ι := by
   choose a ha e using hS
   have fwd : r.N.ControlledApprox atTop S fun _ => T := .of_eventually_le_tendsto_zero lim (.of_forall fun _ => le_self_add)
-  have hTransfer5 : r.N.ControlledApprox atTop (fun _ => T) S := .of_eventually_le_tendsto_zero lim (.of_forall fun _ => le_add_self)
+  have hConstantLimit : r.N.ControlledApprox atTop (fun _ => T) S := .of_eventually_le_tendsto_zero lim (.of_forall fun _ => le_add_self)
   obtain ⟨b, hb⟩ := exists_limit_of_cauchy (fun n => (⟨a n, ha n⟩ : N.L ι)) fun ε hε => by
     obtain ⟨k, hk⟩ := eventually_atTop.1 (lim.eventually (gt_mem_nhds (ENNReal.half_pos hε.ne')))
     refine ⟨k, fun m hm n hn => ?_⟩
@@ -150,7 +150,7 @@ theorem mem_imageLattice_of_tendsto_rel (S : ℕ → r.N.toSubmoduleModel.Sub ι
   have hCopyApprox : r.N.ControlledApprox atTop (fun _ => copyIndex r b.1) S := .of_eventually_le_tendsto_zero hb (.of_forall fun n => by
     rw [← e, rel_copyIndex r _ (vanishingBaseTail_of_mem h (ha n))]
     exact le_add_self)
-  exact ⟨b.1, b.2, le_antisymm (r.N.le_of_asymptotic_const (hCopyApprox.trans fwd)) (r.N.le_of_asymptotic_const (hTransfer5.trans hUpper14))⟩
+  exact ⟨b.1, b.2, le_antisymm (r.N.le_of_asymptotic_const (hCopyApprox.trans fwd)) (r.N.le_of_asymptotic_const (hConstantLimit.trans hUpper14))⟩
 
 def norm : MeasuredLattice.{u} R where
   toStrictMeasuredSystem := r.N

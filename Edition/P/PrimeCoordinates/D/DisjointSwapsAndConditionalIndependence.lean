@@ -31,7 +31,7 @@ theorem exists_pairwise_disjoint_swaps (I₁ A : Finset CoordSlot) : ∃ (σ : �
 private theorem prob_congr {A B : SampleDomain → Prop} (h : ∀ ω, A ω ↔ B ω) : prob A = prob B :=
   congrArg prob (funext fun ω => propext (h ω))
 
-private theorem prob_eq_zero_of_impossible {A : SampleDomain → Prop} (h : ∀ ω, ¬A ω) : prob A = 0 := by
+private theorem prob_eq_zero_of_forall_not {A : SampleDomain → Prop} (h : ∀ ω, ¬A ω) : prob A = 0 := by
   rw [prob_congr (B := fun _ => False) fun ω => iff_false_intro (h ω)]
   simp [prob]
 
@@ -49,7 +49,7 @@ theorem condIndep_pair_of_indep_determinedBy {V : SampleDomain → Θ} {Z : Samp
       prob_congr (A := fun ω => (Z ω = z ∧ W ω = w) ∧ Z ω = z) (B := fun ω => W ω = w ∧ Z ω = z) fun ω => by tauto, h₂]
     ring
   · have none : ∀ ω, ¬(pair2 Z W ω = (z, w) ∧ Z ω = e) := fun ω h => hz ((congrArg Prod.fst h.1).symm.trans h.2)
-    rw [prob_eq_zero_of_impossible none, prob_eq_zero_of_impossible fun ω h => none ω h.2, zero_mul, mul_zero]
+    rw [prob_eq_zero_of_forall_not none, prob_eq_zero_of_forall_not fun ω h => none ω h.2, zero_mul, mul_zero]
 
 theorem condIndep_unit_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') : condIndep Z Z' fun _ => () :=
   ⟨h.1, h.2.1, ⟨∅, fun _ _ _ => rfl⟩, fun c z _ => by simpa [prob] using h.2.2 c z⟩

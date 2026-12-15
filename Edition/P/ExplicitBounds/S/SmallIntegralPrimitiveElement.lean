@@ -27,7 +27,7 @@ private theorem one_le_lD2 (F : Type) [Field F] [NumberField F] : 1 ≤ Arithmet
 private theorem log_house_le_of_sqrt_bound (d : ℕ) {A h : ℝ} (hA : 1 ≤ A)
     (hh : h ≤ Real.sqrt A * 2 ^ d + 2) : Real.log (max 1 h) ≤ 2 * (d + 1) * (1 + Real.log A) := by
   have h2 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ (by norm_num)
-  have hSqrtLe : Real.sqrt A ≤ A := Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
+  have hSqrtALe : Real.sqrt A ≤ A := Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
   have hmax : max 1 h ≤ 2 ^ d * 4 * A := max_le (by nlinarith) (by nlinarith)
   have hlog := Real.log_le_log (by positivity) hmax
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by norm_num),
@@ -69,10 +69,10 @@ theorem exists_bounded_monic_annihilator (F : Type) [Field F] [NumberField F] (d
       LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)) ∧
       ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F := by
   have hint : IsIntegral ℤ (θ : F) := RingOfIntegers.isIntegral_coe θ
-  have hMapEq12 : minpoly ℚ (θ : F) = (minpoly ℤ (θ : F)).map (algebraMap ℤ ℚ) :=
+  have hMinpolyMap : minpoly ℚ (θ : F) = (minpoly ℤ (θ : F)).map (algebraMap ℤ ℚ) :=
     minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
-  have hNatDegEq2 : (minpoly ℤ θ).natDegree = d := by
-    rw [← hdeg, hMapEq12, Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _),
+  have hMinpolyDegree : (minpoly ℤ θ).natDegree = d := by
+    rw [← hdeg, hMinpolyMap, Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _),
       RingOfIntegers.minpoly_coe]
   have hli : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)) := by
     have h := linearIndependent_pow (K := ℚ) (θ : F)
@@ -81,11 +81,11 @@ theorem exists_bounded_monic_annihilator (F : Type) [Field F] [NumberField F] (d
     convert (LinearIndependent.iff_fractionRing ℤ ℚ).2 h using 1
     ext a
     simp
-  refine ⟨minpoly ℤ θ, minpoly.monic (RingOfIntegers.isIntegral θ), hNatDegEq2, minpoly.aeval ℤ θ,
+  refine ⟨minpoly ℤ θ, minpoly.monic (RingOfIntegers.isIntegral θ), hMinpolyDegree, minpoly.aeval ℤ θ,
     hli, fun i => ?_⟩
   have hc := Embeddings.coeff_bdd_of_norm_le (A := ℂ) (x := (θ : F))
     (fun φ => (canonicalEmbedding.norm_le_iff _ _).1 le_rfl φ) i
-  rw [hMapEq12, Polynomial.coeff_map, hd, RingOfIntegers.minpoly_coe, max_comm] at hc
+  rw [hMinpolyMap, Polynomial.coeff_map, hd, RingOfIntegers.minpoly_coe, max_comm] at hc
   refine coeff_height_le_of_house_bound d (le_max_left _ _) ?_ hθ (one_le_lD2 F)
   have hc' : |((minpoly ℤ θ).coeff i : ℝ)| ≤ max 1 (house (θ : F)) ^ d * d.choose (d / 2) := by
     simpa [Int.norm_eq_abs, house] using hc

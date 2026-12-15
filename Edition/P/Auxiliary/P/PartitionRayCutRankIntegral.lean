@@ -39,7 +39,7 @@ def IsAdmissibleColumn (A : CoordinateExtension r I) (u : A.C) : Prop :=
 section cut
 variable {C R : Type} {r : TaggedMatrixRank C R} (ρ : RankRealization r) (k₀ : Tag R) (γ : ℝ → C) (c b : ℝ)
 
-theorem trace_zero_on_orthogonal_center : ρ.K k₀ ≤ ρ.cut2 k₀ γ c b :=
+theorem le_ray_cut : ρ.K k₀ ≤ ρ.cut2 k₀ γ c b :=
   (ρ.isGLB_ray_cut k₀ γ c b).2 (by rintro _ ⟨y, -, rfl⟩; exact le_sup_right)
 
 theorem cutOutInWeight_le {y : ℝ} (hy : 0 ≤ y) : ρ.cut2 k₀ γ c b ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀ :=
@@ -67,14 +67,14 @@ theorem pathRayCut_eq_column_or_kernel (h : PartitionFiltrationModel r) {x : Par
       fun c => by rw [(shifted_path_model_condition h A hx).rel_cut_eq hc hr ρ true c b, ← h₀, Real.sqrt_zero, gaussian_tail_zero_scale]
     by_cases hb : b ≤ 0
     · refine .inl ⟨_, .inl rfl, fun c => le_antisymm (pathRayCut_le_topColumn_sup ρ x c b) (ρ.M.strict ?_)⟩
-      have e := ρ.M.rel_add (trace_zero_on_orthogonal_center ρ _ _ c b) (pathRayCut_le_topColumn_sup ρ x c b)
+      have e := ρ.M.rel_add (le_ray_cut ρ _ _ c b) (pathRayCut_le_topColumn_sup ρ x c b)
       have one := (shifted_path_model_condition h A hx).one_eq_exp hc hr true le_rfl c 0
       rw [scaled_path_zero] at one
       rw [ρ.M.rel_sup_left, ρ.rel_U_K_eq_one, one, len, ite_eq_left hb] at e
       simp only [sub_zero, mul_one, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, zero_div,
         add_zero] at e
       exact (ENNReal.add_left_inj ENNReal.ofReal_ne_top).1 (e.symm.trans (zero_add _).symm)
-    · refine .inr fun c => le_antisymm (ρ.M.strict ?_) (trace_zero_on_orthogonal_center ρ _ _ c b)
+    · refine .inr fun c => le_antisymm (ρ.M.strict ?_) (le_ray_cut ρ _ _ c b)
       rw [len, ite_eq_right hb, mul_zero, ENNReal.ofReal_zero]
   · have hs : 0 < quantileNorm I x := Real.sqrt_pos.2 h₀
     exact .inl ⟨_, .inr ⟨x, b, hx, hs, rfl⟩, fun c =>
@@ -85,19 +85,19 @@ theorem map_pathRayCut_eq_map_column_sup (h : PartitionFiltrationModel r) {x : P
     ∀ c, mapVector v (pathRayCut ρ x c b) ⊔ pow σ (baseKernel ρ) = mapVector w (ρ.U ⟨u, c⟩) ⊔ pow σ (baseKernel ρ) := by
   rcases pathRayCut_eq_column_or_kernel ρ h hx b with ⟨u, hu, e⟩ | e
   · refine ⟨u, v, hu, fun c => ?_⟩
-    rw [e, mapVector_sup, sup_assoc, sup_eq_right.2 (mapVector_le_pow _ _)]
+    rw [e, mapVector_sup, sup_assoc, sup_eq_right.2 (map_vector_le_pow2 _ _)]
   · refine ⟨_, fun _ => 0, .inl rfl, fun c => ?_⟩
-    rw [e, mapVector_zero_eq_bot, bot_sup_eq, sup_eq_right.2 (mapVector_le_pow _ _)]
+    rw [e, mapVector_zero_eq_bot, bot_sup_eq, sup_eq_right.2 (map_vector_le_pow2 _ _)]
 
 theorem rel_sigma_sup_pow_kernel {C R : Type} [Preorder C] [Preorder R] {r : OrderedMatrixRank C R} (ρ : RankRealization r) (k : R) (a : ι → C)
-    (w : Matrix σ ι ℚ) : ρ.M.rel (sigmaMatrices w (ρ.U ∘ a) ⊔ pow σ (ρ.K k)) (pow σ (ρ.K k)) = r.N (fun _ : σ => k) a w := by
-  rw [ρ.M.rel_sup_left, ← cutOut_one]
+    (w : Matrix σ ι ℚ) : ρ.M.rel (span2 w (ρ.U ∘ a) ⊔ pow σ (ρ.K k)) (pow σ (ρ.K k)) = r.N (fun _ : σ => k) a w := by
+  rw [ρ.M.rel_sup_left, ← row_constraints_one_const]
   exact (ρ.rel_eq a (fun _ => k) 1 w).trans (by rw [Matrix.one_mul])
 
 def basis2 (ρ : RankRealization A.r) (σ : Type) [Fintype σ] (c : ℝ) : ρ.Sub σ := pow σ (topColumn ρ c ⊔ baseKernel ρ)
 
 def columnFamily (ρ : RankRealization A.r) (u : ι → A.C) (w : Matrix σ ι ℚ) (c : ℝ) : ρ.Sub σ :=
-  sigmaMatrices w (ρ.U ∘ fun i => ⟨u i, c⟩) ⊔ pow σ (baseKernel ρ)
+  span2 w (ρ.U ∘ fun i => ⟨u i, c⟩) ⊔ pow σ (baseKernel ρ)
 
 section columnFamily
 variable (u : ι → A.C) (w : Matrix σ ι ℚ)
@@ -110,7 +110,7 @@ theorem rel_columnFamily_eq_exp_mul (c : ℝ) : ρ.M.rel (columnFamily ρ u w c)
 theorem rel_columnFamily_sup_top (hu : ∀ i, IsAdmissibleColumn A (u i)) {c c' : ℝ} (hc : c' ≤ c) :
     ρ.M.rel (columnFamily ρ u w c ⊔ basis2 ρ σ c') (pow σ (baseKernel ρ)) = ENNReal.ofReal ((Real.exp c - Real.exp c') *
       A.r.N (fun _ : σ => ⟨A.pr PartitionPath.topPath, 0⟩) (fun i => ⟨u i, 0⟩) w + Real.exp c' * Fintype.card σ) := by
-  have e : columnFamily ρ u w c ⊔ basis2 ρ σ c' = sigmaMatrices (Matrix.fromCols w 1)
+  have e : columnFamily ρ u w c ⊔ basis2 ρ σ c' = span2 (Matrix.fromCols w 1)
       (ρ.U ∘ Sum.elim (fun i => ⟨u i, c⟩) fun _ : σ => ⟨A.pc PartitionPath.topPath, c'⟩) ⊔ pow σ (baseKernel ρ) := by
     rw [columnFamily, basis2, pow_sup, Sum.comp_elim, span_fromCols, ← sup_sup_distrib_right, ← span_one (topColumn ρ c')]
     rfl
@@ -126,7 +126,7 @@ end columnFamily
 
 variable (v : Matrix σ ι ℚ) (x : ι → PartitionPath BinaryIndex) (β₀ : ι → ℝ)
 
-def tensorPowBinomTerm (β c : ℝ) : ρ.Sub σ := (sigmaMatrices v fun i => pathRayCut ρ (x i) c (β - β₀ i)) ⊔ pow σ (baseKernel ρ)
+def tensorPowBinomTerm (β c : ℝ) : ρ.Sub σ := (span2 v fun i => pathRayCut ρ (x i) c (β - β₀ i)) ⊔ pow σ (baseKernel ρ)
 
 def rayCutRank (β : ℝ) : ℝ := (ρ.M.rel (tensorPowBinomTerm ρ v x β₀ β 0) (pow σ (baseKernel ρ))).toReal
 
@@ -167,7 +167,7 @@ theorem rayCutFamily_integral_data (h : PartitionFiltrationModel r) (hx : ∀ i,
     exact (ENNReal.add_left_inj ENNReal.ofReal_ne_top).1 join
 
 def imported_height_final_tail (ρ : RankRealization A.r) (v : Matrix σ ι ℚ) (x : ι → PartitionPath BinaryIndex) (β₀ : ι → ℝ) (a : ℝ) : ρ.Sub σ :=
-  sigmaMatrices v (ρ.U ∘ fun i => ⟨A.pc (shift3 (x i) a), a * β₀ i⟩) ⊔ pow σ (baseKernel ρ)
+  span2 v (ρ.U ∘ fun i => ⟨A.pc (shift3 (x i) a), a * β₀ i⟩) ⊔ pow σ (baseKernel ρ)
 
 omit [DecidableEq σ] in
 theorem rayCutFamily_le_shiftedColumns {a : ℝ} (ha : 0 < a) (β : ℝ) : tensorPowBinomTerm ρ v x β₀ β (a * β) ≤ imported_height_final_tail ρ v x β₀ a := by
@@ -175,7 +175,7 @@ theorem rayCutFamily_le_shiftedColumns {a : ℝ} (ha : 0 < a) (β : ℝ) : tenso
   have e : a * β - a * (β - β₀ i) = a * β₀ i := by ring
   refine (vectorImage_mono _ (cutOutInWeight_le ρ _ _ _ _ ha.le)).trans ((mapVector_sup_le_sup_pow _ _ _).trans (sup_le_sup_right ?_ _))
   rw [e]
-  exact column_le_span v (ρ.U ∘ fun i => ⟨A.pc (shift3 (x i) a), a * β₀ i⟩) i
+  exact map_vector_le_column_span v (ρ.U ∘ fun i => ⟨A.pc (shift3 (x i) a), a * β₀ i⟩) i
 
 omit [DecidableEq σ] in
 theorem exists_finite_rayCut_approximation (h : PartitionFiltrationModel r) (hx : ∀ i, IsAdmissible I (x i)) {a : ℝ} (ha : 0 < a) {ε : ℝ≥0∞} (hε : 0 < ε) :
@@ -194,11 +194,11 @@ theorem exists_finite_rayCut_approximation (h : PartitionFiltrationModel r) (hx 
   refine (mapVector_sup_le_sup_pow _ _ _).trans (sup_le_sup_right (map_le_iff_le_comap3.2 (Finset.sup_le fun b hb => ?_)) _)
   refine map_le_iff_le_comap3.1 (le_trans ?_ (le_sup (f := fun β => tensorPowBinomTerm ρ v x β₀ β (a * β))
     (mem_biUnion.2 ⟨i, mem_univ i, mem_image_of_mem _ hb⟩)))
-  refine le_sup_of_le_left (le_trans (le_of_eq ?_) (column_le_span v _ i))
+  refine le_sup_of_le_left (le_trans (le_of_eq ?_) (map_vector_le_column_span v _ i))
   rw [add_sub_cancel_left, mul_add]
   rfl
 
-theorem wordTerm_eq_sum_extensions (h : PartitionFiltrationModel r) (hx : ∀ i, IsAdmissible I (x i)) {a : ℝ} (ha : 0 < a) :
+theorem integrable_and_rank_eq_ray_cut_integral (h : PartitionFiltrationModel r) (hx : ∀ i, IsAdmissible I (x i)) {a : ℝ} (ha : 0 < a) :
     (MeasureTheory.Integrable fun β => a * Real.exp (a * β) * rayCutRank ρ v x β₀ β) ∧
     (A.r.N (fun _ : σ => ⟨A.pr PartitionPath.topPath, 0⟩) (fun i => ⟨A.pc (shift3 (x i) a), a * β₀ i⟩) v : ℝ) =
       ∫ β, a * Real.exp (a * β) * rayCutRank ρ v x β₀ β :=

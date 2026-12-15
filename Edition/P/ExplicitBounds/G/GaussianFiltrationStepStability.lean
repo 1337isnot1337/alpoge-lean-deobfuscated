@@ -32,20 +32,20 @@ private theorem standard_gaussian_Ico_le (a a' : ℝ) :
 
 private theorem gaussian_tail_diff_le_of_le {d b b' : ℝ} (hd : 0 < d) (h : b ≤ b') :
     |scaledGaussianTail d b - scaledGaussianTail d b'| ≤ (b' - b) / (d * Real.sqrt (2 * Real.pi)) := by
-  have hLevelSet : ∀ c : ℝ, {z : ℝ | c ≤ d * z} = Ici (c / d) := fun c => by
+  have hMulPreimageIci : ∀ c : ℝ, {z : ℝ | c ≤ d * z} = Ici (c / d) := fun c => by
     ext z
     simp only [mem_ofPred_eq, mem_Ici, div_le_iff₀ hd, mul_comm z d]
-  have hBounded3 : b / d ≤ b' / d := div_le_div_of_nonneg_right h hd.le
+  have hDivLeDiv : b / d ≤ b' / d := div_le_div_of_nonneg_right h hd.le
   have split : gaussianReal 0 1 (Ici (b / d)) =
       gaussianReal 0 1 (Ico (b / d) (b' / d)) + gaussianReal 0 1 (Ici (b' / d)) := by
-    rw [← Ico_union_Ici_eq_Ici hBounded3]
+    rw [← Ico_union_Ici_eq_Ici hDivLeDiv]
     exact measure_union (disjoint_left.2 fun z h1 h2 => (not_le.2 h1.2) h2) measurableSet_Ici
   have e : scaledGaussianTail d b - scaledGaussianTail d b' = (gaussianReal 0 1 (Ico (b / d) (b' / d))).toReal := by
-    simp only [scaledGaussianTail, hLevelSet, measureReal_def, split]
+    simp only [scaledGaussianTail, hMulPreimageIci, measureReal_def, split]
     rw [ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
     ring
   have hnn : 0 ≤ (Real.sqrt (2 * Real.pi))⁻¹ * (b' / d - b / d) :=
-    mul_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)) (sub_nonneg.2 hBounded3)
+    mul_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)) (sub_nonneg.2 hDivLeDiv)
   rw [e, abs_of_nonneg ENNReal.toReal_nonneg]
   refine (ENNReal.toReal_le_of_le_ofReal hnn (standard_gaussian_Ico_le _ _)).trans (le_of_eq ?_)
   field_simp
@@ -71,27 +71,27 @@ theorem gaussian_step_value : GaussianStepValue := by
 
 theorem gaussian_step_distance_bound : GaussianStepDistanceBound := by
   intro L _ x w v e r b hWitness hr law hd
-  have hSqrtPos : 0 < Real.sqrt (v : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hWitness)
-  have hVal2 := gaussian_step_value L w v hWitness law
+  have hSqrtVPos : 0 < Real.sqrt (v : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hWitness)
+  have hLawEstimate := gaussian_step_value L w v hWitness law
   have e1 : Real.sqrt (2 * Real.pi * v) = Real.sqrt v * Real.sqrt (2 * Real.pi) := by
     rw [mul_comm (2 * Real.pi), Real.sqrt_mul v.coe_nonneg]
-  have importedHeightGapProof : ∀ a : ℝ, rel (w.step (a - r)) (w.step a) ≤ r / Real.sqrt (2 * Real.pi * v) := by
+  have hStepRelLe : ∀ a : ℝ, rel (w.step (a - r)) (w.step a) ≤ r / Real.sqrt (2 * Real.pi * v) := by
     intro a
-    rw [rel, inf_eq_right.2 (w.anti (by linarith)), hVal2, hVal2, e1]
-    have h := gaussian_tail_lipschitz (Real.sqrt v) (a - r) a hSqrtPos
+    rw [rel, inf_eq_right.2 (w.anti (by linarith)), hLawEstimate, hLawEstimate, e1]
+    have h := gaussian_tail_lipschitz (Real.sqrt v) (a - r) a hSqrtVPos
     rw [show a - r - a = -r by ring, abs_neg, abs_of_pos hr] at h
     exact (le_abs_self _).trans h
-  have hStep19 : ∀ (p q : Filtration2 L) (a : ℝ), dist p q ≤ e →
+  have hDistStepBound : ∀ (p q : Filtration2 L) (a : ℝ), dist p q ≤ e →
       rel (p.step a) (q.step (a - r)) ≤ (e / r) ^ 2 := by
     intro p q a h
     have c := Filtration2.sq_mul_rel_le_dist_sq p q a hr
     have h2 : dist p q ^ 2 ≤ e ^ 2 := pow_le_pow_left₀ dist_nonneg h 2
     rw [div_pow, le_div_iff₀ (by positivity)]
     linarith
-  have h1 := (rel_triangle _ (w.step (b - r)) _).trans (add_le_add (hStep19 x w b hd) (importedHeightGapProof b))
+  have h1 := (rel_triangle _ (w.step (b - r)) _).trans (add_le_add (hDistStepBound x w b hd) (hStepRelLe b))
   have t := rel_triangle (w.step b) (w.step (b + r)) (x.step b)
-  have c2 := hStep19 w x (b + r) (by rwa [dist_comm])
-  have g2 := importedHeightGapProof (b + r)
+  have c2 := hDistStepBound w x (b + r) (by rwa [dist_comm])
+  have g2 := hStepRelLe (b + r)
   rw [add_sub_cancel_right] at c2 g2
   rw [valDist_eq_rel_add_rel, mul_div_assoc]
   linarith

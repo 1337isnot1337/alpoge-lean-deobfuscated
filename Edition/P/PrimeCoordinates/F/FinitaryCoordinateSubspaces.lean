@@ -49,7 +49,7 @@ theorem exists_splitting_of_ker_le_range (d : ℕ) (a : ℕ →₀ R) : ∃ b �
 theorem eq_zero_of_range_and_tail_support {c : ℕ →₀ R} (h : c ∈ toFamily2 R (Finset.range d)) (h' : c ∈ supported R R {l | ¬l < d}) :
     c = 0 := support_eq_empty.1 (Finset.eq_empty_of_forall_notMem fun l hl => h' hl (by simpa using h hl))
 
-theorem exists_pair_consistency_factorization (d : ℕ) : finitaryLinearGroup.Support2 (1 : finitaryLinearGroup R) d :=
+theorem one_supported_in_range (d : ℕ) : finitaryLinearGroup.Support2 (1 : finitaryLinearGroup R) d :=
   ⟨fun _ _ => rfl, fun _ hl => survives_mem_subFamily.1 (single_mem_toFamily (Finset.mem_range.2 hl))⟩
 theorem supportedOn_mono2 (hg : finitaryLinearGroup.Support2 g d) {d' : ℕ} (h : d ≤ d') : finitaryLinearGroup.Support2 g d' := by
   refine ⟨fun l hl => hg.1 l (h.trans hl), fun l hl => ?_⟩
@@ -144,16 +144,16 @@ theorem exists_supported_basis_change {b : ℕ → ℕ →₀ F} (hb : LinearInd
   refine survives_mem_subFamily.1 (hs.le ⟨single l 1, single_mem_toFamily (Finset.mem_range.2 hl), ?_⟩)
   exact (low _ (single_mem_toFamily (Finset.mem_range.2 hl))).symm
 
-private theorem reduction_baseChange {V : Type} [AddCommGroup V] [Module F V] {t : Set V} (ht : LinearIndepOn F id t)
+private theorem exists_linear_indep_on_span_eq {V : Type} [AddCommGroup V] [Module F V] {t : Set V} (ht : LinearIndepOn F id t)
     {S : Submodule F V} (h : t ⊆ S) : ∃ t', t ⊆ t' ∧ LinearIndepOn F id t' ∧ span F t' = S :=
   let ⟨t', h₁, h₂, h₃, h₄⟩ := exists_linearIndepOn_id_extension ht h
   ⟨t', h₂, h₄, le_antisymm (span_le.2 h₁) h₃⟩
 
 private theorem exists_independent_union_spanning {V : Type} [AddCommGroup V] [Module F V] (S S' : Submodule F V) :
     ∃ t t' : Set V, LinearIndepOn F id (t ∪ t') ∧ span F t = S ∧ span F t' = S' := by
-  obtain ⟨t₀, -, i₀, h₀⟩ := reduction_baseChange (S := S ⊓ S') (linearIndepOn_empty F id) (Set.empty_subset _)
-  obtain ⟨t, ht, i, h⟩ := reduction_baseChange i₀ (S := S) (subset_span.trans (h₀.le.trans inf_le_left))
-  obtain ⟨t', ht', i', h'⟩ := reduction_baseChange i₀ (S := S') (subset_span.trans (h₀.le.trans inf_le_right))
+  obtain ⟨t₀, -, i₀, h₀⟩ := exists_linear_indep_on_span_eq (S := S ⊓ S') (linearIndepOn_empty F id) (Set.empty_subset _)
+  obtain ⟨t, ht, i, h⟩ := exists_linear_indep_on_span_eq i₀ (S := S) (subset_span.trans (h₀.le.trans inf_le_left))
+  obtain ⟨t', ht', i', h'⟩ := exists_linear_indep_on_span_eq i₀ (S := S') (subset_span.trans (h₀.le.trans inf_le_right))
   refine ⟨t, t', ?_, h, h'⟩
   have e : t ∪ t' = t ∪ (t' \ t₀) := by grind
   rw [e]
@@ -168,7 +168,7 @@ theorem exists_common_coordinate_change {S S' : Submodule F (ℕ →₀ F)} (h :
       s' ⊆ Finset.range d ∧ S = (toFamily2 F s).map g.1.toLinearMap ∧ S' = (toFamily2 F s').map g.1.toLinearMap := by
   classical
   obtain ⟨t, t', ind, rfl, rfl⟩ := exists_independent_union_spanning S S'
-  obtain ⟨u, hu, hReductionAux, hReductionSpec⟩ := reduction_baseChange ind (S := toFamily2 F (Finset.range d))
+  obtain ⟨u, hu, hReductionAux, hReductionSpec⟩ := exists_linear_indep_on_span_eq ind (S := toFamily2 F (Finset.range d))
     (Set.union_subset (subset_span.trans h) (subset_span.trans h'))
   have : Finite ((fun l => single l (1 : F)) '' (Finset.range d : Set ℕ)) := Set.toFinite _
   have fin : Finite u := LinearIndependent.finite_of_le_span_finite _ hReductionAux _ (by

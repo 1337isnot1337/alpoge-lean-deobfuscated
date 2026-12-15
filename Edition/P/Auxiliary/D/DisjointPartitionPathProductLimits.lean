@@ -116,7 +116,7 @@ theorem eventually_nonempty_both_word_types (I I' : Finset BinaryIndex) :
     ∀ᶠ z in (levelUltrafilter : Filter (ℕ × TripleIndex)), Nonempty (CMFieldProperties2 I z.2.2.2) ∧ Nonempty (CMFieldProperties2 I' z.2.2.2) :=
   ((eventually_card_le_level_last I).mono fun _ => CMFieldProperties2.nonempty_of_card_le2).and ((eventually_card_le_level_last I').mono fun _ => CMFieldProperties2.nonempty_of_card_le2)
 
-theorem FinitePlace2.nonempty_disjoint_index_witness {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : FinitePlace2 F F' r₀) (hd : Disjoint I I') :
+theorem ComparisonData.nonempty_disjoint_index_witness {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : ComparisonData F F' r₀) (hd : Disjoint I I') :
     Nonempty (ProductExtension r₀ I I') := by
   obtain ⟨limitA, hA, hsA⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.hHomogeneous2 I
   obtain ⟨limitB, hB, hsB⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.hHomogeneous2 I'

@@ -38,8 +38,8 @@ def AllButFewNotDvd : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n 
   S.PrimeBlockPartition (2 * T) fun P => ¬ ((P : ℕ) : ℤ) ∣ u ∧ IsUnit (u : ZMod ((P : ℕ) ^ n))
 
 theorem all_but_few_mono : AllButFewMono := by
-  rintro A d n S m m' q q' ⟨B, hB, hq⟩ hm hqScale
-  exact ⟨B, hB.trans hm, fun P hP hBControl => hqScale P hP (hq P hP hBControl)⟩
+  rintro A d n S m m' q q' ⟨B, hB, hq⟩ hm hDivides
+  exact ⟨B, hB.trans hm, fun P hP hBControl => hDivides P hP (hq P hP hBControl)⟩
 
 theorem all_but_few_and : AllButFewAnd := by
   rintro A d n S m m' q q' ⟨B, hB, hq⟩ ⟨B', hB', hq'⟩
@@ -92,7 +92,7 @@ theorem all_but_few_of_weighted_sum : AllButFewOfWeightedSum := by
     fun P hP hBControl => not_lt.1 fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
 
 theorem all_but_few_not_dvd : AllButFewNotDvd := by
-  intro A d n S u T hu hTScale
+  intro A d n S u T hu hTProp
   refine ⟨S.primeDivisors.filter fun P => ((P : ℕ) : ℤ) ∣ u, ?_, fun P hP hBControl => ?_⟩
   · have hc : (S.primeDivisors.filter fun P : Nat.Primes => ((P : ℕ) : ℤ) ∣ u).card ≤
         u.natAbs.primeFactors.card := by
@@ -100,7 +100,7 @@ theorem all_but_few_not_dvd : AllButFewNotDvd := by
         fun _ _ _ _ h => Subtype.ext h
       exact Nat.mem_primeFactors.2 ⟨P.2, Int.natCast_dvd.1 (Finset.mem_filter.1 hP).2,
         Int.natAbs_ne_zero.2 hu⟩
-    exact (Nat.cast_le.2 hc).trans (AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.card_primeFactors_le hu hTScale)
+    exact (Nat.cast_le.2 hc).trans (AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.card_primeFactors_le hu hTProp)
   · have hnd : ¬ ((P : ℕ) : ℤ) ∣ u := fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)
     refine ⟨hnd, ?_⟩
     rw [ZMod.coe_int_isUnit_iff_isCoprime]

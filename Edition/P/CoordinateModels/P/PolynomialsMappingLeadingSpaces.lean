@@ -58,16 +58,16 @@ def polysMappingInto (t : WittPolynomials.CoordIndex dep → ℕ) (L : S.m.N.Sub
     exact (Sub.endoMap_smul_le _ _ _).trans hφ
 
 theorem prime_cast_pos : (0 : ℝ) < S.p := Nat.cast_pos.2 S.hp.out.pos
-theorem one_le_lam_pow (k : ℕ) : (1 : ℝ) ≤ (S.p : ℝ) ^ k := one_le_pow₀ (Nat.one_le_cast.2 S.hp.out.pos)
+theorem one_le_prime_pow (k : ℕ) : (1 : ℝ) ≤ (S.p : ℝ) ^ k := one_le_pow₀ (Nat.one_le_cast.2 S.hp.out.pos)
 theorem relative_gain_nonneg (d : WittPolynomials.CoordIndex dep → ℕ) (β : WittPolynomials.CoordIndex dep) : 0 ≤ S.relativeDimensionGain d β := by
   have := prime_cast_pos S
   unfold AffineWeightedSystem.relativeDimensionGain AuxiliaryEstimate.relativeDimensionGain
   positivity
 theorem relative_gain_add (d w : WittPolynomials.CoordIndex dep → ℕ) (β : WittPolynomials.CoordIndex dep) :
-    S.relativeDimensionGain (d + w) β = S.relativeDimensionGain d β + w β / (S.p : ℝ) ^ (S.hInvol + β.1.2) := by
+    S.relativeDimensionGain (d + w) β = S.relativeDimensionGain d β + w β / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) := by
   simp only [AffineWeightedSystem.relativeDimensionGain, AuxiliaryEstimate.relativeDimensionGain, Pi.add_apply, Nat.cast_add, add_div]
 theorem card_mul_delta_le_hundredth : Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ ≤ S.P.N / 100 := by
-  have := S.ok.epsilon_le_one_hundredth
+  have := S.ok.epsilon_le_one_div_hundred
   have := S.ok.ε_pos
   have := S.N_pos
   rw [S.ok.deltaEq]
@@ -77,7 +77,7 @@ variable {S} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ}
 theorem relative_gain_bounds_of_mem (h : S.GeneralPosition2 t C₀) {s : WittPolynomials.WittMultiIndex dep} {d : WittPolynomials.CoordIndex dep → ℕ} (hd : d ∈ S.degreeBlock (t + s)) (β : WittPolynomials.CoordIndex dep) :
     2 * S.P.Δ + s β / (S.p : ℝ) ^ β.1.2 ≤ S.relativeDimensionGain d β ∧ S.relativeDimensionGain d β ≤ 3 * S.P.Δ + 1 + s β / (S.p : ℝ) ^ β.1.2 := by
   have hd := S.mem_degreeBlock_iff_scaledDegree.1 hd β
-  have one : 1 / (S.p : ℝ) ^ β.1.2 ≤ 1 := div_le_one_of_le₀ (one_le_lam_pow S _) (pow_pos (prime_cast_pos S) _).le
+  have one : 1 / (S.p : ℝ) ^ β.1.2 ≤ 1 := div_le_one_of_le₀ (one_le_prime_pow S _) (pow_pos (prime_cast_pos S) _).le
   simp only [Pi.add_apply, Nat.cast_add, add_div] at hd
   constructor <;> linarith [h.low β, h.high β, hd.1, hd.2]
 
@@ -99,14 +99,14 @@ theorem map_vector_le_of_mem {Z : S.Ω.Sub Unit} {v : LayeredIndex S.p dep S.P.N
   intro x hx
   obtain ⟨g, hg, rfl⟩ := Sub.mem_vectorImage.1 hx
   refine ⟨Sub.mem_step_iff_fixed.2 fun a => (S.leadingCoefficientSpace t).1.smul_mem (v a) hg, hWitness ⟨_, hg, funext fun _ => ?_⟩⟩
-  simp [endMatrixAction_apply, AffineWeightedSystem.relationValue]
+  simp [endMatrixAction_apply, AffineWeightedSystem.monomialActionMatrix]
 
 theorem lift_le_lift_inf_sup (Y : S.Ω.Sub Unit) : S.m.lift Y ≤ S.m.lift (S.X.M S.P ⊓ Y ⊔ S.X.CoordPolynomial S.P) := by
   rw [← S.m.liftEq Y, inf_comm]
   exact S.m.mono (sup_le_sup_left S.baseKernel_le_exceptional _)
 
 theorem graded_piece_map_le {f : S.m.N.toSubmoduleModel.endomorphismAlgebra} (hf : f ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T
-    fun w => (S.p : ℝ) ≤ ∑ β, (w β : ℝ) / (S.p : ℝ) ^ (S.hInvol + β.1.2)) (U : S.m.N.Sub Unit) :
+    fun w => (S.p : ℝ) ≤ ∑ β, (w β : ℝ) / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2)) (U : S.m.N.Sub Unit) :
     U.mapEnd f ≤ S.m.lift (S.X.CoordPolynomial S.P) := by
   refine (Sub.map_end_mono f (le_top.trans S.m.a.G.sub_univ.ge)).trans ((S.graded_piece_shift_bound hf _).trans ?_)
   refine le_trans (S.m.a.G.sub_mono_on_support ?_) S.high_degrees_le_lift_exceptional
@@ -120,7 +120,7 @@ theorem graded_piece_map_le {f : S.m.N.toSubmoduleModel.endomorphismAlgebra} (hf
 
 theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPolynomials.CoordIndex dep → ℤ) (T : Finset ι) {θ : ℝ} {a : WittPolynomials.WittMultiIndex dep}
     (ha : WittPolynomials.dualIndexWeight S.p (WittPolynomials.indicatorWeight2 T) a ≤ θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) {J : S.m.N.toSubmoduleModel.endomorphismAlgebra}
-    (hIndexJ : J ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T fun w => ∀ β, w β ≤ 2 * S.p ^ (S.hInvol + β.1.2)) :
+    (hIndexJ : J ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T fun w => ∀ β, w β ≤ 2 * S.p ^ (S.linearSubstitution + β.1.2)) :
     (S.leadingCoefficientSpace t).mapEnd
         (WittPolynomials.val (dep := WittPolynomials.slotLengths dep) S.m.a.T (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2 S.p) z) * J * S.h.ϱ (MvPolynomial.monomial a 1)) ≤
       S.m.lift (S.X.Y z (ratIndicator (four_point_height_bound dep T)) 0 ((four_point_height_bound dep T).card * S.P.A - θ)) := by
@@ -131,7 +131,7 @@ theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPol
   refine S.m.move z _ _ _ ?_
   have hSumEstimate4 : ∀ β ∈ four_point_height_bound dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
       S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d + w) β := fun β _ => by
-    have two : w β / (S.p : ℝ) ^ (S.hInvol + β.1.2) ≤ 2 :=
+    have two : w β / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 :=
       (div_le_iff₀ (pow_pos (prime_cast_pos S) _)).2 (by exact_mod_cast hw β)
     linarith [relative_gain_add S d w β, (relative_gain_bounds_of_mem h hd β).2]
   refine le_trans ?_ (Finset.sum_le_sum hSumEstimate4)

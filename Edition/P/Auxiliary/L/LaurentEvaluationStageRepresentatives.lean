@@ -124,7 +124,7 @@ theorem laurentRepresentative_boundedBelow : h.laurentRepresentative.BoundedBelo
 theorem volume_le_image_dim_log_add_cost {d : DegreeTheory A} (R : (rankStructure d σ).Real) {μ : ℝ}
     (hμ : Tendsto (fun J => (z J).mean2 * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 μ)) :
     R.C.toMeasuredLattice.volume3 (R.U h.laurentRepresentative) ≤ μ := by
-  obtain ⟨C, hC, hTower⟩ := d.degree_tower_le
+  obtain ⟨C, hC, hCBound⟩ := d.degree_tower_le
   have err : Tendsto (fun J => C * (r J : ℝ) ^ 2 * Real.log (2 * r J) / σ.u J) σ.𝒰 (𝓝 0) := by
     refine ((h.hScale11.const_mul2 c).mono h.range).tendsto_div_scale_of_sizeLogCost_bound (C := C) (.of_forall fun J => le_of_eq ?_)
     rw [show C * (r J : ℝ) ^ 2 * Real.log (2 * r J) = C * (r J * sizeLogCost (r J)) by rw [sizeLogCost]; ring]
@@ -133,7 +133,7 @@ theorem volume_le_image_dim_log_add_cost {d : DegreeTheory A} (R : (rankStructur
   filter_upwards [σ.eventually_pos_scale] with J hu
   rw [← add_div]
   gcongr
-  exact hTower _ _ _ (h.fin J) (h.int J) (h.one_le J)
+  exact hCBound _ _ _ (h.fin J) (h.int J) (h.one_le J)
 end LaurentStageData
 
 end StageRepresentative

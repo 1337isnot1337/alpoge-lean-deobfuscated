@@ -53,7 +53,7 @@ theorem cauchySeq_midpoints {x y m : ℕ → X} {a b : X} (hx : Tendsto x atTop 
     Real.sqrt_zero] at hlim
   refine squeeze_zero (fun _ => dist_nonneg) (fun n => Real.le_sqrt_of_sq_le ?_) hlim
   have h₁ : dist (m n.1) (x n.2) ≤ dist (x n.1) (y n.1) / 2 + dist (x n.1) (x n.2) := by
-    linarith [(hm n.1).left_le_merge_shift half_mem_Icc, dist_triangle_left (m n.1) (x n.2) (x n.1)]
+    linarith [(hm n.1).dist_left_le half_mem_Icc, dist_triangle_left (m n.1) (x n.2) (x n.1)]
   have h₂ : dist (m n.1) (y n.2) ≤ dist (x n.1) (y n.1) / 2 + dist (y n.1) (y n.2) := by
     linarith [(hm n.1).dist_right_le half_mem_Icc, dist_triangle (m n.1) (y n.1) (y n.2)]
   simp only [Function.comp]

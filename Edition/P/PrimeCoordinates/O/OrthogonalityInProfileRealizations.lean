@@ -39,7 +39,7 @@ theorem gram_f_f_eq_zero_of_ne (h : Compatible3 X Y) {i j : ℕ} (hij : i ≠ j)
   have h₁ := (isOpposite_f_h Y j).inner_opposite_eq_neg (cancelsAt_f_of_compatible2 h j i)
   rw [inner_comm, gram_h_f_eq_zero_of_ne h.symm hij.symm] at h₁
   exact neg_eq_zero.1 h₁.symm
-theorem f_box_h_eq_of_sumCertificate (hC : SumCertificate A D C) (hT : SumCertificate A' D T) (i : ℕ) :
+theorem f_box_h_eq_of_sumCertificate (hC : IsCompatibleDecomposition A D C) (hT : IsCompatibleDecomposition A' D T) (i : ℕ) :
     C.f i ⊞₂ T.h i = A.f i ⊞₂ A'.h i := by
   have o := isOpposite_f_h D i
   have hDiagonalCompat := cancelsAt_f_of_compatible2 hC.1 i i
@@ -47,7 +47,7 @@ theorem f_box_h_eq_of_sumCertificate (hC : SumCertificate A D C) (hT : SumCertif
   rw [f, EquivariantFiltrationPair.h, hC.F (e_ne_zero2 i), hT.H (admissible_coordForm i),
     ← o.symm.box_assoc_of_compatible (o.compatible_box hDiagonalCompat o.compatible_left).symm hDiagonalCancellation.symm, box_comm _ (A'.h i), ← o.box_assoc_of_compatible hDiagonalCancellation hDiagonalCompat,
     o.box_opposite_cancel (o.compatible_box hDiagonalCancellation hDiagonalCompat), box_comm]
-theorem sumCertificate_transfer (h : SumCertificate X Y C) (i : EquivariantEmbedding a b) : SumCertificate (X.transfer3 i) (Y.transfer3 i) (C.transfer3 i) :=
+theorem sumCertificate_transfer (h : IsCompatibleDecomposition X Y C) (i : EquivariantEmbedding a b) : IsCompatibleDecomposition (X.transfer3 i) (Y.transfer3 i) (C.transfer3 i) :=
   ⟨(transfer_compatible_iff i).2 h.1, (congrArg i.toFiltration3 h.2.1).trans (isoTransfer_add _ _ _ _),
     (congrArg i.toFiltration3 h.2.2).trans (isoTransfer_add _ _ _ _)⟩
 theorem transfer_filtrations (X : EquivariantFiltrationPair a) (i : EquivariantEmbedding a b) : (X.transfer3 i).V = i.toFiltration3 X.V ∧ (X.transfer3 i).V' = i.toFiltration3 X.V' :=

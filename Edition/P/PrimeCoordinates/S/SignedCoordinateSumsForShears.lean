@@ -59,7 +59,7 @@ theorem supportedOn_initial_of_adapted (hg : finitaryLinearGroup.Support2 g d) {
 
 def IsFiberStable (W : ResidueClosureModel p) (ι : ℕ ↪ ℕ) (g : LinearGroup p j) : Set W.M.F :=
   {z | ∀ l, MetricCone.Orthogonal2 ((coordinateExpansion ι g l).top W) ((coordinateExpansion ι g l).neg2 W) z}
-theorem fixedPolar_isCone : TangentRealization (IsFiberStable W ι g) :=
+theorem fixedPolar_isCone : IsBoxCone (IsFiberStable W ι g) :=
   ⟨fun _ => compatible_zero _ _, fun c _ h l => (h l).smul c, fun _ hx _ hy l => (hx l).box (SignedDigitExpansion.of_equiv2 _) (hy l)⟩
 
 theorem smul_partition_index_of_renaming {a : RenamingGroup} {I : Finset CoordSlot} (h : Renaming a.1 I) :

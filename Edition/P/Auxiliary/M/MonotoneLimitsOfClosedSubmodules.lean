@@ -16,7 +16,7 @@ namespace AuxiliaryTheory.ClosedSubmoduleTheory
 open Closed2
 variable {T : Closed2} {ι : Type} [Fintype ι] {S U X Y : T.Sub ι} {A B : ℕ → T.Sub ι}
 
-theorem le_of_tendsto_rel_zero (h : Tendsto (fun n => T.rel (A n) (B n)) atTop (𝓝 0)) (hX : ∀ n, X ≤ A n)
+theorem le_of_rel_tendsto_zero (h : Tendsto (fun n => T.rel (A n) (B n)) atTop (𝓝 0)) (hX : ∀ n, X ≤ A n)
     (hY : ∀ n, B n ≤ Y) : X ≤ Y :=
   T.strict <| le_zero_iff.1 <| ge_of_tendsto' h fun n =>
     (T.toMeasuredSystem.rel_mono_left (hX n) Y).trans (T.toMeasuredSystem.rel_anti_right _ (hY n))
@@ -50,8 +50,8 @@ theorem exists_closed_limit_of_antitone (hA : ∀ k, A k ∈ T.C ι) (anti : Ant
     (fun k => lowSup_mem n (hA k)) (fun k k' h => joinShiftedUnit_mono n (anti h)) (rel_shifted_unit_ne_top n (hA 0))
     fun k => T.toMeasuredSystem.rel_anti_right _ (shifted_unit_le_joinShiftedUnit n _)
   obtain ⟨S, hS, e⟩ := T.limit B mem fun n => le_antisymm
-    (le_of_tendsto_rel_zero (tendsto_rel_sup_zero (lim (n + 1)) _) (fun k => (le n k).trans (joinShiftedUnit_succ_sup_unit n _).ge) fun _ => le_rfl)
-    (le_of_tendsto_rel_zero (lim n) (fun k => (sup_le_sup_right (le (n + 1) k) _).trans (joinShiftedUnit_succ_sup_unit n _).le)
+    (le_of_rel_tendsto_zero (tendsto_rel_sup_zero (lim (n + 1)) _) (fun k => (le n k).trans (joinShiftedUnit_succ_sup_unit n _).ge) fun _ => le_rfl)
+    (le_of_rel_tendsto_zero (lim n) (fun k => (sup_le_sup_right (le (n + 1) k) _).trans (joinShiftedUnit_succ_sup_unit n _).le)
       fun _ => le_rfl)
   refine ⟨S, hS, fun n => ?_⟩
   rw [show T.joinShiftedUnit n S = B n from e n]
@@ -65,9 +65,9 @@ theorem exists_closed_limit_of_monotone (hA : ∀ k, A k ∈ T.C ι) (mono : Mon
     fun k => (T.toMeasuredSystem.rel_mono_left (joinShiftedUnit_mono n (hAU k)) _).trans
       (T.toMeasuredSystem.rel_anti_right _ (shifted_unit_le_joinShiftedUnit n _))
   obtain ⟨S, hS, e⟩ := T.limit B mem fun n => le_antisymm
-    (le_of_tendsto_rel_zero (lim n) (fun _ => le_rfl)
+    (le_of_rel_tendsto_zero (lim n) (fun _ => le_rfl)
       fun k => (joinShiftedUnit_succ_sup_unit n _).ge.trans (sup_le_sup_right (le (n + 1) k) _))
-    (le_of_tendsto_rel_zero (tendsto_rel_sup_zero (lim (n + 1)) _) (fun _ => le_rfl) fun k => (joinShiftedUnit_succ_sup_unit n _).le.trans (le n k))
+    (le_of_rel_tendsto_zero (tendsto_rel_sup_zero (lim (n + 1)) _) (fun _ => le_rfl) fun k => (joinShiftedUnit_succ_sup_unit n _).le.trans (le n k))
   refine ⟨S, hS, fun n => ?_⟩
   rw [show T.joinShiftedUnit n S = B n from e n]
   exact ⟨le n, lim n⟩
@@ -91,7 +91,7 @@ theorem exists_closedGLB_of_antitone {A : ℝ → T.Sub ι} (hA : ∀ t, A t ∈
   refine ⟨S, ⟨hS, Set.forall_mem_range.2 fun t => le_of_le_joinShiftedUnit hS (hA t) fun n => ?_,
     fun B hB le => le_of_le_joinShiftedUnit hB hS fun n => ?_⟩, fun φ => ?_⟩
   · exact (height_le_append_identity n S).trans (((h n).1 ⌈t⌉₊).trans (joinShiftedUnit_mono n (anti (Nat.le_ceil t))))
-  · exact le_of_tendsto_rel_zero (h n).2 (fun k => (le _ ⟨k, rfl⟩).trans (height_le_append_identity n _)) fun _ => le_rfl
+  · exact le_of_rel_tendsto_zero (h n).2 (fun k => (le _ ⟨k, rfl⟩).trans (height_le_append_identity n _)) fun _ => le_rfl
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       ((h ⌈φ⌉₊).2.comp tendsto_nat_floor_atTop) (.of_forall fun _ => zero_le) ?_
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
@@ -106,7 +106,7 @@ theorem exists_closedLUB_of_monotone {A : ℝ≥0 → T.Sub ι} (hA : ∀ t, A t
   refine ⟨S, ⟨hS, Set.forall_mem_range.2 fun t => le_of_le_joinShiftedUnit (hA t) hS fun n => ?_,
     fun B hB le => le_of_le_joinShiftedUnit hS hB fun n => ?_⟩, fun φ => ?_⟩
   · exact ((mono (Nat.le_ceil t)).trans (height_le_append_identity n _)).trans ((h n).1 ⌈t⌉₊)
-  · exact le_of_tendsto_rel_zero (h n).2 (fun _ => height_le_append_identity n S) fun k => joinShiftedUnit_mono n (le _ ⟨k, rfl⟩)
+  · exact le_of_rel_tendsto_zero (h n).2 (fun _ => height_le_append_identity n S) fun k => joinShiftedUnit_mono n (le _ ⟨k, rfl⟩)
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       ((h ⌈φ⌉₊).2.comp tendsto_nat_floor_atTop) (fun _ => zero_le) fun t => ?_
     exact (T.toMeasuredSystem.rel_mono_left (height_le_append_identity _ S) _).trans (T.toMeasuredSystem.rel_anti_right _
@@ -120,6 +120,6 @@ theorem mem_lattice_of_rel_unit_ne_top (hS : S ∈ T.C ι) (h : T.rel (T.o.pow �
     (fun n n' hn => joinShiftedUnit_antitone (Nat.cast_le.2 hn) S) (ENNReal.add_ne_top.2 ⟨(T.fin _ (lowSup_mem (0 : ℕ) hS)).1, h⟩)
     fun n => (T.rel_triangle _ (T.o.pow ι) _).trans
       (add_le_add_right (T.toMeasuredSystem.rel_anti_right _ (height_le_append_identity n S)) _)
-  rwa [le_antisymm (le_of_tendsto_rel_zero lim (fun n => height_le_append_identity n S) fun _ => le_rfl) (le_of_le_joinShiftedUnit (T.baseLe ι hB) hS le)]
+  rwa [le_antisymm (le_of_rel_tendsto_zero lim (fun n => height_le_append_identity n S) fun _ => le_rfl) (le_of_le_joinShiftedUnit (T.baseLe ι hB) hS le)]
 
 end AuxiliaryTheory.ClosedSubmoduleTheory

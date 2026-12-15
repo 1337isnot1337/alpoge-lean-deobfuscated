@@ -28,7 +28,7 @@ include h
 
 theorem topPath : P 0 := by simpa using h.smul 0 1 (CountablyValued.const 1) h.one
 
-theorem box_complement_and_gram_zero (hE : MeasurableSet E) (pE : P (E.indicator 1)) : P (Eᶜ.indicator 1) := by
+theorem indicator_compl2 (hE : MeasurableSet E) (pE : P (E.indicator 1)) : P (Eᶜ.indicator 1) := by
   have simp := CountablyValued.indicator3 (K := K) hE
   have := h.add _ _ (CountablyValued.const 1) (simp.map ((-1 : K) • ·)) h.one (h.smul (-1) _ simp pE)
   rwa [Set.indicator_compl, sub_eq_add_neg, ← neg_one_smul K]
@@ -41,7 +41,7 @@ theorem inter2 (hE : MeasurableSet E) (hF : MeasurableSet F) (pE : P (E.indicato
 theorem union2 (hE : MeasurableSet E) (hF : MeasurableSet F) (pE : P (E.indicator 1)) (hIndicatorF : P (F.indicator 1)) :
     P ((E ∪ F).indicator 1) := by
   rw [← compl_compl (E ∪ F), Set.compl_union]
-  exact h.box_complement_and_gram_zero (hE.compl.inter hF.compl) (h.inter2 hE.compl hF.compl (h.box_complement_and_gram_zero hE pE) (h.box_complement_and_gram_zero hF hIndicatorF))
+  exact h.indicator_compl2 (hE.compl.inter hF.compl) (h.inter2 hE.compl hF.compl (h.indicator_compl2 hE pE) (h.indicator_compl2 hF hIndicatorF))
 
 theorem indicator_iUnion {E : ℕ → Set X} (hE : ∀ n, MeasurableSet (E n)) (pE : ∀ n, P ((E n).indicator 1)) :
     P ((⋃ n, E n).indicator 1) := by
@@ -65,7 +65,7 @@ theorem indicator3 {𝒢 : Set (Set X)} (gen : measurableSpace2 = .generateFrom 
   induction E, hE using MeasurableSpace.generateFrom_induction with
   | hC E hE _ => exact basic E hE
   | empty => simpa [Pi.zero_def] using h.topPath
-  | compl E hE ih => exact h.box_complement_and_gram_zero (measurable_coe_real hE) ih
+  | compl E hE ih => exact h.indicator_compl2 (measurable_coe_real hE) ih
   | iUnion E hE ih => exact h.indicator_iUnion (fun n => measurable_coe_real (hE n)) ih
 
 theorem finite_pairs (ind : ∀ E, MeasurableSet E → P (E.indicator 1)) {f : X → K} (hf : CountablyValued f) (s : Finset K) :
@@ -95,7 +95,7 @@ theorem Closed2.all_of_dense_Ici {P : (ℝ → K) → Prop} (h : Closed2 P) {D :
   refine h.all (BorelSpace.measurable_eq.trans hD.borel_eq_generateFrom_Ico_mem) ?_ hf
   rintro _ ⟨a, ha, b, hb, -, rfl⟩
   rw [← Set.Ici_inter_Iio, ← Set.compl_Ici]
-  exact h.inter2 measurableSet_Ici measurableSet_Ici.compl (basic a ha) (h.box_complement_and_gram_zero measurableSet_Ici (basic b hb))
+  exact h.inter2 measurableSet_Ici measurableSet_Ici.compl (basic a ha) (h.indicator_compl2 measurableSet_Ici (basic b hb))
 
 theorem rank_sub_tendsto_of_eventually_eq {M : FiniteRankModel.{0} K} (C : MeasureLattice X (M.Sub Unit)) {f : X → K} {g : ℕ → X → K} (hf : CountablyValued f)
     (hg : ∀ n, CountablyValued (g n)) (lim : ∀ x, ∀ᶠ n in atTop, g n x = f x) :

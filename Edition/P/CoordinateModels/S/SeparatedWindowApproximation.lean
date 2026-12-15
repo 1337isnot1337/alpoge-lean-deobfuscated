@@ -27,17 +27,17 @@ theorem logMeasure_compl_Ico_eq_zero : logMeasure p (Set.Ico 1 (p : ℝ))ᶜ = 0
 theorem ae_not_mem_countable {s : Set ℝ} (hs : s.Countable) : ∀ᵐ μ ∂logMeasure p, μ ∉ s :=
   (withDensity_absolutelyContinuous _ _).ae_le (hs.ae_notMem _)
 
-theorem lower_scale_lt_upper_scale (hη : 0 < η) (hl : 0 < l) : lo η l < hi2 η l := by
-  rw [lo, hi2]
+theorem lo_lt_hi2 (hη : 0 < η) (hl : 0 < l) : lo η l < upperWindow η l := by
+  rw [lo, upperWindow]
   nlinarith
 theorem window_bounds_of_subset (hη : 0 < η) (hl : 0 < l) (h : joinShiftedUnit η l ⊆ Set.Ioo 2 (p / 2 : ℝ)) :
-    2 ≤ lo η l ∧ hi2 η l ≤ p / 2 := (Set.Ioo_subset_Ioo_iff (lower_scale_lt_upper_scale hη hl)).1 h
-theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (hHalf : η < 1 / 4) (hl : 0 < l) (h : 2 ≤ lo η l ∧ hi2 η l ≤ p / 2) :
+    2 ≤ lo η l ∧ upperWindow η l ≤ p / 2 := (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 hη hl)).1 h
+theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (hHalf : η < 1 / 4) (hl : 0 < l) (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) :
     Orthogonal2 p η l := by
-  rw [lo, hi2] at h
+  rw [lo, upperWindow] at h
   exact ⟨hp, hη, hHalf, by nlinarith [h.1], by nlinarith [h.2]⟩
 
-theorem window_sum_apply_of_mem {Λ : Finset ℝ} (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → hi2 η l ≤ lo η l') (c : ℝ → ℝ≥0)
+theorem window_sum_apply_of_mem {Λ : Finset ℝ} (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') (c : ℝ → ℝ≥0)
     (hl : l ∈ Λ) (hμ : μ ∈ joinShiftedUnit η l) : (∑ l ∈ Λ, c l • windowIndicator η l) μ = c l := by
   rw [Finset.sum_apply, Finset.sum_eq_single_of_mem l hl fun l' hl' e => by
     simp [windowIndicator, Set.indicator_of_notMem fun hμ' => e (DigitCombination.window_eq_of_mem_both hd hl' hl hμ' hμ)]]
@@ -50,12 +50,12 @@ theorem window_sum_apply_of_not_mem {Λ : Finset ℝ} (c : ℝ → ℝ≥0) (hμ
 def discriminant_estimates_le_bound (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_const_of_sq_eq η - 1)⌉₊
 open Classical in
 def gradedFamily (p : ℕ) (U : Set ℝ) (η : ℝ) : Finset ℝ :=
-  ((Finset.range (discriminant_estimates_le_bound p η)).image (centre2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
+  ((Finset.range (discriminant_estimates_le_bound p η)).image (gridPoint2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
 def exists_power_series_correction (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 := ∑ l ∈ gradedFamily p U η, g (lo η l) • windowIndicator η l
 
 theorem window_subset_of_mem_centers (hl : l ∈ gradedFamily p U η) : joinShiftedUnit η l ⊆ U := by
   classical exact (Finset.mem_filter.1 hl).2
-theorem exists_equidistant_center (hl : l ∈ gradedFamily p U η) : ∃ k, centre2 1 η 2 k = l := by
+theorem exists_grid_index_of_mem (hl : l ∈ gradedFamily p U η) : ∃ k, gridPoint2 1 η 2 k = l := by
   classical
   obtain ⟨k, -, e⟩ := Finset.mem_image.1 (Finset.mem_filter.1 hl).1
   exact ⟨k, e⟩
@@ -67,17 +67,17 @@ variable (hη : 0 < η) (hHalf : η < 1 / 4)
 include hη hHalf
 
 theorem interior_center_pos (hl : l ∈ gradedFamily p U η) : 0 < l := by
-  obtain ⟨k, rfl⟩ := exists_equidistant_center hl
+  obtain ⟨k, rfl⟩ := exists_grid_index_of_mem hl
   have := one_pos.trans (ratio_bounds hη hHalf).1
   exact div_pos (by positivity) (by linarith)
-theorem interior_windows_separated : ∀ l ∈ gradedFamily p U η, ∀ l' ∈ gradedFamily p U η, l < l' → hi2 η l ≤ lo η l' := by
+theorem interior_windows_separated : ∀ l ∈ gradedFamily p U η, ∀ l' ∈ gradedFamily p U η, l < l' → upperWindow η l ≤ lo η l' := by
   intro l hl l' hl' h
-  obtain ⟨k, rfl⟩ := exists_equidistant_center hl
-  obtain ⟨k', rfl⟩ := exists_equidistant_center hl'
+  obtain ⟨k, rfl⟩ := exists_grid_index_of_mem hl
+  obtain ⟨k', rfl⟩ := exists_grid_index_of_mem hl'
   rw [upper_centre, lo_centre hHalf]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (ratio_bounds hη hHalf).1.le
     ((centre_strict_mono (by norm_num) hη hHalf two_pos).lt_iff_lt.1 h)) (by norm_num)
-theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) : DigitCombination.DyadicPortRouting p η (gradedFamily p U η) :=
+theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) : DigitCombination.SeparatedWindows p η (gradedFamily p U η) :=
   ⟨fun _ hl => window_parameters_of_bounds hp hη hHalf (interior_center_pos hη hHalf hl)
     (window_bounds_of_subset hη (interior_center_pos hη hHalf hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη hHalf⟩
 
@@ -93,10 +93,10 @@ theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (of
   obtain ⟨r₁, r₂, -⟩ := ratio_bounds hη hHalf
   obtain ⟨k, low, high⟩ := exists_nat_pow_near (x := μ / 2) (by linarith [hμ.1]) r₁
   have pos : 0 < ratio_const_of_sq_eq η ^ k := by positivity
-  have hLoEq : lo η (centre2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ k := by rw [lo_centre hHalf, one_mul]
-  have hHiEq : hi2 η (centre2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ (k + 1) := by rw [upper_centre, one_mul]
-  have mem : μ ∈ joinShiftedUnit η (centre2 1 η 2 k) := by
-    rw [joinShiftedUnit, hLoEq, hHiEq]
+  have hLoCentre : lo η (gridPoint2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ k := by rw [lo_centre hHalf, one_mul]
+  have hNextCentre : upperWindow η (gridPoint2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ (k + 1) := by rw [upper_centre, one_mul]
+  have mem : μ ∈ joinShiftedUnit η (gridPoint2 1 η 2 k) := by
+    rw [joinShiftedUnit, hLoCentre, hNextCentre]
     exact ⟨lt_of_le_of_ne (by linarith) (off k).symm, by linarith⟩
   have short : 2 * ratio_const_of_sq_eq η ^ (k + 1) - 2 * ratio_const_of_sq_eq η ^ k ≤ η * μ := by
     rw [pow_succ]
@@ -104,13 +104,13 @@ theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (of
   have lt : k < discriminant_estimates_le_bound p η := by
     refine (pow_lt_pow_iff_right₀ r₁).1 (lt_of_lt_of_le ?_ (le_ratio_pow_window_count hη hHalf))
     linarith [hμ.1, hμ.2]
-  have sub : joinShiftedUnit η (centre2 1 η 2 k) ⊆ U := fun x hx => ball (by
-    rw [joinShiftedUnit, hLoEq, hHiEq] at hx
+  have sub : joinShiftedUnit η (gridPoint2 1 η 2 k) ⊆ U := fun x hx => ball (by
+    rw [joinShiftedUnit, hLoCentre, hNextCentre] at hx
     rw [Metric.mem_closedBall, Real.dist_eq, abs_le]
     constructor <;> linarith [hx.1, hx.2])
   refine ⟨_, ?_, window_sum_apply_of_mem (interior_windows_separated hη hHalf) _
     (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ (Finset.mem_range.2 lt), sub⟩) mem⟩
-  rw [hLoEq, Real.dist_eq, abs_le]
+  rw [hLoCentre, Real.dist_eq, abs_le]
   constructor <;> nlinarith [hμ.1]
 
 theorem combined_span_mono (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) {C : ℝ≥0} (hC : ∀ x ∈ Set.Ico (1 : ℝ) p, g x ≤ C) (μ : ℝ) :
@@ -133,7 +133,7 @@ theorem tendsto_mesh_zero : Tendsto clippedFloor atTop (𝓝 0) := by
   have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).div_const 5
   rwa [zero_div] at this
 
-theorem tendsto_parameter_path_pair (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) (hg : Continuous g)
+theorem tendsto_indicator_of_off_grid (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) (hg : Continuous g)
     (off : ∀ n k : ℕ, μ ≠ 2 * ratio_const_of_sq_eq (clippedFloor n) ^ k) :
     Tendsto (fun n => exists_power_series_correction p U (clippedFloor n) g μ) atTop (𝓝 (U.indicator g μ)) := by
   by_cases hμ : μ ∈ U
@@ -170,16 +170,16 @@ theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p /
     refine sq_le_sq' ?_ ?_ <;> linarith [(U.indicator g μ).coe_nonneg, (exists_power_series_correction p U (clippedFloor n) g μ).coe_nonneg]
   · filter_upwards [ae_not_mem_countable (p := p)
       (Set.countable_range fun q : ℕ × ℕ => 2 * ratio_const_of_sq_eq (clippedFloor q.1) ^ q.2)] with μ hμ
-    have := NNReal.tendsto_coe.2 (tendsto_parameter_path_pair hU hU' hg fun n k e => hμ ⟨(n, k), e.symm⟩)
+    have := NNReal.tendsto_coe.2 (tendsto_indicator_of_off_grid hU hU' hg fun n k e => hμ ⟨(n, k), e.symm⟩)
     simpa using (this.const_sub ((U.indicator g μ : ℝ≥0) : ℝ)).pow 2
 
 theorem exists_cellDecomposition (hp : 7 ≤ p) (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) (hg : Continuous g)
     (hg' : isAdmissibleWeight p g) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (η : ℝ) (Λ : Finset ℝ), η < ε ∧ DigitCombination.DyadicPortRouting p η Λ ∧ (∀ l ∈ Λ, joinShiftedUnit η l ⊆ U) ∧
+    ∃ (η : ℝ) (Λ : Finset ℝ), η < ε ∧ DigitCombination.SeparatedWindows p η Λ ∧ (∀ l ∈ Λ, joinShiftedUnit η l ⊆ U) ∧
       ∫ μ, ((U.indicator g μ : ℝ≥0) - (∑ l ∈ Λ, g (lo η l) • windowIndicator η l) μ : ℝ) ^ 2 ∂logMeasure p < ε := by
-  obtain ⟨n, agreeOn, close⟩ := ((tendsto_mesh_zero.eventually_lt_const hε).and
+  obtain ⟨n, hnLtEps, close⟩ := ((tendsto_mesh_zero.eventually_lt_const hε).and
     ((tendsto_scaled_step_integral hU hU' hg hg').eventually_lt_const hε)).exists
-  exact ⟨clippedFloor n, gradedFamily p U (clippedFloor n), agreeOn, interior_windows_admissible (mesh_pos n) (mesh_lt_quarter n) hp hU',
+  exact ⟨clippedFloor n, gradedFamily p U (clippedFloor n), hnLtEps, interior_windows_admissible (mesh_pos n) (mesh_lt_quarter n) hp hU',
     fun _ => window_subset_of_mem_centers, close⟩
 
 end AuxiliaryTheory.CoordinateModels.ProjectionDecomposition

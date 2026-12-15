@@ -57,7 +57,7 @@ structure IntegralCoordinateData (F : Type) [Field F] [NumberField F] (d : ℕ) 
     ∀ x a, ArithmeticCore.integerLogHeight (co x a) ≤ Real.log (max 1 (house (x : F))) + coordinateHeightFactor d *
         ArithmeticCore.HeightElimination.lD2 F
 
-def homogenizeWith {R σ : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) :
+def homogenizeAt {R σ : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) :
     MvPolynomial σ R :=
   ∑ m ∈ P.support, monomial m (P.coeff m * Δ ^ (e - m.sum fun _ t => t))
 

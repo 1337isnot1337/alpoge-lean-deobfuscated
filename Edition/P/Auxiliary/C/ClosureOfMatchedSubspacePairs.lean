@@ -39,7 +39,7 @@ private theorem continuous_inf_comap : Continuous fun p : M.toSubmoduleModel.Sub
   continuous_of_rel_le_add fun _ _ _ _ => (M.rel_inf_le_add _ _ _ _).trans (add_le_add le_rfl (M.rel_comap_le t _ _))
 end ops
 
-private theorem mem_closure_of_isLUB_below {A : ρ.Sub ι} {A' : ρ'.Sub ι} (h : CorrespondingSubmodules ρ ρ' b₀ ι A A') :
+private theorem mem_closure_of_compatible {A : ρ.Sub ι} {A' : ρ'.Sub ι} (h : CorrespondingSubmodules ρ ρ' b₀ ι A A') :
     (A, A') ∈ closure (matchedPairs ρ ρ' b₀ ι) := by
   induction h with
   | basic a b q p m => exact subset_closure (MatchedGenerated.mk (.mk a b q p) m)
@@ -70,7 +70,7 @@ theorem rel_eq_mul_of_norm_eq_mul {c : ℝ≥0} (hN : ∀ {ι κ : Type} [Fintyp
         (continuous_rel.comp (continuous_fst.fst.prodMk continuous_snd.fst)))
   have mem : ((A, A'), (B, B')) ∈ closure (matchedPairs ρ ρ' b₀ ι ×ˢ matchedPairs ρ ρ' b₀ ι) := by
     rw [closure_prod_eq]
-    exact ⟨mem_closure_of_isLUB_below hA, mem_closure_of_isLUB_below hB⟩
+    exact ⟨mem_closure_of_compatible hA, mem_closure_of_compatible hB⟩
   exact closed.closure_subset_iff.2 (fun _ h => MatchedGenerated.rel_eq_of_mem_graphClosure hN h.1 h.2) mem
 
 end AuxiliaryTheory.PlanarValuation.NormRealization

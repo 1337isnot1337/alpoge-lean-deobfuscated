@@ -83,10 +83,10 @@ theorem AsympRestricts.of_double_exp_approx (hT : Integral T)
     AsympRestricts O S T := by
   intro η hη
   set η' := η / (2 * Fintype.card V + 3) with hHalf
-  have hEtaPos4 : 0 < η' := by positivity
-  refine ((GrowthClass.HoldsAbove.scale_same_index (h η' hEtaPos4) one_le_two).conj2 (O.holdsAbove_const_le ((9 + 4 / η' ^ 2) / η'))).mono ?_
-  rintro C hC n ⟨⟨hnLarge, h⟩, hn⟩ θ
-  obtain ⟨a, ha, hSumLe⟩ := exists_pow_two_decay_bound hEtaPos4 hC (by linarith) hn
+  have hEtaPrimePos : 0 < η' := by positivity
+  refine ((GrowthClass.HoldsAbove.scale_same_index (h η' hEtaPrimePos) one_le_two).conj2 (O.holdsAbove_const_le ((9 + 4 / η' ^ 2) / η'))).mono ?_
+  rintro C hC n ⟨⟨hNLower, h⟩, hn⟩ θ
+  obtain ⟨a, ha, hPowDecay⟩ := exists_pow_two_decay_bound hEtaPrimePos hC (by linarith) hn
   obtain ⟨J, hIndexJ, hA⟩ := (h θ).exists_signed_dyadic_approx (hT.scale2 n) a
   refine ⟨J, hIndexJ.trans ?_, hA.mono ?_⟩
   · calc _ ≤ Real.exp (η' * n) * Real.exp (2 * (η' * n)) ^ (Fintype.card V + 1) := by gcongr
@@ -98,7 +98,7 @@ theorem AsympRestricts.of_double_exp_approx (hT : Integral T)
         ring
   · have h1 : 1 ≤ C * n := one_le_mul_of_one_le_of_one_le hC (by linarith)
     rw [neg_mul, neg_mul]
-    exact (add_le_add le_rfl hSumLe).trans (exp_neg_add_exp_neg_le (by linarith) le_rfl)
+    exact (add_le_add le_rfl hPowDecay).trans (exp_neg_add_exp_neg_le (by linarith) le_rfl)
 
 theorem AsympRestricts.of_exp_approx (hT : Integral T) (r : ℝ)
     (h : ∀ η : ℝ, 0 < η → O.HoldsAbove fun C n => ∀ θ : ℝ,

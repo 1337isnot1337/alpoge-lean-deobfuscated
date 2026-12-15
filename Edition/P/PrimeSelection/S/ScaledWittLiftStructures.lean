@@ -19,7 +19,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights IntervalDimensionModel GradedWittRepresentation GeometricPoint2 Orthogonal2 curveParamPoint coordLevel four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights IntervalDimensionModel GradedWittRepresentation GeometricPoint2 Orthogonal2 evaluate2 coordLevel four_point_height_bound)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial integerWittPoint dualIndexWeight WittDualityData weightBelow translatedWeightAbove indicatorWeight2)
 
 section Blocks
@@ -43,7 +43,7 @@ structure ApproxGradedLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c :
   blockOfSubmodules : ∀ S, w.G.weightedCoeffBound S → a.G.weightedCoeffBound (lift S)
   le_lift : ∀ d, a.G.sub2 {d} ≤ lift (w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β + s ∧ d β ≤ h β * p ^ j β + s})
   lift_le : ∀ H, lift (w.G.sub2 H) ≤ a.G.sub2 {d | ∃ h ∈ H, ∀ β, h β * p ^ j β ≤ d β + s ∧ d β ≤ h β * p ^ j β + s}
-  move : ∀ ε d, (a.G.sub2 {d}).mapEnd (curveParamPoint a.T ε) ≤ lift ((w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β + s}).mapEnd (w.U ε).1)
+  move : ∀ ε d, (a.G.sub2 {d}).mapEnd (evaluate2 a.T ε) ≤ lift ((w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β + s}).mapEnd (w.U ε).1)
 
 structure StripLift (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (η : ℝ) {N : FiniteRankModel.{0} (PrimeFieldClosure2 p)} (G : respectsWeights N (B → ℕ))
     (τ : (B → ℕ) → B → ℝ) (r : ℝ) where
@@ -62,7 +62,7 @@ structure CoarseGradedLift (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (D 
   a : GradedWittRepresentation N j
   L : StripLift X P η a.G (CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D) 2
   move : ∀ (z : B → ℤ) (T : Finset B) d (c : ℝ), c ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β) →
-    (a.G.sub2 {d}).mapEnd (curveParamPoint a.T (integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ L.lift (X.Y z (ratIndicator T) 0 c)
+    (a.G.sub2 {d}).mapEnd (evaluate2 a.T (integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ L.lift (X.Y z (ratIndicator T) 0 c)
 end Blocks
 
 section PrimeDefects
@@ -77,7 +77,7 @@ structure GradedWittAction (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) where
   ν : CoordIndex dep → N.toSubmoduleModel.endomorphismAlgebra
   r : CoordIndex dep → WittMultiIndex dep →₀ N.toSubmoduleModel.endomorphismAlgebra
   generator : ∀ β, ϱ (MvPolynomial.X β) = ν β + (r β).sum fun _ f => f
-  move_agreeOn : ∀ β t, ν β * G.π t = G.π (t + Pi.single β 1) * ν β
+  exists_uniform_gram_eq : ∀ β t, ν β * G.π t = G.π (t + Pi.single β 1) * ν β
   hCommute : ∀ β s t, r β s * G.π t = G.π (t + s) * r β s
   hChain3 : ∀ β, ∀ s ∈ (r β).support,
     (∀ β' ∈ s.support, β'.1.1 = β.1.1 ∧ β.1.2 < β'.1.2) ∧ dualIndexWeight p 1 s = 1 / (p : ℝ) ^ β.1.2
@@ -114,7 +114,7 @@ def PointedWittLift.transportModel {X : GeometricPoint2 p Ω (coordLevel dep) κ
   | .t z T θ => (Z.G.sub2 {t | ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ θ * P.N}).mapEnd (Z.ϱ (e z)) ⊔
       Z.L.lift (X.CoordPolynomial P)
   | .c ω γ => Z.L.lift (initialNodeLabel X P (.c ω γ))
-def IsBounded2 : Constraint ι (ι → ℤ) → Prop
+def Admissible3 : Constraint ι (ι → ℤ) → Prop
   | .t _ T _ => T.Nonempty
   | .c ω _ => ∀ l, ω l ≤ 1
 def of_radius_le (e : ℝ) : Constraint ι (ι → ℤ) → Constraint ι (ι → ℤ)

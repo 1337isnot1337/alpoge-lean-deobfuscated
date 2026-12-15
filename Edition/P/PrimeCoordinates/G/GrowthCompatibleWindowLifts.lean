@@ -22,7 +22,7 @@ theorem GrowthActionCompatibility.lift_scaled_energy (O : GrowthActionCompatibil
     (hq : O.Lift (upperThreshold η l) (energy η l) q) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
     O.Lift l.toNNReal ((fun _ => l.toNNReal) ⊓ ρ • energy η l) (meet2 W l.toNNReal fun E => ρ • q E) := by
   have hl : 0 < l := by linarith [h.routing_lower_bound]
-  have le : l ≤ hi2 η l := by rw [hi2]; nlinarith [h.hEtaPos]
+  have le : l ≤ upperWindow η l := by rw [upperWindow]; nlinarith [h.hEtaPos]
   refine WeightedDigitApproximation.lift_inf_const_of_supported h hG (hq.smul h hG ρ) (Real.toNNReal_pos.2 hl).ne'
     ((Real.toNNReal_le_toNNReal le).trans (le_mul_of_one_le_left' hρ)) (fun μ => mul_le_mul_right ?_ ρ) fun μ hμ => ?_
   · exact (Real.le_toNNReal_iff_coe_le (hl.le.trans le)).2 (by nlinarith [(h.energy_bound_and_pos_iff μ).1, h.hEtaLt])
@@ -47,7 +47,7 @@ theorem GrowthActionCompatibility.Lift.curve_point_gives_solution {O : GrowthAct
       ((O.lift_up_zero h hG).mono h hG hG' le_rfl fun _ _ => zero_le)
       (hG'.mono h hG (O.lift_successor_one h hG) le_rfl fun μ _ => Set.indicator_le_self' (fun _ _ => zero_le_one) μ)⟩
   · convert hG'.controlled_approx_of_same_point E hE using 1
-    refine WeightedDigitApproximation.finsetBoxSum_congr fun i hi => congrArg (D.weightedSupport · _) (funext fun μ => ?_)
+    refine WeightedDigitApproximation.finsetBoxSum_congr fun i hi => congrArg (D.fibre_interp_indicator_eq_box_add · _) (funext fun μ => ?_)
     rw [WeightedDigitApproximation.transitionWeights_apply_of_supported (γ := windowIndicator η l) fun μ hμ => Set.indicator_of_notMem hμ _, one_mul]
     split_ifs with h₁ h₂
     exacts [rfl, rfl, absurd (Finset.mem_range.1 hi) (by omega)]

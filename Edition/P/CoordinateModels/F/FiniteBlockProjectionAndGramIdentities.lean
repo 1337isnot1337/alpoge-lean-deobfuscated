@@ -16,9 +16,9 @@ open MetricCone PrimeCoordinates
 variable {p m : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} [W.IsDense] (S : Scheme2 D) {γ : ℝ → ℝ≥0}
   {ι : ℕ ↪ ℕ} (hγ : isWindowWeight p γ) {N N' : Condition p m}
 
-private theorem indep_outsideOutputs (g : LinearGroup p m) {d : ℕ} (l : Fin d) :
+private theorem indep_remaining_coord_forms (g : LinearGroup p m) {d : ℕ} (l : Fin d) :
     Indep (fun ω (k : {k : Fin d // k ≠ l}) => coordForm ι (PrimeCoordinates.survives g k.1) ω) (coordForm ι (PrimeCoordinates.survives g l)) :=
-  (nondegenerate_pair_iff.1 (Locality.nondegenerate_comp_equiv (nondegenerate_of_basis_images (ι := ι) g d) (Equiv.funSplitAt l _))).2.2.symm
+  (nondegenerate_pair_iff.1 (Locality.nondegenerate_comp_equiv (coord_forms_nondegenerate (ι := ι) g d) (Equiv.funSplitAt l _))).2.2.symm
 
 namespace Scheme2
 include hγ
@@ -27,7 +27,7 @@ private theorem diagonal_sum_split_and_fixedPolar {g : LinearGroup p m} {d : ℕ
     S.diagonalGeneratorSum γ ι g j = (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) ⊞₂
       S.G γ (m + 1) (j l) (coordForm ι (PrimeCoordinates.survives g l)) ∧
     InFixedPolar (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) := by
-  obtain ⟨ℒ, flat, sub, outputNode, -⟩ := S.exists_common_flat_orthogonal_cone (E := fun k : Fin d => coordForm ι (PrimeCoordinates.survives g k)) (nondegenerate_of_basis_images g d)
+  obtain ⟨ℒ, flat, sub, outputNode, -⟩ := S.exists_common_flat_orthogonal_cone (E := fun k : Fin d => coordForm ι (PrimeCoordinates.survives g k)) (coord_forms_nondegenerate g d)
   have mem : ∀ k : Fin d, S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k)) ∈ ℒ := fun k =>
     sub k _ (.gen (.inl ⟨γ, j k, hγ, hj k, rfl⟩))
   refine ⟨?_, (outputNode _ (flat.finsetBoxSum_mem fun k _ => mem k)).1⟩
@@ -49,7 +49,7 @@ private theorem stabilizerProj_diagonal_increment {g : LinearGroup p m} {d : ℕ
   have ofPair : determinedBy (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l))) (restrictedCoords ι (diagonal2 g j)) := fun ω ω' e =>
     Prod.ext (funext fun k => congrFun (hFactor8 ω ω' e) k.1) (congrFun (hFactor8 ω ω' e) l)
   have ind : Indep Z₁ (coordForm ι (PrimeCoordinates.survives g l)) :=
-    (indep_outsideOutputs g l).mono (fun _ _ e => funext fun k => congrArg (reduce2 p (j k.1)) (congrFun e k)) fun _ _ e => e
+    (indep_remaining_coord_forms g l).mono (fun _ _ e => funext fun k => congrArg (reduce2 p (j k.1)) (congrFun e k)) fun _ _ e => e
   have fix : Invariant2 Z₁ (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) :=
     (stabilizer_fixed_closed_subcone Z₁).1.coneSum fun k hk => (S.generator_fixed_by_reduced_stabilizer hγ (hj k) (exists_uniform_multiplier_of_lifts k)).mono
       fun _ _ e => congrFun e ⟨k, Finset.ne_of_mem_erase hk⟩

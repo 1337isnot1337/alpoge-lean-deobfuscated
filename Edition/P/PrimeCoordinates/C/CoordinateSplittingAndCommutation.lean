@@ -69,7 +69,7 @@ theorem mem_coordinate_submodule_iff {n : ℤ} {y : M.W} :
   · rintro ⟨hy, hy'⟩
     obtain ⟨z, ⟨hz, hz'⟩, v, hWitness, e⟩ := mem_sup_toSubmodule.1 hy
     refine ⟨z, hz, hz', ?_⟩
-    have h₁ : F.p {k | f k ≤ n} y = y := F.mem_E_iff.1 hy'
+    have h₁ : F.p {k | f k ≤ n} y = y := F.mem_to_submodule_iff_proj_eq_self.1 hy'
     rw [← h₁, ← e, map_add, p_eq_zero_of_disjoint_support hWitness (B := {k | f k ≤ n}) (by tiles), add_zero]
     exact p_eq_of_agree_on_support hz' fun k hk => ⟨le_of_eq, fun h => le_antisymm h hk⟩
   · rintro ⟨z, hz, hz', rfl⟩
@@ -126,7 +126,7 @@ theorem val_split_inf_upper (F : ProjectionDecomposition M I) (f : I → ℤ) (Z
   congr 1
   refine le_antisymm (le_of_toSubmodule_le fun w hw => ?_)
     (le_inf (F.split_monotone f inf_le_left) ((F.split_monotone f inf_le_right).trans (F.split_E f _).le))
-  rw [← F.mem_E_iff.1 hw.2]
+  rw [← F.mem_to_submodule_iff_proj_eq_self.1 hw.2]
   refine split_submodule_le_of_proj_mem (T := (toSubmodule2 (F.inducedMap f (Z ⊓ _))).comap (F.p {k | n ≤ f k})) (fun l z hz hz' => ?_) hw.1
   rw [Submodule.mem_comap]
   by_cases hl : n ≤ l
@@ -187,15 +187,15 @@ theorem projected_split_le_split_coordinate (n : ℤ) : (F.inducedMap g (Z ⊓ F
   set Q := F.E {k | f k ≤ n} with hQ
   have hPQ : IsCompl P Q := by simpa only [Set.compl_ofPred, not_lt] using F.is_compl_E {k | n < f k}
   have hU : F.inducedMap g (S ⊓ Q) ≤ Q := (F.split_inf_E_le g S _).trans inf_le_right
-  have hPIn : P ≤ F.inducedMap g S := (F.split_E g _).ge.trans (F.split_monotone g le_sup_right)
+  have hPLeValue : P ≤ F.inducedMap g S := (F.split_E g _).ge.trans (F.split_monotone g le_sup_right)
   have hValSup : ∀ U ≤ Q, val (U ⊔ P) = val U + val P := fun U hU => by
     have := ValuedLattice.val_sup_add_val_inf2 U P
     rwa [(hPQ.disjoint.mono_right hU).symm.eq_bot, CompleteValuedLattice.val_bot, add_zero] at this
   have e : F.inducedMap g (S ⊓ Q) ⊔ P = F.inducedMap g S := by
-    refine ValuedLattice.eq_of_le_of_val_le (sup_le (F.split_monotone g inf_le_left) hPIn) (le_of_eq ?_)
+    refine ValuedLattice.eq_of_le_of_val_le (sup_le (F.split_monotone g inf_le_left) hPLeValue) (le_of_eq ?_)
     rw [hValSup _ hU, val_split, val_split, ← hValSup _ inf_le_right, sup_comm, inf_comm,
       ← sup_inf_assoc_of_le _ (show P ≤ S from le_sup_right), hPQ.sup_eq_top, top_inf_eq]
-  calc _ ≤ (F.inducedMap g (S ⊓ Q) ⊔ P) ⊓ Q := inf_le_inf_right _ (e ▸ sup_le (F.split_monotone g le_sup_left) hPIn)
+  calc _ ≤ (F.inducedMap g (S ⊓ Q) ⊔ P) ⊓ Q := inf_le_inf_right _ (e ▸ sup_le (F.split_monotone g le_sup_left) hPLeValue)
     _ = F.inducedMap g (S ⊓ Q) := by rw [sup_inf_assoc_of_le _ hU, hPQ.inf_eq_bot, sup_bot_eq]
 theorem dist_commuted_splits_le (hs : ∀ k, f k ∈ s) : ValuedLattice.dist2 (F.inducedMap f (F.inducedMap g Z)) (F.inducedMap g (F.inducedMap f Z)) ≤
     2 * (intersectionValSum (fun n => F.E {k | n ≤ f k}) s (F.inducedMap g Z) - intersectionValSum (fun n => F.E {k | n ≤ f k}) s Z) := by

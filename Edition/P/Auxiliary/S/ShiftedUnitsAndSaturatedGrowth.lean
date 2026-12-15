@@ -48,7 +48,7 @@ theorem le_of_le_joinShiftedUnit {X Y : T.toSubmoduleModel.Sub ι} (hX : X ∈ T
   rw [T.rel_span_sup_level_pow X hX Y hY]
   exact le_zero_iff.1 (iSup_le fun n =>
     (T.rel_eq_zero_of_le (sup_le (sup_le (h n n.cast_nonneg) le_sup_left) le_sup_right)).le)
-theorem eq_of_join_shifted_unit_nat_eq {X Y : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) (hY : Y ∈ T.C ι)
+theorem eq_of_joinShiftedUnit_eq {X Y : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) (hY : Y ∈ T.C ι)
     (h : ∀ φ : ℝ, X ⊔ joinShiftedUnit T φ ι = Y ⊔ joinShiftedUnit T φ ι) : X = Y :=
   le_antisymm (le_of_le_joinShiftedUnit hX hY fun φ _ => h φ ▸ le_sup_left) (le_of_le_joinShiftedUnit hY hX fun φ _ => h φ ▸ le_sup_left)
 theorem tensor_pow_sup_shifted_unit (ϑ φ : ℝ) {X : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) :
@@ -66,10 +66,10 @@ theorem tensor_pow_le_tensor_pow_iff (ϑ : ℝ) {X Y : T.toSubmoduleModel.Sub ι
   ⟨fun h => T.strict (by rw [← rel_tensor_self ϑ hX hY, T.rel_eq_zero_of_le h]),
     fun h => T.strict (by rw [rel_tensor_self ϑ hX hY, T.rel_eq_zero_of_le h])⟩
 theorem shift_bot (ϑ : ℝ) : T.scale2 ϑ (⊥ : T.toSubmoduleModel.Sub ι) = ⊥ :=
-  eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem ϑ _ (T.bot_mem' ι)) (T.bot_mem' ι) fun φ => by
+  eq_of_joinShiftedUnit_eq (T.tensorPow_mem ϑ _ (T.bot_mem' ι)) (T.bot_mem' ι) fun φ => by
     rw [T.tensorPow_limit_sup_shiftedBase ϑ φ _ (T.bot_mem' ι), bot_sup_eq, bot_sup_eq, tensor_pow_shifted_unit, add_sub_cancel]
-theorem tensor_pow_tensor_pow_apply (ϑ evalMap : ℝ) {X : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) : T.scale2 ϑ (T.scale2 evalMap X) = T.scale2 (ϑ + evalMap) X :=
-  eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem _ _ (T.tensorPow_mem _ _ hX)) (T.tensorPow_mem _ _ hX) fun φ => by
+theorem tensor_pow_tensor_pow (ϑ evalMap : ℝ) {X : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) : T.scale2 ϑ (T.scale2 evalMap X) = T.scale2 (ϑ + evalMap) X :=
+  eq_of_joinShiftedUnit_eq (T.tensorPow_mem _ _ (T.tensorPow_mem _ _ hX)) (T.tensorPow_mem _ _ hX) fun φ => by
     rw [T.tensorPow_limit_sup_shiftedBase ϑ φ _ (T.tensorPow_mem _ _ hX), tensor_pow_sup_shifted_unit evalMap _ hX, T.tensorPowEqShift, ← T.shift_add, tensor_pow_sup_shifted_unit _ _ hX]
     simp only [neg_add, sub_sub]
 theorem map_shifted_unit_le2 (t : Matrix κ ι ℤ) (φ : ℝ) : (joinShiftedUnit T φ ι).map t ≤ joinShiftedUnit T φ κ := by
@@ -79,7 +79,7 @@ theorem map_shifted_unit_le2 (t : Matrix κ ι ℤ) (φ : ℝ) : (joinShiftedUni
   exact le_sup_left.trans this.ge
 theorem shift_map (ϑ : ℝ) (t : Matrix κ ι ℤ) {X : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) :
     T.scale2 ϑ (X.map t) = (T.scale2 ϑ X).map t :=
-  eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem _ _ (T.mapMem t X hX)) (T.mapMem t _ (T.tensorPow_mem _ _ hX)) fun φ => by
+  eq_of_joinShiftedUnit_eq (T.tensorPow_mem _ _ (T.mapMem t X hX)) (T.mapMem t _ (T.tensorPow_mem _ _ hX)) fun φ => by
     have e : ∀ (ψ : ℝ) (Z : T.toSubmoduleModel.Sub ι), (Z ⊔ joinShiftedUnit T ψ ι).map t ⊔ joinShiftedUnit T ψ κ = Z.map t ⊔ joinShiftedUnit T ψ κ := fun ψ Z => by
       rw [Sub.map_sup2, sup_assoc, sup_eq_right.2 (map_shifted_unit_le2 t ψ)]
     have := T.shift_mul (-ϑ) t ⟨_, T.supShiftedOriginMem (φ - ϑ) X hX⟩ (T.shift (-(φ - ϑ)) κ ⟨_, T.base_mem_closed κ⟩)
@@ -126,11 +126,11 @@ theorem rel_shifted_unit_eq_mul_growth_rate {X : T.toSubmoduleModel.Sub ι} (hX 
     (fun _ _ => ENNReal.toReal_nonneg) h
   · rw [Closed2.growthRate, ← this, ENNReal.ofReal_toReal (rel_shifted_unit_ne_top hX h)]
   · have hle : T.scale2 (a + b) X ≤ T.scale2 a X := by
-      rw [← tensor_pow_tensor_pow_apply a b hX.1]
+      rw [← tensor_pow_tensor_pow a b hX.1]
       exact (tensor_pow_le_tensor_pow_iff a (T.tensorPow_mem _ _ hX.1) hX.1).2 (tensor_pow_le_self_of_nonneg hX hb)
     rw [← ENNReal.toReal_add (rel_shifted_unit_ne_top hX ha) (rel_shifted_unit_ne_top hX hb), ← rel_tensor_pow_eq_rel_shifted_unit hX ha,
       ← rel_tensor_pow_eq_rel_shifted_unit hX hb, ← rel_tensor_pow_eq_rel_shifted_unit hX (add_nonneg ha hb), T.rel_add hle (tensor_pow_le_self_of_nonneg hX ha),
-      ← tensor_pow_tensor_pow_apply a b hX.1, rel_tensor_self a hX.1 (T.tensorPow_mem _ _ hX.1)]
+      ← tensor_pow_tensor_pow a b hX.1, rel_tensor_self a hX.1 (T.tensorPow_mem _ _ hX.1)]
 theorem rel_self_shift_eq_mul_growthRate {X : T.toSubmoduleModel.Sub ι} (hX : T.isIntegralSaturated X) {φ : ℝ} (h : 0 ≤ φ) :
     T.rel X (T.scale2 φ X) = ENNReal.ofReal (φ * T.growthRate X) := by rw [rel_tensor_pow_eq_rel_shifted_unit hX h, rel_shifted_unit_eq_mul_growth_rate hX h]
 theorem eq_of_le_of_growth_rate_eq {X Y : T.toSubmoduleModel.Sub ι} (hX : T.isIntegralSaturated X) (hY : T.isIntegralSaturated Y) (h : X ≤ Y) (hr : T.growthRate X = T.growthRate Y) :

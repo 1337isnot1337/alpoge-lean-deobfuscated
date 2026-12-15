@@ -32,7 +32,7 @@ theorem exists_generator_for_constraint {n : ℕ} (x : Fin n → CoordIndex M) (
 
 def derivableSubstitutions (c : M.CompatibleOrder) {α : Type} (S : M.Sub α) : Submodule R (α → CoordIndex M →₀ R) where
   carrier := {v | IsGradeExposed c (sub2 v S)}
-  zero_mem' := derivable_top.mono fun ω _ => mem_sub_iff.2 (by rw [eval_zero_length_eq_bot]; exact zero_mem _)
+  zero_mem' := derivable_top.mono fun ω _ => mem_sub_iff.2 (by rw [ev_zero2]; exact zero_mem _)
   add_mem' h h' := (IsGradeExposed.inf2 h h').mono fun ω hω => mem_sub_iff.2 (by rw [ev_add]; exact add_mem hω.1 hω.2)
   smul_mem' r _ h := IsGradeExposed.mono h fun ω hω => mem_sub_iff.2 (by rw [ev_smul]; exact S.1.smul_mem r hω)
 
@@ -59,14 +59,14 @@ theorem derivable_substitutions_map_le (t : Matrix κ ι R) (A : M.Sub ι) :
   have hg : IsGradeExposed c g.pre := IsGradeExposed.mono hWitness fun ω hω => by
     rw [mem_sub_iff, ev_matrix_action, ev_coordinate_vectors] at hω
     obtain ⟨b, hb, e⟩ := Sub.mem_map2.1 hω
-    rw [hpre, mem_pull_mul_iff]
+    rw [hpre, mem_pull_iff]
     exact Sub.mem_map_reindex.2 ⟨Sum.elim (ω ∘ x) b, (hT _).2 ⟨hb, sub_eq_zero.2 e.symm⟩, rfl⟩
   have hy := hEvalEq6 ▸ hg.tripleForm
   refine Submodule.mem_sup.2 ⟨_, ⟨coordinateVectors R y, hy.mono fun ω hω => ?_, rfl⟩, _, hy.mono fun ω hω => ?_,
     add_sub_cancel _ _⟩
   · rw [sub_coordinate_vectors]
     exact ((hT _).1 hω).1
-  · rw [mem_sub_iff, ev_substitution, ev_matrix_action, ev_matrix_action, ev_coordinate_vectors, ev_coordinate_vectors]
+  · rw [mem_sub_iff, ev_sub, ev_matrix_action, ev_matrix_action, ev_coordinate_vectors, ev_coordinate_vectors]
     exact ((hT _).1 hω).2
 
 def orderPresentation (c : M.CompatibleOrder) : SubmodulePresentation M (CoordIndex M →₀ R) where
@@ -80,11 +80,11 @@ theorem substitutions_le_iff_compatible_le {A B : M.Sub ι} : derivableSubstitut
   obtain ⟨g, y, hn, hy, hyg, hEvalEq6, hpre⟩ := exists_generator_for_constraint (M := M) Fin.elim0 (A.comap2 (selectionMatrix R Sum.inr))
   have hRightEqPull : g.tripleForm = pull y A := by rw [hEvalEq6, ← pull_comp, Sum.elim_comp_inr]
   have hg : IsGradeExposed c g.pre := derivable_top.mono fun ω _ => by
-    rw [hpre, mem_pull_mul_iff, Subsingleton.elim (ω ∘ Fin.elim0) 0]
+    rw [hpre, mem_pull_iff, Subsingleton.elim (ω ∘ Fin.elim0) 0]
     exact zero_mem _
   have hA : coordinateVectors R y ∈ derivableSubstitutions c A := by rw [mem_derivable_substitutions_iff, sub_coordinate_vectors, ← hRightEqPull]; exact hg.tripleForm
   have hB : IsGradeExposed c (pull y B) := sub_coordinate_vectors y B ▸ mem_derivable_substitutions_iff.1 (h hA)
-  exact (hRightEqPull ▸ hB.reflect3 hn (on_pull hyg B)).congr hy
+  exact (hRightEqPull ▸ hB.le_tripleForm_of_degree_zero hn (on_pull hyg B)).congr hy
 
 theorem exists_quotient_realizing_order (M : SubmoduleModel.{u} R) (c : M.CompatibleOrder) : ∃ (N : SubmoduleModel.{u} R) (φ : M.Hom N),
     (∀ ι [Fintype ι], Function.Surjective (φ.app ι)) ∧

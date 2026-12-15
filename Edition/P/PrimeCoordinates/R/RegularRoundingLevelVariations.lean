@@ -59,13 +59,13 @@ theorem tendsto_symmetricScoreQuotient_zero {l : ℝ≥0} (hl : 0 < l) (g : ℝ�
 
 theorem abs_symmetricScoreQuotient_le (l : ℝ≥0) {g C ε : ℝ≥0} (hg : g ≤ C) (hε : 0 < ε) (hε₁ : ε ≤ 1) {μ : ℝ} (hμ : 0 < μ) :
     |symmetricScoreQuotient p l g ε μ| ≤ 4 * (((p + 1) / 2) ^ 2 * ((2 * l + C) * C)) := by
-  have hEvalC : ε * g ≤ ε * C := mul_le_mul_right hg ε
+  have hEpsGLe : ε * g ≤ ε * C := mul_le_mul_right hg ε
   have hC : ε * g ≤ C := (mul_le_of_le_one_left zero_le hε₁).trans hg
   have key : ∀ t : ℝ≥0, t ≤ l + ε * g → l ≤ t + ε * g →
       |pairScore p t μ ^ 2 - pairScore p l μ ^ 2| ≤ ((p + 1) / 2) ^ 2 * ((2 * l + C) * C) * ε := fun t h₁ h₂ => by
     have h₁' : (t : ℝ) ≤ l + ε * g := by exact_mod_cast h₁
     have h₂' : (l : ℝ) ≤ t + ε * g := by exact_mod_cast h₂
-    have h₃ : (ε : ℝ) * g ≤ ε * C := by exact_mod_cast hEvalC
+    have h₃ : (ε : ℝ) * g ≤ ε * C := by exact_mod_cast hEpsGLe
     have h₄ : (ε : ℝ) * g ≤ C := by exact_mod_cast hC
     refine (abs_sub_pair_score_sq_le l.coe_nonneg t.coe_nonneg hμ).trans ?_
     rw [mul_assoc, mul_assoc]
@@ -82,23 +82,23 @@ theorem profile_estimate_at_regular_level (m : Measure ℝ) [IsFiniteMeasure m] 
       2 * (const (p := p) l).roundingErrorIntegral m) / ε) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, hC⟩ := γ.2.2
   have hae : ∀ᵐ μ ∂m, μ ∈ Ico (1 : ℝ) p := h
-  have hIntFirst : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
+  have hIntAdd : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
     fun ε => integrable_twice_pair_score_sq h ((const l).add (γ.smul ε))
-  have hIntSecond : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
+  have hIntSub : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m :=
     fun ε => integrable_twice_pair_score_sq h ((const l).fourth_supplement_of_torsion_coords (γ.smul ε))
   have int : ∀ ε : ℝ≥0, Integrable (fun μ => 2 * pairScore p (l + ε * γ.1 μ : ℝ≥0) μ ^ 2 +
-      2 * pairScore p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m := fun ε => (hIntFirst ε).add (hIntSecond ε)
-  have hIntegerStep : Integrable (fun μ => 2 * (2 * pairScore p l μ ^ 2)) m := (integrable_twice_pair_score_sq h (const l)).const_mul 2
+      2 * pairScore p (l - ε * γ.1 μ : ℝ≥0) μ ^ 2) m := fun ε => (hIntAdd ε).add (hIntSub ε)
+  have hIntBase : Integrable (fun μ => 2 * (2 * pairScore p l μ ^ 2)) m := (integrable_twice_pair_score_sq h (const l)).const_mul 2
   have e : ∀ ε : ℝ≥0, (((const l).add (γ.smul ε)).roundingErrorIntegral m + ((const l).fourth_supplement_of_torsion_coords (γ.smul ε)).roundingErrorIntegral m -
       2 * (const (p := p) l).roundingErrorIntegral m) / ε = ∫ μ, symmetricScoreQuotient p l (γ.1 μ) ε μ ∂m := fun ε => by
     simp only [symmetricScoreQuotient]
-    rw [integral_div, integral_sub (int ε) hIntegerStep, integral_add (hIntFirst ε) (hIntSecond ε), integral_const_mul 2 fun μ =>
+    rw [integral_div, integral_sub (int ε) hIntBase, integral_add (hIntAdd ε) (hIntSub ε), integral_const_mul 2 fun μ =>
       2 * pairScore p l μ ^ 2, rounding_integral_eq_score_integral, rounding_integral_eq_score_integral, rounding_integral_eq_score_integral]
     rfl
   simp only [e]
   have lim := tendsto_integral_filter_of_dominated_convergence (μ := m) (l := 𝓝[>] (0 : ℝ≥0))
     (F := fun ε μ => symmetricScoreQuotient p l (γ.1 μ) ε μ) (f := fun _ => 0) (fun _ => 4 * (((p + 1) / 2) ^ 2 * ((2 * l + C) * C)))
-    (.of_forall fun ε => (((int ε).sub hIntegerStep).div_const (ε : ℝ)).aestronglyMeasurable) ?_ (integrable_const _) ?_
+    (.of_forall fun ε => (((int ε).sub hIntBase).div_const (ε : ℝ)).aestronglyMeasurable) ?_ (integrable_const _) ?_
   · simpa only [integral_zero] using lim
   · filter_upwards [Ioc_mem_nhdsGT one_pos] with ε hε
     exact hae.mono fun μ hμ => abs_symmetricScoreQuotient_le l (hC ⟨μ, hμ, rfl⟩) hε.1 hε.2 (one_pos.trans_le hμ.1)

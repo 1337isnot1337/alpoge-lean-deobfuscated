@@ -47,12 +47,12 @@ theorem exists_ideal_element_place_bounds {F : Type} [Field F] [NumberField F]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hE : E = Real.exp 1 * D :=
       by rw [hEEq2, ArithmeticCore.HeightElimination.lD2, Real.exp_add, Real.exp_log (by linarith)]
-  have hNBound : (0 : ℝ) < Ideal.absNorm I := by
+  have hAbsNormPos : (0 : ℝ) < Ideal.absNorm I := by
     exact_mod_cast Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 hI)
   have hd : finrank ℚ F ≠ 0 := finrank_pos.ne'
   have key : (Ideal.absNorm I : ℝ) * (2⁻¹ ^ nrComplexPlaces F * √D) * 2 ^ finrank ℚ F <
       (2 ^ nrRealPlaces F * Real.pi ^ nrComplexPlaces F) * ∏ w, (E * t w) ^ w.mult := by
-    have hSqrtLe : 2⁻¹ ^ nrComplexPlaces F * √D ≤ D ^ finrank ℚ F :=
+    have hDiscFactorLe : 2⁻¹ ^ nrComplexPlaces F * √D ≤ D ^ finrank ℚ F :=
       calc 2⁻¹ ^ nrComplexPlaces F * √D ≤ 1 * D := by
             gcongr
             · exact pow_le_one₀ (by norm_num) (by norm_num)

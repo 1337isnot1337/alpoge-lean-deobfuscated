@@ -51,7 +51,7 @@ theorem glue_steps_antitone (c : Fin C.n → ℝ) (y : M.F) :
 def shift2 (c : Fin C.n → ℝ) (y : M.F) : C.inducedMap.F := Filtration2.of_dist_le2 _ (C.glue_steps_antitone c y)
 theorem step_shiftedGlue (c : Fin C.n → ℝ) (y : M.F) (a : ℝ) : (C.shift2 c y).step a = C.gradedFamily fun j => y.step (a + c j) := rfl
 theorem step_embed (y : M.F) (a : ℝ) : (C.gradedFiltration y).step a = C.gradedMap Unit (y.step a) := rfl
-theorem shift_zero_le (y : M.F) : C.shift2 0 y = C.gradedFiltration y := by
+theorem zero_eq_flag_filtration (y : M.F) : C.shift2 0 y = C.gradedFiltration y := by
   ext1
   funext a
   simp [step_shiftedGlue, step_embed, graded_eq_constant_family]
@@ -89,7 +89,7 @@ private theorem degree_shiftedGlue_aux (c : Fin C.n → ℝ) (y : M.F) : (C.shif
 
 theorem degree_shiftedGlue (c : Fin C.n → ℝ) (y : M.F) : (C.shift2 c y).mean2 = y.mean2 - C.importedProjectiveLevelBound c := by
   have h := C.degree_shiftedGlue_aux 0 y
-  rw [shift_zero_le, degree_embed] at h
+  rw [zero_eq_flag_filtration, degree_embed] at h
   rw [degree_shiftedGlue_aux, h]
   simp [importedProjectiveLevelBound]
 
@@ -113,7 +113,7 @@ theorem shiftedGlue_zero_add (c c' : Fin C.n → ℝ) (y : M.F) : C.shift2 c 0 �
   · rw [bot_inf_eq]; exact inf_le_left
 
 theorem dist_shiftedGlue_le (c : Fin C.n → ℝ) (y y' : M.F) : dist (C.shift2 c y) (C.shift2 c y') ≤ dist y y' := by
-  have e : ∀ y, C.shift2 c y = C.shift2 c 0 ⊞₂ C.gradedFiltration y := fun y => by rw [← shift_zero_le, shiftedGlue_zero_add, add_zero]
+  have e : ∀ y, C.shift2 c y = C.shift2 c 0 ⊞₂ C.gradedFiltration y := fun y => by rw [← zero_eq_flag_filtration, shiftedGlue_zero_add, add_zero]
   rw [e y, e y']
   exact (dist_box_eq_of_compatible _ _ _ _).trans (by simpa using C.dist_embed_le y y')
 
@@ -135,7 +135,7 @@ theorem exists_chain_shiftedGlue_norm_le (V : M.F) {η : ℝ} (hη : 0 < η) : �
   set δ := η / 2 / (√(AuxiliaryTheory.mass2 (M.Sub Unit)) + 1) with hDeltaPos
   have hδ : 0 < δ := by positivity
   set Z := (V.truncate2 n).discretize δ 0 hδ with hDataZ
-  have controlled_approx_of_same_point : dist V Z ≤ η := by
+  have hDistLeEta : dist V Z ≤ η := by
     have h₁ := dist_triangle V (V.truncate2 n) Z
     have h₂ := Filtration2.dist_discretize_le (θ := 0) hδ (V.truncate2 n)
     have h₃ : δ * √(AuxiliaryTheory.mass2 (M.Sub Unit)) ≤ η / 2 := by
@@ -143,7 +143,7 @@ theorem exists_chain_shiftedGlue_norm_le (V : M.F) {η : ℝ} (hη : 0 < η) : �
       exact mul_le_mul_of_nonneg_left (by linarith) (half_pos hη).le
     linarith
   have step : ∀ a, Z.step a = (V.truncate2 n).step (δ * ⌈a / δ⌉) := fun a => by simp [hDataZ]
-  have exists_bounded_coeffs_det_ne_zero : ∀ k : ℤ, Z.step (δ * k) = (V.truncate2 n).step (δ * k) := fun k => by
+  have hStepEq : ∀ k : ℤ, Z.step (δ * k) = (V.truncate2 n).step (δ * k) := fun k => by
     rw [step, mul_div_cancel_left₀ _ hδ.ne', Int.ceil_intCast]
   obtain ⟨r, hr⟩ := exists_nat_ge ((n : ℝ) / δ)
   rw [div_le_iff₀ hδ] at hr
@@ -152,20 +152,20 @@ theorem exists_chain_shiftedGlue_norm_le (V : M.F) {η : ℝ} (hη : 0 < η) : �
       c j := Z.step (δ * ((j : ℤ) - r : ℤ))
       anti i j h := Z.anti (by have : (i : ℕ) ≤ j := h; gcongr)
       first := by
-        rw [exists_bounded_coeffs_det_ne_zero]
+        rw [hStepEq]
         exact (Filtration2.truncate_supportedIn V n).low _ (by simp; linarith)
       last := by
-        rw [exists_bounded_coeffs_det_ne_zero]
+        rw [hStepEq]
         exact (Filtration2.truncate_supportedIn V n).high _ (by simp; linarith) }
   refine ⟨C, fun j => δ * ((j : ℤ) - r : ℤ), fun j => ?_, ?_⟩
   · change Z.step _ = ⊤ ∨ Z.step _ = ⊥ ∨ ∃ a, Z.step _ = V.step a
-    rw [exists_bounded_coeffs_det_ne_zero, Filtration2.step_truncate]
+    rw [hStepEq, Filtration2.step_truncate]
     split_ifs
     exacts [.inl rfl, .inr (.inr ⟨_, rfl⟩), .inr (.inl rfl)]
   · rw [norm2, ← C.shiftedGlue_eq_zero_of_steps (z := Z) (fun j a ha => Z.anti ha) fun j a ha => ?_]
-    · exact (C.dist_shiftedGlue_le _ _ _).trans controlled_approx_of_same_point
+    · exact (C.dist_shiftedGlue_le _ _ _).trans hDistLeEta
     · change Z.step a ≤ Z.step (δ * (((j : ℕ) + 1 : ℕ) - r : ℤ))
-      rw [exists_bounded_coeffs_det_ne_zero, step]
+      rw [hStepEq, step]
       refine (V.truncate2 n).anti (mul_le_mul_of_nonneg_left (Int.cast_le.2 ?_) hδ.le)
       have : ((j : ℤ) - r : ℤ) < ⌈a / δ⌉ := Int.lt_ceil.2 (by rwa [lt_div_iff₀' hδ])
       push_cast

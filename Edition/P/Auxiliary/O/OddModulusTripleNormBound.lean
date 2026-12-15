@@ -77,10 +77,10 @@ theorem shifted_coord_cancels_on_other {a b : ℕ} (h : a ≠ b) :
     Filtration2.CancelsOnSteps (component2 W l (coord2 q a)) (l • indexElement W {digitIndex q a}) (component2 W l (coord2 q b)) := by
   have hd : Disjoint ({digitIndex q a} : Finset CoordSlot) {digitIndex q b} :=
     Finset.disjoint_singleton.2 fun e => h (congrArg Prod.snd e)
-  have eval_pairing_cancels := W.embed_add_relation PartitionPath.supported_zero (PartitionPath.supported_F (Y := agreeOn {digitIndex q b}) le_rfl) hd
-  rw [PartitionPath.add_comm', PartitionPath.add_zero2] at eval_pairing_cancels
+  have hPartitionPath := W.embed_add_relation PartitionPath.supported_zero (PartitionPath.supported_F (Y := agreeOn {digitIndex q b}) le_rfl) hd
+  rw [PartitionPath.add_comm', PartitionPath.add_zero2] at hPartitionPath
   rw [shifted_step_eq_smul_partition, shifted_step_eq_smul_partition, partition_coord_eq_agree_on hq, partition_coord_eq_agree_on hq]
-  exact (W.embed_negPair _).compatible_smul_pair ((W.embed_negPair _).compatible_smul eval_pairing_cancels l) l
+  exact (W.embed_negPair _).compatible_smul_pair ((W.embed_negPair _).compatible_smul hPartitionPath l) l
 end EncodesPermutation
 
 def tripleForm (X Y Z : SampleDomain → ZMod q) : Fin 4 → Fin 4 → SampleDomain → ZMod q :=
@@ -105,9 +105,9 @@ theorem triple_norm_sq_le_nine_halves (hq : 2 ≤ q) (ho : Odd q) {U V : SampleD
     (fun a b => Prod.ext (add_sub_add_comm _ _ _ _) (add_add_add_comm _ _ _ _)) fun c => ⟨![c.2, c.1, 0], by simp⟩
   have p₃ : Uniform2 (pair2 (Y - X) (X + Z)) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 1 - w 0, w 0 + w 2))
     (fun a b => Prod.ext (add_sub_add_comm _ _ _ _) (add_add_add_comm _ _ _ _)) fun c => ⟨![0, c.1, c.2], by simp⟩
-  have hXLePow : Uniform2 (pair2 X Z) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 0, w 2)) (fun _ _ => rfl) fun c => ⟨![c.1, 0, c.2], rfl⟩
-  have hPairEval : Uniform2 (pair2 Y Z) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 1, w 2)) (fun _ _ => rfl) fun c => ⟨![0, c.1, c.2], rfl⟩
-  have hNondeg5 : Uniform2 (pair2 Y X) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 1, w 0)) (fun _ _ => rfl) fun c => ⟨![c.2, c.1, 0], rfl⟩
+  have hNondegXZ : Uniform2 (pair2 X Z) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 0, w 2)) (fun _ _ => rfl) fun c => ⟨![c.1, 0, c.2], rfl⟩
+  have hNondegYZ : Uniform2 (pair2 Y Z) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 1, w 2)) (fun _ _ => rfl) fun c => ⟨![0, c.1, c.2], rfl⟩
+  have hNondegYX : Uniform2 (pair2 Y X) := nondegenerate_surjective_add_map exists_uniform_multiplier_of_lifts (fun w => (w 1, w 0)) (fun _ _ => rfl) fun c => ⟨![c.2, c.1, 0], rfl⟩
   have t₀ := triple_norm_eq_of_nondegenerate W l 2 h p₀
   have t₁ := triple_norm_eq_of_nondegenerate W l 2 h p₁
   have t₂ := triple_norm_eq_of_nondegenerate W l 2 h p₂
@@ -120,18 +120,18 @@ theorem triple_norm_sq_le_nine_halves (hq : 2 ≤ q) (ho : Odd q) {U V : SampleD
     fun h => norm_shifted_step_sq W l (nondegenerate_pair_iff.1 h).1
   have snd : ∀ {A B : SampleDomain → ZMod q}, Uniform2 (pair2 A B) → MetricCone.norm2 (component2 W l B) ^ 2 = l ^ 2 * Real.log q :=
     fun h => norm_shifted_step_sq W l (nondegenerate_pair_iff.1 h).2.1
-  have trace_zero_on_real_span : ∀ {A B : SampleDomain → ZMod q}, Uniform2 (pair2 A B) → MetricCone.pairing2 (component2 W l A) (component2 W l B) = 0 := fun h => by
+  have hShiftedStepZero : ∀ {A B : SampleDomain → ZMod q}, Uniform2 (pair2 A B) → MetricCone.pairing2 (component2 W l A) (component2 W l B) = 0 := fun h => by
     rw [shifted_step_eq_smul_partition, shifted_step_eq_smul_partition, inner_smul_smul, (partitionElement_pair_of_indep (nondegenerate_pair_iff.1 h).2.2).2, mul_zero]
   have h₀ := norm_triple_pair_sums_sq 2 (shifted_coord_opposite_index (W := W) l hq 0) (shifted_coord_opposite_index l hq 1) (shifted_coord_opposite_index l hq 2)
     (shifted_coord_cancels_on_other l hq (by decide)) (shifted_coord_cancels_on_other l hq (by decide)) (shifted_coord_cancels_on_other l hq (by decide))
-    ((MetricCone.inner_comm _ _).trans (trace_zero_on_real_span hNondeg5)) ((MetricCone.inner_comm _ _).trans (trace_zero_on_real_span hXLePow))
-    ((MetricCone.inner_comm _ _).trans (trace_zero_on_real_span hPairEval))
+    ((MetricCone.inner_comm _ _).trans (hShiftedStepZero hNondegYX)) ((MetricCone.inner_comm _ _).trans (hShiftedStepZero hNondegXZ))
+    ((MetricCone.inner_comm _ _).trans (hShiftedStepZero hNondegYZ))
   have count := four_vertex_triple_norm_inequality W.mass (fun i j => component2 W l (tripleForm X Y Z i j)) fun i j => by rw [triple_form_symm]
   simp only [tripleForm, Matrix.cons_val] at count
-  rw [t₀, t₁, t₂, t₃, shifted_step_sub_add_sum_eq W l ho hXLePow, shifted_step_sub_add_sum_eq W l ho hPairEval, shifted_step_sub_add_sum_eq W l ho hNondeg5,
-    box_comm (component2 W l Y) (component2 W l X), h₀, normOf_box_sq, normOf_box_sq, normOf_box_sq, trace_zero_on_real_span hXLePow, trace_zero_on_real_span hPairEval,
-    MetricCone.inner_comm, trace_zero_on_real_span hNondeg5, fst hXLePow, fst hPairEval, snd hXLePow, fst p₀, fst p₂, fst p₃, snd p₁, snd p₂,
-    norm_shifted_step_sq W l (nondegenerate_pair_add_left hNondeg5)] at count
+  rw [t₀, t₁, t₂, t₃, shifted_step_sub_add_sum_eq W l ho hNondegXZ, shifted_step_sub_add_sum_eq W l ho hNondegYZ, shifted_step_sub_add_sum_eq W l ho hNondegYX,
+    box_comm (component2 W l Y) (component2 W l X), h₀, normOf_box_sq, normOf_box_sq, normOf_box_sq, hShiftedStepZero hNondegXZ, hShiftedStepZero hNondegYZ,
+    MetricCone.inner_comm, hShiftedStepZero hNondegYX, fst hNondegXZ, fst hNondegYZ, snd hNondegXZ, fst p₀, fst p₂, fst p₃, snd p₁, snd p₂,
+    norm_shifted_step_sq W l (nondegenerate_pair_add_left hNondegYX)] at count
   linarith
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.TripleFiltration

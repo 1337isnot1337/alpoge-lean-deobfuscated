@@ -20,14 +20,14 @@ universe u
 namespace SubmoduleModel
 variable {R : Type} [CommRing R] {I : Type} {M : I → SubmoduleModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-def augmentedSubobject (S : ∀ i, (M i).Sub ι) : Submodule R (ι → ∀ i, (M i).W) :=
+def piSubmodule (S : ∀ i, (M i).Sub ι) : Submodule R (ι → ∀ i, (M i).W) :=
   ⨅ i, (S i).1.comap (LinearMap.compLeft (LinearMap.proj i) ι)
 omit [Fintype ι] in
-theorem mem_blockSum_iff {S : ∀ i, (M i).Sub ι} {x} : x ∈ augmentedSubobject S ↔ ∀ i, (fun k => x k i) ∈ (S i).1 :=
+theorem mem_pi_submodule_iff {S : ∀ i, (M i).Sub ι} {x} : x ∈ piSubmodule S ↔ ∀ i, (fun k => x k i) ∈ (S i).1 :=
   Submodule.mem_iInf _
-def stackSub (S : ∀ i, (M i).Sub ι) : (SubmoduleModel.stack M).Sub ι := ⟨augmentedSubobject S, S, fun _ => mem_blockSum_iff⟩
+def stackSub (S : ∀ i, (M i).Sub ι) : (SubmoduleModel.stack M).Sub ι := ⟨piSubmodule S, S, fun _ => mem_pi_submodule_iff⟩
 omit [Fintype ι] in
-theorem mem_stackSub {S : ∀ i, (M i).Sub ι} {x} : x ∈ (stackSub S).1 ↔ ∀ i, (fun k => x k i) ∈ (S i).1 := mem_blockSum_iff
+theorem mem_stackSub {S : ∀ i, (M i).Sub ι} {x} : x ∈ (stackSub S).1 ↔ ∀ i, (fun k => x k i) ∈ (S i).1 := mem_pi_submodule_iff
 end SubmoduleModel
 
 namespace FiniteRankModel.UltraLimit
@@ -56,7 +56,7 @@ theorem levelSet_iSup {J : Type} [Fintype J] (S : J → ∀ i, (M i).Sub ι) :
   exact map_finset_sup (U.levelSetHom ι) _ S
 def ultraLimitClass {C : ℝ} (hC : ∀ i, (M i).mass2 ≤ C) : CompleteValuedLattice.UltraLimit 𝒰 (fun i => (M i).Sub Unit) (N.Sub Unit) where
   cls := (U.levelSetHom Unit).toLatticeHom
-  surj := U.mkQ_compLeft_surjective
+  surj := U.quotient_map_surjective
   valEqUltralimit := U.measure_class_eq_ultralimit
   bdd := ⟨C, .of_forall hC⟩
 end FiniteRankModel.UltraLimit

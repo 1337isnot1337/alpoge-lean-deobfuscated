@@ -21,10 +21,10 @@ variable {ι : Type} {l hFirstCoord2 : ℕ}
 
 lemma shifted_lookup_graph_size (sh : Fin l → ι) (u : BinaryVector l → ι) :
     hasGraphSizeBound (1000 * (2 ^ l + 2 ^ l) * (l + 1 + 1) * (l + 1 + 1) ^ 2) fun x p => x (u (p + fun i => x (sh i))) := by
-  have extend_by_keyed_lookup := circuit_lookup_eq (ι := ι ⊕ BinaryVector l) (σ := l + 1) (J := BinaryVector l) (K1 := Fin l) (K2 := Unit)
+  have hSumIndexAux := circuit_lookup_eq (ι := ι ⊕ BinaryVector l) (σ := l + 1) (J := BinaryVector l) (K1 := Fin l) (K2 := Unit)
     (by simp [pow_succ]; omega) (fun p i => (DependsOnOneCoord.coord3 (Sum.inl (sh i))).map (p i + ·))
     (fun p _ => DependsOnOneCoord.coord3 (.inr p)) fun p _ => DependsOnOneCoord.coord3 (.inl (u p))
-  refine extend_by_keyed_lookup.mono (by simp) fun x => boolIndicator_congr ?_
+  refine hSumIndexAux.mono (by simp) fun x => bool_indicator_congr ?_
   simp only [funext_iff, forall_const]
   rfl
 
@@ -32,7 +32,7 @@ lemma coordinate_equality_graph_size (vals : Fin hFirstCoord2 → ι) (c : Fin h
     hasGraphSizeBound (5 * hFirstCoord2 + 1) fun x (_ : Unit) => indicator2 ((fun i => x (vals i)) = c) := by
   have cmp := SignedSumProduct.Carry2.binary_lt_with_carry hFirstCoord2 (ι := ι ⊕ Unit) (a := fun x i => x (.inl (vals i)) - c i) (b := fun _ => 0)
     (fun i => (DependsOnOneCoord.coord3 (Sum.inl (vals i))).map (· - c i)) (fun _ => DependsOnOneCoord.const _) (DependsOnOneCoord.const 1) (DependsOnOneCoord.coord3 (.inr ()))
-  refine congr_fun2 cmp fun x => boolIndicator_congr ?_
+  refine congr_fun2 cmp fun x => bool_indicator_congr ?_
   have zero : binaryEncode (0 : Fin hFirstCoord2 → F) = 0 := by simp [binaryEncode_eq_sum]
   have gate : binaryEncode (fun i => x (.inl (vals i)) - c i) = binaryEncode (0 : Fin hFirstCoord2 → F) ↔ (fun i => x (.inl (vals i))) = c := by
     simp only [binaryEncode_injective.eq_iff, funext_iff, Pi.zero_apply, sub_eq_zero]

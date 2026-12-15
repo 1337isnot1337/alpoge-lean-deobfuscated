@@ -64,7 +64,7 @@ lemma scaled_translationSize {T s h₀ : ℕ} {ι : Type} {Θ : (BinaryVector T 
     fun x => ?_
   simp [pow_mul]
 
-lemma exists_discretization_bound {I : Type} {s α h₀ y : ℕ} {Ψ : I → (BinaryVector 𝓛.T → 𝓛.Place2 → F) → ℤ}
+lemma exists_uniform_diagonal_perturbation {I : Type} {s α h₀ y : ℕ} {Ψ : I → (BinaryVector 𝓛.T → 𝓛.Place2 → F) → ℤ}
     (H : @hasFamilySizeWithAdvice Val.empty2 _ _ _ s α fun i x => (Ψ i x : LaurentPoly)) (hα : α ≤ 2 ^ (𝓛.l + 1) * 𝓛.auxWidth)
     (hy : 10 * (h₀ + card 𝓛.Place2 + s) + 𝓛.T + 1 ≤ y) :
     ∃ U : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, @hasTranslationInvariantSize Val.empty2 _ _ y U ∧ ∀ i, ∃ δ : LineDelta 𝓛, ∀ xl xr, U (assembleLine δ xl xr) =
@@ -73,9 +73,9 @@ lemma exists_discretization_bound {I : Type} {s α h₀ y : ℕ} {Ψ : I → (Bi
   obtain ⟨D, _, Θ, d, hD, hΘ, hd⟩ := H
   obtain ⟨em⟩ := Function.Embedding.nonempty_of_card_le (α := D) (β := BinaryVector (𝓛.l + 1) × Fin 𝓛.auxWidth)
     (by simpa using hD.trans hα)
-  have hMono4 := translated_comp_coordwise (f := fun x : 𝓛.Place2 → F => Sum.elim (fun a => x ((em a).1, .inr (em a).2)) x) hΘ
+  have hThetaComp := translated_comp_coordwise (f := fun x : 𝓛.Place2 → F => Sum.elim (fun a => x ((em a).1, .inr (em a).2)) x) hΘ
     (by rintro (_ | _) <;> exact DependsOnOneCoord.coord3 _)
-  refine ⟨_, translated_mono_congr (translated_add (scaled_translationSize (h₀ := h₀) sizeBound_shiftInvariant) hMono4) hy fun _ => rfl,
+  refine ⟨_, translated_mono_congr (translated_add (scaled_translationSize (h₀ := h₀) sizeBound_shiftInvariant) hThetaComp) hy fun _ => rfl,
     fun i => ⟨fun g => Function.extend em (d i g) 0, fun xl xr => ?_⟩⟩
   have e : ∀ g a, assembleLine (fun g => Function.extend em (d i g) 0) xl xr g ((em a).1, .inr (em a).2) = d i g a :=
     fun g a => em.injective.extend_apply ..

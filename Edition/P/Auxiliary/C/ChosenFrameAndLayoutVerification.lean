@@ -85,10 +85,10 @@ theorem construction_within_bounds {φ} (hφ : ∀ v, |(φ v).2| ≤ (P.D : ℤ)
     (Val.block_withinBounds (fun v => h.scale2.D ▸ abs_decoded_int_le_two_pow P.d v) le_rfl ((Nat.zero_add _).trans_le last_stage_index_lt_r))
 
 theorem construction_index_capacity_bound (φ) : card (P.combinedValue k hFirstTerm φ).Target3 * 2 ^ (P.combinedValue k hFirstTerm φ).a ≤ 2 ^ P.scaleK := by
-  have coordinate_product : card (P.combinedValue k hFirstTerm φ).Target3 = P.r k hFirstTerm := by
+  have hCardEqRank : card (P.combinedValue k hFirstTerm φ).Target3 = P.r k hFirstTerm := by
     change card (Fin ((P.H + 1) * (P.p k hFirstTerm).f670928) ⊕ Fin (P.totalDepth k + 1)) = _
     rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, add_comm, ParameterSet.r]
-  refine le_of_upper_bound ((coordinate_product ▸ h.r_upper_bound).mul (.two_pow _)) (.two_pow _) ?_
+  refine le_of_pow_bounds ((hCardEqRank ▸ h.r_upper_bound).mul (.two_pow _)) (.two_pow _) ?_
   change 12 * g.ζ + (8 * P.n + 8 + (P.d + 1)) ≤ _
   rw [h.lin.scaleK]
   unpackChoice h
@@ -115,7 +115,7 @@ theorem layout_cost_le_first_size : (P.k₀ + (P.H + 1) * (card (P.toLayout k ε
     (k.cp * P.q ^ 2 + 1) * (card (P.toLayout k ε ψ cn).Cell2 + 1)) * P.T ^ 5 ≤ P.xc := by
   solveStep
   proveSizeBound h
-theorem final_S_le_layout_remainder_card : (P.p k hFirstTerm).S ≤ card (P.toLayout k ε ψ cn).RestIndex := le_of_upper_bound h.final_capital_S_upper_bound (h.layout_remainder_card_lower_bound ε ψ cn) (by omega)
+theorem final_S_le_layout_remainder_card : (P.p k hFirstTerm).S ≤ card (P.toLayout k ε ψ cn).RestIndex := le_of_pow_bounds h.final_capital_S_upper_bound (h.layout_remainder_card_lower_bound ε ψ cn) (by omega)
 theorem triple_form_cost_le_size_bound : 20 * P.xc * P.T ^ 4 + (P.H + 1) * ((P.p k hFirstTerm).s + card (P.toLayout k ε ψ cn).RestIndex) +
     10 ^ 4 * 2 ^ P.l * ((k.cp * P.q ^ 2 + P.l + P.H + 2) * card (P.toLayout k ε ψ cn).Cell2 +
       (P.l + 2) * card (P.toLayout k ε ψ cn).AuxIndex) ≤ P.widthBound := by
@@ -138,7 +138,7 @@ theorem advice_cost_le_layout_capacity : 3 * P.xc * P.T ^ 2 + (P.H + 1) * (P.p k
   have := h.final_advice_upper_bound
   unpackParams h
   proveSizeBound h
-theorem h_div_D_add_one_le_c_one : P.h / P.D + 1 ≤ P.c₁ := le_of_upper_bound (h.h_div_D_upper_bound.add .one2) h.scale2.c₁.lo (by orthogonal_point_hyp h)
+theorem h_div_D_add_one_le_c_one : P.h / P.D + 1 ≤ P.c₁ := le_of_pow_bounds (h.h_div_D_upper_bound.add .one2) h.scale2.c₁.lo (by orthogonal_point_hyp h)
 theorem layout_input_count_le_g : (P.k₀ + card (P.toLayout k ε ψ cn).AuxIndex * 2 ^ (P.l + 1) + card (P.toLayout k ε ψ cn).Cell2 * 2 ^ P.l) * 2 ^ P.T ≤
     P.g := by
   solveStep
@@ -158,7 +158,7 @@ theorem scaled_g_add_m_three_add_s_le_h : (P.H + 4) * (P.g + P.m₃) + P.s ≤ P
   unpackParams h
   proveSizeBound h
 theorem scaled_assignment_count_le_two_pow_s : 64 * P.r k hFirstTerm * 2 ^ (card (P.toLayout k ε ψ cn).Cell2 * 2 ^ P.l * 2 ^ P.T) ≤ 2 ^ P.s := by
-  refine le_of_upper_bound (((Upper.of_nat2 _ : Upper 64 64).mul h.r_upper_bound).mul (.two_pow _)) (.two_pow _) ?_
+  refine le_of_pow_bounds (((Upper.of_nat2 _ : Upper 64 64).mul h.r_upper_bound).mul (.two_pow _)) (.two_pow _) ?_
   solveStep
   proveSizeBound h
 theorem total_count_lt_two_pow_Delta : 4 * P.r k hFirstTerm * (2 * (P.D * P.h) + 1) ^ P.r k hFirstTerm *

@@ -58,7 +58,7 @@ lemma hasGraphSizeBound.exists_binary_sort_permutation {I Kv : Type} [Fintype I]
   · have := Nat.le_mul_of_pos_right (card I * (card Kv + 3 * τ + h + 4)) (pow_pos τ.succ_pos 2)
     simp only [Fintype.card_prod, Fintype.card_fin, e] at this ⊢
     nlinarith [Nat.zero_le (n * card Kv), Nat.zero_le (n * τ), Nat.zero_le (n * h)]
-  refine (boolIndicator_congr ?_).trans ((h3 fun y => z (cond y.1 (.inr (o y.2.1, y.2.2)) (.inl (o y.2.1, y.2.2)))).trans
+  refine (bool_indicator_congr ?_).trans ((h3 fun y => z (cond y.1 (.inr (o y.2.1, y.2.2)) (.inl (o y.2.1, y.2.2)))).trans
     (sum_congr rfl fun a _ => ?_))
   · rw [funext_iff, Prod.forall]
     exact o.surjective.forall.trans (by simp [σ])
@@ -71,7 +71,7 @@ lemma hasGraphSizeBound.exists_weight_balancing_permutation {A C I OutputIndex B
         ∑ p : I, wt (fun s => x (p, ac s)) + card C * card BoxRow) ∧
       hasGraphSizeBound (N * q ^ 20) fun x (p : I × OutputIndex) => x (σ x p.1, p.2) := by
   rcases isEmpty_or_nonempty (I × OutputIndex) with hE | hE
-  · refine ⟨fun _ => 1, fun x c => ?_, congr_fun2 representable_one fun x => boolIndicator_of_true (Subsingleton.elim ..)⟩
+  · refine ⟨fun _ => 1, fun x c => ?_, congr_fun2 representable_one fun x => bool_indicator_of_true (Subsingleton.elim ..)⟩
     rw [sum_eq_zero fun a _ => by
       rw [wt, card_eq_zero, filter_eq_empty_iff]; exact fun s => hE.elim (swapLabel (a, c), ac s)]
     simp
@@ -84,27 +84,27 @@ lemma hasGraphSizeBound.exists_weight_balancing_permutation {A C I OutputIndex B
   have hpos : 0 < card I := Fintype.card_pos
   obtain ⟨f, f1, f2⟩ := exists_column_balancing_order A C
   obtain ⟨σ, s1, s2⟩ := @hasGraphSizeBound.exists_binary_sort_permutation I (OutputIndex ⊕ Fin τ) _ (.lift' _ (f1.comp swapLabel.symm.injective)) _ _ _ τ τ .inr (by omega)
-  have selectedPoint : ∀ a : BoxRow → F, binaryEncode (binaryDecode τ (wt a)) = wt a := fun a => binaryEncode_binaryDecode ((card_le_univ _).trans_lt (by omega))
-  let gatherAt := fun (x : I × OutputIndex → F) (p : I × (OutputIndex ⊕ Fin τ)) =>
+  have hWtFixed : ∀ a : BoxRow → F, binaryEncode (binaryDecode τ (wt a)) = wt a := fun a => binaryEncode_binaryDecode ((card_le_univ _).trans_lt (by omega))
+  let encodeMap := fun (x : I × OutputIndex → F) (p : I × (OutputIndex ⊕ Fin τ)) =>
     Sum.elim (fun k => x (p.1, k)) (binaryDecode τ (wt fun s => x (p.1, ac s))) p.2
   have hτ : 1 ≤ τ := Nat.pos_of_ne_zero fun o => by rw [o] at h2; omega
-  have g1 : hasGraphSizeBound (card I * (card OutputIndex + 300 * (card BoxRow + 1) * (τ + 1))) gatherAt := by
+  have g1 : hasGraphSizeBound (card I * (card OutputIndex + 300 * (card BoxRow + 1) * (τ + 1))) encodeMap := by
     refine congr_fun2 (indicator_forall fun p : I => indicator_and
       (circuit_indicator_eq (fun k => .coord3 (.inr (p, .inl k))) fun k => .coord3 (.inl (p, k)))
       (circuit_sum_encodings (a := fun (x : _ ⊕ _ → F) s => tensorPow_regroup τ fun _ : Fin 1 => x (.inl (p, ac s)))
-        (fun _ => dependsOnOneCoord_padTo fun _ => .coord3 _) fun t => .coord3 (.inr (p, .inr t)))) fun x => boolIndicator_congr ?_
+        (fun _ => dependsOnOneCoord_padTo fun _ => .coord3 _) fun t => .coord3 (.inr (p, .inr t)))) fun x => bool_indicator_congr ?_
     have : ∀ a : BoxRow → F, ∑ s, binaryEncode (tensorPow_regroup τ fun _ : Fin 1 => a s) = wt a := fun a => by
       rw [wt, card_filter]
       exact sum_congr rfl fun s _ => by rw [binaryEncode_padTo hτ]; rcases zmod2_eq_zero_or_one (a s) with e | e <;> rw [e] <;> rfl
-    simp only [this, funext_iff, Prod.forall, Sum.forall, gatherAt, Sum.elim_inl, Sum.elim_inr]
+    simp only [this, funext_iff, Prod.forall, Sum.forall, encodeMap, Sum.elim_inl, Sum.elim_inr]
     exact forall_congr' fun p => and_congr_right fun _ =>
-      ⟨fun h => (congrArg binaryEncode (funext h)).trans (selectedPoint _), fun h => congrFun (eq_binaryDecode_of_encode_eq h)⟩
-  refine ⟨fun x => σ (gatherAt x), fun x c => ?_, ((g1.comp s2).comp (hasGraphSizeBound.bitIndices fun p : I × OutputIndex =>
+      ⟨fun h => (congrArg binaryEncode (funext h)).trans (hWtFixed _), fun h => congrFun (eq_binaryDecode_of_encode_eq h)⟩
+  refine ⟨fun x => σ (encodeMap x), fun x c => ?_, ((g1.comp s2).comp (hasGraphSizeBound.assembleBits fun p : I × OutputIndex =>
     hasGraphSizeBound.graph_size_of_finite_lookup (fun _ : Unit => (p.1, .inl p.2)) fun x => x ())).le ?_ fun _ => rfl⟩
-  · refine (f2 (fun p => wt fun s => x (σ (gatherAt x) (swapLabel p), ac s)) _ (fun p => card_le_univ _)
+  · refine (f2 (fun p => wt fun s => x (σ (encodeMap x) (swapLabel p), ac s)) _ (fun p => card_le_univ _)
       (fun p q o => ?_) c).trans_eq ?_
-    · rw [← selectedPoint, ← selectedPoint fun s => x (σ _ (swapLabel q), ac s)]
-      exact s1 (gatherAt x) (swapLabel p) (swapLabel q) (by change f (swapLabel.symm (swapLabel p)) < f (swapLabel.symm (swapLabel q)); simpa using o)
+    · rw [← hWtFixed, ← hWtFixed fun s => x (σ _ (swapLabel q), ac s)]
+      exact s1 (encodeMap x) (swapLabel p) (swapLabel q) (by change f (swapLabel.symm (swapLabel p)) < f (swapLabel.symm (swapLabel q)); simpa using o)
     · exact congrArg (· + _) ((swapLabel.trans (σ _)).sum_comp fun p => wt fun s => x (p, ac s))
   have : Fact (2 ≤ q) := ⟨by omega⟩
   have a1 : card I * (card OutputIndex + τ) ≤ N * q := by nlinarith [Nat.mul_le_mul hI (show τ + 1 ≤ q by omega)]

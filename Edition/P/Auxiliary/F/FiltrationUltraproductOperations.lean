@@ -89,7 +89,7 @@ theorem congr (hx : isUltraproductFiltration U x z) (h : ∀ᶠ i in (𝒰 : Fil
   ⟨hx.uniformly_approximable_translates.congr h, fun a => (hx.step a).trans <| iInf_congr fun b => iInf_congr fun _ =>
     U.class_eq_of_eventually_eq (h.mono fun i hi => by rw [hi])⟩
 
-theorem of_forwardStep (hx : uniformlyApproximableAlong 𝒰 x) (h : ∀ a, forwardStep U x a = z.step a) : isUltraproductFiltration U x z :=
+theorem of_step_eq (hx : uniformlyApproximableAlong 𝒰 x) (h : ∀ a, forwardStep U x a = z.step a) : isUltraproductFiltration U x z :=
   ⟨hx, fun a => by simp only [leftLimitStep, h, ← z.left]⟩
 
 theorem of_dist_le3 (hx : isUltraproductFiltration U x z) (h : Tendsto (fun i => dist (x i) (y i)) 𝒰 (𝓝 0)) : isUltraproductFiltration U y z := by
@@ -98,14 +98,14 @@ theorem of_dist_le3 (hx : isUltraproductFiltration U x z) (h : Tendsto (fun i =>
   rwa [dist_eq_zero.1 (tendsto_nhds_unique (hx.tendsto_dist_ultraproduct hy) h)]
 
 theorem indicator2 (U : CompleteValuedLattice.UltraLimit 𝒰 L N) (S : ∀ i, L i) : isUltraproductFiltration U (fun i => indicator2 (S i)) (indicator2 (U.cls S)) := by
-  refine of_forwardStep (uniformlyApproximableAlong.of_bounded (R := 1) (.of_forall fun i => ⟨fun a ha => step_indicator_of_nonpos _ (by linarith),
+  refine of_step_eq (uniformlyApproximableAlong.of_bounded (R := 1) (.of_forall fun i => ⟨fun a ha => step_indicator_of_nonpos _ (by linarith),
     fun a ha => step_indicator_of_one_lt _ ha⟩)) fun a => ?_
   simp only [forwardStep, step_indicator]
   split_ifs
   exacts [U.class_top, rfl, U.class_bot]
 
 theorem const (U : CompleteValuedLattice.UltraLimit 𝒰 L N) (c : ℝ) : isUltraproductFiltration U (fun _ => const c) (const c) := by
-  refine of_forwardStep (uniformlyApproximableAlong.of_bounded (R := |c|) (.of_forall fun i =>
+  refine of_step_eq (uniformlyApproximableAlong.of_bounded (R := |c|) (.of_forall fun i =>
     ⟨fun a ha => step_const_of_le (ha.trans (neg_abs_le c)),
       fun a ha => step_const_of_lt ((le_abs_self c).trans_lt ha)⟩)) fun a => ?_
   simp only [forwardStep, step_const]
@@ -122,7 +122,7 @@ theorem box (hx : isUltraproductFiltration U x z) (hy : isUltraproductFiltration
     refine tendsto_nhds_unique (hWitness.tendsto_scaled_norm.pow 2) ?_
     simp only [norm_sq_box_eq_gram_add]
     exact (hWitness.tendsto_scaled_inner hx).add (hWitness.tendsto_scaled_inner hy)
-  rwa [← box_of_box ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 norm.le) (norm.symm.trans prod).le]
+  rwa [← eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 norm.le) (norm.symm.trans prod).le]
 
 theorem comp (hx : isUltraproductFiltration U x z) {φ : ℝ → ℝ} (h : FrobeniusData φ) (hc : Continuous φ) :
     isUltraproductFiltration U (fun i => (x i).comp φ h) (z.comp φ h) := by
@@ -167,11 +167,11 @@ theorem map2 {L' : I → Type u} [∀ i, CompleteValuedLattice (L' i)] {N' : Typ
     CompleteValuedLattice.map_iInf_directed F.mono (C := 1) (fun a b _ => by rw [hV, hV, one_mul]) dir]
   exact iInf_congr fun b => hF _
 
-theorem of_coordinate_maps {L₀ : Type*} [CompleteValuedLattice L₀] (f : ∀ i, L₀ →o L i) (hWitness : ∀ i a, val (f i a) = val a)
+theorem transfer5 {L₀ : Type*} [CompleteValuedLattice L₀] (f : ∀ i, L₀ →o L i) (hWitness : ∀ i a, val (f i a) = val a)
     (ht : ∀ i, f i ⊤ = ⊤) (F : L₀ →o N) (hV : ∀ a, val (F a) = val a) (hT : F ⊤ = ⊤)
     (hF : ∀ a, F a = U.cls fun i => f i a) (z : Filtration2 L₀) :
     isUltraproductFiltration U (fun i => Filtration2.map2 (f i) (hWitness i) (ht i) z) (Filtration2.map2 F hV hT z) :=
-  of_forwardStep (uniformlyApproximableAlong.of_eventually_const_measure (.of_forall fun _ => distribution_map _ _ _ _)) fun _ => (hF _).symm
+  of_step_eq (uniformlyApproximableAlong.of_eventually_const_measure (.of_forall fun _ => distribution_map _ _ _ _)) fun _ => (hF _).symm
 
 end isUltraproductFiltration
 end AuxiliaryTheory.FiltrationUltraproduct

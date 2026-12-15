@@ -109,7 +109,7 @@ theorem dist_le_of_le_translate {x y : Filtration2 L} {δ : ℝ} (hδ : 0 ≤ δ
 theorem tendsto_truncate (x : Filtration2 L) : Tendsto (fun A : ℝ≥0 => truncate2 A x) atTop (𝓝 x) := by
   have lim : Tendsto (fun A : ℝ≥0 => ∫ a, (max (|a| - A) 0) ^ 2 ∂x.extendedGroupLaw) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.extendedGroupLaw)) := by
     refine tendsto_integral_filter_of_dominated_convergence (fun a => a ^ 2) (.of_forall fun A => by fun_prop)
-      (.of_forall fun A => .of_forall fun a => ?_) (memLp_two_weighted_sum x).integrable_sq (.of_forall fun a => ?_)
+      (.of_forall fun A => .of_forall fun a => ?_) (memLp_two_id2 x).integrable_sq (.of_forall fun a => ?_)
     · rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs a]
       exact pow_le_pow_left₀ (le_max_right _ _) (max_le (sub_le_self _ A.2) (abs_nonneg a)) 2
     · refine tendsto_const_nhds.congr' ?_

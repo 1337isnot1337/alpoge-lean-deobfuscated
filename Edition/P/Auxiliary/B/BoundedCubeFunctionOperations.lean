@@ -35,14 +35,14 @@ lemma IsCoordinateOrZero.opt (o : Option κ) (r : κ → ι) : IsCoordinateOrZer
 
 lemma auxiliary_space_finset_sum2 {J : Type} [Fintype J] {Φ : J → (ι → F) → LaurentPoly} (h : ∀ c, hasSizeBound s (Φ c)) :
     hasSizeBound (card J + (8 * 2 ^ card J + card J * (10 * s))) fun x => ∑ c, Φ c x := by
-  have hCoeffZero2 := reindex_vars (representable_sign_table J fun b => indicator2 (∃ c, b = Pi.single c 1)) (Sum.inr : J → ι ⊕ J)
+  have hInrIndicator := reindex_vars (representable_sign_table J fun b => indicator2 (∃ c, b = Pi.single c 1)) (Sum.inr : J → ι ⊕ J)
   have gate := prod_uniform fun c => conditional_rule _ _ _ _ (DependsOnOneCoord.coord3 (Sum.inr c : ι ⊕ J)) (reindex_vars (h c) Sum.inl)
-  refine congr_fun2 (sum_aux_vars (hCoeffZero2.mul gate)) fun x => ?_
+  refine congr_fun2 (sum_aux_vars (hInrIndicator.mul gate)) fun x => ?_
   refine Fintype.sum_of_injective (fun c => Pi.single c (1 : F)) (fun c c' e => ?_) _ _ (fun b hb => ?_) fun c => ?_
   · by_contra hNonzero
     simpa [hNonzero] using congrFun e c
-  · exact mul_eq_zero_of_left (boolIndicator_of_false fun ⟨c, e⟩ => hb ⟨c, e.symm⟩) _
-  · rw [boolIndicator_of_true ⟨c, rfl⟩, one_mul, Fintype.prod_eq_single c fun c' hc => by simp [hc]]
+  · exact mul_eq_zero_of_left (bool_indicator_of_false fun ⟨c, e⟩ => hb ⟨c, e.symm⟩) _
+  · rw [bool_indicator_of_true ⟨c, rfl⟩, one_mul, Fintype.prod_eq_single c fun c' hc => by simp [hc]]
     simp
 
 namespace IsBoundedCubeFunction
@@ -98,7 +98,7 @@ lemma eq {J : Type} [Fintype J] (a b : J → ι) :
     IsBoundedCubeFunction D j (card J * 2 ^ l) fun x : ι → LatticeExpression l => indicator2 (∀ c, x (a c) = x (b c)) := by
   refine ⟨?_, fun x => ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
   refine congr_fun2 (of_size_le (indicator_forall fun c => indicator_forall fun p : BinaryVector l => atom_relation (DependsOnOneCoord.coord3 (a c, p)) (DependsOnOneCoord.coord3 (b c, p))
-    (DependsOnOneCoord.coord3 (a c, p)) fun u v _ => u = v) (by simp)) fun x => boolIndicator_congr ?_
+    (DependsOnOneCoord.coord3 (a c, p)) fun u v _ => u = v) (by simp)) fun x => bool_indicator_congr ?_
   simp only [funext_iff]
 
 end IsBoundedCubeFunction

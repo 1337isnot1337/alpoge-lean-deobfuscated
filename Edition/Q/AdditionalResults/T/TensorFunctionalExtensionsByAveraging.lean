@@ -18,7 +18,7 @@ variable {K V W X Y : Type} [Field K] [Fintype V] [DecidableEq V] [Inhabited V] 
 def up (f : V → W) (T : (V → X) → K) (z : W → X) : K := T fun v => z (f v)
 
 lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ v, σ (f v) = v) (B : FiniteTensor K W → ℝ)
-    (hBOne : B 1 = 1) (mulSpec : ∀ S T, B (S * T) = B S * B T)
+    (hBOne : B 1 = 1) (CompatibleReduction : ∀ S T, B (S * T) = B S * B T)
     (wittMat : ∀ (T : FiniteTensor K V) S, RatRestricts (up f T.f) S.f → φ T ≤ B S) :
     ∃ φ' : FiniteTensor K W → ℝ, SubFamily φ' ∧ (∀ S, 0 < B S → φ' S ≤ B S) ∧
       ∀ T : FiniteTensor K V, φ T ≤ φ' (ofFunction (up f T.f)) := by
@@ -29,7 +29,7 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
       rw [← div_le_iff₀ hS]
       refine le_csSup ⟨B U, ?_⟩ ⟨T, S, hS, R, rfl⟩
       rintro _ ⟨T, S, hS, R, rfl⟩
-      rw [div_le_iff₀ hS, ← mulSpec]; exact wittMat T (U * S) R
+      rw [div_le_iff₀ hS, ← CompatibleReduction]; exact wittMat T (U * S) R
   have z0 : ∀ U : FiniteTensor K W, RatRestricts (up f (0 : (V → Empty) → K)) (tensor2 U.f (1 : FiniteTensor K W).f) := fun U =>
     ⟨0, fun x => (x default).elim⟩
   have lo : ∀ U b, (∀ (T : FiniteTensor K V) S, 0 < B S → RatRestricts (up f T.f) (tensor2 U.f S.f) → φ T ≤ b * B S) →
@@ -61,17 +61,17 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
         simpa [up, hσ, tensor2] using hA fun v => x (σ v))
       rw [this, h.zero, zero_mul]) (nn _)⟩
   obtain ⟨φ', h', H⟩ := hψ.toFamily2 (le_antisymm (lo _ _ fun T S hS R => by
-      simpa [mulSpec, hBOne] using wittMat T (1 * S) R) (by
+      simpa [CompatibleReduction, hBOne] using wittMat T (1 * S) R) (by
       simpa [hBOne, h.one] using hi 1 1 1 (by simp [hBOne])
         (RatRestricts.sub' (fun _ _ => ((), ())) fun _ => (mul_one _).symm)))
     ({r | ∃ S, 0 < B S ∧ r = (1, S, B S, 1)} ∪ {r | ∃ T, r = (φ T, 1, 1, ofFunction (up f T.f))}) (by
       rintro _ (⟨S, hS, rfl⟩ | ⟨T, rfl⟩) U
       · rw [one_mul]
-        refine lo _ _ fun T S' hS' R => (hi (1 * U) T (S * S') (by rw [mulSpec]; positivity) (R.trans
+        refine lo _ _ fun T S' hS' R => (hi (1 * U) T (S * S') (by rw [CompatibleReduction]; positivity) (R.trans
           (RatRestricts.sub' (S := tensor2 (tensor2 S.f U.f) S'.f) (T := tensor2 (tensor2 (1 : FiniteTensor K W).f U.f) (tensor2 S.f S'.f))
           (fun _ s => (((), s.1.2), s.1.1, s.2)) fun x => by
             show _ * _ * _ = 1 * _ * (_ * _); ring))).trans (le_of_eq ?_)
-        rw [mulSpec]; ring
+        rw [CompatibleReduction]; ring
       · rw [one_mul]
         rcases (h.nonneg2 T).eq_or_lt with h0 | h0
         · simpa [← h0] using nn _
@@ -111,7 +111,7 @@ lemma RatRestricts.push (σ : W → V) {S : (W → X) → K} {T : (W → Y) → 
     refine prod_congr rfl fun w _ => ?_
     rw [Fintype.prod_eq_single (σ w) fun v hWitness => by simp [hWitness.symm]]; simp
 
-theorem SubFamily.mixRows (h : SubFamily φ) (f : V → W) {n : ℕ} (hn : 0 < n) (σ : ℕ → W → V)
+theorem SubFamily.exists_extension_of_left_inverses (h : SubFamily φ) (f : V → W) {n : ℕ} (hn : 0 < n) (σ : ℕ → W → V)
     (hσ : ∀ ω v, σ ω (f v) = v) : ∃ φ' : FiniteTensor K W → ℝ, SubFamily φ' ∧
       (∀ T : FiniteTensor K V, φ T ≤ φ' (ofFunction fun z : W → T.X => T.f fun v => z (f v))) ∧
       (∀ u v, d φ' (f u) (f v) = d φ u v) ∧
@@ -142,7 +142,7 @@ theorem SubFamily.mixRows (h : SubFamily φ) (f : V → W) {n : ℕ} (hn : 0 < n
       (h.one_le_height _ (fun _ _ => true) (by simp [push, wittVariables]))) _)
     rw [Real.le_rpow_inv_iff_of_pos (h'.nonneg2 _) (prod_nonneg fun _ _ => h.nonneg2 _) n0,
       h'.triple_eq_bool_eq_two_rpow, ← Real.rpow_mul two_pos.le, mul_comm] at this
-    refine le_left_of_product_le (this.trans ?_)
+    refine le_of_two_rpow_le_two_rpow (this.trans ?_)
     rw [Real.rpow_sum_of_pos two_pos]
     refine prod_le_prod₀ (fun _ _ => h.nonneg2 _) fun ω _ => ?_
     have := h.exists_basis_rank_le_card_sq (X := Bool) (r := 1) (by simp) (σ ω a) (σ ω b)
@@ -150,7 +150,7 @@ theorem SubFamily.mixRows (h : SubFamily φ) (f : V → W) {n : ℕ} (hn : 0 < n
     simp only [sum_indicator_eq_mul, one_mul] at this
     exact le_trans (h.sub2 (fun _ s => s) fun x => by simp [push, wittVariables]) this
   refine ⟨φ', h', H2, fun u v => le_antisymm (le_of_mul_le_mul_left ((key ..).trans ?_) n0)
-    (le_left_of_product_le ?_), key⟩
+    (le_of_two_rpow_le_two_rpow ?_), key⟩
   · simp [hσ]
   · rw [d, d, ← h.triple_eq_bool_eq_two_rpow, ← h'.triple_eq_bool_eq_two_rpow]; exact H2 (ofFunction (wittVariables K Bool u v v))
 

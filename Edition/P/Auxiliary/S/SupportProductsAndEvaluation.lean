@@ -26,10 +26,10 @@ open SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} {𝒰 𝒰' : Set (M.Sub Unit)}
 
 theorem map_product_le_of_inf_le {U U' uDoublePrime : ℕ → M.Sub Unit} (hU : ∀ i j, U i ⊓ U' j ≤ uDoublePrime (i + j)) (e e' n : ℕ) :
-    ((sigmaTensor fun i : Fin e => U i).vectorTimesRow (sigmaTensor fun j : Fin e' => U' j)).map (convolveMatrix K e e' n) ≤
-      sigmaTensor fun r : Fin n => uDoublePrime r := by
+    ((productSub fun i : Fin e => U i).vectorTimesRow (productSub fun j : Fin e' => U' j)).map (convolveMatrix K e e' n) ≤
+      productSub fun r : Fin n => uDoublePrime r := by
   rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨col, row⟩ := mem_tensor.1 hx
+  obtain ⟨col, row⟩ := mem_vectorTimesRow_iff.1 hx
   refine (mem_sigmaTensor_iff _ _).2 fun r => ?_
   have sum : (fun _ : Unit => act2 M.W (convolveMatrix K e e' n) x r) = ∑ q, convolveMatrix K e e' n r q • fun _ : Unit => x q := by
     funext u
@@ -44,8 +44,8 @@ theorem map_product_le_of_inf_le {U U' uDoublePrime : ℕ → M.Sub Unit} (hU : 
     exact Submodule.zero_mem _
 
 theorem word_of_coordinate_words {J : Type} [Fintype J] {A : J → M.Sub Unit} (hA : ∀ j, SubmoduleModel.Generated 𝒰 Unit (A j)) :
-    SubmoduleModel.Generated 𝒰 J (sigmaTensor A) := by
-  rw [sigmaTensor, ← Finset.inf_univ_eq_iInf]
+    SubmoduleModel.Generated 𝒰 J (productSub A) := by
+  rw [productSub, ← Finset.inf_univ_eq_iInf]
   exact SubmoduleModel.Generated.finset_inf _ fun j _ => (hA j).comap _
 
 theorem productPolynomial_degree_add_lt (D : Data2 M k) (n : ℕ) : D.productPolynomial_mul.natDegree + n < n + 2 * D.degree2 + 1 := by
@@ -116,7 +116,7 @@ theorem eval2 {p : K × K} (hp : p ≠ 0) (d d' : ℕ) :
   refine le_trans ?_ (map_mono2 _ (h.product_le_saturatedFamily d d' d d'))
   rw [map_map2, evalRow_mul_convolveMatrix, ← map_map2,
     h.prod.map_kronecker (D.word_saturatedFamily_and_sections h.word _ _).1 (D'.word_saturatedFamily_and_sections h.hSat _ _).1]
-  exact fun y hy => mem_map_reindex.2 ⟨fun _ => y (), mem_tensor.2 ⟨fun _ => hy.1, fun _ => hy.2⟩, rfl⟩
+  exact fun y hy => mem_map_reindex.2 ⟨fun _ => y (), mem_vectorTimesRow_iff.2 ⟨fun _ => hy.1, fun _ => hy.2⟩, rfl⟩
 
 theorem exists_power_series_correction {p : K × K} (hp : p ≠ 0) (a b : ℝ) :
     (D.supportFiltration.eval2 p).step a ⊓ (D'.supportFiltration.eval2 p).step b ≤ (D''.supportFiltration.eval2 p).step (a + b) := by

@@ -76,7 +76,7 @@ structure ProfileRealization (X : EquivariantFiltrationPair a) where
   fin : IsFiniteMeasure m
   supp : m (Set.Ico 1 (p : ℝ))ᶜ = 0
   weight3 : BoundedProfile (p := p) → EquivariantFiltrationPair a
-  add : ∀ γ γ' gammaSum : BoundedProfile, (∀ μ, gammaSum.1 μ = γ.1 μ + γ'.1 μ) → (weight3 γ).SumCertificate (weight3 γ') (weight3 gammaSum)
+  add : ∀ γ γ' gammaSum : BoundedProfile, (∀ μ, gammaSum.1 μ = γ.1 μ + γ'.1 μ) → (weight3 γ).IsCompatibleDecomposition (weight3 γ') (weight3 gammaSum)
   smul : ∀ (c : ℝ≥0) (γ γ' : BoundedProfile), (∀ μ, γ'.1 μ = c * γ.1 μ) → (weight3 γ').Eqv (c • weight3 γ)
   inner_eq_integral_mul : ∀ γ γ', (weight3 γ).pairing4 (weight3 γ') = ∫ μ, (γ.1 μ * γ'.1 μ : ℝ) ∂m
   one : (weight3 (.const 1)).Eqv X
@@ -118,7 +118,7 @@ theorem realize_eqv_of_ae_eq {γ γ' : BoundedProfile} (h : γ.1 =ᵐ[B.m] γ'.1
   rw [← integral_sub_sq_eq]
   exact integral_eq_zero_of_ae (h.mono fun μ hμ => by simp [hμ])
 theorem realize_add_on_interval {γ γ' gammaSum : BoundedProfile} (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, gammaSum.1 μ = γ.1 μ + γ'.1 μ) :
-    SumCertificate (B.weight3 γ) (B.weight3 γ') (B.weight3 gammaSum) :=
+    IsCompatibleDecomposition (B.weight3 γ) (B.weight3 γ') (B.weight3 gammaSum) :=
   sum_certificate_congr_eqv (B.add γ γ' (γ.add γ') fun _ => rfl) (eqv_refl _) (eqv_refl _)
     (B.realize_eqv_of_ae_eq (B.ae_mem_interval.mono fun μ hμ => (h μ hμ).symm))
 theorem realize_smul_on_interval {c : ℝ≥0} {γ γ' : BoundedProfile} (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ'.1 μ = c * γ.1 μ) :
@@ -132,9 +132,9 @@ private theorem inner_f_h_eq_neg_pairing {A C : EquivariantFiltrationPair a} (h 
   rw [h.gram_F_H_of_ne_zero (admissible_coordForm i) (e_ne_zero2 i), ite_eq_right (by simp)]
 theorem profile_difference_opposite_swap (γ γ' i) : Filtration2.IsOpposite (B.level2 γ γ' i) (B.level2 γ' γ i) := by
   have hc := B.realizations_compatible γ γ'
-  have of_equiv2 : ∀ A : EquivariantFiltrationPair a, Filtration2.IsOpposite (A.f i) (A.h i) := fun A => A.opposite_box_map_eq_zero (admissible_coordForm i) (by simp)
+  have hFiltrationAt : ∀ A : EquivariantFiltrationPair a, Filtration2.IsOpposite (A.f i) (A.h i) := fun A => A.filtration_compatible (admissible_coordForm i) (by simp)
   rw [Filtration2.IsOpposite, level2, level2, box_comm ((B.weight3 γ').f i)]
-  refine (box_opposite_pairs_compatible (of_equiv2 _).symm (of_equiv2 _) ?_ ?_).1
+  refine (box_opposite_pairs_compatible (hFiltrationAt _).symm (hFiltrationAt _) ?_ ?_).1
   · rw [Orthogonal2, inner_f_h_eq_neg_pairing hc, hc.gram_F_F_same (e_ne_zero2 i), neg_add_cancel]
   · rw [Orthogonal2, hc.gram_H_H_same (admissible_coordForm i), inner_comm, inner_f_h_eq_neg_pairing hc.symm, pairing_comm2, add_neg_cancel]
 theorem profile_difference_norm_sq_eq (γ γ' i) : norm2 (B.level2 γ γ' i) ^ 2 = ∫ μ, (γ.1 μ - γ'.1 μ : ℝ) ^ 2 ∂B.m := by
@@ -142,8 +142,8 @@ theorem profile_difference_norm_sq_eq (γ γ' i) : norm2 (B.level2 γ γ' i) ^ 2
     pairing_self, pairing_self]
   ring
 variable [IsAlgClosed K] (hM : M.mass2 = 1)
-private def segmentPoint {b : GroupAction2 (finitaryGL p) N} (Φ : EquivariantFiltrationPair a → EquivariantFiltrationPair b) (eqv : ∀ {A C}, Eqv A C → Eqv (Φ A) (Φ C))
-    (sum : ∀ {A C D}, SumCertificate A C D → SumCertificate (Φ A) (Φ C) (Φ D)) (smul : ∀ (c : ℝ≥0) A, Φ (c • A) = c • Φ A)
+private def map4 {b : GroupAction2 (finitaryGL p) N} (Φ : EquivariantFiltrationPair a → EquivariantFiltrationPair b) (eqv : ∀ {A C}, Eqv A C → Eqv (Φ A) (Φ C))
+    (sum : ∀ {A C D}, IsCompatibleDecomposition A C D → IsCompatibleDecomposition (Φ A) (Φ C) (Φ D)) (smul : ∀ (c : ℝ≥0) A, Φ (c • A) = c • Φ A)
     (pairing_eq_inner_of_generators : ∀ {A C}, Compatible3 A C → pairing4 (Φ A) (Φ C) = pairing4 A C) (compat6 : ∀ {A}, A.IsExtremal → (Φ A).IsExtremal) :
     ProfileRealization (Φ X) where
   m := B.m
@@ -158,18 +158,18 @@ private def segmentPoint {b : GroupAction2 (finitaryGL p) N} (Φ : EquivariantFi
 include hM in
 theorem exists_hom_of_kernel_preserving (i : EquivariantEmbedding a b) :
     ∃ B' : ProfileRealization (X.transfer3 i), B'.m = B.m ∧ ∀ γ, B'.weight3 γ = (B.weight3 γ).transfer3 i :=
-  ⟨B.segmentPoint (·.transfer3 i) (fun h => ⟨congrArg i.toFiltration3 h.1, congrArg i.toFiltration3 h.2⟩)
+  ⟨B.map4 (·.transfer3 i) (fun h => ⟨congrArg i.toFiltration3 h.1, congrArg i.toFiltration3 h.2⟩)
     (fun h => ⟨(transfer_compatible_iff i).2 h.1, (congrArg i.toFiltration3 h.2.1).trans (isoTransfer_add _ _ _ _),
       (congrArg i.toFiltration3 h.2.2).trans (isoTransfer_add _ _ _ _)⟩)
     (transfer_smul3 i) (fun _ => gram_mapFiltration _ (i.size2 Unit) _ _) (extremal_transfer_iff hM i).2, rfl, fun _ => rfl⟩
 include hM in
 theorem exists_dual_derivations : ∃ B' : ProfileRealization X.dualValuation, B'.m = B.m ∧ ∀ γ, B'.weight3 γ = (B.weight3 γ).dualValuation :=
-  ⟨B.segmentPoint EquivariantFiltrationPair.dualValuation (fun h => ⟨by simpa using h.2, by simpa using h.1⟩)
+  ⟨B.map4 EquivariantFiltrationPair.dualValuation (fun h => ⟨by simpa using h.2, by simpa using h.1⟩)
     (fun h => ⟨h.1.dualValuation, by simpa using h.2.2, by simpa using h.2.1⟩) dual_smul
     (fun h => by rw [pairing4, dual_f, dual_f, h.gram_H_H_same (admissible_coordForm 0)]) (IsExtremal.dualValuation hM), rfl, fun _ => rfl⟩
 include hM in
 theorem exists_subquotient_orderHom (ι) : ∃ B' : ProfileRealization (X.upper_companion ι), B'.m = B.m ∧ ∀ γ, B'.weight3 γ = (B.weight3 γ).upper_companion ι :=
-  ⟨B.segmentPoint (·.upper_companion ι) (fun h => ⟨by simpa using h.F (e_ne_zero2 _), by simpa using h.H (admissible_coordForm _)⟩)
+  ⟨B.map4 (·.upper_companion ι) (fun h => ⟨by simpa using h.F (e_ne_zero2 _), by simpa using h.H (admissible_coordForm _)⟩)
     (fun h => ⟨h.1.upper_companion ι, by simpa using h.F (e_ne_zero2 _), by simpa using h.H (admissible_coordForm _)⟩)
     (fun c A => reindex_smul c A ι) (fun h => by rw [pairing4, reindex_f, reindex_f, h.gram_F_F_same (e_ne_zero2 _)])
     (fun h => h.upper_companion hM ι), rfl, fun _ => rfl⟩

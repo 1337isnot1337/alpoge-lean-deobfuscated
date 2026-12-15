@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone CompleteCATZeroSpace
 
-section matchesCoords
+section ExtendedIndex
 variable {τ Γ Δ Θ : Type} [Fintype τ] [DecidableEq τ] [Fintype Γ] {e : τ → SampleDomain → Γ}
 
 omit [Fintype τ] [DecidableEq τ] in
@@ -86,7 +86,7 @@ theorem gram_pair_of_indep_fixed {Z : SampleDomain → Δ} {Z' : SampleDomain �
   refine ⟨?_, by rw [inner_comm, gram_eq_zero_of_indep h.symm (polar_partitionElement h.2.1) (partitionElement_fixedByStabilizer h.2.1) hy]⟩
   rw [(partitionElement_pair_of_indep h).1, box_comm, inner_comm, inner_comm y]
   simpa using prod
-end matchesCoords
+end ExtendedIndex
 
 section Frames
 variable {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] {n : ℕ}

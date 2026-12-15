@@ -164,11 +164,11 @@ theorem truncate_eq_iff_coeff : WittVector.truncate (m + 1) a = WittVector.trunc
       exact h i (by omega)
 
 namespace EquivariantBasisChanges
-theorem trunc_eq_mulMatrix_one {m : ℕ} {a b : WittVector p S} (h : ∀ j ≤ m, a.coeff j = b.coeff j) :
+theorem truncate_eq_of_coeff_eq {m : ℕ} {a b : WittVector p S} (h : ∀ j ≤ m, a.coeff j = b.coeff j) :
     WittVector.truncate (m + 1) a = WittVector.truncate (m + 1) b := truncate_eq_iff_coeff.2 h
 theorem truncate_truncWitt (m : ℕ) (a : WittVector p S) :
     WittVector.truncate (m + 1) (translateWitt m a) = WittVector.truncate (m + 1) a :=
-  trunc_eq_mulMatrix_one fun j hj => truncWitt_coeff_of_le a hj
+  truncate_eq_of_coeff_eq fun j hj => truncWitt_coeff_of_le a hj
 end EquivariantBasisChanges
 
 set_option linter.unusedSectionVars false

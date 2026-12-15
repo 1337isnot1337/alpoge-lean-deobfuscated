@@ -33,7 +33,7 @@ lemma sum_norm_weight_pushforward_le (w : Y → LaurentPoly) (r : Y → X) : ∑
   refine (sum_le_sum fun x _ => norm_sum_le2 _ _).trans ?_
   rw [sum_comm]
   refine sum_le_sum fun y _ => le_of_eq ?_
-  rw [Fintype.sum_eq_single (r y) fun x hx => by rw [boolIndicator_of_false hx, zero_mul, normOf_zero], boolIndicator_of_true rfl, one_mul]
+  rw [Fintype.sum_eq_single (r y) fun x hx => by rw [bool_indicator_of_false hx, zero_mul, norm_from_zero_zero], bool_indicator_of_true rfl, one_mul]
 end
 
 lemma sum_norm_mul_le_pow_add {A B : Type} [Fintype A] [Fintype B] {c m : ℕ} {L : A → LaurentPoly} {M : A → B → LaurentPoly}
@@ -105,17 +105,17 @@ lemma matrix_rank_add_le {X Y : Type} [Fintype Y] (A B : Matrix X Y ℚ) : (A + 
   rw [Matrix.mulVecLin_add]
   exact LinearMap.range_add_le _ _
 
-lemma Frame.Flat.projectiveGauge {Frame2 : Frame} {i i' j h : ℕ} (hF : Frame2.Flat i i' h) (e : i ≤ j) (e' : j < i') :
+lemma Frame.Flat.height_bounds {Frame2 : Frame} {i i' j h : ℕ} (hF : Frame2.Flat i i' h) (e : i ≤ j) (e' : j < i') :
     1 ≤ j ∧ Frame2.H (j - 1) ≤ h ∧ h ≤ Frame2.H j :=
   ⟨hF.1.trans e, (hF.sub2 e e'.le le_rfl).2.1, (hF.2.2 j e e').ge⟩
 
 lemma evaluation_eq_of_flat_interval {Frame2 : Frame} {i k h : ℕ} {w : LaurentPoly} (hF : Frame2.Flat i (i + k) h) (he : VarsInRange 0 i w) :
-    admissibleMultiplicityFamilies Frame2.H (i + k) w = admissibleMultiplicityFamilies Frame2.H i w := by
-  have all j (hj : j ≤ k) : admissibleMultiplicityFamilies Frame2.H (i + j) w = admissibleMultiplicityFamilies Frame2.H i w := by
+    frameEval Frame2.H (i + k) w = frameEval Frame2.H i w := by
+  have all j (hj : j ≤ k) : frameEval Frame2.H (i + j) w = frameEval Frame2.H i w := by
     induction j with
     | zero => rfl
     | succ j ih =>
-      obtain ⟨h1, h2, h3⟩ := hF.projectiveGauge (j := i + j) (by omega) (by omega)
+      obtain ⟨h1, h2, h3⟩ := hF.height_bounds (j := i + j) (by omega) (by omega)
       rw [← ih (by omega)]
       exact truncEval_succ_eq h1 (he.mono le_rfl (Nat.le_add_right ..)) (h2.trans h3)
   exact all k le_rfl

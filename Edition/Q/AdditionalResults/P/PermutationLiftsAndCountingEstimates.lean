@@ -22,7 +22,7 @@ variable {D D' X X' Seed R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fint
 variable {en : D → Bool → Seed → X}
 
 abbrev Control (z : ℕ) (Λ : Type) := ℕ × (Bool × Bool) × (Bool → Fin z → Λ)
-def Control.filtration {z} (b : Control z Λ) : ℕ := if b.2.1.1 = b.2.1.2 then 0 else b.1
+def Control.effectiveLength {z} (b : Control z Λ) : ℕ := if b.2.1.1 = b.2.1.2 then 0 else b.1
 
 def normalize_permutation_endpoints (π : D → Equiv.Perm X) (k : D) (b : Bool) : X → X := cond b (π k) id
 lemma conditional_perm_injective (π : D → Equiv.Perm X) (k b) : (normalize_permutation_endpoints π k b).Injective := by

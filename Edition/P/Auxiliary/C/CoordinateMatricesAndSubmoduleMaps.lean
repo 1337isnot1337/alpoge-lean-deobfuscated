@@ -90,7 +90,7 @@ theorem map_pow_le (t : Matrix κ ι R) (U : M.Sub Unit) : (pow ι U).map t ≤ 
     funext; simp [arithmeticAction_apply]
   rw [this]
   exact U.1.sum_mem fun i _ => U.1.smul_mem _ (mem_step_iff_fixed.1 hx i)
-theorem monoidal_map_id_pow [DecidableEq κ] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : t * s = 1) (U : M.Sub Unit) :
+theorem map_pow2 [DecidableEq κ] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : t * s = 1) (U : M.Sub Unit) :
     (pow ι U).map t = pow κ U :=
   le_antisymm (map_pow_le t U) <| by
     rw [← map_one2 (pow κ U), ← h, ← map_map2]

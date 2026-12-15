@@ -109,7 +109,7 @@ theorem tendsto_scaled_dist_smul (hl : AdmissibleScale σ lam) (hy : A.Uniformly
 theorem scaled_ultralimit_action_step (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (g : ℕ → finiteRenamingGroup CoordSlot) {γ₀ : 𝔏 → 𝔏}
     (h : ∀ S, γ₀ (𝔘.cls S) = 𝔘.cls fun J => (A.act.hom (g J)).app Unit (S J)) (β : ℝ) :
     (weightLevelSet 𝔘 lam fun J => A.toEquivariantModel.modularAction (g J) (y J)).step β = γ₀ ((weightLevelSet 𝔘 lam y).step β) := by
-  obtain ⟨γ, hγ, profile_le_add_abs⟩ := 𝔘.exists_hom_of_kernel_preserving 𝔘 (fun J => (A.act.hom (g J)).app Unit) 1 (.of_forall fun J =>
+  obtain ⟨γ, hγ, distBound2⟩ := 𝔘.exists_hom_of_kernel_preserving 𝔘 (fun J => (A.act.hom (g J)).app Unit) 1 (.of_forall fun J =>
     ⟨fun _ _ => (A.act.hom (g J)).mono, fun a b _ => by simp only [FiniteRankModel.val_eq_dim, A.hActDim, one_mul, le_refl]⟩)
   obtain rfl : γ₀ = γ := funext fun S => by
     obtain ⟨S, rfl⟩ := 𝔘.surj S
@@ -117,7 +117,7 @@ theorem scaled_ultralimit_action_step (hl : AdmissibleScale σ lam) (hy : A.Unif
   have anti : Antitone fun b : Set.Iio β => 𝔘.cls fun J => (y J).step (b * lam J) := fun _ _ hb =>
     OrderHomClass.mono 𝔘.cls fun J => (y J).anti (mul_le_mul_of_nonneg_right hb (lam J).cast_nonneg)
   rw [scaled_ultralimit_step 𝔘 hl hy, scaled_ultralimit_step 𝔘 hl (hy.modularAction g), iInf_subtype', iInf_subtype',
-    CompleteValuedLattice.map_iInf_directed γ.mono profile_le_add_abs anti.directed_ge]
+    CompleteValuedLattice.map_iInf_directed γ.mono distBound2 anti.directed_ge]
   exact iInf_congr fun b => (hγ _).symm
 
 theorem of_integral_support_bound {r : ℕ → ℕ} (hy : ∀ J, A.isFiniteBasic (y J) ∧ LocalModels.IsIntegerStep (y J) (r J) ∧ r J ≤ c * lam J) :
@@ -161,7 +161,7 @@ theorem exists_stage_representative_of_log (hl : AdmissibleScale σ lam) {r : �
       refine Closed2.le_of_forall_shift mem fun ε hε => ?_
       have := low (β / ξ) ((β - ε) / ξ) (by gcongr; linarith)
       rw [mul_div_cancel₀ _ pos.ne'] at this
-      rw [Filtration2.smul_step_of_ne_zero hξ, show -β = -ε + -(β - ε) by ring, Closed2.tensorPow_add _ _ (hPure _)]
+      rw [Filtration2.smul_step_of_ne_zero hξ, show -β = -ε + -(β - ε) by ring, Closed2.shift_add5 _ _ (hPure _)]
       exact (Closed2.shift_le_shift_iff _ (R.C.tensorPow_mem _ _ (hPure _)) (R.mem _)).2 this
   refine (Closed2.eq_of_le_of_volume_le ((stageFactor R 𝔘).lubMap _).pt.2 mem le ?_).symm
   exact (T.volume_le_image_dim_log_add_cost R (tendsto_degree_mul_log_div 𝔘 hl hs hx)).trans ((stageFactor R 𝔘).height_map2 _).ge
@@ -229,8 +229,8 @@ theorem tendsto_scaled_step_integral (hl : AdmissibleScale σ lam) (hy : A.Unifo
     lim _ fun J => (hy J).1.2 (i * δ * lam J)).const_mul δ
   have hη : 0 < ε / 3 / (2 * (c + 1)) := by positivity
   filter_upwards [Metric.tendsto_nhds.1 hSumTendsto (ε / 3) (by positivity), hl.ne_zero_of_ne_zero,
-    eventually_step_variation_le 𝔘 lim (fun J => (hy J).1.smul (lam J : ℝ≥0)⁻¹) hb hη] with J h₁ ne profile_le_add_abs
-  have h₂ := (hy.bounded2 J).integral_step_sub_sum_bound ((hy J).1.smul _).1 hδ hφ (χ J) (bot J) (top J) profile_le_add_abs (K := K)
+    eventually_step_variation_le 𝔘 lim (fun J => (hy J).1.smul (lam J : ℝ≥0)⁻¹) hb hη] with J h₁ ne distBound2
+  have h₂ := (hy.bounded2 J).integral_step_sub_sum_bound ((hy J).1.smul _).1 hδ hφ (χ J) (bot J) (top J) distBound2 (K := K)
     (by linarith)
   have e : δ * (2 * K * (ε / 3 / (2 * (c + 1)))) = ε / 3 := by rw [← hDeltaMul2]; field_simp
   have m : mass2 (A.M.Sub Unit) = 1 := A.mass

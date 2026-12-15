@@ -35,8 +35,8 @@ private theorem approx_eventually_conj (ι : ℕ ↪ ℕ) (g) :
 theorem exists_shift_weighted_dist_le (ι : ℕ ↪ ℕ) (S : admissibleDefect K (finitaryGL p)) : ∃ T, Nonempty (ConjugationLimitExt ι S T) := by
   obtain ⟨T, ⟨E⟩⟩ := exists_ultrapower_extension (hyperfilter ℕ) S
   have conj := fun g => Nat.hyperfilter_le_atTop (approx_eventually_conj (p := p) ι g)
-  obtain ⟨j, hj⟩ := EquivariantLimits.exists_maximizing_pair_in_chart ⟨E.U, E.act⟩ (approx p ι) (reindexHom p ι) conj
-  obtain ⟨j', hj'⟩ := EquivariantLimits.exists_maximizing_pair_in_chart ⟨E.U', E.act'⟩ (approx p ι) (reindexHom p ι) conj
+  obtain ⟨j, hj⟩ := EquivariantLimits.exists_flat_map_of_eventually_conjugate ⟨E.U, E.act⟩ (approx p ι) (reindexHom p ι) conj
+  obtain ⟨j', hj'⟩ := EquivariantLimits.exists_flat_map_of_eventually_conjugate ⟨E.U', E.act'⟩ (approx p ι) (reindexHom p ι) conj
   have comm : ∀ x, T.d.toFiltration3 (j.toFiltration3 x) = j'.toFiltration3 (S.d.toFiltration3 x) := fun x => by
     rw [(hj x).2, (hj' _).2, E.dimension_map_lim (hj x).1]
     exact congrArg _ (funext fun n => S.d.toFiltration_equivariant _ x)
@@ -48,7 +48,7 @@ theorem exists_shift_weighted_dist_le (ι : ℕ ↪ ℕ) (S : admissibleDefect K
     exact tendsto_nhds_unique (E.U'.tendsto_scaled_inner (fun _ => S.tgt.one) (hj' x).1 (IsFlatAt.const y))
       (tendsto_const_nhds.congr' (Nat.hyperfilter_le_atTop (h.mono fun _ e => e.symm)))
 section Auxiliary5
-variable {ι : ℕ ↪ ℕ} {O P : LabeledGradedFamily K (finitaryGL p)} (i : EquivariantEmbedding O.a P.a) (j : EquivariantEmbedding O.a (P.a.comp (reindexHom p ι)))
+variable {ι : ℕ ↪ ℕ} {O P : AdmissibleData K (finitaryGL p)} (i : EquivariantEmbedding O.a P.a) (j : EquivariantEmbedding O.a (P.a.comp (reindexHom p ι)))
   (h : ∀ x y t, (∀ᶠ n in atTop, pairing2 (O.a.toFiltration3 (approx p ι n) x) y = t) → pairing2 (j.toFiltration3 x) (i.toFiltration3 y) = t)
 include h
 private theorem map_eq_of_eventually {x y} (e : ∀ᶠ n in atTop, O.a.toFiltration3 (approx p ι n) x = y) : j.toFiltration3 x = i.toFiltration3 y := by
@@ -102,8 +102,8 @@ def EquivariantEmbedding.twistTransfer {M N : FiniteRankModel.{0} K} {a : GroupA
     exact h
 def Ext.twistTransfer {S T : admissibleDefect K (finitaryGL p)} (E : Ext (S.upper_companion (tau2 p)) T) : Ext S (T.upper_companion (tau2 p)) :=
   ⟨E.i.twistTransfer, E.i'.twistTransfer, E.comm⟩
-theorem exists_fixed_asymptotic_ext (O : LabeledGradedFamily K G) (V : O.M.F) (hV : ∀ g, O.a.toFiltration3 g V = V) :
-    ∃ (O' : LabeledGradedFamily K G) (c : EquivariantDimensionMap O.a O'.a) (V' : O'.M.F),
+theorem exists_fixed_asymptotic_ext (O : AdmissibleData K G) (V : O.M.F) (hV : ∀ g, O.a.toFiltration3 g V = V) :
+    ∃ (O' : AdmissibleData K G) (c : EquivariantDimensionMap O.a O'.a) (V' : O'.M.F),
       FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap V V' ∧ ∀ g, O'.a.toFiltration3 g V' = V' := OppositeApproximation.exists_fixed_asymptotic_ext O V hV
 theorem opposite_cancels_map {M N : FiniteRankModel.{0} K} {c : FiniteRankModel.DimensionPreservingMap M N} {V V'} (h : FiniteRankModel.AsymptoticCompatibility c V V') {x x' : M.F}
     (ho : Filtration2.IsOpposite x x') (hk : Filtration2.CancelsOnSteps x x' V) : Filtration2.IsOpposite (c.toFiltration3 x) (c.toFiltration3 x') ∧
@@ -114,8 +114,8 @@ theorem exists_ext_compat_pair (S : admissibleDefect K G) (b b' : S.src.M.F) (h 
       (∀ x, Filtration2.CancelsOnSteps b b' x → c.toFiltration3 x = E.i.toFiltration3 x) ∧
       ∀ x, pairing2 (S.d.toFiltration3 x) (S.d.toFiltration3 b) ≤ pairing2 x b → Filtration2.CancelsOnSteps (S.d.toFiltration3 b) (S.d.toFiltration3 b') (S.d.toFiltration3 x) →
         T.d.toFiltration3 (c.toFiltration3 x) = E.i'.toFiltration3 (S.d.toFiltration3 x) := OppositeApproximation.exists_ext_compat_pair S b b' h hb hb'
-theorem exists_maximizing_filtration (O : ℕ → LabeledGradedFamily K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
-    ∃ (Ω : LabeledGradedFamily K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x, (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
+theorem exists_maximizing_filtration (O : ℕ → AdmissibleData K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
+    ∃ (Ω : AdmissibleData K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x, (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
       ∀ (n : ℕ) (x y : ∀ m, (O m).M.F) (t : ℝ),
         (∀ m ≥ n, x (m + 1) = (d m).toFiltration3 (x m) ∧ y (m + 1) = (d m).toFiltration3 (y m) ∧ pairing2 (x m) (y m) = t) →
         pairing2 ((l n).toFiltration3 (x n)) ((l n).toFiltration3 (y n)) = t := EquivariantLimits.exists_maximizing_filtration O d

@@ -17,7 +17,7 @@ open MetricCone
 
 variable {L : Type*} [CompleteValuedLattice L] {x z : Filtration2 L} {R ϑ : ℝ} {r : ℕ}
 
-theorem zero_bounded_by_zero (hR : 0 ≤ R) : IsBoundedBy (0 : Filtration2 L) R :=
+theorem zero_bounded2 (hR : 0 ≤ R) : IsBoundedBy (0 : Filtration2 L) R :=
   ⟨Filtration2.step_const_of_le (neg_nonpos.2 hR), fun _ ha => Filtration2.step_const_of_lt (hR.trans_lt ha)⟩
 
 theorem norm_le_of_bounded2 (hL : mass2 L = 1) (hR : 0 ≤ R) (hx : IsBoundedBy x R) : norm2 x ≤ R := by
@@ -25,13 +25,13 @@ theorem norm_le_of_bounded2 (hL : mass2 L = 1) (hR : 0 ≤ R) (hx : IsBoundedBy 
   rw [hL, mul_one] at this
   exact (abs_le_of_sq_le_sq' this hR).2
 
-theorem norm_indicator_le_one (hL : mass2 L = 1) (S : L) : norm2 (Filtration2.indicator2 S) ≤ 1 := by
+theorem norm_from_zero_bool_indicator_le_one (hL : mass2 L = 1) (S : L) : norm2 (Filtration2.indicator2 S) ≤ 1 := by
   have := Filtration2.val_le_total S
   rw [hL, ← Filtration2.norm_indicator_sq, ← one_pow 2] at this
   exact (abs_le_of_sq_le_sq' this zero_le_one).2
 
 theorem abs_gram_indicator_le_norm (hL : mass2 L = 1) (S : L) (x : Filtration2 L) : |pairing2 (Filtration2.indicator2 S) x| ≤ norm2 x :=
-  (abs_inner_le_norm_mul_norm _ _).trans (mul_le_of_le_one_left (normOf_nonneg x) (norm_indicator_le_one hL S))
+  (abs_inner_le_norm_mul_norm _ _).trans (mul_le_of_le_one_left (normOf_nonneg x) (norm_from_zero_bool_indicator_le_one hL S))
 
 theorem abs_degree_le (hL : mass2 L = 1) (x : Filtration2 L) : |x.mean2| ≤ norm2 x := by
   simpa [Filtration2.indicator_top, Filtration2.inner_const_left] using abs_gram_indicator_le_norm hL ⊤ x

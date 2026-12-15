@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.FiltrationDistanceComparison
 open MetricCone ValuedLattice Filtration2
 variable {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L']
 
-private theorem pairing_le {x y : Filtration2 L} {x' y' : Filtration2 L'} {R δ : ℝ} (hx : x.SupportedIn R) (hy : y.SupportedIn R)
+private theorem shiftOverlap_le {x y : Filtration2 L} {x' y' : Filtration2 L'} {R δ : ℝ} (hx : x.SupportedIn R) (hy : y.SupportedIn R)
     (h : ∀ a b, rel (x.step a) (y.step b) ≤ rel (x'.step a) (y'.step b) + δ) {r : ℝ} (hr : 0 < r) :
     shiftOverlap x y r ≤ shiftOverlap x' y' r + (Ioc 0 (2 * R)).indicator (fun _ => 2 * R * δ) r := by
   have high : ∀ a, R < a → rel (x.step a) (y.step (a - r)) = 0 := fun a ha => rel_eq_zero_of_le ((hx.high a ha).trans_le bot_le)
@@ -54,7 +54,7 @@ private theorem integral_shiftOverlap_le_add {x y : Filtration2 L} {x' y' : Filt
     ring
   rw [← val, ← integral_add (integrableOn_pair x' y') int]
   exact setIntegral_mono_on (integrableOn_pair x y) ((integrableOn_pair x' y').add int) measurableSet_Ioi
-    fun r hr => pairing_le hx hy h hr
+    fun r hr => shiftOverlap_le hx hy h hr
 
 private theorem dist_sq_eq_overlap_integrals (x y : Filtration2 L) :
     dist x y ^ 2 = 2 * ((∫ r in Ioi 0, shiftOverlap x y r) + ∫ r in Ioi 0, shiftOverlap y x r) := by
@@ -85,9 +85,9 @@ theorem rel_le_projection_rel_add_val (O S T : L) : rel S T ≤ rel (intervalPro
 
 theorem dist_le_projected_dist_add (x y : Filtration2 L) {ε : ℝ} (hε : 0 < ε) : ∃ δ > 0, ∀ O : L, val O ≤ δ →
     dist x y ≤ dist (upper_companion O ⊤ x) (upper_companion O ⊤ y) + ε := by
-  have controlled_approx_of_same_point : ∀ z : Filtration2 L, ∀ᶠ R : ℝ≥0 in atTop, dist (truncate2 R z) z < ε / 5 := fun z =>
+  have hTruncClose : ∀ z : Filtration2 L, ∀ᶠ R : ℝ≥0 in atTop, dist (truncate2 R z) z < ε / 5 := fun z =>
     Metric.tendsto_nhds.1 (tendsto_truncate z) _ (by positivity)
-  obtain ⟨R, hx, hy⟩ := ((controlled_approx_of_same_point x).and (controlled_approx_of_same_point y)).exists
+  obtain ⟨R, hx, hy⟩ := ((hTruncClose x).and (hTruncClose y)).exists
   refine ⟨(ε / 5) ^ 2 / (16 * R ^ 2 + 1), by positivity, fun O hO => ?_⟩
   have small : 16 * (R : ℝ) ^ 2 * val O ≤ (ε / 5) ^ 2 := by
     rw [le_div_iff₀ (by positivity)] at hO
@@ -98,21 +98,21 @@ theorem dist_le_projected_dist_add (x y : Filtration2 L) {ε : ℝ} (hε : 0 < �
     refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
     have := mul_nonneg (dist_nonneg (x := upper_companion O ⊤ (truncate2 R x)) (y := upper_companion O ⊤ (truncate2 R y))) hε.le
     linarith [add_sq (dist (upper_companion O ⊤ (truncate2 R x)) (upper_companion O ⊤ (truncate2 R y))) (ε / 5)]
-  have profile_le_add_abs : ∀ z z' : Filtration2 L, dist (upper_companion O ⊤ z) (upper_companion O ⊤ z') ≤ dist z z' := fun z z' => by
+  have hLipschitz : ∀ z z' : Filtration2 L, dist (upper_companion O ⊤ z) (upper_companion O ⊤ z') ≤ dist z z' := fun z z' => by
     simpa using (lipschitz_restrict O ⊤).dist_le_mul z z'
   have h₁ := dist_triangle4 x (truncate2 R x) (truncate2 R y) y
   have h₂ := dist_triangle4 (upper_companion O ⊤ (truncate2 R x)) (upper_companion O ⊤ x) (upper_companion O ⊤ y) (upper_companion O ⊤ (truncate2 R y))
-  have h₃ := profile_le_add_abs y (truncate2 R y)
+  have h₃ := hLipschitz y (truncate2 R y)
   rw [dist_comm x (truncate2 R x)] at h₁
   rw [dist_comm y (truncate2 R y)] at h₃
-  linarith [profile_le_add_abs (truncate2 R x) x]
+  linarith [hLipschitz (truncate2 R x) x]
 
 theorem dist_sq_map_box_le_dist_sq_loss {X Y : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] [MetricSpace Y] [MetricCone Y]
     [CompleteCATZeroSpace Y] {f : X → Y} (hf : ∀ x y, dist (f x) (f y) ≤ dist x y) (hs : ∀ (a : ℝ≥0) x, f (a • x) = a • f x)
     (x y : X) : dist (f (x ⊞₂ y)) (f x ⊞₂ f y) ^ 2 ≤ dist x y ^ 2 - dist (f x) (f y) ^ 2 := by
-  have cellsFromWires : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := by norm_num
-  have h₁ := (hf _ _).trans_eq ((dist_comm _ _).trans (CompleteCATZeroSpace.dist_left_geodesic x y cellsFromWires))
-  have h₂ := (hf _ _).trans_eq (CompleteCATZeroSpace.dist_geodesic_right x y cellsFromWires)
+  have hHalfMem : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := by norm_num
+  have h₁ := (hf _ _).trans_eq ((dist_comm _ _).trans (CompleteCATZeroSpace.dist_left_geodesic x y hHalfMem))
+  have h₂ := (hf _ _).trans_eq (CompleteCATZeroSpace.dist_geodesic_right x y hHalfMem)
   have cn := CompleteCATZeroSpace.dist_mid_sq_le (f x) (f y) (f (CompleteCATZeroSpace.interp x y (1 / 2)))
   have s₁ := pow_le_pow_left₀ dist_nonneg h₁ 2
   have s₂ := pow_le_pow_left₀ dist_nonneg h₂ 2

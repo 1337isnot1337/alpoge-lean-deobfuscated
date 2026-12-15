@@ -72,28 +72,28 @@ theorem exists_hom_of_dense_generators (hgen : ∀ (ι : Type) [Fintype ι],
     ∃ χ : M.toSubmoduleModel.Hom N.toSubmoduleModel, (∀ j, χ.app Unit (U j) = V j) ∧ PreservesDim χ := by
   obtain ⟨P, φ, ψ, pair⟩ := exists_jointly_surjective_system M.toSubmoduleModel N.toSubmoduleModel
   choose W hφ hψ using fun j => pair (U j) (V j)
-  have cmFieldPropertiesProof := generated_isClosedFamily (Set.range W)
-  have word : ∀ ι [Fintype ι] A, Generated (Set.range W) ι (cmFieldPropertiesProof.genericFiberProjection.app ι A) := fun ι _ A =>
-    cmFieldPropertiesProof.range_projection_eq.le ⟨A, rfl⟩
-  have dense : Hom.HasDenseRange (N := M.toMeasuredSystem) (φ.comp cmFieldPropertiesProof.genericFiberProjection) := fun ι _ B ε hε => by
-    obtain ⟨δ, hδ, hDeltaEps⟩ : ∃ δ : ℝ, 0 < δ ∧ ENNReal.ofReal δ < ε := by
+  have generatedFamily := generated_isClosedFamily (Set.range W)
+  have word : ∀ ι [Fintype ι] A, Generated (Set.range W) ι (generatedFamily.genericFiberProjection.app ι A) := fun ι _ A =>
+    generatedFamily.range_projection_eq.le ⟨A, rfl⟩
+  have dense : Hom.HasDenseRange (N := M.toMeasuredSystem) (φ.comp generatedFamily.genericFiberProjection) := fun ι _ B ε hε => by
+    obtain ⟨δ, hδ, hOfRealLtEps⟩ : ∃ δ : ℝ, 0 < δ ∧ ENNReal.ofReal δ < ε := by
       obtain ⟨δ, -, h₁, h₂⟩ := ENNReal.lt_iff_exists_real_btwn.1 hε
       exact ⟨δ, ENNReal.ofReal_pos.1 h₁, h₂⟩
     obtain ⟨A, hA, d⟩ := (hgen ι).ge (Set.mem_univ B) δ hδ
     obtain ⟨A', hA', rfl⟩ := φ.exists_generated_preimage (𝒱 := Set.range W) (by rintro _ ⟨j, rfl⟩; exact ⟨_, ⟨j, rfl⟩, hφ j⟩) hA
-    obtain ⟨A'', rfl⟩ := cmFieldPropertiesProof.range_projection_eq.ge hA'
-    refine ⟨A'', lt_trans ?_ hDeltaEps⟩
+    obtain ⟨A'', rfl⟩ := generatedFamily.range_projection_eq.ge hA'
+    refine ⟨A'', lt_trans ?_ hOfRealLtEps⟩
     rw [rel_eq_ofReal, rel_eq_ofReal, ← ENNReal.ofReal_add (ValuedLattice.rel_nonneg ..) (ValuedLattice.rel_nonneg ..),
       ENNReal.ofReal_lt_ofReal_iff hδ, ← ValuedLattice.valDist_eq_rel_add_rel, ValuedLattice.valDist_comm]
     exact d
-  have target_matches : ∀ ι [Fintype ι] A B, N.rel ((ψ.comp cmFieldPropertiesProof.genericFiberProjection).app ι A) ((ψ.comp cmFieldPropertiesProof.genericFiberProjection).app ι B) =
-      (1 : NNReal) * M.rel ((φ.comp cmFieldPropertiesProof.genericFiberProjection).app ι A) ((φ.comp cmFieldPropertiesProof.genericFiberProjection).app ι B) := fun ι _ A B => by
+  have hRelCompEq : ∀ ι [Fintype ι] A B, N.rel ((ψ.comp generatedFamily.genericFiberProjection).app ι A) ((ψ.comp generatedFamily.genericFiberProjection).app ι B) =
+      (1 : NNReal) * M.rel ((φ.comp generatedFamily.genericFiberProjection).app ι A) ((φ.comp generatedFamily.genericFiberProjection).app ι B) := fun ι _ A B => by
     rw [ENNReal.coe_one, one_mul, rel_eq_ofReal, rel_eq_ofReal, ValuedLattice.rel, ValuedLattice.rel, ← Hom.app_inf,
       ← Hom.app_inf]
     simp only [val_eq_dim, Hom.comp_app2, dim_eq_on_generated_submodules hU hV h φ ψ hφ hψ (word ι _)]
-  obtain ⟨χ, ⟨ext, rel⟩, -⟩ := Hom.HasDenseRange.extend2 (N := M.toStrictMeasuredSystem) (P := N.toStrictMeasuredSystem) dense (ψ.comp cmFieldPropertiesProof.genericFiberProjection) 1 target_matches
+  obtain ⟨χ, ⟨ext, rel⟩, -⟩ := Hom.HasDenseRange.extend2 (N := M.toStrictMeasuredSystem) (P := N.toStrictMeasuredSystem) dense (ψ.comp generatedFamily.genericFiberProjection) 1 hRelCompEq
   refine ⟨χ, fun j => ?_, of_rel_eq fun ι _ A B => by rw [rel, ENNReal.coe_one, one_mul]⟩
-  obtain ⟨A, hA⟩ := cmFieldPropertiesProof.range_projection_eq.ge (Generated.gen ⟨j, rfl⟩)
+  obtain ⟨A, hA⟩ := generatedFamily.range_projection_eq.ge (Generated.gen ⟨j, rfl⟩)
   have := ext Unit A
   rwa [Hom.comp_app2, Hom.comp_app2, hA, hφ, hψ] at this
 end Tagged

@@ -68,9 +68,9 @@ theorem algHom_mem_tiltedFiltration (T : MvPolynomial σ k →ₐ[k] (MvPolynomi
   rw [h]
   exact Filtration2.aeval_mem_of_weight_le (tiltedFiltration u e) (tiltedFiltration_monotone u e) (algebraMap_mem_tiltedFiltration u e) u _ x P hg hP
 
-theorem weight_neg_natCast {w : σ → ℕ} (a : σ →₀ ℕ) :
+theorem weight_neg_nat_cast {w : σ → ℕ} (a : σ →₀ ℕ) :
     Finsupp.weight (fun v => -(w v : ℤ)) a = -(Finsupp.weight w a : ℤ) := by
-  rw [← weight_natCast]
+  rw [← weight_nat_cast]
   simp [Finsupp.weight_apply, Finsupp.sum, Finset.sum_neg_distrib]
 
 theorem coeff_mem_supported_of_stable (T : MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]) (u : σ → ℕ) (t : Set σ)
@@ -80,17 +80,17 @@ theorem coeff_mem_supported_of_stable (T : MvPolynomial σ k →ₐ[k] (MvPolyno
   have h := algHom_mem_tiltedFiltration T (fun v => (u v : ℤ)) 0 0 P ?_ ?_
   · refine (hSlotAdd _).2 fun c hc => ?_
     have := mem_tiltedFiltration_iff.1 h a c hc
-    rw [weight_natCast] at this
+    rw [weight_nat_cast] at this
     simpa using this
   · intro v hWitness
     have hvt : v ∈ t := (mem_supported.1 hP) (Finset.mem_coe.2 hWitness)
     refine mem_tiltedFiltration_iff.2 fun b c hc => ?_
     have := (hSlotAdd _).1 (hT v hvt b) c hc
-    rw [weight_natCast, hu v hvt]
+    rw [weight_nat_cast, hu v hvt]
     simp only [zero_mul, add_zero, Nat.cast_zero]
     exact_mod_cast this
   · intro c hc
-    rw [weight_natCast]
+    rw [weight_nat_cast]
     exact_mod_cast (hSlotAdd P).1 hP c hc
 end OppositeKeyPairing
 
@@ -102,15 +102,15 @@ theorem IsEigen.coeff_weight_le (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N
   have H := OppositeKeyPairing.algHom_mem_tiltedFiltration (T i) (fun v => (w v : ℤ)) 1 N P ?_ ?_
   · intro c hc
     have := OppositeKeyPairing.mem_tiltedFiltration_iff.1 H a c hc
-    rw [weight_natCast] at this
+    rw [weight_nat_cast] at this
     omega
   · intro v _
     refine OppositeKeyPairing.mem_tiltedFiltration_iff.2 fun b c hc => ?_
     have := hT.hom i v b c hc
-    rw [weight_natCast]
+    rw [weight_nat_cast]
     omega
   · intro c hc
-    rw [weight_natCast]
+    rw [weight_nat_cast]
     exact_mod_cast h c hc
 
 theorem IsEigen.coeff_order_bound (hT : IsEigen w rk T) {P : MvPolynomial σ k} {s : ℕ} (h : WeightedOrderAtLeast w s P) (i : α)
@@ -118,15 +118,15 @@ theorem IsEigen.coeff_order_bound (hT : IsEigen w rk T) {P : MvPolynomial σ k} 
   have H := OppositeKeyPairing.algHom_mem_tiltedFiltration (T i) (fun v => -(w v : ℤ)) (-1) (-(s : ℤ)) P ?_ ?_
   · intro c hc
     have := OppositeKeyPairing.mem_tiltedFiltration_iff.1 H a c hc
-    rw [OppositeKeyPairing.weight_neg_natCast] at this
+    rw [OppositeKeyPairing.weight_neg_nat_cast] at this
     omega
   · intro v _
     refine OppositeKeyPairing.mem_tiltedFiltration_iff.2 fun b c hc => ?_
     have := hT.hom i v b c hc
-    rw [OppositeKeyPairing.weight_neg_natCast]
+    rw [OppositeKeyPairing.weight_neg_nat_cast]
     omega
   · intro c hc
-    rw [OppositeKeyPairing.weight_neg_natCast]
+    rw [OppositeKeyPairing.weight_neg_nat_cast]
     have := h c hc
     omega
 
@@ -138,7 +138,7 @@ theorem IsEigen.coeff_supported_lower_rank (hT : IsEigen w rk T) {P : MvPolynomi
     h a
 
 namespace OppositeKeyPairing
-theorem not_dvd_of_log_bound (hT : IsEigen w rk T) {P F : MvPolynomial σ k} {t : ℕ} (hP : P ≠ 0)
+theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsEigen w rk T) {P F : MvPolynomial σ k} {t : ℕ} (hP : P ≠ 0)
     (hF : Irreducible F) (hFP : F ∣ P)
     (ht : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → a ≤ t) :
     ∃ i, ∃ a ≤ t, ¬ F ∣ (T i P).coeff a := by
@@ -188,7 +188,7 @@ theorem not_dvd_of_log_bound (hT : IsEigen w rk T) {P F : MvPolynomial σ k} {t 
   · exact hG h4
 end OppositeKeyPairing
 
-theorem paddingConfig [Infinite k] (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N t l : ℕ} (hP : P ≠ 0)
+theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N t l : ℕ} (hP : P ≠ 0)
     (hN : WeightedDegeneration w N P) (hl : P ∈ supported k {v | rk v < l})
     (ht : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → a ≤ t) :
     ∃ Q : MvPolynomial σ k, IsRelPrime P Q ∧ WeightedDegeneration w N Q ∧ Q ∈ supported k {v | rk v < l} ∧
@@ -220,7 +220,7 @@ theorem paddingConfig [Infinite k] (hT : IsEigen w rk T) {P : MvPolynomial σ k}
   have hp : ∀ q, p q ≠ ⊤ := by
     intro q htop
     have hq := Multiset.mem_toFinset.1 q.2
-    obtain ⟨i, a, hat, hnd⟩ := OppositeKeyPairing.not_dvd_of_log_bound hT hP
+    obtain ⟨i, a, hat, hnd⟩ := OppositeKeyPairing.exists_coeff_not_dvd_of_multiplicity_le hT hP
       (UniqueFactorizationMonoid.irreducible_of_factor _ hq)
       (UniqueFactorizationMonoid.dvd_of_mem_factors hq) ht
     have hmem : (T i P).coeff a ∈ W := Submodule.subset_span ⟨i, a, hat, rfl⟩

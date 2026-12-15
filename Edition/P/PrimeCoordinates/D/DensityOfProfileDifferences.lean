@@ -136,13 +136,13 @@ theorem Closed2.closure_representable_eq_top (H : Closed2 R) :
   obtain ⟨μ, hμ, rfl⟩ := lift x
   obtain ⟨ν, hν, rfl⟩ := lift y
   have hl : 0 < 2 * μ / (p + 1) := div_pos (by linarith [hμ.1]) (by positivity)
-  have hAdjusted : pairScore p (2 * μ / (p + 1)) ν ≠ 0 := fun e => hxy (by rw [(pair_score_eq_zero_iff hμ hν).1 e])
+  have hScaledValueNeZero : pairScore p (2 * μ / (p + 1)) ν ≠ 0 := fun e => hxy (by rw [(pair_score_eq_zero_iff hμ hν).1 e])
   refine ⟨.const _ (v μ) + ((v ν - v μ) / pairScore p (2 * μ / (p + 1)) ν) • circlePairScore hl.le,
     H.represents_add (H.represents_const _) (H.represents_real_smul _ ((H.represents_pair_score hl).congr fun _ h => circlePairScore_apply _ h)), ?_, ?_⟩
   · change v μ + _ * circlePairScore hl.le μ = _
     rw [circlePairScore_apply _ hμ, (pair_score_eq_zero_iff hμ hμ).2 rfl, mul_zero, add_zero]
   · change v μ + _ * circlePairScore hl.le ν = _
-    rw [circlePairScore_apply _ hν, div_mul_cancel₀ _ hAdjusted, add_sub_cancel]
+    rw [circlePairScore_apply _ hν, div_mul_cancel₀ _ hScaledValueNeZero, add_sub_cancel]
 
 theorem Closed2.exists_approx_energy (H : Closed2 R) {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Ico 1 (p : ℝ))ᶜ = 0)
     (γ γ' : BoundedProfile (p := p)) {ε : ℝ} (hε : 0 < ε) :

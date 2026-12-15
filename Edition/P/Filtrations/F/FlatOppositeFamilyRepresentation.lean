@@ -32,7 +32,7 @@ theorem eval_pairing_cancels (hx : Φ.Rep f x) (hy : Φ.Rep (fun ω => -f ω) y)
   rw [(of_equiv2 hx hy).compatible_iff_inner_add_eq_zero, Φ.inner_eq_integral_mul hz hx, Φ.inner_eq_integral_mul hz hy]
   simp only [mul_neg, integral_neg, add_neg_cancel]
 
-theorem represents_neg (hx : Φ.Rep f x) (hy : Φ.Rep g y) (h : IsOpposite x y) : Φ.Rep (fun ω => -f ω) y := by
+theorem rep_neg (hx : Φ.Rep f x) (hy : Φ.Rep g y) (h : IsOpposite x y) : Φ.Rep (fun ω => -f ω) y := by
   obtain ⟨u, hu⟩ := Φ.ex (Φ.measurable_coe_real hx).neg (Φ.memLp hx).neg
   rwa [(of_equiv2 hx hu).eq_of_compatible_opposite h (eval_pairing_cancels hx hu hy)]
 
@@ -83,6 +83,6 @@ theorem CompatibleOppositePairs.exists_flat_rep_neg {L : Type*} [CompleteValuedL
         (h.eval_pairing_cancels i j).symm.imp CancelsOnSteps.symm CancelsOnSteps.symm]
   obtain ⟨ν, fin, Φ, rep⟩ := H.exists_flat_coordinate_representation
   exact ⟨_, _, ν, fin, Φ, fun j ω => ω (.inl j), fun j =>
-    ⟨rep (.inl j), Flat.represents_neg (rep (.inl j)) (rep (.inr j)) (h.of_equiv2 j)⟩⟩
+    ⟨rep (.inl j), Flat.rep_neg (rep (.inl j)) (rep (.inr j)) (h.of_equiv2 j)⟩⟩
 
 end AuxiliaryTheory.Filtration2

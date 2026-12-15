@@ -72,8 +72,8 @@ theorem integrableOn_comp_mul {φ : ℝ → ℝ} (h : IntegrableOn φ (Ioi 0)) {
   (integrableOn_Ioi_comp_mul_left_iff φ 0 ht).2 (by rwa [mul_zero])
 
 theorem integrableOn_shiftOverlap : IntegrableOn (shiftOverlap F G) (Ioi 0) := by
-  have cellsFromWires : (0:ℝ) < 1 / 2 := one_half_pos
-  refine ((integrableOn_comp_mul F.hClosed cellsFromWires).add (integrableOn_comp_mul G.hTrunc cellsFromWires)).mono_nonneg
+  have hHalfPos : (0:ℝ) < 1 / 2 := one_half_pos
+  refine ((integrableOn_comp_mul F.hClosed hHalfPos).add (integrableOn_comp_mul G.hTrunc hHalfPos)).mono_nonneg
     (continuous_shiftOverlap F G).aestronglyMeasurable (.of_forall (shiftOverlap_nonneg2 F G)) (.of_forall fun r => ?_)
   have := shiftOverlap_add_le F o G (1 / 2 * r) (1 / 2 * r)
   rwa [← add_mul, add_halves, one_mul] at this

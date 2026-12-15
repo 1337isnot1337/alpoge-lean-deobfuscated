@@ -21,12 +21,12 @@ open MetricCone CompleteCATZeroSpace
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {𝒦 : Set X}
 
-theorem norm_proj_sq_eq_sub_dist_sq (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) (z : X) :
+theorem norm_proj_sq_eq_sub_dist_sq (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) (z : X) :
     norm2 (proj 𝒦 z) ^ 2 = norm2 z ^ 2 - dist z (proj 𝒦 z) ^ 2 := by
   rw [dist_sq_eq_norm_sq_sub_inner, (subcone_projection_estimates h hc z).2.1]
   ring
 
-theorem norm_proj_le (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) (z : X) : norm2 (proj 𝒦 z) ≤ norm2 z :=
+theorem norm_proj_le (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) (z : X) : norm2 (proj 𝒦 z) ≤ norm2 z :=
   (sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [norm_proj_sq_eq_sub_dist_sq h hc]; exact sub_le_self _ (sq_nonneg _))
 
 omit [CompleteCATZeroSpace X] in
@@ -35,7 +35,7 @@ theorem norm_le_norm_add_dist (x y : X) : norm2 x ≤ norm2 y + dist x y := (dis
 theorem norm_box_le_add (x y : X) : norm2 (x ⊞₂ y) ≤ norm2 x + norm2 y := by
   simpa [norm2] using dist_box_eq_of_compatible x y 0 0
 
-theorem norm_proj_sq_lower_of_gram (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) {u g : X} (hg : g ∈ 𝒦) {ϱ κ : ℝ} (hRhoBound : 0 ≤ ϱ) (hκ : 0 ≤ κ)
+theorem norm_proj_sq_lower_of_gram (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {u g : X} (hg : g ∈ 𝒦) {ϱ κ : ℝ} (hRhoBound : 0 ≤ ϱ) (hκ : 0 ≤ κ)
     (low : ϱ * norm2 g ^ 2 - κ * norm2 g ≤ pairing2 u g) : ϱ ^ 2 * norm2 g ^ 2 - 2 * κ * ϱ * norm2 g ≤ norm2 (proj 𝒦 u) ^ 2 := by
   have up : pairing2 u g ≤ norm2 (proj 𝒦 u) * norm2 g :=
     ((subcone_projection_estimates h hc u).2.2.1 g hg).trans ((le_abs_self _).trans (abs_inner_le_norm_mul_norm _ _))

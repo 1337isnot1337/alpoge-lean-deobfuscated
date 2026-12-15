@@ -49,7 +49,7 @@ def finSumUnitEquiv (n : ℕ) : Fin n ⊕ Unit ≃ Fin (n + 1) where
   left_inv := by rintro (i | i) <;> simp
   right_inv i := by cases i using Fin.lastCases <;> simp
 
-abbrev expTower (U : ℕ → A.M.Sub Unit) (n : ℕ) : A.M.Sub (Fin (n + 1)) := LocalModels.sigmaTensor fun i => U i
+abbrev expTower (U : ℕ → A.M.Sub Unit) (n : ℕ) : A.M.Sub (Fin (n + 1)) := LocalModels.productSub fun i => U i
 def row (r : ℕ → ℚ) (n : ℕ) : Matrix Unit (Fin (n + 1)) ℚ := fun _ i => r i
 
 variable {U : ℕ → A.M.Sub Unit} {r : ℕ → ℚ} {x : ℚ}
@@ -66,7 +66,7 @@ theorem degree_tower_row_succ_le (hU : ∀ i, A.Generated (U i)) (anti : Antiton
     (hx : 1 ≤ |x|) (n : ℕ) : d.rationalVolume (expTower U (n + 1)) (row r (n + 1)) ≤ d.rationalVolume (expTower U n) (row r n) +
       FiniteRankModel.size2 (U (n + 1)) * Real.log |(x : ℝ)| + 4 * sizeLogCost (2 * (n + 1) + 1) := by
   let g : Matrix (Fin (n + 1)) Unit ℚ := Matrix.of fun i _ => if i = Fin.last n then 1 else 0
-  have hT : A.Generated (expTower U n) := word_of_coordinate_words fun _ => hU _
+  have hT : A.Generated (expTower U n) := generated_sigma_tensor fun _ => hU _
   have e₁ : expTower U (n + 1) = perm_matrix (finSumUnitEquiv (n + 1)) (blockSum2 (expTower U n) (U (n + 1))) := ext2 fun y => by
     rw [mem_sigmaTensor_iff, mem_reindex, mem_prod2, mem_sigmaTensor_iff, Fin.forall_fin_succ']; rfl
   have e₂ : (row r (n + 1)).submatrix id (finSumUnitEquiv (n + 1)) = fromCols (row r n) (x • (row r n * g)) := by
@@ -117,7 +117,7 @@ theorem sum_rank_steps_eq {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep 
       rw [hz.1 a, this, Int.cast_sub, Int.cast_natCast, Int.cast_natCast, FiniteRankModel.val_eq_dim]
   have mass : mass2 (A.M.Sub Unit) = 1 := A.mass
   simp only [gradedPiece] at gradedRepresentative
-  rw [inner_comm, Filtration2.inner_const_left, Filtration2.average_const, mass] at tensorPowBinomTerm
+  rw [inner_comm, Filtration2.inner_const_left, Filtration2.firstMoment_const, mass] at tensorPowBinomTerm
   rw [gradedRepresentative, Nat.cast_zero, zero_sub, Nat.cast_mul, Nat.cast_two, two_mul, add_sub_cancel_right]
   linarith
 

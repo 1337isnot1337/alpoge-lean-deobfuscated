@@ -34,7 +34,7 @@ theorem norm_prod_sub_prod_le_sum {ι : Type*} (s : Finset ι) {a b : ι → ℂ
 
 theorem gaussian_exp_remainder_isLittleO (v : ℝ) :
     (fun t : ℝ => cexp (-(v * t ^ 2 / 2)) - (1 - v * t ^ 2 / 2)) =o[𝓝 0] fun t => t ^ 2 := by
-  have hExp : (fun x : ℂ => cexp x - (1 + x)) =o[𝓝 0] fun x => x := by
+  have hExpRemainder : (fun x : ℂ => cexp x - (1 + x)) =o[𝓝 0] fun x => x := by
     simpa [sub_sub] using (Complex.hasDerivAt_exp 0).isLittleO
   have hlim : Tendsto (fun t : ℝ => -((v : ℂ) * t ^ 2 / 2)) (𝓝 0) (𝓝 0) :=
     Continuous.tendsto' (by fun_prop) _ _ (by simp)
@@ -43,7 +43,7 @@ theorem gaussian_exp_remainder_isLittleO (v : ℝ) :
       simp only [norm_neg, norm_div, norm_mul, norm_pow, norm_real, Real.norm_eq_abs, Complex.norm_ofNat]
       have : 0 ≤ |v| * |t| ^ 2 := by positivity
       linarith)
-  exact (hExp.comp_tendsto hlim).trans_isBigO hO
+  exact (hExpRemainder.comp_tendsto hlim).trans_isBigO hO
 
 theorem charFun_sub_gaussian_isLittleO (ν : Measure ℝ) [IsProbabilityMeasure ν] (h2 : MemLp id 2 ν)
     (h0 : ∫ x, x ∂ν = 0) :
@@ -51,25 +51,25 @@ theorem charFun_sub_gaussian_isLittleO (ν : Measure ℝ) [IsProbabilityMeasure 
   have hT (t : ℝ) : taylorWithinEval (charFun ν) 2 Set.univ 0 t = 1 - (∫ x, x ^ 2 ∂ν : ℝ) * t ^ 2 / 2 := by
     have := taylorWithinEval_charFun_two_zero (P := ν) (X := id) aemeasurable_id (by simpa using h2) t
     simpa [h0] using this
-  have hExpansion6 : (fun t : ℝ => charFun ν t - (1 - (∫ x, x ^ 2 ∂ν : ℝ) * t ^ 2 / 2)) =o[𝓝 0] fun t => t ^ 2 := by
+  have hCharFunRemainder : (fun t : ℝ => charFun ν t - (1 - (∫ x, x ^ 2 ∂ν : ℝ) * t ^ 2 / 2)) =o[𝓝 0] fun t => t ^ 2 := by
     simpa only [hT, sub_zero] using taylor_isLittleO_univ (x₀ := 0) (contDiff_charFun (n := 2) h2)
-  exact (hExpansion6.sub (gaussian_exp_remainder_isLittleO (∫ x, x ^ 2 ∂ν))).congr_left fun t => by ring
+  exact (hCharFunRemainder.sub (gaussian_exp_remainder_isLittleO (∫ x, x ^ 2 ∂ν))).congr_left fun t => by ring
 
 theorem tendsto_weighted_prod_gaussian {ι : Type*} {s : ℕ → Finset ι} {w : ℕ → ι → ℝ} (hsq : ∀ i, ∑ c ∈ s i, w i c ^ 2 = 1)
     (hw : ∀ ε > 0, ∀ᶠ i in atTop, ∀ c ∈ s i, |w i c| ≤ ε) {φ : ℝ → ℂ} (hφ : ∀ t, ‖φ t‖ ≤ 1) {v : ℝ} (hWitness : 0 ≤ v)
     (ho : (fun t : ℝ => φ t - cexp (-(v * t ^ 2 / 2))) =o[𝓝 0] fun t => t ^ 2) :
     Tendsto (fun i => ∏ c ∈ s i, φ (w i c)) atTop (𝓝 (cexp (-(v / 2)))) := by
   refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  obtain ⟨δ, hδ, hUpper⟩ := Metric.eventually_nhds_iff.1 (ho.bound (half_pos hε))
+  obtain ⟨δ, hδ, hLocalBound⟩ := Metric.eventually_nhds_iff.1 (ho.bound (half_pos hε))
   filter_upwards [hw _ (half_pos hδ)] with i hi
-  have hTransport : cexp (-(v / 2)) = ∏ c ∈ s i, cexp (-(v * (w i c) ^ 2 / 2)) := by
-    have hSqrtNonneg : ∑ c ∈ s i, (w i c : ℂ) ^ 2 = 1 := by exact_mod_cast hsq i
-    rw [← Complex.exp_sum, Finset.sum_neg_distrib, ← Finset.sum_div, ← Finset.mul_sum, hSqrtNonneg, mul_one]
+  have hExpEqProd : cexp (-(v / 2)) = ∏ c ∈ s i, cexp (-(v * (w i c) ^ 2 / 2)) := by
+    have hComplexSumSq : ∑ c ∈ s i, (w i c : ℂ) ^ 2 = 1 := by exact_mod_cast hsq i
+    rw [← Complex.exp_sum, Finset.sum_neg_distrib, ← Finset.sum_div, ← Finset.mul_sum, hComplexSumSq, mul_one]
   have hunit (c : ι) : ‖cexp (-(v * (w i c) ^ 2 / 2))‖ ≤ 1 := by
     have : -((v : ℂ) * (w i c) ^ 2 / 2) = ((-(v * w i c ^ 2 / 2) : ℝ) : ℂ) := by push_cast; ring
     rw [this, Complex.norm_exp_ofReal, Real.exp_le_one_iff, neg_nonpos]
     positivity
-  rw [dist_eq_norm, hTransport]
+  rw [dist_eq_norm, hExpEqProd]
   calc _ ≤ ∑ c ∈ s i, ‖φ (w i c) - cexp (-(v * (w i c) ^ 2 / 2))‖ :=
         norm_prod_sub_prod_le_sum _ (fun c => hφ _) hunit
     _ ≤ ∑ c ∈ s i, ε / 2 * w i c ^ 2 := by
@@ -77,7 +77,7 @@ theorem tendsto_weighted_prod_gaussian {ι : Type*} {s : ℕ → Finset ι} {w :
         have hc' : dist (w i c) 0 < δ := by
           rw [Real.dist_eq, sub_zero]
           linarith [hi c hc]
-        simpa using hUpper hc'
+        simpa using hLocalBound hc'
     _ < ε := by
         rw [← Finset.mul_sum, hsq i, mul_one]
         exact half_lt_self hε

@@ -31,14 +31,14 @@ theorem exists_discretization_bound (F : Flat) (hF : F ∈ admissibleFlats) (L :
           ∑ p, Real.log (Fintype.card (Y p)) ≤ B * N ∧ (∀ z, |(b z : ℝ)| ≤ Real.exp (B * N)) ∧
           Real.log w ≤ B * N ∧ F.val (mkLabeled b pos) ≤ 32 * Real.log w - ϱ * (v - κ * N) := by
   let one : LabeledTensor EuclideanPlane := mkLabeled (fun _ : Unit → Unit => (1 : ℚ)) fun _ => 0
-  have hBase4 : one.T ≠ 0 := fun h => one_ne_zero (congrFun h fun _ => ())
+  have hOneTNeZero : one.T ≠ 0 := fun h => one_ne_zero (congrFun h fun _ => ())
   have hmem : ∀ i, (one :: L).get i = one ∨ (one :: L).get i ∈ L := fun i => List.mem_cons.1 (List.get_mem _ i)
   have hball : ∀ l, l = one ∨ l ∈ L → ∀ v, ‖l.y v‖ ≤ 1 := by
     rintro l (rfl | hl)
     exacts [fun _ => by simp [one], hL l hl]
   have : Subsingleton ((one :: L).get ⟨0, L.length.succ_pos⟩).V := inferInstanceAs (Subsingleton Unit)
   obtain ⟨Λ, _, _, pos, e, π, ϱ, B, he, hπ, hRhoBound, hB, h⟩ := Liouville.exists_finite_planar_restriction_data F hF.1 hF.2 (one :: L).get
-    (fun i => hball _ (hmem i)) (i₀ := ⟨0, L.length.succ_pos⟩) hBase4 hδ hκ
+    (fun i => hball _ (hmem i)) (i₀ := ⟨0, L.length.succ_pos⟩) hOneTNeZero hδ hκ
   refine ⟨Λ, inferInstance, inferInstance, pos, e, π, ϱ, B, he, hπ, hRhoBound, hB, fun x N v hx h0 hy hN hn hWitness =>
     h x N v hx h0 hy hN hn fun G hG hG' hl => hWitness G ⟨hG, hG'⟩ fun l hl' => ?_⟩
   obtain ⟨i, rfl⟩ := List.get_of_mem (List.mem_cons_of_mem one hl')
@@ -51,8 +51,8 @@ theorem exists_approx_lower_bound (F : Flat) (hF : F ∈ admissibleFlats) (L : L
       F.Approximable x.T x.y s H (C * N) → v - κ * N ≤ s := by
   obtain ⟨Λ, _, _, pos, e, π, ϱ, B, he, hπ, hRhoBound, hB, H1⟩ := exists_discretization_bound F hF L δ (κ / 3) hL hδ (by positivity)
   refine ⟨10 * B + 1, fun x N v s H hx h0 hy hN hn hWitness ha => ?_⟩
-  obtain ⟨w, Y, _, b, hw, hb, hle, hY, hb', hw', hVal2⟩ := H1 x N v hx h0 hy hN hn hWitness
-  have hRho : (1 : ℝ) ≤ ϱ := by exact_mod_cast hRhoBound
+  obtain ⟨w, Y, _, b, hw, hb, hle, hY, hb', hw', hWitnessBound⟩ := H1 x N v hx h0 hy hN hn hWitness
+  have hOneLeRho : (1 : ℝ) ≤ ϱ := by exact_mod_cast hRhoBound
   have hB0 : 0 ≤ B := le_trans (by positivity) hB
   have a1 := ha.move (N := N) (r := κ / 3) hn (pos ∘ π ∘ x.y) (by positivity) fun u => by
     rw [F.distEq]; exact hπ _ (hy u)
@@ -60,13 +60,13 @@ theorem exists_approx_lower_bound (F : Flat) (hF : F ∈ admissibleFlats) (L : L
   have a2 := (TensorValuation.Approximable.push (π ∘ x.y) (y := pos) a1).scale2 (hx.push _) hRhoBound hε
   haveI : Nontrivial (Fin w) := Fin.nontrivial_iff_two_le.2 hw
   have hX : ∑ _p : Λ, Real.log (Fintype.card (Fin ϱ → ∀ u, x.X u)) ≤ B * N := by
-    have hNonzero : ∀ u, (Fintype.card (x.X u) : ℝ) ≠ 0 := fun u => by
+    have hCardXNeZero : ∀ u, (Fintype.card (x.X u) : ℝ) ≠ 0 := fun u => by
       obtain ⟨z, -⟩ := Function.ne_iff.1 h0
       exact_mod_cast (Fintype.card_pos_iff.2 ⟨z u⟩).ne'
     have h1 : Real.log (Fintype.card (Fin ϱ → ∀ u, x.X u)) = ϱ * x.logFormatSize := by
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_pi]
       push_cast
-      rw [Real.log_pow, Real.log_prod fun u _ => hNonzero u, LabeledTensor.logFormatSize]
+      rw [Real.log_pow, Real.log_prod fun u _ => hCardXNeZero u, LabeledTensor.logFormatSize]
     rw [sum_const, card_univ, nsmul_eq_mul, h1, ← mul_assoc, mul_comm _ (ϱ : ℝ)]
     exact mul_le_mul hB hn x.bound_self.nonneg2 hB0
   have hc : 10 * (B * N) ≤ ϱ * ((10 * B + 1) * N) - min (κ / 3) 1 := by
@@ -77,15 +77,15 @@ theorem exists_approx_lower_bound (F : Flat) (hF : F ∈ admissibleFlats) (L : L
   have h2 : min (κ / 3) 1 ≤ ϱ * (κ / 3 * N) := by
     have h3 : κ / 3 * 1 ≤ κ / 3 * N := by gcongr
     nlinarith [min_le_left (κ / 3) 1]
-  refine le_of_mul_le_mul_left ?_ (zero_lt_one.trans_le hRho)
+  refine le_of_mul_le_mul_left ?_ (zero_lt_one.trans_le hOneLeRho)
   linarith
 
 theorem RealizableByFlat.minimalFlatData_nonempty (h : DistinguishedFlatExists) : Nonempty MinimalFlatLiouvilleData := by
   obtain ⟨F₀, hF₀⟩ := h
   obtain ⟨G₀, h1, -, h2⟩ := F₀.exists_homogeneous_flat_below
   have hK : IsClosed admissibleFlats := (isClosed_asymp_monotone _).inter isClosed_positively_homogeneous
-  obtain ⟨F, hF, hMin2⟩ := exists_minimal_flat hK ⟨G₀, h2 _ hF₀, h1⟩
-  refine ⟨⟨admissibleFlats, hK, fun _ hG => hG.2, F, hF, hMin2, fun L δ κ hL hδ hκ => ?_⟩⟩
+  obtain ⟨F, hF, hFSpec⟩ := exists_minimal_flat hK ⟨G₀, h2 _ hF₀, h1⟩
+  refine ⟨⟨admissibleFlats, hK, fun _ hG => hG.2, F, hF, hFSpec, fun L δ κ hL hδ hκ => ?_⟩⟩
   obtain ⟨C, hC⟩ := exists_approx_lower_bound F hF L δ (κ / 2) hL hδ (half_pos hκ)
   refine ⟨C, fun x N v s H S hx h0 hy hN hn hS hWitness ha => ?_⟩
   obtain ⟨A, hA, -, hE⟩ := LabeledTensor.supportLogLe.exists_restriction (T := x.T) (y := x.y) hn

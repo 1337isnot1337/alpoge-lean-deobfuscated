@@ -102,14 +102,14 @@ end ImportedBelow
 
 theorem exists_range_eq_approxClosure (W : EquivariantModel K) :
     ∃ b : ImportedBelow W, ∀ (ι : Type) [Fintype ι], Set.range (b.φ.app ι) = W.M.approxClosure W.basicSubs ι := by
-  have eventually_local : ∀ x : PartitionPath CoordSlot, ∃ y : (W.M.gen W.basicSubs).F, x.IsAdapted2 →
+  have hExistsGenWitness : ∀ x : PartitionPath CoordSlot, ∃ y : (W.M.gen W.basicSubs).F, x.IsAdapted2 →
       FiniteRankModel.mapFiltration (W.M.closureInclusion W.basicSubs) (FiniteRankModel.closureInclusion_preserves Unit) y = W.F x := fun x => by
     by_cases h : x.IsAdapted2
     · obtain ⟨y, hy⟩ := (FiniteRankModel.range_filtrationMap_eq (M := W.M) (𝒰 := W.basicSubs)).ge
         fun a => FiniteRankModel.generated_mem_approxClosure (.gen ⟨x, a, h, rfl⟩)
       exact ⟨y, fun _ => hy⟩
     · exact ⟨0, fun h' => absurd h' h⟩
-  choose F hF using eventually_local
+  choose F hF using hExistsGenWitness
   obtain ⟨act, hact⟩ := FiniteRankModel.GroupAction2.exists_restricted_action (𝒰 := W.basicSubs) ⟨W.act, W.hActDim⟩
     fun g _ hU => FiniteRankModel.generated_mem_approxClosure (EquivariantModel.Generated.act2 (.gen hU) g)
   exact ⟨⟨_, _, FiniteRankModel.closureInclusion_preserves, F, hF, act, hact⟩, fun _ _ => FiniteRankModel.range_inclusion_eq_approxClosure⟩

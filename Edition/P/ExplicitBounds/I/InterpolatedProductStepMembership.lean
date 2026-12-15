@@ -79,7 +79,7 @@ private theorem frobenius_mem_weightAtMost_of_totalDegree {ι : Type} {p : ℕ}
     (f : MvPolynomial ι K) {N : ℕ} (hf : f.totalDegree ≤ N) : transferMap p dep K f ∈ weightAtMost p dep K 1 N := by
   rw [f.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha ↦
-    mem_weightAtMost_of_le (frobeniusLift_mem_weightAtMost2 h0 (isHomogeneous_monomial _ rfl)) ?_
+    mem_weight_at_most_of_le (frobeniusLift_mem_weightAtMost2 h0 (isHomogeneous_monomial _ rfl)) ?_
   exact_mod_cast (le_totalDegree ha).trans hf
 
 private theorem renamingGroup_monotone {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) : ArithmeticCore.HeightElimination.finiteRenamingGroup d κ i ≤

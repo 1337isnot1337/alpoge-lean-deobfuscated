@@ -17,23 +17,23 @@ namespace AuxiliaryTheory.PrimeCoordinates.FiltrationIntegration
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
 
-theorem sum_certificate_middle_unique {X Y Y' Z : EquivariantFiltrationPair a} (h : SumCertificate X Y Z) (h' : SumCertificate X Y' Z) : Eqv Y Y' :=
+theorem sum_certificate_middle_unique {X Y Y' Z : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition X Y Z) (h' : IsCompatibleDecomposition X Y' Z) : Eqv Y Y' :=
   ⟨h.cancel_left2.1.trans h'.cancel_left2.1.symm, h.cancel_left2.2.trans h'.cancel_left2.2.symm⟩
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K] (hM : M.mass2 = 1)
 include hM
-theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair a} (hP : P.IsExtremal) (hR : R.IsExtremal) (hV : SumCertificate P V R)
-    (hV' : SumCertificate P V' R') (h : Le R R') (h' : Le R' ((p : ℝ≥0) • P)) : pairing4 V V' = pairing4 V V := by
-  have hCompatSymm := (sum_certificate_compatible_left hV).symm
+theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair a} (hP : P.IsExtremal) (hR : R.IsExtremal) (hV : IsCompatibleDecomposition P V R)
+    (hV' : IsCompatibleDecomposition P V' R') (h : Le R R') (h' : Le R' ((p : ℝ≥0) • P)) : pairing4 V V' = pairing4 V V := by
+  have hVSymm := (sum_certificate_compatible_left hV).symm
   have hVProp := sum_certificate_compatible_right hV
-  have hRel5 : Compatible3 R' V := (hV.compatible_right_of_sum (sum_certificate_compatible_left hV').symm h.realizations_compatible).symm
-  have h₁ := h.pairing_mono hVProp hRel5
-  have h₂ := h'.pairing_mono hRel5 (compatible_smul_left hV.1 _)
-  have h₃ := extremal_pairing_bound hM hP hR hCompatSymm
+  have hRPrimeRelV : Compatible3 R' V := (hV.compatible_right_of_sum (sum_certificate_compatible_left hV').symm h.realizations_compatible).symm
+  have h₁ := h.pairing_mono hVProp hRPrimeRelV
+  have h₂ := h'.pairing_mono hRPrimeRelV (compatible_smul_left hV.1 _)
+  have h₃ := extremal_pairing_bound hM hP hR hVSymm
   have h₄ := pairing_sum_eq_add hV (compatible_refl P) hV.1.symm
-  have h₅ := hV.pairing4 hCompatSymm hVProp.symm
+  have h₅ := hV.pairing4 hVSymm hVProp.symm
   have h₆ := hV.pairing4 hV.1 (compatible_refl V)
-  have h₇ := hV'.pairing4 hV.1 (hV'.compatible_right_of_sum hV.1 hRel5)
+  have h₇ := hV'.pairing4 hV.1 (hV'.compatible_right_of_sum hV.1 hRPrimeRelV)
   rw [pairing_smul_left, NNReal.coe_natCast] at h₂
   rw [pairing_comm2 V R] at h₅
   rw [pairing_comm2 V V']
@@ -46,8 +46,8 @@ theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo :
     (mono : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → Le (Q s) (Q t)) (bot : ∀ t ∈ D, t < lo → Q t = P₀)
     (top : ∀ t ∈ D, p * lo ≤ t → Q t = (p : ℝ≥0) • P₀)
     (lower : ∀ t ∈ D, Le ((min t (p * lo)).toNNReal • X) (Q t))
-    (upper : ∀ t ∈ D, lo ≤ t → Le (Q t) ((p * t).toNNReal • X)) : Nonempty (RatRestricts X P₀ lo D) := by
-  have hex : ∀ t, ∃ V, t ∈ D → SumCertificate P₀ V (Q t) := fun t => by
+    (upper : ∀ t ∈ D, lo ≤ t → Le (Q t) ((p * t).toNNReal • X)) : Nonempty (ControlData X P₀ lo D) := by
+  have hex : ∀ t, ∃ V, t ∈ D → IsCompatibleDecomposition P₀ V (Q t) := fun t => by
     by_cases h : t ∈ D
     · exact (ge t h).imp fun V hV _ => hV
     · exact ⟨P₀, fun h' => absurd h' h⟩

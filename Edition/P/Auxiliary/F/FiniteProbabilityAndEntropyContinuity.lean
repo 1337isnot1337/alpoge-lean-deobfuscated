@@ -93,7 +93,7 @@ theorem entropy_eq_sum_of_range_subset (Y : Ω → α) (s : Finset α) (hs : ∀
   · have : (univ.filter fun ω => Y ω = a) = ∅ := filter_eq_empty_iff.2 fun ω _ e => ha (by simp [← e])
     simp [pairing_indicator_eq, this]
 
-theorem tendsto_entropy_of_rare_nonzero [Fintype β] {Θ : ℕ → Type*} [∀ k, Fintype (Θ k)] (A : ∀ k, Θ k → β)
+theorem tendsto_entropy_comp_of_uniform [Fintype β] {Θ : ℕ → Type*} [∀ k, Fintype (Θ k)] (A : ∀ k, Θ k → β)
     (h : ∀ b, Tendsto (fun k => prob fun ω => A k ω = b) atTop (𝓝 (1 / Fintype.card β))) (φ : β → α) :
     Tendsto (fun k => H fun ω => φ (A k ω)) atTop (𝓝 (H φ)) := by
   classical

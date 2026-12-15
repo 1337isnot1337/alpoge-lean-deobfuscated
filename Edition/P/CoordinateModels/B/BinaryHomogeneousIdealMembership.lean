@@ -86,20 +86,20 @@ theorem X_pow_mul_mem_ideal_sup {δ M : ℕ} {h F : MvPolynomial (Fin 2) K} (h0 
     obtain ⟨q₁, q₂, h₁, h₂, e'⟩ := homogeneous_division_step hc hr hr0 hF G (by omega)
     exact ⟨q₁, q₂, h₁, h₂, by rw [pow_zero, one_mul, e, ← e']⟩
   | succ δ ih =>
-    have hXPoly := (isHomogeneous_X_pow (1 : Fin 2) (δ + 1)).mul hF
+    have hMulHomogeneous := (isHomogeneous_X_pow (1 : Fin 2) (δ + 1)).mul hF
     obtain ⟨c, r, hr, hr0, e⟩ := homogeneous_split_leading hh
     by_cases hc : c = 0
-    · have invLogPow : h = X 1 * r := by rw [e, hc]; simp
+    · have hFactorX : h = X 1 * r := by rw [e, hc]; simp
       have hr' : r ≠ 0 := by
         rintro rfl
-        exact h0 (by rw [invLogPow, mul_zero])
+        exact h0 (by rw [hFactorX, mul_zero])
       rcases G with _ | G
-      · exact ⟨0, X 1 ^ (δ + 1) * F,    isHomogeneous_zero _ _ _, by simpa [add_comm] using hXPoly, by simp⟩
+      · exact ⟨0, X 1 ^ (δ + 1) * F,    isHomogeneous_zero _ _ _, by simpa [add_comm] using hMulHomogeneous, by simp⟩
       · obtain ⟨q₁, q₂, h₁, h₂, e'⟩     := ih hr' hr (G := G) (by omega)
         refine ⟨q₁, q₂, h₁, by convert  h₂ using 1; omega, ?_⟩
-        rw [invLogPow]
+        rw [hFactorX]
         linear_combination X 1 * e'
-    · obtain ⟨q₁, q₂, h₁, h₂, e'⟩ := homogeneous_division_step hc hr hr0 hXPoly G (by omega)
+    · obtain ⟨q₁, q₂, h₁, h₂, e'⟩ := homogeneous_division_step hc hr hr0 hMulHomogeneous G (by omega)
       exact ⟨q₁, q₂, by convert h₁ using 1; omega, by convert h₂ using 1; omega, by rw [e', ← e]⟩
 
 theorem decompose_with_Y {h : MvPolynomial (Fin 2) K} {δ G G' : ℕ} (h0 : h ≠ 0) (hh : h.IsHomogeneous δ)
@@ -133,8 +133,8 @@ theorem decompose_with_X_add_Y {h : MvPolynomial (Fin 2) K} {δ G G' : ℕ} (h0 
     (h1 : δ ≤ G') (h2 : δ + G ≤ 2 * G') :
     ∃ q₁ q₂ : MvPolynomial (Fin 2) K, q₁.IsHomogeneous (2 * G' - δ) ∧ q₂.IsHomogeneous (2 * G' - G) ∧
       (X 1 * (X 0 + X 1)) ^ G' = h * q₁ + (X 0 + X 1) ^ G * q₂ := by
-  have hAtZero : linearInvolution K h ≠ 0 := fun e => h0 (by rw [← linearInvolution_involutive h, e, map_zero])
-  obtain ⟨q₁, q₂, h₁, h₂, e⟩ := decompose_with_Y hAtZero (linearInvolution_isHomogeneous hh) h1 h2
+  have hImageNe : linearInvolution K h ≠ 0 := fun e => h0 (by rw [← linearInvolution_involutive h, e, map_zero])
+  obtain ⟨q₁, q₂, h₁, h₂, e⟩ := decompose_with_Y hImageNe (linearInvolution_isHomogeneous hh) h1 h2
   refine ⟨linearInvolution K q₁, linearInvolution K q₂, linearInvolution_isHomogeneous h₁, linearInvolution_isHomogeneous h₂, ?_⟩
   have hb : linearInvolution K (X 1) = X 0 + X 1 := by simp [linearInvolution]
   have hc : linearInvolution K (X 0 + X 1) = X 1 := by simp [linearInvolution]

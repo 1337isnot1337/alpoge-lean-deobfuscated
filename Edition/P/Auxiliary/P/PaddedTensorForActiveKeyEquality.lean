@@ -86,7 +86,7 @@ lemma paddedTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) (hk : card J �
   have nodes := prod_uniform fun j : J => reindex_vars (κ := ι ⊕ J × BoxInputIndex (t + 1) L)
     (boxTensor_size_bound E.e₁ E.e₂ E.e₃ A hA ((Fintype.equivFin J j).2.trans_le hk))
     (Sum.elim (fun i => .inr (j, i)) fun p => .inl (.inr (boxEmbedding (E.rowEquiv J) E.e₇ ((j, p.1), p.2))))
-  have layerGateVars := auxiliary_binary_code_relation g M E.e₄ E.e₅ (ι := ι) (fun p => .inl (.inl p)) (fun p => .inl (.inr p)) hn nodes
+  have layerGateVars := size_bound_subst_routed_box_input g M E.e₄ E.e₅ (ι := ι) (fun p => .inl (.inl p)) (fun p => .inl (.inr p)) hn nodes
   have zero := indicator_forall fun p => atom_relation (ι := ι) (.coord3 (.inr p)) (.coord3 (.inr p)) (.coord3 (.inr p)) fun a _ _ =>
     (¬ ∃ a, boxEmbedding (E.rowEquiv J) E.e₇ a = p) → a = 0
   refine of_size_le (congr_fun2 (zero.mul layerGateVars) fun z => congrArg (_ * ·) (prod_congr rfl fun j _ => congrArg _ ?_))
@@ -131,23 +131,23 @@ include hk hn h hμ
 theorem active_key_equality_expansion : batchedBoxRep D i p (2 * card J) (card J * card L)
     (fun z : J × L → F => indicator2 (∀ a b, sameActiveKey (fun j k => c (j, k)) a b → ∀ k, z (a, k) = z (b, k)))
     (fun z y => E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y) fun _ y => paddedFlagCount y := by
-  obtain ⟨π, h1, h2⟩ := hμ.perm_matrix (g := g) (D := M) E.e₄ E.e₅ hn
-  refine (expansion_precomp (permutation_equality_expansion E.e₁ E.e₂ E.e₃ hk h h1) fun (z : J × L → F) p =>
-    routedValue g M c (fun y => z (y, p.2.2)) p.2.1 p.1).congr (fun z => boolIndicator_congr ?_) fun z m => ?_
+  obtain ⟨π, h1, h2⟩ := hμ.exists_encoded_permutation_iff_consistent (g := g) (D := M) E.e₄ E.e₅ hn
+  refine (precomp2 (permutation_equality_expansion E.e₁ E.e₂ E.e₃ hk h h1) fun (z : J × L → F) p =>
+    routedValue g M c (fun y => z (y, p.2.2)) p.2.1 p.1).congr (fun z => bool_indicator_congr ?_) fun z m => ?_
   · exact ⟨fun H y k => (h2 fun y => z (y, k)).1 (fun a b m => H a b m k) y,
       fun H a b m k => (h2 fun y => z (y, k)).2 (fun y => H y k) a b m⟩
   · simp only [weighted_sum_paddedTensor, paddedFlagCount_padBoxes, LayeredLayout.normalize_with_positions]
 
 theorem padded_flag_weight_le_twice_count (z y) (H : E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0) (b) :
     wt (fun r : J × Bool => y ((r.1, .inl (r.2, b)), .inl (.inl true))) ≤ 2 * paddedFlagCount y b := by
-  obtain ⟨π, h1, -⟩ := hμ.perm_matrix (g := g) (D := M) E.e₄ E.e₅ hn
+  obtain ⟨π, h1, -⟩ := hμ.exists_encoded_permutation_iff_consistent (g := g) (D := M) E.e₄ E.e₅ hn
   obtain ⟨y, rfl, H'⟩ := exists_unpadded_of_nonzero E g M H
   simp only [paddedFlagCount_padBoxes, padBoxes_flag]
   exact flag_weight_le_twice_count E.e₁ E.e₂ E.e₃ hk h.mask h1 H' b
 
 theorem exists_fixed_padded_orientation : ∃ ρ : J × Bool × Bool → F, ∀ z y, E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0 →
     ∀ r : J × Bool × Bool, y ((r.1, .inl r.2), .inl (.inl false)) = ρ r := by
-  obtain ⟨π, h1, -⟩ := hμ.perm_matrix (g := g) (D := M) E.e₄ E.e₅ hn
+  obtain ⟨π, h1, -⟩ := hμ.exists_encoded_permutation_iff_consistent (g := g) (D := M) E.e₄ E.e₅ hn
   obtain ⟨ρ, hρ⟩ := exists_fixed_orientation_on_support E.e₁ E.e₂ E.e₃ hk h.mask h1
   refine ⟨fun r => ρ r.1 r.2.1, fun z y H r => ?_⟩
   obtain ⟨y, rfl, H'⟩ := exists_unpadded_of_nonzero E g M H
@@ -158,7 +158,7 @@ theorem restricted_paddedTensor_cut_bound (hGammaNe : 0 ≤ γ) (α : J × ((Boo
       (wt (permutationTags g M E.e₄ E.e₅ c (unmatchedRankBits g M c n) · none) * (card L + 3 * w) - wt α * w / 4 +
         γ * wt fun r : J × Bool × Bool => α (r.1, .inl r.2))
       fun z => ∑ y, indicator2 (∀ j, y (j, .inl (.inl true)) = α j) * (E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y) := by
-  obtain ⟨π, h1, -⟩ := hμ.perm_matrix (g := g) (D := M) E.e₄ E.e₅ hn
+  obtain ⟨π, h1, -⟩ := hμ.exists_encoded_permutation_iff_consistent (g := g) (D := M) E.e₄ E.e₅ hn
   refine (((restricted_tensor_cut_bound E.e₁ E.e₂ E.e₃ hk hGammaNe h h1 fun j => α (E.rowEquiv J j)).sub2 (fun (z : J × L → F) p =>
     routedValue g M c (fun y => z (y, p.2.2)) p.2.1 p.1) ?_).mono (le_of_eq ?_)).congr fun z => ?_
   · rintro ⟨y, _ | _, i⟩ x x' e

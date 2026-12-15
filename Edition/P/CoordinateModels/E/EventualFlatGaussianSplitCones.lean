@@ -15,10 +15,10 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
 
-theorem Cone.toClosedCone {L : Type} [CompleteValuedLattice L] (gen : Set (Filtration2 L)) : TangentRealization {y | Cone gen y} :=
+theorem Cone.toClosedCone {L : Type} [CompleteValuedLattice L] (gen : Set (Filtration2 L)) : IsBoxCone {y | Cone gen y} :=
   ⟨.zero, fun c _ hy => .smul c hy, fun _ hy _ hy' => .box hy hy'⟩
 
-theorem Cone.mem_hom_iff_intertwines {L : Type} [CompleteValuedLattice L] {gen 𝒦 : Set (Filtration2 L)} (h : TangentRealization 𝒦) (sub : gen ⊆ 𝒦) {y : Filtration2 L}
+theorem Cone.mem_hom_iff_intertwines {L : Type} [CompleteValuedLattice L] {gen 𝒦 : Set (Filtration2 L)} (h : IsBoxCone 𝒦) (sub : gen ⊆ 𝒦) {y : Filtration2 L}
     (hy : Cone gen y) : y ∈ 𝒦 := by
   induction hy with
   | gen hy => exact sub hy
@@ -42,30 +42,30 @@ theorem AdmissibleScale.basis_vector_mem_tail (eventually_sizeParams_of_large_ra
 
 namespace Scheme2
 
-def towerCombinationSystem (γ : ℝ → ℝ≥0) (ι : ℕ ↪ ℕ) (g : LinearGroup p m) (d : ℕ) : Set W.M.F :=
+def spanningFamily (γ : ℝ → ℝ≥0) (ι : ℕ ↪ ℕ) (g : LinearGroup p m) (d : ℕ) : Set W.M.F :=
   {x | Cone {y | ∃ (l : Fin d) (j : ℕ), j ≤ m + 1 ∧ y = S.G γ (m + 1) j (coordForm ι (PrimeCoordinates.survives g l))} x}
 
 def forms2 (γ : ℝ → ℝ≥0) (lam : ℝ≥0) (ι : ℕ ↪ ℕ) (g : LinearGroup p m) (d : ℕ) : Set W.M.F :=
-  {y | ∃ z ∈ S.towerCombinationSystem γ ι g d, ∃ b : ℝ≥0, y = z ⊞₂ b • S.tailPart γ lam ι m d}
+  {y | ∃ z ∈ S.spanningFamily γ ι g d, ∃ b : ℝ≥0, y = z ⊞₂ b • S.tailPart γ lam ι m d}
 
 variable [W.IsDense] (ok : withinBounds p γ lam)
 include ok
 
-theorem diagonal_mem_tower_cone {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) : S.finiteBlockFiltration γ ι (diagonal2 g j) ∈ S.towerCombinationSystem γ ι g d := by
+theorem diagonal_mem_tower_cone {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) : S.finiteBlockFiltration γ ι (diagonal2 g j) ∈ S.spanningFamily γ ι g d := by
   rw [S.finiteBlockFiltration_diagonal ok.pf hj]
   exact (Cone.toClosedCone _).coneSum fun l _ => .gen ⟨l, j l, hj l, rfl⟩
 
-theorem tower_cone_flat : FlatSubcone (S.towerCombinationSystem γ ι g d) := by
-  obtain ⟨ℒ, flat, mem, -⟩ := S.exists_common_flat_orthogonal_cone (nondegenerate_of_basis_images (ι := ι) g d)
+theorem tower_cone_flat : FlatSubcone (S.spanningFamily γ ι g d) := by
+  obtain ⟨ℒ, flat, mem, -⟩ := S.exists_common_flat_orthogonal_cone (coord_forms_nondegenerate (ι := ι) g d)
   refine flat.of_subset2 (Cone.toClosedCone _) fun x hx => Cone.mem_hom_iff_intertwines flat.toClosedCone ?_ hx
   rintro _ ⟨l, j, hj, rfl⟩
   exact mem l _ (.gen (.inl ⟨γ, j, ok.pf, hj, rfl⟩))
 
-theorem gaussian_of_mem_tower_cone {z : W.M.F} (hz : z ∈ S.towerCombinationSystem γ ι g d) : MatchedGenerated z := by
-  obtain ⟨a, rfl⟩ := S.exists_comb_of_mem_generator_cone ok.pf (nondegenerate_of_basis_images (ι := ι) g d) hz
-  exact S.comb_matchedGenerated ok.pf (nondegenerate_of_basis_images g d) a
+theorem gaussian_of_mem_tower_cone {z : W.M.F} (hz : z ∈ S.spanningFamily γ ι g d) : MatchedGenerated z := by
+  obtain ⟨a, rfl⟩ := S.exists_comb_of_mem_generator_cone ok.pf (coord_forms_nondegenerate (ι := ι) g d) hz
+  exact S.comb_matchedGenerated ok.pf (coord_forms_nondegenerate g d) a
 
-theorem tower_cone_cancels_on_steps (eventually_sizeParams_of_large_radius : AdmissibleScale g d) {z : W.M.F} (hz : z ∈ S.towerCombinationSystem γ ι g d) :
+theorem tower_cone_cancels_on_steps (eventually_sizeParams_of_large_radius : AdmissibleScale g d) {z : W.M.F} (hz : z ∈ S.spanningFamily γ ι g d) :
     Filtration2.CancelsOnSteps (S.finiteBlockFiltration γ ι (low p m d)) (S.tailPart γ lam ι m d) z := by
   have o := (S.tail_props (ι := ι) ok m d).1
   refine Cone.mem_hom_iff_intertwines (𝒦 := {z | Filtration2.CancelsOnSteps (S.finiteBlockFiltration γ ι (low p m d)) (S.tailPart γ lam ι m d) z})
@@ -80,7 +80,7 @@ theorem forms_flat (eventually_sizeParams_of_large_radius : AdmissibleScale g d)
 
 theorem gaussian_of_mem_forms (eventually_sizeParams_of_large_radius : AdmissibleScale g d) {y : W.M.F} (hy : y ∈ S.forms2 γ lam ι g d) : MatchedGenerated y := by
   obtain ⟨z, hz, b, rfl⟩ := hy
-  have top : S.finiteBlockFiltration γ ι (low p m d) ∈ S.towerCombinationSystem γ ι g d := eventually_sizeParams_of_large_radius.2 ▸ S.diagonal_mem_tower_cone ok fun _ => le_rfl
+  have top : S.finiteBlockFiltration γ ι (low p m d) ∈ S.spanningFamily γ ι g d := eventually_sizeParams_of_large_radius.2 ▸ S.diagonal_mem_tower_cone ok fun _ => le_rfl
   exact matched_of_cancel (S.tail_props ok m d).1 (S.tower_cone_cancels_on_steps ok eventually_sizeParams_of_large_radius hz)
     (fun a c => S.gaussian_of_mem_tower_cone (ι := ι) (g := g) (d := d) ok (.box (.smul a hz) (.smul c top))) b
 

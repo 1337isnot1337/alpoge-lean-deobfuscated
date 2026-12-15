@@ -16,7 +16,7 @@ namespace AuxiliaryTheory.TensorValuationBounds
 variable {V ι K M : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
   [Fintype K] [DecidableEq K] [Fintype M] [DecidableEq M]
 
-def generated_app (S : ι → (∀ v, Y v) → ℚ) (u : K → ι) : (∀ v, K → Y v) → ℚ :=
+def indexedTensorProduct (S : ι → (∀ v, Y v) → ℚ) (u : K → ι) : (∀ v, K → Y v) → ℚ :=
   bigTensor (X := fun _ => Y) fun k => S (u k)
 
 omit [∀ v, Fintype (X v)] in
@@ -41,11 +41,11 @@ theorem exists_injection_of_fiber_card_le [DecidableEq ι] {u : K → ι} {l : M
 
 theorem intRestricts_prod_of_fiber_card_le [Nonempty V] [DecidableEq ι] {S : ι → (∀ v, Y v) → ℚ} {y : ι → ∀ v, Y v} {t : ι → ℤ}
     (ht : ∀ j, S j (y j) = t j) {u : K → ι} {l : M → ι} (h : ∀ j, #{k | u k = j} ≤ #{m | l m = j}) :
-    IntRestricts ((((∏ m, t (l m)).natAbs : ℕ) : ℚ) • generated_app S u) (generated_app S l) := by
+    IntRestricts ((((∏ m, t (l m)).natAbs : ℕ) : ℚ) • indexedTensorProduct S u) (indexedTensorProduct S l) := by
   obtain ⟨e, he, hl⟩ := exists_injection_of_fiber_card_le h
-  have short : IntRestricts (((∏ m ∈ (univ.image e)ᶜ, t (l m) : ℤ) : ℚ) • generated_app S u) (generated_app S l) := by
+  have short : IntRestricts (((∏ m ∈ (univ.image e)ᶜ, t (l m) : ℤ) : ℚ) • indexedTensorProduct S u) (indexedTensorProduct S l) := by
     refine IntRestricts.sub' (fun v a => Function.extend e a fun m => y (l m) v) fun x => ?_
-    simp only [generated_app, bigTensor, Pi.smul_apply, smul_eq_mul]
+    simp only [indexedTensorProduct, bigTensor, Pi.smul_apply, smul_eq_mul]
     rw [← prod_compl_mul_prod (univ.image e), prod_image he.injOn, Int.cast_prod]
     congr 1
     · refine prod_congr rfl fun m hm => ?_
@@ -60,19 +60,19 @@ theorem intRestricts_prod_of_fiber_card_le [Nonempty V] [DecidableEq ι] {S : ι
   exact (intRestricts_int_smul c _).trans short
 
 def term {n L : ℕ} (S : ι → (∀ v, Y v) → ℚ) (u : Fin n × Fin L → ι) (z : ∀ v, Fin n → Fin L → Y v) : ℚ :=
-  generated_app S u fun v k => z v k.1 k.2
+  indexedTensorProduct S u fun v k => z v k.1 k.2
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] in
 theorem tensorPow_tensorPow_sum_eq_sum_terms [Fintype ι] (S : ι → (∀ v, Y v) → ℚ) (n L : ℕ) :
     scale2 n (scale2 L (∑ j, S j)) = ∑ u : Fin n × Fin L → ι, term S u := by
   funext z
-  simp only [scale2, term, generated_app, bigTensor, Finset.sum_apply]
+  simp only [scale2, term, indexedTensorProduct, bigTensor, Finset.sum_apply]
   rw [← Fintype.prod_prod_type', Fintype.prod_sum]
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] in
 theorem abs_term_le {n L : ℕ} {S : ι → (∀ v, Y v) → ℚ} {t : ℝ} (ht : ∀ j y, |(S j y : ℝ)| ≤ t)
     (u : Fin n × Fin L → ι) (z) : |(term S u z : ℝ)| ≤ (t ^ L) ^ n := by
-  simp only [term, generated_app, bigTensor, Rat.cast_prod, abs_prod]
+  simp only [term, indexedTensorProduct, bigTensor, Rat.cast_prod, abs_prod]
   calc _ ≤ ∏ _k : Fin n × Fin L, t := prod_le_prod₀ (fun _ _ => abs_nonneg _) fun _ _ => ht _ _
     _ = _ := by simp [← pow_mul, mul_comm]
 
@@ -81,7 +81,7 @@ def multiplicityProfile [DecidableEq ι] {n L : ℕ} (u : Fin n × Fin L → ι)
 
 abbrev glue2 [Fintype ι] [DecidableEq ι] {L : ℕ} (S : ι → (∀ v, Y v) → ℚ) (b : ι → Fin (L + 1)) :
     (∀ v, (Σ j, Fin (b j + 1)) → Y v) → ℚ :=
-  generated_app S (Sigma.fst : (Σ j, Fin (b j + 1)) → ι)
+  indexedTensorProduct S (Sigma.fst : (Σ j, Fin (b j + 1)) → ι)
 
 theorem intRestricts_scaled_term_glue_pow [Nonempty V] [Fintype ι] [DecidableEq ι] {S : ι → (∀ v, Y v) → ℚ} {y : ι → ∀ v, Y v}
     {t : ι → ℤ} (ht : ∀ j, S j (y j) = t j) {n L : ℕ} (hn : 0 < n) (u : Fin n × Fin L → ι) :
@@ -95,7 +95,7 @@ theorem intRestricts_scaled_term_glue_pow [Nonempty V] [Fintype ι] [DecidableEq
   have long := intRestricts_prod_of_fiber_card_le ht (l := fun m : Fin n × Σ j, Fin (multiplicityProfile u j + 1) => m.2.1) count
   simp only [Fintype.prod_prod_type, prod_const, card_univ, Fintype.card_fin, Int.natAbs_pow] at long
   refine IntRestricts.trans (IntRestricts.sub' (fun v (a : Fin n → Fin L → Y v) k => a k.1 k.2) fun _ => rfl) (long.trans ?_)
-  exact IntRestricts.sub' (fun _ a i m => a (i, m)) fun x => by simp only [generated_app, bigTensor, scale2, Fintype.prod_prod_type]
+  exact IntRestricts.sub' (fun _ a i m => a (i, m)) fun x => by simp only [indexedTensorProduct, bigTensor, scale2, Fintype.prod_prod_type]
 
 theorem card_multiplicityProfile_le [Fintype ι] [DecidableEq ι] {c : ι → ℝ} (hc : ∀ j, 1 ≤ c j) (n L : ℕ) (b : ι → Fin (L + 1)) :
     (Fintype.card {u : Fin n × Fin L → ι // multiplicityProfile u = b} : ℝ) ≤ ((∑ j, c j) ^ L / ∏ j, c j ^ (b j : ℕ)) ^ n := by

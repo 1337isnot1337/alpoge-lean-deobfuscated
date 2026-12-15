@@ -19,7 +19,7 @@ open MetricCone
 structure _root_.ArithmeticCore.Scales.ParameterSet (s : Sc) (n C₀ p : ℕ) : Prop where
   ten_le_J : 10 ≤ s.J
   lowerBound2 : 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
-  n_le_M_succ : (n : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
+  scaled_linear_term_le_fourth_pow : (n : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
   log_le_lam : (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ s.lam
   sq_le : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 ≤ s.J
   hLamSqBound : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1

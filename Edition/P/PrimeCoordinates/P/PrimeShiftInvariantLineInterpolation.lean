@@ -13,7 +13,7 @@ import P.PrimeCoordinates.I.IndependenceAndGridBoundaryShifts
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.SharedIntervalData
+namespace AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility
 open MetricCone EquivariantIndependence
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n : ℕ}
 
@@ -21,9 +21,9 @@ def PrimeShiftInvariant (x y : LevelFunction W n) : Prop :=
   ∀ L L', Uniform2 (pair2 L L') → x (fun ω => L ω + p * L' ω) ⊞₂ y L' = x L ⊞₂ y L'
 
 theorem nondegenerate_line_point_pair {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 (pair2 E₁ E₂)) (s : ℤ) : Uniform2 (pair2 (linearCombo E₁ E₂ s) E₂) := by
-  obtain ⟨u₁, secondVolume, ind⟩ := nondegenerate_pair_iff.1 hE
-  obtain ⟨v, hIndep13⟩ := shift u₁ ind fun c => (s : ZMod (p ^ n)) * c
-  exact nondegenerate_pair_iff.2 ⟨v, secondVolume, hIndep13⟩
+  obtain ⟨u₁, hU1, ind⟩ := nondegenerate_pair_iff.1 hE
+  obtain ⟨v, hV⟩ := shift u₁ ind fun c => (s : ZMod (p ^ n)) * c
+  exact nondegenerate_pair_iff.2 ⟨v, hU1, hV⟩
 
 variable {x y z : LevelFunction W n}
 theorem PrimeShiftInvariant.smul (h : PrimeShiftInvariant x y) (c : ℝ≥0) : PrimeShiftInvariant (LevelFunction.mul c x) (LevelFunction.mul c y) := fun L L' hL => by
@@ -59,21 +59,21 @@ theorem PrimeShiftInvariant.trans [W.IsDense] (h : PrimeShiftInvariant x y) (hx 
     PrimeShiftInvariant x z := by
   intro L L' hL
   obtain ⟨u, u', ind⟩ := nondegenerate_pair_iff.1 hL
-  have hFixedPair := fun A : SampleDomain → ZMod (p ^ n) => (hz.perm_apply_eq_of_fixes_torsion u').mono (snd_factors_through_pair A L')
+  have hPermFix := fun A : SampleDomain → ZMod (p ^ n) => (hz.perm_apply_eq_of_fixes_torsion u').mono (snd_factors_through_pair A L')
   have hShiftEq : ∀ {A D}, GridBoundary A D L' →
       y D ⊞₂ (x (fun ω => A ω + p * D ω) ⊞₂ z L') = y D ⊞₂ (x A ⊞₂ z L') := fun {A D} t => by
     have t' := t.left fun c => p * c.1
     have n := hy.outputNode D t.nondegD
-    have hFixE := hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD
-    rw [(dist_box_and_assoc_of_indep t.indep_right_pair n hFixE ((hx.perm_apply_eq_of_fixes_torsion t.nondegA).mono (fst_factors_through_pair A L')) (hFixedPair A)).2,
-      (dist_box_and_assoc_of_indep t'.indep_right_pair n hFixE ((hx.perm_apply_eq_of_fixes_torsion t'.nondegA).mono (fst_factors_through_pair _ L')) (hFixedPair _)).2, box_comm (y D),
+    have hPermEq := hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD
+    rw [(dist_box_and_assoc_of_indep t.indep_right_pair n hPermEq ((hx.perm_apply_eq_of_fixes_torsion t.nondegA).mono (fst_factors_through_pair A L')) (hPermFix A)).2,
+      (dist_box_and_assoc_of_indep t'.indep_right_pair n hPermEq ((hx.perm_apply_eq_of_fixes_torsion t'.nondegA).mono (fst_factors_through_pair _ L')) (hPermFix _)).2, box_comm (y D),
       box_comm (y D), h A D t.exists_uniform_multiplier_of_lifts]
   have move₂ : ∀ {A D}, GridBoundary A D L' →
       y (fun ω => D ω + L' ω) ⊞₂ (x A ⊞₂ z L') = y D ⊞₂ (x A ⊞₂ z L') := fun {A D} t => by
     have t' := t.right fun c => c
     have fx := (hx.perm_apply_eq_of_fixes_torsion t.nondegA).mono (fst_factors_through_pair A L')
-    rw [box_comm (x A), (dist_box_and_assoc_of_indep t.indep_right_pair (hy.outputNode D t.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD) (hFixedPair A) fx).2,
-      (dist_box_and_assoc_of_indep t'.indep_right_pair (hy.outputNode _ t'.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t'.nondegD) (hFixedPair A) fx).2,
+    rw [box_comm (x A), (dist_box_and_assoc_of_indep t.indep_right_pair (hy.outputNode D t.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD) (hPermFix A) fx).2,
+      (dist_box_and_assoc_of_indep t'.indep_right_pair (hy.outputNode _ t'.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t'.nondegD) (hPermFix A) fx).2,
       h' D L' (nondegenerate_pair_iff.2 ⟨t.nondegD, u', t.indZ⟩)]
   obtain ⟨D, t⟩ := exists_gridBoundary u ind
   have t₁ := t.left fun c => p * c.2
@@ -83,7 +83,7 @@ theorem PrimeShiftInvariant.trans [W.IsDense] (h : PrimeShiftInvariant x y) (hx 
   have f₁ : Invariant2 (pair2 L L') (x fun ω => L ω + p * L' ω) :=
     (hx.perm_apply_eq_of_fixes_torsion t₁.nondegA).mono (determined_comp (fun c : ZMod (p ^ n) × ZMod (p ^ n) => c.1 + p * c.2) (pair2 L L'))
   rw [← dist_eq_zero, ← (dist_box_and_assoc_of_indep t.indep_right_pair (hy.outputNode D t.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD)
-    ((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ (hFixedPair L)) ((stabilizer_fixed_closed_subcone _).1.box _ ((hx.perm_apply_eq_of_fixes_torsion u).mono (fst_factors_through_pair L L')) _ (hFixedPair L))).1,
+    ((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ (hPermFix L)) ((stabilizer_fixed_closed_subcone _).1.box _ ((hx.perm_apply_eq_of_fixes_torsion u).mono (fst_factors_through_pair L L')) _ (hPermFix L))).1,
     comm, dist_self]
 
 variable {k : ℕ} {c : Fin k → ℤ}
@@ -108,8 +108,8 @@ theorem integer_interp_eq_fibre_interp {M : FiniteRankModel.{0} (PrimeFieldClosu
     ext v
     simp [threeBranchMatrices, prime_embedding_integer_node]
   rw [hDataZ, fibreInterp, prime_embedding_integer_node]
-  refine (supportFiberLimit_congr p _ _ _ _ fun v hWitness => ?_).trans (congrArg (supportFiberLimit p · _ _) (by convert image.symm))
-  have ex : ∃ i, ((c i : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = v := by simpa using hWitness
+  refine (supportFiberLimit_congr p _ _ _ _ fun v hv => ?_).trans (congrArg (supportFiberLimit p · _ _) (by convert image.symm))
+  have ex : ∃ i, ((c i : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = v := by simpa using hv
   rw [dite_eq_left ex, ← h]
   conv_rhs => rw [← ex.choose_spec, ← prime_embedding_integer_node, Function.leftInverse_invFun (embed2 p).injective]
 
@@ -124,4 +124,4 @@ theorem sample_nodes_eq_zero_two_three : threeBranchMatrices p (fun v => (sample
   ext v
   simp [threeBranchMatrices, zeroTwoThreePoints, sampleDegrees, Fin.exists_fin_succ, branchSpace]
 
-end AuxiliaryTheory.PrimeCoordinates.SharedIntervalData
+end AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility

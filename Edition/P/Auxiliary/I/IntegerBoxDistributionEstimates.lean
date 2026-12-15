@@ -65,7 +65,7 @@ end ImportedGeneralCase
 
 theorem map_uniform_residue_affine {Q a : ℤ} (hQ : 1 ≤ Q) (ha : IsCoprime Q a) (m : ℤ) :
     (uniformMod Q).map (fun r => (a * r + m) % Q) = uniformMod Q := by
-  have hQNonneg : 0 < Q := hQ
+  have hQPos : 0 < Q := hQ
   have hinj : Set.InjOn (fun r => (a * r + m) % Q) (Set.Ico 0 Q) := fun r hr s hs h => by
     have h₁ : Q ∣ a * (s - r) := by
       have := Int.ModEq.dvd h
@@ -73,7 +73,7 @@ theorem map_uniform_residue_affine {Q a : ℤ} (hQ : 1 ≤ Q) (ha : IsCoprime Q 
     have h₂ : r ≡ s [ZMOD Q] := Int.modEq_iff_dvd.2 (ha.dvd_of_dvd_mul_left h₁)
     rwa [Int.ModEq, Int.emod_eq_of_lt hr.1 hr.2, Int.emod_eq_of_lt hs.1 hs.2] at h₂
   have hmaps : Set.MapsTo (fun r => (a * r + m) % Q) (Set.Ico 0 Q) (Set.Ico 0 Q) := fun r _ =>
-    ⟨Int.emod_nonneg _ hQNonneg.ne', Int.emod_lt_of_pos _ hQNonneg⟩
+    ⟨Int.emod_nonneg _ hQPos.ne', Int.emod_lt_of_pos _ hQPos⟩
   rw [uniformMod, map_uniformOn_of_injOn (Set.finite_Ico _ _) hinj,
     (((Set.finite_Ico _ _).injOn_iff_bijOn_of_mapsTo hmaps).1 hinj).image_eq]
 

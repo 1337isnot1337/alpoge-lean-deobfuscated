@@ -17,7 +17,7 @@ set_option warn.classDefReducibility false
 section Sum
 variable {A A' : Type} (s : Finset A) (y : A → PartitionPath CoordSlot)
 
-theorem sum_scale {ξ : ℝ} (hξ : 0 < ξ) : (PartitionPath.sum2 s y).scale_transfer_props ξ = PartitionPath.sum2 s fun a => (y a).scale_transfer_props ξ := by
+theorem scale_sum {ξ : ℝ} (hξ : 0 < ξ) : (PartitionPath.sum2 s y).scale_transfer_props ξ = PartitionPath.sum2 s fun a => (y a).scale_transfer_props ξ := by
   funext t
   simp only [PartitionPath.scale_transfer_props, PartitionPath.sum2, div_le_iff₀ hξ, zero_mul]
 
@@ -195,10 +195,10 @@ theorem weighted_copies_pow_eq_power (hx : ∀ j, (x j).Adapted2 (c.I j)) : W.we
   simp only [DisjointCopySystem.pow, PartitionPath.list_sum_of_fn_eq_sum]
   rw [weighted_copies_sum_of_disjoint W (fun j _ => (PartitionPath.supported_sum_of_pairwise_disjoint _ _ _ (fun k _ => on j k) (hDisjoint7 j)).scale_transfer_props (inv_sqrt_copy_count_pos c j)) hDisjoint3]
   refine Eq.trans (sum_congr2 fun j _ => ?_) (sum_sigma2 _ _ _).symm
-  rw [W.weighted_copies_scale (inv_sqrt_copy_count_pos c j), weighted_copies_sum_of_disjoint W (fun k _ => on j k) (hDisjoint7 j), sum_scale _ _ (inv_sqrt_copy_count_pos c j),
+  rw [W.weighted_copies_scale (inv_sqrt_copy_count_pos c j), weighted_copies_sum_of_disjoint W (fun k _ => on j k) (hDisjoint7 j), scale_sum _ _ (inv_sqrt_copy_count_pos c j),
     sum_product2]
   refine sum_congr2 fun k _ => ?_
-  rw [SystemTransform.weightedCopies, sum_scale _ _ (inv_sqrt_copy_count_pos c j)]
+  rw [SystemTransform.weightedCopies, scale_sum _ _ (inv_sqrt_copy_count_pos c j)]
   exact sum_congr2 fun n _ => by rw [PartitionPath.scale_scale, mul_comm]; rfl
 
 end AuxiliaryTheory.PartitionCopies

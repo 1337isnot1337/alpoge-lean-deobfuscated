@@ -45,7 +45,7 @@ theorem exists_lattice_hom_of_dense_relation (val_eq : ∀ {a a'}, P a a' → va
   choose f hf using exists_dist_le_for_related_points iso dense
   have ext : ∀ a a', P a a' → f a = a' := fun a a' h =>
     eq_of_valDist_eq_zero (le_antisymm ((hf a a a' h).trans_eq (valDist_self a)) (valDist_nonneg _ _))
-  have profile_le_add_abs : ∀ a b, dist2 (f a) (f b) ≤ dist2 a b := fun a b => le_of_forall_pos_le_add fun ε hε => by
+  have distBound2 : ∀ a b, dist2 (f a) (f b) ≤ dist2 a b := fun a b => le_of_forall_pos_le_add fun ε hε => by
     obtain ⟨x, ⟨x', hx⟩, controlled_approx_of_same_point⟩ := dense b (ε / 2) (half_pos hε)
     linarith [valDist_triangle (f a) x' (f b), valDist_comm x' (f b), hf a x x' hx, hf b x x' hx, valDist_triangle a b x]
   have hValPreserved : ∀ a, val (f a) = val a := fun a => by
@@ -57,11 +57,11 @@ theorem exists_lattice_hom_of_dense_relation (val_eq : ∀ {a a'}, P a a' → va
     constructor <;> linarith [hf a x x' hx, val_eq hx]
   have hsup : ∀ a b, f (a ⊔ b) = f a ⊔ f b := fun a b => by
     refine eq_of_agree_on_dense dense (f := fun a => f (a ⊔ b)) (g := fun a => f a ⊔ f b)
-      (fun _ _ => (profile_le_add_abs _ _).trans (valDist_sup_le ..)) (fun _ _ => (valDist_sup_le ..).trans (profile_le_add_abs _ _)) ?_ a
+      (fun _ _ => (distBound2 _ _).trans (valDist_sup_le ..)) (fun _ _ => (valDist_sup_le ..).trans (distBound2 _ _)) ?_ a
     rintro a ⟨a', ha⟩
     simp only [sup_comm a, sup_comm (f a)]
     refine eq_of_agree_on_dense dense (f := fun b => f (b ⊔ a)) (g := fun b => f b ⊔ f a)
-      (fun _ _ => (profile_le_add_abs _ _).trans (valDist_sup_le ..)) (fun _ _ => (valDist_sup_le ..).trans (profile_le_add_abs _ _)) ?_ b
+      (fun _ _ => (distBound2 _ _).trans (valDist_sup_le ..)) (fun _ _ => (valDist_sup_le ..).trans (distBound2 _ _)) ?_ b
     rintro b ⟨b', hb⟩
     rw [ext _ _ (sup hb ha), ext _ _ ha, ext _ _ hb]
   have mono : Monotone f := OrderHomClass.mono (⟨f, hsup⟩ : SupHom L L')
@@ -89,13 +89,13 @@ theorem exists_dim_preserving_hom_of_dense {P : ∀ (ι : Type) [Fintype ι], N.
   choose f ext hlg using fun (ι : Type) [Fintype ι] =>
     exists_lattice_hom_of_dense_relation (L := N.Sub ι) (L' := N'.Sub ι) (P := P ι) mass_eq sup (dense ι)
   replace hlg : ∀ ι [Fintype ι] (A : N.Sub ι), size2 (f ι A) = size2 A := hlg
-  have profile_le_add_abs : ∀ ι [Fintype ι] (A B : N.Sub ι), dist2 (f ι A) (f ι B) ≤ dist2 A B := fun ι _ =>
+  have distBound2 : ∀ ι [Fintype ι] (A B : N.Sub ι), dist2 (f ι A) (f ι B) ≤ dist2 A B := fun ι _ =>
     valDist_map_le (OrderHomClass.mono (f ι)) (hlg ι)
   have hMatrixSubProp : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : N.Sub ι),
       f κ (A.map t) = (f ι A).map t := fun {ι κ} _ _ t => by
     refine eq_of_agree_on_dense (L := N.Sub ι) (L' := N'.Sub κ) (dense ι) (fun A B => ?_) (fun A B => ?_) ?_
-    · exact (profile_le_add_abs κ (A.map t) (B.map t)).trans (dist_map_le2 t A B)
-    · exact (dist_map_le2 t (f ι A) (f ι B)).trans (profile_le_add_abs ι A B)
+    · exact (distBound2 κ (A.map t) (B.map t)).trans (dist_map_le2 t A B)
+    · exact (dist_map_le2 t (f ι A) (f ι B)).trans (distBound2 ι A B)
     · rintro A ⟨A', h⟩
       rw [ext κ _ _ (map t h), ext ι _ _ h]
   have htop : ∀ ι [Fintype ι], f ι ⊤ = ⊤ := fun ι _ => ext ι _ _ (top ι)

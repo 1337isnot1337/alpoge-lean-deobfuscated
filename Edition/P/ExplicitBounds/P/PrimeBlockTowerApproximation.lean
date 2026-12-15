@@ -30,7 +30,7 @@ def approximatesResidues (S : PrimeFrameData d n) (Z : σ → IntRandomVariable)
 
 def towerApproximation (S : PrimeFrameData d n) (Z : σ → IntRandomVariable) (a : σ × Fin n → ℝ≥0) (y : A.M.F)
     (e p m : ℝ) : Prop :=
-  approximatesResidues S Z (fun P E => S.towerCombinationSystem P E a) y e p m
+  approximatesResidues S Z (fun P E => S.spanningFamily P E a) y e p m
 
 def blockGramForm (S : PrimeFrameData d n) (a b : σ × Fin n → ℝ) : ℝ :=
   ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y

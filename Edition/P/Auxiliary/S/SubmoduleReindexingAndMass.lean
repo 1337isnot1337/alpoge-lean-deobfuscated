@@ -75,7 +75,7 @@ theorem copies_blockSum_reindex (n : ℕ) (S : A.M.Sub ι) (T : A.M.Sub κ) :
   ⟨Equiv.sumProdDistrib ι κ _, reindex_eq_of_mem_iff _ fun x => by simp only [mem_blockSum, mem_pi2, forall_and]; rfl⟩
 
 theorem copies_sigmaTensor (n : ℕ) (U : ι → A.M.Sub Unit) :
-    replicate2 n (LocalModels.sigmaTensor U) = LocalModels.sigmaTensor fun p : ι × Fin n => U p.1 :=
+    replicate2 n (LocalModels.productSub U) = LocalModels.productSub fun p : ι × Fin n => U p.1 :=
   sub_ext fun x => by
     simp only [mem_pi2, mem_sigmaTensor_iff, Prod.forall]
     exact forall_comm
@@ -132,9 +132,9 @@ theorem mass_stack {n : ℕ} (S : Fin n → A.M.Sub ι) :
 theorem mass_copies (n : ℕ) (S : A.M.Sub ι) : FiniteRankModel.size2 (replicate2 n S) = n * FiniteRankModel.size2 S := by
   simp [mass_stack]
 
-theorem rank_sigmaTensor (U : ι → A.M.Sub Unit) : FiniteRankModel.size2 (LocalModels.sigmaTensor U) = ∑ j, FiniteRankModel.size2 (U j) := by
+theorem rank_sigmaTensor (U : ι → A.M.Sub Unit) : FiniteRankModel.size2 (LocalModels.productSub U) = ∑ j, FiniteRankModel.size2 (U j) := by
   let e := (Fintype.equivFin ι).symm
-  have : EquivariantBasisChanges (SubmoduleModel.Sub.stack (fun j => U (e j)) : A.M.Sub (Unit × Fin _)) (LocalModels.sigmaTensor U) :=
+  have : EquivariantBasisChanges (SubmoduleModel.Sub.stack (fun j => U (e j)) : A.M.Sub (Unit × Fin _)) (LocalModels.productSub U) :=
     ⟨(Equiv.uniqueProd _ _).trans e, reindex_eq_of_mem_iff _ fun x => by
       rw [mem_pi2, mem_sigmaTensor_iff, ← e.forall_congr_right]
       rfl⟩

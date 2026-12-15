@@ -96,9 +96,9 @@ theorem sum_step_mem_sublattice {S : Sublattice L} {x y : Filtration2 L} (hx : (
     fun i _ => S.infClosed (hxS _) (hyS _)
 
 theorem sum_comm2 (x y : Filtration2 L) : sum2 x y = sum2 y x := by
-  have cellsFromWires : ∀ (x y : Filtration2 L) (c : ℝ), ⨆ a, x.step a ⊓ y.step (c - a) ≤ ⨆ a, y.step a ⊓ x.step (c - a) :=
+  have hSupInfSwapLe : ∀ (x y : Filtration2 L) (c : ℝ), ⨆ a, x.step a ⊓ y.step (c - a) ≤ ⨆ a, y.step a ⊓ x.step (c - a) :=
     fun x y c => iSup_le fun a => le_iSup_of_le (c - a) (by rw [sub_sub_cancel, inf_comm])
   ext c
-  simp only [step_sum, (cellsFromWires x y _).antisymm (cellsFromWires y x _)]
+  simp only [step_sum, (hSupInfSwapLe x y _).antisymm (hSupInfSwapLe y x _)]
 
 end AuxiliaryTheory.Filtration2.Pairing2

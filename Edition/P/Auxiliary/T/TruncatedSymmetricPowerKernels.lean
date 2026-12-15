@@ -129,14 +129,14 @@ include hg in
 theorem factor_prod_of_all_truncations_zero (pairwise_first_rows_independent : Pairwise fun v w => g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) {e : ℕ} {f : K[X]}
     (hf : f.degree < (e + ∑ w, q w : ℕ)) (h : ∀ v, truncInvSymPow (g v) (q v) (e + ∑ w, q w) *ᵥ conjugationEndomorphism _ f = 0) :
     ∃ u : K[X], u.degree < e ∧ f = (∏ w, linearForm (g w) 0 ^ q w) * u := by
-  have hWitness : ∀ v, ∃ u : K[X], u.degree < (e + ∑ w ∈ Finset.univ.erase v, q w : ℕ) ∧ f = linearForm (g v) 0 ^ q v * u := by
+  have hFactorization : ∀ v, ∃ u : K[X], u.degree < (e + ∑ w ∈ Finset.univ.erase v, q w : ℕ) ∧ f = linearForm (g v) 0 ^ q v * u := by
     intro v
     have h' := h v
     rw [← Finset.sum_erase_add _ _ (Finset.mem_univ v), ← add_assoc] at h' hf
     exact factor_of_truncInvSymPow_eq_zero (hg v) hf h'
   obtain ⟨u, rfl⟩ : ∏ w, linearForm (g w) 0 ^ q w ∣ f :=
     Fintype.prod_dvd_of_coprime (fun v w hvw => (isCoprime_linearForm_of_cross_ne (pairwise_first_rows_independent hvw)).pow) fun v =>
-      let ⟨u, _, hu⟩ := hWitness v; ⟨u, hu⟩
+      let ⟨u, _, hu⟩ := hFactorization v; ⟨u, hu⟩
   refine ⟨u, ?_, rfl⟩
   rcases eq_or_ne u 0 with rfl | hu
   · simp
@@ -152,7 +152,7 @@ theorem factor_prod_of_all_truncations_zero (pairwise_first_rows_independent : P
   · rw [degree_mul, hP _ fun w _ => h₀ w] at hf
     exact key _ hf
   · obtain ⟨v, hv₀⟩ : ∃ v, g v 0 0 = 0 := by simpa using h₀
-    obtain ⟨u', hu', e'⟩ := hWitness v
+    obtain ⟨u', hu', e'⟩ := hFactorization v
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v), mul_assoc] at e'
     rw [← mul_left_cancel₀ (pow_ne_zero _ (linearForm_zero_ne_zero (hg v))) e', degree_mul,
       hP _ fun w hw hw₀ => pairwise_first_rows_independent (Finset.ne_of_mem_erase hw) (by rw [hv₀, hw₀, zero_mul, mul_zero])] at hu'

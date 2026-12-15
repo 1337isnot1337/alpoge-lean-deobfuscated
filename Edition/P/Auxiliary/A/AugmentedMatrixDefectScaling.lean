@@ -39,7 +39,7 @@ theorem defect_mul_le_kronecker {C C' : Type} {r : TaggedMatrixRank C Unit} {r' 
   let e' : ρ' → Tag C' := fun _ => ⟨baseY, 0⟩
   let k : Tag Unit := ⟨(), 0⟩
   have he : (r.N (fun _ : ρ => k) e 1 : ℝ) = Fintype.card ρ := by rw [norm_const_one_eq_card_mul, h₀, mul_one]
-  have heBound2 : (r'.N (fun _ : ρ' => k) e' 1 : ℝ) = Fintype.card ρ' := by rw [norm_const_one_eq_card_mul, h₀', mul_one]
+  have hNormOneEqCard : (r'.N (fun _ : ρ' => k) e' 1 : ℝ) = Fintype.card ρ' := by rw [norm_const_one_eq_card_mul, h₀', mul_one]
   have len {ι ι' : Type} [Fintype ι] [Fintype ι'] (a : ι → Tag C) (v : Matrix ρ ι ℚ) (a' : ι' → Tag C')
       (v' : Matrix ρ' ι' ℚ) : relHeight ω.M.toMeasuredSystem (.pow (ρ × ρ') (ω.K k)) (kroneckerIdentity ω k a v a' v') =
         r.N (fun _ => k) a v * r'.N (fun _ => k) a' v' := by
@@ -55,12 +55,12 @@ theorem defect_mul_le_kronecker {C C' : Type} {r : TaggedMatrixRank C Unit} {r' 
     ring
   have four := relHeight_four_point (pow_le_kronecker ω k a v a' v') (pow_le_kronecker ω k a v e' 1) (pow_le_kronecker ω k e 1 a' v')
     (pow_le_kronecker ω k e 1 e' 1) (by rw [kronecker_sup_right, kronecker_sup_right, kronecker_sup_left]; exact fin _ _ _ _)
-  rw [kronecker_sup_right, kronecker_sup_right, meet, meet, meet, heBound2] at four
+  rw [kronecker_sup_right, kronecker_sup_right, meet, meet, meet, hNormOneEqCard] at four
   have unit : kroneckerIdentity (σ := ρ) (σ' := ρ') ω k e 1 e' 1 =
       span_bounded_elements_eq_top ω k (fun _ : ρ × ρ' => ⟨(c₀, baseY), 0⟩) (1 : Matrix (ρ × ρ') (ρ × ρ') ℚ) := by
     simp only [kroneckerIdentity, e, e', Tag.mul, add_zero, Matrix.one_kronecker_one]
   have hLenUnit := len e 1 e' 1
-  rw [unit, relHeight_columnSpan, he, heBound2] at hLenUnit
+  rw [unit, relHeight_columnSpan, he, hNormOneEqCard] at hLenUnit
   rw [unit, kroneckerIdentity, relHeight_columnSpan_inf, hLenUnit] at four
   rw [identityColumnDefect.eq_1 r', identityColumnDefect.eq_1 r₂, Fintype.card_prod, Nat.cast_mul]
   linarith
@@ -85,7 +85,7 @@ private theorem defect_pow_le_scaled_value_pow (k : ℕ) : ∀ {C : Type} {𝒜 
     simp only [Tag.mul, ← mul_add] at hSquareMul
     simp only [Tag.mul] at square
     rw [hSquareMul, NNReal.coe_mul, ← sq] at square
-    have lines_mem_family := defect_mul_le_kronecker W.one_eq_exp W.one_eq_exp mul a v a v
+    have hMulPow := defect_mul_le_kronecker W.one_eq_exp W.one_eq_exp mul a v a v
     rw [pow_succ' 2, pow_mul, pow_mul]
     refine le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) ?_ _) h0.le) square
     rwa [sq]

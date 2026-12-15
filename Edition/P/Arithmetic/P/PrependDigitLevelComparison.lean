@@ -40,15 +40,15 @@ theorem projected_shift_le_scaled_partition (h : PrimeCoordinates.Orthogonal2 p 
 
 
 omit [NeZero p] [W.IsDense] in
-private theorem shiftedStep_at_integer_node {j : ℕ} (x y : LevelFunction W (j + 1)) (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1))) {s : ℕ} (hs : s < p) :
-    component2 x y A₁ A₂ (SharedIntervalData.branchSpace p s) = x (linearCombo A₁ A₂ s) ⊞₂ y A₂ := by
+private theorem eval_eq_linear_combo_add {j : ℕ} (x y : LevelFunction W (j + 1)) (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1))) {s : ℕ} (hs : s < p) :
+    component2 x y A₁ A₂ (WeightedStepFiberCompatibility.branchSpace p s) = x (linearCombo A₁ A₂ s) ⊞₂ y A₂ := by
   have e : ((s : ZMod p)).val = s := ZMod.val_cast_of_lt hs
-  simp only [component2, SharedIntervalData.branchSpace, Int.cast_natCast]
+  simp only [component2, WeightedStepFiberCompatibility.branchSpace, Int.cast_natCast]
   have hl : linearCombo A₁ A₂ (s : ℤ) = fun ω => A₁ ω + (s : ZMod (p ^ (j + 1))) * A₂ ω := funext fun ω => by simp [linearCombo]
   simp only [projectiveForm, projectiveCompanion, e, hl]
 
 omit [Fact p.Prime] [NeZero p] [W.IsDense] in
-private theorem log_two_le {j n : ℕ} (hp : 1 ≤ p) (hj : j < n) {t : ℝ} (hn : n * Real.log p ≤ t ^ 2) :
+private theorem succ_mul_log_le_sq {j n : ℕ} (hp : 1 ≤ p) (hj : j < n) {t : ℝ} (hn : n * Real.log p ≤ t ^ 2) :
     (j + 1) * Real.log p ≤ t ^ 2 := by
   have : ((j : ℝ) + 1) ≤ n := by exact_mod_cast hj
   have lp : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hp)
@@ -71,25 +71,25 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
   set x := to_classWord L j A₁ A₂ with hxDef
   set X := component2 (fun E => l.toNNReal • prependDigit (L.G j) E) (fun E => l.toNNReal • (L.G j).up (j + 1) E) A₁ A₂
   have lt : ∀ v : Fin 3, sampleDegrees v < p := fun v => by fin_cases v <;> simp [sampleDegrees] <;> omega
-  have hXEq : ∀ v : Fin 3, X (SharedIntervalData.branchSpace p (sampleDegrees v)) = x v := fun v => by
-    exact shiftedStep_at_integer_node (fun E => l.toNNReal • prependDigit (L.G j) E) (fun E => l.toNNReal • (L.G j).up (j + 1) E) A₁ A₂ (lt v)
-  set c' := Function.extend (fun v : Fin 3 => SharedIntervalData.branchSpace p (sampleDegrees v)) c fun _ => 0
-  have ext : ∀ v, c' (SharedIntervalData.branchSpace p (sampleDegrees v)) = c v :=
-    (SharedIntervalData.nodeIndex_cast_injective (SharedIntervalData.sample_degrees_injective_mod_prime hp)).extend_apply c _
-  have hBranchSix : SharedIntervalData.branchSpace p 6 = ((6 : ZMod p) : OnePoint (ZMod p)) := by simp [SharedIntervalData.branchSpace]
+  have hXEq : ∀ v : Fin 3, X (WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) = x v := fun v => by
+    exact eval_eq_linear_combo_add (fun E => l.toNNReal • prependDigit (L.G j) E) (fun E => l.toNNReal • (L.G j).up (j + 1) E) A₁ A₂ (lt v)
+  set c' := Function.extend (fun v : Fin 3 => WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) c fun _ => 0
+  have ext : ∀ v, c' (WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) = c v :=
+    (WeightedStepFiberCompatibility.nodeIndex_cast_injective (WeightedStepFiberCompatibility.sample_degrees_injective_mod_prime hp)).extend_apply c _
+  have hBranchSix : WeightedStepFiberCompatibility.branchSpace p 6 = ((6 : ZMod p) : OnePoint (ZMod p)) := by simp [WeightedStepFiberCompatibility.branchSpace]
   have hx₁ : hDataZ p (fun v => (sampleDegrees v : ℤ)) x 6 = fibreInterp p (zeroTwoThreePoints p) X (6 : ZMod p) := by
-    rw [SharedIntervalData.integer_interp_eq_fibre_interp hXEq, SharedIntervalData.sample_nodes_eq_zero_two_three, hBranchSix]
+    rw [WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp hXEq, WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
   have hc₁ : hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6 = fibreInterp p (zeroTwoThreePoints p) c' (6 : ZMod p) := by
-    rw [SharedIntervalData.integer_interp_eq_fibre_interp ext, SharedIntervalData.sample_nodes_eq_zero_two_three, hBranchSix]
+    rw [WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp ext, WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
   have hy : ∀ v ∈ zeroTwoThreePoints p, Invariant2 Z (c' v) := fun v hvMem => by
-    rw [← SharedIntervalData.sample_nodes_eq_zero_two_three] at hvMem
-    obtain ⟨i, rfl⟩ : ∃ i, SharedIntervalData.branchSpace p (sampleDegrees i) = v := by simpa [SharedIntervalData.threeBranchMatrices] using hvMem
+    rw [← WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three] at hvMem
+    obtain ⟨i, rfl⟩ : ∃ i, WeightedStepFiberCompatibility.branchSpace p (sampleDegrees i) = v := by simpa [WeightedStepFiberCompatibility.threeBranchMatrices] using hvMem
     exact (ext i).symm ▸ hc i
   have box := hx.fibreInterp_add_fixed h hG hE (zeroTwoThreePoints p) hi c' hy (6 : ZMod p)
   have hsum : hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => x v ⊞₂ c v) 6 =
       hDataZ p (fun v => (sampleDegrees v : ℤ)) x 6 ⊞₂ hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6 := by
-    rw [hx₁, hc₁, ← box, SharedIntervalData.integer_interp_eq_fibre_interp (w := fun s => X s ⊞₂ c' s) (fun v => by simp only [hXEq, ext]),
-      SharedIntervalData.sample_nodes_eq_zero_two_three, hBranchSix]
+    rw [hx₁, hc₁, ← box, WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp (w := fun s => X s ⊞₂ c' s) (fun v => by simp only [hXEq, ext]),
+      WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
   set u₁ := hDataZ p (fun v => (sampleDegrees v : ℤ)) x 6
   set cutVec := hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6
   have hE2 := (nondegenerate_pair_iff.1 hE).2.1
@@ -100,7 +100,7 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
   have hCutEq : cut2 W (upperLevel η l) u₁ = L.q j (linearCombo A₁ A₂ 6) ⊞₂ upperScaleNN η l • (L.G j).up (j + 1) A₂ := by
     rw [hx₁]
     refine hOutput.trans ?_
-    have e := shiftedStep_at_integer_node (L.q j) (fun E => upperThreshold η l • (L.G j).up (j + 1) E) A₁ A₂ (s := 6) (by omega)
+    have e := eval_eq_linear_combo_add (L.q j) (fun E => upperThreshold η l • (L.G j).up (j + 1) E) A₁ A₂ (s := 6) (by omega)
     simp only [Nat.cast_ofNat] at e
     rw [← hBranchSix]
     exact e
@@ -112,7 +112,7 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
       (((O.lift_up_zero h hG).symmetric2.outputNode _ hE2).smul _)
   have key := weight_cut_box_defect_le hE hi (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) fx 6) (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hc 6) (upperLevel η l) hFixedU hFixedCut
   rw [hCutEq] at key
-  have hNormAux := log_two_le (by omega) hj hn
+  have hNormAux := succ_mul_log_le_sq (by omega) hj hn
   have hSplit : ∀ {y : LevelFunction W (j + 1)}, EquivariantPolarFamily y → Le y (partitionValue W) → ∀ E, Uniform2 E → norm2 (y E) ≤ t := fun hy hle E hEPrime =>
     (norm_le_sqrt_log_card hy hle hEPrime).trans (by
       rw [ZMod.card, Nat.cast_pow, Real.log_pow]

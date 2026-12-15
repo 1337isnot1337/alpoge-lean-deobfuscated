@@ -113,7 +113,7 @@ private theorem eventually_exists_row_auxiliary {τ t₀ : R} (h₀ : ∀ᶠ σ 
     (hg : ∀ᶠ σ in 𝒰, (t τ σ).auxiliary_structure_of_components F ≤ 0) : ∀ᶠ σ in 𝒰, ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F ≤ 0 ∧
       (∀ v, ‖Y.y v‖ ≤ (t τ σ).radius2) ∧ (t τ σ).Reaches (ControlledTensorSubstitution.extendByTensor (t t₀ σ) Y) := by
   filter_upwards [h₀, hg] with σ h₀ hg
-  obtain ⟨Y, hY, hWitness, hq, h⟩ := ControlledTensorSubstitution.exists_glb_finite_approx F (t τ σ) (t τ σ).radius_nonneg (t τ σ).norm_le_radius
+  obtain ⟨Y, hY, hWitness, hq, h⟩ := ControlledTensorSubstitution.exists_bounded_tensor_same_eval F (t τ σ) (t τ σ).radius_nonneg (t τ σ).norm_le_radius
   exact ⟨Y, hY, hWitness.trans_le hg, hq, h.trans (ControlledTensorSubstitution.extendByTensor_mono h₀ Y)⟩
 
 theorem ConvergesToForm.row_le_of_nonpos_score (hs : 0 < s) {r : TaggedMatrixRank C R} (h : ConvergesToForm F 𝒰 s u t r) (ht : VanishingRadius 𝒰 t) {τ t₀ : R}

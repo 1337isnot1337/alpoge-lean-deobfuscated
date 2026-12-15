@@ -96,7 +96,7 @@ lemma sum_patchState_eq_indicator_sum {sl : S → Fin z} (hi : sl.Injective) (hr
       split_ifs with h
       · exact Function.extend_apply' _ _ _ fun e => hQ ⟨h, (hr s).1 e⟩
       · rfl
-  · rw [boolIndicator_of_true, boolIndicator_of_true, one_mul, mul_one]
+  · rw [bool_indicator_of_true, bool_indicator_of_true, one_mul, mul_one]
     · intro p s hs
       obtain ⟨a, rfl⟩ := (hr s).2 hs
       rw [patchState_apply_slot hi _ ⟨false, rfl⟩, patchState_apply_slot hi _ ⟨true, rfl⟩]
@@ -180,11 +180,11 @@ lemma HasLinkedLocalExpansion.guard [Nonempty V] {n : P → ℕ} {g : (V → Λ 
   refine ⟨?_, ?_, fun x => ?_⟩
   · rintro v (c | i)
     · exact h1 v c
-    · exact 𝓦.constantLift _ (by by_cases h : badLocus i; exacts [.inl (boolIndicator_of_false (not_not.2 h)), .inr (boolIndicator_of_true h)])
+    · exact 𝓦.constantLift _ (by by_cases h : badLocus i; exacts [.inl (bool_indicator_of_false (not_not.2 h)), .inr (bool_indicator_of_true h)])
   · simp only [count_sum2, ← add_assoc, sum_add_distrib] at h2 ⊢
     refine add_le_add h2 (sum_le_card_nsmul _ _ _ fun v _ => count_mono2 fun i hi => ?_)
     by_contra h
-    exact hi (funext fun _ => boolIndicator_of_true h)
+    exact hi (funext fun _ => bool_indicator_of_true h)
   · simp only [h3, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, ← mul_assoc, prod_mul_distrib, prod_boolIndicator,
       mul_sum, forall_const]
     exact sum_congr rfl fun y _ => by ring

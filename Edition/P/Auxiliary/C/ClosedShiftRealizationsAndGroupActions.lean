@@ -26,7 +26,7 @@ theorem MeasuredLattice.exists_equivalent_closed_lattice (N : MeasuredLattice.{0
 namespace Closed2
 variable {C : Closed2} {ι : Type} [Fintype ι] {S S' : C.Sub ι}
 
-private theorem app_tensorPow_base (φ : ℝ) : C.scale2 φ (C.o.pow ι) = C.toMeasuredLattice.shiftedBase φ ι := C.tensorPowEqShift φ ⟨_, C.base_mem_closed ι⟩
+private theorem shift_origin_pow (φ : ℝ) : C.scale2 φ (C.o.pow ι) = C.toMeasuredLattice.shiftedBase φ ι := C.tensorPowEqShift φ ⟨_, C.base_mem_closed ι⟩
 
 private theorem eq_of_join_shifted_unit_nat_eq (hS : S ∈ C.C ι) (hS' : S' ∈ C.C ι) (h : ∀ φ : ℕ, C.joinShiftedUnit φ S = C.joinShiftedUnit φ S') : S = S' :=
   le_antisymm (le_of_le_joinShiftedUnit hS hS' fun φ => h φ ▸ le_sup_left) (le_of_le_joinShiftedUnit hS' hS fun φ => h φ ▸ le_sup_left)
@@ -35,7 +35,7 @@ private theorem join_shifted_unit_shift (t φ : ℝ) (hS : S ∈ C.C ι) : C.joi
   C.tensorPow_limit_sup_shiftedBase t φ S hS
 
 private theorem join_shifted_unit_origin {φ : ℝ} (h : 0 ≤ φ) : C.joinShiftedUnit φ C.o = C.o := by
-  rw [joinShiftedUnit, app_tensorPow_base, sup_eq_left]
+  rw [joinShiftedUnit, shift_origin_pow, sup_eq_left]
   simpa only [TowerCompletion.shiftedBase_zero, SubmoduleModel.Sub.pow_unit] using TowerCompletion.shiftedBase_antitone (N := C.toMeasuredLattice) (ι := Unit) h
 end Closed2
 
@@ -43,13 +43,13 @@ namespace ShiftData
 variable {T : Type} [Preorder T] (τ : ShiftData T)
 
 private theorem ModelRealization.exists_closed_join_representative {τ : ShiftData T} (P : τ.ModelRealization) {C : Closed2} (e : P.N.EquivariantBasisChanges C.toMeasuredLattice) (l : T) :
-    ∃ V ∈ C.C Unit, ∀ φ, e.CorrespondingSubmodules (P.U l ⊔ P.N.shiftedBase φ Unit) (C.joinShiftedUnit φ V) := by
-  have self : ∀ φ : ℝ, e.CorrespondingSubmodules (P.U l ⊔ P.N.shiftedBase φ Unit) (e.e Unit ⟨_, P.gen.1 (l, φ)⟩).1 :=
+    ∃ V ∈ C.C Unit, ∀ φ, e.Corresponds2 (P.U l ⊔ P.N.shiftedBase φ Unit) (C.joinShiftedUnit φ V) := by
+  have self : ∀ φ : ℝ, e.Corresponds2 (P.U l ⊔ P.N.shiftedBase φ Unit) (e.e Unit ⟨_, P.gen.1 (l, φ)⟩).1 :=
     fun φ => ⟨P.gen.1 (l, φ), rfl⟩
-  have step : ∀ φ φ' : ℝ, φ ≤ φ' → e.CorrespondingSubmodules (P.U l ⊔ P.N.shiftedBase φ Unit)
+  have step : ∀ φ φ' : ℝ, φ ≤ φ' → e.Corresponds2 (P.U l ⊔ P.N.shiftedBase φ Unit)
       ((e.e Unit ⟨_, P.gen.1 (l, φ')⟩).1 ⊔ C.scale2 φ (C.o.pow Unit)) := fun φ φ' h => by
     have := (self φ').sup2 (e.corresponding_shifted_base φ)
-    rwa [sup_assoc, sup_eq_right.2 (TowerCompletion.shiftedBase_antitone h), ← Closed2.app_tensorPow_base] at this
+    rwa [sup_assoc, sup_eq_right.2 (TowerCompletion.shiftedBase_antitone h), ← Closed2.shift_origin_pow] at this
   obtain ⟨V, hV, hJoin⟩ := C.limit (fun n : ℕ => (e.e Unit ⟨_, P.gen.1 (l, n)⟩).1) (fun n => (self n).mem_hom_iff_intertwines)
     fun n => (self n).unique2 (step n (n + 1 : ℕ) (Nat.cast_le.2 n.le_succ))
   refine ⟨V, hV, fun φ => ?_⟩
@@ -67,7 +67,7 @@ theorem ModelRealization.exists_realization_of_equivalence {τ : ShiftData T} (P
       rw [← TowerCompletion.shiftedBase_zero, ← P.origin2, neg_zero]
       exact le_antisymm (P.mono (τ.le_shift_of_nonneg 0 le_rfl _)) (P.mono (τ.shift_zero_le _))
     refine Closed2.eq_of_join_shifted_unit_nat_eq (mem _) (SubmoduleModel.Sub.pow_unit C.o ▸ Closed2.base_pow_mem_closed) fun φ => (hV τ.o φ).unique2 ?_
-    rw [ho, Closed2.joinShiftedUnit, Closed2.app_tensorPow_base]
+    rw [ho, Closed2.joinShiftedUnit, Closed2.shift_origin_pow]
     simpa only [SubmoduleModel.Sub.pow_unit] using e.corresponding_base_pow.sup2 (e.corresponding_shifted_base (ι := Unit) φ)
   · refine Closed2.eq_of_join_shifted_unit_nat_eq (mem _) (C.tensorPow_mem _ _ (mem l)) fun φ => (hV _ φ).unique2 ?_
     have := (hV l (φ - -ϑ)).shift ϑ
@@ -78,8 +78,8 @@ theorem ModelRealization.exists_realization_of_equivalence {τ : ShiftData T} (P
         (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U i ⊔ O) ⊔ O.pow ρ = SubmoduleModel.Sub.span_bounded_elements_eq_top v U ⊔ O.pow ρ := fun U O => by
       rw [TowerCompletion.columnSpan_sup, sup_assoc]
       exact congrArg _ (sup_eq_right.2 (Finset.sup_le fun i _ => TowerCompletion.mapVector_le_pow _ O))
-    have := (MeasuredLattice.EquivariantBasisChanges.CorrespondingSubmodules.columnSpan_sup v (fun i => hV (l i) φ) (e.corresponding_shifted_base φ)).volume3
-    simp only [Closed2.joinShiftedUnit, Closed2.app_tensorPow_base] at this ⊢
+    have := (MeasuredLattice.EquivariantBasisChanges.Corresponds2.columnSpan_sup v (fun i => hV (l i) φ) (e.corresponding_shifted_base φ)).volume3
+    simp only [Closed2.joinShiftedUnit, Closed2.shift_origin_pow] at this ⊢
     rw [← TowerCompletion.pow_shiftedBase_unit (ι := ρ), ← TowerCompletion.pow_shiftedBase_unit (ι := ρ), hSubLemma, hSubLemma, TowerCompletion.pow_shiftedBase_unit, TowerCompletion.pow_shiftedBase_unit] at this
     rw [this, P.value]
 
@@ -94,7 +94,7 @@ private theorem span_join_shifted_unit_eq_from_cols {ρ κ : Type} [Fintype ρ] 
     (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.C.joinShiftedUnit (φ i) (R.U (l i))) = SubmoduleModel.Sub.span_bounded_elements_eq_top (Matrix.fromCols v v) fun i => R.U (l' i) := by
   simp only [TowerCompletion.columnSpan_fromCols, h₁, h₂, Closed2.joinShiftedUnit, TowerCompletion.columnSpan_sup, SubmoduleModel.Sub.pow_unit]
 
-private theorem volume_eval_scale {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) {l l' : κ → T}
+private theorem volume_eq_of_r_eq {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) {l l' : κ → T}
     (hl : (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l i)) ∈ R.C.L ρ) (hl' : (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l' i)) ∈ R.C.L ρ)
     (h : ∀ φ, τ.r φ v l = τ.r φ v l') :
     R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l i)) = R.C.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.U (l' i)) :=
@@ -123,7 +123,7 @@ theorem Real.exists_lifted_group_action {τ : ShiftData T} (R : τ.Real) {Γ : T
       have e₂ := R.span_join_shifted_unit_eq_from_cols v (fun i => ψ g (α i).1) (fun i => (α i).2) (fun i => ψ g (l i)) (fun _ => rfl)
         fun i => by simp only [l, Sum.elim_inr, hShiftComm, R.representative_eq_of_antisymm_rel (base g), R.origin2]
       rw [e₁, e₂]
-      exact R.volume_eval_scale _ (e₂ ▸ R.C.toMeasuredLattice.combine_mem hAlpha fun i => R.gen.1 (_, _))
+      exact R.volume_eq_of_r_eq _ (e₂ ▸ R.C.toMeasuredLattice.combine_mem hAlpha fun i => R.gen.1 (_, _))
         (e₁ ▸ R.C.toMeasuredLattice.combine_mem hAlpha fun i => R.gen.1 (_, _)) fun φ => val g φ _ l)
     ⟨(τ.o, 0), by rw [R.origin2, Closed2.join_shifted_unit_origin le_rfl], fun g => by
       simp only [R.representative_eq_of_antisymm_rel (base g), R.origin2, Closed2.join_shifted_unit_origin le_rfl]⟩

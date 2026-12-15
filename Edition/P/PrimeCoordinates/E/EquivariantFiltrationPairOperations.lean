@@ -82,9 +82,9 @@ theorem box_axioms (h : Compatible3 X Y) : FiltrationPairAxioms a (fun d => X.F 
 def box (X Y : EquivariantFiltrationPair a) (h : Compatible3 X Y) : EquivariantFiltrationPair a := (box_axioms h).final_consequence
 @[simp] theorem box_F (h : Compatible3 X Y) (d) : (X.box Y h).F d = X.F d ⊞₂ Y.F d := rfl
 @[simp] theorem box_H (h : Compatible3 X Y) (φ) : (X.box Y h).H φ = X.H φ ⊞₂ Y.H φ := rfl
-def SumCertificate (X Y Z : EquivariantFiltrationPair a) : Prop := Compatible3 X Y ∧ Z.f 0 = X.f 0 ⊞₂ Y.f 0 ∧ Z.h 0 = X.h 0 ⊞₂ Y.h 0
-def Le (X Z : EquivariantFiltrationPair a) : Prop := ∃ Y, SumCertificate X Y Z
-theorem is_sum_box (h : Compatible3 X Y) : SumCertificate X Y (X.box Y h) := ⟨h, rfl, rfl⟩
+def IsCompatibleDecomposition (X Y Z : EquivariantFiltrationPair a) : Prop := Compatible3 X Y ∧ Z.f 0 = X.f 0 ⊞₂ Y.f 0 ∧ Z.h 0 = X.h 0 ⊞₂ Y.h 0
+def Le (X Z : EquivariantFiltrationPair a) : Prop := ∃ Y, IsCompatibleDecomposition X Y Z
+theorem is_sum_box (h : Compatible3 X Y) : IsCompatibleDecomposition X Y (X.box Y h) := ⟨h, rfl, rfl⟩
 theorem dual_axioms (X : EquivariantFiltrationPair a) :
     FiltrationPairAxioms (a.comp (tau2 p)) (fun d => X.H (vectorToForm d))
       fun φ => open Classical in if IsAdmissibleForm p φ then X.F (formToVector φ) else 0 where
@@ -125,7 +125,7 @@ theorem reindex_axioms (X : EquivariantFiltrationPair a) (ι : ℕ ↪ ℕ) :
     rw [X.actionEq g _ admissible_coordForm_zero_add_one, ← hφ _ (by simp)]
   exact {
     actionEqLeft g d hd := by
-      rw [GroupAction2.induced_comp, X.actionEqLeft _ _ ((map_ne_zero_iff _ (up_injective ι)).2 hd), reindexHom_embedVector]
+      rw [GroupAction2.induced_comp, X.actionEqLeft _ _ ((map_ne_zero_iff _ (map_injective2 ι)).2 hd), reindexHom_embedVector]
     actionEq g φ hφ := by rw [GroupAction2.induced_comp, X.actionEq _ _ (hφ.embedForm ι), ← dualAction_reindexHom_embedForm]
     F_smul_weight c d hc := by rw [LinearMap.map_smul, X.F_smul_weight c _ hc]
     H_smul_weight c φ hc := by rw [embedForm_smul, X.H_smul_weight c _ hc]
@@ -188,36 +188,36 @@ theorem reindex_smul (t : ℝ≥0) (X : EquivariantFiltrationPair a) (ι) : (t �
 theorem Compatible3.smul (h : Compatible3 X Y) (s t : ℝ≥0) : Compatible3 (s • X) (t • Y) :=
   have k : ∀ {z}, Y.cancelsAt 0 z → (t • Y).cancelsAt 0 (s • z) := fun hz => Y.of_equiv2.compatible_smul_pair (Y.of_equiv2.compatible_smul hz s) t
   ⟨k h.1, k h.2.1, k h.2.2.1, k h.2.2.2⟩
-private theorem SumCertificate.torsion_eq_iff_mod_eq (h : SumCertificate X Y Z) : Eqv Z (X.box Y h.1) := h.2
-private theorem SumCertificate.f_eq_box (h : SumCertificate X Y Z) (i) : Z.f i = X.f i ⊞₂ Y.f i := h.torsion_eq_iff_mod_eq.F (e_ne_zero2 i)
-private theorem SumCertificate.h_eq_box (h : SumCertificate X Y Z) (i) : Z.h i = X.h i ⊞₂ Y.h i := h.torsion_eq_iff_mod_eq.H (admissible_coordForm i)
-private theorem SumCertificate.recover_right_coordinates (h : SumCertificate X Y Z) (i) : Y.f i = Z.f i ⊞₂ X.h i ∧ Y.h i = Z.h i ⊞₂ X.f i := by
+private theorem IsCompatibleDecomposition.box_eqv (h : IsCompatibleDecomposition X Y Z) : Eqv Z (X.box Y h.1) := h.2
+private theorem IsCompatibleDecomposition.f_eq_box (h : IsCompatibleDecomposition X Y Z) (i) : Z.f i = X.f i ⊞₂ Y.f i := h.box_eqv.F (e_ne_zero2 i)
+private theorem IsCompatibleDecomposition.h_eq_box (h : IsCompatibleDecomposition X Y Z) (i) : Z.h i = X.h i ⊞₂ Y.h i := h.box_eqv.H (admissible_coordForm i)
+private theorem IsCompatibleDecomposition.recover_right_coordinates (h : IsCompatibleDecomposition X Y Z) (i) : Y.f i = Z.f i ⊞₂ X.h i ∧ Y.h i = Z.h i ⊞₂ X.f i := by
   rw [h.f_eq_box, h.h_eq_box, box_comm (X.f i), box_comm (X.h i), (isOpposite_f_h X i).box_opposite_cancel (cancelsAt_f_of_compatible h.1.symm i i),
     (isOpposite_f_h X i).symm.box_opposite_cancel (cancelsAt_h_of_compatible h.1.symm i i).symm]
   exact ⟨rfl, rfl⟩
-theorem SumCertificate.realizations_compatible {W} (h : SumCertificate X Y Z) (hX : Compatible3 X W) (hY : Compatible3 Y W) : Compatible3 Z W := by
+theorem IsCompatibleDecomposition.realizations_compatible {W} (h : IsCompatibleDecomposition X Y Z) (hX : Compatible3 X W) (hY : Compatible3 Y W) : Compatible3 Z W := by
   rw [Compatible3, h.f_eq_box, h.h_eq_box, h.f_eq_box, h.h_eq_box]
   exact ⟨W.of_equiv2.compatible_box hX.1 hY.1, W.of_equiv2.compatible_box hX.2.1 hY.2.1, W.of_equiv2.compatible_box hX.2.2.1 hY.2.2.1,
     W.of_equiv2.compatible_box hX.2.2.2 hY.2.2.2⟩
-theorem SumCertificate.compatible_right_of_sum {W} (h : SumCertificate X Y Z) (hX : Compatible3 X W) (hDataZ : Compatible3 Z W) : Compatible3 Y W := by
+theorem IsCompatibleDecomposition.compatible_right_of_sum {W} (h : IsCompatibleDecomposition X Y Z) (hX : Compatible3 X W) (hDataZ : Compatible3 Z W) : Compatible3 Y W := by
   rw [Compatible3, (h.recover_right_coordinates 0).1, (h.recover_right_coordinates 0).2, (h.recover_right_coordinates 1).1, (h.recover_right_coordinates 1).2]
   exact ⟨W.of_equiv2.compatible_box hDataZ.1 hX.2.1, W.of_equiv2.compatible_box hDataZ.2.1 hX.1, W.of_equiv2.compatible_box hDataZ.2.2.1 hX.2.2.2,
     W.of_equiv2.compatible_box hDataZ.2.2.2 hX.2.2.1⟩
-theorem SumCertificate.symm (h : SumCertificate X Y Z) : SumCertificate Y X Z :=
+theorem IsCompatibleDecomposition.symm (h : IsCompatibleDecomposition X Y Z) : IsCompatibleDecomposition Y X Z :=
   ⟨h.1.symm, h.2.1.trans (box_comm _ _), h.2.2.trans (box_comm _ _)⟩
-theorem SumCertificate.F (h : SumCertificate X Y Z) {d} (hd : d ≠ 0) : Z.F d = X.F d ⊞₂ Y.F d := h.torsion_eq_iff_mod_eq.F hd
-theorem SumCertificate.H (h : SumCertificate X Y Z) {φ} (hφ : IsAdmissibleForm p φ) : Z.H φ = X.H φ ⊞₂ Y.H φ := h.torsion_eq_iff_mod_eq.H hφ
-theorem SumCertificate.coordinateSetoid (h : SumCertificate X Y Z) (s) : Z.coordinateSetoid s = X.coordinateSetoid s ⊞₂ Y.coordinateSetoid s := by
+theorem IsCompatibleDecomposition.F (h : IsCompatibleDecomposition X Y Z) {d} (hd : d ≠ 0) : Z.F d = X.F d ⊞₂ Y.F d := h.box_eqv.F hd
+theorem IsCompatibleDecomposition.H (h : IsCompatibleDecomposition X Y Z) {φ} (hφ : IsAdmissibleForm p φ) : Z.H φ = X.H φ ⊞₂ Y.H φ := h.box_eqv.H hφ
+theorem IsCompatibleDecomposition.coordinateSetoid (h : IsCompatibleDecomposition X Y Z) (s) : Z.coordinateSetoid s = X.coordinateSetoid s ⊞₂ Y.coordinateSetoid s := by
   rw [EquivariantFiltrationPair.coordinateSetoid, h.F (projectiveVector_ne_zero s), h.H (admissible_projectiveForm s),
     box_interchange_F_H h.1 (projectiveVector_ne_zero s) (admissible_projectiveForm s) (projectiveForm_vector_eq_zero_iff.2 rfl), smul_box]
   rfl
-theorem SumCertificate.pairing4 {W} (h : SumCertificate X Y Z) (hX : Compatible3 X W) (hY : Compatible3 Y W) :
+theorem IsCompatibleDecomposition.pairing4 {W} (h : IsCompatibleDecomposition X Y Z) (hX : Compatible3 X W) (hY : Compatible3 Y W) :
     pairing4 Z W = pairing4 X W + pairing4 Y W := by
   rw [EquivariantFiltrationPair.pairing4, h.2.1, inner_comm, W.of_equiv2.inner_box_of_compatible hX.1 hY.1, inner_comm (W.f 0), inner_comm (W.f 0)]
-theorem SumCertificate.cancel_left2 (h : SumCertificate X Y Z) : Y.f 0 = Z.f 0 ⊞₂ X.h 0 ∧ Y.h 0 = Z.h 0 ⊞₂ X.f 0 := h.recover_right_coordinates 0
-theorem SumCertificate.smul (h : SumCertificate X Y Z) (t : ℝ≥0) : SumCertificate (t • X) (t • Y) (t • Z) :=
+theorem IsCompatibleDecomposition.cancel_left2 (h : IsCompatibleDecomposition X Y Z) : Y.f 0 = Z.f 0 ⊞₂ X.h 0 ∧ Y.h 0 = Z.h 0 ⊞₂ X.f 0 := h.recover_right_coordinates 0
+theorem IsCompatibleDecomposition.smul (h : IsCompatibleDecomposition X Y Z) (t : ℝ≥0) : IsCompatibleDecomposition (t • X) (t • Y) (t • Z) :=
   ⟨h.1.smul t t, (congrArg (t • ·) h.2.1).trans (smul_box _ _ _), (congrArg (t • ·) h.2.2).trans (smul_box _ _ _)⟩
-theorem is_sum_smul_add (X : EquivariantFiltrationPair a) (s t : ℝ≥0) : SumCertificate (s • X) (t • X) ((s + t) • X) :=
+theorem is_sum_smul_add (X : EquivariantFiltrationPair a) (s t : ℝ≥0) : IsCompatibleDecomposition (s • X) (t • X) ((s + t) • X) :=
   ⟨X.compatible_refl.smul s t, (smul_box_smul_same _ _ _).symm, (smul_box_smul_same _ _ _).symm⟩
 theorem smul_projective_coordinate (t : ℝ≥0) (X : EquivariantFiltrationPair a) (s) : (t • X).coordinateSetoid s = t • X.coordinateSetoid s := by
   rw [coordinateSetoid, coordinateSetoid, smul_F, smul_H, ← smul_box, ← mul_smul, ← mul_smul, mul_comm]
@@ -265,7 +265,7 @@ theorem transfer_projective_coordinate (i : EquivariantEmbedding a b) (X : Equiv
   ((isoTransfer_smul i.hom (i.size2 Unit) _ _).trans (congrArg _ (isoTransfer_add i.hom (i.size2 Unit) _ _))).symm
 theorem exists_gl_dual_coordinates : ∃ (γ : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)),
     ∀ {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (X : EquivariantFiltrationPair a) s, X.dualValuation.coordinateSetoid s = X.coordinateSetoid (γ • s) := by
-  refine ⟨PairCompatibility.reflect2 p, fun X s => ?_⟩
+  refine ⟨PairCompatibility.coordinateTransform p, fun X s => ?_⟩
   obtain ⟨⟨c, hc, hCEq⟩, c', hc', ec'⟩ := projectiveVector_reflect_form_duality s
   rw [coordinateSetoid, coordinateSetoid, dual_F, dual_H X (admissible_projectiveForm s), hCEq, ec', formToVector_vectorToForm (smul_ne_zero hc' (projectiveVector_ne_zero _)),
     X.F_smul_weight c' _ hc', X.H_smul_weight c _ hc, box_comm]
@@ -294,14 +294,14 @@ private theorem limUnder_axioms (X : ℕ → EquivariantFiltrationPair a) {x x' 
     mean := by
       rw [← Filtration2.inner_indicator_top]
       exact gram_eq_zero_of_tendsto tendsto_const_nhds f₀ fun n => (Filtration2.inner_indicator_top _).trans (X n).mean
-    of_equiv2 := tendsto_nhds_unique (tendsto_translated_box_error_zero f₀ h₀) (tendsto_const_nhds.congr fun n => Eq.symm (X n).of_equiv2)
+    of_equiv2 := tendsto_nhds_unique (tendsto_box_add2 f₀ h₀) (tendsto_const_nhds.congr fun n => Eq.symm (X n).of_equiv2)
     hLineRel := gram_eq_zero_of_tendsto f₀ f₁ fun n => (X n).hLineRel
     hFirstInner := gram_eq_zero_of_tendsto f₀ h₁ fun n => (X n).hFirstInner
     hSecondInner := gram_eq_zero_of_tendsto h₀ h₁ fun n => (X n).hSecondInner
-    F_add_box_eq := tendsto_nhds_unique (tendsto_translated_box_error_zero (hFTendsto e_zero_add_e_one_ne_zero) f₁)
-      ((tendsto_translated_box_error_zero f₀ f₁).congr fun n => (X n).F_add_box_eq.symm)
-    hAddCompat := tendsto_nhds_unique (tendsto_translated_box_error_zero (hHTendsto admissible_coordForm_zero_add_one) h₁)
-      ((tendsto_translated_box_error_zero h₀ h₁).congr fun n => (X n).hAddCompat.symm) }
+    F_add_box_eq := tendsto_nhds_unique (tendsto_box_add2 (hFTendsto e_zero_add_e_one_ne_zero) f₁)
+      ((tendsto_box_add2 f₀ f₁).congr fun n => (X n).F_add_box_eq.symm)
+    hAddCompat := tendsto_nhds_unique (tendsto_box_add2 (hHTendsto admissible_coordForm_zero_add_one) h₁)
+      ((tendsto_box_add2 h₀ h₁).congr fun n => (X n).hAddCompat.symm) }
 theorem exists_limit_of_cauchy (X : ℕ → EquivariantFiltrationPair a) (hc : ∀ m n, Compatible3 (X m) (X n)) (h : CauchySeq fun n => (X n).f 0) :
     ∃ Y : EquivariantFiltrationPair a, Tendsto (fun n => (X n).f 0) atTop (𝓝 (Y.f 0)) ∧ Tendsto (fun n => (X n).h 0) atTop (𝓝 (Y.h 0)) ∧
       ∀ W, (∀ n, Compatible3 (X n) W) → Compatible3 Y W := by
@@ -320,11 +320,11 @@ theorem Le.of_tendsto {X Y : ℕ → EquivariantFiltrationPair a} {X' Y' : Equiv
   have hDYCompatible : ∀ m n, Compatible3 (D m) (Y n) := fun m n => (hD m).compatible_right_of_sum (hXY m n) (hBoxLeft m n)
   have hDDCompatible : ∀ m n, Compatible3 (D m) (D n) := fun m n => (hD m).compatible_right_of_sum (hDX n m).symm (hDYCompatible n m).symm
   have conv : Tendsto (fun n => (D n).f 0) atTop (𝓝 (Y'.f 0 ⊞₂ X'.h 0)) :=
-    (tendsto_translated_box_error_zero hY.1 hX.2).congr fun n => (hD n).cancel_left2.1.symm
+    (tendsto_box_add2 hY.1 hX.2).congr fun n => (hD n).cancel_left2.1.symm
   obtain ⟨D', hf, hh, hW⟩ := exists_limit_of_cauchy D hDDCompatible conv.cauchySeq
   exact ⟨D', (hW X' fun n => (compatible_of_tendsto hX.1 hX.2 fun m => (hDX n m).symm).symm).symm,
-    tendsto_nhds_unique hY.1 ((tendsto_translated_box_error_zero hX.1 hf).congr fun n => (hD n).2.1.symm),
-    tendsto_nhds_unique hY.2 ((tendsto_translated_box_error_zero hX.2 hh).congr fun n => (hD n).2.2.symm)⟩
+    tendsto_nhds_unique hY.1 ((tendsto_box_add2 hX.1 hf).congr fun n => (hD n).2.1.symm),
+    tendsto_nhds_unique hY.2 ((tendsto_box_add2 hX.2 hh).congr fun n => (hD n).2.2.symm)⟩
 theorem exists_pair_of_opposite_families (Q : VectorFiltrationSystem a) (Q' : VectorFiltrationSystem (a.comp (tau2 p))) (h : Filtration2.IsOpposite (Q.F (e p 0)) (Q'.F (e p 0)))
     (h' : pairing2 (Q.F (e p 0)) (Q'.F (e p 1)) = 0) :
     ∃ X : EquivariantFiltrationPair a, (∀ v, X.F v = Q.F v) ∧ ∀ φ, IsAdmissibleForm p φ → X.H φ = Q'.F (formToVector φ) := by
@@ -378,11 +378,11 @@ theorem realizations_compatible (h : d.AffineCompatible X X') (h' : d.AffineComp
 theorem smul (h : d.AffineCompatible X X') (t : ℝ≥0) : d.AffineCompatible (t • X) (t • X') :=
   ⟨(congrArg (t • ·) h.1).trans (toFiltration_smul d.toDimensionPreservingMap t _).symm,
     (congrArg (t • ·) h.2).trans (toFiltration_smul d.toDimensionPreservingMap t _).symm⟩
-theorem sum2 (h : d.AffineCompatible X X') (h' : d.AffineCompatible Y Y') (hs : SumCertificate X Y Z) (hs' : SumCertificate X' Y' Z') :
+theorem sum2 (h : d.AffineCompatible X X') (h' : d.AffineCompatible Y Y') (hs : IsCompatibleDecomposition X Y Z) (hs' : IsCompatibleDecomposition X' Y' Z') :
     d.AffineCompatible Z Z' :=
   ⟨by rw [hs'.2.1, hs.2.1, h.1, h'.1, map_box_F_of_cancels d h'.eval_pairing_cancels (admissible_coordForm 0) (coordForm_e_ne_zero 0) hs.1.1],
     by rw [hs'.2.2, hs.2.2, h.2, h'.2, map_box_H_of_cancels d h'.eval_pairing_cancels (admissible_coordForm 0) (coordForm_e_ne_zero 0) hs.1.2.1]⟩
-theorem cancel_left2 (h : d.AffineCompatible X X') (h' : d.AffineCompatible Z Z') (hs : SumCertificate X Y Z) (hs' : SumCertificate X' Y' Z') :
+theorem cancel_left2 (h : d.AffineCompatible X X') (h' : d.AffineCompatible Z Z') (hs : IsCompatibleDecomposition X Y Z) (hs' : IsCompatibleDecomposition X' Y' Z') :
     d.AffineCompatible Y Y' :=
   have hc : Compatible3 Z X := (Le.realizations_compatible ⟨Y, hs⟩).symm
   ⟨by rw [hs'.cancel_left2.1, hs.cancel_left2.1, h.2, h'.1, map_box_H_of_cancels d h.eval_pairing_cancels (admissible_coordForm 0) (coordForm_e_ne_zero 0) hc.1],
@@ -393,7 +393,7 @@ theorem upper_companion (h : d.AffineCompatible X X') (ι) : (d.upper_companion 
   ⟨by simpa using h.F (e_ne_zero2 _), by simpa using h.H (admissible_coordForm _)⟩
 end EquivariantDimensionMap.AffineCompatible
 def VectorFiltrationSystem.HasDefectBound (Q : VectorFiltrationSystem a) (G : EquivariantFiltrationPair a) : Prop := G.cancelsAt 0 (Q.F (e p 0)) ∧ G.cancelsAt 0 (Q.F (e p 1))
-def VectorFiltrationSystem.IsSupportPoint (Q : VectorFiltrationSystem a) : Prop :=
+def VectorFiltrationSystem.AvoidsZeroDirection (Q : VectorFiltrationSystem a) : Prop :=
   ∀ ξ : M.F, (∀ᶠ n in atTop, a.toFiltration3 (swapCoords p 0 n) ξ = ξ) → pairing2 (Q.F (e p 0)) ξ ≤ 0
 theorem EquivariantFiltrationPair.compatible_of_component_families {X G : EquivariantFiltrationPair a} {Q : VectorFiltrationSystem a} {Q' : VectorFiltrationSystem (a.comp (tau2 p))}
     (h : ∀ i, X.f i = Q.F (e p i)) (h' : ∀ i, X.h i = Q'.F (e p i)) (hQ : Q.HasDefectBound G) (hQ' : Q'.HasDefectBound G.dualValuation) :

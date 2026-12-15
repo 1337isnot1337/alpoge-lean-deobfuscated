@@ -55,23 +55,23 @@ private theorem translated_up_eq_transfer_line (β : σ) (z : ZMod (p ^ (j β + 
 private theorem zero_up_eq_transfer_first_line (β : σ) : (d.shearedGrading β 0).up = mapFilt (d.b.size2 β) ((d.b.X β).ζ (linearCombo (basisVector 0) (j β + 1))) := by
   rw [translated_up_eq_transfer_line, _root_.zero_smul, add_zero]
 
-private def affineLineGrading : σ × Bool → GradingRep W.M
+private def pairedGrading : σ × Bool → GradingRep W.M
   | (β, false) => d.shearedGrading β 0
   | (β, true) => d.secondGrading β
 
-private theorem coordinate_up_eq_zeta : ∀ q, (d.affineLineGrading q).up = ζ E (levelWeight2 n q (j q.1 + 1))
+private theorem coordinate_up_eq_zeta : ∀ q, (d.pairedGrading q).up = ζ E (levelWeight2 n q (j q.1 + 1))
   | (β, false) => (d.zero_up_eq_transfer_first_line β).trans (d.transfer_first_line_eq_zeta β le_rfl)
   | (β, true) => d.transfer_second_line_eq_zeta β le_rfl
 
-private def squareSite : MeasureLattice (σ × Bool → ℝ) (W.M.Sub Unit) := d.C.comap2 (flat σ) (flat σ).measurable
+private def flattenedMeasureLattice : MeasureLattice (σ × Bool → ℝ) (W.M.Sub Unit) := d.C.comap2 (flat σ) (flat σ).measurable
 
-private theorem exists_lp_coordinate_of_cells : ∃ f : σ × Bool → Lp ℝ 2 d.squareSite.ν,
-    (∀ q, f q =ᵐ[d.squareSite.ν] fun x => x q) ∧ ∀ q, d.squareSite.level2 (f q) = ζ E (levelWeight2 n q (j q.1 + 1)) := by
-  have cells : ∀ q a, d.squareSite.cell {x | a ≤ x q} = (d.affineLineGrading q).up.step a ∧ d.squareSite.cell {x | a ≤ -x q} = (d.affineLineGrading q).down2.step a := by
+private theorem exists_coordinate_lp_representation : ∃ f : σ × Bool → Lp ℝ 2 d.flattenedMeasureLattice.ν,
+    (∀ q, f q =ᵐ[d.flattenedMeasureLattice.ν] fun x => x q) ∧ ∀ q, d.flattenedMeasureLattice.level2 (f q) = ζ E (levelWeight2 n q (j q.1 + 1)) := by
+  have cells : ∀ q a, d.flattenedMeasureLattice.cell {x | a ≤ x q} = (d.pairedGrading q).up.step a ∧ d.flattenedMeasureLattice.cell {x | a ≤ -x q} = (d.pairedGrading q).down2.step a := by
     rintro ⟨β, _ | _⟩ a
     · exact ⟨d.roundedOppositePair_C.cell_up_fst β a, d.roundedOppositePair_C.cell_down_fst β a⟩
     · exact ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cell_down_snd β a⟩
-  choose f hf level2 _ using Filtration2.exists_lp_coordinate_of_cells d.squareSite cells
+  choose f hf level2 _ using Filtration2.exists_coordinate_lp_representation d.flattenedMeasureLattice cells
   exact ⟨f, hf, fun q => (level2 q).trans (d.coordinate_up_eq_zeta q)⟩
 
 include d in
@@ -90,12 +90,12 @@ private theorem gram_coordinate_filtrations (q q' : σ × Bool) : pairing2 (ζ E
   · simp [e]
   · rfl
 
-private theorem flat_measure_eq_gaussian_product : d.squareSite.ν = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
-  obtain ⟨f, hf, level2⟩ := d.exists_lp_coordinate_of_cells
-  rw [law_eq_pi_gaussian d.squareSite hf level2 (fun a => by simpa using d.matched_generated_coord_combination 0 a 0) fun q q' ne => by simp [d.gram_coordinate_filtrations, ne]]
+private theorem flat_measure_eq_gaussian_product : d.flattenedMeasureLattice.ν = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
+  obtain ⟨f, hf, level2⟩ := d.exists_coordinate_lp_representation
+  rw [law_eq_pi_gaussian d.flattenedMeasureLattice hf level2 (fun a => by simpa using d.matched_generated_coord_combination 0 a 0) fun q q' ne => by simp [d.gram_coordinate_filtrations, ne]]
   simp only [← inner_self, d.gram_coordinate_filtrations, ite_true]
 
-theorem extendedGroupLaw : d.C.ν = exists_gl_conj_of_reindex j κ := (flat σ).map_measurableEquiv_injective (d.flat_measure_eq_gaussian_product.trans (map_flat_eq_pi_gaussianReal j κ).symm)
+theorem extendedGroupLaw : d.C.ν = coordinateFamily j κ := (flat σ).map_measurableEquiv_injective (d.flat_measure_eq_gaussian_product.trans (map_flat_eq_pi_gaussianReal j κ).symm)
 
 private theorem single_shift_eq_translated_up (β : σ) : shearedFiltration ζ j E (Pi.single β (p ^ j β)) (Pi.single β 1) 0 = (d.shearedGrading β (p ^ j β)).up := by
   rw [d.shearedFiltration_single_left, Pi.single_eq_same, Int.cast_pow, Int.cast_natCast]
@@ -136,10 +136,10 @@ private theorem mixed_add_zero_eq_zeta (β : σ) : d.mixedFiltration β ⊞₂ (
   rw [mixedFiltration, mapFilt, FiniteRankModel.isoTransfer_add, combinedWeight, h.add E _ _ d.exists_uniform_multiplier_of_lifts, h.add E _ _ d.exists_uniform_multiplier_of_lifts, ← d.transfer_first_line_eq_zeta β (j β).le_succ,
     ← d.transfer_second_line_eq_zeta β (Nat.zero_le _), ← d.transfer_first_line_eq_zeta β le_rfl, zero_up_eq_transfer_first_line]
 
-private theorem compatible_box (β : σ) (a : ℝ) : d.squareSite.IsCellSplit ((ζ E (combinedWeight n j β)).step a) := fun F hF => by
-  obtain ⟨f, -, level2⟩ := d.exists_lp_coordinate_of_cells
+private theorem step_is_cell_split (β : σ) (a : ℝ) : d.flattenedMeasureLattice.IsCellSplit ((ζ E (combinedWeight n j β)).step a) := fun F hF => by
+  obtain ⟨f, -, level2⟩ := d.exists_coordinate_lp_representation
   rw [← d.mixed_add_zero_eq_zeta, show (d.shearedGrading β 0).up = _ from d.coordinate_up_eq_zeta (β, false), ← level2]
-  exact (d.squareSite.add_assoc_split (fun b G hG => d.mixed_step_cell_split β b _ ((flat σ).measurable hG)) _ 0).2 a F hF
+  exact (d.flattenedMeasureLattice.add_assoc_split (fun b G hG => d.mixed_step_cell_split β b _ ((flat σ).measurable hG)) _ 0).2 a F hF
 
 private def regressionCoeffs (j : σ → ℕ) (β : σ) : σ × Bool → ℝ :=
   Pi.single (β, false) ((2 * j β + 1) / (j β + 1) : ℝ) + Pi.single (β, true) (1 / (j β + 1) : ℝ)
@@ -194,8 +194,8 @@ theorem meet2 (β : σ) (A : Set (logT σ)) (a a' s : ℝ) (hA : MeasurableSet A
     (h : ∀ ω ∈ A, a ≤ (ω β).1 ∧ (ω β).1 + (j β * (ω β).1 + (ω β).2) / (j β + 1) + s ≤ a + a') :
     size2 (d.C.cell A ⊓ (shearedFiltration ζ j E (Pi.single β (p ^ j β)) (Pi.single β 1) 0).step a') ≤
       Real.exp (-s ^ 2 / (4 * κ)) * d.C.ν.real A := by
-  obtain ⟨f, hf, level2⟩ := d.exists_lp_coordinate_of_cells
-  obtain ⟨μ, _, fst, snd, law⟩ := exists_joint_gaussian d.squareSite hf level2 (d.compatible_box β) (d.matched_generated_coord_combination _)
+  obtain ⟨f, hf, level2⟩ := d.exists_coordinate_lp_representation
+  obtain ⟨μ, _, fst, snd, law⟩ := exists_joint_gaussian d.flattenedMeasureLattice hf level2 (d.step_is_cell_split β) (d.matched_generated_coord_combination _)
   have pos := d.ex.pos
   have back : flat σ ⁻¹' ((flat σ).symm ⁻¹' A) = A := by ext; simp
   have hA' := (flat σ).symm.measurable hA
@@ -213,8 +213,8 @@ theorem meet2 (β : σ) (A : Set (logT σ)) (a a' s : ℝ) (hA : MeasurableSet A
     (fun c b => by simpa only [d.gram_coordinate_filtrations, d.gram_coord_eq_regression_mul_var, d.combinedWeight_norm_sq, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
       ite_true, ← pow_two] using law c b)
     hA' hs (a := a + a') fun x hx => by rw [regressionCoeffs_dot]; exact (h _ hx).2
-  rw [snd _ _ hA', fst, show d.squareSite.ν = d.C.ν.map (flat σ) from rfl, map_measureReal_apply (flat σ).measurable hA',
-    show d.squareSite.cell _ = d.C.cell (flat σ ⁻¹' _) from rfl, back, show 2 * (2 * κ) = 4 * κ by ring] at tail
+  rw [snd _ _ hA', fst, show d.flattenedMeasureLattice.ν = d.C.ν.map (flat σ) from rfl, map_measureReal_apply (flat σ).measurable hA',
+    show d.flattenedMeasureLattice.cell _ = d.C.cell (flat σ ⁻¹' _) from rfl, back, show 2 * (2 * κ) = 4 * κ by ring] at tail
   rw [d.single_shift_eq_translated_up]
   exact (ValuedLattice.val_mono inside).trans tail
 def interp : GeometricPoint2 p W.M j κ where

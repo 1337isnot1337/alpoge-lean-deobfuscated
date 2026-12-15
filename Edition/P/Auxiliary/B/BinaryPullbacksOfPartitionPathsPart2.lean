@@ -40,15 +40,15 @@ set_option linter.unusedVariables false in
 theorem comparable_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Comparable3 I x x') :
     Comparable3 (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k) := by
   obtain ⟨c, on⟩ := DyadicApproximation.pull_chain_and_adapted k h.1
-  obtain ⟨c', hGenerated⟩ := DyadicApproximation.pull_chain_and_adapted k h.2.1
-  refine ⟨on, hGenerated, fun s t => ?_⟩
+  obtain ⟨c', hApprox⟩ := DyadicApproximation.pull_chain_and_adapted k h.2.1
+  refine ⟨on, hApprox, fun s t => ?_⟩
   rcases le_or_gt s 0 with hs | hs
   · rw [DyadicApproximation.join_at_of_nonpos c hs]; exact Or.inl le_sup_right
   rcases le_or_gt t 0 with ht | ht
   · rw [DyadicApproximation.join_at_of_nonpos c' ht]; exact Or.inr le_sup_right
   have := h.2.2 s t
   rw [DyadicApproximation.join_at_of_pos h.1 hs, DyadicApproximation.join_at_of_pos h.2.1 ht] at this
-  rw [DyadicApproximation.join_at_of_pos on hs, DyadicApproximation.join_at_of_pos hGenerated ht, pull, pull, ite_eq_right hs.not_ge, ite_eq_right ht.not_ge]
+  rw [DyadicApproximation.join_at_of_pos on hs, DyadicApproximation.join_at_of_pos hApprox ht, pull, pull, ite_eq_right hs.not_ge, ite_eq_right ht.not_ge]
   exact this.imp (fun le => DyadicApproximation.comap_mono2 _ le) fun le => DyadicApproximation.comap_mono2 _ le
 theorem tendsto_quantileInner_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Comparable3 I x x') :
     Tendsto (fun k => quantileInner (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k)) atTop (𝓝 (quantileInner I x x')) :=
@@ -72,13 +72,13 @@ theorem PointModel.exists_localRenaming_pull_tendsto (m : PointModel BinaryIndex
     (hg : Renaming g I) : ∃ h : ℕ → Equiv.Perm (Config BinaryIndex), (∀ k, IsLocalRenaming (h k)) ∧
       ∀ x : PartitionPath CoordSlot, x.ImportedChain → x.Adapted2 I →
         Tendsto (fun k => dist (m.F ((x.move g).pull k)) (m.F ((x.pull k).move (h k)))) atTop (𝓝 0) := by
-  obtain ⟨h, reindex2, lim⟩ := DyadicApproximation.exists_binary_renamings_approx hg
-  refine ⟨h, fun k => ⟨_, reindex2 k⟩, fun x _ on => Metric.tendsto_nhds.2 fun ε hε => ?_⟩
+  obtain ⟨h, hDyadicApprox, lim⟩ := DyadicApproximation.exists_binary_renamings_approx hg
+  refine ⟨h, fun k => ⟨_, hDyadicApprox k⟩, fun x _ on => Metric.tendsto_nhds.2 fun ε hε => ?_⟩
   obtain ⟨δ, hδ, close⟩ := DyadicApproximation.dist_pullback_small_of_mismatch m on (half_pos hε)
   filter_upwards [lim.eventually_lt_const hδ] with k hk
   have le := DyadicApproximation.agreeOn_le_comap_approx (k := k) (I := I) subset_rfl
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg, DyadicApproximation.pull_eq_reindexed_stack k x, DyadicApproximation.move_pullback_path]
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg, DyadicApproximation.pull_eq_approx k x, DyadicApproximation.move_pullback_path]
   exact (close (CoordSlot.bitIndices k I) (g.symm ∘ CoordSlot.approx k) _ (fun _ _ e => hg.inv2.2 _ _ (le e))
-    (fun a b e => @le ((h k)⁻¹ a) ((h k)⁻¹ b) ((reindex2 k).inv2.2 a b e)) hk.le).trans_lt (half_lt_self hε)
+    (fun a b e => @le ((h k)⁻¹ a) ((h k)⁻¹ b) ((hDyadicApprox k).inv2.2 a b e)) hk.le).trans_lt (half_lt_self hε)
 
 end AuxiliaryTheory

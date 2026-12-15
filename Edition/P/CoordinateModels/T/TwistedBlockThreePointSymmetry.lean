@@ -20,7 +20,7 @@ variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure
 
 abbrev pairGrading (a b : ℕ) : GradingRep Ω := X.gradingOf (selectedPoint a b)
 abbrev constrainedValue (a b : ℕ) (s : ZMod (p ^ (m + 1))) : Ω.F := X.ζ (twistedBlock 0 a b s)
-abbrev finCoord (a b : ℕ) (s : OnePoint (PrimeFieldClosure p)) : Ω.F := gradingThreePointLimit (X.coordGrading a) (constrainedValue X a b 1) s
+abbrev orbitPoint2 (a b : ℕ) (s : OnePoint (PrimeFieldClosure p)) : Ω.F := gradingThreePointLimit (X.coordGrading a) (constrainedValue X a b 1) s
 abbrev basisThreePointLimit (a b : ℕ) (s : OnePoint (PrimeFieldClosure p)) : Ω.F := threePointLimit (X.ζ (toFamily2 (basisVector a))) (constrainedValue X a b 1) (X.ζ (toFamily2 (basisVector b))) s
 
 omit [Fact p.Prime] in
@@ -32,14 +32,14 @@ include h
 theorem pairGrading_up : (pairGrading X a b).up = X.ζ (.span _ {basisVector a, basisVector b}) := by rw [(X.gradingOf_indicator _ (selectedPoint_apply h)).1, levelSet_selectedPoint_one h]
 theorem pairGrading_cancels_constrainedValue (s : ZMod (p ^ (m + 1))) : (pairGrading X a b).CancelsOnSteps (constrainedValue X a b s) :=
   X.gradingOf_cancels_zeta (.inl (slopeBlock_fg 0 s)) (homogeneous_of_le_grade ((twistedBlock_le_span_pair 0 s).trans (levelSet_selectedPoint_one h).ge))
-theorem pairGrading_cancels_finCoord (s : OnePoint (PrimeFieldClosure p)) : (pairGrading X a b).CancelsOnSteps (finCoord X a b s) :=
+theorem pairGrading_cancels_finCoord (s : OnePoint (PrimeFieldClosure p)) : (pairGrading X a b).CancelsOnSteps (orbitPoint2 X a b s) :=
   threePointLimit_cancelsOnSteps (X.gradingOf_cancels _ _).1 (pairGrading_cancels_constrainedValue X h 1) (X.gradingOf_cancels _ _).2 s
 
 theorem coord_down_add_pair_up : (X.coordGrading a).down2 ⊞₂ (pairGrading X a b).up = X.ζ (toFamily2 (basisVector b)) := by
-  rw [X.coordGrading_down, pairGrading_up X h, X.additionLawsExistIff.mod _ _ (.inr (cofinite_hyp 1 a)) (.inl (fg_span_pair _ _)), hyp_sup_span_pair_eq_top, hyp_zero_inf_coordinatePlane h,
+  rw [X.coordGrading_down, pairGrading_up X h, X.additionLawsExistIff.mod _ _ (.inr (cofinite_hyp 1 a)) (.inl (fg_span_pair _ _)), hyp_sup_span_pair_eq_top, hyp_inf_span_pair h,
     X.additionLawsExistIff.top, box_comm, box_zero]
 
-theorem basis_limit_eq_finCoord_add_up (s : OnePoint (PrimeFieldClosure p)) : basisThreePointLimit X a b s = finCoord X a b s ⊞₂ (pairGrading X a b).up := by
+theorem basis_limit_eq_finCoord_add_up (s : OnePoint (PrimeFieldClosure p)) : basisThreePointLimit X a b s = orbitPoint2 X a b s ⊞₂ (pairGrading X a b).up := by
   rw [basisThreePointLimit, ← coord_down_add_pair_up X h, ← X.coordGrading_up]
   exact threePointLimit_add_up_right (X.gradingOf_cancels _ _).1 (pairGrading_cancels_constrainedValue X h 1) (X.gradingOf_cancels _ _).2 s
 
@@ -51,7 +51,7 @@ theorem basis_limit_one : basisThreePointLimit X a b (1 : PrimeFieldClosure p) =
     congrArg OnePoint.some (map_one (algebraMap (ZMod p) (PrimeFieldClosure p)))
   rwa [one] at fib
 
-theorem finCoord_one : finCoord X a b (1 : PrimeFieldClosure p) = constrainedValue X a b 1 :=
+theorem finCoord_one : orbitPoint2 X a b (1 : PrimeFieldClosure p) = constrainedValue X a b 1 :=
   (pairGrading X a b).of_equiv2.field_point_ext_of_base_change (pairGrading_cancels_finCoord X h _) (pairGrading_cancels_constrainedValue X h 1) ((basis_limit_eq_finCoord_add_up X h _).symm.trans (basis_limit_one X h))
 
 theorem reflection_smul_basis_limit (s : PrimeFieldClosure p) : X.a (pairReflection p m a b) • basisThreePointLimit X a b s = basisThreePointLimit X a b (1 - s : PrimeFieldClosure p) := by
@@ -62,7 +62,7 @@ theorem reflection_smul_basis_limit (s : PrimeFieldClosure p) : X.a (pairReflect
     pairReflection_twistedBlock_one h, pairReflection_basis_left h, pairReflection_basis_right h, toFamily_neg, ← threePointLimit_swap_one_sub]
   exact base.symm
 
-theorem reflection_smul_finCoord (s : PrimeFieldClosure p) : X.a (pairReflection p m a b) • finCoord X a b s = finCoord X a b (1 - s : PrimeFieldClosure p) := by
+theorem reflection_smul_finCoord (s : PrimeFieldClosure p) : X.a (pairReflection p m a b) • orbitPoint2 X a b s = orbitPoint2 X a b (1 - s : PrimeFieldClosure p) := by
   have fix := X.limitSmul_gradingOf (pairReflection_mapsLevels (p := p) (m := m) h)
   have up : X.a (pairReflection p m a b) • (pairGrading X a b).up = (pairGrading X a b).up := congrArg GradingRep.up fix
   have down2 : X.a (pairReflection p m a b) • (pairGrading X a b).down2 = (pairGrading X a b).down2 := congrArg GradingRep.down2 fix
@@ -73,7 +73,7 @@ theorem reflection_smul_finCoord (s : PrimeFieldClosure p) : X.a (pairReflection
 
 theorem reflection_torus_eq_shear_torus (D : ℕ) (t : (PrimeFieldClosure p)ˣ) : X.a (pairReflection p m a b) • unitAction2 ((X.coordGrading a).tor p D t)⁻¹ • constrainedValue X a b 1 =
     X.a (transvectionElem a (basisVector b)) • unitAction2 ((X.coordGrading a).tor p D t)⁻¹ • constrainedValue X a b (-1) := by
-  have fix : X.limitSmul (scaleCoordinate b (-1)) (X.coordGrading a) = X.coordGrading a := X.limitSmul_gradingOf (scaleCoordinate_preserves_grading _ b _)
+  have fix : X.actGrading (scaleCoordinate b (-1)) (X.coordGrading a) = X.coordGrading a := X.limitSmul_gradingOf (scaleCoordinate_preserves_grading _ b _)
   rw [pairReflection, map_mul, mul_smul, ← map_inv, ← mul_smul (X.a (scaleCoordinate b (-1))), X.action_mul_torus, fix, mul_smul,
     X.action_smul_zeta _ (.inl (slopeBlock_fg 0 1)), scaleCoordinate_twistedBlock h, one_mul, Units.val_neg, Units.val_one]
 

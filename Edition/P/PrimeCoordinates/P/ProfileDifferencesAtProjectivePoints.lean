@@ -28,7 +28,7 @@ theorem BoundedProfile.profile_mem_lp_two (γ : BoundedProfile (p := p)) {m : Me
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
 theorem EquivariantFiltrationPair.Compatible3.dist_coordinate_sq_eq_half {X Y : EquivariantFiltrationPair a} (h : Compatible3 X Y) (s) :
     dist (X.coordinateSetoid s) (Y.coordinateSetoid s) ^ 2 = dist (X.f 0) (Y.f 0) ^ 2 / 2 := by
-  rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, coordinate_norm_sq_of_orthogonal, coordinate_norm_sq_of_orthogonal, h.gram_coordinate_same]
+  rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half, h.gram_coordinate_same]
   ring
 
 namespace ProfileRealization
@@ -55,10 +55,10 @@ private theorem profile_pair_cancel_second (h : s ≠ t) (γ γ' δ' : BoundedPr
     (orthogonal_projective_pair_right (B.realizations_compatible _ _) h.symm)]
 theorem dist_profile_pair_sq (h : s ≠ t) (γ γ' δ δ' : BoundedProfile) : dist (B.profilePair γ γ' s t) (B.profilePair δ δ' s t) ^ 2 =
     (∫ μ, ((γ.1 μ - γ'.1 μ : ℝ) - (δ.1 μ - δ'.1 μ : ℝ)) ^ 2 ∂B.m) / 2 := by
-  have of_equiv2 := (B.weight3 (δ'.add γ')).opposite_projective_midpoints h
+  have hWeightAux := (B.weight3 (δ'.add γ')).opposite_projective_midpoints h
   have par : ∀ η η', Orthogonal2 ((B.weight3 (δ'.add γ')).coordinateSetoid s) ((B.weight3 (δ'.add γ')).coordinateSetoid t) (B.profilePair η η' s t) :=
-    fun η η' => Orthogonal2.box of_equiv2 (orthogonal_of_distinct_coordinates (B.realizations_compatible _ _) h) (orthogonal_projective_pair_right (B.realizations_compatible _ _) h)
-  rw [← Orthogonal2.dist_box_eq_of_compatible of_equiv2 (par γ γ') (par δ δ'), coordinate_weight_add, B.profile_pair_cancel_second h, box_comm ((B.weight3 δ').coordinateSetoid s),
+    fun η η' => Orthogonal2.box hWeightAux (orthogonal_of_distinct_coordinates (B.realizations_compatible _ _) h) (orthogonal_projective_pair_right (B.realizations_compatible _ _) h)
+  rw [← Orthogonal2.dist_box_eq_of_compatible hWeightAux (par γ γ') (par δ δ'), coordinate_weight_add, B.profile_pair_cancel_second h, box_comm ((B.weight3 δ').coordinateSetoid s),
     B.profile_pair_cancel_second h, (B.realizations_compatible _ _).dist_coordinate_sq_eq_half, (B.dist_sq_eq_integral_shiftOverlap _ _).1]
   congr 2 with μ
   simp only [BoundedProfile.add, NNReal.coe_add]
@@ -85,13 +85,13 @@ theorem profile_pair_add_distinct_seconds (hst : s ≠ t) (hsu : s ≠ u) (htu :
   have diff : ∀ μ, γ.1 μ + (γ'.fourth_supplement_of_torsion_coords γ).1 μ = (γ.fourth_supplement_of_torsion_coords γ').1 μ + γ'.1 μ := fun μ => by
     change γ.1 μ + (γ'.1 μ - γ.1 μ) = γ.1 μ - γ'.1 μ + γ'.1 μ
     rw [add_tsub_eq_max, tsub_add_eq_max]
-  have trace_zero_on_real_span : pairing4 (B.weight3 (γ.fourth_supplement_of_torsion_coords γ')) (B.weight3 (γ'.fourth_supplement_of_torsion_coords γ)) = 0 := by
+  have hWeightPairingZero : pairing4 (B.weight3 (γ.fourth_supplement_of_torsion_coords γ')) (B.weight3 (γ'.fourth_supplement_of_torsion_coords γ)) = 0 := by
     rw [B.inner_eq_integral_mul]
     refine integral_eq_zero_of_ae (.of_forall fun μ => ?_)
     change ((γ.1 μ - γ'.1 μ : ℝ≥0) : ℝ) * (γ'.1 μ - γ.1 μ : ℝ≥0) = 0
     rcases le_total (γ.1 μ) (γ'.1 μ) with le | le <;> simp [tsub_eq_zero_of_le le]
   have par : Orthogonal2 ((B.weight3 (γ'.fourth_supplement_of_torsion_coords γ)).coordinateSetoid t) ((B.weight3 (γ'.fourth_supplement_of_torsion_coords γ)).coordinateSetoid u) ((B.weight3 (γ.fourth_supplement_of_torsion_coords γ')).coordinateSetoid s) := by
-    rw [Orthogonal2, (B.realizations_compatible _ _).gram_coordinate_eq_zero trace_zero_on_real_span, (B.realizations_compatible _ _).gram_coordinate_eq_zero trace_zero_on_real_span, add_zero]
+    rw [Orthogonal2, (B.realizations_compatible _ _).gram_coordinate_eq_zero hWeightPairingZero, (B.realizations_compatible _ _).gram_coordinate_eq_zero hWeightPairingZero, add_zero]
   rw [B.profile_pair_eq_of_cross_add_eq hst diff, B.profile_pair_eq_of_cross_add_eq hsu diff, profilePair, profilePair,
     Orthogonal2.box_box_cancel_opposite ((B.weight3 _).opposite_projective_midpoints htu) par par, ← one_add_one_eq_two, ← smul_box_smul_same, _root_.one_smul]
 end ProfileRealization

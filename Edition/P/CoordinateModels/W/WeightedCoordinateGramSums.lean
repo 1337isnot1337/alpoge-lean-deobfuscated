@@ -42,7 +42,7 @@ variable (S : Scheme2 D) [W.IsDense] {n i : ℕ} {σ : Type} [Fintype σ] [Decid
   {j j' : σ → ℕ}
 
 omit [W.IsDense] in
-theorem generator_mem_cone (hγ : isWindowWeight p γ) (hi : i ≤ n) (E : SampleDomain → ZMod (p ^ n)) : Cone (S.coneGenerators n E) (S.G γ n i E) :=
+theorem cone_generators_stepLevel (hγ : isWindowWeight p γ) (hi : i ≤ n) (E : SampleDomain → ZMod (p ^ n)) : Cone (S.coneGenerators n E) (S.G γ n i E) :=
   .gen (.inl ⟨γ, i, hγ, hi, rfl⟩)
 omit [W.IsDense] in
 theorem partition_element_mem_cone (E : SampleDomain → ZMod (p ^ n)) : Cone (S.coneGenerators n E) (partitionValue W E) := .gen (.inr (.inr rfl))
@@ -60,32 +60,32 @@ theorem gram_box_sums_eq_sum {x y : σ → W.M.F} (hx : ∀ l, Cone (S.coneGener
 theorem gram_weighted_box_sums (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (hj : ∀ l, j l ≤ n) (hj' : ∀ l, j' l ≤ n) :
     pairing2 (coneSum Finset.univ fun l => S.G γ n (j l) (Z l)) (coneSum Finset.univ fun l => S.G γ' n (j' l) (Z l)) =
       logInner p γ γ' * ∑ l, ((min (j l) (j' l) : ℕ) : ℝ) := by
-  rw [gram_box_sums_eq_sum S hDataZ (fun l => generator_mem_cone S hγ (hj l) _) fun l => generator_mem_cone S hγ' (hj' l) _, mul_comm, Finset.sum_mul]
+  rw [gram_box_sums_eq_sum S hDataZ (fun l => cone_generators_stepLevel S hγ (hj l) _) fun l => cone_generators_stepLevel S hγ' (hj' l) _, mul_comm, Finset.sum_mul]
   exact Finset.sum_congr rfl fun l _ => S.gram _ _ _ _ _ _ hγ hγ' (hj l) (hj' l) ((nondegenerate_family_iff.1 hDataZ).1 l)
 
 theorem gram_partition_weighted_box_sum (hγ : isWindowWeight p γ) (hj : ∀ l, j l ≤ n) :
     pairing2 (partitionValue W fun ω l => Z l ω) (coneSum Finset.univ fun l => S.G γ n (j l) (Z l)) = logIntegral p γ * ∑ l, (j l : ℝ) := by
   rw [partitionElement_eq_boxSum hDataZ Finset.univ fun _ _ => by simp [funext_iff],
-    gram_box_sums_eq_sum S hDataZ (fun l => partition_element_mem_cone S _) fun l => generator_mem_cone S hγ (hj l) _, mul_comm, Finset.sum_mul]
+    gram_box_sums_eq_sum S hDataZ (fun l => partition_element_mem_cone S _) fun l => cone_generators_stepLevel S hγ (hj l) _, mul_comm, Finset.sum_mul]
   exact Finset.sum_congr rfl fun l _ => S.gram_partition_generator hγ (hj l) ((nondegenerate_family_iff.1 hDataZ).1 l)
 
 theorem weighted_box_sum_polar_and_fixed (hγ : isWindowWeight p γ) (hj : ∀ l, j l ≤ n) : InFixedPolar (coneSum Finset.univ fun l => S.G γ n (j l) (Z l)) ∧
     Invariant2 (fun ω l => Z l ω) (coneSum Finset.univ fun l => S.G γ n (j l) (Z l)) :=
   let ⟨_, flat, mem, hN, _⟩ := S.exists_common_flat_orthogonal_cone hDataZ
-  hN _ (flat.finsetBoxSum_mem fun l _ => mem l _ (generator_mem_cone S hγ (hj l) _))
+  hN _ (flat.finsetBoxSum_mem fun l _ => mem l _ (cone_generators_stepLevel S hγ (hj l) _))
 
 theorem weighted_box_sum_reindex_embedding (hγ : isWindowWeight p γ) (hj : ∀ l, j l ≤ n) {τ : Type} [Fintype τ] (e : τ ↪ σ)
     (h0 : ∀ l ∉ Set.range e, j l = 0) : (coneSum Finset.univ fun l => S.G γ n (j l) (Z l)) =
       coneSum Finset.univ fun k => S.G γ n (j (e k)) (Z (e k)) :=
   let ⟨_, flat, mem, _⟩ := S.exists_common_flat_orthogonal_cone hDataZ
-  flat.finsetBoxSum_embedding e (fun l => mem l _ (generator_mem_cone S hγ (hj l) _)) fun l hl => by
+  flat.finsetBoxSum_embedding e (fun l => mem l _ (cone_generators_stepLevel S hγ (hj l) _)) fun l hl => by
     rw [h0 l hl, S.generator_zero_level hγ ((nondegenerate_family_iff.1 hDataZ).1 l)]
 
 theorem shift_invariant_dvd_coordinate (hγ : isWindowWeight p γ) (hj : ∀ l, j l ≤ n) (hi : i ≤ n) (l : σ) {c : ZMod (p ^ n)}
     (hc : (p : ZMod (p ^ n)) ^ (i - j l) ∣ c) : ApproxShiftInvariant 0 (S.G γ n i) (fun ω l => Z l ω) (fun z => c * z l)
       (coneSum Finset.univ fun k => S.G γ n (j k) (Z k)) := by
   obtain ⟨ℒ, flat, mem, hN, -⟩ := S.exists_common_flat_orthogonal_cone hDataZ
-  have mem' : ∀ k, S.G γ n (j k) (Z k) ∈ ℒ := fun k => mem k _ (generator_mem_cone S hγ (hj k) _)
+  have mem' : ∀ k, S.G γ n (j k) (Z k) ∈ ℒ := fun k => mem k _ (cone_generators_stepLevel S hγ (hj k) _)
   obtain ⟨χ, rfl⟩ := hc
   rw [← Finset.insert_erase (Finset.mem_univ l), finset_box_sum_insert_of_flat flat (Finset.notMem_erase l _) fun k _ => mem' k]
   refine ApproxShiftInvariant.box (S.up_symmetric hγ hi) (hN _ (mem' l)).2 (hN _ (flat.finsetBoxSum_mem fun k _ => mem' k)).2

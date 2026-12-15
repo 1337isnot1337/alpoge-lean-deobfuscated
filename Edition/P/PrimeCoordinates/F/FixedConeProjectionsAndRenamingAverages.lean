@@ -22,7 +22,7 @@ open MetricCone CompleteCATZeroSpace
 
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
-structure TangentRealization (𝒦 : Set X) : Prop where
+structure IsBoxCone (𝒦 : Set X) : Prop where
   zero : (0 : X) ∈ 𝒦
   smul : ∀ (c : ℝ≥0), ∀ x ∈ 𝒦, c • x ∈ 𝒦
   box : ∀ x ∈ 𝒦, ∀ y ∈ 𝒦, x ⊞₂ y ∈ 𝒦
@@ -41,17 +41,17 @@ private theorem box_sum_eq_cone_box_sum (u : ℕ → X) (N : ℕ) : boxSum u N =
 private theorem box_average_succ_eq_inductive_mean (u : ℕ → X) (n : ℕ) : boxAverage u (n + 1) = runningMean u n := by
   rw [boxAverage, box_sum_eq_cone_box_sum, inductiveMean_eq_inv_smul_sum, Nat.cast_succ]
 
-theorem TangentRealization.closed_convex_nonempty {𝒦 : Set X} (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) : ClosedConvexSet 𝒦 :=
+theorem IsBoxCone.closed_convex_nonempty {𝒦 : Set X} (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) : ClosedConvexSet 𝒦 :=
   ⟨hc, convex_of_smul_box_mem h.smul h.box, 0, h.zero⟩
-theorem TangentRealization.closure2 {𝒦 : Set X} (h : TangentRealization 𝒦) : TangentRealization (closure 𝒦) :=
+theorem IsBoxCone.closure2 {𝒦 : Set X} (h : IsBoxCone 𝒦) : IsBoxCone (closure 𝒦) :=
   ⟨subset_closure h.zero,
     fun c _ hx => map_mem_closure (MetricCone.continuous_smul2.comp (.prodMk_right c)) hx (h.smul c),
     fun _ hx _ hy => map_mem_closure₂ continuous_box hx hy h.box⟩
-theorem inner_nonneg_closed_subcone (u : X) : TangentRealization {x | 0 ≤ pairing2 u x} ∧ IsClosed {x | 0 ≤ pairing2 u x} :=
+theorem inner_nonneg_closed_subcone (u : X) : IsBoxCone {x | 0 ≤ pairing2 u x} ∧ IsClosed {x | 0 ≤ pairing2 u x} :=
   ⟨⟨(inner_zero_right2 u).ge, fun c x hx => (mul_nonneg c.2 hx).trans (inner_smul_right2 c u x).ge,
     fun x hx y hy => (add_nonneg hx hy).trans (inner_box_left_of_compatible u x y)⟩,
     isClosed_le continuous_const (continuous_inner2.comp (.prodMk_right u))⟩
-theorem subcone_projection_estimates {𝒦 : Set X} (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) (z : X) :
+theorem subcone_projection_estimates {𝒦 : Set X} (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) (z : X) :
     proj 𝒦 z ∈ 𝒦 ∧ pairing2 z (proj 𝒦 z) = norm2 (proj 𝒦 z) ^ 2 ∧ (∀ u ∈ 𝒦, pairing2 z u ≤ pairing2 (proj 𝒦 z) u) ∧
     (∀ u ∈ 𝒦, pairing2 z u - norm2 u ^ 2 / 2 ≤ norm2 (proj 𝒦 z) ^ 2 / 2) ∧
     ∀ u ∈ 𝒦, dist u (proj 𝒦 z) ^ 2 ≤ norm2 (proj 𝒦 z) ^ 2 - (2 * pairing2 z u - norm2 u ^ 2) := by
@@ -60,12 +60,12 @@ theorem subcone_projection_estimates {𝒦 : Set X} (h : TangentRealization 𝒦
     rw [dist_sq_eq_norm_sq_sub_inner, inner_comm u]
     linarith [le u hu]
   exact ⟨proj_mem (h.closed_convex_nonempty hc) z, self, le, fun u hu => by linarith [last u hu, sq_nonneg (dist u (proj 𝒦 z))], last⟩
-theorem proj_eq_of_inner_eq_on_subcone {𝒦 : Set X} (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) {z z' : X} (e : ∀ u ∈ 𝒦, pairing2 z u = pairing2 z' u) :
+theorem proj_eq_of_inner_eq_on_subcone {𝒦 : Set X} (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {z z' : X} (e : ∀ u ∈ 𝒦, pairing2 z u = pairing2 z' u) :
     proj 𝒦 z = proj 𝒦 z' := by
   obtain ⟨mem, self, -, -, controlled_approx_of_same_point⟩ := subcone_projection_estimates h hc z
-  obtain ⟨mem', self', -, -, hApproxBound2⟩ := subcone_projection_estimates h hc z'
+  obtain ⟨mem', self', -, -, hProp⟩ := subcone_projection_estimates h hc z'
   have h₁ := controlled_approx_of_same_point _ mem'
-  have h₂ := hApproxBound2 _ mem
+  have h₂ := hProp _ mem
   rw [e _ mem', self', dist_comm] at h₁
   rw [← e _ mem, self] at h₂
   exact eq_of_dist_eq_zero (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by linarith) (sq_nonneg _)))
@@ -104,7 +104,7 @@ theorem dist_box_average_le (u u' : ℕ → X) (N : ℕ) {δ : ℝ} (h0 : 0 ≤ 
   | succ n =>
     rw [box_average_succ_eq_inductive_mean, box_average_succ_eq_inductive_mean]
     exact dist_iterMean_le n fun i hi => h i (Nat.lt_succ_of_le hi)
-theorem TangentRealization.coneSum {𝒦 : Set X} (h : TangentRealization 𝒦) {σ : Type} {s : Finset σ} {u : σ → X} (hu : ∀ i ∈ s, u i ∈ 𝒦) :
+theorem IsBoxCone.coneSum {𝒦 : Set X} (h : IsBoxCone 𝒦) {σ : Type} {s : Finset σ} {u : σ → X} (hu : ∀ i ∈ s, u i ∈ 𝒦) :
     coneSum s u ∈ 𝒦 := RenamingInvariance.foldr_box_mem h.zero h.box fun x hx => by
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
   exact hu i (Finset.mem_toList.1 hi)
@@ -119,8 +119,8 @@ theorem finset_box_sum_insert_of_flat {𝒦 : Set X} (h : FlatSubcone 𝒦) {σ 
   RenamingInvariance.foldr_box_eq_of_perm h ((Finset.toList_insert ha).map u) fun x hx => by
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
     exact hu i (Finset.mem_toList.1 hi)
-theorem eq_zero_of_zsmul_eq_zero {targetSet outerSet innerSet : Set X} (h₀ : TangentRealization targetSet) (c₀ : IsClosed targetSet) (h₁ : TangentRealization outerSet) (c₁ : IsClosed outerSet)
-    (h₂ : TangentRealization innerSet) (c₂ : IsClosed innerSet) (h : ∀ y ∈ innerSet, proj outerSet y ∈ targetSet) (u : X) :
+theorem eq_zero_of_zsmul_eq_zero {targetSet outerSet innerSet : Set X} (h₀ : IsBoxCone targetSet) (c₀ : IsClosed targetSet) (h₁ : IsBoxCone outerSet) (c₁ : IsClosed outerSet)
+    (h₂ : IsBoxCone innerSet) (c₂ : IsClosed innerSet) (h : ∀ y ∈ innerSet, proj outerSet y ∈ targetSet) (u : X) :
     norm2 (proj outerSet u) ^ 2 + norm2 (proj innerSet u) ^ 2 ≤ norm2 u ^ 2 + norm2 (proj targetSet u) ^ 2 := by
   have four := dist_proj_sq_le (h₁.closed_convex_nonempty c₁) u (proj innerSet u)
   have controlled_approx_of_same_point := pow_le_pow_left₀ dist_nonneg (dist_proj_le (h₀.closed_convex_nonempty c₀) u (h _ (proj_mem (h₂.closed_convex_nonempty c₂) u))) 2
@@ -213,22 +213,22 @@ theorem smul_finset_box_sum (g : RenamingGroup) {σ : Type} (s : Finset σ) (u :
   | cons a l ih => simp only [List.map_cons, List.foldr_cons, smul_box2, ih]
 theorem smul_proj_eq_proj_image (g : RenamingGroup) {𝒦 : Set X} (h : ClosedConvexSet 𝒦) (u : X) : g • proj 𝒦 u = proj ((g • ·) '' 𝒦) (g • u) :=
   isometry_proj (isometry_smul X g) h u
-theorem fixed_set_closed_subcone (S : Set RenamingGroup) : TangentRealization {y : X | ∀ g ∈ S, g • y = y} ∧ IsClosed {y : X | ∀ g ∈ S, g • y = y} := by
+theorem fixed_set_closed_subcone (S : Set RenamingGroup) : IsBoxCone {y : X | ∀ g ∈ S, g • y = y} ∧ IsClosed {y : X | ∀ g ∈ S, g • y = y} := by
   refine ⟨⟨fun g _ => action_zero g, fun c x hx g hg => by rw [smul_comm, hx g hg],
     fun x hx y hy g hg => by rw [smul_box2, hx g hg, hy g hg]⟩, ?_⟩
   simp only [Set.ofPred_forall]
   exact isClosed_iInter fun g => isClosed_iInter fun _ => isClosed_eq (isometry_smul X g).continuous continuous_id
-theorem stabilizer_fixed_closed_subcone (Z : SampleDomain → Γ) : TangentRealization {y : X | Invariant2 Z y} ∧ IsClosed {y : X | Invariant2 Z y} := fixed_set_closed_subcone {g | rename2 g Z = Z}
-theorem globally_fixed_closed_subcone : TangentRealization {y : X | GloballyFixed y} ∧ IsClosed {y : X | GloballyFixed y} := by
+theorem stabilizer_fixed_closed_subcone (Z : SampleDomain → Γ) : IsBoxCone {y : X | Invariant2 Z y} ∧ IsClosed {y : X | Invariant2 Z y} := fixed_set_closed_subcone {g | rename2 g Z = Z}
+theorem globally_fixed_closed_subcone : IsBoxCone {y : X | GloballyFixed y} ∧ IsClosed {y : X | GloballyFixed y} := by
   simpa [GloballyFixed] using fixed_set_closed_subcone (X := X) Set.univ
-theorem supported_on_closed_subcone (I : Finset CoordSlot) : TangentRealization {y : X | SupportedOn I y} ∧ IsClosed {y : X | SupportedOn I y} := by
+theorem supported_on_closed_subcone (I : Finset CoordSlot) : IsBoxCone {y : X | SupportedOn I y} ∧ IsClosed {y : X | SupportedOn I y} := by
   have e : {y : X | SupportedOn I y} = {y | ∀ g ∈ {g : RenamingGroup | ∃ I', Renaming g.1 I' ∧ Disjoint I I'}, g • y = y} :=
     Set.ext fun y => ⟨fun h g ⟨I', hg, hd⟩ => h g I' hg hd, fun h g I' hg hd => h g ⟨I', hg, hd⟩⟩
   exact e ▸ fixed_set_closed_subcone _
-theorem on_closed_subcone (B : SignedDigitExpansion) : TangentRealization {y : X | B.On2 y} ∧ IsClosed {y : X | B.On2 y} := by
+theorem on_closed_subcone (B : SignedDigitExpansion) : IsBoxCone {y : X | B.On2 y} ∧ IsClosed {y : X | B.On2 y} := by
   simp only [on_iff_fixed_by_preserving_maps]
   exact fixed_set_closed_subcone {g | RenamingInvariance.FixesAndPreserves B.coord3 B.cast_val_of_dvd g}
-private theorem subgroup_fixedPoints_closed_convex (Z : SampleDomain → Γ) : ClosedConvexSet {y : X | Invariant2 Z y} := (stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2
+private theorem isClosed_fixed (Z : SampleDomain → Γ) : ClosedConvexSet {y : X | Invariant2 Z y} := (stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2
 private theorem supported_on_closed_convex (I : Finset CoordSlot) : ClosedConvexSet {y : X | SupportedOn I y} :=
   (supported_on_closed_subcone I).1.closed_convex_nonempty (supported_on_closed_subcone I).2
 private theorem norm_smul_group (g : RenamingGroup) (x : X) : norm2 (g • x) = norm2 x := by rw [norm2, norm2, ← dist_smul g x 0, action_zero]
@@ -243,7 +243,7 @@ private theorem proj_smul_of_pointwise_fixed {g : RenamingGroup} {𝒦 : Set X} 
   rw [← smul_proj_of_invariant h (fun y hy => (hg y hy).symm ▸ hy)
     (fun y hy => (inv_smul_eq_iff.2 (hg y hy).symm).symm ▸ hy), hg _ (proj_mem h u)]
 theorem smul_stabilizer_proj (g : RenamingGroup) (Z : SampleDomain → Γ) (u : X) : g • stabilizerProj Z u = stabilizerProj (rename2 g Z) (g • u) := by
-  refine (smul_proj_eq_proj_image g (subgroup_fixedPoints_closed_convex Z) u).trans (congrArg (proj · (g • u)) (Set.ext fun y => ⟨?_, fun hy => ?_⟩))
+  refine (smul_proj_eq_proj_image g (isClosed_fixed Z) u).trans (congrArg (proj · (g • u)) (Set.ext fun y => ⟨?_, fun hy => ?_⟩))
   · rintro ⟨x, hx, rfl⟩
     exact Invariant2.smul hx g
   · exact ⟨g⁻¹ • y, RenamingInvariance.rename_inv_rename g Z ▸ Invariant2.smul hy g⁻¹, smul_inv_smul g y⟩
@@ -298,18 +298,18 @@ private theorem support_proj_union_eq_of_disjoint {I I₁ I₂ : Finset CoordSlo
   have := set ∅
   rw [Finset.union_empty, Finset.empty_sdiff] at this
   rw [supportProj, supportProj, set, this, RenamingInvariance.proj_fixedOutside_eq_empty action_zero bounded_images_form_sublattice hu off]
-private theorem DisjointSupportSwaps.pairwise_first_rows_independent {I I₁ σ J} (h : DisjointSupportSwaps I I₁ σ J) {u : X} (hu : SupportedOn (I ∪ I₁) u) :
-    RenamingInvariance.DisjointSupport (fun i => σ i • u) (supportProj I u) := fun N i => by
+private theorem DisjointSupportSwaps.smul_equiv {I I₁ σ J} (h : DisjointSupportSwaps I I₁ σ J) {u : X} (hu : SupportedOn (I ∪ I₁) u) :
+    RenamingInvariance.IsAdmissible4 (fun i => σ i • u) (supportProj I u) := fun N i => by
   have remove_basic_tensor := fun j => Finset.disjoint_union_right.1 (h.remove_basic_tensor j)
   have off : ∀ j, Disjoint I (I₁ ∪ J j) := fun j => Finset.disjoint_union_right.2 ⟨h.disjoint2, (remove_basic_tensor j).1.symm⟩
   have hSupported : ∀ j, SupportedOn (I ∪ J j) (σ j • u) := fun j => hu.swapSupport (h.swapSupport j) (off j)
-  let combined_hypotheses := ((Finset.range (N + 1)).erase i).biUnion J
-  refine ⟨_, supported_on_closed_convex (I ∪ combined_hypotheses), (supported_on_closed_subcone _).1.smul, fun j hj hji => (hSupported j).mono
+  let jUnion := ((Finset.range (N + 1)).erase i).biUnion J
+  refine ⟨_, supported_on_closed_convex (I ∪ jUnion), (supported_on_closed_subcone _).1.smul, fun j hj hji => (hSupported j).mono
     (Finset.union_subset_union le_rfl (Finset.subset_biUnion_of_mem J (by simp [hji, hj]))), ?_⟩
   refine (support_proj_union_eq_of_disjoint (hSupported i) (Finset.disjoint_union_right.2 ⟨(remove_basic_tensor i).1, ?_⟩)).trans
     (support_proj_smul_of_disjoint (h.swapSupport i).renaming.1 (off i) u)
   exact (Finset.disjoint_biUnion_right _ _ _).2 fun j hj => h.hDisjoint7 (Finset.ne_of_mem_erase hj).symm
-private theorem dist_box_average_sq_le_of_disjoint {x : ℕ → X} {p : X} {r : ℝ} (h : RenamingInvariance.DisjointSupport x p) (hr : ∀ i, norm2 (x i) ≤ r) {N : ℕ}
+private theorem dist_box_average_sq_le_of_disjoint {x : ℕ → X} {p : X} {r : ℝ} (h : RenamingInvariance.IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) {N : ℕ}
     (hN : 0 < N) : dist (boxAverage x N) p ^ 2 ≤ r ^ 2 / N := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
   rw [box_average_succ_eq_inductive_mean, Nat.cast_succ]
@@ -317,16 +317,16 @@ private theorem dist_box_average_sq_le_of_disjoint {x : ℕ → X} {p : X} {r : 
 theorem support_proj_eq_stabilizer_proj {I I₁ : Finset CoordSlot} (hd : Disjoint I I₁) {Z : SampleDomain → Γ} {Z₁ : SampleDomain → Δ}
     (hDataZ : DependsOn Z (I : Set CoordSlot)) (hFirst2 : DependsOn Z₁ (I₁ : Set CoordSlot)) {u : X} (hu : Invariant2 (pair2 Z Z₁) u) :
     supportProj I u = stabilizerProj Z u := by
-  refine (proj_eq_of_subset_of_proj_mem (subgroup_fixedPoints_closed_convex Z) (supported_on_closed_convex I) (fun _ hy => Invariant2.supported_on_of_depends_on hy hDataZ) fun g hg => ?_).symm
+  refine (proj_eq_of_subset_of_proj_mem (isClosed_fixed Z) (supported_on_closed_convex I) (fun _ hy => Invariant2.supported_on_of_depends_on hy hDataZ) fun g hg => ?_).symm
   obtain ⟨J, hIndexJ⟩ := g.2
   obtain ⟨σ, I₁', remove_basic_tensor, hσ⟩ := exists_involutive_swap_disjoint I₁ (I ∪ J)
   simp only [Finset.disjoint_union_right] at remove_basic_tensor
   have off : Disjoint I (I₁ ∪ I₁') := Finset.disjoint_union_right.2 ⟨hd, remove_basic_tensor.2.1.symm⟩
-  have maskedPushforward : DependsOn (rename2 σ Z₁) (I₁' : Set CoordSlot) := by
+  have hDependsOn : DependsOn (rename2 σ Z₁) (I₁' : Set CoordSlot) := by
     simpa using hσ.depends_on_rename (Finset.disjoint_empty_left _) (Z := Z₁) (by simpa using hFirst2)
   have fixed : g • σ • u = σ • u := hu.smul σ g (by
     rw [RenamingInvariance.rename_pair σ Z, RenamingInvariance.rename_pair g (rename2 σ Z), Renaming.rename_eq_of_disjoint hσ.renaming.1 off.symm hDataZ, hg,
-      Renaming.rename_eq_of_disjoint hIndexJ remove_basic_tensor.2.2.symm maskedPushforward])
+      Renaming.rename_eq_of_disjoint hIndexJ remove_basic_tensor.2.2.symm hDependsOn])
   have hSupported : SupportedOn (I ∪ I₁') (σ • u) := (hu.supported_on_of_depends_on (RenamingInvariance.pair_dependsOn_support hDataZ hFirst2)).swapSupport hσ off
   have e : supportProj I u = supportProj (I ∪ J) (σ • u) := by
     rw [support_proj_union_eq_of_disjoint hSupported (Finset.disjoint_union_right.2 remove_basic_tensor.2), support_proj_smul_of_disjoint hσ.renaming.1 off]
@@ -339,12 +339,12 @@ theorem stabilizer_proj_eq_of_cond_indep {Z : SampleDomain → Γ} {Z' : SampleD
     (hu : Invariant2 Z' u) : stabilizerProj Z u = stabilizerProj E u := by
   obtain ⟨I, hI⟩ := h.1
   obtain ⟨g, I₁, hd, keep, fn⟩ := h.exists_renaming_of_fiberCount_eq hE hI
-  have hDependsSingleton : Invariant2 (pair2 E (restrictTo I₁)) (g • u) := (hu.smul g).mono fn
-  have hLowBound : Invariant2 (pair2 Z (restrictTo I₁)) (g • u) :=
-    hDependsSingleton.mono fun _ _ e => Prod.ext (hE _ _ (congrArg Prod.fst e :)) (congrArg Prod.snd e :)
+  have hFixedE : Invariant2 (pair2 E (restrictTo I₁)) (g • u) := (hu.smul g).mono fn
+  have hFixedZ : Invariant2 (pair2 Z (restrictTo I₁)) (g • u) :=
+    hFixedE.mono fun _ _ e => Prod.ext (hE _ _ (congrArg Prod.fst e :)) (congrArg Prod.snd e :)
   refine smul_left_cancel g ?_
-  rw [smul_stabilizer_proj, smul_stabilizer_proj, keep, RenamingInvariance.rename_eq_of_determinedBy hE keep, ← support_proj_eq_stabilizer_proj hd hI (RenamingInvariance.restrict_dependsOn I₁) hLowBound,
-    support_proj_eq_stabilizer_proj hd (RenamingInvariance.dependsOn_of_determinedBy hE hI) (RenamingInvariance.restrict_dependsOn I₁) hDependsSingleton]
+  rw [smul_stabilizer_proj, smul_stabilizer_proj, keep, RenamingInvariance.rename_eq_of_determinedBy hE keep, ← support_proj_eq_stabilizer_proj hd hI (RenamingInvariance.restrict_dependsOn I₁) hFixedZ,
+    support_proj_eq_stabilizer_proj hd (RenamingInvariance.dependsOn_of_determinedBy hE hI) (RenamingInvariance.restrict_dependsOn I₁) hFixedE]
 theorem stabilizer_proj_eq_fixed_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') {u : X} (hu : Invariant2 Z' u) : stabilizerProj Z u = fixedProj u :=
   (stabilizer_proj_eq_of_cond_indep (RenamingInvariance.condIndep_unit_of_indep h) (fun _ _ _ => rfl) hu).trans (stabilizer_proj_const () u)
 theorem restricted_stabilizer_proj_eq {I I₀ : Finset CoordSlot} (hd : Disjoint I I₀) {Z : SampleDomain → Γ} (hDataZ : DependsOn Z (I : Set CoordSlot)) {u : X}
@@ -362,24 +362,24 @@ theorem stabilizer_proj_supported_on {I : Finset CoordSlot} {Z : SampleDomain �
     SupportedOn I (stabilizerProj Z u) := (subcone_projection_estimates (stabilizer_fixed_closed_subcone Z).1 (stabilizer_fixed_closed_subcone Z).2 u).1.supported_on_of_depends_on hDataZ
 theorem dist_swap_average_sq_le {I I₁ σ J} (h : DisjointSupportSwaps I I₁ σ J) {u : X} (hu : SupportedOn (I ∪ I₁) u) {N : ℕ} (hN : 0 < N) :
     dist (boxAverage (fun i => σ i • u) N) (supportProj I u) ^ 2 ≤ norm2 u ^ 2 / N :=
-  dist_box_average_sq_le_of_disjoint (h.pairwise_first_rows_independent hu) (fun i => (norm_smul_group (σ i) u).le) hN
-structure IndependentCopiesOver (Z : SampleDomain → Γ) (shifted : ℕ → SampleDomain → Δ) (g : ℕ → RenamingGroup) : Prop where
+  dist_box_average_sq_le_of_disjoint (h.smul_equiv hu) (fun i => (norm_smul_group (σ i) u).le) hN
+structure IndependentCopiesOver (Z : SampleDomain → Γ) (weightedWittMinor : ℕ → SampleDomain → Δ) (g : ℕ → RenamingGroup) : Prop where
   keep : ∀ i, rename2 (g i) Z = Z
-  move : ∀ i, rename2 (g i) (shifted 0) = shifted i
-  ind : ∀ i, Indep (shifted i) (pair2 Z fun ω (l : Fin i) => shifted l ω)
-theorem independent_copy_average_limits {Z : SampleDomain → Γ} {shifted : ℕ → SampleDomain → Δ} {g} (h : IndependentCopiesOver Z shifted g) {u : X} (hu : Invariant2 (pair2 Z (shifted 0)) u) :
+  move : ∀ i, rename2 (g i) (weightedWittMinor 0) = weightedWittMinor i
+  ind : ∀ i, Indep (weightedWittMinor i) (pair2 Z fun ω (l : Fin i) => weightedWittMinor l ω)
+theorem independent_copy_average_limits {Z : SampleDomain → Γ} {weightedWittMinor : ℕ → SampleDomain → Δ} {g} (h : IndependentCopiesOver Z weightedWittMinor g) {u : X} (hu : Invariant2 (pair2 Z (weightedWittMinor 0)) u) :
     (∀ N : ℕ, 0 < N → dist (boxAverage (fun i => g i • u) N) (stabilizerProj Z u) ^ 2 ≤ norm2 u ^ 2 / N) ∧
     Tendsto (transferMap fun i => g i • u) atTop (𝓝 (stabilizerProj Z u)) := by
-  have pairwise_first_rows_independent : RenamingInvariance.DisjointSupport (fun i => g i • u) (stabilizerProj Z u) := fun N i => by
-    have fix : ∀ j, Invariant2 (pair2 Z (shifted j)) (g j • u) := fun j => by
+  have smul_equiv : RenamingInvariance.IsAdmissible4 (fun i => g i • u) (stabilizerProj Z u) := fun N i => by
+    have fix : ∀ j, Invariant2 (pair2 Z (weightedWittMinor j)) (g j • u) := fun j => by
       simpa only [RenamingInvariance.rename_pair, h.keep, h.move] using hu.smul (g j)
-    have fn : determinedBy Z (RenamingInvariance.outsideOutputs Z shifted i (N + 1)) := fun _ _ e => congrArg Prod.fst e
-    refine ⟨_, subgroup_fixedPoints_closed_convex (RenamingInvariance.outsideOutputs Z shifted i (N + 1)), (stabilizer_fixed_closed_subcone _).1.smul,
+    have fn : determinedBy Z (RenamingInvariance.outsideOutputs Z weightedWittMinor i (N + 1)) := fun _ _ e => congrArg Prod.fst e
+    refine ⟨_, isClosed_fixed (RenamingInvariance.outsideOutputs Z weightedWittMinor i (N + 1)), (stabilizer_fixed_closed_subcone _).1.smul,
       fun j hj hji => (fix j).mono (RenamingInvariance.pair_determinedBy_outsideOutputs (Nat.lt_succ_of_le hj) hji), ?_⟩
     refine (stabilizer_proj_eq_of_cond_indep (RenamingInvariance.condIndep_pair_of_indep_determinedBy (RenamingInvariance.indep_outsideOutputs h.ind i (N + 1)) fn) fn (fix i)).trans ?_
-    exact proj_smul_of_pointwise_fixed (subgroup_fixedPoints_closed_convex Z) (fun _ hy => hy _ (h.keep i)) u
-  exact ⟨fun N hN => dist_box_average_sq_le_of_disjoint pairwise_first_rows_independent (fun i => (norm_smul_group (g i) u).le) hN,
-    pairwise_first_rows_independent.tendsto_uniform_barycenter fun i => (norm_smul_group (g i) u).le⟩
+    exact proj_smul_of_pointwise_fixed (isClosed_fixed Z) (fun _ hy => hy _ (h.keep i)) u
+  exact ⟨fun N hN => dist_box_average_sq_le_of_disjoint smul_equiv (fun i => (norm_smul_group (g i) u).le) hN,
+    smul_equiv.tendsto_uniform_barycenter fun i => (norm_smul_group (g i) u).le⟩
 theorem mean_sq_subgroup_average_error_le (S : Subgroup RenamingGroup) [Fintype S] (u : X) {N : ℕ} (hN : 0 < N) :
     (∑ g : Fin N → S, dist (boxAverage (fun i => if h : i < N then (g ⟨i, h⟩).1 • u else u) N)
       (proj {y : X | ∀ s ∈ S, s • y = y} u) ^ 2) / (Fintype.card S : ℝ) ^ N ≤ norm2 u ^ 2 / N := by
@@ -401,7 +401,7 @@ theorem finite_stabilizer_proj_approx {Z : SampleDomain → Γ} (hDataZ : Loc Z)
     simpa only [Set.mem_ofPred_eq, and_imp] using cone.1.closed_convex_nonempty cone.2
   have e : ⋂ I : Finset CoordSlot, {y : X | ∀ g : RenamingGroup, rename2 g Z = Z → Renaming g.1 I → g • y = y} = {y | Invariant2 Z y} :=
     Set.ext fun y => Set.mem_iInter.trans ⟨fun h g hg => g.2.elim fun I hI => h I g hg hI, fun h _ g hg _ => h g hg⟩
-  have lim := tendsto_proj_iInter cc (fun _ _ hI _ hy g hg hr => hy g hg (hr.mono hI)) (e ▸ (subgroup_fixedPoints_closed_convex Z).ne) u
+  have lim := tendsto_proj_iInter cc (fun _ _ hI _ hy g hg hr => hy g hg (hr.mono hI)) (e ▸ (isClosed_fixed Z).ne) u
   rw [e] at lim
   obtain ⟨I, hI⟩ := eventually_atTop.1 (Metric.tendsto_nhds.1 lim ε hε)
   exact ⟨I ∪ I₀, Finset.subset_union_right, fun I' hI' => (hI I' (Finset.subset_union_left.trans hI')).le⟩

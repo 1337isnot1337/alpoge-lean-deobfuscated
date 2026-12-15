@@ -64,7 +64,7 @@ theorem ev_zero (Q : CoordPolynomial A dep) : ev A dep (0 : CoordinateFamily p �
   have h0 : CoordinateFamily.map (Algebra.ofId A S : A →+* S) (0 : CoordinateFamily p ι A) = 0 := by
     funext l
     exact map_zero _
-  rw [h0, eval_zero_length_eq_bot] at h
+  rw [h0, ev_zero_eq_constant_coeff] at h
   exact h.symm
 
 theorem D_eq_C_mul_of_exponential {T : CoordPolynomial A dep}

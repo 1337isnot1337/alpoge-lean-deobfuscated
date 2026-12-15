@@ -18,7 +18,7 @@ noncomputable section
 namespace AuxiliaryTheory.GaussianLimits
 open MetricCone
 
-private theorem integrable_mul_comp (d : ℝ) : Integrable (fun z => d * z) (gaussianReal 0 1) :=
+private theorem integrable_const_mul_gaussian2 (d : ℝ) : Integrable (fun z => d * z) (gaussianReal 0 1) :=
   (memLp_id_gaussianReal 1).integrable le_rfl |>.const_mul d
 
 private theorem integral_neg_pos_part_eq_hinge (d ϑ : ℝ) : ∫ z, max (-(d * z) - ϑ) 0 ∂gaussianReal 0 1 = gaussianHinge d ϑ := by
@@ -30,12 +30,12 @@ private theorem integral_neg_pos_part_eq_hinge (d ϑ : ℝ) : ∫ z, max (-(d * 
 theorem integral_hinge_eq_sq (d : ℝ) :
     2 * ∫ ϑ in Ioi (0 : ℝ), (gaussianHinge d ϑ + gaussianHinge d ϑ) = d ^ 2 := by
   have anti : Antitone (gaussianHinge d) := fun ϑ thetaTwo h =>
-    integral_mono (PositivePartMoments.integrable_pos_part_sub (integrable_mul_comp d) _) (PositivePartMoments.integrable_pos_part_sub (integrable_mul_comp d) _)
+    integral_mono (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _) (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _)
       fun z => max_le_max_right 0 (sub_le_sub_left h _)
   have int := integrableOn_of_le_gaussianHinge anti (gaussianHinge_nonneg d) fun _ => le_rfl
   have second : ∫ t : ℝ, t ^ 2 ∂gaussianReal 0 1 = 1 := by
     simpa [variance_eq_integral measurable_id'.aemeasurable] using variance_fun_id_gaussianReal (μ := 0) (v := 1)
-  have sq := (PositivePartMoments.integral_sq_eq_twice_pos_parts (by fun_prop) (integrable_mul_comp d)
+  have sq := (PositivePartMoments.integral_sq_eq_twice_pos_parts (by fun_prop) (integrable_const_mul_gaussian2 d)
     (by simp only [integral_neg_pos_part_eq_hinge]; exact int.add int)).2
   simp only [integral_neg_pos_part_eq_hinge, mul_pow, integral_const_mul, second, mul_one] at sq
   exact sq.symm
@@ -51,8 +51,8 @@ theorem integral_joint_eq_pos_part (y : Filtration2 L) (ϑ : ℝ) :
 
 theorem eq_gaussian_of_hinge {y : Filtration2 L} {d : ℝ} (h : ∀ ϑ, ∫ a, max (a - ϑ) 0 ∂y.extendedGroupLaw = gaussianHinge d ϑ) :
     y.extendedGroupLaw = (gaussianReal 0 1).map fun z => d * z := by
-  refine PositivePartMoments.measure_eq_of_positivePart_integrals_eq ((Filtration2.memLp_two_weighted_sum y).integrable one_le_two)
-    ((integrable_map_measure (by fun_prop) (by fun_prop)).2 (integrable_mul_comp d)) fun ϑ => ?_
+  refine PositivePartMoments.measure_eq_of_positivePart_integrals_eq ((Filtration2.memLp_two_id2 y).integrable one_le_two)
+    ((integrable_map_measure (by fun_prop) (by fun_prop)).2 (integrable_const_mul_gaussian2 d)) fun ϑ => ?_
   rw [h, integral_map (by fun_prop) (by fun_prop), gaussianHinge]
 
 theorem gaussian_map_Ici_eq (d b : ℝ) : ((gaussianReal 0 1).map fun z => d * z).real (Ici b) = scaledGaussianTail d b :=

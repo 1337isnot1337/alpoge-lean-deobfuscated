@@ -33,26 +33,26 @@ lemma norm_mul_le_pow_add {D a b : ℕ} {u v : LaurentPoly} (hu : norm2 D u ≤ 
   exact norm_mul_le2.trans (mul_le_mul hu hWitness (normOf_nonneg _ _) (by positivity))
 
 lemma norm_mul_sign_le_pow_two {D a : ℕ} {u v : LaurentPoly} (hu : norm2 D u ≤ 2 ^ a) (hWitness : IsSign v) : norm2 D (u * v) ≤ 2 ^ a :=
-  norm_mul_le_pow_add (b := 0) hu (by simpa using hWitness.norm_le_of_boundedBy)
+  norm_mul_le_pow_add (b := 0) hu (by simpa using hWitness.norm_from_zero_le)
 
 lemma norm_pow_two_mono {D a b : ℕ} {u : LaurentPoly} (hu : norm2 D u ≤ 2 ^ a) (h : a ≤ b) : norm2 D u ≤ 2 ^ b :=
   hu.trans (pow_le_pow_right₀ one_le_two h)
 
 lemma norm_sign_le_pow_two {D a : ℕ} {u : LaurentPoly} (hu : IsSign u) : norm2 D u ≤ 2 ^ a :=
-  hu.norm_le_of_boundedBy.trans (one_le_pow₀ one_le_two)
+  hu.norm_from_zero_le.trans (one_le_pow₀ one_le_two)
 
-def extensionSup (h : ℕ) : LaurentPoly := monomialOf (Finsupp.single 0 (h : ℤ))
+def zeroVarMonomial (h : ℕ) : LaurentPoly := monomialOf (Finsupp.single 0 (h : ℤ))
 
-lemma vars_in_range_zero_monomial (h : ℕ) : VarsInRange 0 1 (extensionSup h) := supportedIn_monomial fun j hj => by
+lemma vars_in_range_zero_monomial (h : ℕ) : VarsInRange 0 1 (zeroVarMonomial h) := supportedIn_monomial fun j hj => by
   have := Finsupp.support_single_subset hj
   simp only [mem_singleton] at this
   omega
 
-lemma norm_zero_monomial_le {D : ℕ} (hD : 0 < D) (h : ℕ) : norm2 D (extensionSup h) ≤ 2 ^ (h / D + 1) := by
-  have e : residueCount (Finsupp.single 0 (h : ℤ)) = h := by
-    rw [residueCount, Finsupp.sum_single_index rfl, Int.natAbs_natCast]
+lemma norm_zero_monomial_le {D : ℕ} (hD : 0 < D) (h : ℕ) : norm2 D (zeroVarMonomial h) ≤ 2 ^ (h / D + 1) := by
+  have e : exponentWeight (Finsupp.single 0 (h : ℤ)) = h := by
+    rw [exponentWeight, Finsupp.sum_single_index rfl, Int.natAbs_natCast]
   have hD' : (0 : ℝ) < D := by exact_mod_cast hD
-  rw [extensionSup, norm_monomial, e, ← Real.rpow_natCast]
+  rw [zeroVarMonomial, norm_monomial, e, ← Real.rpow_natCast]
   refine Real.rpow_le_rpow_of_exponent_le one_le_two ((div_le_iff₀ hD').2 ?_)
   exact_mod_cast (mul_comm D _ ▸ Nat.lt_mul_div_succ h hD).le
 
@@ -68,14 +68,14 @@ lemma vars_in_range_line_family {i : ℕ} (e1 : ∀ γ x s, VarsInRange 0 i (Ll 
     (e3 : ∀ j z a b, VarsInRange 0 i (squareSlot j z a b)) (xl : pointMap) (xr : Col) : VarsInRange 0 i (joinedRays e Ll Lr squareSlot xl xr) :=
   VarsInRange.sum2 fun _ _ => VarsInRange.sum2 fun _ _ => ((e1 _ _ _).mul (e2 _ _ _)).mul (VarsInRange.abelianProd fun _ _ => e3 _ _ _ _)
 
-lemma norm_line_family_le {D m g : ℕ} (n1 : ∀ γ x s, norm2 D (Ll γ x s) ≤ 2 ^ m) (hFirstBound4 : ∀ γ x s, norm2 D (Lr γ x s) ≤ 2 ^ m)
+lemma norm_line_family_le {D m g : ℕ} (n1 : ∀ γ x s, norm2 D (Ll γ x s) ≤ 2 ^ m) (degreeBound4 : ∀ γ x s, norm2 D (Lr γ x s) ≤ 2 ^ m)
     (sampleDegrees : ∀ j z a b, norm2 D (squareSlot j z a b) ≤ 2 ^ m) (hΓ : card Γ ≤ 2 ^ g) (hS : card CellAssignment ≤ 2 ^ g) (xl : pointMap) (xr : Col) :
     norm2 D (joinedRays e Ll Lr squareSlot xl xr) ≤ 2 ^ ((B + 2) * (g + m)) := by
   have hs : card (Fin (B + 1) → CellAssignment) ≤ 2 ^ (g * (B + 1)) := by
     rw [pow_mul]
     simpa using Nat.pow_le_pow_left hS (B + 1)
   refine norm_pow_two_mono (norm_sum_le_pow_two hΓ fun γ => norm_sum_le_pow_two hs fun sg =>
-    norm_mul_le_pow_add (norm_mul_le_pow_add (n1 ..) (hFirstBound4 ..)) (norm_prod_le_pow_two fun c => sampleDegrees ..)) (le_of_eq ?_)
+    norm_mul_le_pow_add (norm_mul_le_pow_add (n1 ..) (degreeBound4 ..)) (norm_prod_le_pow_two fun c => sampleDegrees ..)) (le_of_eq ?_)
   rw [Fintype.card_fin]
   ring
 end line
@@ -107,8 +107,8 @@ lemma rho_mono (Frame2 : Frame) (h : ℕ) {i j : ℕ} (hij : i ≤ j) : Frame2.�
   exact le_add_of_nonneg_left (by positivity)
 
 lemma combine_half_identity_approximations {X : Type} [Fintype X] {s h k₀ k₁ k₂ r : ℕ} {ρ₁ ρ₂ : ℝ} {A₁ A₂ A₃ A₄ : X → X → ℚ}
-    (h₀ : ∀ x y, IsNearInteger (2 * k₀ / 2 ^ s) (indicator2 (x = y) / 2 + A₄ x y) (A₁ x y)) (h₁ : ControlledApprox s h k₁ ρ₁ A₁ A₂)
-    (h₂ : ∀ x y, IsNearInteger (1 / 2 ^ s) (A₂ x y) (A₃ x y)) (h₃ : ControlledApprox s h k₂ ρ₂ A₃ A₄) (hr : k₀ + k₁ + 1 + k₂ ≤ r) :
+    (h₀ : ∀ x y, IsNearInteger (2 * k₀ / 2 ^ s) (indicator2 (x = y) / 2 + A₄ x y) (A₁ x y)) (h₁ : IsCompatible2 s h k₁ ρ₁ A₁ A₂)
+    (h₂ : ∀ x y, IsNearInteger (1 / 2 ^ s) (A₂ x y) (A₃ x y)) (h₃ : IsCompatible2 s h k₂ ρ₂ A₃ A₄) (hr : k₀ + k₁ + 1 + k₂ ≤ r) :
     ∃ A : Matrix X X ℚ, (A.rank : ℝ) ≤ ρ₁ + ρ₂ ∧ (∀ x y, |A x y| ≤ 2 ^ (h + 1 + r)) ∧
       ∀ x y, IsNearInteger (2 * r / 2 ^ s) (indicator2 (x = y) / 2) (A x y) := by
   obtain ⟨D₁, r₁, a₁, c₁⟩ := h₁

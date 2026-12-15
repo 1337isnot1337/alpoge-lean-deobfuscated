@@ -29,17 +29,17 @@ private theorem abs_sub_add_le_sum_norm {I I' : Finset CoordSlot} (hd : Disjoint
     (ha : ∀ i, (a i).Adapted2 I) (hb : ∀ i, (b i).Adapted2 I') :
     |f ⟨v, fun i => (a i).add (b i), β⟩ - f ⟨v, a, β⟩| ≤ ∑ i, (b i).norm := by
   have plus : ∀ i, (a i).IsAdapted2 := fun i => ⟨I, ha i⟩
-  have hAddAdapted : ∀ i, ((a i).add (b i)).IsAdapted2 := fun i => ⟨_, (ha i).add (hb i) hd⟩
+  have hAddProp : ∀ i, ((a i).add (b i)).IsAdapted2 := fun i => ⟨_, (ha i).add (hb i) hd⟩
   have dist_eq : ∀ i, dist (P.F (a i)) (P.F ((a i).add (b i))) = (b i).norm := fun i => by
     rw [P.add I I' _ _ (ha i) (hb i) hd, dist_self_box, (P.rep.state_comparison_of_same_subset finite_support_chain_closure P.model ⟨I', hb i⟩).2]
   refine abs_sub_le_iff.2 ⟨?_, ?_⟩
-  · refine (hf.scheme_sub_le_sum_pair finite_support_chain_closure P.model ⟨v, fun i => (a i).add (b i), β⟩ a ⟨hAddAdapted, hWitness⟩ plus).trans
+  · refine (hf.scheme_sub_le_sum_pair finite_support_chain_closure P.model ⟨v, fun i => (a i).add (b i), β⟩ a ⟨hAddProp, hWitness⟩ plus).trans
       (Finset.sum_le_sum fun i _ => ?_)
     rw [← dist_eq, dist_comm]
-    exact P.rep.tower_zero_bounds finite_support_chain_closure P.model (hAddAdapted i) (plus i)
-  · refine (hf.scheme_sub_le_sum_pair finite_support_chain_closure P.model ⟨v, a, β⟩ _ ⟨plus, hWitness⟩ hAddAdapted).trans (Finset.sum_le_sum fun i _ => ?_)
+    exact P.rep.tower_zero_bounds finite_support_chain_closure P.model (hAddProp i) (plus i)
+  · refine (hf.scheme_sub_le_sum_pair finite_support_chain_closure P.model ⟨v, a, β⟩ _ ⟨plus, hWitness⟩ hAddProp).trans (Finset.sum_le_sum fun i _ => ?_)
     rw [← dist_eq]
-    exact P.rep.tower_zero_bounds finite_support_chain_closure P.model (plus i) (hAddAdapted i)
+    exact P.rep.tower_zero_bounds finite_support_chain_closure P.model (plus i) (hAddProp i)
 
 private theorem abs_sub_weightedCopies_le {m : ℕ} {I : Fin m → Finset CoordSlot} {A A' : Type} [DecidableEq A] [DecidableEq A']
     (𝓕 : WeightedCopyFamily I A) (𝓖 : WeightedCopyFamily I A') {t : Finset A} (ht : t ⊆ 𝓕.s) {e : A → A'} (inj : Function.Injective e)
@@ -48,23 +48,23 @@ private theorem abs_sub_weightedCopies_le {m : ℕ} {I : Fin m → Finset CoordS
     (total : ∀ i, (𝓕.weightedCopies 𝓕.s (x i)).norm = (𝓖.weightedCopies 𝓖.s (x i)).norm) :
     |f ⟨v, fun i => 𝓕.weightedCopies 𝓕.s (x i), β⟩ - f ⟨v, fun i => 𝓖.weightedCopies 𝓖.s (x i), β⟩| ≤
       2 * ∑ i, (𝓕.weightedCopies (𝓕.s \ t) (x i)).norm := by
-  obtain ⟨g, reindex2, hg⟩ := 𝓕.exists_renaming_of_perm 𝓖 ht inj mem hj hw
+  obtain ⟨g, hGSpec, hg⟩ := 𝓕.exists_renaming_of_perm 𝓖 ht inj mem hj hw
   have on := fun i => 𝓕.supported_weighted_copies (hx i) ht
-  have hGenerated := fun i => 𝓖.supported_weighted_copies (hx i) mem
+  have hSupportedOn := fun i => 𝓖.supported_weighted_copies (hx i) mem
   have off := fun i => 𝓕.supported_weighted_copies (hx i) (Finset.sdiff_subset (t := t))
-  have hSupport2 := fun i => 𝓖.supported_weighted_copies (hx i) (Finset.sdiff_subset (t := t.image e))
+  have hSupportedOffImage := fun i => 𝓖.supported_weighted_copies (hx i) (Finset.sdiff_subset (t := t.image e))
   have matched : f ⟨v, fun i => 𝓖.weightedCopies (t.image e) (x i), β⟩ = f ⟨v, fun i => 𝓕.weightedCopies t (x i), β⟩ := by
     simpa only [Scheme2.mapPaths, fun i => hg (x i) (hx i)] using
-      hf.additionLawsExistIff.move ⟨v, fun i => 𝓕.weightedCopies t (x i), β⟩ g ⟨fun i => ⟨_, on i⟩, hWitness⟩ reindex2
+      hf.additionLawsExistIff.move ⟨v, fun i => 𝓕.weightedCopies t (x i), β⟩ g ⟨fun i => ⟨_, on i⟩, hWitness⟩ hGSpec
   have combined_hypotheses : ∀ i, (𝓖.weightedCopies (𝓖.s \ t.image e) (x i)).norm = (𝓕.weightedCopies (𝓕.s \ t) (x i)).norm := fun i => by
     have sq := congrArg (· ^ 2) (total i)
     simp only [𝓕.weighted_copies_split ht, 𝓖.weighted_copies_split mem] at sq
     rw [PartitionPath.norm_sq_add_of_disjoint (on i) (off i) (𝓕.disjoint_supports_sdiff ht),
-      PartitionPath.norm_sq_add_of_disjoint (hGenerated i) (hSupport2 i) (𝓖.disjoint_supports_sdiff mem), ← hg (x i) (hx i),
-      PartitionPath.IsAdapted2.norm_move ⟨_, on i⟩ reindex2, add_right_inj] at sq
+      PartitionPath.norm_sq_add_of_disjoint (hSupportedOn i) (hSupportedOffImage i) (𝓖.disjoint_supports_sdiff mem), ← hg (x i) (hx i),
+      PartitionPath.IsAdapted2.norm_move ⟨_, on i⟩ hGSpec, add_right_inj] at sq
     exact (sq_eq_sq₀ (PartitionPath.norm_nonneg2 _) (PartitionPath.norm_nonneg2 _)).1 sq.symm
   have left := abs_sub_add_le_sum_norm P hf hWitness β (𝓕.disjoint_supports_sdiff ht) on off
-  have right := abs_sub_add_le_sum_norm P hf hWitness β (𝓖.disjoint_supports_sdiff mem) hGenerated hSupport2
+  have right := abs_sub_add_le_sum_norm P hf hWitness β (𝓖.disjoint_supports_sdiff mem) hSupportedOn hSupportedOffImage
   simp only [← 𝓕.weighted_copies_split ht, ← 𝓖.weighted_copies_split mem, matched, combined_hypotheses] at left right
   rw [abs_sub_comm] at right
   linarith [abs_sub_le (f ⟨v, fun i => 𝓕.weightedCopies 𝓕.s (x i), β⟩) (f ⟨v, fun i => 𝓕.weightedCopies t (x i), β⟩)
@@ -123,9 +123,9 @@ private theorem power_invariant_of_tendsto (P : LimitConstruction) {f f' : Funct
   have small : ∀ δ : ℝ, 0 < δ → _ ≤ δ * (2 * ∑ i, √(∑ j, (x i j).norm ^ 2)) := fun δ hδ =>
     le_of_tendsto diff <| ((eventually_all.2 fun j => eventually_exists_copy_embedding (c.pos j) (pow_pos hδ 2)).filter_mono hl).mono
       fun _ h => abs_sub_weightedCopies_pow_le P hf hWitness β c hδ.le h hx
-  have hTendstoZero : Tendsto (fun δ : ℝ => δ * (2 * ∑ i, √(∑ j, (x i j).norm ^ 2))) (𝓝[>] 0) (𝓝 0) := by
+  have hScaledSumTendsto : Tendsto (fun δ : ℝ => δ * (2 * ∑ i, √(∑ j, (x i j).norm ^ 2))) (𝓝[>] 0) (𝓝 0) := by
     simpa only [zero_mul, id] using (tendsto_id.mono_left nhdsWithin_le_nhds).mul_const (a := (0 : ℝ)) _
-  exact sub_eq_zero.1 (abs_nonpos_iff.1 (ge_of_tendsto hTendstoZero (eventually_mem_nhdsWithin.mono small)))
+  exact sub_eq_zero.1 (abs_nonpos_iff.1 (ge_of_tendsto hScaledSumTendsto (eventually_mem_nhdsWithin.mono small)))
 
 theorem exists_transform_power_invariant : ∃ W : ℕ → SystemTransform, SystemTransform.VanishingWeights W ∧ ∀ (P : LimitConstruction) (𝒰 : Ultrafilter ℕ) J Δ,
     (𝒰 : Filter ℕ) ≤ atTop → P.SchemeValuesConverge W 𝒰 J Δ → RespectsPathPowers J ∧ ∀ ℓ, ℓ.Prime → RespectsPathPowers (Δ ℓ) :=

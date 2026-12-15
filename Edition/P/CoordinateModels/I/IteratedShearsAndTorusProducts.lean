@@ -53,20 +53,20 @@ theorem homogeneous_scaled_basisLine {a : ℕ} {v : LevelVector p m} (hWitness :
   exact le_antisymm (le_iSup_of_le 0 (le_inf le_rfl h)) (iSup_le fun _ => inf_le_left)
 
 theorem packed_stages_of_cases {L : Type*} [CompleteValuedLattice L] {q : ℕ} {x y : ℕ → ι → Filtration2 L} (P : ι → Prop)
-    (h : PackedStages q (fun D (i : {i // P i}) => x D i) fun D i => y D i)
-    (h' : PackedStages q (fun D (i : {i // ¬ P i}) => x D i) fun D i => y D i) : PackedStages q x y := by
-  refine PackedStages.of_predicate_reindex P fun j => ?_
+    (h : UniformGeometricApprox q (fun D (i : {i // P i}) => x D i) fun D i => y D i)
+    (h' : UniformGeometricApprox q (fun D (i : {i // ¬ P i}) => x D i) fun D i => y D i) : UniformGeometricApprox q x y := by
+  refine UniformGeometricApprox.of_finite_fibers2 P fun j => ?_
   by_cases hj : j
   · exact h.comp fun _ (i : {i // P i = j}) => ⟨i.1, i.2.mpr hj⟩
   · exact h'.comp fun _ (i : {i // P i = j}) => ⟨i.1, fun hi => hj (i.2.mp hi)⟩
 
 theorem packed_stages_conjugate {L : Type*} [CompleteValuedLattice L] {q : ℕ} {x x' : ℕ → ι → Filtration2 L} {T S U : ℕ → ι → ValPreservingAut L} {E : ValPreservingAut L}
-    (A : PackedStages q (fun D i => U D i • x D i) fun D i => (T D i * S D i) • x D i)
-    (B : PackedStages q (fun D i => U D i • x' D i) fun D i => (T D i * S D i) • x' D i)
+    (A : UniformGeometricApprox q (fun D i => U D i • x D i) fun D i => (T D i * S D i) • x D i)
+    (B : UniformGeometricApprox q (fun D i => U D i • x' D i) fun D i => (T D i * S D i) • x' D i)
     (hS : ∀ D i, S D i • x D i = x D i) (hE : ∀ D i, E • x D i = x' D i) (hU : ∀ D i, Commute E (U D i)) :
-    PackedStages q (fun D i => ((T D i)⁻¹ * E * T D i) • x D i) fun D i => S D i • x' D i := by
-  refine (PackedStages.of_eq2 fun D i => ?_).trans ((A.symm.smul fun D i => (T D i)⁻¹ * E).trans
-    ((PackedStages.of_eq2 fun D i => ?_).trans ((B.smul fun D i => (T D i)⁻¹).trans (PackedStages.of_eq2 fun D i => ?_))))
+    UniformGeometricApprox q (fun D i => ((T D i)⁻¹ * E * T D i) • x D i) fun D i => S D i • x' D i := by
+  refine (UniformGeometricApprox.of_eq2 fun D i => ?_).trans ((A.symm.smul fun D i => (T D i)⁻¹ * E).trans
+    ((UniformGeometricApprox.of_eq2 fun D i => ?_).trans ((B.smul fun D i => (T D i)⁻¹).trans (UniformGeometricApprox.of_eq2 fun D i => ?_))))
   · rw [mul_smul (T D i), hS, mul_smul _ (T D i)]
   · rw [mul_smul, ← mul_smul E, (hU D i).eq, mul_smul, hE]
   · rw [mul_smul, inv_smul_smul]
@@ -74,7 +74,7 @@ theorem packed_stages_conjugate {L : Type*} [CompleteValuedLattice L] {q : ℕ} 
 theorem grading_condition_of_coord_one {a : ℕ} {v : ι → LevelVector p m} (fin : (Set.range v).Finite) (h : ∀ i, v i a = 1) :
     PrimeEventualFamily (X.coordGrading a) p fun _ i => X.ζ (toFamily2 (v i)) := by
   have := fin.to_subtype
-  refine PrimeEventualFamily.of_predicate_reindex (fun i => (⟨v i, i, rfl⟩ : Set.range v)) ?_
+  refine PrimeEventualFamily.of_finite_fibers2 (fun i => (⟨v i, i, rfl⟩ : Set.range v)) ?_
   rintro ⟨_, i₀, rfl⟩
   have e : (fun (_ : ℕ) (i : {i // (⟨v i, i, rfl⟩ : Set.range v) = ⟨v i₀, i₀, rfl⟩}) => X.ζ (toFamily2 (v i))) =
       fun _ _ => X.ζ (toFamily2 (v i₀)) := by
@@ -92,20 +92,20 @@ theorem commute_tor_of_preserves_grading {g : LinearGroup p m} {k : ℕ →₀ �
 
 theorem exists_power_series_correction {a : ℕ} (ha : a ≠ 0) (t : ι → (PrimeFieldClosure p)ˣ) {s : ℕ → ι → (Compatibility Ω)ˣ} {v : ι → LevelVector p m}
     (fin : (Set.range v).Finite) (v0 : ∀ i, v i 0 = 0) (va : ∀ i, v i a = 0)
-    (s0 : ∀ D i, (X.coordGrading 0).commutesWithCalc (s D i).1) (haStep : ∀ D i, (X.coordGrading a).commutesWithCalc (s D i).1)
+    (s0 : ∀ D i, (X.coordGrading 0).commutesWithCalc (s D i).1) (toRatSubalgebra : ∀ D i, (X.coordGrading a).commutesWithCalc (s D i).1)
     (hComm4 : ∀ D i, Commute (X.a (transvectionElem 0 (basisVector a))) (unitAction2 (s D i))) :
-    PackedStages p (fun D i => (unitAction2 ((X.coordGrading 0).tor p D (t i))⁻¹ * X.a (transvectionElem 0 (basisVector a)) * unitAction2 ((X.coordGrading 0).tor p D (t i))) •
+    UniformGeometricApprox p (fun D i => (unitAction2 ((X.coordGrading 0).tor p D (t i))⁻¹ * X.a (transvectionElem 0 (basisVector a)) * unitAction2 ((X.coordGrading 0).tor p D (t i))) •
             unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i)))
       fun D i => unitAction2 ((X.coordGrading a).tor p D (t i) * s D i) • X.ζ (toFamily2 (basisVector 0 + (basisVector a + v i))) := by
-  have hFirstFamily : PrimeEventualFamily (X.coordGrading 0) p fun D i => unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i)) :=
+  have hGraded : PrimeEventualFamily (X.coordGrading 0) p fun D i => unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i)) :=
     (grading_condition_of_coord_one X (v := fun i => basisVector 0 + v i)
       ((fin.image (basisVector 0 + ·)).subset (by rintro _ ⟨i, rfl⟩; exact ⟨_, ⟨i, rfl⟩, rfl⟩)) fun i => by simp [v0]).scaleParameter s0
-  have hHeightAux4 : ∀ D i, (X.coordGrading a).CancelsOnSteps (unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i))) := fun D i =>
-    (haStep D i).eval_pairing_cancels (X.gradingOf_cancels_zeta (admissible_line _) (homogeneous_scaled_basisLine (by simp [va, ha])))
-  have hFin : (Set.range fun i => basisVector 0 + (basisVector a + v i)).Finite :=
+  have hHomog : ∀ D i, (X.coordGrading a).CancelsOnSteps (unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i))) := fun D i =>
+    (toRatSubalgebra D i).eval_pairing_cancels (X.gradingOf_cancels_zeta (admissible_line _) (homogeneous_scaled_basisLine (by simp [va, ha])))
+  have hRangeFinite : (Set.range fun i => basisVector 0 + (basisVector a + v i)).Finite :=
     (fin.image fun w => basisVector 0 + (basisVector a + w)).subset (by rintro _ ⟨i, rfl⟩; exact ⟨_, ⟨i, rfl⟩, rfl⟩)
-  have hG7 := (grading_condition_of_coord_one X (a := 0) hFin fun i => by simp [v0, ha]).scaleParameter s0
-  have interpolated := (grading_condition_of_coord_one X (a := a) hFin fun i => by simp [va, ha]).scaleParameter haStep
+  have hScaleZero := (grading_condition_of_coord_one X (a := 0) hRangeFinite fun i => by simp [v0, ha]).scaleParameter s0
+  have hScaleA := (grading_condition_of_coord_one X (a := a) hRangeFinite fun i => by simp [va, ha]).scaleParameter toRatSubalgebra
   have hE : ∀ D i, X.a (transvectionElem 0 (basisVector a)) • unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i)) =
       unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + (basisVector a + v i))) := fun D i => by
     rw [← mul_smul, (hComm4 D i).eq, mul_smul, X.action_smul_zeta _ (admissible_line _), modularAction_span_singleton, transvectionElem_apply]
@@ -117,11 +117,11 @@ theorem exists_power_series_correction {a : ℕ} (ha : a ≠ 0) (t : ι → (Pri
     refine commute_tor_of_preserves_grading X (shear_preserves_grading fun l hl => Finsupp.single_eq_of_ne ?_)
     rintro rfl
     simp [ha] at hl
-  have A := TorusOrbits.stable_torus_add hFirstFamily (PrimeEventualFamily.of_cancels hHeightAux4) t
-  have B := TorusOrbits.stable_torus_add hG7 interpolated t
+  have A := TorusOrbits.stable_torus_add hGraded (PrimeEventualFamily.of_cancels hHomog) t
+  have B := TorusOrbits.stable_torus_add hScaleZero hScaleA t
   simp only [map_mul, map_inv] at A B ⊢
-  exact (packed_stages_conjugate A B (fun D i => tor_smul_eq_of_cancels2 (hHeightAux4 D i) D (t i)) hE fun D i => hT D (t i)).trans
-    (PackedStages.of_eq2 fun D i => (mul_smul _ _ _).symm)
+  exact (packed_stages_conjugate A B (fun D i => tor_smul_eq_of_cancels2 (hHomog D i) D (t i)) hE fun D i => hT D (t i)).trans
+    (UniformGeometricApprox.of_eq2 fun D i => (mul_smul _ _ _).symm)
 
 section Right
 open Classical in
@@ -193,16 +193,16 @@ theorem rhs_eq_of_perm (h : 𝔞.Perm labelsB) (D : ℕ) (i : ι) : rhs X 𝔞 D
   rw [rhs, rhs, hWitness, ht]
 
 theorem packed_shear_rhs_cons (h0 : ∀ l' ∈ l :: 𝔞, l'.1 ≠ 0) (ha : ∀ l' ∈ 𝔞, l'.1 ≠ l.1) :
-    PackedStages p (fun D i => X.indicatorWeight 0 (basisVector l.1) D (l.2 i) • rhs X 𝔞 D i) (rhs X (l :: 𝔞)) := by
-  have hAtZero : ∀ l' ∈ 𝔞, l'.1 ≠ 0 := fun l' hl' => h0 l' (List.mem_cons_of_mem _ hl')
-  refine packed_stages_of_cases (fun i => l.2 i = 0) (PackedStages.of_eq2 fun D i => ?_) ?_
+    UniformGeometricApprox p (fun D i => X.indicatorWeight 0 (basisVector l.1) D (l.2 i) • rhs X 𝔞 D i) (rhs X (l :: 𝔞)) := by
+  have hNonzeroFst : ∀ l' ∈ 𝔞, l'.1 ≠ 0 := fun l' hl' => h0 l' (List.mem_cons_of_mem _ hl')
+  refine packed_stages_of_cases (fun i => l.2 i = 0) (UniformGeometricApprox.of_eq2 fun D i => ?_) ?_
   · rw [rhs, rhs, torus_product_cons_zero X i.2, active_sum_cons_zero i.2, i.2, X.torusConjugate_zero, one_smul]
   · have S := exists_power_series_correction X (ι := {i // ¬ l.2 i = 0}) (h0 l List.mem_cons_self) (fun i => Units.mk0 _ i.2)
       (s := fun D i => activeTorusProduct X 𝔞 D i) (v := fun i => mul_vec_eq_of_cm_fixed_torsion m 𝔞 i)
-      ((active_sum_finite_range 𝔞).subset (by rintro _ ⟨i, rfl⟩; exact ⟨_, rfl⟩)) (fun i => active_sum_apply_of_absent hAtZero _)
+      ((active_sum_finite_range 𝔞).subset (by rintro _ ⟨i, rfl⟩; exact ⟨_, rfl⟩)) (fun i => active_sum_apply_of_absent hNonzeroFst _)
       (fun i => active_sum_apply_of_absent ha _) (fun D i => grading_commutes_torus_product X _ D _) (fun D i => grading_commutes_torus_product X _ D _)
-      fun D i => shear_commutes_torus_product X hAtZero ha D _
-    refine (PackedStages.of_eq2 fun D i => ?_).trans (S.trans (PackedStages.of_eq2 fun D i => ?_))
+      fun D i => shear_commutes_torus_product X hNonzeroFst ha D _
+    refine (UniformGeometricApprox.of_eq2 fun D i => ?_).trans (S.trans (UniformGeometricApprox.of_eq2 fun D i => ?_))
     · rw [TorusOrbits.indicatorWeight, dite_eq_right i.2, rhs]
     · rw [rhs, torus_product_cons_ne_zero X i.2, active_sum_cons_ne_zero i.2]
 end Right

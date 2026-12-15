@@ -16,15 +16,15 @@ noncomputable section
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.GaussianTruncation
 
 private theorem pow_four_le_exp_sum (z : ℝ) : z ^ 4 ≤ 3 / 2 * (Real.exp (2 * z) + Real.exp (-2 * z)) := by
-  have polynomial_action := Real.pow_div_factorial_le_exp (2 * |z|) (by positivity) 4
+  have hExpBound := Real.pow_div_factorial_le_exp (2 * |z|) (by positivity) 4
   have even : (2 * |z|) ^ 4 = 16 * z ^ 4 := by rw [mul_pow, Even.pow_abs (by norm_num)]; norm_num
   have side : Real.exp (2 * |z|) ≤ Real.exp (2 * z) + Real.exp (-2 * z) := by
     rcases abs_cases z with h | h <;> rw [h.1]
     · linarith [Real.exp_pos (-2 * z)]
     · rw [mul_neg, ← neg_mul]
       linarith [Real.exp_pos (2 * z)]
-  rw [even] at polynomial_action
-  norm_num [Nat.factorial] at polynomial_action
+  rw [even] at hExpBound
+  norm_num [Nat.factorial] at hExpBound
   linarith
 
 private theorem integrable_pow_four_gaussian : Integrable (fun z : ℝ => z ^ 4) (gaussianReal 0 1) := by

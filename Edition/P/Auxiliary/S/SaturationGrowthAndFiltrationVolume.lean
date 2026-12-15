@@ -26,23 +26,23 @@ theorem convexOn_growth (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : ConvexOn �
 private theorem isIntegralSaturated.rel_tensor_origin_eq_mul_growth_rate (h : T.isIntegralSaturated S) {φ : ℝ} (hφ : 0 ≤ φ) :
     T.rel S (T.scale2 φ (T.o.pow ι)) = ENNReal.ofReal (φ * T.growthRate S) :=
   (rel_shift_unit_eq_self_of_saturated h hφ).trans (rel_self_shift_eq_mul_growthRate h hφ)
-private theorem rank_nonneg (S : T.Sub ι) : 0 ≤ T.growthRate S := ENNReal.toReal_nonneg
+private theorem real_measure_nonneg (S : T.Sub ι) : 0 ≤ T.growthRate S := ENNReal.toReal_nonneg
 private theorem saturated_of_linear_growth (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) {r : ℝ} (h : ∀ φ, 0 ≤ φ → T.shiftOverlap S φ = φ * r) :
     T.isIntegralSaturated S := by
   have hr : rho2 T S = r := tendsto_nhds_unique (tendsto_shiftOverlap_div hS ho)
     (tendsto_const_nhds.congr' ((eventually_gt_atTop 0).mono fun φ hφ => by
       simp only [h φ hφ.le, mul_div_cancel_left₀ _ hφ.ne']))
   refine ⟨hS, ho, fun t ht => ?_⟩
-  have le : T.scale2 t S ≤ S ⊓ T.scale2 t (T.o.pow ι) := le_inf (T.tensorPow_le t ht S hS) ((shift_le_shift_iff t hS base_pow_mem_closed).2 ho)
+  have le : T.scale2 t S ≤ S ⊓ T.scale2 t (T.o.pow ι) := le_inf (T.pow_le_pow_of_le t ht S hS) ((shift_le_shift_iff t hS base_pow_mem_closed).2 ho)
   have e := T.rel_add le inf_le_left
   rw [T.rel_refl, rel_self_shift_eq_mul_rho hS ho ht, ← ofReal_shiftOverlap ho ht, h t ht, hr] at e
   exact le_antisymm (T.strict ((ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 (by rw [← e, add_zero]))) le
 theorem saturated_iff_growth_eq_mul (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) :
     T.isIntegralSaturated S ↔ ∀ φ, 0 ≤ φ → T.shiftOverlap S φ = φ * T.growthRate S :=
-  ⟨fun h φ hφ => by rw [shiftOverlap, h.rel_tensor_origin_eq_mul_growth_rate hφ, ENNReal.toReal_ofReal (mul_nonneg hφ (rank_nonneg S))],
+  ⟨fun h φ hφ => by rw [shiftOverlap, h.rel_tensor_origin_eq_mul_growth_rate hφ, ENNReal.toReal_ofReal (mul_nonneg hφ (real_measure_nonneg S))],
     saturated_of_linear_growth hS ho⟩
 theorem saturated_origin_pow_growth_rate : T.isIntegralSaturated (T.o.pow ι) ∧ T.growthRate (T.o.pow ι) = Fintype.card ι :=
-  ⟨⟨base_pow_mem_closed, le_rfl, fun t ht => inf_eq_right.2 (T.tensorPow_le t ht _ base_pow_mem_closed)⟩, by
+  ⟨⟨base_pow_mem_closed, le_rfl, fun t ht => inf_eq_right.2 (T.pow_le_pow_of_le t ht _ base_pow_mem_closed)⟩, by
     rw [growthRate, rel_unit_shift_unit zero_le_one, one_mul, ENNReal.toReal_ofReal (Nat.cast_nonneg _)]⟩
 theorem saturated_bot_growth_rate : T.isIntegralSaturated (⊥ : T.Sub ι) ∧ T.growthRate (⊥ : T.Sub ι) = 0 :=
   ⟨⟨T.bot_mem' ι, bot_le, fun t _ => by rw [bot_inf_eq, shift_bot]⟩, by
@@ -72,7 +72,7 @@ private theorem isIntegralSaturated.rel_eq_mul_growth_rate_sub_of_le (h : T.isIn
     T.rel S (T.joinShiftedUnit φ S') = ENNReal.ofReal (φ * (T.growthRate S - T.growthRate S')) := by
   have e := rel_shift_unit_split le φ
   rw [h.rel_tensor_origin_eq_mul_growth_rate hφ, h'.rel_tensor_origin_eq_mul_growth_rate hφ] at e
-  rw [mul_sub, ENNReal.ofReal_sub _ (mul_nonneg hφ (rank_nonneg S')), e,
+  rw [mul_sub, ENNReal.ofReal_sub _ (mul_nonneg hφ (real_measure_nonneg S')), e,
     ENNReal.add_sub_cancel_right ENNReal.ofReal_ne_top]
 theorem isIntegralSaturated.eq_of_le_of_growth_rate_ge (h : T.isIntegralSaturated S) (h' : T.isIntegralSaturated S') (le : S ≤ S') (e : T.growthRate S' ≤ T.growthRate S) : S = S' :=
   le_antisymm le <| le_of_le_joinShiftedUnit h'.1 h.1 fun φ => T.strict <| by
@@ -108,7 +108,7 @@ theorem saturation_and_growth_limit (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) 
 theorem saturation_le_of_le_saturated (hS : S ∈ T.C ι) (h' : T.isIntegralSaturated S') (le : S ≤ S') : T.hom_isSaturated S ≤ S' := by
   refine (saturation_lub_and_rel_tendsto hS).1.2.2 S' h'.1 (Set.forall_mem_range.2 fun t => ?_)
   have ht := T.tensorPow_mem (-t) S hS
-  rw [← shift_le_shift_iff t ((T.C ι).inf_mem base_pow_mem_closed ht) h'.1, shift_inf t base_pow_mem_closed ht, ← tensorPow_add _ _ hS, add_neg_cancel,
+  rw [← shift_le_shift_iff t ((T.C ι).inf_mem base_pow_mem_closed ht) h'.1, shift_inf t base_pow_mem_closed ht, ← shift_add5 _ _ hS, add_neg_cancel,
     shift_zero hS, ← h'.2.2 t t.2, inf_comm]
   exact inf_le_inf_right _ le
 theorem saturation_inf (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) (hS' : S' ∈ T.C ι) (ho' : S' ≤ T.o.pow ι) :

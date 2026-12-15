@@ -62,15 +62,15 @@ theorem level_iff {Z : IntegerProcess} {z} : R.BoxLaw Z z ↔
   · rintro ⟨l, hz, h⟩
     exact ⟨fun _ => l, fun _ => hz, by simpa only [tv_unit_pi (l _)] using h⟩
 
-def GridEdge (R : GrowthScale) (Z : IntegerProcess) (z : ℕ → ℝ) (V : τ → IntegerProcess) : Prop :=
+def JointlyUniformIndependent (R : GrowthScale) (Z : IntegerProcess) (z : ℕ → ℝ) (V : τ → IntegerProcess) : Prop :=
   R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((box_estimate_of_components (z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
 
-theorem nearUniformIndep_of_level {Z : IntegerProcess} {z} {V : τ → IntegerProcess} (h : R.BoxLaw Z z) (hi : R.ApproxIndependent Z V) : GridEdge R Z z V := by
+theorem nearUniformIndep_of_level {Z : IntegerProcess} {z} {V : τ → IntegerProcess} (h : R.BoxLaw Z z) (hi : R.ApproxIndependent Z V) : JointlyUniformIndependent R Z z V := by
   refine isBigO_of_le2 (hi.add (level_iff.1 h).2.2) (fun _ => total_variation_nonneg _ _) (Eventually.of_forall fun i => ?_)
   refine (total_variation_triangle _ ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω)) _).trans (add_le_add le_rfl ?_)
   simpa using total_variation_prod_le (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) (pairConsistencyIndicator.map fun ω β => V β i ω) (pairConsistencyIndicator.map fun ω β => V β i ω)
 
-theorem GridEdge.level_and_indep_of_nearUniform {Z : IntegerProcess} {z} {V : τ → IntegerProcess} (h : GridEdge R Z z V) (l : ∀ i, Loc (Z i))
+theorem JointlyUniformIndependent.level_and_indep_of_nearUniform {Z : IntegerProcess} {z} {V : τ → IntegerProcess} (h : JointlyUniformIndependent R Z z V) (l : ∀ i, Loc (Z i))
     (l' : ∀ β i, Loc (V β i)) (hz : R.AdmissibleLogWidth z) : R.BoxLaw Z z ∧ R.ApproxIndependent Z V := by
   have h₁ : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
     refine isBigO_of_le2 h (fun _ => total_variation_nonneg _ _) (Eventually.of_forall fun i => ?_)

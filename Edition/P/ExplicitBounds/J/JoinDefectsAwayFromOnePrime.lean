@@ -42,9 +42,9 @@ private theorem shifted_relation_gap_le_defects {A : ArithmeticModel} (d : Degre
 theorem adjusted_degree_join_meet_bound : AdjustedDegreeJoinMeetBound := by
   intro A d q n S T hS hT
   refine ⟨by simpa using sum_join_defects_le_away d q hS hT (Finset.notMem_empty q), ?_⟩
-  have hdeg := d.sup_left hS hT
+  have hDegreeSpec := d.sup_left hS hT
   have hb := mul_le_mul_of_nonneg_left (ArithmeticModel.localHeight_sup_inf_lower q d hS hT n) (Real.log_natCast_nonneg q)
-  simp only [Fintype.card_unit, Nat.cast_one] at hdeg
+  simp only [Fintype.card_unit, Nat.cast_one] at hDegreeSpec
   unfold adjustedDegree3 joinDefectAway LatticeReductionBounds.totalJoinDefect
   linarith
 
@@ -72,14 +72,14 @@ theorem shifted_relation_bounds : ShiftedRelationBounds := by
           fun ℓ => LocalRelations.localShiftedRel_inf_right_le ℓ d (hLocal6 ℓ) hU hU' V
     exact ⟨by linarith, by linarith⟩
   · classical
-    have hDisjoint7 : Set.PairwiseDisjoint (Finset.univ : Finset ι) fun f => supportFunction (m f) :=
-      fun f _ f' _ ne => Finset.disjoint_left.2 fun ℓ hℓ hEllSpec =>
+    have hPairwiseDisjoint : Set.PairwiseDisjoint (Finset.univ : Finset ι) fun f => supportFunction (m f) :=
+      fun f _ f' _ ne => Finset.disjoint_left.2 fun ℓ hℓ hMemOther =>
         Finset.disjoint_left.1 (hcop ne).disjoint_primeFactors (Finset.mem_subtype.1 hℓ)
-          (Finset.mem_subtype.1 hEllSpec)
+          (Finset.mem_subtype.1 hMemOther)
     have hq' : q ∉ Finset.univ.biUnion fun f => supportFunction (m f) := by
       simpa using fun f => not_mem_prime_support_of_not_dvd (hq f)
     refine (Finset.sum_le_sum fun f _ => shifted_relation_gap_le_defects d (hφ f) hU hU').trans ?_
-    rw [← Finset.sum_biUnion hDisjoint7]
+    rw [← Finset.sum_biUnion hPairwiseDisjoint]
     exact sum_join_defects_le_away d q hU hU' hq'
 
 end ArithBounds.LocalDegreeBounds

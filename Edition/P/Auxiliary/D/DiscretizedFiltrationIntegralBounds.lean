@@ -94,13 +94,13 @@ theorem exists_shift_integral_le (hy : (range y.step).Finite) (hδ : 0 < δ) (χ
   have hθ : δ * u ∈ Ico 0 δ := ⟨mul_nonneg hδ.le hu.1, mul_lt_of_lt_one_right hδ hu.2⟩
   refine ⟨δ * u, hθ, ?_⟩
   have sum := (discretize_translate hδ hR hθ).integral_eq_sum hδ χ h₀ h₁ hr
-  have proveFueterPolyaFromIntegerStatement : δ * ∫ u, g u = ∫ a, χ (y.step a) := by
+  have hScaledIntegralEq : δ * ∫ u, g u = ∫ a, χ (y.step a) := by
     rw [hg, Measure.integral_comp_mul_left (fun a => χ (y.step a)), abs_of_pos (inv_pos.2 hδ), smul_eq_mul,
       mul_inv_cancel_left₀ hδ.ne']
   simp only [step_translate] at sum
   rw [integral_sub_right_eq_self (fun a => χ ((y.discretize δ (δ * u) hδ).step a))] at sum
   rw [setAverage_eq] at le
-  rw [sum, ← proveFueterPolyaFromIntegerStatement]
+  rw [sum, ← hScaledIntegralEq]
   refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) (le.trans (by simpa using mean))) hδ.le
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [hg, hδ.ne', mul_add]
@@ -110,13 +110,13 @@ namespace DegreeTheory
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
 include d
 
-theorem integral_add_le_merge (hδ : 0 < δ) (hR : δ ≤ R) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R)
+theorem integral_add_le_merge (hδ : 0 < δ) (hR : δ ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R)
     (hz : GridBounded z δ R) (χ : A.M.Sub Unit → ℝ) (h₀ : χ ⊥ = 0) (h₁ : χ ⊤ = 0) (w : Nat.Primes → ℝ) (c : ℝ)
     (hw : ∀ ℓ, |w ℓ| ≤ c * Real.log ℓ) (e : ℝ) (he : 0 ≤ e) (hχ : ∀ S S', A.Generated S → A.Generated S' →
       χ S + χ S' + ∑' ℓ, w ℓ * A.localJoinDefect ℓ S S' - e ≤ χ (S ⊔ S') + χ (S ⊓ S')) :
     (∫ a, χ (y.step a)) + (∫ a, χ (z.step a)) + ∑' ℓ, w ℓ * A.mapVector ℓ y z - 24 * R * Real.log (2 * R / δ) * e ≤
       ∫ a, χ ((y ⊞₂ z).step a) := by
-  have h := d.grid_box_weighted_degree_le hδ hR hFixE hFixedPair hy hz χ h₀ w c hw e he hχ
+  have h := d.grid_box_weighted_degree_le hδ hR compatibility_of_successive_data hFixedPair hy hz χ h₀ w c hw e he hχ
   have hy' := hy.floor_radius hδ
   have hz' := hz.floor_radius hδ
   rw [hy'.integral_eq_sum hδ χ h₀ h₁ le_rfl, hz'.integral_eq_sum hδ χ h₀ h₁ le_rfl,

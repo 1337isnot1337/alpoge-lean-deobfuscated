@@ -82,12 +82,12 @@ theorem finite_index_weight_le [Finite ι] (γ : ℝ) : {a : WittMultiIndex dep 
   refine (Set.finite_Iic b).subset fun a ha v => ?_
   have hsplit : indexWeight p 1 a = indexWeight p 1 (a.erase v) + indexWeight p 1 (Finsupp.single v (a v)) := by
     rw [← multiIndexWeight_add, Finsupp.erase_add_single]
-  have hRest : 0 ≤ indexWeight p 1 (a.erase v) := indexWeight_nonneg (fun _ => zero_le_one) _
-  have hWitness : (a v : ℝ) * coordWeight p v ≤ γ := by
+  have hEraseWeightNonneg : 0 ≤ indexWeight p 1 (a.erase v) := indexWeight_nonneg (fun _ => zero_le_one) _
+  have hTermLe : (a v : ℝ) * coordWeight p v ≤ γ := by
     have ha' : indexWeight p 1 a ≤ γ := ha
     rw [hsplit, multiIndexWeight_single, Pi.one_apply, one_mul] at ha'
     linarith
-  have hceil : (a v : ℝ) ≤ (⌈γ / coordWeight p v⌉₊ : ℕ) := ((le_div_iff₀ (coord_weight_pos v)).2 hWitness).trans (Nat.le_ceil _)
+  have hceil : (a v : ℝ) ≤ (⌈γ / coordWeight p v⌉₊ : ℕ) := ((le_div_iff₀ (coord_weight_pos v)).2 hTermLe).trans (Nat.le_ceil _)
   exact_mod_cast hceil
 
 section ring
@@ -310,10 +310,10 @@ private theorem translate_sub_const_coeff (y : CoordinateFamily p ι K) (l : ι)
   have hu : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep) (wittVariables p dep K l)) =
       WittVector.truncate (dep l) (CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l + wittVariables p dep K l) :=
     truncate_map_ev_genericWitt (CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y + wittVariables p dep K) l
-  have hStepError : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep)
+  have hTruncateMap : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep)
       (wittVariables p dep K l - CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l)) = WittVector.truncate (dep l) (wittVariables p dep K l) := by
     rw [map_sub, map_sub, hC, hu, map_add, add_sub_cancel_left]
-  have hj' := congrArg (TruncatedWittVector.coeff ⟨j, hj⟩) hStepError
+  have hj' := congrArg (TruncatedWittVector.coeff ⟨j, hj⟩) hTruncateMap
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff, witt_variables_coeff_eq_X l hj] at hj'
   exact hj'
 
@@ -419,11 +419,11 @@ private theorem exists_nat_weights_for_weight_gt [DecidableEq ι] (γ : ℝ) : �
   have := Fintype.ofFinite ι
   let n := Finset.univ.sup dep
   have hn : ∀ l, dep l ≤ n := fun l => Finset.le_sup (Finset.mem_univ l)
-  have hBase4 : indicatorWeight2 (Finset.univ : Finset ι) = 1 := funext fun l => ite_eq_left (Finset.mem_univ l)
+  have hUnivEqOne : indicatorWeight2 (Finset.univ : Finset ι) = 1 := funext fun l => ite_eq_left (Finset.mem_univ l)
   refine ⟨scaledCoordWeight p n Finset.univ, (⌊γ * (p : ℝ) ^ n / p⌋ + 1).toNat, fun Q => ?_⟩
   refine forall₂_congr fun a _ => ?_
   have hw := scaled_weight_eq_index_weight_mul (p := p) hn Finset.univ a
-  rw [hBase4] at hw
+  rw [hUnivEqOne] at hw
   rw [Int.toNat_le, Int.add_one_le_iff, Int.floor_lt, Int.cast_natCast, div_lt_iff₀ prime_cast_pos, hw,
     mul_lt_mul_iff_left₀ (pow_pos prime_cast_pos n)]
   rfl

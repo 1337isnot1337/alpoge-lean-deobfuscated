@@ -49,7 +49,7 @@ structure IsSupportingFiltration (N : Finset (OnePoint K)) (z : OnePoint K → M
 variable {N z} {h h' : ProjectiveFiltration Λ M}
 theorem IsSupportingFiltration.twice_score_sub_norm_sq_le (H : IsSupportingFiltration N z h) (hξ : ξ.HasFiniteDegree2) : 2 * filtrationScore N z ξ - norm2 ξ ^ 2 ≤ norm2 h ^ 2 - dist ξ h ^ 2 := by
   linarith [H.le ξ hξ, dist_sq_eq_norm_sq_sub_inner ξ h]
-theorem IsSupportingFiltration.eq_of_le_of_growth_rate_ge (H : IsSupportingFiltration N z h) (hξ : ξ.HasFiniteDegree2) (h₁ : norm2 h ^ 2 ≤ 2 * filtrationScore N z ξ - norm2 ξ ^ 2) : ξ = h :=
+theorem IsSupportingFiltration.eq_of_norm_sq_le (H : IsSupportingFiltration N z h) (hξ : ξ.HasFiniteDegree2) (h₁ : norm2 h ^ 2 ≤ 2 * filtrationScore N z ξ - norm2 ξ ^ 2) : ξ = h :=
   dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by linarith [H.twice_score_sub_norm_sq_le hξ]) (sq_nonneg _)))
 theorem IsSupportingFiltration.localPairing_sum_sub_degree_le_gram (H : IsSupportingFiltration N z h) {x : ApproximableFamily Λ M} (hx : x.degree4 ≠ ∞) :
     ∑ v ∈ N, ApproximableFamily.localPairing v (z v) x - x.degree4.toReal ≤ pairing2 (Filtration2.indicator2 x) h :=

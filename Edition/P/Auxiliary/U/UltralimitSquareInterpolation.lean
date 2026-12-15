@@ -62,7 +62,7 @@ theorem rescaleUnit_self (hR : 0 < R) : rescaleUnit R R = 1 := by
 
 theorem rescaleUnit_neg : rescaleUnit R (-R) = 0 := by simp [rescaleUnit]
 
-theorem dist_sq_eq_norm_sq_sub_inner (hR : 0 < R) (a b : EuclideanPlane) :
+theorem dist_sq_rescale (hR : 0 < R) (a b : EuclideanPlane) :
     dist a b ^ 2 = (2 * R) ^ 2 * ((rescaleUnit R (a 0) - rescaleUnit R (b 0)) ^ 2 + (rescaleUnit R (a 1) - rescaleUnit R (b 1)) ^ 2) := by
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs, ← rescaleUnit_sub_mul hR (a 0),
     ← rescaleUnit_sub_mul hR (a 1)]
@@ -94,7 +94,7 @@ theorem IsShortOffDiagonal.gridCorner {G : GeodesicValuation P} {ι : Λ → P} 
 
 theorem dist_corner_sq (i j : Bool) (a : EuclideanPlane) : dist (pos (c i j)) a ^ 2 =
     (2 * R) ^ 2 * (((if i then 1 else 0) - rescaleUnit R (a 0)) ^ 2 + ((if j then 1 else 0) - rescaleUnit R (a 1)) ^ 2) := by
-  rw [dist_sq_eq_norm_sq_sub_inner hR, hc]
+  rw [dist_sq_rescale hR, hc]
   cases i <;> cases j <;> simp [rescaleUnit_self hR, rescaleUnit_neg]
 
 theorem IsShortOffDiagonal.homogeneous_vanish_of_generic {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) {i j i' j' : Bool} (hij : (i == i') ≠ (j == j')) :
@@ -121,7 +121,7 @@ theorem IsShortOffDiagonal.squareInterp_dist_eq_of_long_diagonals {G : GeodesicV
   have sq : IsMetricSquare G.toTensorValuation (2 * R) (ι (c false false)) (ι (c true false)) (ι (c true true)) (ι (c false true)) :=
     square_of_diagonal_sum_ge _ (h.homogeneous_vanish_of_generic hR hc (by simp)) (h.homogeneous_vanish_of_generic hR hc (by simp)) (h.homogeneous_vanish_of_generic hR hc (by simp))
       (h.homogeneous_vanish_of_generic hR hc (by simp)) (by rw [G.d_comm (ι (c false false))]; linarith)
-  have controlled_approx_of_same_point : ∀ i j, G.d (ι (c i j)) (ι p) ^ 2 ≤ (2 * R) ^ 2 *
+  have hDistSqLe : ∀ i j, G.d (ι (c i j)) (ι p) ^ 2 ≤ (2 * R) ^ 2 *
       (((if i then 1 else 0) - rescaleUnit R (pos p 0)) ^ 2 + ((if j then 1 else 0) - rescaleUnit R (pos p 1)) ^ 2) := fun i j => by
     by_cases he : p = c (!i) (!j)
     · have diag : G.d (ι (c i j)) (ι (c (!i) (!j))) ^ 2 = 2 * (2 * R) ^ 2 := by
@@ -132,9 +132,9 @@ theorem IsShortOffDiagonal.squareInterp_dist_eq_of_long_diagonals {G : GeodesicV
     · rw [← dist_corner_sq hR hc]
       exact pow_le_pow_left₀ (G.d_nonneg _ _) (h.gridCorner hR hc i j he) 2
   refine (sq_eq_sq₀ (G.d_nonneg _ _) dist_nonneg).1 ?_
-  rw [dist_sq_eq_norm_sq_sub_inner hR]
-  exact sq.dist_squareInterp_sq_eq ⟨by simpa using controlled_approx_of_same_point false false, by simpa using controlled_approx_of_same_point true false, by simpa using controlled_approx_of_same_point true true,
-    by simpa using controlled_approx_of_same_point false true⟩ (rescaleUnit_mem_Icc hR (hp 0)) (rescaleUnit_mem_Icc hR (hp 1)) (rescaleUnit_mem_Icc hR (ha 0)) (rescaleUnit_mem_Icc hR (ha 1))
+  rw [dist_sq_rescale hR]
+  exact sq.dist_squareInterp_sq_eq ⟨by simpa using hDistSqLe false false, by simpa using hDistSqLe true false, by simpa using hDistSqLe true true,
+    by simpa using hDistSqLe false true⟩ (rescaleUnit_mem_Icc hR (hp 0)) (rescaleUnit_mem_Icc hR (hp 1)) (rescaleUnit_mem_Icc hR (ha 0)) (rescaleUnit_mem_Icc hR (ha 1))
 
 theorem IsShortOffDiagonal.bound {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) (p : Λ) :
     G.d (ι (c false false)) (ι p) ≤ dist (pos (c false false)) (pos p) + 4 * R := by

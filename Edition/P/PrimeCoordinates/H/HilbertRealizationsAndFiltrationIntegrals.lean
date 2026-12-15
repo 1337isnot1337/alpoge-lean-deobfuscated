@@ -22,8 +22,8 @@ section Rep
 variable {H ι : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (E : ι → EquivariantFiltrationPair a) (e : ι → H)
 inductive DegreeCompatible : EquivariantFiltrationPair a → H → Prop
   | gen (i) : DegreeCompatible (E i) (e i)
-  | sum {A B C f g} : SumCertificate A B C → DegreeCompatible A f → DegreeCompatible B g → DegreeCompatible C (f + g)
-  | diff {A B C f g} : SumCertificate A B C → DegreeCompatible A f → DegreeCompatible C g → DegreeCompatible B (g - f)
+  | sum {A B C f g} : IsCompatibleDecomposition A B C → DegreeCompatible A f → DegreeCompatible B g → DegreeCompatible C (f + g)
+  | diff {A B C f g} : IsCompatibleDecomposition A B C → DegreeCompatible A f → DegreeCompatible C g → DegreeCompatible B (g - f)
   | smul {A f} (c : ℝ≥0) : DegreeCompatible A f → DegreeCompatible (c • A) ((c : ℝ) • f)
   | lim {A : ℕ → EquivariantFiltrationPair a} {f : ℕ → H} {B g} : (∀ k, DegreeCompatible (A k) (f k)) → HasTaggedMatrixLimit A B →
       (∀ W, (∀ k, Compatible3 (A k) W) → Compatible3 B W) → Tendsto f atTop (𝓝 g) → DegreeCompatible B g
@@ -60,11 +60,11 @@ theorem DegreeCompatible.dist_eq2 (h : DegreeCompatible E e A f) (h' : DegreeCom
 theorem is_closed_realizable_vectors : IsClosed {f | ∃ A, DegreeCompatible E e A f} := by
   refine IsSeqClosed.isClosed fun f g hf hg => ?_
   choose A hA using hf
-  have hCauchy : CauchySeq fun k => (A k).f 0 := by
+  have hCauchyAtZero : CauchySeq fun k => (A k).f 0 := by
     have := hg.cauchySeq
     rw [Metric.cauchySeq_iff] at this ⊢
     simpa only [(hA _).dist_eq2 hc he (hA _)] using this
-  obtain ⟨B, h₁, h₂, h₃⟩ := exists_limit_of_cauchy A (fun m k => ((hA m).pair2 hc he (hA k)).1) hCauchy
+  obtain ⟨B, h₁, h₂, h₃⟩ := exists_limit_of_cauchy A (fun m k => ((hA m).pair2 hc he (hA k)).1) hCauchyAtZero
   exact ⟨B, .lim hA ⟨h₁, h₂⟩ h₃ hg⟩
 end Rep
 
@@ -81,18 +81,18 @@ theorem inner_to_lp_eq_integral_mul {φ ψ : ℝ → ℝ} (hφ : MemLp φ 2 n) (
   filter_upwards [hφ.coeFn_toLp, hψ.coeFn_toLp] with x h₁ h₂
   simp [h₁, h₂, mul_comm]
 
-theorem exists_integral_nonzero_equiv [IsFiniteMeasure n] (E : ℝ → EquivariantFiltrationPair a) (hc : ∀ s t, Compatible3 (E s) (E t))
+theorem exists_representation [IsFiniteMeasure n] (E : ℝ → EquivariantFiltrationPair a) (hc : ∀ s t, Compatible3 (E s) (E t))
     (hle : ∀ s t, s ≤ t → Le (E s) (E t)) (hip : ∀ s t, s ≤ t → pairing4 (E s) (E t) = n.real (Iic s)) :
     ∃ J : Integral a n, (∀ t, Eqv (J.I ((Iic t).indicator 1)) (E t)) ∧
       ∀ W, (∀ t, Compatible3 (E t) W) → ∀ φ, IsAdmissibleExtension n φ → Compatible3 (J.I φ) W := by
   let e : ℝ → Lp ℝ 2 n := fun t => indicator2 n (measurableSet_Iic (a := t))
-  have heBound2 : ∀ s t, s ≤ t → ⟪e s, e t⟫_ℝ = n.real (Iic s) := fun s t hst => by
+  have hInnerOfLe : ∀ s t, s ≤ t → ⟪e s, e t⟫_ℝ = n.real (Iic s) := fun s t hst => by
     simp only [e, indicator2]
     rw [L2.real_inner_indicatorConstLp_one_indicatorConstLp_one, inter_eq_left.2 (Iic_subset_Iic.2 hst)]
   have he : ∀ s t, pairing4 (E s) (E t) = ⟪e s, e t⟫_ℝ := fun s t => by
     rcases le_total s t with h | h
-    · rw [hip s t h, heBound2 s t h]
-    · rw [pairing_comm2, hip t s h, real_inner_comm, heBound2 t s h]
+    · rw [hip s t h, hInnerOfLe s t h]
+    · rw [pairing_comm2, hip t s h, real_inner_comm, hInnerOfLe t s h]
   have hex : ∀ f : Lp ℝ 2 n, 0 ≤ᵐ[n] f → ∃ A, DegreeCompatible E e A f := fun f hf => by
     refine closed_cone_of_Ioc_indicators (is_closed_realizable_vectors hc he) ?_ ?_ ?_ hf
     · rintro f ⟨A, hA⟩ g ⟨B, hB⟩
@@ -127,7 +127,7 @@ theorem exists_integral_nonzero_equiv [IsFiniteMeasure n] (E : ℝ → Equivaria
 namespace Integral
 variable (J : Integral a n) {φ ψ χ : ℝ → ℝ}
 theorem sum_certificate_of_ae_add (hφ : IsAdmissibleExtension n φ) (hψ : IsAdmissibleExtension n ψ) (hχ : IsAdmissibleExtension n χ) (h : ∀ᵐ x ∂n, χ x = φ x + ψ x) :
-    SumCertificate (J.I φ) (J.I ψ) (J.I χ) := by
+    IsCompatibleDecomposition (J.I φ) (J.I ψ) (J.I χ) := by
   have key : ∀ {ω}, IsAdmissibleExtension n ω → pairing4 (J.I χ) (J.I ω) = pairing4 (J.I φ) (J.I ω) + pairing4 (J.I ψ) (J.I ω) := fun hω => by
     rw [J.pairing2 hχ hω, J.pairing2 hφ hω, J.pairing2 hψ hω, ← integral_add (hφ.integrable_mul_comp hω) (hψ.integrable_mul_comp hω)]
     refine integral_congr_ae ?_

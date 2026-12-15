@@ -37,17 +37,17 @@ theorem eventually_eval_dist_and_norm_le (hN : Function.Injective N) (u u' : Fin
   (eventually_injective_int_cast R hN).mono fun p hp =>
     dist_and_norm_charPGlued_le (S.A.res p.2).mass p.2 (residue_point_injective.comp hp) (fun v => u v p) (fun v => u' v p) (residueProjectivePoint (residueRatio s₁ s₂ p))
 
-theorem eventually_shear_eval_norm_le (hE : R.PrimePowerApproximation Z E) (hNonzero : α ≠ γ) (hN : Function.Injective N) (h₂ : R.batchedBoxRep s₂)
+theorem eventually_shear_eval_norm_le (hE : R.PrimePowerApproximation Z E) (hNonzero : α ≠ γ) (hN : Function.Injective N) (h₂ : R.ExpBounded s₂)
     (unit : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0) : ∀ᶠ p in R.indexedPrimeFilter,
     MetricCone.norm2 (twice_score_sub_norm_sq_le N (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂ p) ≤ k * MetricCone.norm2 (linearUpdateFrame S E α γ w s₁ s₂ p) := by
   filter_upwards [eventually_eval_dist_and_norm_le S hN (fun v => integerShearFrame S E α γ w (N v)) 0 s₁ s₂, S.scheme_tensor_admissible,
-    eventually_all.2 fun v => (rep_update_integer_shear hE hNonzero (N v)).1, (hE.shearMatrix hNonzero (χ := s₁) h₂ unit).1] with p profile_le_add_abs zeta node point
-  refine profile_le_add_abs.2.trans_eq ?_
+    eventually_all.2 fun v => (rep_update_integer_shear hE hNonzero (N v)).1, (hE.shearMatrix hNonzero (χ := s₁) h₂ unit).1] with p distBound2 zeta node point
+  refine distBound2.2.trans_eq ?_
   rw [Finset.sum_congr rfl fun v _ => frame_norm_eq_of_nondegenerate zeta (node v) point w, Finset.sum_const, Finset.card_fin,
     nsmul_eq_mul]
 
 theorem eventually_shear_eval_gram_lower (hn : 0 < R.n) (hE : R.PrimePowerApproximation Z E) (hNonzero : α ≠ γ) (hN : Function.Injective N)
-    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (h₂ : R.batchedBoxRep s₂)
+    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (h₂ : R.ExpBounded s₂)
     (unit : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0) (ε : ℝ) (hε : 0 < ε) : ∀ᶠ p in R.indexedPrimeFilter,
     k * MetricCone.norm2 (linearUpdateFrame S E α γ w s₁ s₂ p) ^ 2 -
         (mass2 R.n (S.hCeilLe p.1) (fun j => w (α, j)) - mass2 R.n (S.hCeilLe p.1) fun j => w (γ, j)) - ε * (S.lam p.1 : ℝ) ^ 2 ≤

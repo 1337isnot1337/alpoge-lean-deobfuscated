@@ -18,7 +18,7 @@ noncomputable section
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 
 theorem Place2.withinBounds.tendsto_log_div_J {R : GrowthScale} {𝔭 : Place2} (h : 𝔭.withinBounds R) :
-    Tendsto (fun i => Real.log (𝔭.u i) / R.J i) (R.U : Filter ℕ) (𝓝 (𝔭.depth R)) := h.2.1.tendsto_scaled_log_increment.1
+    Tendsto (fun i => Real.log (𝔭.u i) / R.J i) (R.U : Filter ℕ) (𝓝 (𝔭.depth R)) := h.2.1.tendsto_log_div.1
 
 theorem Place2.withinBounds.eventually_log_pos {R : GrowthScale} {𝔭 : Place2} (h : 𝔭.withinBounds R) : ∀ᶠ i in (R.U : Filter ℕ), 0 < Real.log (𝔭.u i) :=
   h.1.mono fun _ hi => Real.log_pos (by exact_mod_cast hi)
@@ -72,8 +72,8 @@ theorem pairing_zero_left (p : v.B) : v.busemannSlope 0 p = 0 := by
 
 theorem pairing_sub_le (x y : S.X) (p q : v.B) :
     v.busemannSlope x p - v.busemannSlope y q ≤ dist x y * dist p (v.ν 0) + norm2 y * dist p q := by
-  have h₁ := h.pairing_sub_sub_le x y p (v.ν 0)
-  have h₂ := h.pairing_sub_sub_le y 0 p q
+  have h₁ := h.abs_pairing_sub_le_of_volume_zero x y p (v.ν 0)
+  have h₂ := h.abs_pairing_sub_le_of_volume_zero y 0 p q
   rw [h.pairing_base, h.pairing_base] at h₁
   rw [h.pairing_zero_left, h.pairing_zero_left] at h₂
   rw [norm2]

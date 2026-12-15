@@ -40,7 +40,7 @@ lemma sum_state_indicator_eq_count_indicator (σ : ℕ) (a : V → Bool → F) (
     fun st => ⟨fun H => funext fun v => hu v _ (H v), fun H v => H ▸ hs v⟩
   simp only [e, mul_comm (indicator2 (boundedBranchCounts σ _))]
   rw [sum_indicator_eq_mul_right s fun st => indicator2 (boundedBranchCounts σ st)]
-  refine boolIndicator_congr (forall_congr' fun c => ?_)
+  refine bool_indicator_congr (forall_congr' fun c => ?_)
   simp only [hs _ c, bool_indicator_eq_one_iff2]
 
 lemma sum_bounded_states_eq_sum_flags [Fintype B] (σ : ℕ) (g : V → TriState → LaurentPoly) (g' : V → (Bool ⊕ B → F) → LaurentPoly)

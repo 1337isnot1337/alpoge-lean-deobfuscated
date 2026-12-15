@@ -27,9 +27,9 @@ theorem f_zero_and_h_zero_mem_of_cone (Y : EquivariantFiltrationPair a) {𝒦 : 
     Y.f 0 ∈ 𝒦 ∧ Y.h 0 ∈ 𝒦 := by
   have lim : ∀ s z, Tendsto (runningMean fun l => a.toFiltration3 (swapCoords p 1 (l + n + 1)) (Y.coordinateSetoid s)) atTop
       (𝓝 ((1 / 2 : ℝ≥0) • z)) → z ∈ 𝒦 := fun s z hz => by
-    have cellsFromWires := hc.mem_of_tendsto hz (.of_forall fun k =>
+    have hLimitMem := hc.mem_of_tendsto hz (.of_forall fun k =>
       iterMean_mem_convex (convex_of_smul_box_mem hs hb) k fun l _ => h _ (by omega) s)
-    simpa [← mul_smul] using hs 2 _ cellsFromWires
+    simpa [← mul_smul] using hs 2 _ hLimitMem
   exact ⟨lim _ _ (Y.tendsto_swap_midpoint_averages n).1, lim _ _ (Y.tendsto_swap_midpoint_averages n).2⟩
 
 theorem nonneg_gram_smul_mem (u : M.F) (c : ℝ≥0) : ∀ z ∈ {z | 0 ≤ pairing2 z u}, c • z ∈ {z | 0 ≤ pairing2 z u} := fun z hz => by
@@ -99,7 +99,7 @@ theorem filtrationPairAxioms_invFun :
     Function.invFun_eq (F_mem_range_toFiltration i hf hWitness)
   have H : ∀ {φ}, IsAdmissibleForm p φ → i.toFiltration3 (Function.invFun i.toFiltration3 (Y.H φ)) = Y.H φ := fun hφ =>
     Function.invFun_eq (H_mem_range_toFiltration i hh hφ)
-  have inner_eq_integral_mul : ∀ x y, pairing2 x y = pairing2 (i.toFiltration3 x) (i.toFiltration3 y) := fun x y => (gram_mapFiltration _ _ x y).symm
+  have hGramPreserved : ∀ x y, pairing2 x y = pairing2 (i.toFiltration3 x) (i.toFiltration3 y) := fun x y => (gram_mapFiltration _ _ x y).symm
   have box : ∀ x y, i.toFiltration3 (x ⊞₂ y) = i.toFiltration3 x ⊞₂ i.toFiltration3 y := isoTransfer_add _ _
   have F₀ := F (e_ne_zero2 0)
   have F₁ := F (e_ne_zero2 1)
@@ -113,9 +113,9 @@ theorem filtrationPairAxioms_invFun :
   · rw [i.toFiltration_equivariant, H hφ, H (hφ.dualAction g), Y.actionEq g φ hφ]
   · exact (firstMoment_mapFiltration _ (i.size2 Unit) _).symm.trans (F₀.symm ▸ Y.mean :)
   · exact (isoTransfer_equiv _ (i.size2 Unit)).1 (F₀.symm ▸ H₀.symm ▸ Y.of_equiv2 :)
-  · rw [inner_eq_integral_mul, F₀, F₁, Y.hLineRel]
-  · rw [inner_eq_integral_mul, F₀, H₁, Y.hFirstInner]
-  · rw [inner_eq_integral_mul, H₀, H₁, Y.hSecondInner]
+  · rw [hGramPreserved, F₀, F₁, Y.hLineRel]
+  · rw [hGramPreserved, F₀, H₁, Y.hFirstInner]
+  · rw [hGramPreserved, H₀, H₁, Y.hSecondInner]
   · rw [box, box, F F₀₁, F₀, F₁, Y.F_add_box_eq]
   · rw [box, box, H hSumCoord2, H₀, H₁, Y.hAddCompat]
 end Descent

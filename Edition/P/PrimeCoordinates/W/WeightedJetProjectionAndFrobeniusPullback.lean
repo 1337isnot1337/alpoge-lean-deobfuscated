@@ -17,7 +17,7 @@ open MetricCone LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {I : Type} [Fintype I]
 
 theorem mem_sigma_tensor_iff_coord_mem {J : Type} [Fintype J] {A : J → M.Sub Unit} {s : J → M.W} :
-    s ∈ (sigmaTensor A).1 ↔ ∀ j, s j ∈ toSubmodule2 (A j) := mem_sigmaTensor_iff A s
+    s ∈ (productSub A).1 ↔ ∀ j, s j ∈ toSubmodule2 (A j) := mem_sigmaTensor_iff A s
 theorem mem_coord_image_iff {n : ℕ} (j : Fin n) {S : M.Sub (Fin n)} {y : M.W} :
     y ∈ toSubmodule2 (S.map (coord2 K n j)) ↔ ∃ s ∈ S.1, s j = y := by
   have e : ∀ s : Fin n → M.W, act2 M.W (coord2 K n j) s = fun _ => s j := fun s =>
@@ -79,7 +79,7 @@ theorem DegreeCompatible.mem_leadingCoefficientSpace {c : LocalModels.CellDecomp
     have hj := mem_sigma_tensor_iff_coord_mem.1 hs' j
     rw [ite_eq_right (lt_irrefl _)] at hj
     refine ⟨s, hs, mem_sigma_tensor_iff_coord_mem.1 hs', ?_⟩
-    rw [← F.mem_E_iff.1 hy, ← e, map_add, p_eq_zero_of_disjoint_support hWitness (B := {k | f k ≤ c.R - (j : ℕ)}) (by tiles), add_zero]
+    rw [← F.mem_to_submodule_iff_proj_eq_self.1 hy, ← e, map_add, p_eq_zero_of_disjoint_support hWitness (B := {k | f k ≤ c.R - (j : ℕ)}) (by tiles), add_zero]
     exact p_eq_of_agree_on_support hj (by tiles)
   · rintro ⟨s, hs, hs', rfl⟩
     have hj := hs' j
@@ -92,9 +92,9 @@ theorem DegreeCompatible.mem_leadingCoefficientSpace {c : LocalModels.CellDecomp
 
 variable (F x) in
 def weightedJetProjection (R : ℕ) (J : M.Sub (Fin (2 * R + 1))) : M.Sub Unit :=
-  (((J ⊓ sigmaTensor fun i : Fin (2 * R + 1) => F.E {k | (R : ℤ) - (i : ℕ) ≤ x k}) ⊔
-    sigmaTensor fun i : Fin (2 * R + 1) => F.E {k | (R : ℤ) - (i : ℕ) < x k}) ⊓
-    sigmaTensor fun i : Fin (2 * R + 1) => F.E {k | x k ≤ (R : ℤ) - (i : ℕ)}).map fun _ _ => 1
+  (((J ⊓ productSub fun i : Fin (2 * R + 1) => F.E {k | (R : ℤ) - (i : ℕ) ≤ x k}) ⊔
+    productSub fun i : Fin (2 * R + 1) => F.E {k | (R : ℤ) - (i : ℕ) < x k}) ⊓
+    productSub fun i : Fin (2 * R + 1) => F.E {k | x k ≤ (R : ℤ) - (i : ℕ)}).map fun _ _ => 1
 theorem mem_weighted_jet_projection_iff {R : ℕ} {J : M.Sub (Fin (2 * R + 1))} {y : M.W} : y ∈ toSubmodule2 (F.weightedJetProjection x R J) ↔
     ∃ s ∈ J.1, (∀ i : Fin (2 * R + 1), s i ∈ toSubmodule2 (F.E {k | (R : ℤ) - (i : ℕ) ≤ x k})) ∧
       ∑ i : Fin (2 * R + 1), F.p {k | x k = R - (i : ℕ)} (s i) = y := by
@@ -102,7 +102,7 @@ theorem mem_weighted_jet_projection_iff {R : ℕ} {J : M.Sub (Fin (2 * R + 1))} 
   · rintro ⟨t, ⟨ht, ht'⟩, e⟩
     obtain ⟨s, ⟨hs, hs'⟩, v, hWitness, rfl⟩ := SubmoduleModel.Sub.mem_sup2.1 ht
     refine ⟨s, hs, mem_sigma_tensor_iff_coord_mem.1 hs', Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (congrFun e ())⟩
-    rw [one_smul, ← F.mem_E_iff.1 (mem_sigma_tensor_iff_coord_mem.1 ht' i), Pi.add_apply, map_add,
+    rw [one_smul, ← F.mem_to_submodule_iff_proj_eq_self.1 (mem_sigma_tensor_iff_coord_mem.1 ht' i), Pi.add_apply, map_add,
       p_eq_zero_of_disjoint_support (mem_sigma_tensor_iff_coord_mem.1 hWitness i) (B := {k | x k ≤ R - (i : ℕ)}) (by tiles), add_zero]
     exact p_eq_of_agree_on_support (mem_sigma_tensor_iff_coord_mem.1 hs' i) (by tiles)
   · rintro ⟨s, hs, hs', rfl⟩
@@ -178,7 +178,7 @@ theorem gradedJetSpace_pull {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFa
   rw [top]
   by_cases hb : b₀ < 2 * R + 1
   swap
-  · rw [p_eq_zero_of_disjoint_support (F.mem_E_iff.2 (F.p_univ_apply _)) (B := {k | x k = R - b₀ ∧ w k = u}) fun k _ hk => by
+  · rw [p_eq_zero_of_disjoint_support (F.mem_to_submodule_iff_proj_eq_self.2 (F.p_univ_apply _)) (B := {k | x k = R - b₀ ∧ w k = u}) fun k _ hk => by
       have := abs_le.1 (hx k)
       have := hk.1
       omega]
@@ -203,7 +203,7 @@ theorem gradedJetSpace_pull {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFa
     exact Submodule.sum_mem _ fun b _ => by rw [p_apply_p]; exact p_mem_E_of_inter_subset (hf b) (by split_ifs <;> tiles))
   rw [map_sum, map_sum, Finset.sum_eq_single ⟨b₀, hb⟩ (fun b _ hb' => ?_) (by simp), p_apply_p, p_apply_p] at h₂
   · rw [show j = finiteIndex ⟨b₀, hb⟩ from Fin.ext hj]
-    rwa [p_eq_of_agree_on_support (F.mem_E_iff.2 (F.p_univ_apply _)) (B := _ ∩ _ ∩ _) (B' := {k | x k = R - b₀ ∧ w k = u})] at h₂
+    rwa [p_eq_of_agree_on_support (F.mem_to_submodule_iff_proj_eq_self.2 (F.p_univ_apply _)) (B := _ ∩ _ ∩ _) (B' := {k | x k = R - b₀ ∧ w k = u})] at h₂
     tiles
   · have : (b : ℕ) ≠ b₀ := fun e => hb' (Fin.ext e)
     rw [p_apply_p, p_apply_p]

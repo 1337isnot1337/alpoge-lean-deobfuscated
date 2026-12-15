@@ -57,7 +57,7 @@ theorem exists_ideal_power_divisors {F : Type} [Field F] [NumberField F] (r : �
   have hWitness : ∀ P ∈ s, 0 < v P := fun P hP ↦ Multiset.count_pos.2 (Multiset.mem_toFinset.1 hP)
   have hs0 : ∀ P ∈ s, P ≠ ⊥ := fun P hP ↦
     (prime_of_normalized_factor P (Multiset.mem_toFinset.1 hP)).ne_zero
-  have hISpec : ∏ P ∈ s, P ^ v P = I := by
+  have hFactorization : ∏ P ∈ s, P ^ v P = I := by
     rw [← Finset.prod_multiset_count]
     exact associated_iff_eq.1 (prod_normalizedFactors hI)
   refine ⟨fun j ↦ ∏ P ∈ s with weightLevelSet r (v P) = j, P ^ exists_root_of_pow_eq r (v P), ?_, ?_⟩
@@ -70,11 +70,11 @@ theorem exists_ideal_power_divisors {F : Type} [Field F] [NumberField F] (r : �
           rw [(Finset.mem_filter.1 hP).2, ← pow_mul, mul_comm]
       _ ∣ ∏ P ∈ s, P ^ v P :=
           Finset.prod_dvd_prod_of_dvd _ _ fun P hP ↦ pow_dvd_pow _ (ex_mul_multiplicity_le (hWitness P hP))
-      _ = I := hISpec
-  · have hLogEq4 : Real.log (Ideal.absNorm I : ℝ) =
+      _ = I := hFactorization
+  · have hLogNormSum : Real.log (Ideal.absNorm I : ℝ) =
         ∑ P ∈ s, (v P : ℝ) * Real.log (Ideal.absNorm P : ℝ) := by
-      rw [← log_abs_norm_prod_pow s v hs0, hISpec]
-    have hLog2 : ∑ j, ((ex r j : ℝ) - 1) *
+      rw [← log_abs_norm_prod_pow s v hs0, hFactorization]
+    have hGroupedLogSum : ∑ j, ((ex r j : ℝ) - 1) *
         Real.log (Ideal.absNorm (∏ P ∈ s with weightLevelSet r (v P) = j, P ^ exists_root_of_pow_eq r (v P)) : ℝ) =
         ∑ P ∈ s, ((ex r (weightLevelSet r (v P)) : ℝ) - 1) *
           ((exists_root_of_pow_eq r (v P) : ℝ) * Real.log (Ideal.absNorm P : ℝ)) := by
@@ -83,7 +83,7 @@ theorem exists_ideal_power_divisors {F : Type} [Field F] [NumberField F] (r : �
       rw [log_abs_norm_prod_pow _ _ fun P hP ↦ hs0 P (Finset.mem_filter.1 hP).1, Finset.mul_sum]
       refine Finset.sum_congr rfl fun P hP ↦ ?_
       rw [(Finset.mem_filter.1 hP).2]
-    rw [hLog2, hLogEq4, idealLogRadical, ← hs, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    rw [hGroupedLogSum, hLogNormSum, idealLogRadical, ← hs, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun P hP ↦ ?_
     have h₁ := weighted_multiplicity_lower_bound (by omega : 1 ≤ r) (hWitness P hP)
     have h₂ : 0 ≤ Real.log (Ideal.absNorm P : ℝ) := Real.log_natCast_nonneg _

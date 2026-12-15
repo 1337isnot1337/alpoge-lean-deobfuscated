@@ -23,7 +23,7 @@ namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
-variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.ReducedFourVertexData}
+variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.SubmoduleSequence}
 
 theorem box_steps_and_sum_of_comparable {y y' : S.A.M.F} {ρ ρ' : ℕ} (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ')
     (hc : StepsComparable y y') (φ : S.A.M.Sub Unit → ℝ) :
@@ -51,7 +51,7 @@ private theorem DegreeCompatible.exists_truncate_rep_stepsIn (h : S.DegreeCompat
   · simpa only [Nat.cast_mul] using (FiltrationApproximation.lambda_isBigO_J_tenth S).const_mul_left ((2 : ℕ) * a : ℝ)
   · rw [abs_of_nonneg dist_nonneg]
     linarith [dist_triangle_right (v i) (w i) ((y i).truncate2 (a * S.lam i)).center2, close i, controlled_approx_of_same_point i]
-  · filter_upwards [(IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), FiltrationApproximation.eventually_lam_mul_J_pos S]
+  · filter_upwards [(IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), FiltrationApproximation.eventually_pos_lam_sq_mul_J S]
       with i hi pos
     exact (div_le_div_of_nonneg_right (hD i) pos.le).trans hi
 

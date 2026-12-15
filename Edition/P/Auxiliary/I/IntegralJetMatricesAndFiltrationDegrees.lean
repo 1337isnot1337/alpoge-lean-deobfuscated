@@ -31,7 +31,7 @@ def co (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ) (R : Fin k → ℕ) (
 section Field
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-def lam (z : Fin k → M.F) (R : Fin k → ℕ) : M.Sub (JetIndex R) := sigmaTensor fun i => (z i.1).step (R i.1 - i.2)
+def lam (z : Fin k → M.F) (R : Fin k → ℕ) : M.Sub (JetIndex R) := productSub fun i => (z i.1).step (R i.1 - i.2)
 
 theorem cast_trunc_symPow_adjugate {g : Matrix (Fin 2) (Fin 2) ℤ} (hg : g.det = 1) (q e : ℕ) :
     intMatrixCast K (trunc ℤ q e * symPowMatrix g.adjugate e) = truncInvSymPow (intMatrixCast K g) q e := by
@@ -127,7 +127,7 @@ theorem co_entries_bounded (e : ℕ) : entriesBoundedBy (intMatrixCast ℚ (co E
   simp only [Matrix.map_apply]
   exact_mod_cast int
 
-theorem generated_lam : A.Generated (lam E.z E.R) := word_of_coordinate_words fun i => (E.fin i.1).2 _
+theorem generated_lam : A.Generated (lam E.z E.R) := generated_sigma_tensor fun i => (E.fin i.1).2 _
 
 theorem reduce_lam (P : Nat.Primes) : A.red P (lam E.z E.R) = lam (fun v => A.restrictValue P (E.z v)) E.R := red_sigmaTensor P _
 

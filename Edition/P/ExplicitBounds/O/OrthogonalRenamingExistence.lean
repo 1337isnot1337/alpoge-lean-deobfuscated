@@ -19,19 +19,19 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 section EquivariantModel
 variable {K : Type} [Field K]
 
-private def generatedOver (A : EquivariantModel K) (I : Finset CoordSlot) {ι : Type} [Fintype ι]
+private def IsGenerated2 (A : EquivariantModel K) (I : Finset CoordSlot) {ι : Type} [Fintype ι]
     (S : A.M.Sub ι) : Prop :=
   SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) ι S
 
-private theorem generatedOver.mono {A : EquivariantModel K} {I J : Finset CoordSlot} {ι : Type} [Fintype ι]
-    {S : A.M.Sub ι} (h : generatedOver A I S) (le : I ⊆ J) : generatedOver A J S :=
+private theorem IsGenerated2.mono {A : EquivariantModel K} {I J : Finset CoordSlot} {ι : Type} [Fintype ι]
+    {S : A.M.Sub ι} (h : IsGenerated2 A I S) (le : I ⊆ J) : IsGenerated2 A J S :=
   SubmoduleModel.Generated.mono (𝒰 := supportedSteps PartitionPath.IsAdapted2 A.F I) (𝒱 := supportedSteps PartitionPath.IsAdapted2 A.F J)
     (fun _ ⟨x, a, hx, on, e⟩ => .gen ⟨x, a, hx, on.mono2 le, e⟩) h
 
 private theorem Generated.exists_generated_over {A : EquivariantModel K} {ι : Type} [Fintype ι] {S : A.M.Sub ι}
-    (h : A.Generated S) : ∃ I, generatedOver A I S := by
-  have both : ∀ {ι : Type} [Fintype ι] {S T : A.M.Sub ι}, (∃ I, generatedOver A I S) →
-      (∃ I, generatedOver A I T) → ∃ I, generatedOver A I S ∧ generatedOver A I T := fun ⟨I, a⟩ ⟨J, b⟩ =>
+    (h : A.Generated S) : ∃ I, IsGenerated2 A I S := by
+  have both : ∀ {ι : Type} [Fintype ι] {S T : A.M.Sub ι}, (∃ I, IsGenerated2 A I S) →
+      (∃ I, IsGenerated2 A I T) → ∃ I, IsGenerated2 A I S ∧ IsGenerated2 A I T := fun ⟨I, a⟩ ⟨J, b⟩ =>
     ⟨I ∪ J, a.mono Finset.subset_union_left, b.mono Finset.subset_union_right⟩
   induction h with
   | gen hU =>
@@ -51,25 +51,25 @@ private theorem exists_orthogonal_renaming_aux (A : EquivariantModel K) (prod : 
   choose! J hIndexJ using fun (S : A.M.Sub Unit) (hS : A.Generated S) => Generated.exists_generated_over hS
   set I := fin.toFinset.biUnion J ∪ N
   obtain ⟨I', g, hd, -, hgSpec3, hSupport2⟩ := PartitionRenaming.exists_disjoint_support_renaming I
-  have on : ∀ a, generatedOver A I (y.step a) := fun a =>
+  have on : ∀ a, IsGenerated2 A I (y.step a) := fun a =>
     (hIndexJ _ (cmFieldPropertiesProof a)).mono ((Finset.subset_biUnion_of_mem J (fin.mem_toFinset.2 ⟨a, rfl⟩)).trans
       Finset.subset_union_left)
-  have hGenerated : ∀ a, generatedOver A I' ((A.modularAction g y).step a) := fun a =>
+  have hGenerated : ∀ a, IsGenerated2 A I' ((A.modularAction g y).step a) := fun a =>
     (A.act.hom g).generated_app (𝒰 := supportedSteps PartitionPath.IsAdapted2 A.F _) (fun _ ⟨x, b, hx, hI, e⟩ =>
       .gen ⟨_, b, hx.move g.2, hI.move hgSpec3 hSupport2, e ▸ A.act_filtration_step g x b hx⟩) (on a)
-  have zero : ∀ I a, generatedOver A I ((0 : A.M.F).step a) := fun I a => by
+  have zero : ∀ I a, IsGenerated2 A I ((0 : A.M.F).step a) := fun I a => by
     rw [Filtration2.zero_step]
     split_ifs
     exacts [SubmoduleModel.Generated.top _, SubmoduleModel.Generated.bot _]
   have eventually_low_gap_top := FiniteRankModel.Indep.dist_sum_sq_eq_add (prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) A.mass
-    on (zero _) (zero _) hGenerated (mean.trans Filtration2.degree_eq_zero.symm)
+    on (zero _) (zero _) hGenerated (mean.trans Filtration2.first_moment_eq_zero2.symm)
   rw [box_zero, zero_box, dist_comm 0, ← MetricCone.norm2, ← MetricCone.norm2, ← inner_self (A.modularAction g y), A.inner_actOn,
     inner_self] at eventually_low_gap_top
   exact ⟨g, I, I', Finset.subset_union_right, hd, hgSpec3, eventually_low_gap_top.trans (two_mul _).symm⟩
 
 end EquivariantModel
 
-private theorem dependsOn_rename {Γ : Type} {g : finiteRenamingGroup} {I I' N : Finset CoordSlot} (hN : N ⊆ I)
+private theorem dependsOn_move {Γ : Type} {g : finiteRenamingGroup} {I I' N : Finset CoordSlot} (hN : N ⊆ I)
     (mv : (agreeOn I).move g.1 = agreeOn I') (E : SampleDomain → Γ) (hE : DependsOn E (N : Set CoordSlot)) :
     DependsOn (rename2 g E) (I' : Set CoordSlot) := by
   intro ω ω' e
@@ -84,7 +84,7 @@ theorem exists_orthogonal_renaming : ExistsOrthogonalRenaming := by
     hy.1.subset (by rintro _ ⟨a, rfl⟩; exact ⟨a - -y.mean2, rfl⟩)
   obtain ⟨g, I, I', hN, hd, mv, eventually_low_gap_top⟩ := exists_orthogonal_renaming_aux A.toEquivariantModel A.prod fin
     (fun a => hy.2 (a - -y.mean2)) (Filtration2.degree_truncation hm y) N
-  refine ⟨g, I', hd.mono_left hN, ?_, dependsOn_rename hN mv⟩
+  refine ⟨g, I', hd.mono_left hN, ?_, dependsOn_move hN mv⟩
   have truncation_modular_action : (A.modularAction g y).center2 = A.modularAction g y.center2 := by
     change (A.modularAction g y).translate2 (-(A.modularAction g y).mean2) = A.modularAction g (y.translate2 (-y.mean2))
     rw [A.toEquivariantModel.degree_actOn, A.toEquivariantModel.actOn_shift]

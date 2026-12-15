@@ -54,12 +54,12 @@ theorem lintegral_step_smul {ε : L → ℝ≥0∞} (h₀ : ε ⊥ = 0) (h₁ : 
     abs_of_nonneg t.coe_nonneg, ENNReal.ofReal_coe_nnreal, smul_eq_mul] at this
   simp only [smul_step_of_ne_zero ht, div_eq_mul_inv, this]
 
-theorem integratedDegree_sub_le_dist {C : ℝ} (hC : 0 ≤ C) (profile_le_add_abs : ∀ S T, χ S - χ T ≤ C * dist2 S T)
+theorem integratedDegree_sub_le_dist {C : ℝ} (hC : 0 ≤ C) (distBound2 : ∀ S T, χ S - χ T ≤ C * dist2 S T)
     (hx : Integrable (degreeIntegrand χ x)) (hy : Integrable (degreeIntegrand χ y)) :
     integratedDegree χ x - integratedDegree χ y ≤ C * √(mass2 L) * dist x y := by
   rw [integratedDegree_eq_integral hx, integratedDegree_eq_integral hy, ← integral_sub hx hy, mul_assoc]
   refine (integral_mono (hx.sub hy) ((integrable_step_dist_and_bound x y).1.const_mul C) fun a => ?_).trans ?_
-  · simpa only [Pi.sub_apply, degreeIntegrand, sub_sub_sub_cancel_right] using profile_le_add_abs _ _
+  · simpa only [Pi.sub_apply, degreeIntegrand, sub_sub_sub_cancel_right] using distBound2 _ _
   · rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left (integrable_step_dist_and_bound x y).2 hC
 

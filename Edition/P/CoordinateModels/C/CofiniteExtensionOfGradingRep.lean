@@ -47,7 +47,7 @@ omit ok in
 private theorem tailSum_polar_fixed (hγ : isWindowWeight p γ) (m d : ℕ) :
     InFixedPolar (coneSum (Finset.range d) fun l => S.co γ lam (m + 1) (coordForm ι (basisVector l : LevelVector p m))) ∧
       Invariant2 (restrictTo (initialCoordSet (p ^ (m + 1)) ι d)) (coneSum (Finset.range d) fun l => S.co γ lam (m + 1) (coordForm ι (basisVector l : LevelVector p m))) :=
-  box_sum_polar_fixed_initial (fun l => coeff_mem_of_mem_real_span S hγ (nondegenerate_basis l) lam) d
+  box_sum_polar_fixed_initial (fun l => co_mem S hγ (nondegenerate_basis l) lam) d
 
 private theorem tail_props_aux (m d : ℕ) : Filtration2.IsOpposite (S.finiteBlockFiltration γ ι (low p m d)) (S.tailPart γ lam ι m d) ∧
     InFixedPolar (S.tailPart γ lam ι m d) ∧ SupportedOn (initialCoordSet (p ^ (m + 1)) ι d) (S.tailPart γ lam ι m d) ∧
@@ -78,7 +78,7 @@ private theorem extendedRep_step_succ (h : basisVector d ∈ C) : S.finiteBlockF
   have hInf := block_element_supported_initial (ι := ι) S ok.pf (inf_le_right : C ⊓ low p m (d + 1) ≤ _)
   have hSupported := (S.tailSum_polar_fixed (lam := lam) (ι := ι) ok.pf m (d + 1)).2.supported_on_of_depends_on (restrict_dependsOn _)
   have flat : HasCommonFlatCone (insert d (Finset.range d)) fun l => S.co γ lam (m + 1) (coordForm ι (basisVector l : LevelVector p m)) :=
-    hasCommonFlatCone_of_indep (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ => coeff_mem_of_mem_real_span S ok.pf (nondegenerate_basis l) lam
+    hasCommonFlatCone_of_indep (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ => co_mem S ok.pf (nondegenerate_basis l) lam
   have hBoxSupp := (((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ f₂).supported_on_of_depends_on (restrict_dependsOn _)).mono
     ((initial_coord_set_succ _ d).ge.trans' Finset.subset_union_left)
   have hSmulMono := ((supported_on_closed_subcone _).1.smul lam _ ((partitionElement_fixedByStabilizer (W := W) ⟨_, restrict_dependsOn _⟩).supported_on_of_depends_on (restrict_dependsOn _))).mono
@@ -114,7 +114,7 @@ theorem extendedRep_polar_supported (h : isTame N) :
     simpa using (polar_box_smul_opposites of_equiv2 ⟨(S.finiteBlockFiltration_properties ok.pf (low_fg d)).1, _, block_element_supported_initial S ok.pf le_rfl⟩ ⟨outputNode, _, on⟩
       (S.finiteBlockFiltration_properties ok.pf (fg_of_le (low_fg d) inf_le_right)).1 (S.cancels_of_le_low ok inf_le_right) 1).2
 
-private theorem neg_box_top (m d : ℕ) : S.tailPart γ lam ι m d ⊞₂ S.finiteBlockFiltration γ ι (low p m d) = 0 := (S.tail_props ok m d).1.symm
+private theorem lowSum_add_eq_zero (m d : ℕ) : S.tailPart γ lam ι m d ⊞₂ S.finiteBlockFiltration γ ι (low p m d) = 0 := (S.tail_props ok m d).1.symm
 
 private theorem orthogonal_of_le_low (h : N ≤ low p m d) :
     MetricCone.Orthogonal2 (S.tailPart γ lam ι m d) (S.finiteBlockFiltration γ ι (low p m d)) (S.finiteBlockFiltration γ ι N) :=
@@ -142,14 +142,14 @@ private theorem mod_fg_cofinite (hN : N.FG) (hC : isCofinite C) :
   have sup : N ⊔ C ⊓ low p m d ≤ low p m d := sup_le hd inf_le_right
   rw [S.extendedRep_of_fg hN, S.extendedRep_of_fg (fg_of_le hN inf_le_left), S.extendedRep_eq ok eventually_low_gap_top,
     S.extendedRep_eq ok fun l hl => Submodule.mem_sup_right (eventually_low_gap_top l hl), sup_inf_assoc_of_le _ hd,
-    ← MetricCone.Orthogonal2.box_assoc2 (S.neg_box_top ok m d) (S.orthogonal_of_le_low ok hd) (S.orthogonal_of_le_low ok inf_le_right),
+    ← MetricCone.Orthogonal2.box_assoc2 (S.lowSum_add_eq_zero ok m d) (S.orthogonal_of_le_low ok hd) (S.orthogonal_of_le_low ok inf_le_right),
     S.box_finiteBlock_eq_sup_inf ok.pf hN (fg_of_le (low_fg d) inf_le_right), inf, box_comm (S.finiteBlockFiltration γ ι (N ⊔ _)),
-    MetricCone.Orthogonal2.box_assoc2 (S.neg_box_top ok m d) (S.orthogonal_of_le_low ok (inf_le_left.trans hd)) (S.orthogonal_of_le_low ok sup), box_comm]
+    MetricCone.Orthogonal2.box_assoc2 (S.lowSum_add_eq_zero ok m d) (S.orthogonal_of_le_low ok (inf_le_left.trans hd)) (S.orthogonal_of_le_low ok sup), box_comm]
 
 private theorem mod_cofinite {C' : Condition p m} (hC : isCofinite C) (hC' : isCofinite C') :
     S.extendedRep γ lam ι C ⊞₂ S.extendedRep γ lam ι C' = S.extendedRep γ lam ι (C ⊔ C') ⊞₂ S.extendedRep γ lam ι (C ⊓ C') := by
   obtain ⟨d, eventually_low_gap_top, hApprox8⟩ := exists_common_tail hC hC'
-  have of_equiv2 := S.neg_box_top (ι := ι) ok m d
+  have of_equiv2 := S.lowSum_add_eq_zero (ι := ι) ok m d
   have two : ∀ {A A' : Condition p m}, A ≤ low p m d → A' ≤ low p m d →
       (S.finiteBlockFiltration γ ι A ⊞₂ S.tailPart γ lam ι m d) ⊞₂ (S.finiteBlockFiltration γ ι A' ⊞₂ S.tailPart γ lam ι m d) =
         (S.finiteBlockFiltration γ ι A ⊞₂ S.finiteBlockFiltration γ ι A') ⊞₂ (S.tailPart γ lam ι m d ⊞₂ S.tailPart γ lam ι m d) := fun hA hA' =>
@@ -164,7 +164,7 @@ private theorem gram_fg_cofinite (hN : N.FG) (hC : isCofinite C) :
     pairing2 (S.extendedRep γ lam ι N) (S.extendedRep γ lam ι C) = -(logInner p γ γ * logRelIndex N C) := by
   obtain ⟨d, hd, eventually_low_gap_top⟩ := exists_low_bound hN hC
   rw [S.extendedRep_of_fg hN, S.extendedRep_eq ok eventually_low_gap_top,
-    MetricCone.Orthogonal2.inner_box_left_of_compatible (S.neg_box_top ok m d) (S.orthogonal_of_le_low ok inf_le_right) (S.orthogonal_of_le_low ok hd), S.gram_fg_tail ok hd,
+    MetricCone.Orthogonal2.inner_box_left_of_compatible (S.lowSum_add_eq_zero ok m d) (S.orthogonal_of_le_low ok inf_le_right) (S.orthogonal_of_le_low ok hd), S.gram_fg_tail ok hd,
     S.gram_finiteBlock_eq_inf ok.pf hN (fg_of_le (low_fg d) inf_le_right), log_index_eq_sub_of_fg hN C, ← inf_assoc,
     inf_eq_left.2 (inf_le_left.trans hd)]
   ring
@@ -172,7 +172,7 @@ private theorem gram_fg_cofinite (hN : N.FG) (hC : isCofinite C) :
 private theorem gram_cofinite {C' : Condition p m} (hC : isCofinite C) (hC' : isCofinite C') :
     pairing2 (S.extendedRep γ lam ι C) (S.extendedRep γ lam ι C') = logInner p γ γ * logRelIndex ⊤ (C ⊔ C') := by
   obtain ⟨d, eventually_low_gap_top, hApprox8⟩ := exists_common_tail hC hC'
-  have of_equiv2 := S.neg_box_top (ι := ι) ok m d
+  have of_equiv2 := S.lowSum_add_eq_zero (ι := ι) ok m d
   have fg : ∀ A : Condition p m, (A ⊓ low p m d).FG := fun _ => fg_of_le (low_fg d) inf_le_right
   have par : ∀ A : Condition p m, MetricCone.Orthogonal2 (S.tailPart γ lam ι m d) (S.finiteBlockFiltration γ ι (low p m d)) (S.finiteBlockFiltration γ ι (A ⊓ low p m d)) :=
     fun _ => S.orthogonal_of_le_low ok inf_le_right

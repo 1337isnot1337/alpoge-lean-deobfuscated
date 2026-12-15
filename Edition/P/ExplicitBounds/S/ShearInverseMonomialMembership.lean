@@ -198,7 +198,7 @@ private theorem shearInverse_monomial_mem (p : ℕ) [Fact p.Prime] (r s l m k : 
     set S := ∑ i ∈ Finset.range G, ψ ^ i * monomial E 1 ^ (G - 1 - i)
     have hGeom : S * (ψ - monomial E 1) = ψ ^ G - monomial E 1 ^ G := geom_sum₂_mul _ _ _
     have hS : S ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 (G + G * indexWeight p 1 E) := by
-      refine Submodule.sum_mem _ fun i hi => mem_weightAtMost_of_le
+      refine Submodule.sum_mem _ fun i hi => mem_weight_at_most_of_le
         (mul_mem_weightAtMost (pow_mem_weight_le hψ i) (pow_mem_weight_le (monomial_mem_weightAtMost le_rfl) _)) ?_
       have h₁ : (i : ℝ) ≤ G := by exact_mod_cast (Finset.mem_range.1 hi).le
       have h₂ : ((G - 1 - i : ℕ) : ℝ) ≤ G := by exact_mod_cast by omega
@@ -220,8 +220,8 @@ private theorem shearInverse_monomial_mem (p : ℕ) [Fact p.Prime] (r s l m k : 
     have hrSpec := mul_nonneg (sub_nonneg.2 hrFourth) hD0
     have hGE := mul_nonneg (Nat.cast_nonneg G) hENonneg
     refine Submodule.sub_mem _ (Submodule.mul_mem_mul (Submodule.mem_sup_left
-      (Submodule.mem_span_singleton_self _)) (mem_weightAtMost_of_le hc ?_))
-      (Submodule.mul_mem_mul (Submodule.mem_sup_right hrel) (mem_weightAtMost_of_le (mul_mem_weightAtMost hS hc) ?_))
+      (Submodule.mem_span_singleton_self _)) (mem_weight_at_most_of_le hc ?_))
+      (Submodule.mul_mem_mul (Submodule.mem_sup_right hrel) (mem_weight_at_most_of_le (mul_mem_weightAtMost hS hc) ?_))
     · nlinarith
     · nlinarith
 

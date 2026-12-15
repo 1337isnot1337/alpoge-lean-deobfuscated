@@ -34,7 +34,7 @@ private theorem sum_fin_getElem_eq_list_map_sum {α : Type} (F : α → ℝ) :
 
 private theorem error_terms_le_inv_pow_six_scale {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n} {m : ℕ}
     (h : K.NumericalBounds3) (hQ : K.Q = 100 * m ^ 3) :
-    3 * (K.heightError 2 * K.J) ≤ 1 / (1200 * (m : ℝ) ^ 6) * (K.levelScale * K.J) ∧
+    3 * (K.levelLambdaDivPow 2 * K.J) ≤ 1 / (1200 * (m : ℝ) ^ 6) * (K.levelScale * K.J) ∧
       4 ≤ 1 / (1200 * (m : ℝ) ^ 6) * (K.levelScale * K.J) := by
   have hm : 0 < m := by
     rcases Nat.eq_zero_or_pos m with h0 | h0
@@ -84,16 +84,16 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
         (1 / (1200 * (m : ℝ) ^ 6)),
       ∀ x : LatticeExpression (LatticeRealization.StageAtom T), ValuedLattice.val (x.eval L.value) =
         ValuedLattice.val ((x.map (G.StageDatum.map fun v : LatticeRealization.TaggedVertex T =>
-          iteratedDerivPoly a.q a.exponent2 y e v.1)).eval V.stageSubobject) := by
+          scaleCoordinates a.q a.exponent2 y e v.1)).eval V.stageSubobject) := by
   have hU := h.numerical_bounds
   obtain ⟨hs, -, hRuleCount⟩ := rule_system_scale_bounds (K := K) hyp hQ
   obtain ⟨-, hadm, hz, hUpper⟩ := rescaled_shift_bounds T a Q' y e hU hQ' hWitness
   obtain ⟨hSumLe, hSmallBound⟩ := error_terms_le_inv_pow_six_scale hU hQ
   have hc : 0 < K.levelScale * K.J := mul_pos hU.level_scale_pos hU.j_pos
-  have hε : 0 ≤ K.heightError 2 * K.J := mul_nonneg (hU.scaled_lambda_pos 2).le hU.j_pos.le
+  have hε : 0 ≤ K.levelLambdaDivPow 2 * K.J := mul_nonneg (hU.scaled_lambda_pos 2).le hU.j_pos.le
   set mkLabeled : LatticeRealization.StageAtom T → G.StageDatum T.dep (T.ι → ℤ) :=
-    G.StageDatum.map fun v : LatticeRealization.TaggedVertex T => iteratedDerivPoly a.q a.exponent2 y e v.1 with hat
-  let pt : Option T.V → T.ι → ℤ := fun o => o.elim 0 (iteratedDerivPoly a.q a.exponent2 y e)
+    G.StageDatum.map fun v : LatticeRealization.TaggedVertex T => scaleCoordinates a.q a.exponent2 y e v.1 with hat
+  let pt : Option T.V → T.ι → ℤ := fun o => o.elim 0 (scaleCoordinates a.q a.exponent2 y e)
   have hPoint4 : ∀ o, a.IsBounded2 (pt o)
     | none => fun l => by
       simp only [pt, Option.elim, Pi.zero_apply, Int.cast_zero, abs_zero]
@@ -169,11 +169,11 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
         · exact Or.inr (Or.inr ⟨rfl, hUpper _ (hb.2.2.2 hf)⟩)
         · rcases (hf : b.y = (v, true) ∨ LatticeRealization.StageAtom.GenericFiberDistBound T b) with h1 | ⟨h0, hst⟩
           · left
-            change iteratedDerivPoly a.q a.exponent2 y e b.y.1 = _
+            change scaleCoordinates a.q a.exponent2 y e b.y.1 = _
             rw [h1]
             rfl
           · refine Or.inr (Or.inl ⟨?_, hst⟩)
-            change iteratedDerivPoly a.q a.exponent2 y e b.y.1 = 0
+            change scaleCoordinates a.q a.exponent2 y e b.y.1 = 0
             rw [h0]
             exact hz
       have h1 := V.neg_err_le_shifted_defect_atom hU hs (pt o) (mkLabeled b) (hPoint4 o) (hValid hb) hCases
@@ -182,7 +182,7 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
     compat5 := fun r hr f hf => by
       obtain ⟨hOneLe, hg0, hUnitEval⟩ := (hRuleCount r hr).2 f hf
       have hpos := ((hWitness.sum_product_of_injective_placement r hr).1 f hf).1
-      have h1 := V.localRelSum_le_log_mul_rel h hs (iteratedDerivPoly a.q a.exponent2 y e r.z) f.ϖ (y r.z
+      have h1 := V.localRelSum_le_log_mul_rel h hs (scaleCoordinates a.q a.exponent2 y e r.z) f.ϖ (y r.z
           f.ϖ).natAbs
         (f.g * s.N) (G.o097893 T.dep {f.ϖ} * s.A - r.θ * s.N)
         (fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0) (hadm r.z) hOneLe
@@ -193,7 +193,7 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
           r.θ)) =
           ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0, 0,
             G.o097893 T.dep {f.ϖ} * s.A - r.θ * s.N - f.g * s.N⟩ := by
-        change (⟨iteratedDerivPoly a.q a.exponent2 y e T.o,
+        change (⟨scaleCoordinates a.q a.exponent2 y e T.o,
           fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0, 0,
           G.o097893 T.dep {f.ϖ} * s.A - (f.g + r.θ) * s.N⟩ : G.StageDatum T.dep (T.ι →
               ℤ)) = _
@@ -207,12 +207,12 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
       have hw' : atomCount (x.map mkLabeled) + atomCount (x'.map mkLabeled) ≤ K.Q := by
         rw [CoordinateModels.AuxiliaryEstimate.atomCount_map, CoordinateModels.AuxiliaryEstimate.atomCount_map, hQ]
         omega
-      have hApplied : ∀ l, r.ω l ≠ T.τ l → iteratedDerivPoly a.q a.exponent2 y e r.z l = 0 :=
+      have hApplied : ∀ l, r.ω l ≠ T.τ l → scaleCoordinates a.q a.exponent2 y e r.z l = 0 :=
           fun l hl => by
         rcases hWitness.wt r hr l with h1 | ⟨-, h0⟩
         · exact absurd h1 hl
-        · simp only [iteratedDerivPoly, h0, zero_mul]
-      have hL := V.pair_bound_of_filtration_step hU hs (iteratedDerivPoly a.q a.exponent2 y e r.z) r.ω (r.γ * s.N)
+        · simp only [scaleCoordinates, h0, zero_mul]
+      have hL := V.pair_bound_of_filtration_step hU hs (scaleCoordinates a.q a.exponent2 y e r.z) r.ω (r.γ * s.N)
           (x.map mkLabeled)
         (x'.map mkLabeled) (hadm r.z) (hCountSlice r hr) hω hApplied (hEvery hx) (hEvery hx') hw'
         (fun β => by rw [LatticeExpression.eval_map2, ← hZeroTerm]; exact hβ β)

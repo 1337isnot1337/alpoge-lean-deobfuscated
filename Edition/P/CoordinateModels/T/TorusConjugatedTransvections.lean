@@ -72,22 +72,22 @@ set_option linter.unusedSectionVars false in
 theorem graded_of_isUnit {s : ZMod (p ^ (m + 1))} (hs : IsUnit s) : X.levelCompatible (Finsupp.single a 1) (twistedBlock i a b s) := PairedCoordinateShears.graded_of_isUnit X h hs
 theorem commutation_relation : X.ComplementaryUnitApprox i a b := PairedCoordinateShears.commutation_relation X hi h
 private theorem stable_cocycle_units (s t r : ι → (PrimeFieldClosure p)ˣ) (hr : ∀ x, (s x : PrimeFieldClosure p) + t x = r x) :
-    PackedStages p (fun D x => ((X.indicatorWeight a (basisVector b) D (t x))⁻¹ * X.indicatorWeight a (basisVector b) D (r x) * (X.indicatorWeight a (basisVector b) D (s x))⁻¹) •
+    UniformGeometricApprox p (fun D x => ((X.indicatorWeight a (basisVector b) D (t x))⁻¹ * X.indicatorWeight a (basisVector b) D (r x) * (X.indicatorWeight a (basisVector b) D (s x))⁻¹) •
       X.ζ (twistedBlock i a b 0)) fun _ _ => X.ζ (twistedBlock i a b 0) := by
   have one : ∀ x, ((s x / r x : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) + (t x / r x : (PrimeFieldClosure p)ˣ) = 1 := fun x => by
     rw [Units.val_div_eq_div_val, Units.val_div_eq_div_val, ← add_div, hr, div_self (r x).ne_zero]
   have base := (((X.commutation_relation hi h).comp fun _ x => ⟨(s x / r x, t x / r x), one x⟩).smul
     fun D x => unitAction2 ((X.coordGrading a).tor p D (r x))⁻¹).smul fun D x => (X.indicatorWeight a (basisVector b) D (t x))⁻¹
-  refine (PackedStages.of_eq2 fun D x => ?_).trans (base.trans (.of_eq2 fun D x => ?_))
+  refine (UniformGeometricApprox.of_eq2 fun D x => ?_).trans (base.trans (.of_eq2 fun D x => ?_))
   · have e := X.twisted_mul_unit (i := i) (a := a) (b := b) (-1) D (r x) (s x / r x)
     rw [div_mul_cancel] at e
     rw [mul_smul, mul_smul, (X.torusConjugate_smul_twisted h D (s x)).2, e, X.torusConjugate_unit a _ D (r x), mul_smul, mul_smul, map_inv unitAction2,
       smul_inv_smul]
   · rw [← twisted_mul_unit, div_mul_cancel, ← (X.torusConjugate_smul_twisted h D (t x)).1, inv_smul_smul]
 theorem stable_cocycle (s t : ι → PrimeFieldClosure p) (hst : ∀ x, s x + t x ≠ 0) :
-    PackedStages p (fun D x => ((X.indicatorWeight a (basisVector b) D (t x))⁻¹ * X.indicatorWeight a (basisVector b) D (s x + t x) * (X.indicatorWeight a (basisVector b) D (s x))⁻¹) •
+    UniformGeometricApprox p (fun D x => ((X.indicatorWeight a (basisVector b) D (t x))⁻¹ * X.indicatorWeight a (basisVector b) D (s x + t x) * (X.indicatorWeight a (basisVector b) D (s x))⁻¹) •
       X.ζ (twistedBlock i a b 0)) fun _ _ => X.ζ (twistedBlock i a b 0) := by
-  refine PackedStages.of_predicate_reindex (fun x => s x = 0 ∨ t x = 0) fun J => ?_
+  refine UniformGeometricApprox.of_finite_fibers2 (fun x => s x = 0 ∨ t x = 0) fun J => ?_
   by_cases hIndexJ : J
   · refine .of_eq2 fun D x => ?_
     rcases x.2.mpr hIndexJ with e | e <;> simp [e, torusConjugate_zero]

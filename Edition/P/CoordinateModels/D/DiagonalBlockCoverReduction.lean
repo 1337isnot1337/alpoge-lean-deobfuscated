@@ -26,7 +26,7 @@ theorem reflTransGen_covBy_of_finite_Icc {L : Type} [PartialOrder L] {a b : L} (
 
 def gen (g : LinearGroup p m) (j : Fin d → ℕ) (l : Fin d) : LevelVector p m := (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j l) • survives g l
 
-theorem smul_D_mem_span (g : LinearGroup p m) (j : Fin d → ℕ) (l : Fin d) : gen g j l ∈ diagonal2 g j :=
+theorem gen_mem_diagonal (g : LinearGroup p m) (j : Fin d → ℕ) (l : Fin d) : gen g j l ∈ diagonal2 g j :=
   Submodule.mem_iSup_of_mem l (Submodule.mem_span_singleton_self _)
 
 theorem diagonal_le_iff_gen_mem {g : LinearGroup p m} {j : Fin d → ℕ} {N : Condition p m} : diagonal2 g j ≤ N ↔ ∀ l, gen g j l ∈ N :=
@@ -38,24 +38,24 @@ theorem prime_pow_succ_eq_zero : (p : ZMod (p ^ (m + 1))) ^ (m + 1) = 0 := by
 theorem exists_renaming_conditional_perm (l₀ : Fin d) (c : Fin d → ZMod (p ^ (m + 1))) (h₀ : c l₀ = 0) :
     ∃ h : LinearGroup p m, finitaryLinearGroup.Support2 h d ∧ ∀ l : Fin d, survives h l = basisVector l - c l • basisVector l₀ := by
   let ψ : Module.Dual (ZMod (p ^ (m + 1))) (LevelVector p m) := -∑ l : Fin d, c l • Finsupp.lapply (l : ℕ)
-  have controlled_approx_of_same_point : ∀ l : Fin d, ψ (basisVector l) = -c l := fun l => by
+  have hPsiNeg : ∀ l : Fin d, ψ (basisVector l) = -c l := fun l => by
     simp [ψ, Finsupp.single_apply, Fin.val_inj]
-  have eventually_low_gap_top : ∀ l, d ≤ l → ψ (basisVector l) = 0 := fun l hl => by
+  have hPsiZero : ∀ l, d ≤ l → ψ (basisVector l) = 0 := fun l hl => by
     have ne : ∀ k : Fin d, l ≠ k := fun k => (k.2.trans_le hl).ne'
     simp [ψ, ne]
-  have unit : IsUnit (1 + ψ (basisVector l₀)) := by simp [controlled_approx_of_same_point, h₀]
-  refine ⟨MixedLift.finitaryDilatransvection ψ (basisVector l₀) unit (eventually_atTop.2 ⟨d, eventually_low_gap_top⟩),
-    MixedLift.supportedOn_dilatransvection _ _ eventually_low_gap_top (MixedLift.single_mem_toFamily (Finset.mem_range.2 l₀.2)), fun l => ?_⟩
-  rw [survives, MixedLift.finitaryDilatransvection_apply, controlled_approx_of_same_point, neg_smul, sub_eq_add_neg]
+  have unit : IsUnit (1 + ψ (basisVector l₀)) := by simp [hPsiNeg, h₀]
+  refine ⟨MixedLift.finitaryDilatransvection ψ (basisVector l₀) unit (eventually_atTop.2 ⟨d, hPsiZero⟩),
+    MixedLift.supportedOn_dilatransvection _ _ hPsiZero (MixedLift.single_mem_toFamily (Finset.mem_range.2 l₀.2)), fun l => ?_⟩
+  rw [survives, MixedLift.finitaryDilatransvection_apply, hPsiNeg, neg_smul, sub_eq_add_neg]
 
 theorem exists_supported_gen_shear (g : LinearGroup p m) {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) (l₀ : Fin d)
     (χ : Fin d → ZMod (p ^ (m + 1))) (h₀ : χ l₀ = 0) (hχ : ∀ l, χ l = 0 ∨ j l₀ ≤ j l) :
     ∃ h : LinearGroup p m, finitaryLinearGroup.Support2 h d ∧ ∀ l, gen (g * h) j l = gen g j l - χ l • gen g j l₀ := by
   obtain ⟨h, hBounds2, hfr⟩ := exists_renaming_conditional_perm l₀ (fun l => χ l * (p : ZMod (p ^ (m + 1))) ^ (j l - j l₀)) (by simp [h₀])
-  have maskedPushforward : ∀ l : Fin d, survives (g * h) l = survives g l - (χ l * (p : ZMod (p ^ (m + 1))) ^ (j l - j l₀)) • survives g l₀ :=
+  have hSurvivesMul : ∀ l : Fin d, survives (g * h) l = survives g l - (χ l * (p : ZMod (p ^ (m + 1))) ^ (j l - j l₀)) • survives g l₀ :=
     fun l => by rw [show survives (g * h) l = g.1 (survives h l) from rfl, hfr, map_sub, map_smul]
   refine ⟨h, hBounds2, fun l => ?_⟩
-  rw [gen, maskedPushforward, smul_sub, gen, gen, smul_smul, smul_smul]
+  rw [gen, hSurvivesMul, smul_sub, gen, gen, smul_smul, smul_smul]
   rcases hχ l with zero | le
   · simp [zero]
   · have := hj l
@@ -105,19 +105,19 @@ theorem covBy_diagonal_of_unique_missing_gen {g : LinearGroup p m} {j : Fin d �
       show m + 1 - (j l₀ - 1) = m + 1 - j l₀ + 1 by omega]
   have le : diagonal2 g j' ≤ N₁ := diagonal_le_iff_gen_mem.2 fun l => by
     rcases eq_or_ne l l₀ with rfl | hl
-    · exact lower ▸ prime_smul_mem_of_covBy cast_val_of_dvd (smul_D_mem_span g j l)
+    · exact lower ▸ prime_smul_mem_of_covBy cast_val_of_dvd (gen_mem_diagonal g j l)
     · exact (target_matches l hl).symm ▸ h l hl
   have span : diagonal2 g j ≤ diagonal2 g j' ⊔ .span _ {gen g j l₀} := diagonal_le_iff_gen_mem.2 fun l => by
     rcases eq_or_ne l l₀ with rfl | hl
     · exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)
-    · exact Submodule.mem_sup_left (target_matches l hl ▸ smul_D_mem_span g j' l)
+    · exact Submodule.mem_sup_left (target_matches l hl ▸ gen_mem_diagonal g j' l)
   refine ⟨pos, le_antisymm (fun x hx => ?_) le⟩
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 (span (cast_val_of_dvd.le hx))
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz
   rcases isUnit_or_prime_dvd c with unit | ⟨c, rfl⟩
   · exact absurd ((N₁.smul_mem_iff_of_isUnit unit).1 ((N₁.add_mem_iff_right (le hy)).1 hx)) h₀
   · rw [mul_comm, mul_smul, ← lower]
-    exact add_mem hy (Submodule.smul_mem _ _ (smul_D_mem_span g j' l₀))
+    exact add_mem hy (Submodule.smul_mem _ _ (gen_mem_diagonal g j' l₀))
 
 theorem covBy_diagonal_change_basis {g : LinearGroup p m} {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) {N₁ : Condition p m} (cast_val_of_dvd : N₁ ⋖ diagonal2 g j) :
     ∃ (h : LinearGroup p m) (l₀ : Fin d), finitaryLinearGroup.Support2 h d ∧ 0 < j l₀ ∧ diagonal2 g j = diagonal2 (g * h) j ∧
@@ -132,7 +132,7 @@ theorem covBy_diagonal_change_basis {g : LinearGroup p m} {j : Fin d → ℕ} (h
       (l ≠ l₀ → gen g j l - c • gen g j l₀ ∈ N₁) := fun l => by
     by_cases hl : l = l₀ ∨ gen g j l ∈ N₁
     · exact ⟨0, fun _ => rfl, .inl rfl, fun ne => by simpa using hl.resolve_left ne⟩
-    · obtain ⟨c, hc⟩ := exists_sub_smul_mem_of_covBy cast_val_of_dvd (smul_D_mem_span g j l₀) h₀ (smul_D_mem_span g j l)
+    · obtain ⟨c, hc⟩ := exists_sub_smul_mem_of_covBy cast_val_of_dvd (gen_mem_diagonal g j l₀) h₀ (gen_mem_diagonal g j l)
       exact ⟨c, fun e => (hl (.inl e)).elim, .inr (least l fun e => hl (.inr e)), fun _ => hc⟩
   choose χ χ₀ hGen3 hFixed5 using choice
   obtain ⟨h, hBounds2, hgen⟩ := exists_supported_gen_shear g hj l₀ χ (χ₀ l₀ rfl) hGen3
@@ -140,8 +140,8 @@ theorem covBy_diagonal_change_basis {g : LinearGroup p m} {j : Fin d → ℕ} (h
   have target_matches : diagonal2 g j = diagonal2 (g * h) j := le_antisymm
     (diagonal_le_iff_gen_mem.2 fun l => by
       rw [← sub_add_cancel (gen g j l) (χ l • gen g j l₀), ← hgen, ← fixed]
-      exact add_mem (smul_D_mem_span _ j l) (Submodule.smul_mem _ _ (smul_D_mem_span _ j l₀)))
-    (diagonal_le_iff_gen_mem.2 fun l => hgen l ▸ sub_mem (smul_D_mem_span g j l) (Submodule.smul_mem _ _ (smul_D_mem_span g j l₀)))
+      exact add_mem (gen_mem_diagonal _ j l) (Submodule.smul_mem _ _ (gen_mem_diagonal _ j l₀)))
+    (diagonal_le_iff_gen_mem.2 fun l => hgen l ▸ sub_mem (gen_mem_diagonal g j l) (Submodule.smul_mem _ _ (gen_mem_diagonal g j l₀)))
   obtain ⟨pos, eq⟩ := covBy_diagonal_of_unique_missing_gen hj (target_matches ▸ cast_val_of_dvd) (fixed ▸ h₀) fun l hl => hgen l ▸ hFixed5 l hl
   exact ⟨h, l₀, hBounds2, pos, target_matches, eq⟩
 

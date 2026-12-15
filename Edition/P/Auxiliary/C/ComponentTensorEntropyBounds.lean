@@ -16,7 +16,7 @@ variable {B Z W V : Type} [Fintype B] [DecidableEq B] [Fintype V] [DecidableEq V
   (t : Decoration D Z W)
 
 theorem sum_nodeEntropy_eq : ∑ b, t.nodeEntropy b = ∑ b, halfSupportIntegral2 (D.nodePoints b) * Real.log (Fintype.card t.ExtendedLabel) +
-    ∑ j, D.residueCount j * Real.log (Fintype.card t.Db) := by
+    ∑ j, D.segmentLength j * Real.log (Fintype.card t.Db) := by
   simp only [Decoration.nodeEntropy, sum_add_distrib, ← mul_sum, ← sum_mul, sum_fiberwise]
   ring
 
@@ -28,7 +28,7 @@ theorem copies_ratRestrict_empty :
   refine weightedProductSum_ratRestricts (Equiv.refl _) (fun _ => one_mul _) ?_
   rintro (v | q)
   · exact Loc.reindex4 (fun _ => Classical.arbitrary _) fun h _ x => by simp [selectedBoxFactor, isComparisonPoint]
-  have hf : ∀ (h : FiniteEntropy t) (k : CoordinatePair t), selectedBoxFactor t V ∅ (.inr q) h (k, Classical.arbitrary _) = indicator2 (k = readCoordinate t q h) :=
+  have hf : ∀ (h : LabelAssignment t) (k : CoordinatePair t), selectedBoxFactor t V ∅ (.inr q) h (k, Classical.arbitrary _) = indicator2 (k = readCoordinate t q h) :=
     fun h k => box_coord_of_inactive t (not_selected_empty q) ..
   rcases q with a | j | j
   · exact Loc.readCoordinate (readCoordinate t (.inl a)) _ (fun x k => indicator2 (x.1 (D.node a) = k.1)) (fun h _ => hf h)
@@ -47,11 +47,11 @@ theorem sum_nodeEntropy_le_val_empty (F : Flat) (y : V → EuclideanPlane) :
   rw [F.mul _ _ _ (multiCopy_ne_zero _ _) (multiCopy_ne_zero _ _), val_multiCopy, val_multiCopy] at h
   simpa only [extendedPositions_image_indexSet, left_node_image_eq_nodePoints, halfPerimeter_segment_endpoints, sum_nodeEntropy_eq] using h
 
-def CancelsOnSteps (H : Finset D.C) : Q D → Prop
+def IsComplementarySelection (H : Finset D.C) : Q D → Prop
   | .inr (.inr j) => D.component3 j ∈ H
   | q => ¬IsSelected H q
 
-def componentFactor (H : Finset D.C) : V ⊕ Q D → FiniteEntropy t × SegmentOutputs t → CoordinatePair t × SegmentOutputs t → ℚ
+def componentFactor (H : Finset D.C) : V ⊕ Q D → LabelAssignment t × SegmentOutputs t → CoordinatePair t × SegmentOutputs t → ℚ
   | .inl _, _, _ => 1
   | .inr (.inl a), h, x => boxCoord t (IsSelected H (.inl a)) (.inl a) (readCoordinate t (.inl a) h.1) x.1 x.2
   | .inr (.inr (.inl j)), h, x =>
@@ -68,7 +68,7 @@ theorem second_endpoint_not_active {H : Finset D.C} {j : D.J} : ¬IsSelected H (
 omit [DecidableEq V] in
 theorem component_tensor_eq_product_sum (H : Finset D.C) : int_matrix_ext_of_mod_mul_vec t V H = weightedProductSum (fun _ => 1) (componentFactor t H) := by
   funext x
-  simp only [int_matrix_ext_of_mod_mul_vec, weightedProductSum, one_mul, Fintype.sum_prod_type (α₁ := FiniteEntropy t)]
+  simp only [int_matrix_ext_of_mod_mul_vec, weightedProductSum, one_mul, Fintype.sum_prod_type (α₁ := LabelAssignment t)]
   refine sum_congr rfl fun e _ => ?_
   rw [Fintype.sum_eq_single (fun j => (x (.inr (.inr (.inl j)))).2 j) fun o ho => ?_]
   · simp only [Fintype.prod_sum_type, selectedBoxFactor, componentFactor, Sum.elim_inl, Sum.elim_inr, ← prod_mul_distrib]
@@ -82,7 +82,7 @@ theorem component_tensor_eq_product_sum (H : Finset D.C) : int_matrix_ext_of_mod
     exact prod_eq_zero (mem_univ (.inr (.inr (.inl j)))) (by simp [componentFactor, boolIndicator_of_false hj.symm])
 
 theorem component_tensor_ratRestricts_copies (H : Finset D.C) :
-    RatRestricts (int_matrix_ext_of_mod_mul_vec t V H) (tensor2 (tensor2 (combinedTensor (fun _ : B => t.ExtendedLabel) fun b => indexSet V fun q : Q D => CancelsOnSteps H q ∧ auxNode D q = b)
+    RatRestricts (int_matrix_ext_of_mod_mul_vec t V H) (tensor2 (tensor2 (combinedTensor (fun _ : B => t.ExtendedLabel) fun b => indexSet V fun q : Q D => IsComplementarySelection H q ∧ auxNode D q = b)
       (combinedTensor (fun _ : D.J => t.Db) fun j => indexSet V fun q : Q D =>
         q = .inr (.inr j) ∨ (D.component3 j ∉ H ∧ q = .inr (.inl j))))
       (combinedTensor t.Dc fun j => indexSet V fun q : Q D => q = .inr (.inl j) ∨ (D.component3 j ∈ H ∧ q = .inr (.inr j)))) := by
@@ -108,9 +108,9 @@ theorem component_tensor_ratRestricts_copies (H : Finset D.C) :
 
 theorem val_component_tensor_le (F : Flat) (y : V → EuclideanPlane) (H : Finset D.C) :
     F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V H) (D.extendedPositions y)) ≤
-      ∑ b, halfSupportIntegral2 (indexPosition D '' {q | CancelsOnSteps H q ∧ auxNode D q = b}) * Real.log (Fintype.card t.ExtendedLabel) +
-        ∑ j, D.residueCount j * Real.log (Fintype.card t.Db) - ∑ j with D.component3 j ∈ H,
-          D.residueCount j * (Real.log (Fintype.card t.Db) - Real.log (Fintype.card (t.Dc j))) := by
+      ∑ b, halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection H q ∧ auxNode D q = b}) * Real.log (Fintype.card t.ExtendedLabel) +
+        ∑ j, D.segmentLength j * Real.log (Fintype.card t.Db) - ∑ j with D.component3 j ∈ H,
+          D.segmentLength j * (Real.log (Fintype.card t.Db) - Real.log (Fintype.card (t.Dc j))) := by
   refine (F.upper_companion (component_tensor_ratRestricts_copies t H) _).trans ?_
   rw [F.mul _ _ _ (tensor_ne_zero (multiCopy_ne_zero _ _) (multiCopy_ne_zero _ _)) (multiCopy_ne_zero _ _),
     F.mul _ _ _ (multiCopy_ne_zero _ _) (multiCopy_ne_zero _ _), val_multiCopy, val_multiCopy, val_multiCopy, add_assoc, add_sub_assoc,
@@ -136,7 +136,7 @@ theorem val_empty_le_sum_nodeEntropy (F : Flat) (y : V → EuclideanPlane) :
 
 omit [Fintype B] in
 theorem singleton_halfPerimeter_le_sub_weight (i : D.C) :
-    halfSupportIntegral2 (indexPosition D '' {q | CancelsOnSteps {i} q ∧ auxNode D q = D.indexNode i}) ≤ halfSupportIntegral2 (D.nodePoints (D.indexNode i)) - D.clusterWeight i := by
+    halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection {i} q ∧ auxNode D q = D.indexNode i}) ≤ halfSupportIntegral2 (D.nodePoints (D.indexNode i)) - D.clusterWeight i := by
   refine le_trans (halfPerimeter_mono ?_ ((Set.toFinite _).union (Set.toFinite _)).isBounded) (hD.rem i)
   rintro _ ⟨a | j | j, hq, rfl⟩
   · exact .inl ⟨a, ⟨hq.2, fun h => hq.1 (selected_singleton_iff.2 h)⟩, rfl⟩
@@ -146,10 +146,10 @@ theorem singleton_halfPerimeter_le_sub_weight (i : D.C) :
 theorem val_singleton_le_sub_componentEntropy (F : Flat) (y : V → EuclideanPlane) (i : D.C) :
     F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V {i}) (D.extendedPositions y)) ≤ ∑ b, t.nodeEntropy b - t.componentEntropy i := by
   refine (val_component_tensor_le t F y {i}).trans ?_
-  have h : ∑ b, halfSupportIntegral2 (indexPosition D '' {q | CancelsOnSteps {i} q ∧ auxNode D q = b}) ≤ ∑ b, halfSupportIntegral2 (D.nodePoints b) - D.clusterWeight i := by
+  have h : ∑ b, halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection {i} q ∧ auxNode D q = b}) ≤ ∑ b, halfSupportIntegral2 (D.nodePoints b) - D.clusterWeight i := by
     rw [← add_sum_erase _ _ (mem_univ (D.indexNode i)), ← add_sum_erase _ _ (mem_univ (D.indexNode i))]
     have := sum_le_sum (s := univ.erase (D.indexNode i)) fun b _ =>
-      halfPerimeter_node_subset_le (r := fun q => CancelsOnSteps {i} q ∧ auxNode D q = b) hD fun _ h => h.2
+      halfPerimeter_node_subset_le (r := fun q => IsComplementarySelection {i} q ∧ auxNode D q = b) hD fun _ h => h.2
     linarith [singleton_halfPerimeter_le_sub_weight hD i]
   have := mul_le_mul_of_nonneg_right h (Real.log_natCast_nonneg (Fintype.card t.ExtendedLabel))
   simp only [mem_singleton, sum_nodeEntropy_eq, Decoration.componentEntropy, ← sum_mul]

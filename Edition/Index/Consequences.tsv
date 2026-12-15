@@ -1,0 +1,22 @@
+projects	original	reading	layout	locals
+project-01 project-03 project-04 project-05 project-07 project-08	P.M48776	P.Consequences.A.AbcConjectureArithmeticConsequences	-	-
+project-05	P.M33373	P.Consequences.B.BoundedDegreeRootExtension	-	-
+project-02 project-05	P.M62317	P.Consequences.B.BoundedHeightImpliesExceptionality	-	w428092:hMinpolyEq
+project-05	P.M04569	P.Consequences.B.BoundedIntegralBezoutConstant	-	-
+project-02 project-05	P.M89989	P.Consequences.B.BoundedLinearFormAvoidingZeros	-	-
+project-04 project-06 project-07	P.M61010	P.Consequences.D.DescentOfComplexTorsionBasis	-	-
+project-03 project-08	P.M94059	P.Consequences.D.DivisionPolynomialStatements	-	-
+project-05	P.M61165	P.Consequences.E.EllipticPointBoundsFromSeparableCubics	-	-
+project-05	P.M87049	P.Consequences.E.ExplicitBoundedHeightCounting	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-12 project-zilber-pink	P.M65979	P.Consequences.H.HeightInvarianceAndRootBound	-	-
+project-03 project-07 project-08	P.M95256	P.Consequences.I.IntegerPolynomialDegreeAndNormBounds	-	-
+project-02 project-05	P.M94214	P.Consequences.L.LocalPolynomialEvaluationBounds	-	-
+project-10	P.M72228	P.Consequences.L.LocalReductionTypesAndConductor	-	-
+project-05	P.M30933	P.Consequences.L.LogarithmicRadicalValuationBounds	-	-
+project-05	P.M09924	P.Consequences.N.NinthConstantComputability	-	-
+project-03 project-08	P.M98465	P.Consequences.N.NormalizedEllipticSequenceAddition	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-12 project-zilber-pink	P.M99787	P.Consequences.N.NormalizedHeightsAndPrimeSupport	-	-
+project-05	P.M04249	P.Consequences.N.NorthcottCountBound	-	-
+project-05	P.M93476	P.Consequences.P.PolynomialEvaluationNearRealRoot	-	-
+project-05 project-08	P.M45196	P.Consequences.P.PrimeSupportUnderFieldExtension	-	w204204:hFinrankPos
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M15260	P.Consequences.U.UniformAbcDiophantineConsequences	-	-

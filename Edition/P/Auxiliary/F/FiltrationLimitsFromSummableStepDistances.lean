@@ -82,7 +82,7 @@ theorem weighted_abs_tail_le_secondMoment (x : Filtration2 L) : ∫⁻ t in Ioi 
   rw [← lintegral_comp_eq_lintegral_meas_le_mul x.extendedGroupLaw (f := fun s => |s|) (g := fun t => t)
     (.of_forall fun s => abs_nonneg s) (by fun_prop) (fun t _ => by simp)
     (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => le_of_lt ht),
-    ofReal_integral_eq_lintegral_ofReal (memLp_two_weighted_sum x).integrable_sq (.of_forall fun s => sq_nonneg s)]
+    ofReal_integral_eq_lintegral_ofReal (memLp_two_id2 x).integrable_sq (.of_forall fun s => sq_nonneg s)]
   refine lintegral_mono fun s => ENNReal.ofReal_le_ofReal ?_
   rw [integral_id, sq_abs]
   nlinarith [sq_nonneg s]

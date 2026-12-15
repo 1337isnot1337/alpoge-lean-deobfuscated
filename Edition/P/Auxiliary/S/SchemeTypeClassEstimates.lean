@@ -37,7 +37,7 @@ theorem tensorModel_ne_zero [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} {Q : P
 theorem tensorModel_integral (s : Scheme2 BinaryIndex ρ κ) (j : ℕ) : Integral (schemeTensor s I E j) := scheme_tensor_integral
 
 theorem typeClass_sums_eq {s : Scheme2 BinaryIndex ρ κ} {j n : ℕ} {τ} (h : typeModel s I E j n τ ≠ 0) :
-    ∑ i, colCount τ i = n ∧ ∑ r, rowSupportCount τ r = n := by
+    ∑ i, colCount τ i = n ∧ ∑ r, trueRowMultiplicity τ r = n := by
   obtain ⟨r, i, -, ho⟩ := exists_admissible_of_slice_ne_zero h
   exact ⟨ho.mapVector ▸ sum_counts_eq_length i, ho.row ▸ sum_counts_eq_length r⟩
 
@@ -53,7 +53,7 @@ theorem exists_halfPerimeter_bounds (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, ∀
   refine ⟨Real.pi * absSum E, fun j L hL => ?_⟩
   have hd : dist (0 : EuclideanPlane) !₂[0, L] = L := by simp [EuclideanSpace.norm_eq, Real.sqrt_sq hL]
   have hb := (Set.finite_range (schemeLabels E j L)).isBounded
-  have hδ : 0 ≤ absSum E * dyadicScale j := mul_nonneg (absSum_nonneg E) (variance_pos j).le
+  have hδ : 0 ≤ absSum E * dyadicScale j := mul_nonneg (absSum_nonneg E) (dyadic_scale_pos j).le
   rw [halfSupport_eq_halfPerimeter]
   refine ⟨hd.ge.trans (dist_le_halfPerimeter hb ⟨.inl false, rfl⟩ ⟨.inl true, rfl⟩), ?_⟩
   have h := halfPerimeter_le_of_near (K := Set.range (schemeLabels E j L)) (Set.finite_range ![(0 : EuclideanPlane), !₂[0, L]]).isBounded hδ ?_
@@ -61,8 +61,8 @@ theorem exists_halfPerimeter_bounds (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, ∀
   rintro _ ⟨(_ | _) | e, rfl⟩
   · exact ⟨0, ⟨0, rfl⟩, by simpa [schemeLabels] using hδ⟩
   · exact ⟨_, ⟨1, rfl⟩, by simpa [schemeLabels] using hδ⟩
-  · have he : 0 ≤ e * dyadicScale j := mul_nonneg (hE e e.2).le (variance_pos j).le
-    refine ⟨0, ⟨0, rfl⟩, le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right (le_absSum e.2) (variance_pos j).le)⟩
+  · have he : 0 ≤ e * dyadicScale j := mul_nonneg (hE e e.2).le (dyadic_scale_pos j).le
+    refine ⟨0, ⟨0, rfl⟩, le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right (le_absSum e.2) (dyadic_scale_pos j).le)⟩
     simp [schemeLabels, EuclideanSpace.norm_eq, Real.sqrt_sq he]
 
 section bounds2
@@ -133,7 +133,7 @@ end bounds2
 theorem exists_val_upper_bound {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : ∃ K : ℝ, ∀ (G : Flat) (j n : ℕ) (L : ℝ) τ,
     #I ≤ j → 1 ≤ L → 0 < n → typeModel s I E j n τ ≠ 0 →
     G.val (mkLabeled (typeModel s I E j n τ) (schemeLabels E j L)) ≤
-      n * L * (logBalancedWordCount I j + ∑ r, Real.negMulLog (rowSupportCount τ r / n)) +
+      n * L * (logBalancedWordCount I j + ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n)) +
         ∑ i, colCount τ i * scaledPathLogCount (s.x i) I j + K * n := by
   refine ⟨Real.log (Fintype.card κ) + absSum E * Real.log (Fintype.card κ) + fiberConst ρ κ I E / 4,
     fun G j n L τ _ hL hn h => ?_⟩
@@ -155,17 +155,17 @@ theorem exists_coupling_prime_sum_bound (C : MinimalFlatLiouvilleData) {s : Sche
     ∃ K : ℝ, ∀ (j n : ℕ) (L D : ℝ) τ, #I ≤ j → 2 ≤ L → 0 < n → 0 ≤ D → typeModel s I E j n τ ≠ 0 →
       n * L * (logBalancedWordCount I j + Real.log (Fintype.card ρ)) + ∑ i, colCount τ i * scaledPathLogCount (s.x i) I j - D ≤
         C.F.val (mkLabeled (typeModel s I E j n τ) (schemeLabels E j L)) →
-      ∃ π : ρ → κ → ℕ, (∀ r i, s.v r i = 0 → π r i = 0) ∧ (∀ r, ∑ i, π r i = rowSupportCount τ r) ∧
+      ∃ π : ρ → κ → ℕ, (∀ r i, s.v r i = 0 → π r i = 0) ∧ (∀ r, ∑ i, π r i = trueRowMultiplicity τ r) ∧
         (∀ i, ∑ r, π r i = colCount τ i) ∧ ∀ S : Finset ℕ, (∀ ℓ ∈ S, ℓ.Prime) →
         ∑ ℓ ∈ S, Real.log ℓ * (C.F.val (mkLabeled (typeModel s I E j n τ) (schemeLabels E j L)) -
           diagonalStabilizedCost C.F.toTensorValuation ℓ (Flat.halfSupportIntegral (schemeLabels E j L)) (typeModel s I E j n τ) (schemeLabels E j L)) ≤
         n * (∑ r, ∑ i, (π r i / n * Real.log |(s.v r i : ℝ)| + Real.negMulLog (π r i / n)) -
-          ∑ r, Real.negMulLog (rowSupportCount τ r / n)) + K * Real.log (n + 1) + K * (D + n) / L := by
+          ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n)) + K * Real.log (n + 1) + K * (D + n) / L := by
   obtain ⟨K, hK, hProd⟩ := exists_spreadGain hs
   refine ⟨K + Fintype.card ρ * Fintype.card κ, fun j n L D τ _ hL hn hD h hf => ?_⟩
   obtain ⟨r, i, ho, hAction4⟩ := exists_joint_type_row_fiber_bound hn h
-  have hν (a : ρ) : ∑ c, combinedPresentationMatrix r i a c = rowSupportCount τ a := (sum_joint_count_row r i a).trans (congrFun ho.row a)
-  refine ⟨combinedPresentationMatrix r i, fun a c h0 => joint_count_eq_zero_iff.2 fun k ha hc => ho.ne k (by rw [ha, hc, h0]), hν,
+  have hν (a : ρ) : ∑ c, jointMultiplicity r i a c = trueRowMultiplicity τ a := (sum_joint_count_row r i a).trans (congrFun ho.row a)
+  refine ⟨jointMultiplicity r i, fun a c h0 => joint_count_eq_zero_iff.2 fun k ha hc => ho.ne k (by rw [ha, hc, h0]), hν,
     fun c => (sum_joint_count_col r i c).trans (congrFun ho.mapVector c), fun S hS => ?_⟩
   obtain ⟨-, ⟨c⟩, -⟩ := nonempty_of_scheme_slice_ne_zero hn h
   obtain ⟨_, hV⟩ := exists_halfPerimeter_bounds (hs.1 c).2.2.1

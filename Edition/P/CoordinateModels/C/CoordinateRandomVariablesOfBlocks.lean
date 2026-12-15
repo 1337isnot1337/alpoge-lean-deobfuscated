@@ -25,11 +25,11 @@ private def evalForm (ω : SampleDomain) : LevelVector p m →ₗ[ZMod (p ^ (m +
   map_add' a b := congrFun (linear_form_add ι a b) ω
   map_smul' c a := congrFun (linear_form_smul ι c a) ω
 
-private def differentialFunctional {d : ℕ} (x : Fin d → ZMod (p ^ (m + 1))) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] ZMod (p ^ (m + 1)) :=
+private def coordinateLinearForm {d : ℕ} (x : Fin d → ZMod (p ^ (m + 1))) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] ZMod (p ^ (m + 1)) :=
   ∑ l : Fin d, x l • Finsupp.lapply (l : ℕ)
 
 private def coefficientHom (N : Condition p m) (d : ℕ) : (Fin d → ZMod (p ^ (m + 1))) →+ N → ZMod (p ^ (m + 1)) :=
-  .mk' (fun x a => differentialFunctional x a.1) fun x y => funext fun a => by simp [differentialFunctional, add_mul, Finset.sum_add_distrib]
+  .mk' (fun x a => coordinateLinearForm x a.1) fun x y => funext fun a => by simp [coordinateLinearForm, add_mul, Finset.sum_add_distrib]
 
 variable {ι} [Fact p.Prime] {N N' : Condition p m} {g : LinearGroup p m} {d : ℕ} {j : Fin d → ℕ}
 
@@ -39,14 +39,14 @@ private theorem restrictedCoords_eq_iff {ω ω' : SampleDomain} : restrictedCoor
   ⟨fun h a ha => congrFun h ⟨a, ha⟩, fun h => funext fun a => h a.2⟩
 
 private theorem differential_basis_eq (ψ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] ZMod (p ^ (m + 1))) {a : LevelVector p m} (ha : a ∈ low p m d) :
-    differentialFunctional (fun l : Fin d => ψ (basisVector l)) a = ψ a := by
+    coordinateLinearForm (fun l : Fin d => ψ (basisVector l)) a = ψ a := by
   rw [low, Finsupp.supported_eq_span_single] at ha
   refine LinearMap.eqOn_span' ?_ ha
   rintro _ ⟨l, hl, rfl⟩
   obtain ⟨l, rfl⟩ : ∃ l' : Fin d, (l' : ℕ) = l := ⟨⟨l, hl⟩, rfl⟩
-  simp [differentialFunctional, Finsupp.single_apply, Fin.val_inj]
+  simp [coordinateLinearForm, Finsupp.single_apply, Fin.val_inj]
 
-private theorem mem_ker_coefficientHom {x : Fin d → ZMod (p ^ (m + 1))} : x ∈ (coefficientHom N d).ker ↔ ∀ a ∈ N, differentialFunctional x a = 0 :=
+private theorem mem_ker_coefficientHom {x : Fin d → ZMod (p ^ (m + 1))} : x ∈ (coefficientHom N d).ker ↔ ∀ a ∈ N, coordinateLinearForm x a = 0 :=
   ⟨fun h a ha => congrFun h ⟨a, ha⟩, fun h => funext fun a => h a a.2⟩
 
 private theorem restrictedCoords_eq_comp (h : N ≤ low p m d) :
@@ -58,7 +58,7 @@ private theorem restrictedCoords_eq_comp (h : N ≤ low p m d) :
 private theorem ker_inf_eq_sup (h : N ≤ low p m d) (h' : N' ≤ low p m d) :
     (coefficientHom (N ⊓ N') d).ker = (coefficientHom N d).ker ⊔ (coefficientHom N' d).ker := by
   refine le_antisymm (fun x hx => ?_) (sup_le (fun x hx => ?_) fun x hx => ?_)
-  · obtain ⟨ψ, hChart3, hNumerator⟩ := ModularIndependence.exists_homogeneous_chart_numerator (differentialFunctional x) (mem_ker_coefficientHom.1 hx)
+  · obtain ⟨ψ, hChart3, hNumerator⟩ := ModularIndependence.exists_homogeneous_chart_numerator (coordinateLinearForm x) (mem_ker_coefficientHom.1 hx)
     refine AddSubgroup.mem_sup.2 ⟨x - fun l : Fin d => ψ (basisVector l), ?_, fun l => ψ (basisVector l), ?_, sub_add_cancel _ _⟩
     · exact (coefficientHom N d).sub_mem_ker_iff.2 (funext fun a => ((differential_basis_eq ψ (h a.2)).trans (hChart3 a a.2)).symm)
     · exact mem_ker_coefficientHom.2 fun a ha => (differential_basis_eq ψ (h' ha)).trans (hNumerator a ha)
@@ -82,14 +82,14 @@ private theorem diagonal_coords_eq_iff (hj : ∀ l, j l ≤ m + 1) {ω ω' : Sam
   rw [linearCombo, Submodule.span_singleton_le_iff_mem, LinearMap.mem_eqLocus, LinearMap.map_smul, LinearMap.map_smul]
   exact pow_mul_eq_iff_decomp (hj l) _ _
 
-theorem nondegenerate_of_basis_images (g : LinearGroup p m) (d : ℕ) : Uniform2 fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω := by
+theorem coord_forms_nondegenerate (g : LinearGroup p m) (d : ℕ) : Uniform2 fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω := by
   convert (nondegenerate_coord_family (two_le_prime_pow_succ (p := p) (m := m)) (Fin.valEmbedding.trans ι)).rename2 (rho2 _ ι g) using 1
   funext ω l
   rw [coordForm, PrimeCoordinates.survives, ← rho_apply_linear_form ι two_le_prime_pow_succ, linear_form_single_one]
   rfl
 theorem nondegenerate_of_primitive {a : LevelVector p m} (h : IsPrimitive2 a) : Uniform2 (coordForm ι a) := by
   obtain ⟨g, rfl⟩ := h
-  exact (nondegenerate_family_iff.1 (nondegenerate_of_basis_images g 1)).1 0
+  exact (nondegenerate_family_iff.1 (coord_forms_nondegenerate g 1)).1 0
 theorem dependsOn_initial (h : N ≤ low p m d) : DependsOn (restrictedCoords ι N) (initialCoordSet (p ^ (m + 1)) ι d : Set CoordSlot) :=
   fun _ _ agree => funext fun a => linear_form_dependsOn_initial ι (fun _ hl => Finset.mem_range.2 (h a.2 hl)) agree
 theorem determinedBy_of_le (h : N ≤ N') : determinedBy (restrictedCoords ι N) (restrictedCoords ι N') :=

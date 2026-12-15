@@ -28,7 +28,7 @@ variable {I J J' CodeBit Kv Kw : Type}
 def HasLocalProductExpansion [LinearOrder I] (f : I → ℕ) (σ : I → I) : Prop :=
   ∀ p q, p < q → f (σ p) < f (σ q) ∨ f (σ p) = f (σ q) ∧ σ p < σ q
 
-def perm_matrix (σ : (I × Kv → F) → Equiv.Perm I) (x : I × Kv → F) (p : I × Kv) : F := x (σ x p.1, p.2)
+def permuteRows (σ : (I × Kv → F) → Equiv.Perm I) (x : I × Kv → F) (p : I × Kv) : F := x (σ x p.1, p.2)
 
 def tensorPow_regroup (e : J → J') (f : Kw → Kv) (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) (p : J' × ((Bool ⊕ CodeBit) ⊕ Kw)) : F :=
   if o : ∃ j, e j = p.1 then y (o.choose, p.2.map id f) else 0
@@ -41,7 +41,7 @@ lemma reindexed_apply {e : J → J'} (he : e.Injective) (f : Kw → Kv) (y : J �
   have o : ∃ i, e i = e j := ⟨j, rfl⟩
   rw [tensorPow_regroup, dite_eq_left o, he o.choose_spec]
 
-lemma pairConsistencyIndicator_padBoxes {e : J → J'} (he : e.Injective) {f : Kw → Kv} (hf : f.Surjective) (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) :
+lemma pair_consistency_indicator_reindex {e : J → J'} (he : e.Injective) {f : Kw → Kv} (hf : f.Surjective) (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) :
     pairConsistencyIndicator y = pairConsistencyIndicator (tensorPow_regroup e f y) := by
   have h1 : pairConsistencyIndicator y = pairConsistencyIndicator fun p : J × ((Bool ⊕ CodeBit) ⊕ Kw) => y (p.1, p.2.map id f) := by
     simp only [pairConsistencyIndicator, hf.forall, Sum.map_inl, Sum.map_inr, id]
@@ -65,13 +65,13 @@ lemma sortGraph_reduction [Nonempty Kv] (equivC : Fin h → Kv) (hn : n + 1 ≤ 
     (by simp; omega)
   obtain ⟨e'⟩ := Function.Embedding.nonempty_of_card_le (α := Kv) (β := Fin v) (by simpa using hWitness)
   refine Reduces.target ⟨_, inferInstance, L, r, ?_, of_size_le h2 ?_, h3, h1, h4⟩ _ (dependsOnOneCoord_reindexed e _)
-    (pairConsistencyIndicator_padBoxes e.injective (Function.invFun_surjective e'.injective))
+    (pair_consistency_indicator_reindex e.injective (Function.invFun_surjective e'.injective))
   · simpa using Nat.mul_le_mul_right τ hn
   · exact Nat.mul_le_mul_right _ (by omega)
 
 lemma exists_sorting_permutation [Nonempty I] [Nonempty Kv] (equivC : Fin h → Kv) (hI : card I ≤ N) (hN : N ≤ 2 ^ τ) (hWitness : card Kv ≤ v) :
     ∃ σ : (I × Kv → F) → Equiv.Perm I, (∀ x, HasLocalProductExpansion (fun p => binaryEncode fun b => x (p, equivC b)) (σ x)) ∧
-      GraphReduces (N * (5 * (h + τ) + 3)) (N * τ) (perm_matrix σ) (pairConsistencyIndicator (J := Fin (2 * N)) (CodeBit := Fin τ) (Kv := Fin v)) := by
+      GraphReduces (N * (5 * (h + τ) + 3)) (N * τ) (permuteRows σ) (pairConsistencyIndicator (J := Fin (2 * N)) (CodeBit := Fin τ) (Kv := Fin v)) := by
   obtain ⟨n, e⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := I))
   let o := monoEquivOfFin I e
   refine ⟨fun x => o.toEquiv.permCongr (Tuple.sort fun q => binaryEncode fun b => x (o q, equivC b)), fun x p q l => ?_, ?_⟩
@@ -79,9 +79,9 @@ lemma exists_sorting_permutation [Nonempty I] [Nonempty Kv] (equivC : Fin h → 
     have l := o.symm.strictMono l
     exact (a l.le).lt_or_eq.imp id fun c => ⟨c, o.strictMono (b _ _ l c)⟩
   · refine ((sortGraph_reduction equivC (e.symm.trans_le hI) hN hWitness).comp (fun (x : I × Kv ⊕ I × Kv → F) y =>
-      x (cond y.1 Sum.inr Sum.inl (o y.2.1, y.2.2))) fun _ => .coord3 _).congr fun x => boolIndicator_congr ?_
+      x (cond y.1 Sum.inr Sum.inl (o y.2.1, y.2.2))) fun _ => .coord3 _).congr fun x => bool_indicator_congr ?_
     rw [funext_iff, Prod.forall, o.surjective.forall]
-    simp [perm_matrix]
+    simp [permuteRows]
 
 end
 end AuxiliaryTheory.SignedSumProduct.ReductionCalculus

@@ -38,18 +38,18 @@ theorem abs_inner_indicator_sub_le (S T : L) (x : Filtration2 L) :
   rw [inner_comm _ x, inner_comm _ x, ← dist_indicator_eq_sqrt_dist]
   exact abs_inner_sub_le_norm_mul_dist x _ _
 
-private theorem rayCutFamily_mono (S : L) {x y : Filtration2 L} (h : x ≤ y) (a : ℝ) :
+private theorem step_term_mono (S : L) {x y : Filtration2 L} (h : x ≤ y) (a : ℝ) :
     val (S ⊓ x.step a) - (if a ≤ 0 then val S else 0) ≤ val (S ⊓ y.step a) - if a ≤ 0 then val S else 0 :=
   sub_le_sub_right (val_mono (inf_le_inf_left S (h a))) _
 
 theorem inner_indicator_mono (S : L) {x y : Filtration2 L} (h : x ≤ y) : pairing2 (indicator2 S) x ≤ pairing2 (indicator2 S) y := by
   rw [inner_indicator_eq_integral, inner_indicator_eq_integral]
-  exact integral_mono (integrable_centered_val_inf_step S x) (integrable_centered_val_inf_step S y) (rayCutFamily_mono S h)
+  exact integral_mono (integrable_centered_val_inf_step S x) (integrable_centered_val_inf_step S y) (step_term_mono S h)
 
 theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.mean2 ≤ x.mean2) : x = y := by
   rw [← inner_indicator_top, ← inner_indicator_top, inner_indicator_eq_integral, inner_indicator_eq_integral] at hm
   have ae := ae_eq_of_ae_le_integral_ge (integrable_centered_val_inf_step ⊤ x) (integrable_centered_val_inf_step ⊤ y)
-    (.of_forall (rayCutFamily_mono ⊤ h)) hm
+    (.of_forall (step_term_mono ⊤ h)) hm
   refine ext_of_dense (Measure.dense_of_ae ae) fun a ha => ValuedLattice.eq_of_le_of_val_le (h a) ?_
   have : val (⊤ ⊓ x.step a) = val (⊤ ⊓ y.step a) := sub_left_injective ha
   simpa only [top_inf_eq] using this.ge
@@ -82,17 +82,17 @@ theorem step_greatest_maximizer (x : Filtration2 L) (a : ℝ) (S : L) :
 
 theorem integral_pos_part_le_box {x y : Filtration2 L} (h : ∀ a, 0 ≤ pairing2 (indicator2 (x.step a)) y) (c : ℝ) :
     ∫ a, max (a - c) 0 ∂x.extendedGroupLaw ≤ ∫ a, max (a - c) 0 ∂(x ⊞₂ y).extendedGroupLaw := by
-  have hIntFirst : Integrable (fun p : ℝ × ℝ => max (p.1 - c) 0) (jointMeasure x y) :=
+  have hPosPartIntegrable : Integrable (fun p : ℝ × ℝ => max (p.1 - c) 0) (jointMeasure x y) :=
     ((integrable_fst x y).sub (integrable_const c)).pos_part
-  have hIntSecond : Integrable (fun p : ℝ × ℝ => if c ≤ p.1 then p.2 else 0) (jointMeasure x y) :=
+  have hTruncIntegrable : Integrable (fun p : ℝ × ℝ => if c ≤ p.1 then p.2 else 0) (jointMeasure x y) :=
     ((integrable_snd x y).indicator (measurableSet_le (f := fun _ => c) measurable_const measurable_fst)).congr
       (.of_forall fun p => by simp [indicator])
-  have fourth_boundedBy : Integrable (fun p : ℝ × ℝ => max (p.1 + p.2 - c) 0) (jointMeasure x y) :=
+  have hSumPosPartIntegrable : Integrable (fun p : ℝ × ℝ => max (p.1 + p.2 - c) 0) (jointMeasure x y) :=
     (((integrable_fst x y).add (integrable_snd x y)).sub (integrable_const c)).pos_part
   rw [distribution_box, ← map_fst_jointMeasure x y, integral_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop)]
   refine (le_add_of_nonneg_right (h c)).trans ?_
-  rw [inner_indicator_step_eq_integral, ← integral_add hIntFirst hIntSecond]
-  refine integral_mono (hIntFirst.add hIntSecond) fourth_boundedBy fun p => ?_
+  rw [inner_indicator_step_eq_integral, ← integral_add hPosPartIntegrable hTruncIntegrable]
+  refine integral_mono (hPosPartIntegrable.add hTruncIntegrable) hSumPosPartIntegrable fun p => ?_
   dsimp only
   split_ifs with hp
   · rw [max_eq_left (sub_nonneg.2 hp)]

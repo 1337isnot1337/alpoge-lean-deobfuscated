@@ -38,7 +38,7 @@ lemma HasBoundedEqualityExpansion.withTensor (h : HasBoundedEqualityExpansion �
     (H : ∀ k b o, en' k b o = en (e k) b (ψ k o)) : HasBoundedEqualityExpansion 𝒜 c nR N en' K Ψ := by
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
   refine ⟨R, Λ, _, _, fun k => cl (e k), fun k o => n (e k) (ψ k o), component2, V, h1, hV, h2.congr fun ω a =>
-    boolIndicator_congr ?_, fun k o => h3 _ _, fun _ _ _ => h4 .., fun ω hω => le_of_eq_of_le ?_ (h5 ω hω)⟩
+    bool_indicator_congr ?_, fun k o => h3 _ _, fun _ _ _ => h4 .., fun ω hω => le_of_eq_of_le ?_ (h5 ω hω)⟩
   · rw [e.surjective.forall]
     exact forall_congr' fun k => by simp only [H]; symm; rw [(ψ k).surjective.forall]
   · rw [← e.sum_comp]
@@ -74,9 +74,9 @@ private lemma rounded_load_sq_le {δ : ℝ} (hδ : 0 < δ) {t r : ℕ} (ht : 1 +
   nlinarith [mul_le_mul_of_nonneg_left (h2.trans h4) h0.le]
 
 private lemma prefix_equality_network {𝓦 : LocalFunctionFamily} {z : ℕ} (β : Control z Λ) :
-    HasLocalFactorNetwork (𝓦 := 𝓦) (3 * β.1) (fun _ : Unit => id) (fun _ => β.filtration) fun x =>
+    HasLocalFactorNetwork (𝓦 := 𝓦) (3 * β.1) (fun _ : Unit => id) (fun _ => β.effectiveLength) fun x =>
       indicator2 (∀ j : Fin z, j < β.1 → x β.2.1.1 (β.2.2 false j) = x β.2.1.2 (β.2.2 true j)) := by
-  dsimp only [Control.filtration]
+  dsimp only [Control.effectiveLength]
   rcases β with ⟨m, ⟨s, t⟩, cl⟩
   refine ((CanRouteEqualities.incidentEdge (J := {j : Fin z // j < m}) (a := fun _ => s) (b := fun _ => t) (fun _ => if s = t then none
     else some ()) (fun _ => by split_ifs <;> simp [*]) _ (cl false ·) (cl true ·)).mono
@@ -94,7 +94,7 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
         a (shiftedTeich q (ν q b o ω).2.1.2 o) ((ν q b o ω).2.2 true j))) →
     (∀ q b o ω, (ν q b o ω).1 ≤ K) → c' * (K + 1) < 𝒜.z →
     (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, ∑ b, (ν q b o ω).1 ≤ GateInput) →
-    (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, (∑ b, ((ν q b o ω).filtration : ℝ)) ^ 2 / r q ≤ Ψ) →
+    (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, (∑ b, ((ν q b o ω).effectiveLength : ℝ)) ^ 2 / r q ≤ Ψ) →
     HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (fun k : Σ q, Fin (r q) => shiftedTeich k.1) (c' * (K + 1))
       ((1 + δ) * Ψ + c' * card Seed) := by
   obtain ⟨t, ht'⟩ := exists_nat_ge (1 + δ⁻¹)
@@ -104,25 +104,25 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
     (card B * (c + 2) + c) + card (Fin (∑ q, r q)) + 5) (Nat.lt_add_one _)))
   rw [mul_assoc] at hz'
   have hle : ∀ q, r q ≤ ∑ q, r q := fun q => single_le_sum (fun _ _ => zero_le) (mem_univ q)
-  have ht : ∀ q o ω, (∑ b, (ν q b o ω).filtration) / r q + 1 ≤ card B * K + 1 := fun q o ω =>
+  have ht : ∀ q o ω, (∑ b, (ν q b o ω).effectiveLength) / r q + 1 ≤ card B * K + 1 := fun q o ω =>
     Nat.succ_le_succ ((Nat.div_le_self ..).trans (sum_le_card_nsmul _ _ _ fun b _ => by
-      have := hK q b o ω; unfold Control.filtration; split_ifs <;> omega))
+      have := hK q b o ω; unfold Control.effectiveLength; split_ifs <;> omega))
   have := HasLocalProductExpansion.rw (shareChannel := fun _ _ => 1) (en := fun _ : Fin (∑ q, r q) => id) (N' := 3 * GateInput) shiftedTeich hVSpec
-    (fun q o => IsCheapDecodable.stack (ν := (ν q · o)) (hν q · o))
+    (fun q o => IsCheapDecodable.pi_family (ν := (ν q · o)) (hν q · o))
     (fun q n x => ∏ b, indicator2 (∀ j : Fin 𝒜.z, j < (n b).1 → x (n b).2.1.1 ((n b).2.2 false j) =
-      x (n b).2.1.2 ((n b).2.2 true j))) (fun q n p => if p < r q then (∑ b, (n b).filtration) / r q + 1 else 0)
+      x (n b).2.1.2 ((n b).2.2 true j))) (fun q n p => if p < r q then (∑ b, (n b).effectiveLength) / r q + 1 else 0)
     (fun q n => ∑ b, 3 * (n b).1) (fun q o ω => ⟨fun p => ?_, ?_, HasLocalFactorNetwork.split (HasLocalFactorNetwork.abelianProd
-      (n := fun b _ => (ν q b o ω).filtration) fun b => prefix_equality_network _) ?_⟩)
+      (n := fun b _ => (ν q b o ω).effectiveLength) fun b => prefix_equality_network _) ?_⟩)
       (fun ω hω => by simp only [← mul_sum]; have := hW ω hω; omega)
       (h.congr fun ω a => by simp [prod_boolIndicator])
   · refine ⟨R, _, _, _, fun k b j => .inr ((k.1, b), .inl (k.2.castLE (hle _), j)),
-      fun k o ω => (∑ b, (ν k.1 b o ω).filtration) / r k.1 + 1, component2, V, le_rfl, hV,
-      (this.mono (by omega) (by simp; omega)).congr fun ω a => ?_, fun k o => ((IsCheapDecodable.stack (hν k.1 · o)).map
-      fun n => (∑ b, (n b).filtration) / r k.1 + 1).mono (by omega), fun k o ω => (ht k.1 o ω).trans (by omega),
+      fun k o ω => (∑ b, (ν k.1 b o ω).effectiveLength) / r k.1 + 1, component2, V, le_rfl, hV,
+      (this.mono (by omega) (by simp; omega)).congr fun ω a => ?_, fun k o => ((IsCheapDecodable.pi_family (hν k.1 · o)).map
+      fun n => (∑ b, (n b).effectiveLength) / r k.1 + 1).mono (by omega), fun k o ω => (ht k.1 o ω).trans (by omega),
       fun ω hω => ?_⟩
     ·
       rw [one_mul]
-      refine boolIndicator_congr ⟨fun H q o p j hj => ?_, fun H k o j hj => H k.1 o _ j (by simpa using hj)⟩
+      refine bool_indicator_congr ⟨fun H q o p j hj => ?_, fun H k o j hj => H k.1 o _ j (by simpa using hj)⟩
       by_cases hp : p < r q
       exacts [H ⟨q, p, hp⟩ o j (by simpa [hp] using hj), by simp [hp] at hj]
     ·
@@ -175,7 +175,7 @@ theorem transfer_expansion_along_lift (D L CycleLabelStep C : Type) [Fintype D] 
       (fun q b o o' h => conditional_perm_injective _ _ _ (congrArg Prod.fst h))
       (fun q f o => ((h3 q.1 (ε (o, f))).mono (by omega)).map fun s => ((if act q f o then s else 0,
         (false, decide (π' q.1 o ≠ o)), fun b j => (cond b (f + v q.1 o) f, cl q.1 b j)) : Control _ _))
-      ((hS.mono (by omega) le_rfl).congr fun ω a => boolIndicator_congr ?_)
+      ((hS.mono (by omega) le_rfl).congr fun ω a => bool_indicator_congr ?_)
       (fun q b o ω => by dsimp only; split_ifs; exacts [h4 .., zero_le]) (by omega)
       (fun ω hω => ?_) fun ω hω => ?_
   ·
@@ -215,13 +215,13 @@ theorem transfer_expansion_along_lift (D L CycleLabelStep C : Type) [Fintype D] 
     rw [← ε.sum_comp, Fintype.sum_prod_type (α₁ := X'), sum_comm, mul_sum]
     refine sum_le_sum fun o _ => ?_
     by_cases ho : π' k o = o
-    · simp [Control.filtration, ho]; positivity
+    · simp [Control.effectiveLength, ho]; positivity
     have e : ∑ f, (n k (ε (o, f)) ω : ℝ) ^ 2 =
         ∑ l, ∑ f, if act (k, l) f o then (n k (ε (o, f)) ω : ℝ) ^ 2 else 0 := by
       rw [sum_comm]; simp [hact]
     rw [e, mul_sum]
     refine sum_le_sum fun l _ => ?_
-    simp only [Control.filtration, ho, ne_eq, not_false_eq_true, decide_true, Bool.false_eq_true, ite_false, Nat.cast_one, div_one,
+    simp only [Control.effectiveLength, ho, ne_eq, not_false_eq_true, decide_true, Bool.false_eq_true, ite_false, Nat.cast_one, div_one,
       Nat.cast_ite, Nat.cast_zero]
     refine (filtered_sum_sq_le (act (k, l) · o) fun f => n k (ε (o, f)) ω).trans
       (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ => by positivity))

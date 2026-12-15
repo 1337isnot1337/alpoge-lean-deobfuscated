@@ -25,7 +25,7 @@ theorem gram_support_fiber_opposite_eq_sum {N : Finset (OnePoint K)} {z : OnePoi
     (hk : ∀ v ∈ N, Filtration2.CancelsOnSteps n n' (z v)) (s : OnePoint K) : pairing2 (supportFiberLimit p N z s) n' = ∑ v ∈ N, pairing2 (z v) n' := by
   have sum : ∑ v ∈ N, pairing2 (z v) n + ∑ v ∈ N, pairing2 (z v) n' = 0 := by
     rw [← Finset.sum_add_distrib]
-    exact Finset.sum_eq_zero fun v hWitness => (hn.compatible_iff_inner_add_eq_zero _).1 (hk v hWitness)
+    exact Finset.sum_eq_zero fun v hv => (hn.compatible_iff_inner_add_eq_zero _).1 (hk v hv)
   linarith [sum_gram_le_supportFiberLimit p N z s n, sum_gram_le_supportFiberLimit p N z s n', hn.inner_add_inner_nonpos (supportFiberLimit p N z s)]
 
 theorem sq_norm_shifted_support_fiber_eq {N : Finset (OnePoint K)} {z : OnePoint K → M.F} {n n' : M.F} (hn : Filtration2.IsOpposite n n')
@@ -195,12 +195,12 @@ theorem tendsto_rescaled_normalize_trunc (f A : ℕ) (x : M.F) : Tendsto (fun i 
     normalizeTrunc (p ^ (f + i) * (A + i)) ((FrobeniusData.iterateFrobenius2 K p).Q (f + i) • x)) atTop (𝓝 x) := by
   have clip : Tendsto (fun i : ℕ => dist x (x.truncate2 (A + i : ℕ))) atTop (𝓝 0) :=
     (Filtration2.tendsto_dist_truncate x).comp (tendsto_atTop_mono (Nat.le_add_left · A) tendsto_id)
-  have clippedFloor : Tendsto (fun i : ℕ => ((p : ℝ) ^ (f + i))⁻¹ * √M.mass2) atTop (𝓝 0) := by
+  have hTendstoZero : Tendsto (fun i : ℕ => ((p : ℝ) ^ (f + i))⁻¹ * √M.mass2) atTop (𝓝 0) := by
     have one_lt : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
     simpa using ((tendsto_pow_atTop_atTop_of_one_lt one_lt).comp
       (tendsto_atTop_mono (Nat.le_add_left · f) tendsto_id)).inv_tendsto_atTop.mul_const √M.mass2
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun i => ?_)
-    (by simpa only [add_zero] using clippedFloor.add clip))
+    (by simpa only [add_zero] using hTendstoZero.add clip))
   have ne := ((FrobeniusData.iterateFrobenius2 K p).qpow_pos (f + i)).ne'
   have round := Filtration2.dist_discretize_le (θ := 0) one_pos ((FrobeniusData.iterateFrobenius2 K p).Q (f + i) • x.truncate2 (A + i : ℕ))
   refine (dist_triangle _ (x.truncate2 (A + i : ℕ)) x).trans (add_le_add ?_ (dist_comm _ _).le)

@@ -47,11 +47,11 @@ variable {𝓦 : LocalFunctionFamily} {Λ Λ' ι V P J : Type} [Fintype V] {N N'
 lemma LocalFunctionFamily.comp {f} (h : 𝓦.FieldInequalityAt Λ f) (r : Λ → Λ') : 𝓦.FieldInequalityAt Λ' fun a => f fun i => a (r i) :=
   𝓦.reindex2 h fun i => some (r i)
 
-def shiftIncrement (en : P → Bool → V) (k : P ⊕ V) (v : V) : Prop := k.elim (fun p => ∃ b, en p b = v) (· = v)
+def incidentEdge2 (en : P → Bool → V) (k : P ⊕ V) (v : V) : Prop := k.elim (fun p => ∃ b, en p b = v) (· = v)
 def HasLocalFactorNetwork (N : ℕ) (en : P → Bool → V) (n : P → ℕ) (g : (V → Λ → 𝓦.W) → LaurentPoly) : Prop :=
   ∃ (Θ C : Type) (_ : Fintype Θ) (_ : Fintype C) (k : Θ → P ⊕ V) (h : C → V) (A : C → (Λ ⊕ Θ → 𝓦.W) → LaurentPoly),
     card Θ + card C ≤ N ∧ (∀ p, o097893 (k · = .inl p) ≤ n p) ∧ (∀ c, 𝓦.FieldInequalityAt _ (A c)) ∧
-    (∀ c x θ θ', (∀ t, shiftIncrement en (k t) (h c) → θ t = θ' t) → A c (Sum.elim x θ) = A c (Sum.elim x θ')) ∧
+    (∀ c x θ θ', (∀ t, incidentEdge2 en (k t) (h c) → θ t = θ' t) → A c (Sum.elim x θ) = A c (Sum.elim x θ')) ∧
     ∀ x, g x = ∑ θ : Θ → 𝓦.W, ∏ c, A c (Sum.elim (x (h c)) θ)
 
 lemma HasLocalFactorNetwork.mono (h : HasLocalFactorNetwork N en n g) (hc : N ≤ N') (hn : ∀ p, n p ≤ n' p) : HasLocalFactorNetwork N' en n' g := by
@@ -90,7 +90,7 @@ lemma HasLocalFactorNetwork.sum_vertex_variables [Fintype Λ'] {g : (V → Λ �
   · simp only [Sum.elim_inl, Sum.elim_inr]
     rw [h4 c _ _ _ fun t => H (.inr t)]
     congr 3; ext l; split_ifs with e; exacts [H (.inl l) e, rfl]
-  · simp only [h5, sum_mul_sum_index_functions]; rfl
+  · simp only [h5, sum_sum_type_fun]; rfl
 lemma HasLocalFactorNetwork.split {P' : Type} [Fintype P'] {m : ℕ} {e : Bool → V} {n' : P' → ℕ}
     (h : HasLocalFactorNetwork N (fun _ : Unit => e) (fun _ => m) g) (hm : m ≤ ∑ p, n' p) : HasLocalFactorNetwork N (fun _ : P' => e) n' g := by
   obtain ⟨Θ, C, _, _, k, h, A, h1, h2, h3, h4, h5⟩ := h
@@ -135,7 +135,7 @@ lemma CanRouteEqualities.incidentEdge (k : J → Option P) (hk : ∀ j, (k j).el
     rw [H]
     have := hk c.1
     rcases c with ⟨j, _ | _⟩ <;> dsimp only at * <;> generalize k j = o at * <;> cases o <;>
-      simp only [shiftIncrement, Option.elim, Sum.elim_inl, Sum.elim_inr, cond] at * <;> grind
+      simp only [incidentEdge2, Option.elim, Sum.elim_inl, Sum.elim_inr, cond] at * <;> grind
   · simp only [prod_boolIndicator, Prod.forall, Bool.forall_bool, Sum.elim_inl, Sum.elim_inr, cond]
     exact (sum_indicator_unique (fun y h j => (h j).2.trans (h j).1.symm) fun h =>
       ⟨_, fun j => ⟨rfl, h j⟩, fun y h => funext fun j => (h j).1.symm⟩).symm
@@ -167,7 +167,7 @@ lemma HasLocalFactorNetwork.outputMatrix [Fintype P] {z Z : ℕ} (h : HasLocalFa
     · simp [a2 _ _ b, a1 _ _ b'] at H
     · simp [a1 _ _ b, a2 _ _ b'] at H
     · simpa [a1 _ _ b, a1 _ _ b'] using H
-  let Q : V → _ → Prop := fun v s => ∃ t, e t = s ∧ shiftIncrement en (k t) v
+  let Q : V → _ → Prop := fun v s => ∃ t, e t = s ∧ incidentEdge2 en (k t) v
   refine ⟨Q, fun v => Function.extend f' (fun c w => if h c = v then A c fun j => w (j.map id e) else 1) 1,
     fun v c => ?_, sum_le_card_nsmul _ _ _ fun v _ => le_trans (add_le_add ?_ ?_) h1, fun x => ?_⟩
   · simp only [Function.extend_def]; split_ifs
@@ -176,10 +176,10 @@ lemma HasLocalFactorNetwork.outputMatrix [Fintype P] {z Z : ℕ} (h : HasLocalFa
   · exact (count_le_of_surjective_on f' fun u hu => by_contra fun hh =>
       hu (Function.extend_apply' _ _ _ (by simpa using hh))).trans_eq count_true
   let Y : (Θ → 𝓦.W) → V → _ → 𝓦.W := fun θ v s => if Q v s then Function.extend e θ 0 s else 0
-  have hY : ∀ θ t v, shiftIncrement en (k t) v → Y θ v (e t) = θ t := fun θ t v b => by
+  have hY : ∀ θ t v, incidentEdge2 en (k t) v → Y θ v (e t) = θ t := fun θ t v b => by
     simp only [Y]; rw [if_pos ⟨t, rfl, b⟩, he.extend_apply]
   let shiftValue : Θ → V := fun t => (k t).elim (en · true) id
-  have hShiftIncrement : ∀ t, shiftIncrement en (k t) (shiftValue t) := fun t => by
+  have hShiftIncrement : ∀ t, incidentEdge2 en (k t) (shiftValue t) := fun t => by
     simp only [shiftValue]; cases k t; exacts [⟨true, rfl⟩, rfl]
   rw [h5]
   refine Fintype.sum_of_injective Y (fun θ θ' h => funext fun t => by
@@ -207,7 +207,7 @@ lemma HasLocalFactorNetwork.outputMatrix [Fintype P] {z Z : ℕ} (h : HasLocalFa
       · simp only [Y]; rw [if_neg, if_neg] <;> exact fun ⟨t, h, _⟩ => ht ⟨t, h⟩
     simp only [b1, boolIndicator_true, mul_one]
     rw [prod_congr rfl fun (v : V) _ => by
-      rw [boolIndicator_congr (iff_true_intro fun s hs => by simp [Y, hs]), boolIndicator_true, one_mul], prod_comm]
+      rw [bool_indicator_congr (iff_true_intro fun s hs => by simp [Y, hs]), boolIndicator_true, one_mul], prod_comm]
     refine Fintype.prod_of_injective f' f'.injective _ _ (fun c hc => by
       simp [Function.extend_apply' _ _ _ hc]) fun c => ?_
     simp only [f'.injective.extend_apply, prod_ite_eq, mem_univ, if_true]

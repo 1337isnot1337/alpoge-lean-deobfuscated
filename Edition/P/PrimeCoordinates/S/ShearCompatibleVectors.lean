@@ -39,17 +39,17 @@ theorem eventually_supported_range (g : LinearGroup p j) (β : ℕ →₀ ℝ) :
 theorem isShearCompatible_rho_smul (hg : finitaryLinearGroup.Support2 g d) (hβ : β.support ⊆ Finset.range d) (hg' : finitaryLinearGroup.Support2 g' d) (hu : IsShearCompatible d g β u) :
     IsShearCompatible d (g' * g) β (rho2 _ evenEmbedding g' • u) := by
   obtain ⟨⟨I, on, off⟩, par, fix⟩ := isShearCompatible_iff.1 hu
-  have reindex2 := rho_renaming_of_supportedOn evenEmbedding (twice_last_radius_le_twice_total p j) hg'
+  have hRenamed := rho_renaming_of_supportedOn evenEmbedding (twice_last_radius_le_twice_total p j) hg'
   refine isShearCompatible_iff.2 ⟨⟨I ∪ initialCoordSet _ evenEmbedding d, (on.mono Finset.subset_union_left).renaming
-    (reindex2.mono Finset.subset_union_right), fun l hl => (Finset.mem_union.1 hl).elim (off l) (odd_digit_not_mem_even_initial d l)⟩, ?_,
+    (hRenamed.mono Finset.subset_union_right), fun l hl => (Finset.mem_union.1 hl).elim (off l) (odd_digit_not_mem_even_initial d l)⟩, ?_,
     fun σ hσ => ?_⟩
-  · rwa [MetricCone.Orthogonal2, ← inner_smul_smul2 (rho2 _ evenEmbedding g'), ← inner_smul_smul2 (rho2 _ evenEmbedding g') u, (smul_partition_index_of_renaming reindex2).1, (smul_partition_index_of_renaming reindex2).2] at par
+  · rwa [MetricCone.Orthogonal2, ← inner_smul_smul2 (rho2 _ evenEmbedding g'), ← inner_smul_smul2 (rho2 _ evenEmbedding g') u, (smul_partition_index_of_renaming hRenamed).1, (smul_partition_index_of_renaming hRenamed).2] at par
   · have both : rho2 _ evenEmbedding g' • u ⊞₂ signedCoordinateSum W oddEmbedding (g' * g) β =
         (rho2 _ evenEmbedding g' * rho2 _ oddEmbedding g') • (u ⊞₂ signedCoordinateSum W oddEmbedding g β) := by
       have supp : SupportedOn (initialCoordSet (p ^ (j + 1)) oddEmbedding d) (signedCoordinateSum W oddEmbedding (g' * g) β) := rho_smul_signedCoordinateSum (W := W) g' ▸
         (supportedOn_signedCoordinateSum hg hβ).renaming (rho_renaming_of_supportedOn oddEmbedding (twice_last_radius_le_twice_total p j) hg')
-      rw [smul_box2, mul_smul, mul_smul, rho_smul_eq_of_supported_avoiding on off, rho_smul_signedCoordinateSum, supp _ _ reindex2 (disjoint_even_odd_initialCoordSet d d).symm]
-    rw [both, ← mul_smul, hσ.mul_eq_smul_one_of_reverse (twice_last_radius_le_twice_total p j) hg', mul_smul, fix σ hσ]
+      rw [smul_box2, mul_smul, mul_smul, rho_smul_eq_of_supported_avoiding on off, rho_smul_signedCoordinateSum, supp _ _ hRenamed (disjoint_even_odd_initialCoordSet d d).symm]
+    rw [both, ← mul_smul, hσ.commute_even_odd_rho_prod (twice_last_radius_le_twice_total p j) hg', mul_smul, fix σ hσ]
 
 variable [W.IsDense]
 theorem mem_odd_polar_of_avoidsOdd (h : AvoidsOddCoordinates p j u) (g : LinearGroup p j) : u ∈ IsFiberStable W oddEmbedding g :=
@@ -68,32 +68,32 @@ theorem gram_columnBox_le_of_shearCompatible {x : LevelFunction W (j + 1)} {m : 
   obtain ⟨⟨I, on, off⟩, par, fix⟩ := isShearCompatible_iff.1 hu
   obtain ⟨σ, hσ⟩ := exists_pairShear (twice_last_radius_le_twice_total p j) (Finset.range d)
   have level := represents_signedCoordinateSum (W := W) oddEmbedding g β
-  have admissibleMultiplicityFamilies := mem_polar_of_supported_avoiding on off g
-  have hDependsSingleton : SupportedOn (initialCoordSet _ evenEmbedding d) (V evenEmbedding x 1 (Finset.range d)) := columnBox_one_eq hx hg ▸ supportedOn_columnBox hx.symmetric2.eqv hg
+  have hgSupport := mem_polar_of_supported_avoiding on off g
+  have hVSupported : SupportedOn (initialCoordSet _ evenEmbedding d) (V evenEmbedding x 1 (Finset.range d)) := columnBox_one_eq hx hg ▸ supportedOn_columnBox hx.symmetric2.eqv hg
   have hRangeEqv : SupportedOn (initialCoordSet _ oddEmbedding d) (V oddEmbedding x g (Finset.range d)) := supportedOn_columnBox hx.symmetric2.eqv hg
   have hBetaStep := supportedOn_signedCoordinateSum (W := W) (ι := oddEmbedding) hg hβ
   have h₁ : pairing2 (V evenEmbedding x 1 (Finset.range d)) u = pairing2 (σ • V evenEmbedding x 1 (Finset.range d)) (u ⊞₂ signedCoordinateSum W oddEmbedding g β) := by
-    rw [← fix σ hσ, inner_smul_smul2, level.inner_box_left_of_compatible admissibleMultiplicityFamilies (mem_polar_of_supported_avoiding hDependsSingleton (odd_digit_not_mem_even_initial d) g),
-      gram_eq_zero_of_disjoint_support (disjoint_even_odd_initialCoordSet d d) (columnBox_inFixedPolar hx.symmetric2) hDependsSingleton hBetaStep, add_zero]
+    rw [← fix σ hσ, inner_smul_smul2, level.inner_box_left_of_compatible hgSupport (mem_polar_of_supported_avoiding hVSupported (odd_digit_not_mem_even_initial d) g),
+      gram_eq_zero_of_disjoint_support (disjoint_even_odd_initialCoordSet d d) (columnBox_inFixedPolar hx.symmetric2) hVSupported hBetaStep, add_zero]
   have h₂ := inner_box_left_of_compatible (u ⊞₂ signedCoordinateSum W oddEmbedding g β) (σ • V evenEmbedding x 1 (Finset.range d)) (partitionValue W (restrictTo (initialCoordSet (p ^ (j + 1)) evenEmbedding d)))
   rw [shear_smul_columnBox_box hx hσ, columnBox_one_eq (ι := oddEmbedding) hx hg, MetricCone.Orthogonal2.inner_box_left_of_compatible (partition_index_opposite _) (orthogonal_partition_of_disjoint hRangeEqv (disjoint_even_odd_initialCoordSet d d))
     (par.box (partition_index_opposite _) (orthogonal_partition_of_disjoint hBetaStep (disjoint_even_odd_initialCoordSet d d)))] at h₂
   have h₃ : pairing2 (V oddEmbedding x g (Finset.range d)) (u ⊞₂ signedCoordinateSum W oddEmbedding g β) = (β.sum fun _ b => b) * m := by
-    rw [level.inner_box_left_of_compatible admissibleMultiplicityFamilies (columnBox_mem_polar hx.symmetric2.eqv), gram_eq_zero_of_disjoint_support (disjoint_initialCoordSet_of_avoids off d).symm (columnBox_inFixedPolar hx.symmetric2) hRangeEqv on, zero_add,
+    rw [level.inner_box_left_of_compatible hgSupport (columnBox_mem_polar hx.symmetric2.eqv), gram_eq_zero_of_disjoint_support (disjoint_initialCoordSet_of_avoids off d).symm (columnBox_inFixedPolar hx.symmetric2) hRangeEqv on, zero_add,
       gram_columnBox_signedSum hx hβ]
   rw [h₁, ← h₃, inner_comm, inner_comm (V oddEmbedding x g _)]
   linarith
 
 theorem box_preserves_gram_equality (hu : IsShearCompatible d g β u) (hu' : IsShearCompatible d g β' u') : IsShearCompatible d g (β + β') (u ⊞₂ u') := by
   obtain ⟨off, par, fix⟩ := isShearCompatible_iff.1 hu
-  obtain ⟨hSupport2, par', fix'⟩ := isShearCompatible_iff.1 hu'
+  obtain ⟨hCoordWitness, par', fix'⟩ := isShearCompatible_iff.1 hu'
   refine isShearCompatible_iff.2 ⟨?_, par.box (partition_index_opposite _) par', fun σ hσ => ?_⟩
   · obtain ⟨I, on, hI⟩ := off
-    obtain ⟨I', hGenerated, hI'⟩ := hSupport2
-    exact ⟨I ∪ I', (supported_on_closed_subcone _).1.box _ (on.mono Finset.subset_union_left) _ (hGenerated.mono Finset.subset_union_right),
+    obtain ⟨I', hOn, hI'⟩ := hCoordWitness
+    exact ⟨I ∪ I', (supported_on_closed_subcone _).1.box _ (on.mono Finset.subset_union_left) _ (hOn.mono Finset.subset_union_right),
       fun l hl => (Finset.mem_union.1 hl).elim (hI l) (hI' l)⟩
   · rw [signedCoordinateSum_add, ← (represents_signedCoordinateSum oddEmbedding g β).box_translation_interchange fixedPolar_isCone (represents_signedCoordinateSum oddEmbedding g β') (mem_odd_polar_of_avoidsOdd off g)
-      (mem_odd_polar_of_avoidsOdd hSupport2 g), smul_box2, fix σ hσ, fix' σ hσ]
+      (mem_odd_polar_of_avoidsOdd hCoordWitness g), smul_box2, fix σ hσ, fix' σ hσ]
 
 theorem isShearCompatible_smul (hu : IsShearCompatible d g β u) (c : ℝ≥0) : IsShearCompatible d g ((c : ℝ) • β) (c • u) := by
   obtain ⟨⟨I, on, off⟩, par, fix⟩ := isShearCompatible_iff.1 hu
@@ -102,7 +102,7 @@ theorem isShearCompatible_smul (hu : IsShearCompatible d g β u) (c : ℝ≥0) :
 
 theorem isShearCompatible_frobeniusLift {z : ℕ → W.M.F} {N : ℕ} (off : ∀ i, AvoidsOddCoordinates p j (z i)) (hz : ∀ i ≤ N, IsShearCompatible d g β (z i)) :
     IsShearCompatible d g β (transferMap z N) := by
-  have mem := fun (z : ℕ → W.M.F) {𝒦} (h : TangentRealization 𝒦 ∧ IsClosed 𝒦) => (uniform_barycenter_properties z N).2.2.2 𝒦 (h.1.closed_convex_nonempty h.2)
+  have mem := fun (z : ℕ → W.M.F) {𝒦} (h : IsBoxCone 𝒦 ∧ IsClosed 𝒦) => (uniform_barycenter_properties z N).2.2.2 𝒦 (h.1.closed_convex_nonempty h.2)
   obtain ⟨I, on, hI⟩ := exists_common_support_avoiding_odd (s := Finset.Iic N) fun i _ => off i
   refine isShearCompatible_iff.2 ⟨⟨I, mem z (supported_on_closed_subcone I) fun i hi => on i (Finset.mem_Iic.2 hi), hI⟩,
     (uniform_barycenter_properties z N).2.2.2 _ (isClosedCone_compatible (partition_index_opposite _)) fun i hi => (isShearCompatible_iff.1 (hz i hi)).2.1, fun σ hσ => ?_⟩
@@ -136,12 +136,12 @@ theorem isShearCompatible_zero_of_avoidsLevel (h : AvoidsLevelCoordinates p j u)
 theorem shearCompatible_single_gram (hg : finitaryLinearGroup.Support2 g d) {i : ℕ} (hi : i < d) {x : LevelFunction W (j + 1)} (hx : Eqv x) {ϱ : ℝ≥0}
     (hle : Le x fun E => ϱ • partitionValue W E) : IsShearCompatible d g (Finsupp.single i ϱ) (x (left_supplement_of_base evenEmbedding g i)) := by
   have hStepAt := linear_form_dependsOn_initial evenEmbedding (hg.2 i hi)
-  have exists_uniform_multiplier_of_lifts : Uniform2 (pair2 (left_supplement_of_base evenEmbedding g i) (left_supplement_of_base oddEmbedding g i)) := nondegenerate_pair_iff.2 ⟨nondegenerate_coord_form evenEmbedding g i, nondegenerate_coord_form oddEmbedding g i,
+  have hPairNondegenerate : Uniform2 (pair2 (left_supplement_of_base evenEmbedding g i) (left_supplement_of_base oddEmbedding g i)) := nondegenerate_pair_iff.2 ⟨nondegenerate_coord_form evenEmbedding g i, nondegenerate_coord_form oddEmbedding g i,
     indep_of_disjoint_supports hStepAt (linear_form_dependsOn_initial oddEmbedding (hg.2 i hi)) (disjoint_even_odd_initialCoordSet d d)⟩
   refine isShearCompatible_of_invariant ((hx.perm_apply_eq_of_fixes_torsion (nondegenerate_coord_form evenEmbedding g i)).supported_on_of_depends_on hStepAt) fun σ hσ => ?_
   rw [signedCoordinateSum_single_nonneg, smul_box2, hx _ _ (nondegenerate_coord_form evenEmbedding g i), smul_comm, smul_partitionElement _ (nondegenerate_coord_form oddEmbedding g i).1,
     hσ.pairShear_rename_even_form (hg.2 i hi), hσ.pairShear_rename_odd_form (hg.2 i hi)]
-  exact hle _ _ exists_uniform_multiplier_of_lifts
+  exact hle _ _ hPairNondegenerate
 
 theorem isShearCompatible_signedCoordinateSum (hg : finitaryLinearGroup.Support2 g d) (hβ : β.support ⊆ Finset.range d) : IsShearCompatible d g β (signedCoordinateSum W evenEmbedding g β) := by
   have add : ∀ a b, IsShearCompatible d g a (signedCoordinateSum W evenEmbedding g a) → IsShearCompatible d g b (signedCoordinateSum W evenEmbedding g b) →

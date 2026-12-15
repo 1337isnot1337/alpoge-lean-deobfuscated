@@ -136,13 +136,13 @@ theorem exists_finite_perm_extending_inj (I : Finset CoordSlot) (f : CoordSlot �
     obtain ⟨n, hn', rfl⟩ := Finset.mem_image.1 hn
     simp only [Function.comp_apply, back] at e
     rw [hf hm' hn' e]
-  obtain ⟨τ, hFormPreserved, -, hPermOnImage, fix'⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
+  obtain ⟨τ, hTau, -, hPermOnImage, fix'⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
     (image ▸ (remove_basic_tensor.mono_right Finset.subset_union_left).symm) fun n hn => by
       obtain ⟨n, hn', rfl⟩ := Finset.mem_image.1 hn
       rw [Function.comp_apply, back, hl n hn', keep]
   refine ⟨τ * σ, (I ∪ I.image σ) ∪ (I.image σ ∪ (I.image σ).image (f ∘ σ)), fun n => ?_, fun n hn => ?_,
     fun n hn => ?_⟩
-  · exact (hFormPreserved _).trans (keep n)
+  · exact (hTau _).trans (keep n)
   · rw [Equiv.Perm.mul_apply, hPermOnImage _ (Finset.mem_image_of_mem σ hn), Function.comp_apply, back]
   · rw [Finset.notMem_union] at hn
     rw [Equiv.Perm.mul_apply, fix n hn.1, fix' n hn.2]

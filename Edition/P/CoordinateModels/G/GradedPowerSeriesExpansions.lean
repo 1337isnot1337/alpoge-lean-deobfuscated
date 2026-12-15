@@ -111,7 +111,7 @@ theorem one2 : HasGradedExpansion G A (1 : (σ → K) → M.toSubmoduleModel.end
     split_ifs
     exacts [A.one_mem, A.zero_mem]
 
-private theorem outputMatrix (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) (τ : σ → K) {a b e : ℤ} (he : e < a ∨ b < e) :
+private theorem graded_product_eq_zero_of_outside (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) (τ : σ → K) {a b e : ℤ} (he : e < a ∨ b < e) :
     G.π a * f τ * G.π e * (g τ * G.π b) = 0 := by
   rcases he with he | he
   · rw [h.up τ a e he, zero_mul]
@@ -125,10 +125,10 @@ theorem mul (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) :
     rw [← mul_assoc, h.deg, mul_assoc, h'.deg, mul_assoc, ← mem_antidiagonal.1 hJMemAntidiagonal, map_add, Nat.cast_add, add_assoc]
   up τ a b hab := by
     rw [Pi.mul_apply, ← mul_assoc, mul_assoc _ (g τ)]
-    exact mul_eq_zero_of_proj G fun e => outputMatrix h h' τ (by omega)
+    exact mul_eq_zero_of_proj G fun e => graded_product_eq_zero_of_outside h h' τ (by omega)
   poly τ a k := by
     rw [Pi.mul_apply, ← mul_assoc, mul_assoc _ (g τ), hom_mul, sum_mul,
-      mul_eq_sum_proj_mul G ((antidiagonal k).image fun l => a + l.1) fun e he => outputMatrix h h' τ ?_, sum_image ?_]
+      mul_eq_sum_proj_mul G ((antidiagonal k).image fun l => a + l.1) fun e he => graded_product_eq_zero_of_outside h h' τ ?_, sum_image ?_]
     · refine sum_congr rfl fun l hl => ?_
       have second := h'.poly τ (a + l.1) l.2
       have commute := h'.proj_mul_hom τ (a + l.1) l.2
@@ -159,7 +159,7 @@ theorem exists_expansion_of_scaled_blocks {u : M.toSubmoduleModel.endomorphismAl
     (up : ∀ a b, b < a → G.π a * u * G.π b = 0) (diag : ∀ a, G.π a * u * G.π a = G.π a)
     (hf : ∀ t a b, G.π a * f t * G.π b = t ^ (b - a).toNat • (G.π a * u * G.π b)) (j : σ) :
     ∃ c, HasGradedExpansion G A (fun τ : σ → K => f (τ j)) c := by
-  choose U hU using fun i : ℕ => G.of_tensor_diagonal fun b => G.π (b - i) * u
+  choose U hU using fun i : ℕ => G.exists_compatible_realization fun b => G.π (b - i) * u
   have deg : ∀ (i : ℕ) a, G.π a * U i = U i * G.π (a + i) := fun i a => G.ext_mul_proj fun b => by
     rw [mul_assoc, mul_assoc, hU, ← mul_assoc, ← mul_assoc]
     rcases eq_or_ne (a + i) b with rfl | hb

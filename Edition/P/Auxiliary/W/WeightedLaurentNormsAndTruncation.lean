@@ -16,20 +16,20 @@ open Fintype (card)
 noncomputable section
 variable {D i j lo hi lo' hi' : ℕ} {H : ℕ → ℕ} {P : ExponentVector → Prop} {a b w : LaurentPoly} {ι : Type}
 
-private lemma totalExp_add (e e' : ExponentVector) : UpperStack (e + e') = UpperStack e + UpperStack e' :=
+private lemma totalExp_add (e e' : ExponentVector) : exponentSum (e + e') = exponentSum e + exponentSum e' :=
   Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
-private lemma totalExp_single (i : ℕ) (k : ℤ) : UpperStack (Finsupp.single i k) = k := Finsupp.sum_single_index rfl
-private lemma totalExp_zero : UpperStack 0 = 0 := rfl
-private lemma totalExp_eq_sum_range {e : ExponentVector} (h : ∀ j ∈ e.support, j < i) : UpperStack e = ∑ k ∈ range i, e k :=
+private lemma totalExp_single (i : ℕ) (k : ℤ) : exponentSum (Finsupp.single i k) = k := Finsupp.sum_single_index rfl
+private lemma totalExp_zero : exponentSum 0 = 0 := rfl
+private lemma totalExp_eq_sum_range {e : ExponentVector} (h : ∀ j ∈ e.support, j < i) : exponentSum e = ∑ k ∈ range i, e k :=
   Finsupp.sum_of_support_subset e (fun j hj => mem_range.2 (h j hj)) _ fun _ _ => rfl
-private lemma absExp_eq_sum_of_subset {e : ExponentVector} {s : Finset ℕ} (h : e.support ⊆ s) : residueCount e = ∑ k ∈ s, (e k).natAbs :=
+private lemma absExp_eq_sum_of_subset {e : ExponentVector} {s : Finset ℕ} (h : e.support ⊆ s) : exponentWeight e = ∑ k ∈ s, (e k).natAbs :=
   Finsupp.sum_of_support_subset e h _ fun _ _ => rfl
-private lemma absExp_add_le (e e' : ExponentVector) : residueCount (e + e') ≤ residueCount e + residueCount e' := by
+private lemma absExp_add_le (e e' : ExponentVector) : exponentWeight (e + e') ≤ exponentWeight e + exponentWeight e' := by
   rw [absExp_eq_sum_of_subset (Finsupp.support_add (g₁ := e) (g₂ := e')), absExp_eq_sum_of_subset (e := e) subset_union_left,
     absExp_eq_sum_of_subset (e := e') subset_union_right, ← sum_add_distrib]
   exact sum_le_sum fun k _ => Int.natAbs_add_le _ _
-private lemma absExp_single (i : ℕ) (k : ℤ) : residueCount (Finsupp.single i k) = k.natAbs := Finsupp.sum_single_index rfl
-private lemma natAbs_le_absExp (e : ExponentVector) (k : ℕ) : (e k).natAbs ≤ residueCount e := by
+private lemma absExp_single (i : ℕ) (k : ℤ) : exponentWeight (Finsupp.single i k) = k.natAbs := Finsupp.sum_single_index rfl
+private lemma natAbs_le_absExp (e : ExponentVector) (k : ℕ) : (e k).natAbs ≤ exponentWeight e := by
   rw [absExp_eq_sum_of_subset (subset_insert k e.support)]
   exact single_le_sum (f := fun k => (e k).natAbs) (fun _ _ => Nat.zero_le _) (mem_insert_self _ _)
 
@@ -38,7 +38,7 @@ private lemma intCast_eq_single (z : ℤ) : (z : LaurentPoly) = AddMonoidAlgebra
 private lemma eq_sum_single_coeff (w : LaurentPoly) : w = ∑ e ∈ w.coeff.support, AddMonoidAlgebra.single e (w.coeff e) :=
   (AddMonoidAlgebra.sum_coeff_single w).symm
 
-private def wt (D : ℕ) (e : ExponentVector) : ℝ := 2 ^ ((residueCount e : ℝ) / D)
+private def wt (D : ℕ) (e : ExponentVector) : ℝ := 2 ^ ((exponentWeight e : ℝ) / D)
 private lemma one_le_wt (D : ℕ) (e : ExponentVector) : 1 ≤ wt D e := Real.one_le_rpow one_le_two (by positivity)
 private lemma wt_nonneg (D : ℕ) (e : ExponentVector) : 0 ≤ wt D e := zero_le_one.trans (one_le_wt D e)
 private lemma wt_add_le (D : ℕ) (e e' : ExponentVector) : wt D (e + e') ≤ wt D e * wt D e' := by
@@ -61,8 +61,8 @@ private lemma sum_abs_coeff_le_norm : ∑ e ∈ w.coeff.support, |(w.coeff e : �
 
 lemma normOf_nonneg (D w) : 0 ≤ norm2 D w :=
   (mul_nonneg (abs_nonneg _) (wt_nonneg D 0)).trans (coeff_term_le_norm (w := w) 0)
-@[simp] lemma normOf_zero : norm2 D 0 = 0 := by simp [norm2]
-@[simp] lemma norm_one3 : norm2 D 1 = 1 := by simp [AddMonoidAlgebra.one_def, norm_single2, wt, residueCount]
+@[simp] lemma norm_from_zero_zero : norm2 D 0 = 0 := by simp [norm2]
+@[simp] lemma norm_one3 : norm2 D 1 = 1 := by simp [AddMonoidAlgebra.one_def, norm_single2, wt, exponentWeight]
 @[simp] lemma norm_neg3 : norm2 D (-w) = norm2 D w := by
   rw [norm_eq_sum_of_subset (w := -w) (s := w.coeff.support) (by simp), norm_eq_sum_of_subset (w := w) Subset.rfl]
   simp
@@ -75,7 +75,7 @@ lemma norm_add_le2 : norm2 D (a + b) ≤ norm2 D a + norm2 D b := by
   rw [← add_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, Int.cast_add]
   exact mul_le_mul_of_nonneg_right (abs_add_le _ _) (wt_nonneg D e)
 private lemma norm_sum_le_aux (s : Finset ι) (f : ι → LaurentPoly) : norm2 D (∑ i ∈ s, f i) ≤ ∑ i ∈ s, norm2 D (f i) :=
-  Finset.le_sum_of_subadditive (norm2 D) normOf_zero.le (fun _ _ => norm_add_le2) s f
+  Finset.le_sum_of_subadditive (norm2 D) norm_from_zero_zero.le (fun _ _ => norm_add_le2) s f
 lemma norm_mul_le2 : norm2 D (a * b) ≤ norm2 D a * norm2 D b := by
   conv_lhs => rw [eq_sum_single_coeff a, eq_sum_single_coeff b, sum_mul_sum]
   rw [norm_eq_sum_of_subset (w := a) Subset.rfl, norm_eq_sum_of_subset (w := b) Subset.rfl, sum_mul_sum]
@@ -89,10 +89,10 @@ lemma norm_prod_le (s : Finset ι) (f : ι → LaurentPoly) : norm2 D (∏ i ∈
   | insert k s hk ih =>
     rw [prod_insert hk, prod_insert hk]
     exact norm_mul_le2.trans (mul_le_mul_of_nonneg_left ih (normOf_nonneg _ _))
-lemma IsSign.norm_le_of_boundedBy (h : IsSign w) : norm2 D w ≤ 1 := by
+lemma IsSign.norm_from_zero_le (h : IsSign w) : norm2 D w ≤ 1 := by
   obtain ⟨s, rfl⟩ := h
   cases s <;> simp
-lemma norm_indicator_le_one (p : Prop) : norm2 D (indicator2 p) ≤ 1 := (IsSign.indicator2 p).norm_le_of_boundedBy
+lemma norm_indicator_le_one (p : Prop) : norm2 D (indicator2 p) ≤ 1 := (IsSign.indicator2 p).norm_from_zero_le
 lemma norm_mono_le_two {p : SignType × ℤ} (h : |p.2| ≤ D) : norm2 D (mono i p) ≤ 2 := by
   have h1 : |((p.1 : ℤ) : ℝ)| ≤ 1 := by cases p.1 <;> simp
   have h2 : wt D (Finsupp.single i p.2) ≤ 2 := by
@@ -102,11 +102,11 @@ lemma norm_mono_le_two {p : SignType × ℤ} (h : |p.2| ≤ D) : norm2 D (mono i
     exact Int.ofNat_le.1 ((Int.natCast_natAbs p.2).trans_le h)
   rw [mono, norm_single2]
   exact (mul_le_of_le_one_left (wt_nonneg _ _) h1).trans h2
-lemma norm_monomial (e : ExponentVector) : norm2 D (monomialOf e) = 2 ^ ((residueCount e : ℝ) / D) := by simp [monomialOf, norm_single2, wt]
+lemma norm_monomial (e : ExponentVector) : norm2 D (monomialOf e) = 2 ^ ((exponentWeight e : ℝ) / D) := by simp [monomialOf, norm_single2, wt]
 lemma abs_coeff_le_of_norm {c : ℕ} (h : norm2 D w ≤ 2 ^ c) (e : ExponentVector) : |w.coeff e| ≤ 2 ^ c := by
   have := ((le_mul_of_one_le_right (abs_nonneg _) (one_le_wt D e)).trans (coeff_term_le_norm (w := w) e)).trans h
   exact_mod_cast this
-lemma stage_sequence_length_le {c : ℕ} (hD : 0 < D) (h : norm2 D w ≤ 2 ^ c) {e : ExponentVector} (he : e ∈ w.coeff.support) : residueCount e ≤ D * c := by
+lemma stage_sequence_length_le {c : ℕ} (hD : 0 < D) (h : norm2 D w ≤ 2 ^ c) {e : ExponentVector} (he : e ∈ w.coeff.support) : exponentWeight e ≤ D * c := by
   have h1 : (1 : ℝ) ≤ |(w.coeff e : ℝ)| := by exact_mod_cast Int.one_le_abs (Finsupp.mem_support_iff.1 he)
   have h2 : wt D e ≤ 2 ^ (c : ℝ) := by
     rw [Real.rpow_natCast]
@@ -144,7 +144,7 @@ lemma supportedIn_monomial {e : ExponentVector} (h : ∀ j ∈ e.support, lo ≤
 
 private lemma weightedEval_zero : evalOn P 0 = 0 := by simp [evalOn]
 private lemma weightedEval_eq_sum :
-    evalOn P w = ∑ e ∈ w.coeff.support, if P e then w.coeff e * (2 : ℚ) ^ (-UpperStack e) else 0 := rfl
+    evalOn P w = ∑ e ∈ w.coeff.support, if P e then w.coeff e * (2 : ℚ) ^ (-exponentSum e) else 0 := rfl
 lemma weightedEval_add : evalOn P (a + b) = evalOn P a + evalOn P b := by
   unfold evalOn
   rw [AddMonoidAlgebra.coeff_add]
@@ -156,7 +156,7 @@ lemma weightedEval_intCast_mul (z : ℤ) : evalOn P ((z : LaurentPoly) * w) = z 
   rw [← zsmul_eq_mul, ← zsmul_eq_mul]
   exact map_zsmul (⟨⟨evalOn P, weightedEval_zero⟩, fun _ _ => weightedEval_add⟩ : LaurentPoly →+ ℚ) z w
 lemma weightedEval_single (e : ExponentVector) (z : ℤ) :
-    evalOn P (AddMonoidAlgebra.single e z) = if P e then z * (2 : ℚ) ^ (-UpperStack e) else 0 := by
+    evalOn P (AddMonoidAlgebra.single e z) = if P e then z * (2 : ℚ) ^ (-exponentSum e) else 0 := by
   rw [evalOn, AddMonoidAlgebra.coeff_single, Finsupp.sum_single_index (by simp)]
 private lemma weightedEval_mul_of_invariant (hP : ∀ e, ∀ e' ∈ b.coeff.support, (P (e + e') ↔ P e)) :
     evalOn P (a * b) = evalOn P a * ev b := by
@@ -170,7 +170,7 @@ private lemma weightedEval_mul_of_invariant (hP : ∀ e, ∀ e' ∈ b.coeff.supp
   · rw [totalExp_add, neg_add, zpow_add₀ two_ne_zero, Int.cast_mul, mul_mul_mul_comm]
   · rw [zero_mul]
 lemma ev_mul : ev (a * b) = ev a * ev b := weightedEval_mul_of_invariant fun _ _ _ => Iff.rfl
-lemma monotone_eval_image (p : SignType × ℤ) : ev (mono i p) = (p.1 : ℤ) * (2 : ℚ) ^ (-p.2) := by
+lemma ev_mono (p : SignType × ℤ) : ev (mono i p) = (p.1 : ℤ) * (2 : ℚ) ^ (-p.2) := by
   rw [ev, mono, weightedEval_single, ite_eq_left trivial, totalExp_single]
 lemma ev_intCast (z : ℤ) : ev (z : LaurentPoly) = z := by
   simp [ev, intCast_eq_single, weightedEval_single, totalExp_zero]
@@ -193,10 +193,10 @@ private lemma prefixOk_succ_iff {e : ExponentVector} :
     PrefixBounded H (i + 1) e ↔ PrefixBounded H i e ∧ 0 < ∑ k ∈ range (i + 1), e k ∧ ∑ k ∈ range (i + 1), e k ≤ H i := by
   simp only [PrefixBounded, Nat.forall_lt_succ_right]
 private lemma prefixOk_succ_iff_of_supported (h : VarsInRange 0 (i + 1) w) {e : ExponentVector} (he : e ∈ w.coeff.support) :
-    PrefixBounded H (i + 1) e ↔ PrefixBounded H i e ∧ 0 < UpperStack e ∧ UpperStack e ≤ H i := by
+    PrefixBounded H (i + 1) e ↔ PrefixBounded H i e ∧ 0 < exponentSum e ∧ exponentSum e ≤ H i := by
   rw [prefixOk_succ_iff, totalExp_eq_sum_range fun j hj => (h e he j hj).2]
 private lemma totalExp_bounds_of_prefixOk (hi : 1 ≤ i) (h : VarsInRange 0 i w) {e : ExponentVector} (he : e ∈ w.coeff.support)
-    (hw : PrefixBounded H i e) : 0 < UpperStack e ∧ UpperStack e ≤ H (i - 1) := by
+    (hw : PrefixBounded H i e) : 0 < exponentSum e ∧ exponentSum e ≤ H (i - 1) := by
   obtain ⟨i, rfl⟩ : ∃ l, i = l + 1 := ⟨i - 1, by omega⟩
   exact ((prefixOk_succ_iff_of_supported h he).1 hw).2
 
@@ -207,8 +207,8 @@ private lemma weightedEval_split (Q : ExponentVector → Prop) :
   simp only [weightedEval_eq_sum, ← sum_add_distrib]
   refine sum_congr rfl fun e _ => ?_
   by_cases P e <;> by_cases Q e <;> simp [*]
-private lemma dyadic_of_totalExp_le {k : ℤ} (h : ∀ e ∈ w.coeff.support, P e → UpperStack e ≤ k) : IsDyadicMultiple (-k) (evalOn P w) := by
-  refine ⟨∑ e ∈ w.coeff.support, if P e then w.coeff e * 2 ^ (k - UpperStack e).toNat else 0, ?_⟩
+private lemma dyadic_of_totalExp_le {k : ℤ} (h : ∀ e ∈ w.coeff.support, P e → exponentSum e ≤ k) : IsDyadicMultiple (-k) (evalOn P w) := by
+  refine ⟨∑ e ∈ w.coeff.support, if P e then w.coeff e * 2 ^ (k - exponentSum e).toNat else 0, ?_⟩
   rw [weightedEval_eq_sum, Int.cast_sum, mul_sum]
   refine sum_congr rfl fun e he => ?_
   split_ifs with hp
@@ -217,7 +217,7 @@ private lemma dyadic_of_totalExp_le {k : ℤ} (h : ∀ e ∈ w.coeff.support, P 
     congr 2
     ring
   · simp
-private lemma abs_weightedEval_le_norm_div {k : ℕ} (h : ∀ e ∈ w.coeff.support, P e → (k : ℤ) ≤ UpperStack e) :
+private lemma abs_weightedEval_le_norm_div {k : ℕ} (h : ∀ e ∈ w.coeff.support, P e → (k : ℤ) ≤ exponentSum e) :
     (|evalOn P w| : ℝ) ≤ norm2 D w / 2 ^ k := by
   refine le_trans ?_ (div_le_div_of_nonneg_right sum_abs_coeff_le_norm (by positivity))
   rw [weightedEval_eq_sum, Rat.cast_sum, sum_div]
@@ -229,20 +229,20 @@ private lemma abs_weightedEval_le_norm_div {k : ℕ} (h : ∀ e ∈ w.coeff.supp
   · rw [Rat.cast_zero, abs_zero]
     positivity
 
-lemma abs_truncEval_le_norm (hi : 1 ≤ i) (h : VarsInRange 0 i w) : (|admissibleMultiplicityFamilies H i w| : ℝ) ≤ norm2 D w := by
-  simpa [admissibleMultiplicityFamilies] using abs_weightedEval_le_norm_div (D := D) (k := 0) fun e he hw => (totalExp_bounds_of_prefixOk (H := H) hi h he hw).1.le
-lemma truncEval_dyadic (hi : 1 ≤ i) (h : VarsInRange 0 i w) : IsDyadicMultiple (-(H (i - 1) : ℤ)) (admissibleMultiplicityFamilies H i w) :=
+lemma abs_truncEval_le_norm (hi : 1 ≤ i) (h : VarsInRange 0 i w) : (|frameEval H i w| : ℝ) ≤ norm2 D w := by
+  simpa [frameEval] using abs_weightedEval_le_norm_div (D := D) (k := 0) fun e he hw => (totalExp_bounds_of_prefixOk (H := H) hi h he hw).1.le
+lemma truncEval_dyadic (hi : 1 ≤ i) (h : VarsInRange 0 i w) : IsDyadicMultiple (-(H (i - 1) : ℤ)) (frameEval H i w) :=
   dyadic_of_totalExp_le fun _ he hw => (totalExp_bounds_of_prefixOk hi h he hw).2
-lemma truncEval_succ_eq (hi : 1 ≤ i) (h : VarsInRange 0 i w) (hH : H (i - 1) ≤ H i) : admissibleMultiplicityFamilies H (i + 1) w = admissibleMultiplicityFamilies H i w := by
+lemma truncEval_succ_eq (hi : 1 ≤ i) (h : VarsInRange 0 i w) (hH : H (i - 1) ≤ H i) : frameEval H (i + 1) w = frameEval H i w := by
   refine weightedEval_congr fun e he => ?_
   rw [prefixOk_succ_iff_of_supported (h.mono le_rfl (Nat.le_succ i)) he, and_iff_left_iff_imp]
   intro hw
   obtain ⟨h1, h2⟩ := totalExp_bounds_of_prefixOk hi h he hw
   exact ⟨h1, h2.trans (Int.ofNat_le.2 hH)⟩
 lemma truncEval_monomial_intCast (h : 0 < H 0) (z : ℤ) :
-    admissibleMultiplicityFamilies H 1 (monomialOf (Finsupp.single 0 (H 0)) * (z : LaurentPoly)) = z / 2 ^ H 0 := by
+    frameEval H 1 (monomialOf (Finsupp.single 0 (H 0)) * (z : LaurentPoly)) = z / 2 ^ H 0 := by
   have hw : PrefixBounded H 1 (Finsupp.single 0 (H 0)) := by simpa [PrefixBounded] using h
-  rw [admissibleMultiplicityFamilies, mul_comm, weightedEval_intCast_mul, monomialOf, weightedEval_single, ite_eq_left hw, totalExp_single]
+  rw [frameEval, mul_comm, weightedEval_intCast_mul, monomialOf, weightedEval_single, ite_eq_left hw, totalExp_single]
   simp [div_eq_mul_inv]
 
 lemma IsNearInteger.refl2 {ε : ℚ} (h : 0 ≤ ε) (a : ℚ) : IsNearInteger ε a a := ⟨0, by simpa using h⟩
@@ -258,22 +258,22 @@ lemma IsNearInteger.add_right2 {ε a b : ℚ} (h : IsNearInteger ε a b) (c : �
   simpa only [IsNearInteger, add_sub_add_right_eq_sub] using h
 
 theorem trunc {c s : ℕ} (h : VarsInRange 0 (i + 1) w) (hn : norm2 D w ≤ 2 ^ c) (hH : c + s ≤ H i) :
-    IsNearInteger (1 / 2 ^ s) (admissibleMultiplicityFamilies H i w) (admissibleMultiplicityFamilies H (i + 1) w) := by
-  obtain ⟨z, hz⟩ : IsDyadicMultiple (-0) (evalOn (fun e => PrefixBounded H i e ∧ UpperStack e ≤ 0) w) := dyadic_of_totalExp_le fun _ _ h => h.2
-  have hUpper := abs_weightedEval_le_norm_div (D := D) (w := w) (k := c + s)
-    (P := fun e => (PrefixBounded H i e ∧ ¬ UpperStack e ≤ 0) ∧ ¬ UpperStack e ≤ H i) fun e _ h => by have := h.2; omega
-  have hnext : admissibleMultiplicityFamilies H (i + 1) w = evalOn (fun e => (PrefixBounded H i e ∧ ¬ UpperStack e ≤ 0) ∧ UpperStack e ≤ H i) w :=
+    IsNearInteger (1 / 2 ^ s) (frameEval H i w) (frameEval H (i + 1) w) := by
+  obtain ⟨z, hz⟩ : IsDyadicMultiple (-0) (evalOn (fun e => PrefixBounded H i e ∧ exponentSum e ≤ 0) w) := dyadic_of_totalExp_le fun _ _ h => h.2
+  have hStackBound := abs_weightedEval_le_norm_div (D := D) (w := w) (k := c + s)
+    (P := fun e => (PrefixBounded H i e ∧ ¬ exponentSum e ≤ 0) ∧ ¬ exponentSum e ≤ H i) fun e _ h => by have := h.2; omega
+  have hnext : frameEval H (i + 1) w = evalOn (fun e => (PrefixBounded H i e ∧ ¬ exponentSum e ≤ 0) ∧ exponentSum e ≤ H i) w :=
     weightedEval_congr fun e he => by rw [prefixOk_succ_iff_of_supported h he, not_le, and_assoc]
   refine ⟨z, ?_⟩
-  rw [hnext, admissibleMultiplicityFamilies, weightedEval_split fun e => UpperStack e ≤ 0, hz,
-    weightedEval_split (P := fun e => PrefixBounded H i e ∧ ¬ UpperStack e ≤ 0) fun e => UpperStack e ≤ H i]
+  rw [hnext, frameEval, weightedEval_split fun e => exponentSum e ≤ 0, hz,
+    weightedEval_split (P := fun e => PrefixBounded H i e ∧ ¬ exponentSum e ≤ 0) fun e => exponentSum e ≤ H i]
   have hle : norm2 D w / 2 ^ (c + s) ≤ 1 / 2 ^ s := by
     rw [pow_add, ← div_div]
     exact div_le_div_of_nonneg_right ((div_le_one (by positivity)).2 hn) (by positivity)
-  have hq : |evalOn (fun e => (PrefixBounded H i e ∧ ¬ UpperStack e ≤ 0) ∧ ¬ UpperStack e ≤ H i) w| ≤ 1 / 2 ^ s := by
+  have hq : |evalOn (fun e => (PrefixBounded H i e ∧ ¬ exponentSum e ≤ 0) ∧ ¬ exponentSum e ≤ H i) w| ≤ 1 / 2 ^ s := by
     rw [← Rat.cast_le (K := ℝ)]
     push_cast
-    exact hUpper.trans hle
+    exact hStackBound.trans hle
   convert hq using 2
   rw [neg_zero, zpow_zero]
   ring
@@ -292,7 +292,7 @@ lemma AgreesOffVar.abelianProd {s : Finset ι} {f f' : ι → LaurentPoly} (h : 
   | insert k s hk ih =>
     rw [prod_insert hk, prod_insert hk]
     exact (h k (mem_insert_self _ _)).mul (ih fun l hl => h l (mem_insert_of_mem hl))
-lemma AgreesOffVar.admissibleMultiplicityFamilies {a' : LaurentPoly} (h : AgreesOffVar i a' a) (L : LaurentPoly) : admissibleMultiplicityFamilies H i (L * a') = admissibleMultiplicityFamilies H i (L * a) :=
+lemma AgreesOffVar.frameEval {a' : LaurentPoly} (h : AgreesOffVar i a' a) (L : LaurentPoly) : frameEval H i (L * a') = frameEval H i (L * a) :=
   h _ (fun e k => prefixOk_add_single_iff le_rfl e k) L
 private lemma exists_signed_digits_nat : ∀ {c n : ℕ}, n < 2 ^ c → ∃ b : Fin c → SignType, (n : ℤ) = ∑ k, (b k : ℤ) * 2 ^ k.1
   | 0, n, h => ⟨Fin.elim0, by simpa using h⟩
@@ -303,7 +303,7 @@ private lemma exists_signed_digits_nat : ∀ {c n : ℕ}, n < 2 ^ c → ∃ b : 
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.1 hn)
       obtain ⟨b, hb⟩ := exists_signed_digits_nat (c := c) (n := m) (by rw [pow_succ] at h; omega)
       exact ⟨Fin.snoc (α := fun _ => SignType) b 1, by simp [Fin.sum_univ_castSucc, hb]⟩
-lemma exists_pow_two_decay_bound {c : ℕ} {z : ℤ} (h : |z| ≤ 2 ^ c) :
+lemma exists_signed_binary_expansion {c : ℕ} {z : ℤ} (h : |z| ≤ 2 ^ c) :
     ∃ b : Fin (c + 1) → SignType, z = ∑ k, (b k : ℤ) * 2 ^ k.1 := by
   have hlt : z.natAbs < 2 ^ (c + 1) := by
     have : z.natAbs ≤ 2 ^ c := by exact_mod_cast (Int.natCast_natAbs z).trans_le h
@@ -327,7 +327,7 @@ private lemma exponentVector_injective (hWitness : v.Injective) {N : ℕ} :
   have := congrArg (fun e : ExponentVector => e (v r)) h
   simp only [exponentVector_apply hWitness] at this
   omega
-private lemma exists_exponentVector_eq (hWitness : v.Injective) {e : ExponentVector} (hl : residueCount e ≤ d) (he : ∀ j ∈ e.support, j ∈ Set.range v) :
+private lemma exists_exponentVector_eq (hWitness : v.Injective) {e : ExponentVector} (hl : exponentWeight e ≤ d) (he : ∀ j ∈ e.support, j ∈ Set.range v) :
     ∃ n : R → Fin (2 * d + 1), (exponentVector v d fun r => n r) = e := by
   have hb : ∀ r, (e (v r)).natAbs ≤ d := fun r => (natAbs_le_absExp e _).trans hl
   refine ⟨fun r => ⟨(e (v r) + d).toNat, by have := hb r; omega⟩, Finsupp.ext fun j => ?_⟩
@@ -341,7 +341,7 @@ end exponentVector
 
 private lemma equiv_mono_neg_pow (s : SignType) (k : ℕ) : AgreesOffVar i (mono i (s, -(k : ℤ))) (((s : ℤ) * 2 ^ k : ℤ) : LaurentPoly) :=
   fun P hP L => by
-    rw [weightedEval_mul_of_supported hP (supportedIn_mono _ le_rfl (Nat.lt_succ_self i)), monotone_eval_image, mul_comm L, weightedEval_intCast_mul, mul_comm]
+    rw [weightedEval_mul_of_supported hP (supportedIn_mono _ le_rfl (Nat.lt_succ_self i)), ev_mono, mul_comm L, weightedEval_intCast_mul, mul_comm]
     simp
 
 theorem dual_core_variant {R : Type} [Fintype R] {v : R → ℕ} (hWitness : v.Injective) {c : ℕ} (hD : 0 < D) (h : norm2 D w ≤ 2 ^ c)
@@ -349,7 +349,7 @@ theorem dual_core_variant {R : Type} [Fintype R] {v : R → ℕ} (hWitness : v.I
     ∃ b : (R → Fin (2 * (D * c) + 1)) → Fin (c + 1) → SignType,
       AgreesOffVar i (∑ n, ∑ k, monomialOf (exponentVector v (D * c) fun r => n r) * mono i (b n k, -(k.1 : ℤ))) w := by
   set ex : (R → Fin (2 * (D * c) + 1)) → ExponentVector := fun n => exponentVector v (D * c) fun r => n r with hex
-  choose b hb using fun n => exists_pow_two_decay_bound (abs_coeff_le_of_norm h (ex n))
+  choose b hb using fun n => exists_signed_binary_expansion (abs_coeff_le_of_norm h (ex n))
   refine ⟨b, ?_⟩
   have hsupp : w.coeff.support ⊆ univ.image ex := fun e he => by
     obtain ⟨n, hn⟩ := exists_exponentVector_eq hWitness (stage_sequence_length_le hD h he) (hw e he)

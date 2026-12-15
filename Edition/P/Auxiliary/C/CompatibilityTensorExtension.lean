@@ -63,14 +63,14 @@ theorem pairing_extendByTensor_rel (s : ℝ) (t : Compatibility B) (Y : Weighted
   · refine ((kernel_pair_upper_stack ..).trans ((congrArg (· + _) (upperStack_extendByTensor ..)).trans ((add_right_comm ..).trans ?_))).le
     exact Eq.symm ((StackedPowers.upper_stack_mul ..).trans (congrArg (· + _) (kernel_pair_upper_stack ..)))
 
-theorem identity_tensor_eq_indicator (ω : A) (z) : (basis2 A).T ω z = ratIndicator (z () = ω) := (ite_eq_rat_indicator_mul 1).trans (mul_one _)
+theorem basis_tensor_apply (ω : A) (z) : (basis2 A).T ω z = ratIndicator (z () = ω) := (ite_eq_rat_indicator_mul 1).trans (mul_one _)
 
 theorem upperStack_identity_eq_zero (z) : (basis2 A).UpperStack z = 0 := (add_zero _).trans sum_const_zero
 
 theorem pairing_identity_tensor (s : ℝ) (τ : Compatibility A) (z) : (contract2 s τ (basis2 A) fun β α => ratIndicator (β = α)).T z =
     τ.T (z (.inr ())) fun l => z (.inl l) := by
   refine (sum_congr rfl fun β _ => (sum_congr rfl fun α _ => mul_assoc ..).trans (sum_indicator_eq_mul_rev β _)).trans ?_
-  exact (sum_congr rfl fun β _ => (congrArg _ (identity_tensor_eq_indicator ..)).trans (mul_comm ..)).trans (sum_indicator_eq_mul_rev ..)
+  exact (sum_congr rfl fun β _ => (congrArg _ (basis_tensor_apply ..)).trans (mul_comm ..)).trans (sum_indicator_eq_mul_rev ..)
 
 theorem shift_loc_identity_extension (s : ℝ) (τ : Compatibility A) :
     (τ.shift !₂[0, s]).Loc (extendByTensor (basis2 A) (contract2 s τ (basis2 A) fun β α => ratIndicator (β = α))) := by
@@ -81,7 +81,7 @@ theorem shift_loc_identity_extension (s : ℝ) (τ : Compatibility A) :
       (indicator_mem_of_local_forall (τ.shift !₂[0, s]).d (fun l x x' => x' (.inr (.inl l)) = x l)
         (fun l _ _ _ _ h h' => by simp only [h l rfl, h' (.inr (.inl l)) rfl]) fun _ _ => funext_iff))
     (fun ω x => ?_) fun ω x p _ h => ?_
-  · refine (congrArg₂ (· * ·) (identity_tensor_eq_indicator ω fun l => x (.inl l)) (pairing_identity_tensor s τ fun l => x (.inr l))).trans ?_
+  · refine (congrArg₂ (· * ·) (basis_tensor_apply ω fun l => x (.inl l)) (pairing_identity_tensor s τ fun l => x (.inr l))).trans ?_
     refine (congrArg _ (sum_indicator_eq_mul2 (J := A × ∀ l, τ.X l) (x (.inr (.inr ())), fun l => x (.inr (.inl l)))
       fun p => τ.T p.1 p.2).symm).trans ((mul_sum ..).trans (sum_congr rfl fun p _ => (mul_assoc ..).symm.trans ?_))
     refine congrArg (· * _) ((rat_indicator_and ..).symm.trans (congrArg ratIndicator (propext ⟨fun h => funext ?_, ?_⟩)))
@@ -106,10 +106,10 @@ theorem pair_add_reaches_product (s s' : ℝ) (t u : Compatibility A) :
     · rfl
   have h₂ (a b : WeightedTensor) (c c' : ℝ) (p : EuclideanPlane) : (a.up c).mul ((b.up c').shift p) = (a.mul (b.shift p)).up (c + c') :=
     congrArg (fun w => { a.mul (b.shift p) with w0 := w }) (add_add_add_comm ..)
-  rw [tower_value_eq_hinge, tower_value_eq_hinge, tower_value_eq_hinge, h₁, h₂, add_mul, neg_add]
+  rw [pair_eq_shifted_diagonal, pair_eq_shifted_diagonal, pair_eq_shifted_diagonal, h₁, h₂, add_mul, neg_add]
   exact ((kernel_pair_forward_of_loc (shift_loc_identity_extension s' t) (Loc.refl2 u) _).commutant_bound_of_pow_sub.trans (pairing_extendByTensor_rel ..)).up _
 
-theorem exists_glb_finite_approx (τ : Compatibility A) (hR : 0 ≤ R) (hτ : ∀ l, ‖τ.d l‖ ≤ R) : ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F = τ.auxiliary_structure_of_components F ∧
+theorem exists_bounded_tensor_same_eval (τ : Compatibility A) (hR : 0 ≤ R) (hτ : ∀ l, ‖τ.d l‖ ≤ R) : ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F = τ.auxiliary_structure_of_components F ∧
     (∀ v, ‖Y.y v‖ ≤ R) ∧ τ.Reaches (extendByTensor (basis2 A) Y) := by
   have h0 : (!₂[0, 0] : EuclideanPlane) = 0 := by
     ext i
@@ -125,7 +125,7 @@ theorem exists_glb_finite_approx (τ : Compatibility A) (hR : 0 ≤ R) (hτ : �
   · have e := shift_loc_identity_extension 0 τ
     rw [show τ.shift !₂[0, 0] = τ by simp only [Compatibility.shift, h0, add_zero]] at e
     refine ⟨_, h, ?_, ?_, e.commutant_bound_of_pow_sub fun l => Or.inr ⟨.inr (.inl l), ?_⟩⟩
-    · rw [Compatibility.auxiliary_structure_of_components, tower_value_eq_hinge, WeightedTensor.value_up, zero_mul, neg_zero, add_zero]
+    · rw [Compatibility.auxiliary_structure_of_components, pair_eq_shifted_diagonal, WeightedTensor.value_up, zero_mul, neg_zero, add_zero]
     · rintro (l | l)
       · exact (congrArg norm ((congrArg _ h0).trans (add_zero _))).trans_le (hτ l)
       · exact norm_zero.trans_le hR

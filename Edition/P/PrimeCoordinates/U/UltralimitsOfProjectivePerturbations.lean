@@ -59,36 +59,36 @@ include hr
 theorem uniformlyApproximable_perturbations (s : OnePoint K) : Filtration2.uniformlyApproximableAlong 𝒰 fun i => (S i).T s := fun ε hε => by
   obtain ⟨A, hA⟩ := ((Filtration2.tendsto_dist_truncate (L s)).eventually (ge_mem_nhds (half_pos hε))).exists
   refine ⟨A + ρ, .of_forall fun i => ?_⟩
-  obtain ⟨y, hy, controlled_approx_of_same_point⟩ := (S i).tail s A
+  obtain ⟨y, hy, hyTail⟩ := (S i).tail s A
   have := Filtration2.dist_truncate_le_two_mul (x := (S i).T s) (R := A + ρ) (hy.mono (by push_cast; linarith [hr i]))
   linarith
 
 include S in
-theorem exists_closed_join_representative (patchState : ∀ n : ℕ, ∃ g > 0, ∀ᶠ i in (𝒰 : Filter I), HasBoundedFibers (ν i) g (2⁻¹ ^ n))
+theorem exists_dimension_preserving_extension (patchState : ∀ n : ℕ, ∃ g > 0, ∀ᶠ i in (𝒰 : Filter I), HasBoundedFibers (ν i) g (2⁻¹ ^ n))
     [∀ i, SFinite (ν i)] (hM : M.mass2 = 1) : ∃ (M' : FiniteRankModel.{0} K) (φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel)
       (hφ : ∀ A : M.Sub Unit, size2 (M := M') (φ.app Unit A) = size2 A) (L' : OnePoint K → TriBits M'),
       IsProjectiveTripleExtension p L' ∧ hasAtomlessProjectiveLaws p L' ∧ (∀ s, dist (L' s) (mapFiltration φ hφ (L s)) ≤ ρ) ∧
       ∀ y, cancelsOnTriple L y → cancelsOnTriple L' (mapFiltration φ hφ y) := by
   have hC : ∀ i, (S i).N.mass2 ≤ 1 := fun i => (S i).mass.le
   obtain ⟨M', ⟨U⟩⟩ := exists_ultraproduct_of_bdd 𝒰 (fun i => (S i).N) 1 hC
-  have uniformly_approximable_translates := uniformlyApproximable_perturbations (𝒰 := 𝒰) S hr
+  have hCover := uniformlyApproximable_perturbations (𝒰 := 𝒰) S hr
   have hφ := U.inducedHom_preservesDim (.of_forall fun i => dim_app_eq (S i).φ (S i).hDimRel) Unit
-  have hApprox7 : ∀ y, Filtration2.uniformlyApproximableAlong 𝒰 fun i => mapFiltration (S i).φ (S i).hDimRel y := fun y =>
+  have hFiltrationAll : ∀ y, Filtration2.uniformlyApproximableAlong 𝒰 fun i => mapFiltration (S i).φ (S i).hDimRel y := fun y =>
     .of_eventually_const_measure (.of_forall fun i => Filtration2.distribution_map _ _ _ y)
   have diag : ∀ y, mapFiltration _ hφ y = U.ultralimitFiltration fun i => mapFiltration (S i).φ (S i).hDimRel y := fun y =>
     (U.latticeUltraproduct Unit).map_eq_ultraproduct_of_fixed _ _ _ _ _ _ (fun _ => rfl) y
   refine ⟨M', _, hφ, fun s => U.ultralimitFiltration fun i => (S i).T s, ⟨fun s s' h => ?_, fun s => ?_⟩,
     fun s a => ?_, fun s => ?_, fun y => cancelsOnTriple_of_transfer p fun s s' h k => ?_⟩
-  · exact limit_equiv _ (uniformly_approximable_translates _) (uniformly_approximable_translates _) fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h
-  · rw [support_fiber_limit_ultralimit p _ _ U hC (fun v i => (S i).T v) fun v _ => uniformly_approximable_translates v]
+  · exact limit_equiv _ (hCover _) (hCover _) fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h
+  · rw [support_fiber_limit_ultralimit p _ _ U hC (fun v i => (S i).T v) fun v _ => hCover v]
     simp only [fun i => (S i).indicator_midpoint_triple_extension.compat6 s]
   · have : IsProbabilityMeasure (L (embed2 p s)).extendedGroupLaw := isProbabilityMeasure_iff_real.2 ((Filtration2.distribution_univ _).trans hM)
     refine le_zero_iff.1 (ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 2⁻¹) (by simp))
       fun n => ?_)
     obtain ⟨g, hg, h⟩ := patchState n
-    exact ultralimit_law_singleton_le _ (uniformly_approximable_translates _) hg (by simp) (h.mono fun i hi => (S i).law _ ▸ hi.conv_probability_left _) a
+    exact ultralimit_law_singleton_le _ (hCover _) hg (by simp) (h.mono fun i hi => (S i).law _ ▸ hi.conv_probability_left _) a
   · rw [diag]
-    exact le_of_tendsto' ((U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (uniformly_approximable_translates s) (hApprox7 _)) fun i => ((S i).dist_le s).trans (hr i)
+    exact le_of_tendsto' ((U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (hCover s) (hFiltrationAll _)) fun i => ((S i).dist_le s).trans (hr i)
   · rw [diag]
-    exact cancelsOnSteps_ultralimit _ (uniformly_approximable_translates _) (uniformly_approximable_translates _) (hApprox7 y) (fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h) fun i => (S i).eval_pairing_cancels s s' y h k
+    exact cancelsOnSteps_ultralimit _ (hCover _) (hCover _) (hFiltrationAll y) (fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h) fun i => (S i).eval_pairing_cancels s s' y h k
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveTripleExtensions

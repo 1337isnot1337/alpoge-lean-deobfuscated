@@ -20,9 +20,9 @@ open ValuedLattice
 theorem exists_dense_step_dist_lt (x : Filtration2 L) {D : Set ℝ} (hD : Dense D) (a : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ b ∈ D, dist2 (x.step a) (x.step b) < ε := by
   have dir : Directed (· ≥ ·) fun b : Iio a => x.step b := (x.anti.comp_monotone (Subtype.mono_coe _)).directed_ge
-  have hGlb := CompleteValuedLattice.isGLB_val_iInf dir
-  rw [show ⨅ b : Iio a, x.step b = x.step a from ((x.left a).trans iInf_subtype').symm] at hGlb
-  obtain ⟨_, ⟨b₀, rfl⟩, -, h₀⟩ := hGlb.exists_between (lt_add_of_pos_right _ hε)
+  have hInfStep := CompleteValuedLattice.isGLB_val_iInf dir
+  rw [show ⨅ b : Iio a, x.step b = x.step a from ((x.left a).trans iInf_subtype').symm] at hInfStep
+  obtain ⟨_, ⟨b₀, rfl⟩, -, h₀⟩ := hInfStep.exists_between (lt_add_of_pos_right _ hε)
   obtain ⟨b, hb, h₁, h₂⟩ := hD.exists_between (show b₀.1 < a from b₀.2)
   refine ⟨b, hb, ?_⟩
   have := val_mono (x.anti h₁.le)
@@ -38,8 +38,8 @@ theorem isClosed_steps_mem {S : Set L} (hS : valClosure S ⊆ S) : IsClosed {x :
     obtain ⟨n, hn⟩ := (hb.eventually (gt_mem_nhds hε)).exists
     exact ⟨_, hx (k n) b, by rwa [valDist_comm]⟩
   refine hS fun ε hε => ?_
-  obtain ⟨b, hb, controlled_approx_of_same_point⟩ := exists_dense_step_dist_lt y (Measure.dense_of_ae mem) a hε
-  exact ⟨_, hb, controlled_approx_of_same_point⟩
+  obtain ⟨b, hb, hStepApprox⟩ := exists_dense_step_dist_lt y (Measure.dense_of_ae mem) a hε
+  exact ⟨_, hb, hStepApprox⟩
 
 theorem isClosed_le2 : IsClosed {p : Filtration2 L × Filtration2 L | p.1 ≤ p.2} := by
   refine IsSeqClosed.isClosed fun p q hp lim => ?_

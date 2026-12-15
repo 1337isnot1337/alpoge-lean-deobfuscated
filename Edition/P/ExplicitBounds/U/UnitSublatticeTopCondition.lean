@@ -35,9 +35,9 @@ private theorem two_pow_log_sq_mul_two_le_pow {Q : ℕ} (hQ : 16 ≤ Q) :
     _ = Q ^ 50 := by ring
 
 theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
-    hasUpperDefectBound K q (R.unitSublattice q m) R.eventual_base_mem := by
+    hasUpperDefectBound K q (R.scaledBasePoint q m) R.eventual_base_mem := by
   intro y e hy he hPairCondition
-  set Λ := R.unitSublattice q m
+  set Λ := R.scaledBasePoint q m
   obtain ⟨g, hoff, hdist⟩ := hg.has_transfer_move h hs
   obtain ⟨-, -, -, -, hLevelProperty, -, -, hShift6, -⟩ := Symmetrization.symmetrization_laws_hold coupling_laws_hold
       height_prime_laws_hold TowerApproximation2.general_approximation_statements
@@ -92,7 +92,7 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
     nlinarith [h.one_le_q_pow_real 10, h.one_le_mu, h.qpow_pos]
   have ha : 0 ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J := by
     have := h.lambda_pos; have := h.j_pos; positivity
-  have ha' : 0 ≤ K.heightError 60 * K.J := mul_nonneg (h.scaled_lambda_pos 60).le h.j_pos.le
+  have ha' : 0 ≤ K.levelLambdaDivPow 60 * K.J := mul_nonneg (h.scaled_lambda_pos 60).le h.j_pos.le
   have main := hLevelProperty K.level R.I _ _ _ _ (hg.residueRatio h hs) ha ha'
     (div_nonneg h.j_pos.le (h.q_pow_pos 60).le) h.levelBounds3.1 (2 * k) (g • y) _ _ e _
     hgy.1 hgy.2.1 hgy.2.2 hScaledRhoLeLevel hScaledSumBound hsym he hcard
@@ -104,7 +104,7 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
   have hlip := (abs_le.1 ((LocalDegreeBounds.local_lipschitz_bounds A d q _ _ hSmulVolumeZero hvol).2.1 (g • y))).1
   rw [hinv, hnorm] at hlip
   have hLogMulDistBound : Real.log (q : ℕ) * (norm2 y.center2 * dist (g • Λ) Λ) ≤
-      2 * K.heightError 11 * K.J * norm2 y.center2 :=
+      2 * K.levelLambdaDivPow 11 * K.J * norm2 y.center2 :=
     calc _ ≤ Real.log (q : ℕ) * (norm2 y.center2 * (m * (2 * (K.Q : ℝ) ^ 2 * K.lambdaScale))) := by
           gcongr
       _ = (m * Real.log (q : ℕ)) * (2 * (K.Q : ℝ) ^ 2 * K.lambdaScale) * norm2 y.center2 := by ring
@@ -112,34 +112,34 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
           have := h.lambda_pos
           gcongr
           linarith [hg.hi, h.nested_growth_le_nine_iterates.1]
-      _ = 2 * K.heightError 11 * K.J * norm2 y.center2 := by
+      _ = 2 * K.levelLambdaDivPow 11 * K.J * norm2 y.center2 := by
           have h₁ := K.chain_spacing_mul_scaled_lambda 0
           rw [zero_add, K.scaled_lambda_zero] at h₁
           rw [← h.q_pow_mul_scaled_lambda (a := 2) (i := 11) (j := 13) rfl]
           linear_combination (2 * (K.Q : ℝ) ^ 2 * norm2 y.center2) * h₁
   have hScaleProperty := h.j_pos
-  have hE : ∀ {i j : ℕ}, i ≤ j → K.heightError j * K.J ≤ K.heightError i * K.J :=
+  have hE : ∀ {i j : ℕ}, i ≤ j → K.levelLambdaDivPow j * K.J ≤ K.levelLambdaDivPow i * K.J :=
     fun hij => mul_le_mul_of_nonneg_right (h.scaled_lambda_antitone hij) hScaleProperty.le
-  have hScaleDecay : ∀ {i j : ℕ}, i < j → 100 * (K.heightError j * K.J) ≤ K.heightError i * K.J :=
+  have hScaleDecay : ∀ {i j : ℕ}, i < j → 100 * (K.levelLambdaDivPow j * K.J) ≤ K.levelLambdaDivPow i * K.J :=
     fun hij => by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (h.hundred_mul_scaled_lambda_le hij) hScaleProperty.le
-  have c₀ : (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2 ^ k ≤ K.heightError 11 * K.J :=
+  have c₀ : (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2 ^ k ≤ K.levelLambdaDivPow 11 * K.J :=
     calc _ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / (K.Q : ℝ) ^ 19 :=
           div_le_div_of_nonneg_left ha (h.q_pow_pos 19) hQPowLeTwoPow
-      _ = K.heightError 11 * K.J := by
+      _ = K.levelLambdaDivPow 11 * K.J := by
           have := h.qpow_pos.ne'
           rw [K.scaled_lambda_eq_div_pow]
           field_simp
-  have c₁ : ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2 ^ k + 2 * (K.heightError 60 * K.J) +
-      2 * K.heightError 11 * K.J) * norm2 y.center2 ≤ K.heightError 10 * K.J * norm2 y.center2 := by
+  have c₁ : ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2 ^ k + 2 * (K.levelLambdaDivPow 60 * K.J) +
+      2 * K.levelLambdaDivPow 11 * K.J) * norm2 y.center2 ≤ K.levelLambdaDivPow 10 * K.J * norm2 y.center2 := by
     gcongr
     linarith [hE (i := 11) (j := 60) (by norm_num), hScaleDecay (i := 10) (j := 11) (by norm_num),
       mul_pos (h.scaled_lambda_pos 11) hScaleProperty]
   have hB : 4 * ((2 * k : ℕ) : ℝ) * ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J +
-      2 * (K.heightError 60 * K.J)) ≤ (K.Q : ℝ) ^ 11 * K.lambdaScale * K.J := by
+      2 * (K.levelLambdaDivPow 60 * K.J)) ≤ (K.Q : ℝ) ^ 11 * K.lambdaScale * K.J := by
     have hP : 0 < K.lambdaScale * K.J := mul_pos h.lambda_pos hScaleProperty
-    have b₁ : K.heightError 60 * K.J ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J := by
+    have b₁ : K.levelLambdaDivPow 60 * K.J ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J := by
       have := hE (Nat.zero_le 60)
       rw [K.scaled_lambda_zero] at this
       exact (this.trans (le_mul_of_one_le_left hP.le (h.one_le_q_pow_real 8))).trans_eq (by ring)
@@ -153,18 +153,18 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
           linarith [h.q_pow_pos 9]
       _ = (K.Q : ℝ) ^ 11 * K.lambdaScale * K.J := by ring
   have c₂ : 4 * ((2 * k : ℕ) : ℝ) * ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J +
-      2 * (K.heightError 60 * K.J)) * K.level.stepApproximationError ≤ K.heightError 49 * K.J :=
+      2 * (K.levelLambdaDivPow 60 * K.J)) * K.level.stepApproximationError ≤ K.levelLambdaDivPow 49 * K.J :=
     calc _ ≤ 4 * ((2 * k : ℕ) : ℝ) * ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J +
-          2 * (K.heightError 60 * K.J)) * (1 / (K.Q : ℝ) ^ 60) :=
+          2 * (K.levelLambdaDivPow 60 * K.J)) * (1 / (K.Q : ℝ) ^ 60) :=
           mul_le_mul_of_nonneg_left h.trace.1 (mul_nonneg (by positivity) (by linarith))
       _ ≤ (K.Q : ℝ) ^ 11 * K.lambdaScale * K.J * (1 / (K.Q : ℝ) ^ 60) :=
           mul_le_mul_of_nonneg_right hB (by positivity)
-      _ = K.heightError 49 * K.J := by
+      _ = K.levelLambdaDivPow 49 * K.J := by
           have := h.qpow_pos.ne'
           rw [K.scaled_lambda_eq_div_pow]
           field_simp
-  have c₃ : K.heightError 49 * K.J + K.J / (K.Q : ℝ) ^ 60 ≤ K.heightError 40 * K.J := by
-    have f : K.J / (K.Q : ℝ) ^ 60 ≤ K.heightError 60 * K.J := by
+  have c₃ : K.levelLambdaDivPow 49 * K.J + K.J / (K.Q : ℝ) ^ 60 ≤ K.levelLambdaDivPow 40 * K.J := by
+    have f : K.J / (K.Q : ℝ) ^ 60 ≤ K.levelLambdaDivPow 60 * K.J := by
       rw [K.scaled_lambda_eq_div_pow, div_mul_eq_mul_div]
       gcongr
       exact le_mul_of_one_le_left hScaleProperty.le h.one_le_lambda

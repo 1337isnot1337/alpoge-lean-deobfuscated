@@ -11,12 +11,12 @@ namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open ArithmeticCore.Scales (logT encoding_of_combined_input invLogPow residueRatio)
 
-private theorem graded_piece_map_le {R x u e r : ℝ} (hx : 1 ≤ x) (hu : 0 ≤ u) (he : e ≤ u) (hr : r ≤ R - 1) : e + r * ((5 * x - 4) * u + 4 * u) ≤ (5 * (R * x) - 4) * u := by
+private theorem five_mul_sub_four_step_le {R x u e r : ℝ} (hx : 1 ≤ x) (hu : 0 ≤ u) (he : e ≤ u) (hr : r ≤ R - 1) : e + r * ((5 * x - 4) * u + 4 * u) ≤ (5 * (R * x) - 4) * u := by
   have h₁ : r * (5 * x * u) ≤ (R - 1) * (5 * x * u) :=
     mul_le_mul_of_nonneg_right hr (mul_nonneg (by linarith) hu)
   nlinarith [mul_nonneg (sub_nonneg.2 hx) hu]
 
-private theorem height_bound_or_degenerate {R x L r : ℝ} (hx : 1 ≤ x) (hL : 0 ≤ L) (hr : r ≤ R - 1) :
+private theorem two_mul_sub_one_step_le {R x L r : ℝ} (hx : 1 ≤ x) (hL : 0 ≤ L) (hr : r ≤ R - 1) :
     L + r * ((2 * x - 1) * L + L) ≤ (2 * (R * x) - 1) * L := by
   have h₁ : r * (2 * x * L) ≤ (R - 1) * (2 * x * L) :=
     mul_le_mul_of_nonneg_right hr (mul_nonneg (by linarith) hL)
@@ -32,7 +32,7 @@ private theorem two_mul_le_geometric_radius {J Δ : ℝ} (hIndexJ : 1 ≤ J) (h�
     rw [← Real.exp_nat_mul]
     norm_num
     linarith [Real.exp_one_lt_d9]
-  have hPowBound8 : (1 : ℝ) ≤ (5 / 3) ^ ⌊2 * Real.log J + 3⌋₊ := one_le_pow₀ (by norm_num)
+  have house_pow_le2 : (1 : ℝ) ≤ (5 / 3) ^ ⌊2 * Real.log J + 3⌋₊ := one_le_pow₀ (by norm_num)
   calc 2 * J ≤ Real.exp 1 * J := by gcongr; linarith [Real.exp_one_gt_d9]
     _ = Real.exp (Real.log J + 1) := by rw [Real.exp_add, Real.exp_log (by linarith)]; ring
     _ ≤ Real.exp (⌊2 * Real.log J + 3⌋₊ * (1 / 2)) := by gcongr; linarith
@@ -129,7 +129,7 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
     rw [h6, h5]
     nlinarith [mul_nonneg (mul_nonneg he₀ hb₀) (show 0 ≤ 1 - 2 * v⁻¹ by linarith)]
   have hErr6Nonneg : 0 ≤ invLogPow s 6 := by rw [invLogPow]; positivity
-  have hPowBound8 : ∀ i ≤ n, 5 * R ^ i * u ≤ invLogPow s 5 := fun i hi => by
+  have house_pow_le2 : ∀ i ≤ n, 5 * R ^ i * u ≤ invLogPow s 5 := fun i hi => by
     rw [hErr5]
     have h₁ : R ^ i ≤ R ^ n := pow_le_pow_right₀ hR1 hi
     have h₂ : 5 * R ^ n ≤ v := hR
@@ -164,11 +164,11 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
       have hE : ∀ r : ℕ, r ≤ N → 2 * invLogPow s 6 + r * ((5 * R ^ j - 4) * u + 4 * u) ≤ (5 * R ^ (j + 1) - 4) * u :=
         fun r hr => by
           rw [pow_succ, mul_comm _ R]
-          exact graded_piece_map_le hx hAux4 (by linarith) ((Nat.cast_le.2 hr).trans hNReal)
+          exact five_mul_sub_four_step_le hx hAux4 (by linarith) ((Nat.cast_le.2 hr).trans hNReal)
       have hH : ∀ r : ℕ, r ≤ N → L + r * ((2 * R ^ j - 1) * L + L) ≤ (2 * R ^ (j + 1) - 1) * L :=
         fun r hr => by
           rw [pow_succ, mul_comm _ R]
-          exact height_bound_or_degenerate hx hLogEstimate ((Nat.cast_le.2 hr).trans hNReal)
+          exact two_mul_sub_one_step_le hx hLogEstimate ((Nat.cast_le.2 hr).trans hNReal)
       have base : ∀ (r : ℕ) (w : ℝ), 10 * s.logSizeBound n 10 ≤ w → w ≤ 30 * s.logSizeBound n 10 → P r 1 w := fun r w h₁ h₂ => by
         refine ArithmeticCore.Scales.approximable_mono (least 𝒮 hA adm hF (j + 1) hj w (by linarith) h₂) ?_ ?_
         · have : 0 ≤ (r : ℝ) * ((5 * R ^ j - 4) * u + 4 * u) :=
@@ -184,8 +184,8 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
         have H₂ := ih (by omega) (w - Real.log (halfExpFloor w)) (by linarith) (by linarith)
         have e₁ := hE r hr.le
         have d₁ := hH r hr.le
-        have p₁ := hPowBound8 (j + 1) hj
-        have p₀ := hPowBound8 j (by omega)
+        have p₁ := house_pow_le2 (j + 1) hj
+        have p₀ := house_pow_le2 j (by omega)
         have g₁ := hHeightBound4 (j + 1) hj
         have g₀ := hHeightBound4 j (by omega)
         have i₀ : (5 * R ^ j - 4) * u = 5 * R ^ j * u - 4 * u := by ring

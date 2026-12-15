@@ -62,9 +62,9 @@ section chain
 variable {E : Type} [Fintype E] [DecidableEq E] {X : Bool ⊕ E → Type} [∀ v, Fintype (X v)] {T : (∀ v, X v) → ℚ}
   {ξ : E → ℝ} {Y : ℝ} {Γ : Type} [Group Γ] {ρ : ∀ v, Γ →* Equiv.Perm (X v)}
 
-theorem log_support_size_eq_log_quotient (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : logFiberCard T v = bitIndices (coordinateSetoid T v) := by
+theorem log_support_size_eq_log_quotient (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : logFiberCard T v = logQuotientCard (coordinateSetoid T v) := by
   classical
-  rw [logFiberCard, bitIndices, coordinateSetoid, Nat.card_congr (Setoid.quotientKerEquivRange _), ← Fintype.card_subtype,
+  rw [logFiberCard, logQuotientCard, coordinateSetoid, Nat.card_congr (Setoid.quotientKerEquivRange _), ← Fintype.card_subtype,
     ← Nat.card_eq_fintype_card]
   congr 2
   exact Nat.card_congr (Equiv.subtypeEquivRight fun a => by simp)

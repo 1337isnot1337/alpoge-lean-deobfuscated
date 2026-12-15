@@ -12,7 +12,7 @@ import P.PrimeCoordinates.W.WindowLiftMixingAndThreeNodeCut
 @[expose] public section
 open scoped NNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.CoordinateModels.SharedIntervalData
+namespace AuxiliaryTheory.CoordinateModels.WeightedStepFiberCompatibility
 open MetricCone CompleteCATZeroSpace PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
@@ -30,7 +30,7 @@ theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem
     up_symmetric j hj := symmetric_up2 hj (hG j).symmetric2
     congrMod j hj E E' := up_eq_of_pow_dvd_sub hj _
     generator_unit_invariant j hj β E := up_unit_invariant hj (hG j).unit β
-    generator_mono j j' := T.raise_exponent h
+    generator_mono j j' := T.le_up_of_le h
     generator_le_smul_partition j hj := up_le_partition hj (hG j).symmetric2.eqv ((hG j).le_partition h)
     gram_partition_generator j hj E hE := ⟨((hG j).up_properties h hj).2.2.2.2.1 E hE, (hG j).norm_sq_eq_weighted_step_sum h (nondegenerate_reduce hj hE)⟩
     generator_controlled_by_digit_sum j hj := ((hG j).up_properties h hj).2.2.2.2.2
@@ -39,18 +39,18 @@ theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem
     prepend_digit_le_partition j hj := up_le_partition hj (hf j).symmetric2.eqv ((hG j).prepend_digit_le_partition h)
     f_norm_sq j hj E hE := ((hG j).prepend_digit_mass_and_norm_sq h (nondegenerate_reduce hj hE)).2
     fCongr j hj E E' := up_eq_of_pow_dvd_sub hj _
-    prepend_digit_flat j hj := RowInterpolation.raise_exponent hj ((hG j).prepend_digit_flat h)
+    prepend_digit_flat j hj := RowInterpolation.le_up_of_le hj ((hG j).prepend_digit_flat h)
     prepend_box_up_shear_invariant j hj L L' hL := by simpa only [one_smul] using lift_up_shift_add h (hG j) hj (hf j) hL
-    gLeF j hj := RowInterpolation.raise_exponent hj ((hG' j).mono h (hG j) (hf j) le_rfl fun μ _ =>
+    gLeF j hj := RowInterpolation.le_up_of_le hj ((hG' j).mono h (hG j) (hf j) le_rfl fun μ _ =>
       Set.indicator_le_self' (fun _ _ => zero_le_one) μ)
     q_symmetric j hj := symmetric_up2 hj (hq j).symmetric2
     qCongr j hj E E' := up_eq_of_pow_dvd_sub hj _
     unit_invariant j hj β E := up_unit_invariant hj (fun β _ => (hq j).scaleParameter h (hG j) β) β
-    qFlat j hj := RowInterpolation.raise_exponent hj ((hq j).mono h (hG j) (hq j) le_rfl fun _ _ => le_rfl)
+    qFlat j hj := RowInterpolation.le_up_of_le hj ((hq j).mono h (hG j) (hq j) le_rfl fun _ _ => le_rfl)
     q_le_integrated_column_dimension j hj := up_le_smul_partition hj (hq j).symmetric2.eqv (hq j).le
-    q_norm_le j hj E hE := norm_tower_q_le h (hG j) (hq j) hj.le (nondegenerate_reduce hj hE)
+    q_norm_le j hj E hE := norm_lift_le h (hG j) (hq j) hj.le (nondegenerate_reduce hj hE)
     qShift j hj L L' := lift_up_shift_add h (hG j) hj (hq j)
-    mix_rows_admissible_and_bounds j hj α := mix_rows_admissible_and_bounds h (hG j) hj (hG' j)
+    equivariant_polar_family_of_weights j hj α := equivariant_polar_family_of_weights h (hG j) hj (hG' j)
     gram_mix_rows j hj α hα α' hα' E := gram_mix_rows h (hG j) hj (hG' j) hα hα'
     mix_rows_shift_add j hj α hα L L' := mix_rows_shift_add h (hG j) hj (hG' j) hα
     gaussian_moments_and_box j hj α hα E E' := gaussian_moments_and_box h (hG j) hj (hG' j) (hq j) hα
@@ -60,4 +60,4 @@ theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem
     mix_rows_large_set_estimate j hj α hα C E₁ E₂ s := mix_rows_large_set_estimate h (hG j) hj (hG' j) hα C s
     three_point_set_estimate j hj C E₁ E₂ s := three_point_set_estimate h (hG j) hj (hq j) C s }, fun _ => rfl⟩
 
-end AuxiliaryTheory.CoordinateModels.SharedIntervalData
+end AuxiliaryTheory.CoordinateModels.WeightedStepFiberCompatibility

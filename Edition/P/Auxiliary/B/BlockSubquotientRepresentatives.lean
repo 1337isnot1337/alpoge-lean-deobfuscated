@@ -19,7 +19,7 @@ namespace BlockSubquotient
 open SubmoduleModel SubmoduleModel.Sub FiniteRankModel
 variable {R : Type} [CommRing R] {ι κ : Type} [Fintype ι] [Fintype κ]
 
-section ReducedFourVertexData
+section SubmoduleSequence
 variable {M : SubmoduleModel.{u} R} {A B : M.Sub κ} {hBA : B ≤ A}
 
 omit [Fintype ι] in
@@ -32,7 +32,7 @@ theorem exists_measurable_rep (y : ι → (SubmoduleModel.exists_lattice_matrix_
   choose x hx using fun i => Submodule.Quotient.mk_surjective _ (y i)
   exact ⟨x, funext fun i => (hx i).symm⟩
 
-end ReducedFourVertexData
+end SubmoduleSequence
 
 variable {M : FiniteRankModel.{u} R} (C : M.DescendingFlag) {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : ∀ j, (C.c j).mapEnd f ≤ C.c j)
 include hf

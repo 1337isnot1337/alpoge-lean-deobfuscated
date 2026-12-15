@@ -28,10 +28,10 @@ variable (R : Realization Q f)
 variable (hQ : ChainClosure Q) (hf : BoxEstimates Q f) (hp : SatisfiesHingeLaw Q f) {x : PartitionPath N}
 
 include hQ in
-private theorem base_mem_closed : R.T.o ∈ R.T.C Unit := R.U_zero ▸ R.mem _ hQ.zero
+private theorem origin_mem_cone : R.T.o ∈ R.T.C Unit := R.U_zero ▸ R.mem _ hQ.zero
 include hQ in
 private theorem ray_approx_mem_closed (hx : Q x) (β t : ℝ) : R.truncatedScaledSub x β t ∈ R.T.C Unit :=
-  (R.T.C Unit).inf_mem (R.base_mem_closed hQ) (R.T.tensorPow_mem _ _ (R.mem _ (hQ.scale hx (Real.exp_pos t))))
+  (R.T.C Unit).inf_mem (R.origin_mem_cone hQ) (R.T.tensorPow_mem _ _ (R.mem _ (hQ.scale hx (Real.exp_pos t))))
 
 include hQ hf hp
 theorem antitone_ray_approx (hx : Q x) (β : ℝ) : Antitone (R.truncatedScaledSub x β) := fun t _ h =>
@@ -78,24 +78,24 @@ theorem upper_ray_top_path (β : ℝ) : R.upperRay PartitionPath.topPath β = if
 theorem isClosedLUB_shifted_upper_rays (hx : Q x) : R.T.isClosedLUB (Set.range fun β => R.T.scale2 (-β) (R.upperRay x β)) (R.U x) := by
   have hC := R.mem x hx
   have rk := fun β => (R.upper_ray_saturated_and_growth hQ hf hp hx β).2
-  obtain ⟨n, hn, sup, volume3⟩ := Closed2.exists_lub_volume_eq_integral (fun β => (R.upper_ray_saturated_and_growth hQ hf hp hx β).1)
+  obtain ⟨n, hn, sup, hSupBound⟩ := Closed2.exists_lub_volume_eq_integral (fun β => (R.upper_ray_saturated_and_growth hQ hf hp hx β).1)
     (R.antitone_upper_ray hQ hf hp hx) (by simpa only [rk, Fintype.card_unit, Nat.cast_one] using integrable_centered_gaussianTail _)
-  simp only [rk, Fintype.card_unit, Nat.cast_one, integral_centered_gaussianTail_eq_zero] at volume3
-  obtain ⟨-, -, hLimit2⟩ := R.exists_point_of_gaussian_bound hQ hf (fun I x x' ϑ a b c => (hp I x x' ϑ a b c).le) hx
+  simp only [rk, Fintype.card_unit, Nat.cast_one, integral_centered_gaussianTail_eq_zero] at hSupBound
+  obtain ⟨-, -, hResidualBound⟩ := R.exists_point_of_gaussian_bound hQ hf (fun I x x' ϑ a b c => (hp I x x' ϑ a b c).le) hx
   have le : n ≤ R.U x := sup.2.2 _ hC <| by
     rintro _ ⟨β, rfl⟩
     have h : R.upperRay x β ≤ R.T.scale2 β (R.U x) := by
       simpa only [Real.exp_zero, one_mul, PartitionPath.scale_one] using (R.upper_ray_le_approx hQ hf hp hx β 0).trans inf_le_right
     have := (Closed2.shift_le_shift_iff (-β) (R.upper_ray_mem_closed hQ hf hp hx β) (R.T.tensorPow_mem _ _ hC)).2 h
-    rwa [← Closed2.tensorPow_add _ _ hC, neg_add_cancel, Closed2.shift_zero hC] at this
-  exact Closed2.eq_of_le_of_volume_ge hn (R.U_mem_lattice hx) le (hLimit2.trans volume3.symm).le ▸ sup
+    rwa [← Closed2.shift_add5 _ _ hC, neg_add_cancel, Closed2.shift_zero hC] at this
+  exact Closed2.eq_of_le_of_volume_ge hn (R.U_mem_lattice hx) le (hResidualBound.trans hSupBound.symm).le ▸ sup
 theorem upper_ray_equivariant (a : R.T.GroupAction2 (finiteRenamingGroup N)) (ha : ∀ (g : finiteRenamingGroup N) x, Q x → a.app g (R.U x) = R.U (x.move g.1))
     (g : finiteRenamingGroup N) (hx : Q x) (β : ℝ) : a.app g (R.upperRay x β) = R.upperRay (x.move g.1) β := by
   have e : ∀ t, a.app g (R.truncatedScaledSub x β t) = R.truncatedScaledSub (x.move g.1) β t := fun t => by
     have hs := hQ.scale hx (Real.exp_pos t)
     have ho := a.o g Unit
     rw [SubmoduleModel.Sub.pow_unit] at ho
-    rw [truncatedScaledSub, a.inf2 g (R.base_mem_closed hQ) (R.T.tensorPow_mem _ _ (R.mem _ hs)), ho, a.scale2 g _ _ (R.mem _ hs), ha g _ hs,
+    rw [truncatedScaledSub, a.inf2 g (R.origin_mem_cone hQ) (R.T.tensorPow_mem _ _ (R.mem _ hs)), ho, a.scale2 g _ _ (R.mem _ hs), ha g _ hs,
       PartitionPath.move_scale, truncatedScaledSub]
   have := a.preserves_family_relation g (Set.forall_mem_range.2 (R.ray_approx_mem_closed hQ hx β)) (R.isClosedGLB_upper_ray hQ hf hp hx β)
   rw [← Set.range_comp, show a.app g ∘ R.truncatedScaledSub x β = _ from funext e] at this
@@ -126,7 +126,7 @@ theorem ray_span_shift_overlap_scale {kappa : Type} (x x' : kappa → PartitionP
   have hy' : ∀ p, Q (y x' p) := fun p => hQ.scale (hx' _) p.2.2
   let p₀ : kappa × Set.Ioi (0 : ℝ) := (a₀, ⟨1, one_pos⟩)
   have z : y x p₀ = PartitionPath.topPath ∧ y x' p₀ = PartitionPath.topPath := by simp only [y, p₀, PartitionPath.scale_one, h₀, h₀', and_self]
-  have ho := R.base_mem_closed hQ
+  have ho := R.origin_mem_cone hQ
   obtain ⟨B, hB⟩ := BlockExpr.exists_eval_eq_pow.{0} (R := ℤ) (p₀, φ) ρ
   obtain ⟨E, hE⟩ := BlockExpr.exists_matrix_span_sup_expression.{0} v (fun i => (BlockExpr.gen (p₀, 0)).infComap 1
     (.gen ((a i, ⟨Real.exp t, Real.exp_pos t⟩), Real.exp t * b i))) B

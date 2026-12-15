@@ -17,7 +17,7 @@ private lemma exponent_partition_bounds (v r : ℕ) (hWitness : 0 < v) (hr : 0 <
         ((v / ((v + r - 1) / r) - 1 : ℕ) : ℝ) * ((v + r - 1) / r : ℕ) := by
   set q := (v + r - 1) / r with hq
   set k := v / q with hk
-  have hqLower : 1 ≤ q := by
+  have hOneLeQ : 1 ≤ q := by
     rw [hq, Nat.le_div_iff_mul_le hr]; omega
   have hqv : q ≤ v := by
     have h1 : v - 1 ≤ r * (v - 1) := Nat.le_mul_of_pos_left _ hr
@@ -27,24 +27,24 @@ private lemma exponent_partition_bounds (v r : ℕ) (hWitness : 0 < v) (hr : 0 <
     omega
   have hrq : r * q ≤ v + r - 1 := by
     rw [hq, mul_comm]; exact Nat.div_mul_le_self _ _
-  have hvAux : v ≤ r * q := by
+  have hVLeRQ : v ≤ r * q := by
     have := Nat.lt_mul_div_succ (v + r - 1) hr
     rw [← hq, Nat.mul_succ] at this
     omega
-  have hkBound5 : 1 ≤ k := by
+  have hOneLeK : 1 ≤ k := by
     rw [hk, Nat.le_div_iff_mul_le (by omega)]; omega
-  have hkBound : k ≤ r := by
+  have hKLeR : k ≤ r := by
     rw [hk]; apply Nat.div_le_of_le_mul; linarith
-  have hFilter : q * k ≤ v := by
+  have hQKLeV : q * k ≤ v := by
     rw [hk, mul_comm]; exact Nat.div_mul_le_self _ _
   have hlt : v < q * (k + 1) := Nat.lt_mul_div_succ v (by omega)
-  refine ⟨hkBound5, hkBound, hFilter, ?_⟩
+  refine ⟨hOneLeK, hKLeR, hQKLeV, ?_⟩
   have hrR : (0 : ℝ) < r := by exact_mod_cast hr
   have hlt' : (v : ℝ) + 1 ≤ q * (k + 1) := by exact_mod_cast hlt
-  have hRLe2 : (r : ℝ) * q + 1 ≤ v + r := by
+  have hRQAddOneLe : (r : ℝ) * q + 1 ≤ v + r := by
     have : r * q + 1 ≤ v + r := by omega
     exact_mod_cast this
-  rw [Nat.cast_sub hkBound5, Nat.cast_one]
+  rw [Nat.cast_sub hOneLeK, Nat.cast_one]
   have e1 : (1 - 2 / (r : ℝ)) * v - 1 = ((r - 2) * v - r) / r := by
     field_simp
   rw [e1, div_le_iff₀ hrR]
@@ -63,12 +63,12 @@ theorem factorization_data : CoprimePowerDecomposition := by
   have hpos : ∀ p ∈ S, 0 < v p := fun p hp =>
     Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp (by rw [Nat.support_factorization]; exact hp))
   have hprime : ∀ p ∈ S, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors hp
-  have hFactor2 : ∀ p ∈ S, 1 ≤ k p ∧ k p ≤ r ∧ q p * k p ≤ v p ∧
+  have hQKBounds : ∀ p ∈ S, 1 ≤ k p ∧ k p ≤ r ∧ q p * k p ≤ v p ∧
       (1 - 2 / (r : ℝ)) * v p - 1 ≤ ((k p - 1 : ℕ) : ℝ) * (q p : ℝ) :=
     fun p hp => exponent_partition_bounds (v p) r (hpos p hp) hr
   have hcp : ∀ p ∈ S, ((c p : Fin r) : ℕ) = k p - 1 := by
     intro p hp
-    obtain ⟨h1, h2, -, -⟩ := hFactor2 p hp
+    obtain ⟨h1, h2, -, -⟩ := hQKBounds p hp
     simp only [hc]
     omega
   refine ⟨w, u, ?_, ?_, ?_⟩
@@ -83,11 +83,11 @@ theorem factorization_data : CoprimePowerDecomposition := by
         _ = ∏ p ∈ S, p ^ (q p * (((c p : Fin r) : ℕ) + 1)) := Finset.prod_fiberwise S c _
         _ = ∏ p ∈ S, p ^ (q p * k p) := by
             refine Finset.prod_congr rfl fun p hp => ?_
-            rw [hcp p hp, Nat.sub_add_cancel (hFactor2 p hp).1]
+            rw [hcp p hp, Nat.sub_add_cancel (hQKBounds p hp).1]
     rw [hU, hw, ← Finset.prod_mul_distrib]
     conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hx.ne']
     refine Finset.prod_congr rfl fun p hp => ?_
-    rw [← pow_add, Nat.sub_add_cancel (hFactor2 p hp).2.2.1]
+    rw [← pow_add, Nat.sub_add_cancel (hQKBounds p hp).2.2.1]
   ·
     intro e e' hee'
     refine Nat.Coprime.prod_left fun p hp => Nat.Coprime.prod_right fun p' hp' => ?_
@@ -97,27 +97,27 @@ theorem factorization_data : CoprimePowerDecomposition := by
     rintro rfl
     exact hee' (hp1.2.symm.trans hp2.2)
   ·
-    have hLogP3 : ∀ p ∈ S, (p : ℝ) ≠ 0 := fun p hp => by
+    have hPrimeCastNeZero : ∀ p ∈ S, (p : ℝ) ≠ 0 := fun p hp => by
       exact_mod_cast (hprime p hp).ne_zero
-    have hLogXLower : Real.log x = ∑ p ∈ S, (v p : ℝ) * Real.log p := by
+    have hLogXEqSum : Real.log x = ∑ p ∈ S, (v p : ℝ) * Real.log p := by
       rw [Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization]
-    have hLogAux3 : Real.log (StatementData.abcRadical x) = ∑ p ∈ S, Real.log p := by
-      rw [StatementData.abcRadical, Nat.cast_prod, Real.log_prod hLogP3]
-    have hLogLower : ∀ e, Real.log (u e) = ∑ p ∈ S with c p = e, (q p : ℝ) * Real.log p := by
+    have hLogRadicalEqSum : Real.log (StatementData.abcRadical x) = ∑ p ∈ S, Real.log p := by
+      rw [StatementData.abcRadical, Nat.cast_prod, Real.log_prod hPrimeCastNeZero]
+    have hLogUEqSum : ∀ e, Real.log (u e) = ∑ p ∈ S with c p = e, (q p : ℝ) * Real.log p := by
       intro e
       rw [hu, Nat.cast_prod, Real.log_prod]
       · refine Finset.sum_congr rfl fun p _ => ?_
         rw [Nat.cast_pow, Real.log_pow]
       · intro p hp
         rw [Nat.cast_pow]
-        exact pow_ne_zero _ (hLogP3 p (Finset.mem_filter.mp hp).1)
+        exact pow_ne_zero _ (hPrimeCastNeZero p (Finset.mem_filter.mp hp).1)
     have hsum : ∑ e : Fin r, ((e : ℕ) : ℝ) * Real.log (u e) =
         ∑ p ∈ S, ((k p - 1 : ℕ) : ℝ) * ((q p : ℝ) * Real.log p) := by
       calc ∑ e : Fin r, ((e : ℕ) : ℝ) * Real.log (u e)
           = ∑ e : Fin r, ∑ p ∈ S with c p = e,
               (((c p : Fin r) : ℕ) : ℝ) * ((q p : ℝ) * Real.log p) := by
             refine Finset.sum_congr rfl fun e _ => ?_
-            rw [hLogLower, Finset.mul_sum]
+            rw [hLogUEqSum, Finset.mul_sum]
             refine Finset.sum_congr rfl fun p hp => ?_
             rw [(Finset.mem_filter.mp hp).2]
         _ = ∑ p ∈ S, (((c p : Fin r) : ℕ) : ℝ) * ((q p : ℝ) * Real.log p) :=
@@ -125,10 +125,10 @@ theorem factorization_data : CoprimePowerDecomposition := by
         _ = ∑ p ∈ S, ((k p - 1 : ℕ) : ℝ) * ((q p : ℝ) * Real.log p) := by
             refine Finset.sum_congr rfl fun p hp => ?_
             rw [hcp p hp]
-    rw [hsum, hLogXLower, hLogAux3, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    rw [hsum, hLogXEqSum, hLogRadicalEqSum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun p hp => ?_
     have hl : 0 ≤ Real.log p := Real.log_natCast_nonneg p
-    have := mul_le_mul_of_nonneg_right (hFactor2 p hp).2.2.2 hl
+    have := mul_le_mul_of_nonneg_right (hQKBounds p hp).2.2.2 hl
     nlinarith
 
 end ArithBounds.Abc.TwoStageMethod

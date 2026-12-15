@@ -43,7 +43,7 @@ theorem polynomialAction_mem_product (j : Fin k → ℕ) {w : M.W} (hw : ∀ v, 
 
 variable [Infinite K]
 
-theorem exists_off_support_linear_ne_zero : ∃ p, D.IsAdapted p := by
+theorem exists_eval_ne_zero : ∃ p, D.IsAdapted p := by
   obtain ⟨s, hs⟩ := (eventually_all.2 fun v => GradedSaturation.eventually_linearForm_ne_zero (firstRow_ne_zero D v)).exists
   exact ⟨point2 s, pointToModel_ne_zero s, hs⟩
 
@@ -54,7 +54,7 @@ theorem generatedFamily_mono {e e' : ℕ} (h : e ≤ e') : D.generatedFamily e �
 
 theorem dim_inf_succ_le (𝔟 : SaturatedFamily M) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b (e + 1) ⊓ D.product_le_sections (e + 1)) ≤
     FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.product_le_sections e) + (𝔟.inf2 (D.generatedFamily (e + 1))).growthRate := by
-  obtain ⟨s, hs⟩ := exists_off_support_linear_ne_zero D
+  obtain ⟨s, hs⟩ := exists_eval_ne_zero D
   have hs' : D.IsAdapted (-s.1, -s.2) := ⟨fun h => hs.1 (neg_eq_zero.1 h), fun v h => hs.2 v (by
     simp only [Data2.ratio_scalar_descends] at h ⊢
     linear_combination -h)⟩
@@ -89,16 +89,16 @@ theorem iInf_step_le_genericFiber (j : Fin k → ℕ) (p : K × K) :
 theorem iInf_step_le_supportFiltration (a : Fin k → ℝ) (p : K × K) : ⨅ v, (D.z v).step (a v) ≤ (D.supportFiltration.eval2 p).step (∑ v, a v) := by
   by_cases h : ∀ v, ⌈a v⌉ ≤ D.R v
   · choose j hj using fun v => Int.le.dest (h v)
-    have level2 : ∀ v, (D.R v - j v : ℝ) = ⌈a v⌉ := fun v => by exact_mod_cast sub_eq_of_eq_add (hj v).symm
+    have hSubEqCeil : ∀ v, (D.R v - j v : ℝ) = ⌈a v⌉ := fun v => by exact_mod_cast sub_eq_of_eq_add (hj v).symm
     have le : ∑ v, a v ≤ D.degree2 - (∑ v, j v : ℕ) := by
       rw [Data2.degree2, Nat.cast_sum, Nat.cast_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_le_sum fun v _ => level2 v ▸ Int.le_ceil _
+      exact Finset.sum_le_sum fun v _ => hSubEqCeil v ▸ Int.le_ceil _
     refine le_trans ?_ ((D.supportFiltration.eval2 p).anti le)
     change _ ≤ (D.generatedFamily (D.stepIndex _)).eval2 p
     rw [stepIndex_totalRadius_sub, add_comm]
-    exact (iInf_mono fun v => by rw [level2, ← (D.int v).1]).trans (iInf_step_le_genericFiber D j p)
-  · obtain ⟨v, hWitness⟩ := not_forall.1 h
-    have le : (D.R v + 1 : ℝ) ≤ ⌈a v⌉ := by exact_mod_cast Int.add_one_le_iff.2 (not_le.1 hWitness)
+    exact (iInf_mono fun v => by rw [hSubEqCeil, ← (D.int v).1]).trans (iInf_step_le_genericFiber D j p)
+  · obtain ⟨v, hCeilNotLe⟩ := not_forall.1 h
+    have le : (D.R v + 1 : ℝ) ≤ ⌈a v⌉ := by exact_mod_cast Int.add_one_le_iff.2 (not_le.1 hCeilNotLe)
     refine (iInf_le _ v).trans (le_trans ?_ bot_le)
     rw [(D.int v).1]
     exact ((D.z v).anti le).trans (D.int v).2.2.le

@@ -114,7 +114,7 @@ theorem coe_cut_weight : (upperLevel η lam : ℝ) = lam * (2 - η / 2) :=
 theorem coe_shift_weight : (upperScaleNN η lam : ℝ) = lam * (1 + η / 2) :=
   Real.coe_toNNReal _ (mul_nonneg h.lam_nonneg (by linarith [h.etaNonneg]))
 theorem kappa_nonneg : 0 ≤ κ := le_trans (by positivity) h.conditionalEntropy_le_error_bound.2
-theorem upper_scale_le_nine_eighths : (upperScaleNN η lam : ℝ) ≤ 2 * lam := by rw [h.coe_shift_weight]; nlinarith [h.lam_nonneg, h.scaleEta_pos_le_one]
+theorem upper_scale_le : (upperScaleNN η lam : ℝ) ≤ 2 * lam := by rw [h.coe_shift_weight]; nlinarith [h.lam_nonneg, h.scaleEta_pos_le_one]
 theorem cut_weight_le_twice_lambda : (upperLevel η lam : ℝ) ≤ 2 * lam := by rw [h.coe_cut_weight]; nlinarith [h.lam_nonneg, h.etaNonneg]
 theorem cut_add_shift_eq_three_lambda : upperLevel η lam + upperScaleNN η lam = 3 * lam.toNNReal :=
   NNReal.eq (by push_cast; rw [h.coe_cut_weight, h.coe_shift_weight, h.coe_lambda_to_nnreal]; ring)
@@ -197,7 +197,7 @@ theorem tower_shift_bound_of_three_moves {r : (SampleDomain → ZMod (p ^ n)) �
   have hQuotientDistLe : dist (T.q j fun ω => linearCombo A₁ A₂ 6 ω + f (C ω)) (T.q j fun ω => linearCombo A₁ A₂ 6 ω + linearCombo V D 6 ω) ≤
       2 * lam * κ := (ok.conditionalEntropy_le_error_bound.dist_le_of_le hq.eqv (T.q_le_integrated_column_dimension j hj) u₁ (hSigmaLinearCombo 6 ▸ (hLAux 6).rename2 σ)
     ((prob_mono fun ω h (e : linearCombo V D 6 ω = f (C ω)) => h (by rw [e])).trans hf)).trans
-    (mul_le_mul_of_nonneg_right ok.upper_scale_le_nine_eighths ok.kappa_nonneg)
+    (mul_le_mul_of_nonneg_right ok.upper_scale_le ok.kappa_nonneg)
   refine approx_shift_of_one_input hq.eqv (fixed_proj C cutAtSix) (hLAux 6) (indep_of_determined_right (iL 6) hC) ?_
   rw [← proj_pair_box_of_indep i₁₂ i' hC (hq.outputNode _ u₁) (hq.eqv.perm_apply_eq_of_fixes_torsion u₁) ((hG.outputNode _ secondVolume).smul (upperScaleNN η lam))
       (fixed_smul (hG.eqv.perm_apply_eq_of_fixes_torsion secondVolume) _) hFixedByStabilizer,

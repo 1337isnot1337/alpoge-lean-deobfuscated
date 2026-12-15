@@ -122,7 +122,7 @@ theorem exists_nearOptimalSlice [Nonempty ρ] (φ : WeightedValuationBounds (Sch
 
 structure IsSliceTransport (v : Matrix ρ κ ℤ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (π : ρ → κ → ℕ) : Prop where
   supp : ∀ r i, v r i = 0 → π r i = 0
-  row : ∀ r, ∑ i, π r i = rowSupportCount τ r
+  row : ∀ r, ∑ i, π r i = trueRowMultiplicity τ r
   col : ∀ i, ∑ r, π r i = colCount τ i
 
 theorem exists_sliceTransport {s : Scheme2 BinaryIndex ρ κ} {j n : ℕ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ} (h : typeModel s I E j n τ ≠ 0) :
@@ -142,7 +142,7 @@ theorem exists_sliceTransport {s : Scheme2 BinaryIndex ρ κ} {j n : ℕ} {τ : 
   refine ⟨fun a c => #{m | r m = a ∧ i m = c}, fun a c h0 => ?_, fun a => ?_, fun c => ?_⟩
   · refine card_eq_zero.2 (filter_eq_empty_iff.2 fun m _ hm => hWitness m ?_)
     rw [hm.1, hm.2, h0]
-  · rw [rowSupportCount, ← hτ, card_eq_sum_card_fiberwise (f := i) (t := univ) fun _ _ => mem_univ _]
+  · rw [trueRowMultiplicity, ← hτ, card_eq_sum_card_fiberwise (f := i) (t := univ) fun _ _ => mem_univ _]
     exact sum_congr rfl fun c _ => congrArg card (by ext m; simp [hr])
   · rw [colCount, ← hτ, card_eq_sum_card_fiberwise (f := r) (t := univ) fun _ _ => mem_univ _]
     exact sum_congr rfl fun a _ => congrArg card (by ext m; simp [hi, and_comm])
@@ -153,7 +153,7 @@ section normalizeTransport
 variable {s : Scheme2 BinaryIndex ρ κ} {j n : ℕ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ} {π : ρ → κ → ℕ}
 
 omit [DecidableEq ρ] in
-theorem IsSliceTransport.normalized_row_sum (h : IsSliceTransport s.v τ π) (r : ρ) : ∑ i, normalizeTransport π n r i = rowSupportCount τ r / n := by
+theorem IsSliceTransport.normalized_row_sum (h : IsSliceTransport s.v τ π) (r : ρ) : ∑ i, normalizeTransport π n r i = trueRowMultiplicity τ r / n := by
   simp only [normalizeTransport, ← sum_div, ← h.row, Nat.cast_sum]
 
 omit [DecidableEq ρ] in
@@ -162,7 +162,7 @@ theorem IsSliceTransport.normalized_col_sum (h : IsSliceTransport s.v τ π) (i 
 
 omit [DecidableEq ρ] in
 theorem IsSliceTransport.normalized_row_entropy (h : IsSliceTransport s.v τ π) :
-    rowEntropy (normalizeTransport π n) = ∑ r, Real.negMulLog (rowSupportCount τ r / n) := by
+    rowEntropy (normalizeTransport π n) = ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n) := by
   simp only [rowEntropy, h.normalized_row_sum]
 
 theorem IsSliceTransport.normalized_isProbabilityTransport (h : IsSliceTransport s.v τ π) (hn : 0 < n) (h0 : typeModel s I E j n τ ≠ 0) :

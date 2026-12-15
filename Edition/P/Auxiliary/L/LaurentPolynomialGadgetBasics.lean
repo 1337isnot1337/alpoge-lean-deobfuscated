@@ -21,20 +21,20 @@ abbrev LaurentPoly := AddMonoidAlgebra ℤ ExponentVector
 def mono (i : ℕ) (p : SignType × ℤ) : LaurentPoly := AddMonoidAlgebra.single (Finsupp.single i p.2) (p.1 : ℤ)
 def monomialOf (e : ExponentVector) : LaurentPoly := AddMonoidAlgebra.single e 1
 
-def UpperStack (e : ExponentVector) : ℤ := e.sum fun _ a => a
-def residueCount (e : ExponentVector) : ℕ := e.sum fun _ a => a.natAbs
+def exponentSum (e : ExponentVector) : ℤ := e.sum fun _ a => a
+def exponentWeight (e : ExponentVector) : ℕ := e.sum fun _ a => a.natAbs
 
-def norm2 (D : ℕ) (w : LaurentPoly) : ℝ := w.coeff.sum fun e a => |(a : ℝ)| * 2 ^ ((residueCount e : ℝ) / D)
+def norm2 (D : ℕ) (w : LaurentPoly) : ℝ := w.coeff.sum fun e a => |(a : ℝ)| * 2 ^ ((exponentWeight e : ℝ) / D)
 
 def VarsInRange (lo hi : ℕ) (w : LaurentPoly) : Prop := ∀ e ∈ w.coeff.support, ∀ j ∈ e.support, lo ≤ j ∧ j < hi
 
 open Classical in
-def evalOn (P : ExponentVector → Prop) (w : LaurentPoly) : ℚ := w.coeff.sum fun e a => if P e then a * (2 : ℚ) ^ (-UpperStack e) else 0
+def evalOn (P : ExponentVector → Prop) (w : LaurentPoly) : ℚ := w.coeff.sum fun e a => if P e then a * (2 : ℚ) ^ (-exponentSum e) else 0
 def ev (w : LaurentPoly) : ℚ := evalOn (fun _ => True) w
 
 def PrefixBounded (H : ℕ → ℕ) (i : ℕ) (e : ExponentVector) : Prop :=
   ∀ j < i, 0 < ∑ k ∈ range (j + 1), e k ∧ ∑ k ∈ range (j + 1), e k ≤ H j
-def admissibleMultiplicityFamilies (H : ℕ → ℕ) (i : ℕ) (w : LaurentPoly) : ℚ := evalOn (PrefixBounded H i) w
+def frameEval (H : ℕ → ℕ) (i : ℕ) (w : LaurentPoly) : ℚ := evalOn (PrefixBounded H i) w
 
 def IsNearInteger (ε a b : ℚ) : Prop := ∃ z : ℤ, |a - b - z| ≤ ε
 

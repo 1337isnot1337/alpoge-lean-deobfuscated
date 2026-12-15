@@ -25,13 +25,13 @@ theorem dim_product_of_disjoint_supports (h : PartitionFiltrationModel r) {ρ : 
   obtain ⟨ρ'⟩ := w.r.nonempty_associated_structure
   obtain ⟨W⟩ : Nonempty (UnitIntervalModel ρ' (w.A.pc PartitionPath.topPath, w.B.pc PartitionPath.topPath) (w.A.pr PartitionPath.topPath, w.B.pr PartitionPath.topPath)) :=
     nonempty_interval_dimension_model _ _ _ le_sup_right (by rw [ρ'.M.rel_sup_left, ρ'.rel_U_K_eq_one]; exact ENNReal.ofReal_ne_top)
-  have L := contract2 ρ ρ'
+  have L := shared_interval_data_top_path ρ ρ'
   obtain ⟨S', hEqS, _, _, U, hU, hUS2⟩ := exists_comparable_left_generated W m h hS
   obtain ⟨T', eT, _, _, U', hU', hUSpec3⟩ := exists_comparable_right_generated W m h hT
   exact (L.mass_eq (L.vectorTimesRow hEqS eT)).trans ((dim_product_of_coordinate_families W hU hU' hUS2 hUSpec3).trans
     (congrArg₂ (· * ·) (L.mass_eq hEqS).symm (L.mass_eq eT).symm))
 
-theorem disjointDimensionProduct (h : PartitionFiltrationModel r) {ρ : RankRealization r} (m : StepRealization ρ)
+theorem imported_chain_of_disjoint_realizations (h : PartitionFiltrationModel r) {ρ : RankRealization r} (m : StepRealization ρ)
     (w : ∀ I I', Disjoint I I' → Nonempty (ProductExtension r I I')) : DisjointDimensionProduct PartitionPath.ImportedChain m.F :=
   fun I I' hd _ _ _ _ S T hS hT => (w I I' hd).elim fun w =>
     dim_mul_of_basicGenerated _ _ (fun S T hS hT => dim_product_of_disjoint_supports h m hd w S T hS hT) S T hS hT

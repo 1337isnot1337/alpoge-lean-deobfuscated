@@ -25,7 +25,7 @@ theorem tower_approx_centered : towerApproxCentering := by
   intro A d n S σ _ _ Z a y e p m h
   obtain ⟨B, hB, hq⟩ := approx_centered S Z _ y e p m h
   refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  have hc : (S.towerCombinationSystem P E a).center2 = S.towerCombinationSystem P E a := by
+  have hc : (S.spanningFamily P E a).center2 = S.spanningFamily P E a := by
     simp [Filtration2.center2, (S.hDependent P hP).mean E a hE.1]
   simpa only [hc] using hq P hP hBControl E hE
 
@@ -65,7 +65,7 @@ theorem frame_approx_of_tower_approx : towerToFrameApproximation := by
   intro A d n S σ _ _ Z a y e p m ⟨B, hB, hq⟩
   refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
   calc dist (A.restrictValue P y) (S.frame2 P E a)
-      ≤ dist (A.restrictValue P y) (S.towerCombinationSystem P E a) + dist (S.towerCombinationSystem P E a) (S.frame2 P E a) := dist_triangle
+      ≤ dist (A.restrictValue P y) (S.spanningFamily P E a) + dist (S.spanningFamily P E a) (S.frame2 P E a) := dist_triangle
           _ _ _
     _ ≤ e + S.frameApproximationError * ∑ x, (a x : ℝ) := add_le_add (hq P hP hBControl E hE)
         ((dist_comm _ _).le.trans (S.hThird2 P hP E a hE.1))

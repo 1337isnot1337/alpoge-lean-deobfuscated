@@ -81,29 +81,29 @@ theorem exists_mod_approx_of_uniform : ExistsModApproxOfUniform := by
 
 theorem exists_mod_approx_fresh_coords : ExistsModApproxFreshCoords := by
   intro σ _ _ q _ Z I K π hDataZ hR
-  obtain ⟨E₀, J, hd, hEZero, hIndexJ⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) (I ∪ K)
-  have hDepends2 : DependsOn E₀ ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
-    (PrimeCoordinates.Locality.dependsOn_of_copySupport_is hIndexJ).mono (by simp)
+  obtain ⟨E₀, J, hd, hUniformCopy, hBound⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) (I ∪ K)
+  have hDependsOnUnion : DependsOn E₀ ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
+    (PrimeCoordinates.Locality.dependsOn_of_copySupport_is hBound).mono (by simp)
   have hZc : DependsOn (fun ω α => (Z α ω : ZMod q)) ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
     fun ω ω' e => funext fun α =>
       congrArg (fun z : ℤ => (z : ZMod q)) (hDataZ α fun i hi => e i (by simp [hi]))
-  have hModLoc : Loc fun ω α => Z α ω % (q : ℤ) :=
+  have hLocMod : Loc fun ω α => Z α ω % (q : ℤ) :=
     (PrimeCoordinates.Loc.stack fun α => ⟨I, hDataZ α⟩).comp fun x α => x α % (q : ℤ)
-  have lv : Loc fun ω α => ((E₀ ω α).val : ℤ) := hEZero.1.comp fun x α => ((x α).val : ℤ)
-  obtain ⟨g, hg, hgp⟩ := PrimeCoordinates.exists_renaming_mismatch_le hDepends2 hZc
+  have lv : Loc fun ω α => ((E₀ ω α).val : ℤ) := hUniformCopy.1.comp fun x α => ((x α).val : ℤ)
+  obtain ⟨g, hg, hgp⟩ := PrimeCoordinates.exists_renaming_mismatch_le hDependsOnUnion hZc
     (ε := totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q)) fun A => by
-      rw [← ModularEquidistribution.map_val_eq_uniform hEZero, total_variation_symm]
+      rw [← ModularEquidistribution.map_val_eq_uniform hUniformCopy, total_variation_symm]
       have h := (abs_sub_le_iff.1 (abs_sub_le_total_variation (pairConsistencyIndicator.map fun ω α => ((E₀ ω α).val : ℤ))
         (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) {c | (fun α => (c α : ZMod q)) ∈ A})).1
       rw [map_measureReal_apply (measurable_of_local lv) MeasurableSet.of_discrete,
-        map_measureReal_apply (measurable_of_local hModLoc) MeasurableSet.of_discrete] at h
+        map_measureReal_apply (measurable_of_local hLocMod) MeasurableSet.of_discrete] at h
       simpa [prob] using h
-  have hWitness := PrimeCoordinates.Locality.dependsOn_rename hg hDepends2
+  have hRenameAux := PrimeCoordinates.Locality.dependsOn_rename hg hDependsOnUnion
   refine ⟨fun α ω => rename2 g E₀ ω α, J,
     Finset.disjoint_left.2 fun a ha haJ =>
       Finset.disjoint_left.1 hd (Finset.mem_union_right _ ha) haJ,
-    fun α ω ω' e => congrFun (hWitness fun i hi => e i (by simpa using hi)) α,
-    hEZero.rename2 g, (ModularEquidistribution.prob_mono fun ω hω => Function.ne_iff.2 hω).trans (hgp.trans hR)⟩
+    fun α ω ω' e => congrFun (hRenameAux fun i hi => e i (by simpa using hi)) α,
+    hUniformCopy.rename2 g, (ModularEquidistribution.prob_mono fun ω hω => Function.ne_iff.2 hω).trans (hgp.trans hR)⟩
 
 private theorem prob_or_le_add2 (A B : SampleDomain → Prop) : prob (fun ω => A ω ∨ B ω) ≤ prob A + prob B :=
   (measureReal_mono fun _ h => h).trans (measureReal_union_le {ω | A ω} {ω | B ω})
@@ -151,7 +151,7 @@ theorem mod_approx_row_op : ModApproxRowOp := by
 theorem mod_approx_row_op_inv : ModApproxRowOpInv := by
   intro σ _ _ q _ Z E' p α γ β χ hNonzero hu h
   obtain ⟨b', hb'⟩ := hu.exists_right_inv
-  have hbPrimeUnit : IsUnit b' := IsUnit.of_mul_eq_one_right _ hb'
+  have hBPrimeUnit : IsUnit b' := IsUnit.of_mul_eq_one_right _ hb'
   have hDataZ : ∀ ω, ModularEquidistribution.rowOp α γ b' (-(b' * (χ : ZMod q)))
       (fun δ => (updateLinearCombination Z α γ β χ δ ω : ZMod q)) = fun δ => (Z δ ω : ZMod q) := fun ω => by
     funext δ
@@ -161,7 +161,7 @@ theorem mod_approx_row_op_inv : ModApproxRowOpInv := by
       linear_combination (Z δ ω : ZMod q) * hb'
     · simp [ModularEquidistribution.rowOp, updateLinearCombination, hδ]
   refine ⟨fun δ ω => ModularEquidistribution.rowOp α γ b' (-(b' * (χ : ZMod q))) (fun δ' => E' δ' ω) δ,
-    mod_approx_push_hom q _ E' p Z _ h (ModularEquidistribution.rowOp_surjective hNonzero hbPrimeUnit _) hDataZ, ?_⟩
+    mod_approx_push_hom q _ E' p Z _ h (ModularEquidistribution.rowOp_surjective hNonzero hBPrimeUnit _) hDataZ, ?_⟩
   funext δ ω
   by_cases hδ : δ = α
   · subst hδ
@@ -180,8 +180,8 @@ theorem mod_approx_entropy_bound : ModApproxEntropyBound := by
   intro σ _ _ q _ Z E E' p p' hE hEPrime hpp α
   have hloc : Loc fun ω => E α ω - E' α ω :=
     ((hE.1.1.comp fun v => v α).pair2 (hEPrime.1.1.comp fun v => v α)).comp fun x => x.1 - x.2
-  have conditionalEntropy_le_error_bound := PrimeCoordinates.entropy_le_fano_const hloc 0
-  rw [ZMod.card] at conditionalEntropy_le_error_bound
+  have hLocAtZero := PrimeCoordinates.entropy_le_fano_const hloc 0
+  rw [ZMod.card] at hLocAtZero
   set r := prob fun ω => E α ω - E' α ω ≠ 0
   have hr0 : 0 ≤ r := measureReal_nonneg
   have hr : r ≤ p + p' := by
@@ -190,10 +190,10 @@ theorem mod_approx_entropy_bound : ModApproxEntropyBound := by
     by_contra hn
     push Not at hn
     exact hω (by rw [hn.1 α, hn.2 α, sub_self])
-  have hBinEntropy : Real.binEntropy r ≤ Real.binEntropy (p + p') :=
+  have hBinEntropyLe : Real.binEntropy r ≤ Real.binEntropy (p + p') :=
     Real.binEntropy_strictMonoOn.monotoneOn ⟨hr0, by norm_num; linarith⟩
       ⟨hr0.trans hr, by norm_num; linarith⟩ hr
-  have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast NeZero.one_le)
-  nlinarith [mul_le_mul_of_nonneg_right hr hlog]
+  have hLogQNonneg : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast NeZero.one_le)
+  nlinarith [mul_le_mul_of_nonneg_right hr hLogQNonneg]
 
 end ArithBounds

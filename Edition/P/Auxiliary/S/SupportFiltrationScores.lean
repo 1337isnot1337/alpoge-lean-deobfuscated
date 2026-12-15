@@ -203,7 +203,7 @@ theorem supportFiltration_eval_one (D : Data2 M 1) (p : K × K) (hp : p ≠ 0) :
   exact (le_iInf (α := M.Sub Unit) (Fin.forall_fin_one.2 le_rfl)).trans this
 theorem supportFiltration_eval_zero (D : Data2 M 0) (p : K × K) (hp : p ≠ 0) : D.supportFiltration.eval2 p = 0 := by
   have int : IsIntegerStep (D.supportFiltration.eval2 p) 0 := D.supportFiltration_eval_boundedBy hp
-  refine (Filtration2.eq_of_step_le_of_firstMoment_ge (fun a => ?_) (by simp [D.supportFiltration_degree_eq_sum hp, Filtration2.degree_eq_zero])).symm
+  refine (Filtration2.eq_of_step_le_of_firstMoment_ge (fun a => ?_) (by simp [D.supportFiltration_degree_eq_sum hp, Filtration2.first_moment_eq_zero2])).symm
   rw [Filtration2.zero_step]
   split_ifs with ha
   · exact int.2.1.ge.trans ((D.supportFiltration.eval2 p).anti (by simpa using ha))

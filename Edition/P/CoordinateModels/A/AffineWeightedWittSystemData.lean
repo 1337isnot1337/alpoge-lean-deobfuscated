@@ -48,20 +48,20 @@ structure AffineWeightedSystem (dep : ι → ℕ) where
   X : GeometricPoint2 p Ω (coordLevel dep) κ
   P : Orthogonal2
   ok : P.withinBounds (coordLevel dep) κ
-  hInvol : ℕ
-  m : AsympMonotone X P hInvol
+  linearSubstitution : ℕ
+  m : AsympMonotone X P linearSubstitution
   cut : P.R + P.Δ + 3 ≤ p
-  h : WittLiftWithBasis p (dep := dep) m.a.T hInvol P.N
+  h : WittLiftWithBasis p (dep := dep) m.a.T linearSubstitution P.N
 attribute [instance] AffineWeightedSystem.hp
 
 namespace AffineWeightedSystem
 variable (S : AffineWeightedSystem dep)
 def degreeScale : ℝ := ∏ β : WittPolynomials.CoordIndex dep, (S.p : ℝ) ^ β.1.2
 def sizeCeiling : ℕ := ⌈S.P.N⌉₊
-def degreeBlock (t : WittPolynomials.CoordIndex dep → ℕ) : Set (WittPolynomials.CoordIndex dep → ℕ) := {d | ∀ β, d β / S.p ^ S.hInvol = t β}
+def degreeBlock (t : WittPolynomials.CoordIndex dep → ℕ) : Set (WittPolynomials.CoordIndex dep → ℕ) := {d | ∀ β, d β / S.p ^ S.linearSubstitution = t β}
 def leadingCoefficientSpace (t : WittPolynomials.CoordIndex dep → ℕ) : S.m.N.Sub Unit := S.m.a.G.sub2 (S.degreeBlock t)
 def HasLabelSymmetry (s : WittPolynomials.CoordIndex dep → ℕ) (f : S.m.N.toSubmoduleModel.endomorphismAlgebra) : Prop :=
-  ∀ d, f * S.m.a.G.π d = S.m.a.G.π (d + S.p ^ S.hInvol • s) * f
+  ∀ d, f * S.m.a.G.π d = S.m.a.G.π (d + S.p ^ S.linearSubstitution • s) * f
 def levelPowerOperator (β : WittPolynomials.CoordIndex dep) : S.m.N.toSubmoduleModel.endomorphismAlgebra := S.h.μ (MvPolynomial.X β) ^ S.p ^ β.1.2
 def nsmul_eq_zero_of_mem_kernel : S.m.N.Sub Unit := Sub.comapEnd (S.h.μ (∏ β, MvPolynomial.X β ^ (S.p ^ β.1.2 * S.sizeCeiling))) ⊥
 structure GeneralPosition2 (t : WittPolynomials.CoordIndex dep → ℕ) (C : ℝ) : Prop where
@@ -69,11 +69,11 @@ structure GeneralPosition2 (t : WittPolynomials.CoordIndex dep → ℕ) (C : ℝ
   high : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3 * S.P.Δ
   mass : |S.degreeScale * size2 (S.leadingCoefficientSpace t) - S.P.r| ≤ C * S.P.ε * S.P.r
   ker : S.degreeScale * size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ C * S.P.ε * S.P.r
-def relationValue : Matrix Unit (LayeredIndex S.p dep S.P.N) S.m.N.toSubmoduleModel.endomorphismAlgebra := fun _ a => S.h.ϱ (MvPolynomial.monomial a.1 1)
+def monomialActionMatrix : Matrix Unit (LayeredIndex S.p dep S.P.N) S.m.N.toSubmoduleModel.endomorphismAlgebra := fun _ a => S.h.ϱ (MvPolynomial.monomial a.1 1)
 def blockRelationSpace (t : WittPolynomials.CoordIndex dep → ℕ) (Z : S.Ω.Sub Unit) : S.m.N.Sub (LayeredIndex S.p dep S.P.N) :=
-  (S.leadingCoefficientSpace t).pow _ ⊓ Sub.comapEndMatrix S.relationValue (S.m.lift Z)
+  (S.leadingCoefficientSpace t).pow _ ⊓ Sub.comapEndMatrix S.monomialActionMatrix (S.m.lift Z)
 def partner (t : WittPolynomials.CoordIndex dep → ℕ) (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) : S.m.N.Sub (LayeredIndex S.p dep S.P.N) :=
-  vectorTimesRow (b.map S.h.bas.equivFun.toLinearMap) (S.leadingCoefficientSpace t)
+  tensorSpan2 (b.map S.h.bas.equivFun.toLinearMap) (S.leadingCoefficientSpace t)
 def translatedThresholdSub (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : S.Ω.Sub Unit :=
   S.X.M S.P ⊓ S.X.Y (fun β => z β.1.1) (ratIndicator (four_point_height_bound dep T)) 0 ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P
 def translatedWeightAnnihilator (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N) :=

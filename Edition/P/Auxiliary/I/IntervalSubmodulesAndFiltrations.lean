@@ -23,7 +23,7 @@ variable {b a : M.Sub Unit} {h : b ≤ a}
 
 def four_point_height_bound (T : (M.interval b a h).Sub ι) : M.Sub ι := (up ι).symm (StrictMeasuredSystem.lift T)
 
-theorem up_embed_eq_lift (T : (M.interval b a h).Sub ι) : up ι (four_point_height_bound T) = StrictMeasuredSystem.lift T := (up ι).apply_symm_apply _
+theorem up_eq_lift (T : (M.interval b a h).Sub ι) : up ι (four_point_height_bound T) = StrictMeasuredSystem.lift T := (up ι).apply_symm_apply _
 theorem graded_lift_le_iff {S T : (M.interval b a h).Sub ι} : four_point_height_bound S ≤ four_point_height_bound T ↔ S ≤ T := (up ι).symm.le_iff_le.trans StrictMeasuredSystem.lift_le_lift_iff
 theorem graded_lift_injective : Function.Injective (four_point_height_bound : (M.interval b a h).Sub ι → M.Sub ι) :=
   fun _ _ e => le_antisymm (graded_lift_le_iff.1 e.le) (graded_lift_le_iff.1 e.ge)
@@ -35,13 +35,13 @@ theorem above_sup (S T : (M.interval b a h).Sub ι) : four_point_height_bound (S
   (congrArg (up ι).symm (StrictMeasuredSystem.lift_sup2 S T)).trans ((up ι).symm.map_sup _ _)
 theorem interval_lift_map (t : Matrix κ ι R) (S : (M.interval b a h).Sub ι) :
     four_point_height_bound (S.map t : (M.interval b a h).Sub κ) = (four_point_height_bound S).map t ⊔ b.pow κ :=
-  (up κ).symm_apply_eq.2 <| (StrictMeasuredSystem.lift_map2 t S).trans <| by rw [OrderIso.map_sup, up_map, up_pow_eq_replicate, up_embed_eq_lift]
+  (up κ).symm_apply_eq.2 <| (StrictMeasuredSystem.lift_map2 t S).trans <| by rw [OrderIso.map_sup, up_map, up_pow_eq_replicate, up_eq_lift]
 theorem mem_gradedLift {T : (M.interval b a h).Sub ι} {x} : x ∈ (four_point_height_bound T).1 ↔ (fun p => x p.1) ∈ (StrictMeasuredSystem.lift T).1 :=
   mem_reindex_symm
 theorem lower_pow_le_interval_lift (T : (M.interval b a h).Sub ι) : b.pow ι ≤ four_point_height_bound T :=
-  (up ι).le_iff_le.1 (by rw [up_pow_eq_replicate, up_embed_eq_lift]; exact replicate_le_quotientEmbed T)
+  (up ι).le_iff_le.1 (by rw [up_pow_eq_replicate, up_eq_lift]; exact lower_le_quotient_embed T)
 theorem interval_lift_le_upper_pow (T : (M.interval b a h).Sub ι) : four_point_height_bound T ≤ a.pow ι :=
-  (up ι).le_iff_le.1 (by rw [up_pow_eq_replicate, up_embed_eq_lift]; exact quotientEmbed_le_replicate T)
+  (up ι).le_iff_le.1 (by rw [up_pow_eq_replicate, up_eq_lift]; exact quotient_embed_le_upper T)
 theorem gradedLift_intervalMap_of_between {S : M.Sub ι} (h₁ : b.pow ι ≤ S) (h₂ : S ≤ a.pow ι) : four_point_height_bound (intervalMap h ι S) = S := by
   rw [interval_lift_interval_map, inf_eq_left.2 h₂, sup_eq_left.2 h₁]
 theorem intervalMap_gradedLift (T : (M.interval b a h).Sub ι) : intervalMap h ι (four_point_height_bound T) = T :=

@@ -63,7 +63,7 @@ theorem controlledApprox_matrix_span {α : Type} {l : Filter α} (v : Matrix ι 
 
 theorem shiftOverlap_inf_pow_eq_rel_sub (hS : S ∈ T.C ι) {φ : ℝ} (hφ : 0 ≤ φ) :
     T.shiftOverlap (T.o.pow ι ⊓ S) φ = (T.rel S (T.scale2 φ (T.o.pow ι))).toReal - (T.rel S (T.o.pow ι)).toReal := by
-  have le : T.scale2 φ (T.o.pow ι) ≤ T.o.pow ι := T.tensorPow_le φ hφ _ base_pow_mem_closed
+  have le : T.scale2 φ (T.o.pow ι) ≤ T.o.pow ι := T.pow_le_pow_of_le φ hφ _ base_pow_mem_closed
   have e := T.rel_add (inf_le_inf_left S le) (inf_le_left : S ⊓ T.o.pow ι ≤ S)
   have e' : T.rel (S ⊓ T.o.pow ι) (S ⊓ T.scale2 φ (T.o.pow ι)) = T.rel (T.o.pow ι ⊓ S) (T.scale2 φ (T.o.pow ι)) := by
     rw [inf_comm S (T.o.pow ι)]

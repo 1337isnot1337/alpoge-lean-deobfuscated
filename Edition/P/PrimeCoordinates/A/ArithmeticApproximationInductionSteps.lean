@@ -29,7 +29,7 @@ theorem aux_rat_approx_of_explicit_abc {j : ℕ} (hj : j < n) (a' : ℕ) :
   ImportedChain.residue_zero_iff_exists_nsmul hA h₀ hj a'
 theorem four_point_of_aux_and_rat_approx {j : ℕ} (hj : j < n) (a' : ℕ) :
     ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, HasUniformCoordinateApproximation d n C₀ j a c → HasBoundedInputLifts d n C₀ j a c → FourPointHypotheses d n C₀ j a' C' :=
-  ImportedChain.int_dvd_of_zsmul_eq_cast hA h₀ hj a'
+  ImportedChain.exists_transfer_parameters hA h₀ hj a'
 theorem rat_approx_succ_of_four_point {j : ℕ} (hj : j < n) (a' : ℕ) :
     ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, FourPointHypotheses d n C₀ j a c → HasBoundedInputLifts d n C₀ (j + 1) a' C' :=
   ImportedChain.is_unit_of_componentwise_is_unit hA h₀ hj a'

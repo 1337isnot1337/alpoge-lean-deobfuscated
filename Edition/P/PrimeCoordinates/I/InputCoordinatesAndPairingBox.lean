@@ -29,7 +29,7 @@ theorem nondegenerate_unit_matrix_transform {R : Type} [CommRing R] [Fintype R] 
 
 section GaussianRayAgreement
 variable [W.IsDense] (D : WeightedSupportSystem W) {E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))}
-theorem chart_transition_relations (hp : 3 ≤ p) (h : Uniform2 (pair2 E₁ E₂)) {g : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1)))}
+theorem controlled_approx_prefix_sum_of_unit (hp : 3 ≤ p) (h : Uniform2 (pair2 E₁ E₂)) {g : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1)))}
     (hg : IsUnit g) {γ γ' : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i)) :
     ControlledApprox (prefixPartitionSum W (j + 1) E₁ ⊞₂ prefixPartitionSum W (j + 1) E₂)
       (weighted_digit_sum_mem D (j + 1) γ (ratio_scalar_descends (g 0) ![E₁, E₂]) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (ratio_scalar_descends (g 1) ![E₁, E₂]))
@@ -42,7 +42,7 @@ theorem chart_transition_relations (hp : 3 ≤ p) (h : Uniform2 (pair2 E₁ E₂
     (fun α => (weighted_digit_sum_symmetric (weight3 α)).eqv.perm_apply_eq_of_fixes_torsion ((Fin.forall_fin_two (p := fun α => Uniform2 (ratio_scalar_descends (g α) ![E₁, E₂]))).2
       ⟨u, u'⟩ α)) (fun _ => controlled_refl _ _) hp
   rw [familyPrefixPartitionSum, finsetBoxSum_split_pair, finsetBoxSum_split_pair, finsetBoxSum_split_pair] at this
-  have e : ∀ α (γ : ℕ → ℝ → ℝ≥0), (coneSum (Finset.range (j + 1)) fun i => D.weightedSupport (γ i) (digitLinearCombination i (g α) ![E₁, E₂])) =
+  have e : ∀ α (γ : ℕ → ℝ → ℝ≥0), (coneSum (Finset.range (j + 1)) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (digitLinearCombination i (g α) ![E₁, E₂])) =
       weighted_digit_sum_mem D (j + 1) γ (bracket2 (slotCompression p 0 (g α 0)) (slotCompression p 0 (g α 1)) E₁ E₂) := fun α γ => finsetBoxSum_congr fun i hi => by
     rw [slot_digitLinearCombo _ _ _ _ (Finset.mem_range.1 hi)]
     congr 1
@@ -60,7 +60,7 @@ theorem controlled_sum_partition (hp : 3 ≤ p) (h : Uniform2 (pair2 E₁ E₂))
     simp [slotCompression, ZMod.val_one]
   have zero : slotCompression p 0 (0 : ZMod (p ^ (j + 1))) = 0 := by simp [slotCompression]
   obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 (nondegenerate_unit_matrix_transform h hg)
-  have := chart_transition_relations D hp h hg (γ := fun _ => 1) (γ' := 0) (fun _ => isAdmissibleWeight.const 1) fun _ => isAdmissibleWeight.const 0
+  have := controlled_approx_prefix_sum_of_unit D hp h hg (γ := fun _ => 1) (γ' := 0) (fun _ => isAdmissibleWeight.const 1) fun _ => isAdmissibleWeight.const 0
   have e : bracket2 0 1 E₁ E₂ = E₂ := funext fun ω => by simp [bracket2]
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     one, zero, e] at this
@@ -127,7 +127,7 @@ theorem exists_pairing_box_lower_bound (W : ResidueClosureModel p) [W.IsDense] (
     exact ⟨this.1, this.2.1⟩
   · obtain ⟨𝒦, flat, mem, outputNode⟩ := exists_flatSubcone_of_indep (nondegenerate_family_iff.1 hE).2 fun α : Fin d => residue_partition_sum_mem α
     let s : Finset (Fin d) := (Finset.univ.erase ⟨a, ha⟩).erase ⟨b, hb⟩
-    have cone : TangentRealization 𝒦 := ⟨flat.zero, flat.smul, flat.box⟩
+    have cone : IsBoxCone 𝒦 := ⟨flat.zero, flat.smul, flat.box⟩
     have hNonzero : (⟨b, hb⟩ : Fin d) ≠ ⟨a, ha⟩ := by simpa using hab.symm
     have e : Finset.univ = insert ⟨a, ha⟩ (insert ⟨b, hb⟩ s) := by
       rw [Finset.insert_erase (by simpa using hNonzero), Finset.insert_erase (Finset.mem_univ _)]

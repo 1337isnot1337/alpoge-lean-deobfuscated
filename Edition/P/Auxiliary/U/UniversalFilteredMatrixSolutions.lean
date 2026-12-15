@@ -59,7 +59,7 @@ theorem universal_solution_of_quotient_map {W : Type} [AddCommGroup W] [Module R
   refine ⟨hy, hk, fun a' z hz => ?_⟩
   choose θ hθ hRewrite using fun j => hU _ _ (hz j)
   refine ⟨of θ, fun j' j h => of_not_not fun h' => h (hθ j' j h'), fun {σ} s c h => ?_⟩
-  have hAction4 : ∀ m, (s * of θ) m - c m ∈ LinearMap.range k.vecMulLinear := fun m => by
+  have hRangeMem : ∀ m, (s * of θ) m - c m ∈ LinearMap.range k.vecMulLinear := fun m => by
     have e := congrArg φ (congrFun h m)
     simp only [arithmeticAction_apply, map_sum, map_smul, ← hRewrite, hφ] at e
     simp only [← map_smul, ← map_sum] at e
@@ -71,7 +71,7 @@ theorem universal_solution_of_quotient_map {W : Type} [AddCommGroup W] [Module R
       simp [Pi.single_apply]
     rw [← Submodule.Quotient.eq, e₁, e₂]
     exact e
-  choose l hl using hAction4
+  choose l hl using hRangeMem
   refine ⟨of l, Matrix.ext fun m j => ?_⟩
   have e := congrFun (hl m) j
   rw [Pi.sub_apply, eq_sub_iff_add_eq] at e
@@ -86,10 +86,10 @@ theorem exists_limit_of_approx [OrderTop T] {ν μ : Type} [Fintype ν] [Fintype
   let x : (ℕ → T) × Submodule R (ℕ → R) := (Function.extend e a fun _ => ⊤, S)
   let inc : (ℕ → R) →ₗ[R] GeneralPosition2 R T := LinearMap.single R (fun x : (ℕ → T) × Submodule R (ℕ → R) => (ℕ → R) ⧸ x.2) x ∘ₗ
     S.mkQ
-  have hPush : ∀ u, inc u x = S.mkQ u := fun u => Pi.single_eq_same x _
-  have hIncomparable : ∀ u, ∀ x' ≠ x, inc u x' = 0 := fun u x' h =>
+  have hIncSelf : ∀ u, inc u x = S.mkQ u := fun u => Pi.single_eq_same x _
+  have hIncOther : ∀ u, ∀ x' ≠ x, inc u x' = 0 := fun u x' h =>
     Pi.single_eq_of_ne (M := fun x : (ℕ → T) × Submodule R (ℕ → R) => (ℕ → R) ⧸ x.2) h _
-  have hFactorIff : ∀ j, x.1 (e j) = a j := he.extend_apply a fun _ => ⊤
+  have hExtendApply : ∀ j, x.1 (e j) = a j := he.extend_apply a fun _ => ⊤
   have hbasis : ∀ j, LinearMap.funLeft R R e (Pi.single (e j) 1) = Pi.single j 1 := fun j => by
     ext i
     simp [LinearMap.funLeft_apply, Pi.single_apply, he.eq_iff]
@@ -97,10 +97,10 @@ theorem exists_limit_of_approx [OrderTop T] {ν μ : Type} [Fintype ν] [Fintype
     (S.mapQ _ (LinearMap.funLeft R R e) le_rfl ∘ₗ LinearMap.proj x) (fun j => ?_) fun t w hw => ?_⟩
   · by_cases h : x' = x
     · subst h
-      refine ⟨Pi.single (e j) 1, fun n hn => Pi.single_eq_of_ne ?_ _, (hPush _).symm⟩
+      refine ⟨Pi.single (e j) 1, fun n hn => Pi.single_eq_of_ne ?_ _, (hIncSelf _).symm⟩
       rintro rfl
-      exact hn (hFactorIff j).le
-    · exact ⟨0, Submodule.zero_mem _, (map_zero _).trans (hIncomparable _ _ h).symm⟩
+      exact hn (hExtendApply j).le
+    · exact ⟨0, Submodule.zero_mem _, (map_zero _).trans (hIncOther _ _ h).symm⟩
   · funext m
     have hm : ∑ j, k m j • (Pi.single (e j) 1 : ℕ → R) ∈ S := by
       refine ⟨Pi.single m 1, ?_⟩
@@ -109,12 +109,12 @@ theorem exists_limit_of_approx [OrderTop T] {ν μ : Type} [Fintype ν] [Fintype
       simp [Pi.single_apply]
     simp only [arithmeticAction_apply, ← map_smul, ← map_sum, Pi.zero_apply]
     rw [LinearMap.comp_apply, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero S).2 hm, map_zero]
-  · rw [LinearMap.comp_apply, LinearMap.proj_apply, hPush, ← hbasis]
+  · rw [LinearMap.comp_apply, LinearMap.proj_apply, hIncSelf, ← hbasis]
     rfl
-  · obtain ⟨u, hu, hDecomp7⟩ := mem_universal_submodule_iff.1 hw x
+  · obtain ⟨u, hu, hUEq⟩ := mem_universal_submodule_iff.1 hw x
     refine ⟨u ∘ e, fun j hj => hu (e j) ?_, ?_⟩
-    · rwa [hFactorIff]
-    · rw [LinearMap.comp_apply, LinearMap.proj_apply, ← hDecomp7]
+    · rwa [hExtendApply]
+    · rw [LinearMap.comp_apply, LinearMap.proj_apply, ← hUEq]
       rfl
 
 end AuxiliaryTheory.RankRealization2

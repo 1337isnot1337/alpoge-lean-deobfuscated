@@ -19,10 +19,10 @@ private theorem pow_mem_iterate_verschiebung [CharP S p] {w : WittVector p S}
   | zero => exact ⟨1, by simp⟩
   | succ k ih =>
     obtain ⟨y, hy⟩ := ih
-    have hDecompose : w = WittVector.verschiebung^[1] (w.shift 1) :=
+    have hVerschiebung : w = WittVector.verschiebung^[1] (w.shift 1) :=
       WittVector.eq_iterate_verschiebung fun i hi => by rw [Nat.lt_one_iff.1 hi]; exact hw
     have h := WittVector.iterate_verschiebung_mul y (w.shift 1) k 1
-    rw [← hDecompose, ← hy, ← pow_succ] at h
+    rw [← hVerschiebung, ← hy, ← pow_succ] at h
     exact ⟨_, h⟩
 
 private theorem truncate_iterate_verschiebung_mul (n : ℕ) (y d : WittVector p S) :
@@ -141,9 +141,9 @@ end Subst
 
 theorem derivativeDivisibilityLoss : derivativeDivisibility := by
   intro p _ K _ _ m B B' e g P I hB hP
-  obtain ⟨φ, hPhiAux3, hφ⟩ := exists_parameter_perturbation (m := m) B B' hB e
+  obtain ⟨φ, hPhiSpec, hφ⟩ := exists_parameter_perturbation (m := m) B B' hB e
   have hdvd := map_dvd φ hP
-  rw [map_pow, hPhiAux3, hφ P, ev_add_taylor _ _ P subset_rfl, ← map_pow, C_dvd_iff_dvd_coeff] at hdvd
+  rw [map_pow, hPhiSpec, hφ P, ev_add_taylor _ _ P subset_rfl, ← map_pow, C_dvd_iff_dvd_coeff] at hdvd
   have h := hdvd I
   simp only [← ev_map_eq, eval_teichmuller_scaled_monomial, IsScalarTower.toAlgHom_apply, algebraMap_eq,
     C_mul_monomial, coeff_sum, coeff_monomial, Finset.sum_ite_eq'] at h

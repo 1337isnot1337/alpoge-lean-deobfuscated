@@ -95,7 +95,7 @@ private lemma slice_mul_expand {q : ℕ} (hq : 0 < q) {β : σ →₀ ℕ} (hβ 
 
 end Slice
 
-private lemma weight_bound_mul {σ K : Type} [Field K] {w : σ → ℕ} {A B : MvPolynomial σ K} {x y : ℕ}
+private lemma has_weight_bound_mul {σ K : Type} [Field K] {w : σ → ℕ} {A B : MvPolynomial σ K} {x y : ℕ}
     (hA : HasWeightBound w A x) (hB : HasWeightBound w B y) : HasWeightBound w (A * B) (x + y) := by
   classical
   intro m hm
@@ -103,7 +103,7 @@ private lemma weight_bound_mul {σ K : Type} [Field K] {w : σ → ℕ} {A B : M
   rw [map_add]
   exact Nat.add_le_add (hA a ha) (hB b hb)
 
-private lemma weight_bound_pow {σ K : Type} [Field K] {w : σ → ℕ} {A : MvPolynomial σ K} {x : ℕ}
+private lemma has_weight_bound_pow {σ K : Type} [Field K] {w : σ → ℕ} {A : MvPolynomial σ K} {x : ℕ}
     (hA : HasWeightBound w A x) (n : ℕ) : HasWeightBound w (A ^ n) (n * x) := by
   induction n with
   | zero =>
@@ -114,7 +114,7 @@ private lemma weight_bound_pow {σ K : Type} [Field K] {w : σ → ℕ} {A : MvP
     simp [hm]
   | succ n ih =>
     rw [pow_succ, Nat.succ_mul]
-    exact weight_bound_mul ih hA
+    exact has_weight_bound_mul ih hA
 
 private lemma span_pow_le_span_generator_powers {A ι : Type} [CommRing A] [Fintype ι] [Nonempty ι] (g : ι → A) (q : ℕ) :
     Ideal.span (Set.range g) ^ (Fintype.card ι * q) ≤ Ideal.span (Set.range fun j => g j ^ q) := by
@@ -144,9 +144,9 @@ private lemma span_pow_le_span_generator_powers {A ι : Type} [CommRing A] [Fint
   exact Ideal.span_mono (Set.singleton_subset_iff.2 ⟨j, rfl⟩)
 
 theorem descendFromIdealPower : IdealReductionToWeightBound := by
-  intro hReductionBound p _ σ K _ _ _ _ w S J R ρ c hρ hR hRS hR4 hRAux5
+  intro hReductionBound p _ σ K _ _ _ _ w S J R ρ c hρ hR hRS hRelA hRelB
   classical
-  obtain ⟨g, s, hgStep, hPowBound8⟩ := hReductionBound σ K J
+  obtain ⟨g, s, hGSpec, hSSpec⟩ := hReductionBound σ K J
   have hp : p.Prime := Fact.out
   set e := s + ρ
   set q := p ^ e
@@ -154,20 +154,20 @@ theorem descendFromIdealPower : IdealReductionToWeightBound := by
   have hq : 0 < q := by omega
   set i := (Fintype.card σ + 2) * q / ρ
   have hi1 : i * ρ ≤ (Fintype.card σ + 2) * q := Nat.div_mul_le_self _ _
-  have hDivUpper : (Fintype.card σ + 2) * q < i * ρ + ρ := Nat.lt_div_mul_add hρ
-  have hCases3 : s + (Fintype.card σ + 1) * q ≤ ρ * i := by
+  have hCardLt : (Fintype.card σ + 2) * q < i * ρ + ρ := Nat.lt_div_mul_add hρ
+  have hSLe : s + (Fintype.card σ + 1) * q ≤ ρ * i := by
     have : (Fintype.card σ + 2) * q = (Fintype.card σ + 1) * q + q := by ring
     rw [mul_comm ρ]
     omega
   have hmem : R ^ i ∈ Ideal.span (Set.range fun j => g j ^ q) := by
     have h1 : R ^ i ∈ J ^ (s + (Fintype.card σ + 1) * q) :=
-      Ideal.pow_le_pow_right hCases3 (by rw [pow_mul]; exact Ideal.pow_mem_pow hR4 i)
+      Ideal.pow_le_pow_right hSLe (by rw [pow_mul]; exact Ideal.pow_mem_pow hRelA i)
     have h2 := span_pow_le_span_generator_powers g q
     rw [Fintype.card_fin] at h2
-    exact h2 (hPowBound8 ((Fintype.card σ + 1) * q) h1)
+    exact h2 (hSSpec ((Fintype.card σ + 1) * q) h1)
   obtain ⟨A, hA⟩ := Ideal.mem_span_range_iff_exists_fun.1 hmem
   set r : K →+* K := ((iterateFrobeniusEquiv K p e).symm : K →+* K)
-  have hRoot5 : ∀ h : MvPolynomial σ K, map r h ^ q = expand q h := by
+  have hFrobPow : ∀ h : MvPolynomial σ K, map r h ^ q = expand q h := by
     intro h
     rw [← map_iterateFrobenius_expand p (map r h) e, ← map_expand, map_map]
     have : (iterateFrobenius K p e).comp r = RingHom.id K := by
@@ -175,10 +175,10 @@ theorem descendFromIdealPower : IdealReductionToWeightBound := by
       exact (iterateFrobeniusEquiv K p e).apply_symm_apply x
     rw [this, map_id]
   set F := map r (R ^ i) with hF
-  have hFSum : F = ∑ j, map r (A j) * expand q (g j) := by
+  have hFEq : F = ∑ j, map r (A j) * expand q (g j) := by
     rw [hF, ← hA, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_mul, map_pow, hRoot5]
+    rw [map_mul, map_pow, hFrobPow]
   have hF0 : F ≠ 0 := fun h =>
     pow_ne_zero i hR (map_injective r r.injective (h.trans (map_zero (map r)).symm))
   obtain ⟨m, hm⟩ := ne_zero_iff.1 hF0
@@ -208,17 +208,17 @@ theorem descendFromIdealPower : IdealReductionToWeightBound := by
     have : 0 < q * a v := Nat.mul_pos hq (Nat.pos_of_ne_zero hva)
     omega
   · have key : slice q hq β F = ∑ j, slice q hq β (map r (A j)) * g j := by
-      rw [hFSum]
+      rw [hFEq]
       have := map_sum (sliceAddHom (K := K) q hq β) (fun j => map r (A j) * expand q (g j)) Finset.univ
       simp only [sliceAddHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at this
       rw [this]
       exact Finset.sum_congr rfl fun j _ => slice_mul_expand hq hβ _ _
     rw [key]
-    exact J.sum_mem fun j _ => J.mul_mem_left _ (hgStep j)
+    exact J.sum_mem fun j _ => J.mul_mem_left _ (hGSpec j)
   · intro a ha
     rw [MvPolynomial.mem_support_iff, coeff_slice] at ha
     have h1 : β + q • a ∈ (R ^ i).support := support_map_subset r _ (MvPolynomial.mem_support_iff.2 ha)
-    have h2 := weight_bound_pow hRAux5 i _ h1
+    have h2 := has_weight_bound_pow hRelB i _ h1
     rw [map_add, map_nsmul, smul_eq_mul] at h2
     have h3 : q * weight w a ≤ q * ((Fintype.card σ + 2) * c) := by
       calc q * weight w a ≤ i * (c * ρ) := by omega

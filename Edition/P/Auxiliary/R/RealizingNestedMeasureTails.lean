@@ -93,10 +93,10 @@ end Level
 
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν]
 
-private def nestedBound_self (m ν : Measure Ω) : Set (Ω × ℝ) := {p | ENNReal.ofReal p.2 < m.rnDeriv ν p.1}
+private def subgraph (m ν : Measure Ω) : Set (Ω × ℝ) := {p | ENNReal.ofReal p.2 < m.rnDeriv ν p.1}
 
 omit [IsFiniteMeasure ν] in
-private theorem measurableSet_rnDerivSubgraph (m : Measure Ω) : MeasurableSet (nestedBound_self m ν) :=
+private theorem measurableSet_subgraph (m : Measure Ω) : MeasurableSet (subgraph m ν) :=
   measurableSet_lt (by fun_prop) (by fun_prop)
 
 private theorem volume_unitInterval_lt_eq {r : ℝ≥0∞} (hr : r ≤ 1) :
@@ -113,9 +113,9 @@ private theorem volume_unitInterval_lt_eq {r : ℝ≥0∞} (hr : r ≤ 1) :
   simp
 
 private theorem prod_inter_rnDerivSubgraph_eq {m : Measure Ω} (h : m ≤ ν) {E : Set Ω} (hE : MeasurableSet E) :
-    ν.prod (volume.restrict (Ioo (0 : ℝ) 1)) (Prod.fst ⁻¹' E ∩ nestedBound_self m ν) = m E := by
+    ν.prod (volume.restrict (Ioo (0 : ℝ) 1)) (Prod.fst ⁻¹' E ∩ subgraph m ν) = m E := by
   have := isFiniteMeasure_of_le ν h
-  rw [Measure.prod_apply ((measurable_fst hE).inter (measurableSet_rnDerivSubgraph m)),
+  rw [Measure.prod_apply ((measurable_fst hE).inter (measurableSet_subgraph m)),
     ← Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le h), ← lintegral_indicator hE]
   refine lintegral_congr_ae ?_
   filter_upwards [Measure.rnDeriv_le_one_of_le h] with ω hω
@@ -123,7 +123,7 @@ private theorem prod_inter_rnDerivSubgraph_eq {m : Measure Ω} (h : m ≤ ν) {E
   · rw [indicator_of_mem hE, ← volume_unitInterval_lt_eq hω]
     congr 1
     ext u
-    simp [nestedBound_self, hE]
+    simp [subgraph, hE]
   · rw [indicator_of_notMem hE, preimage_inter]
     exact measure_mono_null (t := ∅) (fun u hu => hE hu.1) measure_empty
 
@@ -134,14 +134,14 @@ theorem exists_joint_measure_of_tails {m : ℝ → Measure Ω} (hle : ∀ a, m a
   have := fun a => isFiniteMeasure_of_le ν (hle a)
   set P := ν.prod (volume.restrict (Ioo (0 : ℝ) 1))
   have fst : P.map Prod.fst = ν := by simp [P]
-  have mono : ∀ a b, a ≤ b → nestedBound_self (m b) ν ≤ᵐ[P] nestedBound_self (m a) ν := fun a b h => by
+  have mono : ∀ a b, a ≤ b → subgraph (m b) ν ≤ᵐ[P] subgraph (m a) ν := fun a b h => by
     have le : (m b).rnDeriv ν ≤ᵐ[ν] (m a).rnDeriv ν :=
       ae_le_of_forall_setLIntegral_le_of_sigmaFinite (Measure.measurable_rnDeriv _ _) fun s _ _ => by
         rw [Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le (hle a)),
           Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le (hle b))]
         exact anti h s
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae le] with p hp mem using lt_of_lt_of_le mem hp
-  obtain ⟨T, hT, level⟩ := exists_model_at_tower_stage (P := P) (fun a => measurableSet_rnDerivSubgraph (m a)) mono
+  obtain ⟨T, hT, level⟩ := exists_model_at_tower_stage (P := P) (fun a => measurableSet_subgraph (m a)) mono
     (fun a => by rw [← hρ, Measure.real, Measure.real, ← prod_inter_rnDerivSubgraph_eq (hle a) .univ]; simp [P])
     (by rw [← hu, ← fst, map_measureReal_apply measurable_fst .univ, preimage_univ])
   have pair : Measurable fun p : Ω × ℝ => (p.1, T p) := measurable_fst.prodMk hT

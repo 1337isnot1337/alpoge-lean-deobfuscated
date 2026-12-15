@@ -73,7 +73,7 @@ private theorem polynomial_action_mem_regular_tensor {s : OnePoint K} {S : Submo
     (∑ l ∈ Finset.range N, r ^ l • (T l).baseChange (RatFunc K)) w ∈ regularTensorSubmodule s S := by
   rw [LinearMap.sum_apply]
   exact sum_mem fun l _ => smul_base_change_mem_regular_tensor (pow_mem hr l) (hT l) hw
-private theorem SpecializesTo.topPath (c : K) : SpecializesTo c (0 : RatFunc K ⊗[K] W) 0 := ⟨0, zero_mem _, by simp⟩
+private theorem SpecializesTo.zero2 (c : K) : SpecializesTo c (0 : RatFunc K ⊗[K] W) 0 := ⟨0, zero_mem _, by simp⟩
 private theorem SpecializesTo.add {c : K} {w w' : RatFunc K ⊗[K] W} {x x' : W} (h : SpecializesTo c w x) (h' : SpecializesTo c w' x') :
     SpecializesTo c (w + w') (x + x') := by
   obtain ⟨u, hu, rfl⟩ := h
@@ -95,7 +95,7 @@ private theorem SpecializesTo.polynomial_action {c : K} (r : GenericSL2Extension
     SpecializesTo c ((∑ l ∈ Finset.range N, r.1 ^ l • (T l).baseChange (RatFunc K)) w)
       ((∑ l ∈ Finset.range N, GenericSL2Extension.ev c r ^ l • T l) x) := by
   induction N with
-  | zero => simpa using SpecializesTo.topPath c
+  | zero => simpa using SpecializesTo.zero2 c
   | succ N ih =>
     rw [Finset.sum_range_succ, Finset.sum_range_succ, LinearMap.add_apply, LinearMap.add_apply]
     have := h.smul_base_change (r ^ N) (T N)
@@ -118,7 +118,7 @@ private theorem sl_two_induction_local_ring {A : Type} [CommRing A] [IsLocalRing
       exact hu _
   | one => exact h₀ ▸ hl 0
   | mul x y _ _ hx hy => exact hm x y hx hy
-private theorem nonempty_lift_int {s : OnePoint K} (g : SpecialLinearGroup (Fin 2) (RatFunc K))
+private theorem exists_lift_to_regular {s : OnePoint K} (g : SpecialLinearGroup (Fin 2) (RatFunc K))
     (hg : ∀ i j, RegularAt3 s (g i j)) :
     ∃ g' : SpecialLinearGroup (Fin 2) (GenericSL2Extension.reg2 s), SpecialLinearGroup.map (GenericSL2Extension.reg2 s).subtype g' = g := by
   refine ⟨⟨Matrix.of fun i j => ⟨g i j, regular_at_iff_mem.1 (hg i j)⟩, ?_⟩, rfl⟩
@@ -141,14 +141,14 @@ private theorem GradedSLTwoRepresentation.exists_scalar_extension [Infinite K] {
   obtain ⟨ϱ, hu, hWitness, hd, hc⟩ := R.rep.exists_graded_extension_with_bounds F
   let Θ := LinearMap.tensorProductEnd K F W
   have hΘ : ∀ (r : F) (T : Module.End K W), Θ (r ⊗ₜ T) = r • T.baseChange F := fun _ _ => rfl
-  have hRhoBound : ∀ g, (((Units.map (Θ : _ →* Module.End F (F ⊗[K] W))).comp ϱ) g).1 = Θ (ϱ g).1 := fun _ => rfl
+  have hMapRep : ∀ g, (((Units.map (Θ : _ →* Module.End F (F ⊗[K] W))).comp ϱ) g).1 = Θ (ϱ g).1 := fun _ => rfl
   refine ⟨(Units.map (Θ : _ →* Module.End F (F ⊗[K] W))).comp ϱ, fun g => ?_, fun a => ?_, fun b => ?_, fun t => ?_⟩
-  · rw [hRhoBound, hc, GenericSL2Extension.const_val, hΘ, one_smul]; rfl
-  · rw [hRhoBound, hu, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
+  · rw [hMapRep, hc, GenericSL2Extension.const_val, hΘ, one_smul]; rfl
+  · rw [hMapRep, hu, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
     exact Finset.sum_congr rfl fun l _ => hΘ _ _
-  · rw [hRhoBound, hWitness, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
+  · rw [hMapRep, hWitness, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
     exact Finset.sum_congr rfl fun l _ => hΘ _ _
-  · rw [hRhoBound, hd, R.rep.torusUnit_val_of_weights _ (fun i => -2 * i - 1) R.π R.rhoDiag, map_sum]
+  · rw [hMapRep, hd, R.rep.torusUnit_val_of_weights _ (fun i => -2 * i - 1) R.π R.rhoDiag, map_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [hΘ, Units.val_zpow_eq_zpow_val]
 theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) :
     ∃ ϱ : SpecialLinearGroup (Fin 2) (RatFunc K) →* (Module.End (RatFunc K) (RatFunc K ⊗[K] W))ˣ,
@@ -164,7 +164,7 @@ theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite 
         ∀ w x, SpecializesTo c w x → SpecializesTo c ((ϱ g).1 w) ((R.ρ g₀).1 x) := by
   obtain ⟨ϱ, hc, hu, hWitness, hd⟩ := R.exists_scalar_extension (RatFunc K)
   refine ⟨ϱ, hc, hWitness, hd, fun s g hg S hS => ?_, fun c g g₀ hg => ?_⟩
-  · obtain ⟨g, rfl⟩ := nonempty_lift_int g hg
+  · obtain ⟨g, rfl⟩ := exists_lift_to_regular g hg
     clear hg
     induction g using sl_two_induction_local_ring with
     | hl a =>
@@ -179,7 +179,7 @@ theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite 
       intro w hw
       rw [map_mul, map_mul]
       exact hg _ (hh w hw)
-  · obtain ⟨g, rfl⟩ := nonempty_lift_int g fun i j => (hg i j).1
+  · obtain ⟨g, rfl⟩ := exists_lift_to_regular g fun i j => (hg i j).1
     obtain rfl : g₀ = SpecialLinearGroup.map (GenericSL2Extension.ev c) g := by
       ext i j
       exact (hg i j).2

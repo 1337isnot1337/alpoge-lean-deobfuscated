@@ -30,7 +30,7 @@ lemma batched_box_rep_of_zero (h : ∀ x, f x = 0) (h' : ∀ x a, f' x a = 0) : 
     fun x k => by simp [h']
 lemma batched_box_rep_mul_left (h : batchedBoxRep D i p u m f f' n) (M : X → LaurentPoly) (he : ∀ x, VarsInRange 0 i (M x)) (hn : ∀ x, norm2 D (M x) ≤ 2 ^ m') :
     batchedBoxRep D i p u (m' + m) (fun x => M x * f x) (fun x a => M x * f' x a) n :=
-  (h.nestedBound_self (B := Unit) (fun x _ => M x) (fun x _ => x) (fun x _ => he x) fun x => by simpa using hn x).congr
+  (h.weighted_sum2 (B := Unit) (fun x _ => M x) (fun x _ => x) (fun x _ => he x) fun x => by simpa using hn x).congr
     (fun x => by simp) fun x k => by simp [Fintype.sum_prod_type]
 lemma batched_box_rep_congr_weight (h : batchedBoxRep D i p u m f f' n) {n' : X → A → Bool → ℕ} (e : ∀ x a, f' x a ≠ 0 → n' x a = n x a) :
     batchedBoxRep D i p u m f f' n' := h.congr (fun _ => rfl) fun x k => sum_congr rfl fun a _ => by
@@ -57,8 +57,8 @@ lemma sum_invariant_assignments_eq_orbits (h : ∀ j, π (π j) = j ∧ (π j = 
     (fun v _ v' _ e => funext fun j => by simpa [j.2] using congrFun e j) (by simp) (fun u _ n => ?_)
     fun v _ => ?_).symm
   · exact mul_eq_zero_of_right _ (mul_eq_zero_of_left
-      (boolIndicator_of_false fun e => n ⟨fun j => u j, by simp, funext fun j => by grind⟩) _)
-  · rw [prod_pair h, boolIndicator_congr (iff_true_intro (by grind)), boolIndicator_true, one_mul]
+      (bool_indicator_of_false fun e => n ⟨fun j => u j, by simp, funext fun j => by grind⟩) _)
+  · rw [prod_pair h, bool_indicator_congr (iff_true_intro (by grind)), boolIndicator_true, one_mul]
     congr 1
     · exact congrArg G (funext fun j => by simp [j.2])
     · exact prod_congr rfl fun j _ => by grind
@@ -67,7 +67,7 @@ end
 section
 variable {I I' : Type} [Fintype I] [Fintype I']
 lemma weight_eq_sum_single_bit_encodings (a : I → F) : wt a = ∑ j, if a j = 1 then 1 else 0 := card_filter ..
-lemma weighted_condition_direct_sum (a : I ⊕ I' → F) : wt a = wt (fun j => a (.inl j)) + wt fun j => a (.inr j) := by
+lemma wt_sum_type (a : I ⊕ I' → F) : wt a = wt (fun j => a (.inl j)) + wt fun j => a (.inr j) := by
   simp only [weight_eq_sum_single_bit_encodings, Fintype.sum_sum_type]
 lemma weight_prod_eq_sum_weights (a : I × I' → F) : wt a = ∑ i, wt fun j => a (i, j) := by
   simp only [weight_eq_sum_single_bit_encodings, Fintype.sum_prod_type]
@@ -79,14 +79,14 @@ end
 
 section
 variable {K J T T' V : Type} [Fintype K] (e : K ⊕ T ↪ T') (proj2 : J → K)
-def grid_box_weighted_degree_le (y : J × ((Bool ⊕ T) ⊕ V) → F) (p : J × ((Bool ⊕ T') ⊕ V)) : F :=
+def extend5 (y : J × ((Bool ⊕ T) ⊕ V) → F) (p : J × ((Bool ⊕ T') ⊕ V)) : F :=
   p.2.elim (Sum.elim (fun b => y (p.1, .inl (.inl b)))
     (Function.extend e (Sum.elim (fun κ => indicator2 (κ = proj2 p.1)) fun t => y (p.1, .inl (.inr t))) 0))
     fun v => y (p.1, .inr v)
 lemma tagged_pair_consistency_eq_prod {I : K → Type} (ν : ∀ κ, I κ → J) (hk : ∀ κ i, proj2 (ν κ i) = κ) (hi : ∀ κ, (ν κ).Injective)
     (hs : ∀ j, ∃ i, ν (proj2 j) i = j) (y : J × ((Bool ⊕ T) ⊕ V) → F) :
-    pairConsistencyIndicator (grid_box_weighted_degree_le e proj2 y) = ∏ κ, pairConsistencyIndicator fun p : I κ × _ => y (ν κ p.1, p.2) := by
-  have tg : ∀ i j, (∀ k, grid_box_weighted_degree_le e proj2 y (i, .inl (.inr k)) = grid_box_weighted_degree_le e proj2 y (j, .inl (.inr k))) ↔
+    pairConsistencyIndicator (extend5 e proj2 y) = ∏ κ, pairConsistencyIndicator fun p : I κ × _ => y (ν κ p.1, p.2) := by
+  have tg : ∀ i j, (∀ k, extend5 e proj2 y (i, .inl (.inr k)) = extend5 e proj2 y (j, .inl (.inr k))) ↔
       (∀ κ, (indicator2 (κ = proj2 i) : F) = indicator2 (κ = proj2 j)) ∧ ∀ t, y (i, .inl (.inr t)) = y (j, .inl (.inr t)) := fun i j =>
     (extend_zero_eq_iff e (Sum.elim (fun κ => indicator2 (κ = proj2 i)) fun t => y (i, .inl (.inr t)))
       (Sum.elim (fun κ => indicator2 (κ = proj2 j)) fun t => y (j, .inl (.inr t)))).trans Sum.forall
@@ -99,10 +99,10 @@ lemma tagged_pair_consistency_eq_prod {I : K → Type} (ν : ∀ κ, I κ → J)
     exact indicator_eq_one_iff.1 this.symm
   · simp [tg, hk]
 lemma tagging_depends_on_one_coord {ι : Type} [Nonempty ι] {y : (ι → F) → J × ((Bool ⊕ T) ⊕ V) → F} (h : ∀ p, DependsOnOneCoord (y · p)) (p) :
-    DependsOnOneCoord fun z => grid_box_weighted_degree_le e proj2 (y z) p := by
+    DependsOnOneCoord fun z => extend5 e proj2 (y z) p := by
   rcases p with ⟨j, (b | t) | v⟩
   · exact h _
-  · simp only [grid_box_weighted_degree_le, Sum.elim_inl, Sum.elim_inr, Function.extend_def]
+  · simp only [extend5, Sum.elim_inl, Sum.elim_inr, Function.extend_def]
     refine DependsOnOneCoord.dite2 (fun q => ?_) fun _ => .const _
     generalize Classical.choose q = a
     rcases a with a | a
@@ -111,7 +111,7 @@ lemma tagging_depends_on_one_coord {ι : Type} [Nonempty ι] {y : (ι → F) →
 end
 
 lemma tagged_pair_consistency_sum_type {K K' I I' T T' V : Type} [Fintype K] [Fintype K'] (e : (K ⊕ K') ⊕ T ↪ T')
-    (y : (K × I ⊕ K' × I') × ((Bool ⊕ T) ⊕ V) → F) : pairConsistencyIndicator (grid_box_weighted_degree_le e (Sum.map Prod.fst Prod.fst) y) =
+    (y : (K × I ⊕ K' × I') × ((Bool ⊕ T) ⊕ V) → F) : pairConsistencyIndicator (extend5 e (Sum.map Prod.fst Prod.fst) y) =
       (∏ κ, pairConsistencyIndicator fun p : I × _ => y (.inl (κ, p.1), p.2)) * ∏ κ, pairConsistencyIndicator fun p : I' × _ => y (.inr (κ, p.1), p.2) := by
   rw [tagged_pair_consistency_eq_prod e _ (I := Sum.elim (fun _ => I) fun _ => I')
     (Sum.rec (fun κ i => .inl (κ, i)) fun κ i => .inr (κ, i)) (by rintro (_ | _) _ <;> rfl)

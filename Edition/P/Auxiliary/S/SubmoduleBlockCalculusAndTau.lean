@@ -30,7 +30,7 @@ theorem arithmeticAction_mul_apply (s : Matrix μ κ R) (t : Matrix κ ι R) (x 
   exact Finset.sum_comm
 
 omit [Fintype κ] in
-theorem arithmeticAction_permMatrix (e : ι ≃ κ) (x : ι → W) : act2 W (equivMatrix R e) x = x ∘ e.symm := by
+theorem arithmeticAction_equivMatrix2 (e : ι ≃ κ) (x : ι → W) : act2 W (equivMatrix R e) x = x ∘ e.symm := by
   ext k
   rw [arithmeticAction_apply, Finset.sum_eq_single (e.symm k)]
   · simp [equivMatrix]
@@ -73,10 +73,10 @@ theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {y} : y ∈ (perm_matrix e 
   rw [mem_map2]
   refine ⟨?_, fun h => ⟨_, h, ?_⟩⟩
   · rintro ⟨x, hx, rfl⟩
-    rw [arithmeticAction_permMatrix]
+    rw [arithmeticAction_equivMatrix2]
     convert hx using 1
     ext i; simp
-  · rw [arithmeticAction_permMatrix]
+  · rw [arithmeticAction_equivMatrix2]
     ext k; simp
 
 theorem mem_blockSum {S : A.M.Sub ι} {S' : A.M.Sub κ} {y} :
@@ -100,8 +100,8 @@ theorem mem_iInf_iff [Finite κ] {S : κ → A.M.Sub ι} {y} : y ∈ (⨅ j, S j
   rw [← Finset.inf_univ_eq_iInf]
   exact Finset.inf_induction (p := fun T : A.M.Sub ι => y ∈ T.1) trivial (fun _ h _ h' => ⟨h, h'⟩) fun j _ => h j
 
-theorem mem_sigmaTensor_iff {U : ι → A.M.Sub Unit} {y} : y ∈ (LocalModels.sigmaTensor U).1 ↔ ∀ j, (fun _ => y j) ∈ (U j).1 := by
-  rw [LocalModels.sigmaTensor, mem_iInf_iff]
+theorem mem_sigmaTensor_iff {U : ι → A.M.Sub Unit} {y} : y ∈ (LocalModels.productSub U).1 ↔ ∀ j, (fun _ => y j) ∈ (U j).1 := by
+  rw [LocalModels.productSub, mem_iInf_iff]
   refine forall_congr' fun j => ?_
   have : act2 A.M.W (fun (_ : Unit) i => open Classical in if i = j then (1 : ℚ) else 0) y = fun _ => y j := by
     funext u
@@ -132,11 +132,11 @@ theorem reindex_empty_blockSum [IsEmpty ι] (S : A.M.Sub ι) (S' : A.M.Sub κ) :
     refine and_iff_right_of_imp fun _ => ?_
     convert S.1.zero_mem using 1
 
-theorem constPow_unit_eq (U : A.M.Sub Unit) : LocalModels.sigmaTensor (fun _ : Unit => U) = U :=
+theorem constPow_unit_eq (U : A.M.Sub Unit) : LocalModels.productSub (fun _ : Unit => U) = U :=
   sub_ext fun y => by rw [mem_sigmaTensor_iff]; exact ⟨fun h => h (), fun h _ => h⟩
 
 theorem sigmaTensor_sum_elim (U : ι → A.M.Sub Unit) (U' : κ → A.M.Sub Unit) :
-    LocalModels.sigmaTensor (Sum.elim U U') = blockSum2 (LocalModels.sigmaTensor U) (LocalModels.sigmaTensor U') :=
+    LocalModels.productSub (Sum.elim U U') = blockSum2 (LocalModels.productSub U) (LocalModels.productSub U') :=
   sub_ext fun y => by simp only [mem_sigmaTensor_iff, mem_blockSum, Sum.forall]; rfl
 
 theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (s * t) S = commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) := by
@@ -205,7 +205,7 @@ theorem blockSum_eq_inf_comap (S : A.M.Sub ι) (S' : A.M.Sub κ) : blockSum2 S S
     S.comap2 (intMatrixCast ℚ (projLeft ι κ)) ⊓ S'.comap2 (intMatrixCast ℚ (projLeft κ ι) * equivMatrix ℚ (.sumComm ι κ)) := by
   refine sub_ext fun y => ?_
   change _ ↔ act2 A.M.W _ y ∈ S.1 ∧ act2 A.M.W _ y ∈ S'.1
-  rw [arithmeticAction_mul_apply, arithmeticAction_permMatrix, arithmeticAction_fstProjection, arithmeticAction_fstProjection]
+  rw [arithmeticAction_mul_apply, arithmeticAction_equivMatrix2, arithmeticAction_fstProjection, arithmeticAction_fstProjection]
   rfl
 
 theorem app_blockSum (φ : A.M.toSubmoduleModel.Hom A.M.toSubmoduleModel) (S : A.M.Sub ι) (S' : A.M.Sub κ) :
@@ -237,19 +237,19 @@ theorem tau_mul_le (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) {S : A.M.Sub ι
   simp only [globalMapDefect, ← ENNReal.tsum_add, ← mul_add]
   exact ENNReal.tsum_le_tsum fun ℓ => by gcongr; exact extendedLocalDefect_mul_le ℓ s t S
 
-theorem mass_intMap_of_injective {t : Matrix κ ι ℤ} (ht : Function.Injective t.mulVec) (S : A.M.Sub ι) :
+theorem dim_commutant {t : Matrix κ ι ℤ} (ht : Function.Injective t.mulVec) (S : A.M.Sub ι) :
     FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) = FiniteRankModel.size2 S := by
   classical
   have le {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
       FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) ≤ FiniteRankModel.size2 S := by
     rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S]
     exact le_add_of_nonneg_right ENNReal.toReal_nonneg
-  have hDetAux4 : (t.conjTranspose * t).det ≠ 0 := fun h => by
-    obtain ⟨v, hWitness, h0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
+  have hDetNeZero : (t.conjTranspose * t).det ≠ 0 := fun h => by
+    obtain ⟨v, hv, h0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
     rw [Matrix.conjTranspose_mul_self_mulVec_eq_zero] at h0
-    exact hWitness (ht (h0.trans (Matrix.mulVec_zero t).symm))
+    exact hv (ht (h0.trans (Matrix.mulVec_zero t).symm))
   have hS : commutant_bound_of_pow_sub ((t.conjTranspose * t).adjugate * t.conjTranspose) (commutant_bound_of_pow_sub t S) = S := by
-    rw [← int_image_mul, Matrix.mul_assoc, Matrix.adjugate_mul, int_image_smul_of_ne_zero hDetAux4, int_image_one]
+    rw [← int_image_mul, Matrix.mul_assoc, Matrix.adjugate_mul, int_image_smul_of_ne_zero hDetNeZero, int_image_one]
   have h := le ((t.conjTranspose * t).adjugate * t.conjTranspose) (commutant_bound_of_pow_sub t S)
   rw [hS] at h
   exact (le t S).antisymm h
@@ -259,7 +259,7 @@ theorem tau_smul {q : ℕ} (hq : 1 ≤ q) {t : Matrix κ ι ℤ} (ht : Function.
   have hq' : (q : ℤ) ≠ 0 := by omega
   have h0 : 0 ≤ FiniteRankModel.size2 S * Real.log q :=
     mul_nonneg ENNReal.toReal_nonneg (Real.log_nonneg (by exact_mod_cast hq))
-  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), extendedTau_smul hq', mass_intMap_of_injective ht,
+  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), extendedTau_smul hq', dim_commutant ht,
     ENNReal.toReal_add (matrix_cost_ne_top_of_generated _ h) ENNReal.ofReal_ne_top, Int.cast_natCast, Nat.abs_cast,
     ENNReal.toReal_ofReal h0]
 

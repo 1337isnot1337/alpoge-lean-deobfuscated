@@ -123,7 +123,7 @@ theorem sum_sq_weights_eq_card_ratio (i : ℕ) {F : Finset ℕ} (hF : F ⊆ fact
 
 private theorem factorial_divisors_card_pos (i : ℕ) : (0 : ℝ) < #(factorialDivisors i) := Nat.cast_pos.2 (card_pos.2 ⟨1, one_mem_factorial_divisors i⟩)
 
-theorem inv_sqrt_count_pos {i c : ℕ} (hc : c ∈ to_classWord (factorialDivisors i)) : 0 < lossWeight i c := by
+theorem weight_pos {i c : ℕ} (hc : c ∈ to_classWord (factorialDivisors i)) : 0 < lossWeight i c := by
   have := factorial_divisors_card_pos i
   have : (0 : ℝ) < c.unpair.1 := Nat.cast_pos.2 (pos_of_mem_factorial_divisors (mem_lift_iff.1 hc).1)
   rw [lossWeight]
@@ -132,7 +132,7 @@ theorem inv_sqrt_count_pos {i c : ℕ} (hc : c ∈ to_classWord (factorialDiviso
 def generated_app (i : ℕ) : SystemTransform where
   s := to_classWord (factorialDivisors i)
   w := lossWeight i
-  pos _ := inv_sqrt_count_pos
+  pos _ := weight_pos
   sq := by rw [sum_sq_weights_eq_card_ratio i Subset.rfl, div_self (factorial_divisors_card_pos i).ne']
 
 theorem divisor_weights_vanish : SystemTransform.VanishingWeights generated_app := by

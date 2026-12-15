@@ -53,7 +53,7 @@ namespace Condition
 variable {H : LabelSpace} {K K' : Type} [Fintype K] [Fintype K']
 
 open Classical in
-@[reducible] def canonicalLift (H : LabelSpace) (K : Type) [Fintype K] : Condition H K where
+@[reducible] def rightBlankBlock (H : LabelSpace) (K : Type) [Fintype K] : Condition H K where
   O := Unit
   Z := K
   T _ b k x := if b = k ∧ x = H.blank then 1 else 0
@@ -63,7 +63,7 @@ variable (P : Condition H K') (Z : Condition H K) (h s : ℝ)
 
 def branchSelector : Bool → WeightedTensor := Bool.rec triv (P.toTensor3 h h)
 
-def controlledTensor : WeightedTensor := ((canonicalLift H K ⊞ Z).toTensor3 h s).attachFamily .o (component2 (canonicalLift H K) Z h s .o) (branchSelector P h)
+def controlledTensor : WeightedTensor := ((rightBlankBlock H K ⊞ Z).toTensor3 h s).attachFamily .o (component2 (rightBlankBlock H K) Z h s .o) (branchSelector P h)
 
 def liftedTensor : WeightedTensor := ((P.liftIndex K ⊞ Z).toTensor3 h s).diagonalColorTensor .o (component2 (P.liftIndex K) Z h s .o) H.d
 
@@ -121,10 +121,10 @@ theorem split_injective : Function.Injective (split P Z h s) := by
   obtain ⟨a', b', k', x', β', rfl⟩ := exists_liftedState P Z h s x'
   have a1 : a.map (fun _ => ()) id = a'.map (fun _ => ()) id := congrFun e (.inl .o)
   have a2 : a.getLeft? = a'.getLeft? := congrFun e (.inr ⟨true, .o⟩)
-  have b1 : b.map (·.2) id = b'.map (·.2) id := congrFun e (.inl .z)
-  have b2 : b.getLeft?.map (·.1.1) = b'.getLeft?.map (·.1.1) := congrFun e (.inr ⟨true, .z⟩)
-  have first_index_card_le_two_pow_T : b.getLeft?.map (·.1.2) = b'.getLeft?.map (·.1.2) := congrFun e (.inr ⟨true, .t⟩)
-  have k1_2 : k = k' := congrFun e (.inl .t)
+  have hSecondEq : b.map (·.2) id = b'.map (·.2) id := congrFun e (.inl .z)
+  have hFirstEq : b.getLeft?.map (·.1.1) = b'.getLeft?.map (·.1.1) := congrFun e (.inr ⟨true, .z⟩)
+  have hSecondFstEq : b.getLeft?.map (·.1.2) = b'.getLeft?.map (·.1.2) := congrFun e (.inr ⟨true, .t⟩)
+  have hkEq : k = k' := congrFun e (.inl .t)
   have x1 : ∀ l, β l = β' l ∧ x l = x' l := fun l => by
     have e1 : (if β l then H.blank l else x l) = if β' l then H.blank l else x' l := congrFun e (.inl (.auxiliaryBlockCompatibility l))
     have e2 : (if β l then some (x l) else none) = if β' l then some (x' l) else none :=
@@ -135,7 +135,7 @@ theorem split_injective : Function.Injective (split P Z h s) := by
     rcases b with ⟨⟨_, _⟩, _⟩ | b <;> rcases b' with ⟨⟨_, _⟩, _⟩ | b' <;> simp_all
   obtain rfl : β = β' := funext fun l => (x1 l).1
   obtain rfl : x = x' := funext fun l => (x1 l).2
-  rw [k1_2]
+  rw [hkEq]
 
 open Classical in
 theorem T_liftedState (a b k x β) : (liftedTensor P Z h s).T (liftedState P Z h s a b k x β) =
@@ -153,7 +153,7 @@ theorem single_false_of_none {a b k x y} (hy : ∀ v, y v = none) :
   (single_eq (x := fun e : Empty => e.elim) (by rintro (_ | _) l hj; exacts [absurd rfl hj, hy l])
     fun e : Empty => e.elim).trans (triv_T _)
 
-theorem T_attachedState (a b k x y) : (controlledTensor P Z h s).T (attachedState P Z h s a b k x y) = (canonicalLift H K ⊞ Z).T a b k x *
+theorem T_attachedState (a b k x y) : (controlledTensor P Z h s).T (attachedState P Z h s a b k x y) = (rightBlankBlock H K ⊞ Z).T a b k x *
     WeightedTensor.embedBranch (X := fun m => (branchSelector P h m).X) a.isLeft (branchSelector P h a.isLeft).T fun p => attachedState P Z h s a b k x y (.inr p) :=
   rfl
 
@@ -230,10 +230,10 @@ theorem T_eq_T_split (x) : (liftedTensor P Z h s).T x = (controlledTensor P Z h 
     exacts [T_split_left P Z h s a b k' k y, T_split_right P Z h s a b k y]
 
 theorem weight_attachedState (a b k x y) : (controlledTensor P Z h s).UpperStack (attachedState P Z h s a b k x y) =
-    (canonicalLift H K ⊞ Z).w a + ∑ l, H.wt l (x l) + ∑ v, (y v).elim 0 ((P.toTensor3 h h).wt v) := by
+    (rightBlankBlock H K ⊞ Z).w a + ∑ l, H.wt l (x l) + ∑ v, (y v).elim 0 ((P.toTensor3 h h).wt v) := by
   have h0 : ∀ m, (branchSelector P h m).w0 = 0 := by rintro (_ | _) <;> rfl
   refine (weight_attach _ _ _ _ _).trans ?_
-  rw [h0, add_zero, Fintype.sum_bool, ← weight_toTensor_assemble (canonicalLift H K ⊞ Z) h s a b k x]
+  rw [h0, add_zero, Fintype.sum_bool, ← weight_toTensor_assemble (rightBlankBlock H K ⊞ Z) h s a b k x]
   congr 1
   exact add_eq_left.2 (Fintype.sum_empty (ι := Empty) _)
 

@@ -53,7 +53,7 @@ theorem value_neg_diagonal [DecidableEq ρ] (φ : ℝ) :
 
 theorem rank_empty_columns (φ : ℝ) [IsEmpty κ] (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) : exists_basis_rank_le_card_sq f φ v l = 0 := by
   classical
-  have hd : (Scheme2.diagonal2 (fun _ : ρ => PartitionPath.topPath) fun _ => -φ).IsStandard Q := Scheme2.diag_preserves_predicate (fun _ => hz) _
+  have hd : (Scheme2.diagonal2 (fun _ : ρ => PartitionPath.topPath) fun _ => -φ).IsStandard Q := Scheme2.isStandard_diagonal (fun _ => hz) _
   rw [cost_eq, ← h.height_eq_of_reindex (admissible_append_identity hz φ v l) hd (.refl _)
     (Equiv.emptySum κ ρ).symm (fun _ _ => rfl) (fun _ => rfl) fun _ => rfl, value_neg_diagonal hz h, neg_add_cancel]
 
@@ -130,8 +130,8 @@ theorem rank_mul_right_le (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoi
 theorem rank_mul_left_le (φ : ℝ) (p : Matrix ρ' ρ ℤ) (v : Matrix ρ κ ℤ) (l : κ → LevelPoint Q) :
     exists_basis_rank_le_card_sq f φ (p * v) l ≤ exists_basis_rank_le_card_sq f φ v l := by
   classical
-  have hd : (Scheme2.diagonal2 (fun _ : ρ => PartitionPath.topPath) fun _ => -φ).IsStandard Q := Scheme2.diag_preserves_predicate (fun _ => hz) _
-  have hd' : (Scheme2.diagonal2 (fun _ : ρ' => PartitionPath.topPath) fun _ => -φ).IsStandard Q := Scheme2.diag_preserves_predicate (fun _ => hz) _
+  have hd : (Scheme2.diagonal2 (fun _ : ρ => PartitionPath.topPath) fun _ => -φ).IsStandard Q := Scheme2.isStandard_diagonal (fun _ => hz) _
+  have hd' : (Scheme2.diagonal2 (fun _ : ρ' => PartitionPath.topPath) fun _ => -φ).IsStandard Q := Scheme2.isStandard_diagonal (fun _ => hz) _
   have hb := hd.glue2 (u := fromCols v 0) (admissible_append_identity hz φ (p * v) l).1 fun j =>
     ⟨.inr j, fun j' => by simp [Scheme2.joinShiftedUnit, one_apply], fun _ => rfl⟩
   have h₁ := h.degree_blockSum_ge _ _ _ hd (admissible_append_identity hz φ (p * v) l) hb
@@ -163,7 +163,7 @@ end LevelPoint
 theorem BoxEstimates.le_value_tower (h : BoxEstimates Q f) {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (ϑ : ℝ) : ϑ ≤ f (Scheme2.pair2 x x' ϑ) := by
   have e := h.diag (fun _ : Unit => x') (fun _ => ϑ) fun _ => hx'
   rw [Fintype.sum_unique] at e
-  exact e.ge.trans (h.height_le_of_column_map (Scheme2.admissible_weighted_pair hx hx' 0 ϑ) (Scheme2.diag_preserves_predicate (fun _ => hx') _) (.refl _)
+  exact e.ge.trans (h.height_le_of_column_map (Scheme2.admissible_weighted_pair hx hx' 0 ϑ) (Scheme2.isStandard_diagonal (fun _ => hx') _) (.refl _)
     (fun _ => true) (fun _ _ => rfl) (fun _ => rfl) fun _ => le_rfl)
 
 variable [DecidableEq N]

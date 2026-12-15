@@ -38,11 +38,11 @@ theorem abs_norm_sub_le_dist_pushforward {P : Nat.Primes} {lam η : ℝ} (S : Im
   exact abs_norm_sub_norm_le_dist _ _
 
 theorem integer_step_fiber_estimate (hA : DegreeEstimates d C) {k R Q : ℕ} {z : Fin k → A.M.F} (hf hz) (hQ : 1 ≤ Q) (hm : ∀ v, |(z v).mean2| ≤ 2) :
-    let h := (nodeIntegralSupportData z R hf hz).eval2 (discriminantSecondFactor (Q, 1))
+    let h := (nodeIntegralSupportData z R hf hz).eval2 (intPairToRat (Q, 1))
     |h.mean2| ≤ 2 * k ∧ IsRat d h.center2 (k * R + 2 * k) (d.D h) := by
   intro h
   have off := adapted_of_translation_charts (nodeIntegralSupportData z R hf hz) (fun _ => rfl) hQ
-  have e : (nodeIntegralSupportData z R hf hz).supportFiltration.eval2 (discriminantSecondFactor (Q, 1)) = h := LocalModels.Data2.supportFiltration_eval_of_adapted _ off
+  have e : (nodeIntegralSupportData z R hf hz).supportFiltration.eval2 (intPairToRat (Q, 1)) = h := LocalModels.Data2.supportFiltration_eval_of_adapted _ off
   have mean : |h.mean2| ≤ 2 * k := by
     rw [← e, LocalModels.Data2.supportFiltration_degree_eq_sum _ off.1]
     exact (Finset.abs_sum_le_sum_abs _ _).trans ((sum_fin_le_mul hm).trans_eq (mul_comm _ _))
@@ -101,7 +101,7 @@ theorem exists_log_nat_between : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀
       (∀ v, |(z v).mean2| ≤ 2) ∧ ∑ v, d.D (z v) ≤ k * (lo s.etaOfScale s.lam * (D₁ + D₂ + s.lam ^ C')) ∧
       ForMostGoodPrimes (ε₁ + ε₂ + s.invLambdaPow 1) fun p => ∀ v,
         dist (A.restrictValue p.1 (z v)) ((𝒮 p).shiftIncrement (U.x p v)) ≤ lo s.etaOfScale s.lam * (ε₁ + ε₂) + 3 := by
-  obtain ⟨C', hPointEq⟩ := exists_grid_approximation hA h₀
+  obtain ⟨C', hPointEq⟩ := eventually_exists_integer_step_sum_lift hA h₀
   refine ⟨C', ?_⟩
   filter_upwards [hPointEq, eventually_unitIntervalModel, eventually_le_lambda 0] with s hPointEq hw hl 𝒮 j k α ε₁ ε₂ D₁ D₂ U hj hα hDBound hNondeg3
   obtain ⟨z, R, fin, int, hR, mean, hD, controlled_approx_of_same_point⟩ := hPointEq _ _ _ _ U.hRatOne U.hRatTwo hDBound hNondeg3
@@ -194,9 +194,9 @@ theorem exists_rat_split_level_approx (C₁ : ℝ) (κ : ℕ) : ∃ C' : ℕ, �
   ·
     have small : ε₁ + ε₂ + 3 * s.invLambdaPow 1 < 1 := by
       have h₁ : s.lam⁻¹ ≤ 4⁻¹ := by gcongr
-      have h₂ := le_mul_of_one_le_left (add_nonneg (badDensity_nonneg U.hTransport2 hLogBound) (badDensity_nonneg U.lift₂ hLogBound)) hk'
+      have h₂ := le_mul_of_one_le_left (add_nonneg (error_nonneg U.hTransport2 hLogBound) (error_nonneg U.lift₂ hLogBound)) hk'
       linarith
-    obtain ⟨p, ha, hb⟩ := good.exists_growth_data_of_samples small hLogBound
+    obtain ⟨p, ha, hb⟩ := good.exists_of_lt_one small hLogBound
     have hβ : k * (lo s.etaOfScale s.lam * (ε₁ + ε₂) + 6) ≤ lo s.etaOfScale s.lam * √(dyadicScale s.etaOfScale) / (8 * √n * √s.t) :=
       calc _ = lo s.etaOfScale s.lam * (k * (ε₁ + ε₂)) + 6 * k := by ring
         _ ≤ lo s.etaOfScale s.lam * (√(dyadicScale s.etaOfScale) / (16 * √n * √s.t)) +

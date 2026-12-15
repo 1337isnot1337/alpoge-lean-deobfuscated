@@ -12,7 +12,7 @@ public import P.Auxiliary.C.CoordinateFiltrationsAndSupportBounds
 namespace AuxiliaryTheory.LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {n : ℕ} {U : Fin n → M.Sub Unit} {T : Matrix (Fin n) (Fin n) K}
 
-theorem map_sigmaTensor_le_of_lowerTriangular (hU : Monotone U) (hT : ∀ i j, i < j → T i j = 0) : (sigmaTensor U).map T ≤ sigmaTensor U := by
+theorem map_sigmaTensor_le_of_lowerTriangular (hU : Monotone U) (hT : ∀ i j, i < j → T i j = 0) : (productSub U).map T ≤ productSub U := by
   rintro _ ⟨x, hx, rfl⟩
   refine (mem_sigmaTensor_iff U _).2 fun i => ?_
   have e : (fun _ : Unit => act2 M.W T x i) = ∑ j, T i j • fun _ : Unit => x j := by
@@ -26,7 +26,7 @@ theorem map_sigmaTensor_le_of_lowerTriangular (hU : Monotone U) (hT : ∀ i j, i
   · exact Submodule.smul_mem _ _ (hU h ((mem_sigmaTensor_iff U x).1 hx j))
 
 theorem comap_sigmaTensor_of_lowerTriangular (hU : Monotone U) (hT : ∀ i j, i < j → T i j = 0) (hd : ∀ i, T i i ≠ 0) :
-    (sigmaTensor U).comap2 T = sigmaTensor U := by
+    (productSub U).comap2 T = productSub U := by
   refine le_antisymm (fun x hx => (mem_sigmaTensor_iff U x).2 fun i => ?_) fun x hx => map_sigmaTensor_le_of_lowerTriangular hU hT ⟨x, hx, rfl⟩
   induction i using WellFoundedLT.induction with
   | ind i ih =>

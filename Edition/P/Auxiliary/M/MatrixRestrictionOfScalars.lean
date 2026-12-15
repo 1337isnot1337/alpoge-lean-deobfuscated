@@ -45,7 +45,7 @@ theorem map_stack_kronecker_identity_le {M : SubmoduleModel.{u} R} [DecidableEq 
   rw [e]
   exact A.1.sum_mem fun j _ => A.1.smul_mem _ (mem_pi2.1 hx j)
 
-theorem map_stack_kroneckerIdentity {M : SubmoduleModel.{u} R} [DecidableEq ι] [DecidableEq J'] {P : Matrix J' J R} {Q : Matrix J J' R}
+theorem stack_map_kronecker {M : SubmoduleModel.{u} R} [DecidableEq ι] [DecidableEq J'] {P : Matrix J' J R} {Q : Matrix J J' R}
     (h : P * Q = 1) (A : M.Sub ι) :
     (Sub.stack fun _ : J => A).map ((1 : Matrix ι ι R) ⊗ₖ P) = Sub.stack fun _ : J' => A := by
   refine le_antisymm (map_stack_kronecker_identity_le P A) ?_
@@ -103,7 +103,7 @@ theorem restrict_matrix_change_basis [DecidableEq ι] [DecidableEq κ] (c : Modu
 theorem dim_map_restrict_matrix_basis_indep (c : Module.Basis m K E) (c' : Module.Basis m' K E) (t : Matrix κ ι E) (A : M.Sub ι) :
     size2 (M := M) ((Sub.stack fun _ : m => A).map (restrictMatrix c t)) = size2 (M := M) ((Sub.stack fun _ : m' => A).map (restrictMatrix c' t)) := by
   classical
-  rw [restrict_matrix_change_basis c c', ← map_map2, ← map_map2, map_stack_kroneckerIdentity (Module.Basis.toMatrix_mul_toMatrix_flip c' c)]
+  rw [restrict_matrix_change_basis c c', ← map_map2, ← map_map2, stack_map_kronecker (Module.Basis.toMatrix_mul_toMatrix_flip c' c)]
   refine dim_map_of_left_inverse (s := (1 : Matrix κ κ K) ⊗ₖ c'.toMatrix c) ?_ _
   rw [← Matrix.mul_kronecker_mul, Matrix.mul_one, Module.Basis.toMatrix_mul_toMatrix_flip, Matrix.one_kronecker_one]
 

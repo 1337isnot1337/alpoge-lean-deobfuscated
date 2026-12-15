@@ -55,7 +55,7 @@ include h
 theorem TranscendenceBasisAlgSize.nondegenerate_shifted_pair (v : ℕ) : Uniform2 (pair2 (shiftedX B v) B.Y) := by
   have := (B.exists_uniform_multiplier_of_lifts h.two h.hTwo).rename2 (B.g v)
   rwa [show rename2 (B.g v) (pair2 B.X B.Y) = pair2 (shiftedX B v) (rename2 (B.g v) B.Y) from rfl, B.fixCoord] at this
-theorem TranscendenceBasisAlgSize.badDensity_nonneg : 0 ≤ s.J⁻¹ ^ 5 := le_trans (by positivity) h.wrap
+theorem TranscendenceBasisAlgSize.error_nonneg : 0 ≤ s.J⁻¹ ^ 5 := le_trans (by positivity) h.wrap
 theorem TranscendenceBasisAlgSize.shift_wraparound_prob_le {v : ℕ} (hWitness : v ≤ 6) :
     prob (fun ω => lift2 (shiftedX B v) ω ≠ lift2 B.X ω + v * lift2 B.Y ω) ≤ s.J⁻¹ ^ 5 := by
   obtain ⟨hNondeg, -, i⟩ := nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts h.two h.hTwo)

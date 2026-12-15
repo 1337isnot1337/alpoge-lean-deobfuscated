@@ -24,12 +24,12 @@ private def shearForm (h : MvPolynomial (Fin 2) K) : MvPolynomial (Fin 2) K :=
 
 private lemma shearForm_ne_zero {h : MvPolynomial (Fin 2) K} (h0 : h ≠ 0) :
     shearForm h ≠ 0 := by
-  have auxiliaryBlockCompatibility : (aeval ![X 0, X 0 + X 1]).comp (aeval ![X 0, X 1 - X 0]) =
+  have hAevalComp : (aeval ![X 0, X 0 + X 1]).comp (aeval ![X 0, X 1 - X 0]) =
       AlgHom.id K (MvPolynomial (Fin 2) K) :=
     algHom_ext fun j => by fin_cases j <;> simp
   intro e
   apply h0
-  rw [← AlgHom.id_apply (R := K) h, ← auxiliaryBlockCompatibility, AlgHom.comp_apply]
+  rw [← AlgHom.id_apply (R := K) h, ← hAevalComp, AlgHom.comp_apply]
   exact (congrArg _ e).trans (map_zero _)
 
 private lemma shearForm_isHomogeneous {h : MvPolynomial (Fin 2) K} {δ : ℕ}
@@ -95,13 +95,13 @@ private lemma exists_homogeneous_decomposition (h : MvPolynomial (Fin 2) K) (δ 
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, mixedLinearForm, add_pow,
     Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have hRewrite7 := congrArg (rename f) (e k)
+  have hRenameEq := congrArg (rename f) (e k)
   simp only [map_mul, map_add, map_pow, map_sub, rename_X, rename_shearForm_eq, f,
-    Matrix.cons_val_zero, Matrix.cons_val_one] at hRewrite7
+    Matrix.cons_val_zero, Matrix.cons_val_one] at hRenameEq
   simp only [w, mul_pow, map_natCast]
   linear_combination
     X (ArithmeticCore.HeightElimination.AuxVar2.t, i) ^ (k : ℕ) * X (ArithmeticCore.HeightElimination.AuxVar2.s, i) ^ (G - k) * (G.choose k :
-        MvPolynomial _ K) * hRewrite7
+        MvPolynomial _ K) * hRenameEq
 
 private lemma relationCopy_four_eq (i : Fin d) :
     relationCopy K d r 4 i = X (ArithmeticCore.HeightElimination.AuxVar2.c, i) - (X (ArithmeticCore.HeightElimination.AuxVar2.a, i) + X
@@ -132,12 +132,12 @@ theorem exists_ideal_membership_decomposition (K : Type) [Field K] (d r : ℕ) (
         ).IsHomogeneous (δ + (j + 2 * (G - 1 - j))) :=
     (isHomogeneous_X_pow _ _).mul ((isHomogeneous_X_pow _ _).mul
       ((mixedLinearForm_isHomogeneous i).pow _))
-  have hDWeight : D.totalDegree ≤ 2 * G + δ := by
+  have hDTotalDegreeLe : D.totalDegree ≤ 2 * G + δ := by
     refine totalDegree_finsetSum_le fun j hj => (hD j).totalDegree_le.trans ?_
     have := Finset.mem_range.mp hj
     omega
   refine ⟨Q₁, Q₂, -(X (ArithmeticCore.HeightElimination.AuxVar2.s, i) * D), D, hQ₁.totalDegree_le, hQ₂.totalDegree_le, ?_,
-    hDWeight.trans (by omega), ?_⟩
+    hDTotalDegreeLe.trans (by omega), ?_⟩
   · rw [totalDegree_neg, Finset.mul_sum]
     refine totalDegree_finsetSum_le fun j hj => ?_
     refine ((isHomogeneous_X K _).mul (hD j)).totalDegree_le.trans ?_

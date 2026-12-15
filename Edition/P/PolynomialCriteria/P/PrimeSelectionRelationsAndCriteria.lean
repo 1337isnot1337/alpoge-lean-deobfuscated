@@ -44,10 +44,10 @@ def certificateSpace (D N : ℕ) : Submodule K (CoordPolynomial K (constantDepth
     ⨅ (v : Fin 3) (e : ℕ) (_ : 1 ≤ e) (_ : e ≤ r), vanishingConditions p K m v e (((e : ℝ) - 1) * D - (e + m + 1) * (4 * m + 3))
 def embedTwoVariables : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K fun _ : PointIndex r => m + 1 :=
   ev K _ fun i => wittVariables p (fun _ : PointIndex r => m + 1) K (.inl i)
-def relationWittTuple : CoordinateFamily p (Fin 3) (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
+def evaluatedWittTriple : CoordinateFamily p (Fin 3) (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
   fun v => aeval (wittVariables p (fun _ : PointIndex r => m + 1) K) (relationPoly r v)
 def stageSpace (D N κ k : ℕ) (τ : PointIndex r → ℝ) : ℕ → Submodule K (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
-  null p K (m + 1) k (relationWittTuple p K r m) τ (stageWeight D N κ τ)
+  null p K (m + 1) k (evaluatedWittTriple p K r m) τ (stageWeight D N κ τ)
     fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom K) (stageFactor r j f)) ^ stageExponent r m D κ j f
 end Prime
 
@@ -56,7 +56,7 @@ def HasCertificate (r m D N κ : ℕ) : Prop :=
     δ ≤ κ ∧ transferMap p _ (PrimeFieldClosure p) h ∈ certificateSpace p (PrimeFieldClosure p) r m D N * weightAtMost p _ (PrimeFieldClosure p) 1 δ
 
 def CertificateFromBalance : Prop := ∀ (r m D i N : ℕ) (T : ℝ), 0 < T → 1 ≤ m → 1 ≤ i → 1 ≤ N →
-  AuxiliaryPolynomials.HarmonicBalance 3 m D i N T → HasCertificate r m D N (PolynomialElimination.certificateDegreeBound 2 m N)
+  AuxiliaryPolynomials.HarmonicDegreeBound 3 m D i N T → HasCertificate r m D N (PolynomialElimination.certificateDegreeBound 2 m N)
 
 def WeightTransferSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ),
   (∀ (τ : PointIndex r → ℝ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1))), P ∈ weightAtMost p _ K (fun i => τ (.inl i)) γ →
@@ -68,18 +68,18 @@ def CoordinateSubstitutionSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type)
     ψ (X (parameterCoord m)) = X ⟨(.inr (.inr (v, e)), 0), Nat.succ_pos m⟩ ∧
     (∀ (γ : ℝ) (Q : CoordPolynomial K (constantDepth 3 (m + 1))), 0 ≤ γ → Q ∈ weightAtMost p _ K 1 γ → ψ Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)) ∧
     ∀ P : CoordPolynomial K (constantDepth 2 (m + 1)), embedTwoVariables p K r m P =
-      ev K _ (CoordinateFamily.map (ψ : _ →+* _) (localJetTuple p K m v (e + 1)) + Pi.single (![0, 1, 0] v) (relationWittTuple p K r m v)) P
+      ev K _ (CoordinateFamily.map (ψ : _ →+* _) (localJetTuple p K m v (e + 1)) + Pi.single (![0, 1, 0] v) (evaluatedWittTriple p K r m v)) P
 
 def SubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ),
   (∀ (v : Fin 3) (e : ℕ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1))), 0 ≤ γ → P ∈ weightAtMost p _ K 1 γ →
     ev K _ (localJetTuple p K m v e) P ∈ weightAtMost p _ K 1 ((e + 1) * γ)) ∧
   ∀ (γ : ℝ) (Q : CoordPolynomial K fun _ : Fin 3 => m + 1), 0 ≤ γ → Q ∈ weightAtMost p _ K 1 γ →
-    ev K _ (relationWittTuple p K r m) Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)
+    ev K _ (evaluatedWittTriple p K r m) Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)
 
 def FactorMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m N G k : ℕ) (v : Fin 3) (e : Fin r) (g : ℝ)
   (P : CoordPolynomial K (constantDepth 2 (m + 1))), (r + 2) ^ 3 * (N + 1) ≤ k → P ∈ weightAtMost p _ K 1 N → P ∈ vanishingConditions p K m v (e + 1) g →
   (G : ℝ) + (e + m + 2) ≤ g → embedTwoVariables p K r m P ∈
-    (Submodule.span K {transferMap p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m + 1) k (relationWittTuple p K r m)) *
+    (Submodule.span K {transferMap p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m + 1) k (evaluatedWittTriple p K r m)) *
       weightAtMost p _ K 1 k
 
 def FirstStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m D N κ k : ℕ) (τ : PointIndex r → ℝ), 1 ≤ m →

@@ -90,7 +90,7 @@ private theorem monomial_one_eq_prod_X_pow [Fintype φ] (k : φ →₀ ℕ) :
     (monomial k 1 : MvPolynomial φ (Polynomial O)) = ∏ v, X v ^ k v := by
   rw [monomial_eq, C_1, one_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
 
-private theorem finsupp_weight_eq_double_sum [Fintype φ] (β : φ →₀ ℕ) : weight u β = ∑ v, β v * u v := by
+private theorem weight_eq_sum_mul [Fintype φ] (β : φ →₀ ℕ) : weight u β = ∑ v, β v * u v := by
   rw [weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp)]
   simp only [smul_eq_mul]
 
@@ -103,36 +103,36 @@ private theorem lower_high_weight_term_mod_ideal [Fintype φ] (a : φ → ℕ) (
       I.restrictScalars O ⊔ weightedFiltration u g Z (weight u β + e * g - 1) := by
   classical
   set W := Submodule.span O (Set.range fun v => (X v ^ a v : MvPolynomial φ (Polynomial O))) ⊔ Z with hW
-  have haPos : ∀ v, 0 < a v := fun v => Nat.pos_of_ne_zero fun h => by
+  have hAPos : ∀ v, 0 < a v := fun v => Nat.pos_of_ne_zero fun h => by
     have := ha v
     rw [h, zero_mul] at this
     omega
   set q : φ → ℕ := fun v => β v / a v with hq
   set β₀ : φ →₀ ℕ := Finsupp.equivFunOnFinite.symm fun v => β v % a v with hβ₀
-  have hMod2 : ∀ v, β₀ v = β v % a v := fun v => rfl
+  have hBetaMod : ∀ v, β₀ v = β v % a v := fun v => rfl
   have hw : weight u β = weight u β₀ + (∑ v, q v) * g := by
-    rw [finsupp_weight_eq_double_sum, finsupp_weight_eq_double_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+    rw [weight_eq_sum_mul, weight_eq_sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v _ => ?_
-    rw [hMod2, ← ha v]
+    rw [hBetaMod, ← ha v]
     conv_lhs => rw [← Nat.mod_add_div (β v) (a v)]
     ring
   have hw₀ : weight u β₀ ≤ ∑ v, (a v - 1) * u v := by
-    rw [finsupp_weight_eq_double_sum]
+    rw [weight_eq_sum_mul]
     refine Finset.sum_le_sum fun v _ => Nat.mul_le_mul_right _ ?_
-    rw [hMod2]
-    have := Nat.mod_lt (β v) (haPos v)
+    rw [hBetaMod]
+    have := Nat.mod_lt (β v) (hAPos v)
     omega
   have hmono : (monomial β 1 : MvPolynomial φ (Polynomial O)) =
       monomial β₀ 1 * ∏ v, (X v ^ a v) ^ q v := by
     rw [monomial_one_eq_prod_X_pow, monomial_one_eq_prod_X_pow, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun v _ => ?_
-    rw [← pow_mul, ← pow_add, hMod2, Nat.mod_add_div]
+    rw [← pow_mul, ← pow_add, hBetaMod, Nat.mod_add_div]
   set c := ∑ v, q v + e with hc
   have hcs : s + 1 ≤ c := by
     have h1 : c * g = (∑ v, q v) * g + e * g := add_mul _ _ _
     have h2 : s * g < c * g := by rw [hw] at hy; omega
     exact Nat.lt_of_mul_lt_mul_right h2
-  have hScale3 : W ≤ weightedFiltration u g Z g := by
+  have hWLe : W ≤ weightedFiltration u g Z g := by
     refine sup_le ((Submodule.span_le).2 ?_) (submodule_le_weighted_filtration u g Z)
     rintro _ ⟨v, rfl⟩
     show X v ^ a v ∈ weightedFiltration u g Z g
@@ -140,10 +140,10 @@ private theorem lower_high_weight_term_mod_ideal [Fintype φ] (a : φ → ℕ) (
     exact monomial_mem_filtration u g Z (β := Finsupp.single v (a v)) (by simp [weight_apply, ha v])
   have hP : (∏ v, (X v ^ a v) ^ q v : MvPolynomial φ (Polynomial O)) ∈ W ^ ∑ v, q v :=
     prod_pow_mem_submodule_pow W _ _ _ fun v _ => Submodule.mem_sup_left (Submodule.subset_span ⟨v, rfl⟩)
-  have hSpanLe3 : Submodule.span O {(monomial β₀ 1 : MvPolynomial φ (Polynomial O))} ≤
+  have hMonomialSpanLe : Submodule.span O {(monomial β₀ 1 : MvPolynomial φ (Polynomial O))} ≤
       weightedFiltration u g Z (weight u β₀) :=
     (Submodule.span_singleton_le_iff_mem _ _).2 (monomial_mem_filtration u g Z le_rfl)
-  have hSubEq : weight u β₀ + ((s + 1) * g - 1 + (c - (s + 1)) * g) ≤ weight u β + e * g - 1 := by
+  have hWeightShiftLe : weight u β₀ + ((s + 1) * g - 1 + (c - (s + 1)) * g) ≤ weight u β + e * g - 1 := by
     have h1 : (s + 1) * g + (c - (s + 1)) * g = (∑ v, q v) * g + e * g := by
       rw [← add_mul, Nat.add_sub_cancel' hcs, hc, add_mul]
     have h2 : g ≤ (s + 1) * g := Nat.le_mul_of_pos_left _ (Nat.succ_pos s)
@@ -158,7 +158,7 @@ private theorem lower_high_weight_term_mod_ideal [Fintype φ] (a : φ → ℕ) (
         rw [mul_assoc, ← pow_add, ← pow_add, Nat.add_sub_cancel' hcs]
     _ ≤ weightedFiltration u g Z (weight u β₀) * (I.restrictScalars O ⊔
           weightedFiltration u g Z ((s + 1) * g - 1 + (c - (s + 1)) * g)) :=
-        mul_le_mul' hSpanLe3 ((mul_le_mul' hs (pow_le_weighted_filtration u g Z hScale3 _)).trans
+        mul_le_mul' hMonomialSpanLe ((mul_le_mul' hs (pow_le_weighted_filtration u g Z hWLe _)).trans
           (ideal_sup_filtration_mul_le u g Z I _ _))
     _ ≤ I.restrictScalars O ⊔ weightedFiltration u g Z (weight u β + e * g - 1) := by
         rw [mul_comm]
@@ -186,7 +186,7 @@ private theorem filtration_stabilizes_mod_ideal [Fintype φ] (a : φ → ℕ) (s
 private theorem weighted_filtration_exhaustive
     (hz : ∃ y, (C Polynomial.X : MvPolynomial φ (Polynomial O)) ∈ weightedFiltration u g Z y)
     (r : MvPolynomial φ (Polynomial O)) : ∃ y, r ∈ weightedFiltration u g Z y := by
-  have hAdd2 : ∀ {r r' : MvPolynomial φ (Polynomial O)}, (∃ y, r ∈ weightedFiltration u g Z y) →
+  have hFilteredClosure : ∀ {r r' : MvPolynomial φ (Polynomial O)}, (∃ y, r ∈ weightedFiltration u g Z y) →
       (∃ y, r' ∈ weightedFiltration u g Z y) → ∃ y, r + r' ∈ weightedFiltration u g Z y :=
     fun ⟨y, hy⟩ ⟨y', hy'⟩ => ⟨y + y', add_mem (weighted_filtration_mono u g Z (Nat.le_add_right y y') hy)
       (weighted_filtration_mono u g Z (Nat.le_add_left y' y) hy')⟩
@@ -202,11 +202,11 @@ private theorem weighted_filtration_exhaustive
         rw [Algebra.smul_def, mul_one, MvPolynomial.algebraMap_apply, Polynomial.algebraMap_apply,
           Algebra.algebraMap_self, RingHom.id_apply]]
       exact Submodule.smul_mem _ _ (one_mem_filtration_zero u g Z)
-    | add f f' hf hf' => rw [C_add]; exact hAdd2 hf hf'
+    | add f f' hf hf' => rw [C_add]; exact hFilteredClosure hf hf'
     | monomial n c ih =>
       rw [pow_succ, ← mul_assoc, C_mul]
       exact hmul ih hz
-  | add r r' hr hr' => exact hAdd2 hr hr'
+  | add r r' hr hr' => exact hFilteredClosure hr hr'
   | mul_X r v hr =>
     refine hmul hr ⟨u v, ?_⟩
     exact monomial_mem_filtration u g Z (β := Finsupp.single v 1) (by simp [weight_apply])
@@ -223,16 +223,16 @@ private theorem filtration_le_generator_span_pow [Fintype φ] (hu : ∀ v, 0 < u
     rw [monomial_one_eq_prod_X_pow]
     exact prod_pow_mem_submodule_pow V _ _ _ fun v _ =>
       Submodule.mem_sup_left (Submodule.subset_span (Set.mem_insert_of_mem _ ⟨v, rfl⟩))
-  have hdeg : ∑ v, β v + e ≤ y := by
+  have hDegreeAddLe : ∑ v, β v + e ≤ y := by
     have h2 : ∑ v, β v ≤ weight u β := by
-      rw [finsupp_weight_eq_double_sum]
+      rw [weight_eq_sum_mul]
       exact Finset.sum_le_sum fun v _ => Nat.le_mul_of_pos_right _ (hu v)
     have h3 : e ≤ e * g := Nat.le_mul_of_pos_right _ hg
     omega
   calc Submodule.span O {monomial β 1} * Z ^ e ≤ V ^ (∑ v, β v) * V ^ e :=
         mul_le_mul' ((Submodule.span_singleton_le_iff_mem _ _).2 hX) (pow_le_pow_left' le_sup_right e)
     _ = V ^ (∑ v, β v + e) := (pow_add _ _ _).symm
-    _ ≤ V ^ y := pow_le_pow_right' h1 hdeg
+    _ ≤ V ^ y := pow_le_pow_right' h1 hDegreeAddLe
 
 theorem exists_monic_of_filtration_reduction [Fintype φ] (a : φ → ℕ) (s : ℕ)
     (I : Ideal (MvPolynomial φ (Polynomial O))) (hg : 0 < g) (ha : ∀ v, a v * u v = g) (hDataZ : Z.FG)
@@ -257,13 +257,13 @@ theorem exists_monic_of_filtration_reduction [Fintype φ] (a : φ → ℕ) (s : 
     have hi' : Ideal.Quotient.mk I i = 0 := Ideal.Quotient.eq_zero_iff_mem.2 hi
     simp [Ideal.Quotient.mkₐ_eq_mk, hi']
   have : Module.Finite O (MvPolynomial φ (Polynomial O) ⧸ I) := ⟨htop ▸ hV.map _⟩
-  obtain ⟨p, hpPow, hp⟩ := IsIntegral.of_finite O (Ideal.Quotient.mkₐ O I (C Polynomial.X))
-  refine ⟨p, hpPow, ?_⟩
-  have hDegZero : Polynomial.aeval (C Polynomial.X : MvPolynomial φ (Polynomial O)) p = C p := by
+  obtain ⟨p, hMonic, hp⟩ := IsIntegral.of_finite O (Ideal.Quotient.mkₐ O I (C Polynomial.X))
+  refine ⟨p, hMonic, ?_⟩
+  have hAevalConstX : Polynomial.aeval (C Polynomial.X : MvPolynomial φ (Polynomial O)) p = C p := by
     change Polynomial.aeval (algebraMap (Polynomial O) (MvPolynomial φ (Polynomial O)) Polynomial.X) p =
       algebraMap (Polynomial O) (MvPolynomial φ (Polynomial O)) p
     rw [Polynomial.aeval_algebraMap_apply, Polynomial.aeval_X_left_apply]
-  rw [← Polynomial.aeval_def, Polynomial.aeval_algHom_apply, hDegZero, Ideal.Quotient.mkₐ_eq_mk] at hp
+  rw [← Polynomial.aeval_def, Polynomial.aeval_algHom_apply, hAevalConstX, Ideal.Quotient.mkₐ_eq_mk] at hp
   exact Ideal.Quotient.eq_zero_iff_mem.1 hp
 
 end ArithmeticCore.PolynomialElimination

@@ -20,7 +20,7 @@ namespace AuxiliaryTheory
 namespace ValuedLattice
 variable {L : Type*} [Lattice L] [ValuedLattice L]
 
-theorem rel_le_valDist (a b : L) : rel a b ≤ dist2 a b := sub_le_sub_right (val_mono3 le_sup_left) _
+theorem rel_le_dist4 (a b : L) : rel a b ≤ dist2 a b := sub_le_sub_right (val_mono3 le_sup_left) _
 
 theorem rel_finset_sup_le [OrderBot L] {J : Type*} (s : Finset J) (a : J → L) (c : L) :
     rel (s.sup a) c ≤ ∑ j ∈ s, rel (a j) c := by
@@ -142,7 +142,7 @@ theorem dist_le_sqrt_of_rel_le {x y : Filtration2 L} {R ε : ℝ} (hR : 0 ≤ R)
 theorem tendsto_dist_truncate (x : Filtration2 L) : Tendsto (fun n : ℕ => dist x (x.truncate2 n)) atTop (𝓝 0) := by
   have lim : Tendsto (fun n : ℕ => ∫ a, (max (|a| - n) 0) ^ 2 ∂x.extendedGroupLaw) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.extendedGroupLaw)) := by
     refine tendsto_integral_of_dominated_convergence (fun a => a ^ 2) (fun n => by fun_prop)
-      (memLp_two_weighted_sum x).integrable_sq (fun n => .of_forall fun a => ?_) (.of_forall fun a => ?_)
+      (memLp_two_id2 x).integrable_sq (fun n => .of_forall fun a => ?_) (.of_forall fun a => ?_)
     · rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs a]
       exact pow_le_pow_left₀ (le_max_right _ _) (max_le (sub_le_self _ n.cast_nonneg) (abs_nonneg a)) 2
     · refine tendsto_const_nhds.congr' ?_
@@ -202,11 +202,11 @@ theorem exists_monotone_approx_map {𝒟 : Set L} (top : ⊤ ∈ 𝒟) (bot : �
   · exact Finset.sup_induction bot (fun a ha b hb => sup a ha b hb) fun c _ => hw c
   · calc rel a ((s.filter (· ≤ a)).sup w) ≤ rel a (w a) :=
           rel_anti_right a (Finset.le_sup (f := w) (Finset.mem_filter.2 ⟨ha, le_rfl⟩))
-      _ ≤ ε / s.card := (rel_le_valDist _ _).trans (hErrorLe a)
+      _ ≤ ε / s.card := (rel_le_dist4 _ _).trans (hErrorLe a)
       _ ≤ ε := div_le_self hε.le hcard
   · calc rel ((s.filter (· ≤ a)).sup w) a ≤ ∑ c ∈ s.filter (· ≤ a), rel (w c) a := rel_finset_sup_le _ _ _
       _ ≤ ∑ c ∈ s.filter (· ≤ a), ε / s.card := Finset.sum_le_sum fun c hc =>
-          (rel_anti_right _ (Finset.mem_filter.1 hc).2).trans ((rel_le_valDist _ _).trans (valDist_comm c _ ▸ hErrorLe c))
+          (rel_anti_right _ (Finset.mem_filter.1 hc).2).trans ((rel_le_dist4 _ _).trans (valDist_comm c _ ▸ hErrorLe c))
       _ ≤ ∑ _c ∈ s, ε / s.card :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ => hε'.le
       _ = ε := by rw [Finset.sum_const, nsmul_eq_mul, mul_div_cancel₀ _ (by positivity)]

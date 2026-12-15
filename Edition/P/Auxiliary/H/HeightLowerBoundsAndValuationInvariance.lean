@@ -22,7 +22,7 @@ variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Z F : σ → IntegerProcess} {z f : σ → ℕ → ℝ} {α γ : σ}
 
 omit [DecidableEq σ] in
-theorem norm_combination_eq (hDataZ : StructuralData R Z) (hF : StructuralData R F) (w : σ × Fin R.n → ℝ≥0) : norm2 (W.K F w) = norm2 (W.K Z w) := by
+theorem normFromZero_K_eq (hDataZ : StructuralData R Z) (hF : StructuralData R F) (w : σ × Fin R.n → ℝ≥0) : norm2 (W.K F w) = norm2 (W.K Z w) := by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, GramCone.norm_sq_eq_weighted_step_sum, GramCone.norm_sq_eq_weighted_step_sum, W.toHeightModel.gram_combination_eq_sum hDataZ, W.toHeightModel.gram_combination_eq_sum hF]
 
 omit [DecidableEq σ] in
@@ -33,9 +33,9 @@ theorem height_lower_bound_of_comb (hn : 0 < R.n) (hF : ∀ δ, R.BoxLaw (F δ) 
   refine le_trans ?_ (W.sum_weighted_inner_le_height hn hF ht hu x)
   rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum fun δ _ => ?_
-  have profile_le_add_abs := GramCone.gram_sub_le_norm_mul_dist (W.toHeightModel.ζ 1 (F δ)) (W.K F w) x
+  have distBound2 := GramCone.gram_sub_le_norm_mul_dist (W.toHeightModel.ζ 1 (F δ)) (W.K F w) x
   rw [W.toHeightModel.norm_zeta (hF δ), NNReal.coe_one, one_mul, GramCone.inner_comm, W.toHeightModel.gram_combination_zeta_eq_mass weightedColumnBlocks,
-    GramCone.inner_comm, dist_comm] at profile_le_add_abs
+    GramCone.inner_comm, dist_comm] at distBound2
   rw [mul_assoc, ← mul_sub]
   exact mul_le_mul_of_nonneg_left (by linarith) (ht δ).1
 
@@ -50,13 +50,13 @@ theorem cycleContraction {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < �
   set N := norm2 (W.K Z w) with hN
   have hNNonneg : 0 ≤ N := dist_nonneg
   have hM : 0 < 1 + C + 𝔭.depth R * N := by positivity
-  obtain ⟨x, hApproxBound, hFactorProperty⟩ := W.fixedGradeFactor Z z α γ w 𝔭 hNonzero hDataZ hz h hw hL (η / (1 + C + 𝔭.depth R * N)) (by positivity)
+  obtain ⟨x, hApproxBound, hFactorProperty⟩ := W.busemannSlope_lower_bound Z z α γ w 𝔭 hNonzero hDataZ hz h hw hL (η / (1 + C + 𝔭.depth R * N)) (by positivity)
   set ε := η / (1 + C + 𝔭.depth R * N) with hε
   have hEtaEq : η = ε * (1 + C + 𝔭.depth R * N) := (div_mul_cancel₀ η hM.ne').symm
   rw [hs] at hApproxBound
-  have profile_le_add_abs := W.toHeightModel.pairing_sub_le_dist_mul h x s (W.ν 𝔭 (W.K Z w))
-  rw [W.busemann 𝔭 _ h, ← hN] at profile_le_add_abs
-  have hScaledBound := mul_le_mul_of_nonneg_left (profile_le_add_abs.trans (mul_le_mul_of_nonneg_right hApproxBound hNNonneg)) hd.le
+  have distBound2 := W.toHeightModel.pairing_sub_le_dist_mul h x s (W.ν 𝔭 (W.K Z w))
+  rw [W.busemann 𝔭 _ h, ← hN] at distBound2
+  have hScaledBound := mul_le_mul_of_nonneg_left (distBound2.trans (mul_le_mul_of_nonneg_right hApproxBound hNNonneg)) hd.le
   linarith [low x, mul_le_mul_of_nonneg_left hApproxBound hC]
 
 theorem valuation_update_eq (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < 𝔭.depth R) (hDataZ : R.JointBoxLaw Z z)
@@ -85,7 +85,7 @@ theorem valuation_update_eq (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBound
   have hC : 0 ≤ (∑ δ, t δ) * √W.toHeightModel.topGram :=
     mul_nonneg (Finset.sum_nonneg fun δ _ => (data δ).2.1) (Real.sqrt_nonneg _)
   rw [hK]
-  refine cycleContraction W h hd hDataZ hNonzero hz hw ⟨_, hL⟩ hK (norm_combination_eq W (StructuralData.of_joint_box_law hDataZ) weightedColumnBlocks w) hC fun x => ?_
+  refine cycleContraction W h hd hDataZ hNonzero hz hw ⟨_, hL⟩ hK (normFromZero_K_eq W (StructuralData.of_joint_box_law hDataZ) weightedColumnBlocks w) hC fun x => ?_
   have low := height_lower_bound_of_comb W hn (fun δ => (data δ).1) hi (fun δ => (data δ).2) hu w x
   rwa [ht, sum_update_pair_mul hNonzero (fun δ => R.budget (z δ)) _ _ hAtomCount2, ← W.height_combination_eq_sum hn hDataZ, ← ht] at low
 

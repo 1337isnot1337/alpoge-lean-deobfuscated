@@ -21,21 +21,21 @@ private theorem cover_chain_of_le_fg (hN : N.FG) (le : N₀ ≤ N) : Relation.Re
   exact hM.2
 
 omit [Fact p.Prime] in
-private theorem low_eq_diagonal (d : ℕ) : low p m d = diagonal2 (1 : LinearGroup p m) fun _ : Fin d => m + 1 := by
+private theorem low_eq_diagonal_one (d : ℕ) : low p m d = diagonal2 (1 : LinearGroup p m) fun _ : Fin d => m + 1 := by
   have gen : ∀ l : Fin d, DiagonalBlocks.gen (1 : LinearGroup p m) (fun _ => m + 1) l = basisVector l := fun l => by
     rw [DiagonalBlocks.gen, Nat.sub_self, pow_zero, one_smul]
     rfl
   refine le_antisymm ?_ (DiagonalBlocks.diagonal_le_iff_gen_mem.2 fun l => gen l ▸ Finsupp.single_mem_supported _ 1 l.2)
   rw [low, Finsupp.supported_eq_span_single, Submodule.span_le]
   rintro _ ⟨l, hl, rfl⟩
-  exact Set.mem_of_eq_of_mem (gen ⟨l, hl⟩).symm (DiagonalBlocks.smul_D_mem_span 1 _ ⟨l, hl⟩)
+  exact Set.mem_of_eq_of_mem (gen ⟨l, hl⟩).symm (DiagonalBlocks.gen_mem_diagonal 1 _ ⟨l, hl⟩)
 
 theorem exists_nat_cutoff_of_le_atTop {d : ℕ} (h : N ≤ low p m d) : ∃ (g : LinearGroup p m) (j : Fin d → ℕ),
     finitaryLinearGroup.Support2 g d ∧ finitaryLinearGroup.Support2 g⁻¹ d ∧ (∀ l, j l ≤ m + 1) ∧ N = diagonal2 g j := by
   have chain := cover_chain_of_le_fg (low_fg d) h
   clear h
   induction chain using Relation.ReflTransGen.head_induction_on with
-  | refl => exact ⟨1, _, MixedLift.exists_pair_consistency_factorization d, MixedLift.supportedOn_inv (MixedLift.exists_pair_consistency_factorization d), fun _ => le_rfl, low_eq_diagonal d⟩
+  | refl => exact ⟨1, _, MixedLift.one_supported_in_range d, MixedLift.supportedOn_inv (MixedLift.one_supported_in_range d), fun _ => le_rfl, low_eq_diagonal_one d⟩
   | head cast_val_of_dvd _ ih =>
     obtain ⟨g, j, hg, -, hj, rfl⟩ := ih
     obtain ⟨g', l, hg', -, -, eq⟩ := DiagonalBlocks.covBy_diagonal_change_basis hj cast_val_of_dvd

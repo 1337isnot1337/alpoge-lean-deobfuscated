@@ -36,7 +36,7 @@ def ofFlat : WeightedValuationBounds V where
   mulBound hS hT := (F.mul _ _ y hS hT).le
   pow n _ := F.pow _ y n
   sum_le T _ h h0 := F.val_sum_le_log_card T y h h0
-  pushforward2 h _ := F.pushforward2 h y
+  val_le_of_degenerates_with h _ := F.val_le_of_degenerates_with h y
   unit := val_unit_tensor F y
 
 @[simp] theorem ofFlat_val (T : (∀ v, X v) → ℚ) : (ofFlat F y).val T = F.val (mkLabeled T y) := rfl
@@ -106,16 +106,16 @@ theorem weighted_tensor_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     · exact prod_mul_distrib
     · exact fun v => count_eq_of_identity_count_eq Prod.snd ((hx v).trans (hσ v).symm)
     · exact fun v => count_eq_of_identity_count_eq Prod.fst ((hx v).trans (hσ v).symm)
-  have hNonzero := mul_ne_zero_iff.1 (hsplit z hσ ▸ hz)
-  have h1 : coordinateSubmodule (fun _ a => a) S n τ ≠ 0 := Function.ne_iff.2 ⟨_, hNonzero.1⟩
-  have h2 : coordinateSubmodule (fun _ a => a) T n τ' ≠ 0 := Function.ne_iff.2 ⟨_, hNonzero.2⟩
+  have hFactorsNeZero := mul_ne_zero_iff.1 (hsplit z hσ ▸ hz)
+  have h1 : coordinateSubmodule (fun _ a => a) S n τ ≠ 0 := Function.ne_iff.2 ⟨_, hFactorsNeZero.1⟩
+  have h2 : coordinateSubmodule (fun _ a => a) T n τ' ≠ 0 := Function.ne_iff.2 ⟨_, hFactorsNeZero.2⟩
   have hres : IntRestricts (coordinateSubmodule (fun _ a => a) (tensor2 S T) n σ)
       (tensor2 (coordinateSubmodule (fun _ a => a) S n τ) (coordinateSubmodule (fun _ a => a) T n τ')) :=
     int_restricts_of_masked_pullback (fun _ a => (fun i => (a i).1, fun i => (a i).2)) (fun v a => left_independent_input_proof (fun a => a) a = σ v) hsplit
       fun _ => slice_eq_zero_of_counts_ne _ _
-  have hWitness := (φ.mono hres hp).trans (φ.mulBound h1 h2)
+  have hPhiBound := (φ.mono hres hp).trans (φ.mulBound h1 h2)
   have hw : frequencyWeight (fun v a => ws v a.1 + wt v a.2) σ = frequencyWeight ws τ + frequencyWeight wt τ' := by
-    rw [frequency_weight_eq_sum _ hσ, frequency_weight_eq_sum ws (counts_eq_of_slice_ne_zero hNonzero.1), frequency_weight_eq_sum wt (counts_eq_of_slice_ne_zero hNonzero.2)]
+    rw [frequency_weight_eq_sum _ hσ, frequency_weight_eq_sum ws (counts_eq_of_slice_ne_zero hFactorsNeZero.1), frequency_weight_eq_sum wt (counts_eq_of_slice_ne_zero hFactorsNeZero.2)]
     simp only [sum_add_distrib]
   linarith [φ.val_typeClass_add_le (fun _ a => a) ws S n τ h1, φ.val_typeClass_add_le (fun _ a => a) wt T n τ' h2]
 
@@ -257,10 +257,10 @@ theorem exists_typeClass_lower_bound (c : ∀ v, X v → Λ v) (β : ∀ v, Λ v
       φ.G * ((∑ v, (Fintype.card (Λ v) : ℝ)) * Real.log (n + 1)) := by
   classical
   have hs : ∑ τ : ∀ v, Λ v → Fin (n + 1), coordinateSubmodule c T n (fun v l => τ v l) ≠ 0 := sum_slices_eq_tensor_pow c T n ▸ tensorPow_ne_zero h0 n
-  obtain ⟨τ₀, -, hTauHalf⟩ := exists_ne_zero_of_sum_ne_zero hs
+  obtain ⟨τ₀, -, hSummandNeZero⟩ := exists_ne_zero_of_sum_ne_zero hs
   obtain ⟨τ, hτ, hmax⟩ := exists_max_image
     (univ.filter fun τ : ∀ v, Λ v → Fin (n + 1) => coordinateSubmodule c T n (fun v l => τ v l) ≠ 0)
-    (fun τ => φ.val (coordinateSubmodule c T n fun v l => τ v l) + frequencyWeight β fun v l => τ v l) ⟨τ₀, by simpa using hTauHalf⟩
+    (fun τ => φ.val (coordinateSubmodule c T n fun v l => τ v l) + frequencyWeight β fun v l => τ v l) ⟨τ₀, by simpa using hSummandNeZero⟩
   refine ⟨_, (mem_filter.1 hτ).2, ?_⟩
   rw [← φ.weighted_tensorPow h0, ← log_card_frequency_profiles, ← sum_slices_eq_tensor_pow c T n]
   refine φ.weighted_sum_le_add_log_card _ _ (fun σ hσ => le_trans ?_ (hmax σ (by simpa using hσ))) hs

@@ -30,7 +30,7 @@ theorem imported_below_smul {Y : IntegerProcess} {N N' : ℕ → ℝ} (h : R.Imp
 
 def shearMatrix [DecidableEq σ] (α γ : σ) (u : IntegerSequence) (Z : σ → IntegerProcess) : σ → IntegerProcess := update Z α (Z α + u • Z γ)
 
-section Estimates5
+section PointDifferenceCriterion
 variable [DecidableEq σ] {α β γ : σ}
 
 theorem transvect_neg_cancel (hNonzero : α ≠ γ) (u : IntegerSequence) (Z : σ → IntegerProcess) : shearMatrix α γ u (shearMatrix α γ (-u) Z) = Z := by
@@ -111,7 +111,7 @@ theorem cancels_on_steps_chain_pow_and_neg {𝔖 r z} (hl : W.ForwardChain 𝔭 
     have h₃ := he 0 (k + 1 + 1) (by omega) (by omega)
     rw [pow_succ _ (k + 1), ← neg_mul]
     exact ⟨p.dual_cover_package h₁ h₂ h₃ p' q q', p'.dual_cover_package h₁ h₂ h₃ (by rwa [neg_neg]) q q'⟩
-end Estimates5
+end PointDifferenceCriterion
 
 theorem eventually_pow_mul_exp_le {W : HeightModel R} {𝔭 : Place2} {𝔖 r z} (hl : W.ForwardChain 𝔭 𝔖 r z) (k : ℕ) (hk : k ≤ r) :
     ∀ᶠ i in (R.U : Filter ℕ), (𝔭.convolveMatrix i : ℝ) ^ k * Real.exp (z k i) ≤ Real.exp (z 0 i) := by

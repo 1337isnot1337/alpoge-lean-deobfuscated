@@ -23,7 +23,7 @@ def HasWeightedRepresentation (a : WeightedTensor) (μ : S → ℚ) (φ : S → 
 def DeterminesAt (a : WeightedTensor) (φ : S → ∀ v, a.X v) (p : EuclideanPlane) {M : Type} (component2 : S → M) : Prop :=
   ∀ s s', (∀ v, a.y v = p → φ s v = φ s' v) → component2 s = component2 s'
 
-theorem HasWeightedRepresentation.exists_succ_eq_of_mem (h : HasWeightedRepresentation a μ φ) {x} (hx : a.T x ≠ 0) : ∃ s, x = φ s := by
+theorem HasWeightedRepresentation.exists_preimage_of_ne_zero (h : HasWeightedRepresentation a μ φ) {x} (hx : a.T x ≠ 0) : ∃ s, x = φ s := by
   by_contra hNonzero
   push Not at hNonzero
   exact hx (by rw [h x]; exact sum_eq_zero fun s _ => ite_eq_right (hNonzero s))
@@ -94,7 +94,7 @@ theorem HasWeightedRepresentation.commutant_bound_of_pow_sub (ha : HasWeightedRe
     rw [sum_eq_single (ψ s) (fun x' _ hNonzero => by rw [ite_eq_right hNonzero, mul_zero]) (by simp), prod_local_matches_eq_indicator hk,
       ite_eq_left rfl, ite_mul, one_mul, zero_mul]
     congr
-  · obtain ⟨s, rfl⟩ := hb.exists_succ_eq_of_mem hx'
+  · obtain ⟨s, rfl⟩ := hb.exists_preimage_of_ne_zero hx'
     rw [eq_of_local_matches hk hA]
     exact hw s
 

@@ -38,7 +38,7 @@ theorem dist_sq_term (τ s : ℝ) : dist H (term F G τ s) ^ 2 = dist H ((F.shif
     2 * (1 - τ) * s * (cut2 F G s - H.volume3) + ((1 - τ) * s) ^ 2 * rank L := by
   rw [term, dist_sq_shifted_meet, show τ * s - -(1 - τ) * s = s by ring]; ring
 
-theorem signed_tail_eq_indicator_sub (s : ℝ) : cut2 F G s = G.volume3 - shiftOverlap G F s := by
+theorem signedStep_eq (s : ℝ) : cut2 F G s = G.volume3 - shiftOverlap G F s := by
   simp only [cut2, volume3, shiftOverlap, rel, inf_pt, shift_pt, inf_comm G.pt, sub_sub_cancel]
 
 theorem shift_neg_inf_eq_shift_swap (r : ℝ) : (F.shift (-r)).inf2 G = ((G.shift r).inf2 F).shift (-r) :=
@@ -131,7 +131,7 @@ theorem endpoint_bound_eq_overlap_integrals (τ c : ℝ) : dist H (term F G τ (
     (1 - τ) * dist H ((G.shift c).inf2 F) ^ 2 + τ * dist H ((F.shift c).inf2 G) ^ 2 - τ * (1 - τ) *
       (2 * (((∫ r in (0:ℝ)..c, shiftOverlap F G r) - c * shiftOverlap F G c) + ((∫ r in (0:ℝ)..c, shiftOverlap G F r) - c * shiftOverlap G F c))) := by
   have right : ∀ F G : ImportedChain L, ∫ r in (0:ℝ)..c, cut2 F G r = c * G.volume3 - ∫ r in (0:ℝ)..c, shiftOverlap G F r := fun F G => by
-    simp only [signed_tail_eq_indicator_sub]
+    simp only [signedStep_eq]
     rw [intervalIntegral.integral_sub intervalIntegrable_const (shiftOverlap_antitone G F).intervalIntegrable]
     simp
   have left : ∫ r in (0:ℝ)..(-c), cut2 F G r = c ^ 2 / 2 * rank L - ∫ r in (0:ℝ)..c, cut2 G F r := by
@@ -144,7 +144,7 @@ theorem endpoint_bound_eq_overlap_integrals (τ c : ℝ) : dist H (term F G τ (
   have hDistSqEq : dist H ((F.shift (-c)).inf2 G) ^ 2 =
       dist H ((G.shift c).inf2 F) ^ 2 - 2 * c * (cut2 G F c - H.volume3) + c ^ 2 * rank L := by
     rw [shift_neg_inf_eq_shift_swap, dist_comm, dist_shift_sq, dist_comm, cut2]; ring
-  rw [dist_sq_term, distancePotential, distancePotential, hDistSqEq, left, right, right, meet_volume_neg, signed_tail_eq_indicator_sub, signed_tail_eq_indicator_sub]
+  rw [dist_sq_term, distancePotential, distancePotential, hDistSqEq, left, right, right, meet_volume_neg, signedStep_eq, signedStep_eq]
   ring
 
 theorem tendsto_bound (τ : ℝ) :

@@ -33,9 +33,9 @@ theorem grid_contraction_height_restricts [Nontrivial Λ] {pos : Λ → Euclidea
     (hlen : √2 / (2 * h) * ∑ s, ∑ i, Real.log (sz s i) + 4 * (κ * h) * (3 * Real.log (Fintype.card Q)) +
       u * #(univ : Finset Λ).offDiag ≤ u * m) :
     HeightRestricts (H ^ (κ * h) ^ 2) (push (hm ∘ coarsenBoundary) (gridContraction2 R)) (scale2 m (distanceTensor pos u)) := by
-  obtain ⟨π, hBounds2, productConfig⟩ := hSelection (fun s i => Real.log (sz s i)) fun s i => Real.log_natCast_nonneg _
+  obtain ⟨π, hPiSpec, hPiLogBound⟩ := hSelection (fun s i => Real.log (sz s i)) fun s i => Real.log_natCast_nonneg _
   refine (heightRestricts_push_gridContraction R sz hAtomCount2 hR π (hm ∘ coarsenBoundary)).trans_intRestricts ?_
-  have hNonzero : ∀ w : ImportedHeightTransferSite (κ * h) × Fin 4 ⊕ Compatibility (κ * h),
+  have hForallW : ∀ w : ImportedHeightTransferSite (κ * h) × Fin 4 ⊕ Compatibility (κ * h),
       Nonempty (Fin (Sum.elim (fun w => sz w.1 w.2) (fun _ => Fintype.card Q) w)) := by
     rintro (w | w)
     · exact ⟨⟨0, hAtomCount2 _ _⟩⟩
@@ -53,26 +53,26 @@ theorem grid_contraction_height_restricts [Nontrivial Λ] {pos : Λ → Euclidea
     rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
     simp only [hElim2, Sum.elim_inl, Sum.elim_inr, Bool.cond_true, Bool.cond_false, Function.comp]
     gcongr
-    · simpa only [mul_comm] using hBounds2
+    · simpa only [mul_comm] using hPiSpec
     · have hQ : 0 ≤ Real.log (Fintype.card Q) := Real.log_natCast_nonneg _
       calc _ ≤ ∑ _e : Compatibility (κ * h), 3 * Real.log (Fintype.card Q) :=
-            sum_le_sum fun e _ => mul_le_mul_of_nonneg_right (productConfig e) hQ
+            sum_le_sum fun e _ => mul_le_mul_of_nonneg_right (hPiLogBound e) hQ
         _ = 4 * (κ * h) * (3 * Real.log (Fintype.card Q)) := by
             have hc : (Fintype.card (Compatibility (κ * h)) : ℝ) = 4 * (κ * h) := by simp; ring
             rw [sum_const, card_univ, nsmul_eq_mul, hc]
 
-theorem sum_load_le_of_active_bit_count {g J : ℕ} (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ)))
+theorem sum_le_log_bound {g J : ℕ} (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ)))
     {τ : Fin 1 → CountingAndHeightBounds g k} (hτ : τ ∈ admissibleMultiplicityFamilies g k 1 (k * g ^ 2 / 100 + 1) (k * g ^ 2 / 100 + 1))
     (x : ImportedHeightTransferSite g → ℝ) (hx : ∀ s, x s ≤ (2 * u * k + 2 * u * (k - (τ 0 s 0 : ℕ)) + 3 * k) * Real.log 2 +
       3 * k * Real.log J) : ∑ s, x s ≤ 208 / 100 * u * (k * g ^ 2) * Real.log 2 := by
-  have routing_lower_bound : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hu' : (300 : ℝ) ≤ u := by exact_mod_cast hu
   simp only [admissibleMultiplicityFamilies, mem_filter, mem_univ, true_and, Fin.sum_univ_three, univ_unique, sum_singleton,
     Fin.default_eq_zero] at hτ
   obtain ⟨hsum, h2, h1⟩ := hτ
-  have hlog : Real.log J ≤ 1 / 100 * u * Real.log 2 := by
+  have hLogJBound : Real.log J ≤ 1 / 100 * u * Real.log 2 := by
     rw [← Real.log_rpow two_pos]; exact Real.log_le_log (by exact_mod_cast hJNonneg) hIndexJ
-  have hRest : 100 * ∑ s, ((k : ℝ) - (τ 0 s 0 : ℕ)) ≤ 2 * (k * g ^ 2) := by
+  have hSumDeficitBound : 100 * ∑ s, ((k : ℝ) - (τ 0 s 0 : ℕ)) ≤ 2 * (k * g ^ 2) := by
     have e : ∀ s, (k : ℝ) - (τ 0 s 0 : ℕ) = (τ 0 s 1 : ℕ) + (τ 0 s 2 : ℕ) := fun s => by
       have : (((τ 0 s 0 : ℕ) + (τ 0 s 1 : ℕ) + (τ 0 s 2 : ℕ) : ℕ) : ℝ) = k := by rw [hsum 0 s]
       push_cast at this; linarith
@@ -83,7 +83,7 @@ theorem sum_load_le_of_active_bit_count {g J : ℕ} (hu : 300 ≤ u) (hJNonneg :
   calc ∑ s, x s ≤ ∑ s, (((2 * u * k + 3 * k + 3 / 100 * u * k) * Real.log 2) +
         2 * u * Real.log 2 * ((k : ℝ) - (τ 0 s 0 : ℕ))) := by
         refine sum_le_sum fun s _ => (hx s).trans ?_
-        have := mul_le_mul_of_nonneg_left hlog (show (0 : ℝ) ≤ 3 * k by positivity)
+        have := mul_le_mul_of_nonneg_left hLogJBound (show (0 : ℝ) ≤ 3 * k by positivity)
         linarith
     _ = (2 * u + 3 + 3 / 100 * u) * (k * g ^ 2) * Real.log 2 +
         2 * u * Real.log 2 * ∑ s, ((k : ℝ) - (τ 0 s 0 : ℕ)) := by

@@ -53,19 +53,19 @@ lemma hasGraphSizeBound.comp [Fintype κ] {g : (ι → F) → κ → F} {f : (κ
     hasGraphSizeBound (card κ + (s + s')) fun x => f (g x) :=
   hasGraphSizeBound.use (h.reindex2 (R := ι ⊕ R) .inl)
     (reindex_vars h' (Sum.elim Sum.inr fun r => Sum.inl (Sum.inr r)) :)
-lemma hasGraphSizeBound.stack [Fintype N] {g : N → (ι → F) → κ → F} (h : ∀ j, hasGraphSizeBound s (g j)) :
+lemma hasGraphSizeBound.pi_family [Fintype N] {g : N → (ι → F) → κ → F} (h : ∀ j, hasGraphSizeBound s (g j)) :
     hasGraphSizeBound (card N * s) fun x (p : N × κ) => g p.1 x p.2 :=
   congr_fun2 (indicator_forall fun j => reindex_vars (h j) (Sum.map id (j, ·))) fun x => by simp [funext_iff]
-lemma hasGraphSizeBound.bitIndices [Fintype κ] {g : (ι → F) → κ → F} (h : ∀ k, hasGraphSizeBound s fun x (_ : Unit) => g x k) :
+lemma hasGraphSizeBound.assembleBits [Fintype κ] {g : (ι → F) → κ → F} (h : ∀ k, hasGraphSizeBound s fun x (_ : Unit) => g x k) :
     hasGraphSizeBound (card κ * s) g :=
   congr_fun2 (indicator_forall fun k => reindex_vars (h k) (Sum.map id fun _ => k)) fun x => by simp [funext_iff]
 lemma hasGraphSizeBound.graph_size_of_finite_lookup [Fintype κ] (r : κ → ι) (g : (κ → F) → F) :
     hasGraphSizeBound (16 * 2 ^ card κ) fun x (_ : Unit) => g fun k => x (r k) :=
   of_size_le (reindex_vars (representable_sign_table (κ ⊕ Unit) fun y => indicator2 ((fun k => y (.inr k)) = fun _ => g fun k => y (.inl k)))
     (Sum.map r id)) (by simp [pow_succ]; omega)
-lemma hasGraphSizeBound.exists_bounded_two_variety_data {J V : Type} [Fintype J] [Fintype V] {σ n : ℕ} (h : card J + n ≤ 2 ^ σ) (act : J → ι)
+lemma hasGraphSizeBound.valueAtRank {J V : Type} [Fintype J] [Fintype V] {σ n : ℕ} (h : card J + n ≤ 2 ^ σ) (act : J → ι)
     (val : J → V → ι) : hasGraphSizeBound (10 ^ 5 * (card J + n) * (card V + σ + 1) * (σ + 1) ^ 2)
-      fun x (p : Fin n × V) => exists_bounded_two_variety_data (fun j => x (act j) = 1) (fun j k => x (val j k)) p.1 p.2 :=
+      fun x (p : Fin n × V) => valueAtRank (fun j => x (act j) = 1) (fun j k => x (val j k)) p.1 p.2 :=
   congr_fun2 (compaction_rule _ J V σ n _ _ _ h (fun j => DependsOnOneCoord.coord3 (Sum.inl (act j))) (fun j k => DependsOnOneCoord.coord3 (.inl (val j k)))
     fun i k => DependsOnOneCoord.coord3 (.inr (i, k))) fun x => by simp [funext_iff]
 
@@ -95,7 +95,7 @@ lemma IsSmallEncodable.selectionMatrix {Λ : Type} [Fintype Λ] {ν : (R → F) 
 def selectByRank {J : Type} [Fintype J] (S : J → Prop) (i : ℕ) : Option J :=
   if h : ∃ j, S j ∧ growthRate S j = i then some h.choose else none
 lemma selected_value_eq_option_elim {J V : Type} [Fintype J] [Zero V] (S : J → Prop) (v : J → V) (i) :
-    exists_bounded_two_variety_data S v i = (selectByRank S i).elim 0 v := by unfold exists_bounded_two_variety_data selectByRank; split_ifs <;> rfl
+    valueAtRank S v i = (selectByRank S i).elim 0 v := by unfold valueAtRank selectByRank; split_ifs <;> rfl
 lemma select_by_rank_eq_some_iff {J : Type} [Fintype J] {S : J → Prop} {i j} : selectByRank S i = some j ↔ S j ∧ growthRate S j = i := by
   unfold selectByRank; split_ifs with h
   · exact ⟨fun e => Option.some.inj e ▸ h.choose_spec,

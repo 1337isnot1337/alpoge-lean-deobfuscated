@@ -99,7 +99,7 @@ theorem mul_finrank_le_gram (h : PrimePowerCombination Q B x) {t : ℝ} (ht : �
 theorem gram_vector_frame_nonneg (h : PrimePowerCombination Q B x) (hd : d ≠ 0) : 0 ≤ pairing2 (Q.F d) x := by
   simpa using h.mul_finrank_le_gram fun u _ hu => gram_vectors_nonneg Q hd hu
 
-variable (hQ : Q.IsSupportPoint)
+variable (hQ : Q.AvoidsZeroDirection)
 include hQ
 theorem trace_zero_on_real_span (h : PrimePowerCombination Q B x) (hd : d ∉ B) : pairing2 (Q.F d) x = 0 := by
   have := h.fin

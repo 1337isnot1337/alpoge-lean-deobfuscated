@@ -26,7 +26,7 @@ theorem StructuralData.IsShiftStable.sup2 {a a' : StructuralData M} (h : a.IsShi
   fun α β e => (SubmoduleModel.Sub.map_sup2 ..).trans_le (sup_le_sup (h α β e) (h' α β e))
 theorem StructuralData.IsSaturated2.inf2 {a a' : StructuralData M} (h : a.IsSaturated2) (h' : a'.IsSaturated2) : StructuralData.IsSaturated2 fun e => a e ⊓ a' e :=
   fun α β e h₀ => by rw [SubmoduleModel.Sub.comap_inf2, h α β e h₀, h' α β e h₀]
-theorem StructuralData.isSaturated_const (S : M.Sub Unit) : StructuralData.IsSaturated2 fun e => sigmaTensor fun _ : Fin e => S := GradedSaturation.isSaturated_const S
+theorem StructuralData.isSaturated_const (S : M.Sub Unit) : StructuralData.IsSaturated2 fun e => productSub fun _ : Fin e => S := GradedSaturation.isSaturated_const S
 theorem StructuralData.IsShiftStable.pushforward2 {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N) {a : StructuralData M} (h : a.IsShiftStable) :
     StructuralData.IsShiftStable fun e => d.inducedMap (Fin e) (a e) :=
   fun α β e => (d.map_le _ _).trans ((d.inducedMap _).monotone (h α β e))

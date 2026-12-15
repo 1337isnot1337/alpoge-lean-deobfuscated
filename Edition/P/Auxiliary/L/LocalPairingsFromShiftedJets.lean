@@ -66,16 +66,16 @@ variable {J : Type} [Fintype J]
 theorem dist_coordinateFiltration_sq (x y : J → M.F) : dist (coordinateFiltration x) (coordinateFiltration y) ^ 2 = ∑ j, dist (x j) (y j) ^ 2 := by
   simp only [dist_sq_eq_norm_sq_sub_inner, ← inner_self, inner_coordinateFiltration, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum]
 
-theorem boolIndicator_sigmaTensor (S : J → M.Sub Unit) : Filtration2.indicator2 (sigmaTensor S) = coordinateFiltration fun j => Filtration2.indicator2 (S j) := by
+theorem boolIndicator_sigmaTensor (S : J → M.Sub Unit) : Filtration2.indicator2 (productSub S) = coordinateFiltration fun j => Filtration2.indicator2 (S j) := by
   ext1
   funext a
-  change _ = sigmaTensor fun j => (Filtration2.indicator2 (S j)).step a
+  change _ = productSub fun j => (Filtration2.indicator2 (S j)).step a
   simp only [Filtration2.step_indicator]
   split_ifs
   exacts [sigmaTensor_top.symm, rfl, sigmaTensor_bot.symm]
 end
 
-theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a = sigmaTensor fun i : Fin q => z.step (a - (i : ℕ)) := rfl
+theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a = productSub fun i : Fin q => z.step (a - (i : ℕ)) := rfl
 
 theorem dist_shiftedJetFiltration (z z' : M.F) (q : ℕ) : dist (shiftedJetFiltration z q) (shiftedJetFiltration z' q) = √q * dist z z' := by
   rw [← Real.sqrt_sq dist_nonneg, shiftedJetFiltration, shiftedJetFiltration, dist_coordinateFiltration_sq]

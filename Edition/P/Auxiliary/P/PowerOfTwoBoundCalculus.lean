@@ -20,7 +20,7 @@ variable {x y n m : ℕ}
 theorem Exact2.up (h : Exact2 x n) : Upper x n := le_of_eq h
 theorem Exact2.lo (h : Exact2 x n) : Lower x n := ge_of_eq h
 
-theorem le_of_upper_bound (hx : Upper x n) (hy : Lower y m) (h : n ≤ m) : x ≤ y :=
+theorem le_of_pow_bounds (hx : Upper x n) (hy : Lower y m) (h : n ≤ m) : x ≤ y :=
   (hx.trans (Nat.pow_le_pow_right two_pos h)).trans hy
 theorem lt_of_exponent_lt (hx : Upper x n) (hy : Lower y m) (h : n < m) : x < y :=
   (Nat.lt_of_le_of_lt hx (Nat.pow_lt_pow_right one_lt_two h)).trans_le hy

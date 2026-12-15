@@ -28,11 +28,11 @@ theorem norm_support_fiber_le_of_map {M' : FiniteRankModel.{0} K} (d : FiniteRan
     (lim.dist tendsto_const_nhds) fun f => ?_
   obtain ⟨D, hD⟩ := exists_shiftedStep_representation p N f z
   obtain ⟨D', hD'⟩ := exists_rep_of_scaled_integer_steps p N f (y := fun v => d.toFiltration3 (component2 p f (z v))) fun v _ =>
-    ⟨_, smul _ _ ▸ isIntegerStep_pushforward d (isIntegerStep_smul_shiftedStep p f (z v))⟩
+    ⟨_, smul _ _ ▸ is_integer_step_to_filtration d (isIntegerStep_smul_shiftedStep p f (z v))⟩
   have level := norm_support_genericFiber_le_of_map d D D' (hD'.g.trans hD.g.symm) (fun v => by rw [hD'.z, hD.z, smul]) _ _
     (pointToModel_ne_zero (exists_root_of_pow_eq p f s)) (pointToModel_ne_zero (exists_root_of_pow_eq p f s'))
   rw [hD.fib, hD'.fib, normOf_smul, normOf_smul] at level
-  exact le_of_mul_le_mul_left level (NNReal.coe_pos.2 (q_pow_ne_zero p f).bot_lt)
+  exact le_of_mul_le_mul_left level (NNReal.coe_pos.2 (prime_pow_nnreal_ne_zero p f).bot_lt)
 theorem support_fiber_cancels_on_steps {n n' : TriBits M} (hn : Filtration2.IsOpposite n n') (hk : ∀ v ∈ N, Filtration2.CancelsOnSteps n n' (z v)) :
     Filtration2.CancelsOnSteps n n' (supportFiberLimit p N z s) :=
   have admissibleMultiplicityFamilies := hn.compatible_elements_closed
@@ -41,11 +41,11 @@ private theorem support_fiber_add_discrete_shifts {n n' : TriBits M} (hn : Filtr
     (m : OnePoint K → ℕ) :
     supportFiberLimit p N (fun v => component2 p f (z v) ⊞₂ (m v / p ^ f : ℝ≥0) • component2 p f n) s =
       supportFiberLimit p N (fun v => component2 p f (z v)) s ⊞₂ (∑ v ∈ N, m v / p ^ f : ℝ≥0) • component2 p f n := by
-  obtain ⟨c, -, hc, hcEq⟩ := exists_cellDecomposition hn (inv_ne_zero (q_pow_ne_zero p f)) 0 (p ^ f * f)
+  obtain ⟨c, -, hc, hcEq⟩ := exists_cellDecomposition hn (inv_ne_zero (prime_pow_nnreal_ne_zero p f)) 0 (p ^ f * f)
   rw [inv_inv, Filtration2.translate_zero, ← smul_rvFiltration] at hc
   have admissibleMultiplicityFamilies := hn.compatible_elements_closed
   have mult : ∀ t : ℝ≥0, (p : ℝ≥0) ^ (f + f) • (t / p ^ f) • component2 p f n = t • c.z := fun t => by
-    rw [hc, smul_smul, smul_smul, pow_add, mul_assoc, mul_div_cancel₀ _ (q_pow_ne_zero p f), mul_comm]
+    rw [hc, smul_smul, smul_smul, pow_add, mul_assoc, mul_div_cancel₀ _ (prime_pow_nnreal_ne_zero p f), mul_comm]
   have int : ∀ v, IsIntegerStep ((p : ℝ≥0) ^ (f + f) • component2 p f (z v)) (p ^ f * (p ^ f * f)) := fun v => by
     simpa only [pow_add, mul_smul, Nat.cast_pow] using (isIntegerStep_smul_shiftedStep p f (z v)).smul (p ^ f)
   obtain ⟨D, hD⟩ := exists_rep_of_scaled_integer_steps p N (f + f) (y := fun v => component2 p f (z v)) fun v _ => ⟨_, int v⟩
@@ -53,36 +53,36 @@ private theorem support_fiber_add_discrete_shifts {n n' : TriBits M} (hn : Filtr
     (y := fun v => component2 p f (z v) ⊞₂ (m v / p ^ f : ℝ≥0) • component2 p f n) fun v _ =>
       ⟨_, by rw [smul_box, mult]; exact (int v).box (c.int.smul _)⟩
   have hCancelsAll : ∀ v, Filtration2.CancelsOnSteps c.z c.z' (D.z v) := fun v a => by
-    rw [hD.z, Filtration2.smul_step_of_ne_zero (q_pow_ne_zero p _)]
+    rw [hD.z, Filtration2.smul_step_of_ne_zero (prime_pow_nnreal_ne_zero p _)]
     exact hcEq _ (shiftedStep_step_mem p (𝒟 := {S | Filtration2.IsCellSplit n n' S}) admissibleMultiplicityFamilies.2.1 admissibleMultiplicityFamilies.1 (hk _ (nodeIndex_mem N v)) f _)
   have level := support_genericFiber_box_sum c D D' (hD'.g.trans hD.g.symm) hCancelsAll (fun v => m (branchSpace N v))
     (fun v => by rw [hD'.z, hD.z, smul_box, mult]) _ (pointToModel_ne_zero (exists_root_of_pow_eq p (f + f) s))
   rw [hD.fib, hD'.fib, sum_nodeIndex N m, ← mult, ← smul_box, Nat.cast_sum, Finset.sum_div] at level
-  exact smul_cancel_of_ne_zero (q_pow_ne_zero p _) level
+  exact smul_cancel_of_ne_zero (prime_pow_nnreal_ne_zero p _) level
 theorem support_fiber_add_smul {n n' : TriBits M} (hn : Filtration2.IsOpposite n n') (hk : ∀ v ∈ N, Filtration2.CancelsOnSteps n n' (z v)) (a : OnePoint K → ℝ≥0) :
     supportFiberLimit p N (fun v => z v ⊞₂ a v • n) s = supportFiberLimit p N z s ⊞₂ (∑ v ∈ N, a v) • n := by
   have left := tendsto_supportFiberLimit2 p N
-    (fun v _ => tendsto_translated_box_error_zero (tendsto_rescaled_truncation p (z v)) (tendsto_cone_smul (tendsto_floor_mul_pow_div_pow p (a v)) (tendsto_rescaled_truncation p n))) s
-  have right := tendsto_translated_box_error_zero (tendsto_shiftedStep_support_fiber p N z s)
+    (fun v _ => tendsto_box_add2 (tendsto_rescaled_truncation p (z v)) (tendsto_cone_smul (tendsto_floor_mul_pow_div_pow p (a v)) (tendsto_rescaled_truncation p n))) s
+  have right := tendsto_box_add2 (tendsto_shiftedStep_support_fiber p N z s)
     (tendsto_cone_smul (tendsto_finsetSum N fun v _ => tendsto_floor_mul_pow_div_pow p (a v)) (tendsto_rescaled_truncation p n))
   exact tendsto_nhds_unique left (right.congr fun f => (support_fiber_add_discrete_shifts p N z s hn hk f _).symm)
 theorem support_fiber_add_of_independent {𝒰 𝒰' : Set (UnitSubobject M)} (h : Indep 𝒰 𝒰') (hz : ∀ v ∈ N, ∀ a, SubmoduleModel.Generated 𝒰 Unit ((z v).step a))
     (hz' : ∀ v ∈ N, ∀ a, SubmoduleModel.Generated 𝒰' Unit ((z' v).step a)) :
     supportFiberLimit p N (fun v => z v ⊞₂ z' v) s = supportFiberLimit p N z s ⊞₂ supportFiberLimit p N z' s := by
   refine tendsto_nhds_unique
-    (tendsto_supportFiberLimit2 p N (fun v _ => tendsto_translated_box_error_zero (tendsto_rescaled_truncation p (z v)) (tendsto_rescaled_truncation p (z' v))) s)
-    ((tendsto_translated_box_error_zero (tendsto_shiftedStep_support_fiber p N z s) (tendsto_shiftedStep_support_fiber p N z' s)).congr fun f => ?_)
+    (tendsto_supportFiberLimit2 p N (fun v _ => tendsto_box_add2 (tendsto_rescaled_truncation p (z v)) (tendsto_rescaled_truncation p (z' v))) s)
+    ((tendsto_box_add2 (tendsto_shiftedStep_support_fiber p N z s) (tendsto_shiftedStep_support_fiber p N z' s)).congr fun f => ?_)
   obtain ⟨E, hE⟩ := exists_shiftedStep_representation p N f z
   obtain ⟨E', hRep⟩ := exists_shiftedStep_representation p N f z'
   obtain ⟨E'', hRepSum⟩ := exists_rep_of_scaled_integer_steps p N f (y := fun v => component2 p f (z v) ⊞₂ component2 p f (z' v)) fun v _ =>
     ⟨_, by rw [smul_box]; exact (isIntegerStep_smul_shiftedStep p f _).box (isIntegerStep_smul_shiftedStep p f _)⟩
   have hStepClosed : ∀ {𝒱 : Set (UnitSubobject M)} {y : TriBits M}, (∀ a, SubmoduleModel.Generated 𝒱 Unit (y.step a)) →
       ∀ a, SubmoduleModel.Generated 𝒱 Unit (((p : ℝ≥0) ^ f • component2 p f y).step a) := fun hy a => by
-    rw [Filtration2.smul_step_of_ne_zero (q_pow_ne_zero p _)]
+    rw [Filtration2.smul_step_of_ne_zero (prime_pow_nnreal_ne_zero p _)]
     exact shiftedStep_step_mem p (𝒟 := {A | SubmoduleModel.Generated _ Unit A}) (SubmoduleModel.Generated.top _) (.bot _) hy f _
   have level := LocalModels.add h E E' E'' (fun v => hE.z v ▸ hStepClosed (hz _ (nodeIndex_mem N v)))
     (fun v => hRep.z v ▸ hStepClosed (hz' _ (nodeIndex_mem N v))) ⟨hRep.g.trans hE.g.symm, hRepSum.g.trans hE.g.symm⟩
     (fun v => by rw [hRepSum.z, hE.z, hRep.z, smul_box]) _ (pointToModel_ne_zero (exists_root_of_pow_eq p f s))
   rw [hE.fib, hRep.fib, hRepSum.fib, ← smul_box] at level
-  exact (smul_cancel_of_ne_zero (q_pow_ne_zero p _) level).symm
+  exact (smul_cancel_of_ne_zero (prime_pow_nnreal_ne_zero p _) level).symm
 end AuxiliaryTheory.PrimeCoordinates

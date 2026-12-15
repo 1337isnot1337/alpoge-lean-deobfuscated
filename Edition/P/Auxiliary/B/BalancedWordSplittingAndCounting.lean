@@ -104,7 +104,7 @@ private theorem card_mul_le_pow_mul_union_card (hd : Disjoint I I') : ∃ c : �
   rw [log_image_agree_on_eq_log_card, log_image_agree_on_eq_log_card] at h
   have hconst : C * (j + 1) ≤ ⌈4 * |C|⌉₊ * (j * Real.log 2) := by
     have hj1 : (1 : ℝ) ≤ j := Nat.one_le_cast.2 (by omega)
-    have hlog : 1 / 2 ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
+    have hHalfLeLog2 : 1 / 2 ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
     calc C * (j + 1) ≤ |C| * (j + j) := by gcongr; exact le_abs_self C
       _ = 4 * |C| * (j * (1 / 2)) := by ring
       _ ≤ _ := by gcongr; exact Nat.le_ceil _
@@ -126,35 +126,35 @@ theorem exists_nearly_uniform_split_cover (h : I ⊆ J) (h' : I' ⊆ J) (hd : Di
   obtain ⟨c, hc⟩ := card_mul_le_pow_mul_union_card hd
   let D := Fintype.card (BinaryAssignment I) * Fintype.card (BinaryAssignment I')
   refine ⟨c + D + 5, fun j hj => ?_⟩
-  have hJEq : #(I ∪ I') ≤ j := by omega
+  have hCardUnionLe : #(I ∪ I') ≤ j := by omega
   have hk : 2 ≤ 2 ^ j := Nat.le_self_pow (by omega) 2
   set N : ℝ := Fintype.card (CMFieldProperties2 I j) * Fintype.card (CMFieldProperties2 I' j) with hN
-  have hNBound : 0 < N :=
-    mul_pos (balanced_word_card_pos ((card_le_card h).trans hJEq)) (balanced_word_card_pos ((card_le_card h').trans hJEq))
-  have hND : N ≤ (D : ℝ) ^ 2 ^ j := by
+  have hNPos : 0 < N :=
+    mul_pos (balanced_word_card_pos ((card_le_card h).trans hCardUnionLe)) (balanced_word_card_pos ((card_le_card h').trans hCardUnionLe))
+  have hNLePow : N ≤ (D : ℝ) ^ 2 ^ j := by
     rw [hN, Nat.cast_mul, mul_pow]
     exact_mod_cast Nat.mul_le_mul balanced_word_card_le_pow balanced_word_card_le_pow
   let p : ℝ := Fintype.card (CMFieldProperties2 (I ∪ I') j) / N
-  have hp0 : 0 < p := div_pos (balanced_word_card_pos hJEq) hNBound
-  have hNotDvd : p * N = Fintype.card (CMFieldProperties2 (I ∪ I') j) := div_mul_cancel₀ _ hNBound.ne'
-  have hAtOne : 1 ≤ ((2 ^ j : ℕ) : ℝ) ^ c * p := by
-    rw [← mul_div_assoc, one_le_div hNBound, Nat.cast_pow, Nat.cast_two]
+  have hp0 : 0 < p := div_pos (balanced_word_card_pos hCardUnionLe) hNPos
+  have hPNEq : p * N = Fintype.card (CMFieldProperties2 (I ∪ I') j) := div_mul_cancel₀ _ hNPos.ne'
+  have hOneLePowMul : 1 ≤ ((2 ^ j : ℕ) : ℝ) ^ c * p := by
+    rw [← mul_div_assoc, one_le_div hNPos, Nat.cast_pow, Nat.cast_two]
     exact hc j hj
   have hε : (0 : ℝ) < 1 / 2 ^ j := by positivity
   have hε' : (1 / 2 ^ j : ℝ) < 1 := (div_lt_one (by positivity)).2 (one_lt_pow₀ one_lt_two (by omega))
-  have hm := UniformTranslateSampling.polynomial_sample_size_suffices hk hNBound hND hAtOne
+  have hm := UniformTranslateSampling.polynomial_sample_size_suffices hk hNPos hNLePow hOneLePowMul
   set m := (2 ^ j) ^ (c + D + 5)
   have hm0 : (0 : ℝ) < m := by positivity
   rw [Nat.cast_pow 2 j, Nat.cast_two] at hm
   obtain ⟨g, hg⟩ := UniformTranslateSampling.exists_uniform_product_cover_counts (Equiv.Perm (Fin (2 ^ j)))
-    (S := univ.map ⟨CMFieldProperties2.split h h', CMFieldProperties2.split_injective h h' hIndexJ⟩) (p := p) (by rw [card_map, card_univ, hNotDvd])
+    (S := univ.map ⟨CMFieldProperties2.split h h', CMFieldProperties2.split_injective h h' hIndexJ⟩) (p := p) (by rw [card_map, card_univ, hPNEq])
     hε hε'.le hm
   refine ⟨m, ⌈(1 - 1 / 2 ^ j) * (m * p)⌉₊, ⌊(1 + 1 / 2 ^ j) * (m * p)⌋₊, g,
     Nat.ceil_pos.2 (mul_pos (sub_pos.2 hε') (mul_pos hm0 hp0)), le_rfl, ?_, ?_, fun a a' => ?_⟩
-  · rw [← hNotDvd, ← mul_assoc _ p, mul_assoc _ (m : ℝ) p]
-    exact mul_le_mul_of_nonneg_right (Nat.le_ceil _) hNBound.le
-  · rw [← hNotDvd, ← mul_assoc _ p, mul_assoc _ (m : ℝ) p]
-    exact mul_le_mul_of_nonneg_right (Nat.floor_le (by positivity)) hNBound.le
+  · rw [← hPNEq, ← mul_assoc _ p, mul_assoc _ (m : ℝ) p]
+    exact mul_le_mul_of_nonneg_right (Nat.le_ceil _) hNPos.le
+  · rw [← hPNEq, ← mul_assoc _ p, mul_assoc _ (m : ℝ) p]
+    exact mul_le_mul_of_nonneg_right (Nat.floor_le (by positivity)) hNPos.le
   · convert hg (a, a') using 4
     simp [CMFieldProperties2.split]
 

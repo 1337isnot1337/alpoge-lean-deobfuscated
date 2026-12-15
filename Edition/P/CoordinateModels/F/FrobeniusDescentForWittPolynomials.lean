@@ -70,17 +70,17 @@ theorem descend_of_top_coord_absent [CharP K p] [Infinite K] {y : CoordIndex dep
     {Q : CoordPolynomial K dep} {γ : ℝ} (hQ : Q ≠ 0) (hγ : Q ∈ exactWeight p dep K 1 γ) (hs : Q ∈ supported K {u : CoordIndex dep | u ≠ y}) :
     ∃ (Q' : CoordPolynomial K (Function.update dep y.1.1 y.1.2)) (γ' : ℝ), Q' ≠ 0 ∧ Q' ∈ exactWeight p _ K 1 γ' ∧ γ' ≤ γ ∧
       frobeniusDepthLift p dep _ K Q' ∈ derivativeIdeal p 1 Q := by
-  obtain ⟨R, γ', hR, hRadiusBound, hγ', hDiscNeZero2, hRs, hRBound⟩ := PolynomialElimination.exists_block_pderiv_zero_elimination hy hQ hγ hs
+  obtain ⟨R, γ', hR, hRAux, hγ', hGammaBound, hRs, hElimResult⟩ := PolynomialElimination.exists_block_pderiv_zero_elimination hy hQ hγ hs
   have hle : ∀ l, Function.update dep y.1.1 y.1.2 l ≤ dep l := fun l => by
     by_cases hl : l = y.1.1
     · rw [hl, Function.update_self]; omega
     · rw [Function.update_of_ne hl]
-  obtain ⟨Q', hQ', hQR⟩ := PolynomialElimination.exists_preimage_exactWeight (frobenius_depth_lift_X hle) hRadiusBound
+  obtain ⟨Q', hQ', hQR⟩ := PolynomialElimination.exists_preimage_exactWeight (frobenius_depth_lift_X hle) hRAux
     (fun b hb w hw => by
-      have hWeightAux4 := w.2
+      have hwProperty := w.2
       by_cases hl : w.1.1 = y.1.1
       · rw [hl, Function.update_self] at hw
-        rw [hl] at hWeightAux4
+        rw [hl] at hwProperty
         obtain rfl : w = y := Subtype.ext (Prod.ext hl (by omega))
         exact PolynomialElimination.mem_supported_ne_iff.1 hRs b hb
       · rw [Function.update_of_ne hl] at hw
@@ -88,10 +88,10 @@ theorem descend_of_top_coord_absent [CharP K p] [Infinite K] {y : CoordIndex dep
     (fun b hb w => by
       by_cases hl : w.1.1 = y.1.1
       · rw [hl, Function.update_self, ← hy, Nat.add_sub_cancel_left, pow_one]
-        exact PolynomialElimination.dvd_exponent_of_pderiv_eq_zero (hRBound w hl) hb
+        exact PolynomialElimination.dvd_exponent_of_pderiv_eq_zero (hElimResult w hl) hb
       · rw [Function.update_of_ne hl, Nat.sub_self, pow_zero]
         exact one_dvd _)
-  refine ⟨Q', γ', ?_, hQ', hγ', hQR ▸ hDiscNeZero2⟩
+  refine ⟨Q', γ', ?_, hQ', hγ', hQR ▸ hGammaBound⟩
   rintro rfl
   exact hR (by rw [← hQR, map_zero])
 
@@ -107,12 +107,12 @@ private theorem exists_homogeneous_lift_depth_one (h1 : ∀ l, dep l = 1) {Q : C
   have hHNeZero : h ≠ 0 := by
     rintro rfl
     exact hQ (by rw [← hh, map_zero])
-  have hdeg : ∀ a ∈ h.support, (Finsupp.weight (1 : ι → ℕ) a : ℝ) = γ := fun a ha => by
+  have hSupportWeightEq : ∀ a ∈ h.support, (Finsupp.weight (1 : ι → ℕ) a : ℝ) = γ := fun a ha => by
     rw [← PolynomialElimination.indexWeight_up_base (p := p) h0]
     exact mem_exactWeight_iff.1 hγ _ (hs a ha)
   obtain ⟨a, ha⟩ := support_nonempty.2 hHNeZero
-  refine ⟨h, Finsupp.weight (1 : ι → ℕ) a, hHNeZero, fun b hb => ?_, hdeg a ha, hh⟩
-  exact_mod_cast (hdeg b (mem_support_iff.2 hb)).trans (hdeg a ha).symm
+  refine ⟨h, Finsupp.weight (1 : ι → ℕ) a, hHNeZero, fun b hb => ?_, hSupportWeightEq a ha, hh⟩
+  exact_mod_cast (hSupportWeightEq b (mem_support_iff.2 hb)).trans (hSupportWeightEq a ha).symm
 
 private theorem descend_one_depth_step [CharP K p] [Infinite K] {l : ι} (hl : 2 ≤ dep l) {Q : CoordPolynomial K dep} {γ : ℝ} {N₁ : ℕ}
     (hQ : Q ≠ 0) (hγ : Q ∈ exactWeight p dep K 1 γ) (hN : γ ≤ N₁) (hp : N₁ < p) :
@@ -121,14 +121,14 @@ private theorem descend_one_depth_step [CharP K p] [Infinite K] {l : ι} (hl : 2
   let y : CoordIndex dep := ⟨(l, dep l - 1), by dsimp only; omega⟩
   have hy : y.1.2 + 1 = dep y.1.1 := by dsimp only [y]; omega
   have hy0 : y.1.2 ≠ 0 := by dsimp only [y]; omega
-  obtain ⟨Q₁, γ₁, hQ₁, hGammaOneEq, hle₁, hDBound, hs₁⟩ := exists_eliminant_top_coord hy hy0 hQ hγ (hN.trans_lt (Nat.cast_lt.2 hp))
-  obtain ⟨Q', γ', hQ', hγ', hle', hD'⟩ := descend_of_top_coord_absent hy hy0 hQ₁ hGammaOneEq hs₁
+  obtain ⟨Q₁, γ₁, hQ₁, hGammaSpec, hle₁, hElimAux, hs₁⟩ := exists_eliminant_top_coord hy hy0 hQ hγ (hN.trans_lt (Nat.cast_lt.2 hp))
+  obtain ⟨Q', γ', hQ', hγ', hle', hD'⟩ := descend_of_top_coord_absent hy hy0 hQ₁ hGammaSpec hs₁
   refine ⟨Q', γ', hQ', hγ', ?_, ?_⟩
   · have h0 := PolynomialElimination.weight_nonneg_of_ne_zero hQ hγ
     push_cast
     nlinarith
   · rw [← one_add_one_eq_two]
-    exact derivative_ideal_le_of_mem hDBound hD'
+    exact derivative_ideal_le_of_mem hElimAux hD'
 
 theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : ℕ) [Fact p.Prime], κ < p →
     ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
@@ -150,13 +150,13 @@ theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : 
     · obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
       exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hUpper8.trans_le hN)), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
-    have hLogTwo3 : 2 ≤ dep l := by have := h0 l; omega
-    obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := descend_one_depth_step hLogTwo3 hQ hγ hN ((le_max_left _ _).trans_lt hp)
-    obtain ⟨hle, hAtZero, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hLogTwo3 hS
-    obtain ⟨h, δ, hh, hδ, hDeltaLeKappa, hb⟩ := hκ p ((le_max_right _ _).trans_lt hp) K ι _ Q' γ' hAtZero hS' hQ' hγ' hN'
-    refine ⟨h, δ, hh, hδ, le_max_of_le_right hDeltaLeKappa, ?_⟩
+    have hTwoLeDepth : 2 ≤ dep l := by have := h0 l; omega
+    obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := descend_one_depth_step hTwoLeDepth hQ hγ hN ((le_max_left _ _).trans_lt hp)
+    obtain ⟨hle, hDepthBound, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hTwoLeDepth hS
+    obtain ⟨h, δ, hh, hδ, hElimBound, hb⟩ := hκ p ((le_max_right _ _).trans_lt hp) K ι _ Q' γ' hDepthBound hS' hQ' hγ' hN'
+    refine ⟨h, δ, hh, hδ, le_max_of_le_right hElimBound, ?_⟩
     have h2 : (2 * (S + 1 : ℕ) : ℝ) = 2 + 2 * S := by push_cast; ring
-    rw [← depth_lift_frobenius_lift hle hAtZero h, h2]
+    rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)
 
 theorem mem_span_derivative_products {c γ δ : ℝ} {Q R : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K 1 γ) (hR : R ∈ exactWeight p dep K 1 δ)

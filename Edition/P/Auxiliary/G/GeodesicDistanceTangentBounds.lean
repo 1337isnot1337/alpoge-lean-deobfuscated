@@ -72,13 +72,13 @@ theorem geodesic_deriv_endpoint_bounds (a b q : P) {r k : ℝ} (hr : r ∈ Set.I
   norm_num at h
   constructor <;> linarith [h.1, h.2]
 
-theorem exists_stieltjes_of_convex {a b q : P} {r : ℝ} (hab : 0 < G.d a b)
+theorem exists_has_deriv_at_neg_mul_dist {a b q : P} {r : ℝ} (hab : 0 < G.d a b)
     (hd : DifferentiableAt ℝ (fun s => G.d q (G.interp a b s)) r) :
     ∃ k, HasDerivAt (fun s => G.d q (G.interp a b s)) (-k * G.d a b) r :=
   ⟨-(deriv (fun s => G.d q (G.interp a b s)) r / G.d a b), by
     rw [neg_neg, div_mul_cancel₀ _ hab.ne']; exact hd.hasDerivAt⟩
 
-theorem exists_scaled_projection {k : ℝ} (hk : |k| < 1) : ∃ θ ∈ Set.Ioo 0 Real.pi, Real.cos θ = k := by
+theorem exists_cos_eq_of_abs_lt_one {k : ℝ} (hk : |k| < 1) : ∃ θ ∈ Set.Ioo 0 Real.pi, Real.cos θ = k := by
   obtain ⟨h1, h2⟩ := abs_lt.1 hk
   refine ⟨Real.arccos k, ⟨Real.arccos_pos.2 h2, ?_⟩, Real.cos_arccos h1.le h2.le⟩
   exact (Real.arccos_le_pi k).lt_of_ne fun h => h1.not_ge (Real.arccos_eq_pi.1 h)

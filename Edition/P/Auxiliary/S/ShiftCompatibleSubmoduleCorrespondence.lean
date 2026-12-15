@@ -37,7 +37,7 @@ theorem joinShiftedUnit_map (φ : ℝ) (t : Matrix κ ι ℤ) (S : T.Sub ι) :
 theorem join_shifted_unit_blockSum (φ : ℝ) (S : T.Sub ι) (B : T.Sub κ) : T.joinShiftedUnit φ (S.blockSum B) = (T.joinShiftedUnit φ S).blockSum (T.joinShiftedUnit φ B) := by
   rw [joinShiftedUnit, joinShiftedUnit, joinShiftedUnit, SubmoduleModel.Sub.prod_sup, SubmoduleModel.Sub.pow_sum_eq_block_sum, shift_blockSum φ base_pow_mem_closed base_pow_mem_closed]
 
-theorem join_shifted_unit_shift (φ t : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
+theorem joinShiftedUnit_tensorPow (φ t : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
 
 theorem limit_eval_mem_lattice (hU : ∀ a, U a ∈ T.L Unit) {e : ℕ → BlockExpr ℤ A ι}
     (h : Tendsto (fun n => (e n).eval U) atTop (𝓝 S)) : S ∈ T.L ι :=
@@ -101,40 +101,40 @@ theorem join_shifted_unit_pair_mem (φ : ℝ) (h : (S, S') ∈ evalGraphClosure 
 end ShiftCompatibleCorrespondence
 
 variable (U V) in
-structure CorrespondingSubmodules (S S' : T.Sub ι) : Prop where
+structure Corresponds2 (S S' : T.Sub ι) : Prop where
   left : S ∈ T.C ι
   right : S' ∈ T.C ι
   joinShiftedUnit : ∀ φ, (T.joinShiftedUnit φ S, T.joinShiftedUnit φ S') ∈ evalGraphClosure (M := T.toStrictMeasuredSystem) U V ι
 
-namespace CorrespondingSubmodules
+namespace Corresponds2
 
-theorem refl2 (gen : T.toMeasuredLattice.GeneralPosition2 U) (hS : S ∈ T.C ι) : CorrespondingSubmodules U U S S :=
+theorem refl2 (gen : T.toMeasuredLattice.GeneralPosition2 U) (hS : S ∈ T.C ι) : Corresponds2 U U S S :=
   ⟨hS, hS, fun φ => mem_generated_closure gen (joinShiftedUnit_mem_lattice φ hS)⟩
 
-theorem sup2 (h : CorrespondingSubmodules U V S S') (h' : CorrespondingSubmodules U V X X') : CorrespondingSubmodules U V (S ⊔ X) (S' ⊔ X') :=
+theorem sup2 (h : Corresponds2 U V S S') (h' : Corresponds2 U V X X') : Corresponds2 U V (S ⊔ X) (S' ⊔ X') :=
   ⟨(T.C ι).sup_mem h.left h'.left, (T.C ι).sup_mem h.right h'.right, fun φ => by
     rw [join_shifted_unit_sup, join_shifted_unit_sup]
     exact sup_mem_graphClosure (h.joinShiftedUnit φ) (h'.joinShiftedUnit φ)⟩
 
-theorem blockSum (h : CorrespondingSubmodules U V S S') (h' : CorrespondingSubmodules U V B B') : CorrespondingSubmodules U V (S.blockSum B) (S'.blockSum B') :=
+theorem blockSum (h : Corresponds2 U V S S') (h' : Corresponds2 U V B B') : Corresponds2 U V (S.blockSum B) (S'.blockSum B') :=
   ⟨T.sumMem _ h.left _ h'.left, T.sumMem _ h.right _ h'.right, fun φ => by
     rw [join_shifted_unit_blockSum, join_shifted_unit_blockSum]
     exact blockSum_mem_graphClosure (h.joinShiftedUnit φ) (h'.joinShiftedUnit φ)⟩
-end CorrespondingSubmodules
+end Corresponds2
 
 namespace ShiftCompatibleCorrespondence
 variable (c : ShiftCompatibleCorrespondence U V)
 include c
 
 theorem of_pair_mem (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : (S, S') ∈ evalGraphClosure (M := T.toStrictMeasuredSystem) U V ι) :
-    CorrespondingSubmodules U V S S' := ⟨hS, hS', fun φ => c.join_shifted_unit_pair_mem φ h⟩
+    Corresponds2 U V S S' := ⟨hS, hS', fun φ => c.join_shifted_unit_pair_mem φ h⟩
 
-theorem generators_correspond (a : A) : CorrespondingSubmodules U V (U a) (V a) :=
+theorem generators_correspond (a : A) : Corresponds2 U V (U a) (V a) :=
   c.of_pair_mem (T.baseLe _ (c.gen.1 a)) (T.baseLe _ (c.mem a)) (eval_pair_mem_graphClosure (.gen a))
 
-theorem corresponding_base_pow : CorrespondingSubmodules U V (T.o.pow ι) (T.o.pow ι) := c.of_pair_mem base_pow_mem_closed base_pow_mem_closed c.base_pow_pair_mem
+theorem corresponding_base_pow : Corresponds2 U V (T.o.pow ι) (T.o.pow ι) := c.of_pair_mem base_pow_mem_closed base_pow_mem_closed c.base_pow_pair_mem
 
-theorem exists_corresponding (hS : S ∈ T.C ι) : ∃ S', CorrespondingSubmodules U V S S' := by
+theorem exists_corresponding (hS : S ∈ T.C ι) : ∃ S', Corresponds2 U V S S' := by
   choose W mem hW using fun n : ℕ => c.exists_snd_of_mem_generated (joinShiftedUnit_mem_lattice n hS)
   obtain ⟨S', hS', e⟩ := T.limit W mem fun n => by
     have h := c.join_shifted_unit_pair_mem n (hW (n + 1))
@@ -144,46 +144,46 @@ theorem exists_corresponding (hS : S ∈ T.C ι) : ∃ S', CorrespondingSubmodul
   have h := c.join_shifted_unit_pair_mem φ (hW ⌈φ⌉₊)
   rwa [← e, ← joinShiftedUnit, joinShiftedUnit_absorb (Nat.le_ceil φ), joinShiftedUnit_absorb (Nat.le_ceil φ)] at h
 
-theorem rel_eq_of_mem_graphClosure (h : CorrespondingSubmodules U V S S') (h' : CorrespondingSubmodules U V X X') : T.rel S' X' = T.rel S X :=
+theorem rel_eq_of_mem_graphClosure (h : Corresponds2 U V S S') (h' : Corresponds2 U V X X') : T.rel S' X' = T.rel S X :=
   tendsto_nhds_unique (tendsto_rel_joinShiftedUnit h.right h'.right)
     ((tendsto_rel_joinShiftedUnit h.left h'.left).congr fun φ => (c.isom.rel_eq_of_mem_graphClosure (h.joinShiftedUnit φ) (h'.joinShiftedUnit φ)).symm)
 
-theorem app_le_app_iff (h : CorrespondingSubmodules U V S S') (h' : CorrespondingSubmodules U V X X') : S' ≤ X' ↔ S ≤ X :=
+theorem app_le_app_iff (h : Corresponds2 U V S S') (h' : Corresponds2 U V X X') : S' ≤ X' ↔ S ≤ X :=
   ⟨fun le => T.strict (c.rel_eq_of_mem_graphClosure h h' ▸ T.rel_eq_zero_of_le le), fun le => T.strict (c.rel_eq_of_mem_graphClosure h h' ▸ T.rel_eq_zero_of_le le)⟩
 
-theorem unique2 (h : CorrespondingSubmodules U V S S') (h' : CorrespondingSubmodules U V S X') : S' = X' :=
+theorem unique2 (h : Corresponds2 U V S S') (h' : Corresponds2 U V S X') : S' = X' :=
   le_antisymm ((c.app_le_app_iff h h').2 le_rfl) ((c.app_le_app_iff h' h).2 le_rfl)
 
-theorem corresponding_map (t : Matrix κ ι ℤ) (h : CorrespondingSubmodules U V S S') : CorrespondingSubmodules U V (S.map t) (S'.map t) :=
+theorem corresponding_map (t : Matrix κ ι ℤ) (h : Corresponds2 U V S S') : Corresponds2 U V (S.map t) (S'.map t) :=
   ⟨T.mapMem t _ h.left, T.mapMem t _ h.right, fun φ => by
     rw [joinShiftedUnit_map, joinShiftedUnit_map]
     exact map_sup_mem_graphClosure t (h.joinShiftedUnit φ) (c.shift_pair_mem φ c.base_pow_pair_mem)⟩
 
-theorem corresponding_shift (t : ℝ) (h : CorrespondingSubmodules U V S S') : CorrespondingSubmodules U V (T.scale2 t S) (T.scale2 t S') :=
+theorem corresponding_shift (t : ℝ) (h : Corresponds2 U V S S') : Corresponds2 U V (T.scale2 t S) (T.scale2 t S') :=
   ⟨T.tensorPow_mem t _ h.left, T.tensorPow_mem t _ h.right, fun φ => by
-    rw [join_shifted_unit_shift φ t h.left, join_shifted_unit_shift φ t h.right]
+    rw [joinShiftedUnit_tensorPow φ t h.left, joinShiftedUnit_tensorPow φ t h.right]
     exact c.shift_pair_mem t (h.joinShiftedUnit _)⟩
 
-theorem comp_reindex {f : A → A} {S'' : T.Sub ι} (h : CorrespondingSubmodules U (U ∘ f) S S') (h' : CorrespondingSubmodules U V S' S'') :
-    CorrespondingSubmodules U (V ∘ f) S S'' := ⟨h.left, h'.right, fun φ => c.isom.graphClosure_comp_reindex (h.joinShiftedUnit φ) (h'.joinShiftedUnit φ)⟩
+theorem comp_reindex {f : A → A} {S'' : T.Sub ι} (h : Corresponds2 U (U ∘ f) S S') (h' : Corresponds2 U V S' S'') :
+    Corresponds2 U (V ∘ f) S S'' := ⟨h.left, h'.right, fun φ => c.isom.graphClosure_comp_reindex (h.joinShiftedUnit φ) (h'.joinShiftedUnit φ)⟩
 
-theorem corresponding_inf_comap (jet_block_map_eq_top : ∀ Y' ∈ T.C ι, ∃ Y, CorrespondingSubmodules U V Y Y') (t : Matrix κ ι ℤ) (h : CorrespondingSubmodules U V S S')
-    (h' : CorrespondingSubmodules U V B B') : CorrespondingSubmodules U V (S ⊓ B.comap2 t) (S' ⊓ B'.comap2 t) := by
-  have key : ∀ {Y Y' : T.Sub ι}, CorrespondingSubmodules U V Y Y' → (Y' ≤ S' ⊓ B'.comap2 t ↔ Y ≤ S ⊓ B.comap2 t) := fun hY => by
+theorem corresponding_inf_comap (jet_block_map_eq_top : ∀ Y' ∈ T.C ι, ∃ Y, Corresponds2 U V Y Y') (t : Matrix κ ι ℤ) (h : Corresponds2 U V S S')
+    (h' : Corresponds2 U V B B') : Corresponds2 U V (S ⊓ B.comap2 t) (S' ⊓ B'.comap2 t) := by
+  have key : ∀ {Y Y' : T.Sub ι}, Corresponds2 U V Y Y' → (Y' ≤ S' ⊓ B'.comap2 t ↔ Y ≤ S ⊓ B.comap2 t) := fun hY => by
     rw [le_inf_iff, le_inf_iff, ← SubmoduleModel.Sub.map_le_iff_le_comap2, ← SubmoduleModel.Sub.map_le_iff_le_comap2, c.app_le_app_iff hY h,
       c.app_le_app_iff (c.corresponding_map t hY) h']
   obtain ⟨Y, hY⟩ := jet_block_map_eq_top _ (T.inf_comap t _ h.right _ h'.right)
-  obtain ⟨Z', hDataZ⟩ := c.exists_corresponding (T.inf_comap t _ h.left _ h'.left)
-  rwa [← le_antisymm ((key hY).1 le_rfl) ((c.app_le_app_iff hDataZ hY).1 ((key hDataZ).2 le_rfl))]
+  obtain ⟨Z', hZPrimeSpec⟩ := c.exists_corresponding (T.inf_comap t _ h.left _ h'.left)
+  rwa [← le_antisymm ((key hY).1 le_rfl) ((c.app_le_app_iff hZPrimeSpec hY).1 ((key hZPrimeSpec).2 le_rfl))]
 
 open Classical in
 def map_mem2 (S : T.Sub ι) : T.Sub ι := if h : S ∈ T.C ι then (c.exists_corresponding h).choose else S
 
-theorem corresponding_image (hS : S ∈ T.C ι) : CorrespondingSubmodules U V S (c.map_mem2 S) := by
+theorem corresponding_image (hS : S ∈ T.C ι) : Corresponds2 U V S (c.map_mem2 S) := by
   rw [map_mem2, dite_eq_left hS]
   exact (c.exists_corresponding hS).choose_spec
 
-theorem image_eq2 (h : CorrespondingSubmodules U V S S') : c.map_mem2 S = S' := c.unique2 (c.corresponding_image h.left) h
+theorem image_eq2 (h : Corresponds2 U V S S') : c.map_mem2 S = S' := c.unique2 (c.corresponding_image h.left) h
 end ShiftCompatibleCorrespondence
 
 end AuxiliaryTheory.ShiftedCorrespondence

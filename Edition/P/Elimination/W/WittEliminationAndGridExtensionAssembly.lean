@@ -27,7 +27,7 @@ def DerivativePreservesSupport : Prop :=
 def ComplementDerivativeShear : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r n : ℕ) (S : Set (CoordIndex (constantDepth r n))), IsLevelDownwardClosed S →
     ∃ τ : CoordPolynomial K (constantDepth r n) →ₐ[K] MvPolynomial {v // v ∉ S} (CoordPolynomial K (constantDepth r n)),
-      IsEvenOddShear (fun v => p ^ v.1.2) (Function.Embedding.subtype (· ∉ S)) τ ∧
+      WeightedTriangularSubstitution (fun v => p ^ v.1.2) (Function.Embedding.subtype (· ∉ S)) τ ∧
       ∀ Q β, (τ Q).coeff β = D p K (β.mapDomain Subtype.val) Q
 
 def BoundedSupportedIdealPower : Prop :=
@@ -77,12 +77,12 @@ def BaseUnivariateGridVanishing : Prop :=
     0 ≤ θ → R ∈ supported K {v | v.1.2 = 0} → R ∈ weightAtMost p _ K 1 (B * θ) →
     (∀ ω : Fin 1 → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B) → R ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 θ) → R = 0
 
-def retargetCoord {d n : ℕ} (l : Fin d) (v : CoordIndex (constantDepth 1 n)) : CoordIndex (constantDepth d n) := ⟨(l, v.1.2), v.2⟩
+def embedWittCoord {d n : ℕ} (l : Fin d) (v : CoordIndex (constantDepth 1 n)) : CoordIndex (constantDepth d n) := ⟨(l, v.1.2), v.2⟩
 
 def TranslationCompatibleCoeffSlice : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d n : ℕ) (l : Fin d) (b : WittMultiIndex (constantDepth d n)),
     (∀ v ∈ b.support, v.1.1 ≠ l) → ∃ c : CoordPolynomial K (constantDepth d n) →ₗ[K] CoordPolynomial K (constantDepth 1 n),
-      (∀ Q I, (c Q).coeff I = Q.coeff (b + Finsupp.mapDomain (retargetCoord l) I)) ∧
+      (∀ Q I, (c Q).coeff I = Q.coeff (b + Finsupp.mapDomain (embedWittCoord l) I)) ∧
       ∀ (Q : CoordPolynomial K (constantDepth d n)) (z : ℤ), c (translateWitt _ K (integerWittPoint p K (Pi.single l z)) Q) = translateWitt _ K (integerWittPoint p K fun _ => z) (c Q)
 
 def AlgebraicallyClosedElimination : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p], WittEliminationOver p K
@@ -98,7 +98,7 @@ def GridExtensionOfVanishing : Prop := (∀ d, GridVanishing d) → GridExtensio
 def ClosedEliminationOfBasePower : Prop := BaseSupportedEliminationPower → SupportedIdealPowerReduction → BaseHomogeneousLiftExtraction → AlgebraicallyClosedElimination
 def EliminationOfClosedFields : Prop := AlgebraicallyClosedElimination → Elimination
 
-theorem assembleGridAndElimination (dep : PolynomialTranscendenceBound) (left_combined_of_linear_input : ProjectionPreservingNormalization) (rem : UniqueBoxRemainder) (wt : WeightedBoxRemainder)
+theorem elimination_of_auxiliary_bounds (dep : PolynomialTranscendenceBound) (left_combined_of_linear_input : ProjectionPreservingNormalization) (rem : UniqueBoxRemainder) (wt : WeightedBoxRemainder)
     (dvd : SupportedDivisor) (two : TwoPolynomialElimination) (mon : NormalizationToElimination) (det : RemaindersToWeightedElimination) (red : NormalizationToIdealReduction)
     (hTransfer5 : IdealReductionToWeightBound) (shiftDerivation : DerivativePreservesSupport) (mul3 : ComplementDerivativeShear) (pow : SupportedPowerOfShear) (hSum4 : IdealPowerDerivativeBound)
     (ext : ProductWeightExtrema) (hAuxiliary3 : FactorBoundOfProductExtrema) (hExistsDirection : IrreducibleBaseDerivativeNonzero) (hDerivation : CoordinateRemovalCriterion) (hPrimeCase : BasePowerOfCoordinateRemoval)

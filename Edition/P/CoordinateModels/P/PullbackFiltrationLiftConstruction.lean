@@ -20,14 +20,14 @@ def weightedColumnBlocks {t : WittMultiIndex dep →₀ E} (ht : IsWittRepresent
   G S := (gradedPiece p K t S).comap f.toLinearMap
   mono h := Submodule.comap_mono (Submodule.span_mono fun _ ⟨I, hI, e⟩ => ⟨I, h _ hI, e⟩)
   one h := Submodule.subset_span ⟨0, by rwa [slot_degree_zero], by simp [ht.zero]⟩
-  mul h x y hx hy := by simpa using ht.mul_mem_endomorphisms h hx hy
+  mul h x y hx hy := by simpa using ht.mul_mem2 h hx hy
 
 theorem mem_pullbackFiltration_iff {t : WittMultiIndex dep →₀ E} (ht : IsWittRepresentation p K t) {f : A →ₐ[K] E} {S : (ι → ℕ) → Prop} {x : A} :
     x ∈ (weightedColumnBlocks ht f).G S ↔ f x ∈ gradedPiece p K t S := Iff.rfl
 
 variable [CharP K p] {D : ℕ} {t : WittMultiIndex (slotLengths dep) →₀ E} {f : A →ₐ[K] E}
 
-theorem exists_representative_of_blocks (hc : IsWittCharacterSequence p c) (ht : IsWittRepresentation p K t)
+theorem exists_val_eq_prod_wittCharacterSeries (hc : IsWittCharacterSequence p c) (ht : IsWittRepresentation p K t)
     (hEstimate : ∀ I (β : CoordIndex dep), p ^ (D + β.1.2 + 1) ≤ slotDegree p I β → t I = 0) (hf : Function.Injective f)
     {T : CoordPolynomial A (slotLengths dep)} (hT : IsWittExponential p T) (hcoeff : ∀ I, f (T.coeff I) = t I)
     (hVal2 : ∀ y : CoordinateFamily p (CoordIndex dep) K, f (ev A (slotLengths dep) (CoordinateFamily.map (algebraMap K A) y) T) = val t y) :
@@ -49,7 +49,7 @@ theorem exists_representative_of_blocks (hc : IsWittCharacterSequence p c) (ht :
   · rw [← hVal2, CoordinateFamily.map_integer_family, h3, map_prod (ev A _ _)]
     refine congrArg f (Finset.prod_congr rfl fun β _ => ?_)
     rw [map_prod]
-    exact Finset.prod_congr rfl fun i _ => ev_integer_branchSelector (p_eq_zero_of_disjoint_support K) z β i _
+    exact Finset.prod_congr rfl fun i _ => ev_integer_branchSelector (natCast_eq_zero_of_charP K) z β i _
 
 omit [CharP K p] in
 theorem map_mem_iSup_shiftedSpan {ht : IsWittRepresentation p K t} {S : WittMultiIndex dep → Prop} {x : A}

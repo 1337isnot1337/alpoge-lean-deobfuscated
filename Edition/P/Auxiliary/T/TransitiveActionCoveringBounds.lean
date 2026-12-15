@@ -138,7 +138,7 @@ theorem exists_translates_missed_card_le [Nonempty I] {A : Finset I} (hA : 2 * #
       _ ≤ _ := hg
 
 variable (G) in
-theorem exists_embedInterval_eq [Nonempty I] {A : Finset I} (hA : 2 * #Aᶜ ≤ Fintype.card I) {R : ℕ}
+theorem exists_finite_cover [Nonempty I] {A : Finset I} (hA : 2 * #Aᶜ ≤ Fintype.card I) {R : ℕ}
     (hR : Fintype.card I < 2 ^ R) : ∃ (g : Fin R → G) (κ : I → Fin R), ∀ i, g (κ i) • i ∈ A := by
   obtain ⟨g, hg⟩ := exists_translates_missed_card_le G hA R
   have none : #{i : I | ∀ k, g k • i ∉ A} = 0 := by

@@ -60,7 +60,7 @@ theorem isFiltration_of_val_bounds {L' J : Type*} [CompleteValuedLattice L'] [Fi
     (inc : ∀ a b, a ≤ b → val (s a) - val (s b) ≤ ∑ j, (val ((y j).step a) - val ((y j).step b)))
     (hi : ∀ a, val (s a) ≤ ∑ j, val ((y j).step a))
     (lo : ∀ a, mass2 L - val (s a) ≤ ∑ j, (mass2 L' - val ((y j).step a))) : IsFiltration s := by
-  have hWitness : Antitone fun a => val (s a) := fun a b h => val_mono (anti h)
+  have hValAntitone : Antitone fun a => val (s a) := fun a b h => val_mono (anti h)
   refine ⟨anti, fun a => ?_, ?_, ?_, ?_, ?_⟩
   · refine ValuedLattice.eq_of_le_of_val_le (le_iInf₂ fun b hb => anti (le_of_lt hb)) ?_
     have lim : Tendsto (fun b => val (s a) + ∑ j, (val ((y j).step b) - val ((y j).step a))) (𝓝[<] a)
@@ -83,12 +83,12 @@ theorem isFiltration_of_val_bounds {L' J : Type*} [CompleteValuedLattice L'] [Fi
       simpa using tendsto_finsetSum Finset.univ fun j _ => tendsto_val_step_atTop2 (y j)
     exact ge_of_tendsto' lim fun a => (val_mono (iInf_le s a)).trans (hi a)
   · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).valid3)
-      (measurable_id.mul hWitness.measurable).aestronglyMeasurable
+      (measurable_id.mul hValAntitone.measurable).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
     rw [← Finset.mul_sum, Real.norm_of_nonneg (mul_nonneg (le_of_lt ha) (val_nonneg _))]
     exact mul_le_mul_of_nonneg_left (hi a) (le_of_lt ha)
   · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).massEq).neg
-      (measurable_id.mul (measurable_const.sub hWitness.measurable)).aestronglyMeasurable
+      (measurable_id.mul (measurable_const.sub hValAntitone.measurable)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Pi.neg_apply, ← Finset.mul_sum,
       Real.norm_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_lt ha) (sub_nonneg.2 (val_le_total _)))]

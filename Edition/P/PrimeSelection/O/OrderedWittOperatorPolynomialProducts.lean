@@ -46,18 +46,18 @@ def reverseProduct (F : CoordIndex dep → OperatorPolynomial Z) : List (CoordIn
 theorem generator_eq_nu_add_remainder (β : CoordIndex dep) : Z.ϱ (MvPolynomial.X β) = Z.ν β + remainderOperator Z β := by
   rw [Z.generator β, remainderOperator, Finsupp.sum]
 
-theorem grid_weight_lt_of_collision {β : CoordIndex dep} {s : WittMultiIndex dep} (hs : s ∈ (Z.r β).support) {γ : CoordIndex dep}
+theorem level_lt_of_mem_remainder_support {β : CoordIndex dep} {s : WittMultiIndex dep} (hs : s ∈ (Z.r β).support) {γ : CoordIndex dep}
     (hγ : γ ∈ s.support) : β.1.2 < γ.1.2 :=
   ((Z.hChain3 β s hs).1 γ hγ).2
 
 theorem remainder_exponent_zero_of_level_le {β j : CoordIndex dep} (hj : j.1.2 ≤ β.1.2) {s : WittMultiIndex dep}
     (hs : s ∈ (Z.r β).support) : s j = 0 :=
-  Finsupp.notMem_support_iff.1 fun hjs => absurd hj (not_le.2 (grid_weight_lt_of_collision Z hs hjs))
+  Finsupp.notMem_support_iff.1 fun hjs => absurd hj (not_le.2 (level_lt_of_mem_remainder_support Z hs hjs))
 
 theorem nu_pow_shifts_grade (β : CoordIndex dep) (n : ℕ) : ConjugationLimitExt Z.G (Z.ν β ^ n) (Pi.single β n) := by
   have e : n • (Pi.single β 1 : CoordIndex dep → ℕ) = Pi.single β n := by
     ext γ; by_cases hγ : γ = β <;> simp [hγ]
-  simpa [e] using ConjugationLimitExt.pow Z.G (Z.move_agreeOn β) n
+  simpa [e] using ConjugationLimitExt.pow Z.G (Z.exists_uniform_gram_eq β) n
 
 theorem nu_pow_commute_slice {j k : CoordIndex dep} (hjk : j ≠ k) (n v : ℕ) :
     Commute (Z.ν k ^ n) (slice Z j v) :=
@@ -92,7 +92,7 @@ theorem corrected_factor_commute_generator {j k : CoordIndex dep} (hjk : j ≠ k
 
 theorem slice_mul_nu (β : CoordIndex dep) (v : ℕ) :
     slice Z β v * Z.ν β = Z.ν β * Z.G.prob {t | t β + 1 = v} := by
-  rw [slice, set_proj_mul_of_shift Z.G (Z.move_agreeOn β)]
+  rw [slice, set_proj_mul_of_shift Z.G (Z.exists_uniform_gram_eq β)]
   congr 2
   ext t; simp
 
@@ -239,7 +239,7 @@ variable [Fintype ι]
 def flattenFinEquiv (dep : ι → ℕ) : List (CoordIndex dep) :=
   (Finset.univ : Finset (CoordIndex dep)).toList.mergeSort fun a b => decide (a.1.2 ≤ b.1.2)
 
-def coeffPolynomial : OperatorPolynomial Z := reverseProduct Z (correctedFactor Z h) (flattenFinEquiv dep)
+def flattenedGradedOperator : OperatorPolynomial Z := reverseProduct Z (correctedFactor Z h) (flattenFinEquiv dep)
 
 omit [DecidableEq ι] in
 theorem level_order_perm_univ : (flattenFinEquiv dep).Perm (Finset.univ : Finset (CoordIndex dep)).toList :=
@@ -264,13 +264,13 @@ theorem level_order_pairwise : (flattenFinEquiv dep).Pairwise fun a b => a.1.2 �
 theorem level_order_to_finset : (flattenFinEquiv dep).toFinset = Finset.univ := by
   ext β; simp [mem_level_order]
 
-def tupleExpWeight (p : ℕ) (β : CoordIndex dep) : ι → ℝ := fun l => indicatorWeight2 {l} β.1.1 / (p : ℝ) ^ β.1.2
+def coordinateWeight3 (p : ℕ) (β : CoordIndex dep) : ι → ℝ := fun l => indicatorWeight2 {l} β.1.1 / (p : ℝ) ^ β.1.2
 
 omit [Fintype ι] in
 theorem remainder_support_avoids_insert {β : CoordIndex dep} {S : Finset (CoordIndex dep)} (hS : ∀ γ ∈ S, γ.1.2 ≤ β.1.2)
     {s : WittMultiIndex dep} (hs : s ∈ (Z.r β).support) : ∀ γ ∈ s.support, γ ∉ insert β S := by
   intro γ hγ hmem
-  have hlt := grid_weight_lt_of_collision Z hs hγ
+  have hlt := level_lt_of_mem_remainder_support Z hs hγ
   rcases Finset.mem_insert.1 hmem with rfl | hmem
   · exact lt_irrefl _ hlt
   · exact absurd (hS γ hmem) (not_le.2 hlt)
@@ -409,7 +409,7 @@ theorem reverse_product_difference_bound (F F₀ : CoordIndex dep → OperatorPo
 
 theorem corrected_product_weight_bound
     (hwt : ∀ β, ∀ s ∈ (Z.r β).support, wt β ≤ Finsupp.weight wt s) :
-    HasWeightLowerBound Z.G wt (remainingWeight wt ∅) (remainingWeight wt Finset.univ) (coeffPolynomial Z h) 0 := by
+    HasWeightLowerBound Z.G wt (remainingWeight wt ∅) (remainingWeight wt Finset.univ) (flattenedGradedOperator Z h) 0 := by
   have := reverse_product_weight_bound Z wt (correctedFactor Z h)
     (fun β _ hβ hS => corrected_factor_weight_bound Z h wt (hwt β) hβ hS) (flattenFinEquiv dep) ∅ level_order_nodup
     (by simp) level_order_pairwise (by simp)

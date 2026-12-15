@@ -47,7 +47,7 @@ theorem exists_jointly_surjective_system {u v : CoordSpace p} {φ ψ : CoordDual
   obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, v] ![φ, ψ] (by simp [Fin.forall_fin_two, hφ, hψ])
     (by simp [Fin.forall_fin_two, h₁, h₂, h₃, h₄])
   exact ⟨g, (hg 0).1, (hg 1).1, (hg 1).2⟩
-theorem exists_generator_of_independent_pair {j v : CoordSpace p} {ψ : CoordDual p} (hj : j ≠ 0) (hψ : IsAdmissibleForm p ψ) (h0 : ψ j = 0) (h : ψ v = 1) :
+theorem exists_gl_map_two_basis_and_dual {j v : CoordSpace p} {ψ : CoordDual p} (hj : j ≠ 0) (hψ : IsAdmissibleForm p ψ) (h0 : ψ j = 0) (h : ψ v = 1) :
     ∃ g : finitaryGL p, g.1 (e p 0) = j ∧ g.1 (e p 1) = v ∧ dualAction g (coordForm2 p 1) = ψ := by
   obtain ⟨φ, hφ, h₁⟩ := exists_homogeneous_chart_numerator hj
   have h₂ : (φ - φ v • ψ) j = 1 := by simp [h₁, h0]
@@ -63,7 +63,7 @@ theorem exists_finitaryGL_projective_pair {s t : OnePoint (ZMod p)} (h : s ≠ t
     (by simp [h₁]) (by simp [projectiveForm_vector_eq_zero_iff]) (by simp [projectiveForm_vector_eq_zero_iff]) (by simp [h₂])
   exact ⟨g, hg₀, hg₁⟩
 theorem embedVector_ne_zero (ι : ℕ ↪ ℕ) {v : CoordSpace p} (hWitness : v ≠ 0) : embedVector ι v ≠ 0 :=
-  fun h => hWitness (up_injective ι (h.trans (map_zero _).symm))
+  fun h => hWitness (map_injective2 ι (h.trans (map_zero _).symm))
 theorem ne_zero_of_form_ne_zero {v : CoordSpace p} {ψ : CoordDual p} (h : ψ v ≠ 0) : v ≠ 0 := fun h₀ => h (by rw [h₀, map_zero])
 theorem zero_notMem_range_succEmbedding : 0 ∉ Set.range succEmbedding := by
   rintro ⟨n, hn⟩
@@ -86,9 +86,9 @@ theorem action_reindexSucc_f_zero (g : finitaryGL p) : a.toFiltration3 (reindexH
   rw [G.actionEqLeft _ _ (e_ne_zero2 0), reindexHom_e_of_notMem_range succEmbedding g zero_notMem_range_succEmbedding]
 theorem action_reindexSucc_h_zero (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) (G.h 0) = G.h 0 :=
   (G.actionEq _ _ (admissible_coordForm 0)).trans (congrArg G.H (reindexHom_fix_coordForm_off_range succEmbedding g zero_notMem_range_succEmbedding))
-theorem isOpposite_f_h (i : ℕ) : Filtration2.IsOpposite (G.f i) (G.h i) := G.opposite_box_map_eq_zero (admissible_coordForm i) (by simp)
+theorem isOpposite_f_h (i : ℕ) : Filtration2.IsOpposite (G.f i) (G.h i) := G.filtration_compatible (admissible_coordForm i) (by simp)
 theorem isOpposite_F_H_succ {v : CoordSpace p} {ψ : CoordDual p} (hψ : IsAdmissibleForm p ψ) (h : ψ v ≠ 0) :
-    Filtration2.IsOpposite (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) := G.opposite_box_map_eq_zero (hψ.embedForm succEmbedding) (by rwa [embedForm_embedVector])
+    Filtration2.IsOpposite (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) := G.filtration_compatible (hψ.embedForm succEmbedding) (by rwa [embedForm_embedVector])
 theorem F_succ_inv_smul {v : CoordSpace p} {ψ : CoordDual p} (h : ψ v ≠ 0) : G.F (embedVector succEmbedding ((ψ v)⁻¹ • v)) = G.F (embedVector succEmbedding v) := by
   rw [_root_.map_smul, G.F_smul_weight _ _ (inv_ne_zero h)]
 theorem cancelsAt_self_f_of_ne {i j : ℕ} (h : i ≠ j) : G.cancelsAt i (G.f j) :=

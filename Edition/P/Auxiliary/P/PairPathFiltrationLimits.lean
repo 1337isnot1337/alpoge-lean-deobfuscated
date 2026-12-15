@@ -31,13 +31,13 @@ theorem pull_top_path (k : ℕ) : (topPath : PartitionPath CoordSlot).pull k = t
 
 theorem imported_chain_pull (hx : x.ImportedChain) (k : ℕ) : (x.pull k).ImportedChain := let ⟨_, h⟩ := hx.1; (pull_chain_and_adapted k hx h).1
 
-theorem comparable_self_of_adapted (h : x.Adapted2 I) : Comparable3 I x x :=
+theorem comparable_self2 (h : x.Adapted2 I) : Comparable3 I x x :=
   ⟨h, h, fun s t => (le_total s t).imp (fun le => sup_le_sup_right (h.mono le) _)
     fun le => sup_le_sup_right (h.mono le) _⟩
 
 theorem tendsto_norm_pull (hx : x.ImportedChain) : Tendsto (fun k => (x.pull k).norm) atTop (𝓝 x.norm) := by
   obtain ⟨I, h⟩ := hx.1
-  have lim := (tendsto_quantileInner_pull hx hx (comparable_self_of_adapted h)).sqrt
+  have lim := (tendsto_quantileInner_pull hx hx (comparable_self2 h)).sqrt
   simpa only [← h.norm_sq_eq_pairing, fun k => (pull_chain_and_adapted k hx h).2.norm_sq_eq_pairing.symm, Real.sqrt_sq (PartitionPath.norm_nonneg2 _)] using lim
 
 theorem abs_dim_column_span_sub_le {M : FiniteRankModel.{0} ℚ} {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ)
@@ -115,7 +115,7 @@ theorem column_span_dimension_move {ρ κ : Type} [Fintype ρ] [Fintype κ] (v :
     m.move v _ a (h k) (fun i => imported_chain_pull (hx i) k) (reindex2 k))
     (tendsto_column_span_dimension m v (fun i => pull_path_approximation m (hx i)) a)
 
-theorem tendsto_dim {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.ImportedChain} × ℝ) ι) :
+theorem tendsto_dim_of_limit {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.ImportedChain} × ℝ) ι) :
     Tendsto (fun k => FiniteRankModel.size2 (M := m.M) (w.eval (stepAt PartitionPath.ImportedChain fun x => m.F (x.pull k)))) atTop
       (𝓝 (FiniteRankModel.size2 (M := m.M) (w.eval (stepAt PartitionPath.ImportedChain (limitFiltration m))))) := by
   obtain ⟨l, hLimit⟩ := w.exists_list_dist_bound.{0}
@@ -150,14 +150,14 @@ theorem gaussian_step_intersections_limit : GaussianStepIntersections PartitionP
   congr 1
   refine eq_of_quadrant_and_weak_limit (l := atTop) (fun k => Filtration2.jointMeasure (m.F (x.pull k)) (m.F (x'.pull k)))
     (fun a b => ?_) fun f hf bound => ?_
-  · have word := tendsto_dim m ((LatticeExpr.gen (⟨x, hx⟩, a)).inf (.gen (⟨x', hx'⟩, b)))
+  · have word := tendsto_dim_of_limit m ((LatticeExpr.gen (⟨x, hx⟩, a)).inf (.gen (⟨x', hx'⟩, b)))
     simp only [LatticeExpr.eval, stepAt] at word
     simp only [Filtration2.jointMeasure_Ici_prod_Ici]
     exact word
   · have hLaw := tendsto_normalized_quantile_inner hx hx' hc
     simp only [law]
     exact tendsto_integral_gaussian_pair (tendsto_norm_pull hx) hLaw
-      ((tendsto_quantileInner_pull hx' hx' (comparable_self_of_adapted hc.2.1)).sub (hLaw.pow 2)).sqrt hf bound
+      ((tendsto_quantileInner_pull hx' hx' (comparable_self2 hc.2.1)).sub (hLaw.pow 2)).sqrt hf bound
 
 theorem limit_filtration_add_of_disjoint (I I' : Finset CoordSlot) (x x' : PartitionPath CoordSlot) (hx : x.ImportedChain) (hx' : x'.ImportedChain) (on : x.Adapted2 I)
     (hGenerated : x'.Adapted2 I') (hd : Disjoint I I') : limitFiltration m (x.add x') = limitFiltration m x ⊞₂ limitFiltration m x' := by
@@ -175,9 +175,9 @@ theorem disjoint_dimension_product_limit : DisjointDimensionProduct PartitionPat
   have step : ∀ k {A : Finset CoordSlot} (x : PartitionPath CoordSlot) (a : ℝ), x.ImportedChain → x.Adapted2 A →
       (m.F (x.pull k)).step a ∈ supportedSteps PartitionPath.ImportedChain m.F (CoordSlot.bitIndices k A) :=
     fun k _ x a hx hA => ⟨_, a, imported_chain_pull hx k, (pull_chain_and_adapted k hx hA).2, rfl⟩
-  have lim := tendsto_dim m v
+  have lim := tendsto_dim_of_limit m v
   rw [hVSpec m.M.toSubmoduleModel] at lim
-  refine tendsto_nhds_unique (lim.congr fun k => ?_) ((tendsto_dim m w).mul (tendsto_dim m w'))
+  refine tendsto_nhds_unique (lim.congr fun k => ?_) ((tendsto_dim_of_limit m w).mul (tendsto_dim_of_limit m w'))
   rw [hVSpec m.M.toSubmoduleModel]
   exact m.prod _ _ (disjoint_binary_index_sets k hd k) _ _ (on _ _ _ (step k)) (hGenerated _ _ _ (step k))
 

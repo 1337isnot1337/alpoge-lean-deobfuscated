@@ -17,7 +17,7 @@ set_option linter.unusedSectionVars false
 variable {V A : Type} {Ξ : V → Type} [Fintype V] [DecidableEq V] [Fintype A] [∀ v, Fintype (Ξ v)] {m : ℕ}
   (r : (V → Fin m) → A → ∀ v, Ξ v) (θ : (V → Fin m) → A → ℚ) (y : V → EuclideanPlane)
 
-private theorem grid_label_embedding (q : V → Fin m) (v : V) :
+private theorem position_eq_sum_succ_smul (q : V → Fin m) (v : V) :
     gridLabel y (gridEmbedding q v, v) = ∑ u, (((q u : ℕ) : ℝ) + 1) • y u := by
   have h (u : V) : (((q u : ℕ) : ℝ) + 1) • y u = ((gridEmbedding q v u : ℕ) : ℝ) • y u + if u = v then y u else 0 := by
     unfold gridEmbedding
@@ -48,11 +48,11 @@ private def kernel (x : ∀ s : GridBoundary V m, Ξ s.1.2) (w : ∀ s : (V → 
 private theorem grid_kernel_local : GradedValuationTheory.Loc (fun s : GridBoundary V m => gridLabel y s.1) (gridLabel y) (kernel r θ) := by
   classical
   unfold kernel
-  refine GradedValuationTheory.Loc.mul (GradedValuationTheory.Loc.abelianProd _ fun s _ => GradedValuationTheory.DependsOnLabel.compare_of_coordinate_dependence (p := gridLabel y s.1) fun x x' w w' hx hw => ?_)
-    (GradedValuationTheory.Loc.abelianProd _ fun q _ => GradedValuationTheory.DependsOnLabel.compare_of_coordinate_dependence (p := ∑ u, (((q u : ℕ) : ℝ) + 1) • y u) fun x x' w w' _ hw => ?_)
+  refine GradedValuationTheory.Loc.mul (GradedValuationTheory.Loc.abelianProd _ fun s _ => GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p := gridLabel y s.1) fun x x' w w' hx hw => ?_)
+    (GradedValuationTheory.Loc.abelianProd _ fun q _ => GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p := ∑ u, (((q u : ℕ) : ℝ) + 1) • y u) fun x x' w w' _ hw => ?_)
   · rw [hx s rfl, hw s.1 rfl]
   · refine sum_congr rfl fun a _ => congrArg _ (if_congr (forall_congr' fun v => ?_) rfl rfl)
-    rw [hw (gridEmbedding q v, v) (grid_label_embedding y q v)]
+    rw [hw (gridEmbedding q v, v) (position_eq_sum_succ_smul y q v)]
 
 private theorem eq_gridAssignment_iff (z : (V → Fin m) → A) (x : ∀ s : GridBoundary V m, Ξ s.1.2)
     (w : ∀ s : (V → Fin (m + 1)) × V, Ξ s.2) : (w = fun s : _ × V => gridAssignment r z x s.1 s.2) ↔

@@ -34,11 +34,11 @@ theorem matrixSteps_dim_of_preserving_hom (ψ : N.toSubmoduleModel.Hom N.toSubmo
     (α : ι → ℝ) : size2 (matrixSteps t (fun i => if c i then x' i else y' i ⊞₂ b) α) =
       size2 (matrixSteps t (fun i => if c i then x i else y i ⊞₂ b) α) := by
   have o' : Filtration2.IsOpposite a (mapFiltration ψ (hψ Unit) b) := by simpa only [ha] using (isOpposite_mapFiltration_iff ψ (hψ Unit)).2 o
-  have maskedPushforward : ∀ {z}, Filtration2.CancelsOnSteps a b z → Filtration2.CancelsOnSteps a (mapFiltration ψ (hψ Unit) b) (mapFiltration ψ (hψ Unit) z) := fun hz => by
+  have hCancelMap : ∀ {z}, Filtration2.CancelsOnSteps a b z → Filtration2.CancelsOnSteps a (mapFiltration ψ (hψ Unit) b) (mapFiltration ψ (hψ Unit) z) := fun hz => by
     simpa only [ha] using FiniteRankModel.mapFiltration_cancelsOnSteps_iff ψ (hψ Unit) o hz
   rw [← hψ κ (matrixSteps t (fun i => if c i then x i else y i ⊞₂ b) α), dim_matrixSteps_of_hom ψ (hψ Unit)]
   simp only [apply_ite (mapFiltration ψ (hψ Unit)), FiniteRankModel.isoTransfer_add, hx, hy, matrixSteps_ite_eq_sup]
-  exact dim_matrix_steps_of_common_opposites o o' x' y' (fun i => ⟨(k' i).1, hx i ▸ maskedPushforward (k i).1⟩) (fun i => ⟨(k' i).2, hy i ▸ maskedPushforward (k i).2⟩)
+  exact dim_matrix_steps_of_common_opposites o o' x' y' (fun i => ⟨(k' i).1, hx i ▸ hCancelMap (k i).1⟩) (fun i => ⟨(k' i).2, hy i ▸ hCancelMap (k i).2⟩)
     _ _ α α
 end MetricEstimates
 
@@ -87,7 +87,7 @@ theorem Tag.sub_move_eq_map {d₀ : ℕ} {g : finitaryGL p} (hg : (firstCoordsSu
   | .inr φ => by
     rw [Tag.move, Tag.sub2, Tag.sub2, map_inf _ g.1.injective, hg, LinearMap.ker_comp, map_equiv_eq_comap_symm]
 
-variable {G : LevelFunction W j} (T : EquivariantAsymptoticLimit (evenCoordinateAction W j) (hasOppositePairs G)) [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l)
+variable {G : LevelFunction W j} (T : EquivariantAsymptoticLimit (evenCoordinateAction W j) (truncatedSum G)) [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l)
   (hG : Good D η l j G)
 include h hG
 
@@ -115,15 +115,15 @@ theorem matrixDimInvariant_lifted_tags : MatrixDimInvariant (Sum.elim (fun d => 
   let g₀ : finitaryLinearGroup (ZMod p) := ⟨g.1, g.2⟩
   obtain ⟨d₀, ⟨in₁, in₂⟩, below⟩ := (((finitaryLinearGroup.eventually_supportedOn g₀).and (finitaryLinearGroup.eventually_supportedOn g₀⁻¹)).and
     (eventually_all.2 fun i => (Tag.eventually_importedBelow (a i)).and (Tag.eventually_importedBelow (Tag.move g (a i))))).exists
-  obtain ⟨transferMap, -, hFrob, lift⟩ := exists_surjective_group_reduction (p := p) (n := j)
+  obtain ⟨reduction, -, hFrob, lift⟩ := exists_surjective_group_reduction (p := p) (n := j)
   obtain ⟨g₁, e, hg₁⟩ := lift g₀ d₀ in₁
-  have hTransport2 : ∀ v, g.1 (reduceCoeffs v) = reduceCoeffs (g₁.1 v) := fun v => by rw [← hFrob, e]
+  have hReduceComm : ∀ v, g.1 (reduceCoeffs v) = reduceCoeffs (g₁.1 v) := fun v => by rw [← hFrob, e]
   have mapA : (firstCoordsSubmodule p d₀).map g.1.toLinearMap = firstCoordsSubmodule p d₀ := map_firstCoords_eq_of_supported in₁ in₂
-  have move := fun i => action_low_and_mapped_lift T h hG hg₁ hTransport2 (below i).1.scheme_sub_le_sum_pair (below i).2.scheme_sub_le_sum_pair (Tag.sub_move_eq_map mapA (a i))
+  have move := fun i => action_low_and_mapped_lift T h hG hg₁ hReduceComm (below i).1.scheme_sub_le_sum_pair (below i).2.scheme_sub_le_sum_pair (Tag.sub_move_eq_map mapA (a i))
   have left : ∀ τ : Tag p, (τ.move g).isLeft = τ.isLeft := by rintro (_ | _) <;> rfl
   simp only [fun i => tag_value_of_importedBelow T h hG (below i).1, fun i => tag_value_of_importedBelow T h hG (below i).2, left]
   exact matrixSteps_dim_of_preserving_hom (T.b.hom g₁) (T.b.size2 g₁) (opposite_mapped_full_correction T h hG d₀)
-    (action_low_and_mapped_lift T h hG hg₁ hTransport2 le_rfl le_rfl mapA.symm).2 (fun i => (move i).1) (fun i => (move i).2)
+    (action_low_and_mapped_lift T h hG hg₁ hReduceComm le_rfl le_rfl mapA.symm).2 (fun i => (move i).1) (fun i => (move i).2)
     (fun i => ⟨cancelsOnSteps_lowLift T h hG (below i).1.scheme_sub_le_sum_pair, cancelsOnSteps_mappedLift T h hG (below i).1.scheme_sub_le_sum_pair⟩)
     (fun i => ⟨cancelsOnSteps_lowLift T h hG (below i).2.scheme_sub_le_sum_pair, cancelsOnSteps_mappedLift T h hG (below i).2.scheme_sub_le_sum_pair⟩) _ t α
 
@@ -144,11 +144,11 @@ theorem lifted_filtration_profile : FiltrationProfile (fun d => lowLift T (span 
   have m₀ : e p 0 ∈ firstCoordsSubmodule p 2 := basis_mem_firstCoords (by omega)
   have m₁ : e p 1 ∈ firstCoordsSubmodule p 2 := basis_mem_firstCoords (by omega)
   have line : ∀ {v}, v ∈ firstCoordsSubmodule p 2 → span (ZMod p) {v} ≤ firstCoordsSubmodule p 2 := (span_singleton_le_iff_mem _ _).2
-  have hInfBot : ∀ {v : CoordSpace p}, coordForm2 p 0 v ≠ 0 → span (ZMod p) {v} ⊓ span (ZMod p) {e p 1} = ⊥ := fun {v} hWitness => by
+  have hSpanInf : ∀ {v : CoordSpace p}, coordForm2 p 0 v ≠ 0 → span (ZMod p) {v} ⊓ span (ZMod p) {e p 1} = ⊥ := fun {v} hWitness => by
     refine ((disjoint_span_singleton' (by rintro rfl; simp at hWitness)).2 fun hm => hWitness ?_).symm.eq_bot
     obtain ⟨c, rfl⟩ := mem_span_singleton.1 hm
     simp [coordForm2, e]
-  have hBaseVec := hInfBot (v := e p 0) (by simp [coordForm2, e])
+  have hBaseVec := hSpanInf (v := e p 0) (by simp [coordForm2, e])
   have sup : ∀ {φ : CoordDual p}, φ (e p 0) ≠ 0 →
       LinearMap.ker φ ⊓ firstCoordsSubmodule p 2 ⊔ LinearMap.ker (coordForm2 p 1) ⊓ firstCoordsSubmodule p 2 = firstCoordsSubmodule p 2 := fun hφ => by
     rw [sup_comm]
@@ -168,7 +168,7 @@ theorem lifted_filtration_profile : FiltrationProfile (fun d => lowLift T (span 
     exact gram_low_corrected_nonneg_of_le T h hG ((span_singleton_le_iff_mem _ _).2 ⟨by simp [coordForm2, e], m₀⟩) inf_le_right
   · rw [map_functional_eq_corrected_kernel T h hG e₀ s₀, map_functional_eq_corrected_kernel T h hG e₁ s₁]
     exact gram_corrected_eq_zero_of_sup T h hG inf_le_right inf_le_right hBaseSup
-  · rw [lowLift_box_of_disjoint T h hG (line (add_mem m₀ m₁)) (line m₁) (hInfBot (by simp [coordForm2, e])),
+  · rw [lowLift_box_of_disjoint T h hG (line (add_mem m₀ m₁)) (line m₁) (hSpanInf (by simp [coordForm2, e])),
       lowLift_box_of_disjoint T h hG (line m₀) (line m₁) hBaseVec, pair_eq_of_span_eq]
   · rw [map_functional_eq_corrected_kernel T h hG e₀ s₀, map_functional_eq_corrected_kernel T h hG e₁ s₁, map_functional_eq_corrected_kernel T h hG admissible_coordForm_zero_add_one (d₀ := 2) fun i hi => by
       rw [LinearMap.add_apply, s₀ i hi, s₁ i hi, add_zero], box_corrected_lifts_eq_sup_inf T h hG inf_le_right inf_le_right,

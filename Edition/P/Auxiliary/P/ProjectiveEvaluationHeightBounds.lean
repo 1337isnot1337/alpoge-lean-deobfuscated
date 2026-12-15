@@ -22,10 +22,10 @@ theorem eventually_error_le_mul_scale {n H m : ℕ} (hn : n ≤ 4 * m ^ 2) (hm :
     sizeLogCost n ≤ 12 * m ^ 2 * Real.log (2 * H * m) := by
   have hm' : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
   have hHReal : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
-  have hundred_le_lam : (2 * m : ℝ) ≤ 2 * H * m := by nlinarith
+  have hTwoMLe : (2 * m : ℝ) ≤ 2 * H * m := by nlinarith
   have log : Real.log (2 * (4 * m ^ 2 : ℕ)) ≤ 3 * Real.log (2 * H * m) := by
     rw [show (3 : ℝ) = (3 : ℕ) by norm_num, ← Real.log_pow]
-    refine Real.log_le_log (by positivity) (le_trans ?_ (pow_le_pow_left₀ (by positivity) hundred_le_lam 3))
+    refine Real.log_le_log (by positivity) (le_trans ?_ (pow_le_pow_left₀ (by positivity) hTwoMLe 3))
     rw [mul_pow]
     push_cast
     linarith [pow_le_pow_right₀ hm' (show 2 ≤ 3 by norm_num)]
@@ -43,15 +43,15 @@ theorem degree_factor_le_exp_log_sq {j R H : ℕ} (hj : j < 2 * R) (hH : 1 ≤ H
   have hHReal : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
   have hR : (0 : ℝ) ≤ R := Nat.cast_nonneg R
   have hj' : (j : ℝ) + 1 ≤ 2 * R := by exact_mod_cast hj
-  have exponent_le_vanishing_bound : ∀ n ≤ 4 * (R + 1) ^ 2, sizeLogCost n ≤ 12 * (R + 1) ^ 2 * Real.log (2 * H * (R + 1)) := fun n hn => by
+  have hTermBound : ∀ n ≤ 4 * (R + 1) ^ 2, sizeLogCost n ≤ 12 * (R + 1) ^ 2 * Real.log (2 * H * (R + 1)) := fun n hn => by
     exact_mod_cast eventually_error_le_mul_scale hn (Nat.le_add_left 1 R) hH
   have sq : ∀ n : ℕ, n ≤ 10 * R → n ≤ 4 * (R + 1) ^ 2 := fun n hn => by nlinarith
-  have m₁ := exponent_le_vanishing_bound ((j + 1) * (j + 1 + 2 * R - (j + 1) + 1) + (j + 1 + 2 * R)) (by
+  have m₁ := hTermBound ((j + 1) * (j + 1 + 2 * R - (j + 1) + 1) + (j + 1 + 2 * R)) (by
     rw [Nat.add_sub_cancel_left]
     nlinarith)
-  have m₂ := exponent_le_vanishing_bound _ (sq (j + 1 + (j + 1 + 2 * R) + (j + 1 + 2 * R)) (by omega))
-  have m₃ := exponent_le_vanishing_bound _ (sq (j + 1 + (j + 1 + 2 * R) + (j + 1)) (by omega))
-  have m₄ := exponent_le_vanishing_bound _ (sq (j + 1 + 1) (by omega))
+  have m₂ := hTermBound _ (sq (j + 1 + (j + 1 + 2 * R) + (j + 1 + 2 * R)) (by omega))
+  have m₃ := hTermBound _ (sq (j + 1 + (j + 1 + 2 * R) + (j + 1)) (by omega))
+  have m₄ := hTermBound _ (sq (j + 1 + 1) (by omega))
   have productPolynomial_mul : (j + 1 + 2 * R) * (2 * R) * Real.log (2 * H) ≤ 8 * (R + 1) ^ 2 * Real.log (2 * H * (R + 1)) :=
     mul_le_mul (by nlinarith) (Real.log_le_log (by positivity) (by nlinarith)) (Real.log_nonneg (by linarith))
       (by positivity)
@@ -68,13 +68,13 @@ def base_proof (C : ℝ) : ℝ := ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.
 
 theorem exists_level_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {e : ℕ} (he : e ≤ 2 * E.degree2 + 1) (hR : 1 ≤ E.degree2) :
     ∃ ε, DefectWitness d (E.product_le_sections e) (fun P (E' : IntegralChangeOfBasis E P) => E'.1.product_le_sections e) ε (2 * base_proof d E C) := by
-  obtain ⟨deg, δ, nonneg, sum, controlled_approx_of_same_point⟩ := hC E e he hR
+  obtain ⟨deg, δ, nonneg, sum, hBound⟩ := hC E e he hR
   rw [Finset.sum_neg_distrib] at deg
   refine ⟨δ, generated_sections_of_finite_basic E.toData2 E.fin e, nonneg, fun s => ?_, fun P E' => ?_⟩
   · rw [base_proof]
     linarith [sum s]
   · rw [ValuedLattice.valDist_comm, FiniteRankModel.valDist_of_le (red_sections_le E P E'.1 E'.2 e), A.dim_red]
-    linarith [controlled_approx_of_same_point P E'.1 E'.2, nonneg P]
+    linarith [hBound P E'.1 E'.2, nonneg P]
 
 theorem cast_coprime_pair_ne_zero (K : Type) [Field K] {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2) : ((p.1 : K), (p.2 : K)) ≠ 0 :=
   fun h => (hp.map (Int.castRingHom K)).ne_zero_or_ne_zero.elim (· (congrArg Prod.fst h)) (· (congrArg Prod.snd h))
@@ -85,7 +85,7 @@ def importedProjectiveLevelBound (C : ℝ) (p : ℤ × ℤ) : ℝ := (2 * E.degr
   (104 * (E.degree2 + 1) ^ 2 * Real.log (2 * E.H * (E.degree2 + 1)) + 2 * (E.degree2 + 1) * ht p)
 
 theorem exists_eval_step_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2) {j : ℕ} (hj : j < 2 * E.degree2) :
-    ∃ ε, DefectWitness d ((E.supportFiltration.eval2 (discriminantSecondFactor p)).step (E.degree2 - j))
+    ∃ ε, DefectWitness d ((E.supportFiltration.eval2 (intPairToRat p)).step (E.degree2 - j))
       (fun P (E' : IntegralChangeOfBasis E P) => (E'.1.supportFiltration.eval2 (p.1, p.2)).step (E.degree2 - j)) ε (importedProjectiveLevelBound d E C p) := by
   have hR : 1 ≤ E.degree2 := by omega
   have hH := SupportReduction.one_le_height_of_totalRadius_pos E hR
@@ -96,9 +96,9 @@ theorem exists_eval_step_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefec
   obtain ⟨_, start⟩ := exists_level_reduction_bound d E hC (e := j + 1) (by omega) hR
   obtain ⟨_, middle⟩ := ((start.replicate2 _).commutant_bound_of_pow_sub _ le_rfl (stackedShiftMatrix_entries_le_one (j + 1) (j + 1 + 2 * E.degree2))).comap2 _ size
     (product_multMatrix_entries_bound E (j + 1) _)
-  have hProjBound := middle.commutant_bound_of_pow_sub _ height (evalRow_entries_bound p j)
-  rw [discriminantSecondFactor, supportFiltration_step_eq_matrix_image E.toData2 E.cast (cast_coprime_pair_ne_zero ℚ hp) hj]
-  refine ⟨_, (hProjBound.congr fun P E' => ?_).mono ?_⟩
+  have hHeight := middle.commutant_bound_of_pow_sub _ height (evalRow_entries_bound p j)
+  rw [intPairToRat, supportFiltration_step_eq_matrix_image E.toData2 E.cast (cast_coprime_pair_ne_zero ℚ hp) hj]
+  refine ⟨_, (hHeight.congr fun P E' => ?_).mono ?_⟩
   · have step := supportFiltration_step_eq_matrix_image E'.1 E'.2.1 (cast_coprime_pair_ne_zero _ hp) (j := j) (by rwa [reduction_radius_eq])
     rwa [E'.2.2.2, reduction_radius_eq] at step
   simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]

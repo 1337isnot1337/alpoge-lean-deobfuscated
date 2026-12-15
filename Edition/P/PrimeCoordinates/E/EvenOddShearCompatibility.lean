@@ -47,7 +47,7 @@ theorem isShearCompatible_of_invariant {β : ℕ →₀ ℝ} {u : W.M.F} (hu : S
 include h hG
 theorem shearCompatible_single_gram (hg : finitaryLinearGroup.Support2 g d) {i : ℕ} (hi : i < d) (c : Prop) [Decidable c] :
     IsShearCompatible d g (Finsupp.single i 1) (point2 G c (evenLinearForm (survives g i))) ∧
-      pairing2 (hasOppositePairs G d) (point2 G c (evenLinearForm (survives g i))) = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g (Finsupp.single i 1)) := by
+      pairing2 (truncatedSum G d) (point2 G c (evenLinearForm (survives g i))) = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g (Finsupp.single i 1)) := by
   have theta : ∀ ι, signedCoordinateSum W ι g (Finsupp.single i 1) = partitionValue W (tripleForm _ ι (survives g i)) := fun ι => by
     rw [signedCoordinateSum_indicator ι g (s := {i}) fun i' => by simp [Finsupp.single_apply, eq_comm], finsetBoxSum_singleton]
   have u := generator_form_nondegenerate g i
@@ -68,7 +68,7 @@ theorem shearCompatible_single_gram (hg : finitaryLinearGroup.Support2 g d) {i :
     simp
 theorem shearCompatible_boxSum_gram (hg : finitaryLinearGroup.Support2 g d) (c : ℕ → Prop) [DecidablePred c] {s : Finset ℕ} (hs : s ⊆ Finset.range d)
     {β : ℕ →₀ ℝ} (hβ : ∀ i, β i = if i ∈ s then 1 else 0) : IsShearCompatible d g β (coneSum s fun i => point2 G (c i) (evenLinearForm (survives g i))) ∧
-      pairing2 (hasOppositePairs G d) (coneSum s fun i => point2 G (c i) (evenLinearForm (survives g i))) = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β) := by
+      pairing2 (truncatedSum G d) (coneSum s fun i => point2 G (c i) (evenLinearForm (survives g i))) = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β) := by
   induction s using Finset.induction_on generalizing β with
   | empty =>
     rw [signedCoordinateSum_indicator evenEmbedding g hβ, finsetBoxSum_empty, finsetBoxSum_empty]
@@ -89,7 +89,7 @@ theorem shearCompatible_boxSum_gram (hg : finitaryLinearGroup.Support2 g d) (c :
     exact ⟨this.1, this.2.1⟩
 theorem shearCompatible_base_of_le {ExpansionTermIndex : Submodule (ZMod p) (CoordSpace p)} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hg : finitaryLinearGroup.Support2 g d) {β : ℕ →₀ ℝ}
     (hβ : ∀ i, β i = if i < d then 1 else 0) {d' : ℕ} (hd : d ≤ d') :
-    IsShearCompatible d' g β (subspaceLiftSum G ExpansionTermIndex d) ∧ pairing2 (hasOppositePairs G d') (subspaceLiftSum G ExpansionTermIndex d) = pairing2 (hasOppositePairs G d') (signedCoordinateSum W evenEmbedding g β) := by
+    IsShearCompatible d' g β (subspaceLiftSum G ExpansionTermIndex d) ∧ pairing2 (truncatedSum G d') (subspaceLiftSum G ExpansionTermIndex d) = pairing2 (truncatedSum G d') (signedCoordinateSum W evenEmbedding g β) := by
   obtain ⟨k, s, ha⟩ := exists_adapted_basis (j := j) hB
   have hβ' : ∀ i, β i = if i ∈ Finset.range d then 1 else 0 := by simpa using hβ
   have theta : ∀ ι, signedCoordinateSum W ι g β = signedCoordinateSum W ι k β := fun ι => by
@@ -104,17 +104,17 @@ variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2
 include h hG
 theorem shearCompatible_base (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) (β : ℕ →₀ ℝ)
     (hβ : ∀ i, β i = if i < d then 1 else 0) :
-    IsShearCompatible d g β (subspaceLiftSum G ExpansionTermIndex d) ∧ pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d) = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β) :=
+    IsShearCompatible d g β (subspaceLiftSum G ExpansionTermIndex d) ∧ pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β) :=
   shearCompatible_base_of_le h hG hB hg hβ le_rfl
 theorem gram_pairs_add_base (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : subspace ≤ firstCoordsSubmodule p d) :
-    pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d) = pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (hasOppositePairs G d) (subspaceLiftSum G subspace d) := by
+    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d) := by
   obtain ⟨β, supp, hβ⟩ := exists_indicator_finsupp (Finset.range d)
-  obtain ⟨p₁, i₁⟩ := shearCompatible_base h hG hB (exists_pair_consistency_factorization d) β (by simpa using hβ)
-  obtain ⟨p₂, i₂⟩ := shearCompatible_base h hG hB' (exists_pair_consistency_factorization d) β (by simpa using hβ)
-  exact (box_preserves_gram_equality h hG (exists_pair_consistency_factorization d) supp supp p₁ p₂ i₁ i₂).2.2
+  obtain ⟨p₁, i₁⟩ := shearCompatible_base h hG hB (one_supported_in_range d) β (by simpa using hβ)
+  obtain ⟨p₂, i₂⟩ := shearCompatible_base h hG hB' (one_supported_in_range d) β (by simpa using hβ)
+  exact (box_preserves_gram_equality h hG (one_supported_in_range d) supp supp p₁ p₂ i₁ i₂).2.2
 
-theorem admissibleExtension_base {d₀ : ℕ} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) : IsAdmissibleExtension (hasOppositePairs G) (subspaceLiftSum G ExpansionTermIndex) := by
-  refine admissible_of_eventual_measure_eq (y := subspaceLiftSum G ExpansionTermIndex d₀) (y' := hasOppositePairs G d₀) (eventually_atTop.2 ⟨d₀, fun d hd => ?_⟩)
+theorem admissibleExtension_base {d₀ : ℕ} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) : IsAdmissibleExtension (truncatedSum G) (subspaceLiftSum G ExpansionTermIndex) := by
+  refine admissible_of_eventual_measure_eq (y := subspaceLiftSum G ExpansionTermIndex d₀) (y' := truncatedSum G d₀) (eventually_atTop.2 ⟨d₀, fun d hd => ?_⟩)
   induction d, hd using Nat.le_induction with
   | base => rfl
   | succ d hd ih =>
@@ -128,7 +128,7 @@ theorem admissibleExtension_base {d₀ : ℕ} (hB : ExpansionTermIndex ≤ first
     rw [← ih, ← submoduleValue_bot h hG, ← submoduleValue_bot h hG, submoduleValue_succ h hG hd', submoduleValue_succ h hG bot_le]
     refine difference_measure_of_additivity _ _ _ ?_
     rw [zero _ f₁, zero _ f₂, zero _ ((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ f₂), add_zero]
-theorem admissibleExtension_growthSum_erase (g : LinearGroup p j) (i : ℕ) : IsAdmissibleExtension (hasOppositePairs G) fun d => transformedGrowthSum G g ((Finset.range d).erase i) := by
+theorem admissibleExtension_growthSum_erase (g : LinearGroup p j) (i : ℕ) : IsAdmissibleExtension (truncatedSum G) fun d => transformedGrowthSum G g ((Finset.range d).erase i) := by
   refine admissible_of_eventual_measure_eq (y := 0) (y' := G.up (j + 1) (evenLinearForm (survives g i))) ?_
   filter_upwards [finitaryLinearGroup.eventually_supportedOn g, eventually_gt_atTop i] with d hg hi
   rw [hasOppositePairs_eq_of_supported h hG hg, generator_sum_eq_mixed_lift_sum, (generator_mixed_lift_family h hG g _ _).erase (Finset.mem_range.2 hi),

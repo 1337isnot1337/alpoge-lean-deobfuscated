@@ -37,7 +37,7 @@ theorem add_weighted_value_le_tensor {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v
   linarith
 
 omit [DecidableEq V] [∀ v, Fintype (X v)] in
-theorem coordinate_pos_smul (c : ℚ) (T : (∀ v, X v) → ℚ) (n : ℕ) (τ : ∀ v, X v → ℕ) :
+theorem multiplicity_slice_smul (c : ℚ) (T : (∀ v, X v) → ℚ) (n : ℕ) (τ : ∀ v, X v → ℕ) :
     coordinateSubmodule (fun _ a => a) (c • T) n τ = c ^ n • coordinateSubmodule (fun _ a => a) T n τ := by
   funext z
   simp only [multiplicity_slice_apply, scale2, Pi.smul_apply, smul_eq_mul, prod_mul_distrib, prod_const, card_fin, mul_ite, mul_zero]
@@ -46,8 +46,8 @@ theorem weighted_value_le_smul {c : ℚ} (hc : c ≠ 0) {T : (∀ v, X v) → �
     (ofFlat F y).weightedValue T wt ≤ (ofFlat F y).weightedValue (c • T) wt := by
   refine (ofFlat F y).weighted_val_le_of_slice_bounds hT wt fun n τ h => ?_
   have h1 := (ofFlat F y).val_typeClass_add_le (fun _ a => a) wt (c • T) n τ
-    (by rw [coordinate_pos_smul]; exact smul_ne_zero (pow_ne_zero n hc) h)
-  rwa [coordinate_pos_smul, ofFlat_val, F.smul (pow_ne_zero n hc)] at h1
+    (by rw [multiplicity_slice_smul]; exact smul_ne_zero (pow_ne_zero n hc) h)
+  rwa [multiplicity_slice_smul, ofFlat_val, F.smul (pow_ne_zero n hc)] at h1
 
 theorem exists_common_poly_denominator {ι : Type} [Fintype ι] (A : ι → Polynomial ℚ) : ∃ (q : ℚ) (B : ι → Polynomial ℤ),
     q ≠ 0 ∧ ∀ i, (B i).map (Int.castRingHom ℚ) = Polynomial.C q * A i := by
@@ -108,9 +108,9 @@ theorem weighted_value_push_le (h0 : T ≠ 0) (y : V' → P) (wt : ∀ v, X v �
     refine rat_restricts_of_masked_comap (fun v' a => HasMultiplicity a (τ v')) (fun _ a v i => a i v) (fun z hz => ?_)
       fun z hz => (of_multiplicity_slice_ne_zero hz).1
     simp only [push, multiplicity_slice_apply, cut2, scale2]
-    rw [ite_eq_left hz, ite_eq_left fun v => (hz (h v)).sum_eq_sum_enum fun a => wt v (a v)]
-  have hEstimate : cut2 T wt n c ≠ 0 := fun h1 => hres.ne_zero_of_ne_zero hτ (by rw [h1]; rfl)
-  have h1 := (ofFlat F (y ∘ h)).weight_slice_val_add_sum_le h0 wt hEstimate
+    rw [ite_eq_left hz, ite_eq_left fun v => (hz (h v)).sum_weights_eq fun a => wt v (a v)]
+  have hResultNeZero : cut2 T wt n c ≠ 0 := fun h1 => hres.ne_zero_of_ne_zero hτ (by rw [h1]; rfl)
+  have h1 := (ofFlat F (y ∘ h)).weight_slice_val_add_sum_le h0 wt hResultNeZero
   have h2 := F.upper_companion hres y
   have h3 : frequencyWeight (fun v' (a : ∀ v, X v) => ∑ v with h v = v', wt v (a v)) τ = ∑ v, c v := by
     rw [frequencyWeight, ← sum_fiberwise univ h c]

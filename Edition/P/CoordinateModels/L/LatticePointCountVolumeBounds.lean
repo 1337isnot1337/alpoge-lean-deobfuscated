@@ -36,16 +36,16 @@ theorem region_zero_weights_eq_base {B : Type} [Fintype B] {c : ℝ} (hc : 0 ≤
 
 variable (S : AffineWeightedSystem dep)
 
-theorem one_le_lam_pow (β : WittPolynomials.CoordIndex dep) : (1 : ℝ) ≤ (S.p : ℝ) ^ β.1.2 :=
+theorem one_le_prime_pow (β : WittPolynomials.CoordIndex dep) : (1 : ℝ) ≤ (S.p : ℝ) ^ β.1.2 :=
   one_le_pow₀ (Nat.one_le_cast.2 S.hp.out.pos)
 
 theorem epsilon_le_one : S.P.ε ≤ 1 := by
-  have h := S.ok.epsilon_le_one_hundredth
+  have h := S.ok.epsilon_le_one_div_hundred
   have hb : (0 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε := mul_nonneg (Nat.cast_nonneg _) S.ok.ε_pos.le
   nlinarith [S.ok.ε_pos]
 
 theorem card_mul_epsilon_le_hundredth : Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ≤ 1 / 100 := by
-  nlinarith [S.ok.epsilon_le_one_hundredth, S.ok.ε_pos]
+  nlinarith [S.ok.epsilon_le_one_div_hundred, S.ok.ε_pos]
 
 theorem base_volume_mass_le_two_rel : S.P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤ 2 * S.X.relativeMass S.P := by
   have h := (abs_le.1 S.relativeMass_simplex_error).1
@@ -58,10 +58,10 @@ theorem exists_lattice_count_two_sided (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
         (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard ∧
       ((periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 S.P.N).ncard : ℝ) ≤
         S.degreeScale * ((1 + C * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N)) := by
-  obtain ⟨C, hC, profile_le_add_abs⟩ := exists_simplex_expansion_bound (WittPolynomials.CoordIndex dep)
+  obtain ⟨C, hC, distBound2⟩ := exists_simplex_expansion_bound (WittPolynomials.CoordIndex dep)
   set b : ℝ := ((Fintype.card (WittPolynomials.CoordIndex dep) : ℕ) : ℝ)
   have hNonneg6 : 0 ≤ b := Nat.cast_nonneg _
-  refine ⟨C * b, mul_nonneg hC hNonneg6, fun S => ⟨scaled_volume_le_ncard_points (one_le_lam_pow S) (fun _ => le_rfl) 0 _, ?_⟩⟩
+  refine ⟨C * b, mul_nonneg hC hNonneg6, fun S => ⟨scaled_volume_le_ncard_points (one_le_prime_pow S) (fun _ => le_rfl) 0 _, ?_⟩⟩
   have hN := S.N_pos
   have hΔ : 8 ≤ S.P.ε * S.P.N := S.ok.deltaEq ▸ S.eight_le_delta
   have hDivNLeMulEps : b / S.P.N ≤ b * S.P.ε := by
@@ -70,9 +70,9 @@ theorem exists_lattice_count_two_sided (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
   have hbLeN : b ≤ S.P.N := by
     have := (div_le_iff₀ hN).1 (hDivNLeMulEps.trans (card_mul_epsilon_le_hundredth S))
     linarith
-  refine (ncard_points_le_scaled_volume (one_le_lam_pow S) (τ := 0) (fun _ => ⟨le_rfl, zero_le_one⟩) 0 _).trans ?_
+  refine (ncard_points_le_scaled_volume (one_le_prime_pow S) (τ := 0) (fun _ => ⟨le_rfl, zero_le_one⟩) 0 _).trans ?_
   rw [region_zero_weights_eq_base (by positivity)]
-  refine mul_le_mul_of_nonneg_left ((profile_le_add_abs _ _ hN hNonneg6 hbLeN).1.trans ?_) S.degreeScale_pos.le
+  refine mul_le_mul_of_nonneg_left ((distBound2 _ _ hN hNonneg6 hbLeN).1.trans ?_) S.degreeScale_pos.le
   rw [mul_assoc]
   gcongr
 
@@ -80,7 +80,7 @@ theorem exists_shrunk_lattice_count_lower (dep : ι → ℕ) : ∃ C : ℝ, 0 �
     S.degreeScale * V' ≤ (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
         (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard ∧ 0 ≤ V' ∧
       V' ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ∧ (1 - C * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤ V' := by
-  obtain ⟨C, hC, profile_le_add_abs⟩ := exists_simplex_expansion_bound (WittPolynomials.CoordIndex dep)
+  obtain ⟨C, hC, distBound2⟩ := exists_simplex_expansion_bound (WittPolynomials.CoordIndex dep)
   set b : ℝ := ((Fintype.card (WittPolynomials.CoordIndex dep) : ℕ) : ℝ)
   have hNonneg6 : 0 ≤ b := Nat.cast_nonneg _
   refine ⟨C * (8 * b), by positivity, fun S => ?_⟩
@@ -93,9 +93,9 @@ theorem exists_shrunk_lattice_count_lower (dep : ι → ℕ) : ∃ C : ℝ, 0 �
   have hN' : 0 < S.P.N - s := by linarith
   have hle : volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)) ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) :=
     weightedSimplex_volume_mono le_rfl (by linarith)
-  refine ⟨volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)), scaled_volume_le_ncard_points (one_le_lam_pow S) (fun _ => le_rfl) 0 _,
+  refine ⟨volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)), scaled_volume_le_ncard_points (one_le_prime_pow S) (fun _ => le_rfl) 0 _,
     measureReal_nonneg, hle, ?_⟩
-  have h := (profile_le_add_abs _ s hN' hs0 (by linarith)).1
+  have h := (distBound2 _ s hN' hs0 (by linarith)).1
   rw [sub_add_cancel] at h
   have hq : s / (S.P.N - s) ≤ 8 * b * S.P.ε := by
     rw [div_le_iff₀ hN']

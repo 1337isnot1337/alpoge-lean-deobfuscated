@@ -31,7 +31,7 @@ theorem embedForm_smul (ι : ℕ ↪ ℕ) (c : ZMod p) (φ : CoordDual p) : embe
 theorem exists_coordForm_ne_zero {v : CoordSpace p} (hWitness : v ≠ 0) : ∃ i, coordForm2 p i v ≠ 0 := Finsupp.ne_iff.1 hWitness
 theorem exists_eval_ne_zero_of_admissible2 {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) : ∃ v, φ v ≠ 0 := DFunLike.ne_iff.1 hφ.1
 
-theorem exists_grading_with_upperTails {v : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (h : φ v ≠ 0) :
+theorem exists_gl_map_basis_and_normalized_dual {v : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (h : φ v ≠ 0) :
     ∃ g : finitaryGL p, g.1 (e p 0) = v ∧ dualAction g (coordForm2 p 0) = (φ v)⁻¹ • φ := by
   obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates (n := 1) (fun _ => v) (fun _ => (φ v)⁻¹ • φ)
     (fun _ => hφ.smul (inv_ne_zero h)) fun i j => by simp [Subsingleton.elim i j, inv_mul_cancel₀ h]
@@ -45,19 +45,19 @@ theorem exists_renaming_transport (ι : ℕ ↪ ℕ) : ∃ g : finitaryGL p,
     ((hφ _ (admissible_coordForm 0)).and ((hφ _ (admissible_coordForm 1)).and (hφ _ admissible_coordForm_zero_add_one)))).exists
   exact ⟨c n, by simpa only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true] using h⟩
 
-def reflect2 (p : ℕ) [Fact p.Prime] : Matrix.GeneralLinearGroup (Fin 2) (ZMod p) :=
+def coordinateTransform (p : ℕ) [Fact p.Prime] : Matrix.GeneralLinearGroup (Fin 2) (ZMod p) :=
   .mkOfDetNeZero !![0, -1; 1, 0] (by simp)
 
-theorem reflect_smul_infty : reflect2 p • (OnePoint.infty : OnePoint (ZMod p)) = (0 : ZMod p) := by
-  rw [OnePoint.smul_infty_eq_ite]; simp [reflect2]
-theorem reflect_smul_zero : reflect2 p • ((0 : ZMod p) : OnePoint (ZMod p)) = OnePoint.infty := by
-  rw [OnePoint.smul_some_eq_ite]; simp [reflect2]
-theorem reflect_smul_coe_ne_zero {s : ZMod p} (hs : s ≠ 0) : reflect2 p • (s : OnePoint (ZMod p)) = (-s⁻¹ : ZMod p) := by
-  rw [OnePoint.smul_some_eq_ite]; simp [reflect2, hs, div_eq_mul_inv]
+theorem reflect_smul_infty : coordinateTransform p • (OnePoint.infty : OnePoint (ZMod p)) = (0 : ZMod p) := by
+  rw [OnePoint.smul_infty_eq_ite]; simp [coordinateTransform]
+theorem reflect_smul_zero : coordinateTransform p • ((0 : ZMod p) : OnePoint (ZMod p)) = OnePoint.infty := by
+  rw [OnePoint.smul_some_eq_ite]; simp [coordinateTransform]
+theorem reflect_smul_coe_ne_zero {s : ZMod p} (hs : s ≠ 0) : coordinateTransform p • (s : OnePoint (ZMod p)) = (-s⁻¹ : ZMod p) := by
+  rw [OnePoint.smul_some_eq_ite]; simp [coordinateTransform, hs, div_eq_mul_inv]
 
 theorem projectiveVector_reflect_form_duality (s : OnePoint (ZMod p)) :
-    (∃ c : ZMod p, c ≠ 0 ∧ vectorToForm (projectiveVector s) = c • projectiveForm2 (reflect2 p • s)) ∧
-      ∃ c : ZMod p, c ≠ 0 ∧ projectiveForm2 s = vectorToForm (c • projectiveVector (reflect2 p • s)) := by
+    (∃ c : ZMod p, c ≠ 0 ∧ vectorToForm (projectiveVector s) = c • projectiveForm2 (coordinateTransform p • s)) ∧
+      ∃ c : ZMod p, c ≠ 0 ∧ projectiveForm2 s = vectorToForm (c • projectiveVector (coordinateTransform p • s)) := by
   induction s using OnePoint.rec with
   | infty =>
     rw [reflect_smul_infty]

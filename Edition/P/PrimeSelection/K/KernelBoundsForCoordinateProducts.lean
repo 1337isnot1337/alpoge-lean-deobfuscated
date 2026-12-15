@@ -10,7 +10,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GeometricPoint2 coordLevel exists_gl_conj_of_reindex)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GeometricPoint2 coordLevel coordinateFamily)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 section Chain
@@ -18,7 +18,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {κ : Type} [Decidable
 
 private theorem prod_kernel_dim_and_image_bound (V : Finset κ → M.Sub Unit) (f : κ → M.toSubmoduleModel.endomorphismAlgebra) (c : ℝ)
     (short : ∀ I β, β ∉ I → size2 (V I ⊓ Sub.comapEnd (f β) ⊥) ≤ c)
-    (move_agreeOn : ∀ I β, β ∉ I → (V I).mapEnd (f β) ≤ V (insert β I)) :
+    (exists_uniform_gram_eq : ∀ I β, β ∉ I → (V I).mapEnd (f β) ≤ V (insert β I)) :
     ∀ l : List κ, l.Nodup → ∀ I, (∀ β ∈ l, β ∉ I) →
       size2 (V I ⊓ Sub.comapEnd (l.map f).prod ⊥) ≤ l.length * c ∧
         (V I).mapEnd (l.map f).prod ≤ V (I ∪ l.toFinset)
@@ -27,12 +27,12 @@ private theorem prod_kernel_dim_and_image_bound (V : Finset κ → M.Sub Unit) (
       le_bot_iff.1 ((Sub.mapEnd_one _).ge.trans ((Sub.gc_mapEnd_comapEnd _).l_u_le _))
     simp [bot, dim_bot, Sub.mapEnd_one]
   | β :: l, hl, I, hI => by
-    obtain ⟨hBetaAux4, hl⟩ := List.nodup_cons.1 hl
+    obtain ⟨hHeadNotMem, hl⟩ := List.nodup_cons.1 hl
     obtain ⟨ih₁, ih₂⟩ :=
-      prod_kernel_dim_and_image_bound V f c short move_agreeOn l hl I fun β' h => hI β' (List.mem_cons_of_mem _ h)
+      prod_kernel_dim_and_image_bound V f c short exists_uniform_gram_eq l hl I fun β' h => hI β' (List.mem_cons_of_mem _ h)
     have hβ : β ∉ I ∪ l.toFinset := by
       simp only [Finset.mem_union, List.mem_toFinset, not_or]
-      exact ⟨hI β List.mem_cons_self, hBetaAux4⟩
+      exact ⟨hI β List.mem_cons_self, hHeadNotMem⟩
     rw [List.map_cons, List.prod_cons]
     refine ⟨?_, ?_⟩
     · rw [dim_eq_endo_add_ker (l.map f).prod, List.length_cons, Nat.cast_succ, add_one_mul, add_comm _ c]
@@ -43,7 +43,7 @@ private theorem prod_kernel_dim_and_image_bound (V : Finset κ → M.Sub Unit) (
         rw [← Sub.mapEnd_mul]
         exact (Sub.gc_mapEnd_comapEnd _).l_le inf_le_right
     · rw [Sub.mapEnd_mul, List.toFinset_cons, Finset.union_insert]
-      exact (Sub.map_end_mono _ ih₂).trans (move_agreeOn _ β hβ)
+      exact (Sub.map_end_mono _ ih₂).trans (exists_uniform_gram_eq _ β hβ)
 end Chain
 
 section Shift
@@ -54,7 +54,7 @@ private theorem nu_pow_mul_proj_nsmul (Z : GradedWittAction p dep) (β : CoordIn
   induction k generalizing t with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, mul_assoc, Z.move_agreeOn, ← mul_assoc, ih, mul_assoc, succ_nsmul, add_assoc,
+    rw [pow_succ, mul_assoc, Z.exists_uniform_gram_eq, ← mul_assoc, ih, mul_assoc, succ_nsmul, add_assoc,
       add_comm (Pi.single β 1)]
 
 private theorem nu_pow_maps_shifted_box (Z : GradedWittAction p dep) (h : ℕ) (lo hi : ℝ)
@@ -88,9 +88,9 @@ end Shift
 theorem boxKernelLowerBound : boxGapReduction := by
   intro _ box block p _ ι _ _ dep n a e σ S
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ
-  obtain ⟨v, hWitness, hvBound, hSupport3, htail⟩ := box ι dep n a e σ P (fun l => (S.depth l).2) S.sizes rfl
+  obtain ⟨v, hv2, hvBound, hSupport, htail⟩ := box ι dep n a e σ P (fun l => (S.depth l).2) S.sizes rfl
   have hv₀ : 0 ≤ v := by
-    refine le_trans ?_ hWitness
+    refine le_trans ?_ hv2
     have : 0 ≤ gaussianMassConstant dep n a e := by
       unfold gaussianMassConstant
       exact div_nonneg (Finset.prod_nonneg fun _ _ => by positivity) zero_le_two
@@ -100,43 +100,43 @@ theorem boxKernelLowerBound : boxGapReduction := by
     have := P.measurable_y (B := CoordIndex dep)
     refine P.measurableSet_truncated_strip.inter ?_
     measurability
-  have hRealLe : (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real E ≤ size2 (S.Z.L.lift (S.X.C.cell E)) := by
-    have transferFiltration : E ∩ P.admissibleRegion = E :=
+  have hRealLe : (coordinateFamily (coordLevel dep) (σ ^ 2)).real E ≤ size2 (S.Z.L.lift (S.X.C.cell E)) := by
+    have hInterRegion : E ∩ P.admissibleRegion = E :=
       Set.inter_eq_left.2 fun ω hω β => ⟨(hω.1.1 β).1, (hω.1.2 β).1⟩
-    have hAdaptedP : E ∩ (P.admissibleRegion \ P.boundedStrip) = ∅ :=
+    have hInterOutsideEmpty : E ∩ (P.admissibleRegion \ P.boundedStrip) = ∅ :=
       Set.eq_empty_of_forall_notMem fun ω hω => hω.2.2 hω.1.1
-    have cell : size2 (S.X.C.cell E) = (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real E := by
+    have cell : size2 (S.X.C.cell E) = (coordinateFamily (coordLevel dep) (σ ^ 2)).real E := by
       rw [← S.X.law]
       exact S.X.C.valCell E hE
     have len := (S.Z.L.length (S.X.C.cell E)).1
     rw [GeometricPoint2.M, GeometricPoint2.baseKernel, ← S.X.C.cellInter _ _ hE P.measurableSet_lower_region,
-      ← S.X.C.cellInter _ _ hE (P.measurableSet_lower_region.diff P.measurableSet_truncated_strip), transferFiltration, hAdaptedP,
+      ← S.X.C.cellInter _ _ hE (P.measurableSet_lower_region.diff P.measurableSet_truncated_strip), hInterRegion, hInterOutsideEmpty,
       S.X.C.cell_empty, dim_bot, sub_zero, cell] at len
     linarith
   have hDimLe : v ≤ size2 (S.Z.box (P.Δ + 3) (2 * P.Δ + 3)) := by
     refine hvBound.trans (hRealLe.trans (dim_mono ((S.Z.L.lift_le _ hE).trans (S.Z.G.sub_mono_on_support ?_))))
     rintro t ⟨ω, ⟨⟨-, hω⟩, -⟩, hd⟩ - β
-    have controlled_approx_of_same_point := abs_le.1 (hd β)
-    have hLevel3 := hω β
+    have hDiffBounds := abs_le.1 (hd β)
+    have hOmegaBeta := hω β
     constructor <;> linarith
   let V : Finset (CoordIndex dep) → S.Z.N.Sub Unit := fun I => S.Z.G.sub2 {t | ∀ β',
     scaledCoord2 p t β' - (if β' ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Ico (P.Δ + 3) (2 * P.Δ + 3)}
   let c := Real.exp (-(a - 1) ^ 2 / 4) * (3 * v) +
-    (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} + 1 / (2 * σ)
+    (coordinateFamily (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} + 1 / (2 * σ)
   have short : ∀ I β, β ∉ I →
       size2 (V I ⊓ Sub.comapEnd (S.Z.ν β ^ (p ^ β.1.2 * ⌈P.N⌉₊)) ⊥) ≤ c :=
     fun I β hβ => (block p ι dep n a e σ S I β hβ).trans
       (add_le_add (add_le_add
-        (mul_le_mul_of_nonneg_left (hSupport3 I) (Real.exp_pos _).le) le_rfl) le_rfl)
+        (mul_le_mul_of_nonneg_left (hSupport I) (Real.exp_pos _).le) le_rfl) le_rfl)
   have chain := (prod_kernel_dim_and_image_bound V (fun β => S.Z.ν β ^ (p ^ β.1.2 * ⌈P.N⌉₊)) c short
     (fun I β hβ => nu_pow_maps_shifted_box S.Z.toGradedWittAction _ _ _ I β hβ) _
     (Finset.nodup_toList Finset.univ) ∅ (by simp)).1
   have hCardLe11 : size2 (S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ⊓ S.Z.kernel ⌈P.N⌉₊) ≤
       Fintype.card (CoordIndex dep) * c := by
-    have box_mono_of_depth_eq : S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ≤ V ∅ := by
+    have hBoxLeEmpty : S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ≤ V ∅ := by
       refine S.Z.G.sub_mono_on_support fun t ht _ β' => ?_
       simpa using ht β'
-    refine (dim_mono (inf_le_inf_right _ box_mono_of_depth_eq)).trans (chain.trans_eq ?_)
+    refine (dim_mono (inf_le_inf_right _ hBoxLeEmpty)).trans (chain.trans_eq ?_)
     rw [Finset.length_toList, Finset.card_univ]
   have hx : Real.exp (-(a - 1) ^ 2 / 4) * (6 * Fintype.card (CoordIndex dep)) ≤ 1 := by
     calc Real.exp (-(a - 1) ^ 2 / 4) * (6 * Fintype.card (CoordIndex dep))
@@ -147,7 +147,7 @@ theorem boxKernelLowerBound : boxGapReduction := by
   have h₁ : (Fintype.card (CoordIndex dep) : ℝ) * (Real.exp (-(a - 1) ^ 2 / 4) * (3 * v)) ≤ v / 2 := by
     nlinarith [mul_le_mul_of_nonneg_right hx hv₀]
   have h₂ : (Fintype.card (CoordIndex dep) : ℝ) *
-      (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} ≤ Fintype.card (CoordIndex dep) * (1 / σ) :=
+      (coordinateFamily (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} ≤ Fintype.card (CoordIndex dep) * (1 / σ) :=
     mul_le_mul_of_nonneg_left htail hb
   have h₃ : (Fintype.card (CoordIndex dep) : ℝ) * c ≤
       v / 2 + 3 / 2 * (Fintype.card (CoordIndex dep) : ℝ) / σ := by

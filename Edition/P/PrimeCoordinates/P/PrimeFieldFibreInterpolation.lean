@@ -32,10 +32,10 @@ theorem fibre_interp_empty (z : OnePoint (ZMod p) → M.F) (s) : fibreInterp p �
   normOf_eq_zero.1 (le_antisymm (norm_supportFiberLimit_le p _ _ _) (normOf_nonneg _))
 theorem fibre_interp_eq_of_zero_elsewhere {a : OnePoint (ZMod p)} (ha : a ∈ C) (h0 : ∀ v ∈ C, v ≠ a → z v = 0) (s) : fibreInterp p C z s = z a := by
   rw [fibreInterp, supportFiberLimit_subset_zero p _ _ (N := {embed2 p a}) (by simpa using ha), supportFiberLimit_singleton, inv_fun_projective_embedding_apply]
-  intro w hw hNonzero
+  intro w hw hNe
   obtain ⟨v, hWitness, rfl⟩ := Finset.mem_map.1 hw
   rw [inv_fun_projective_embedding_apply]
-  exact h0 v hWitness fun e => hNonzero (by simp [e])
+  exact h0 v hWitness fun e => hNe (by simp [e])
 
 variable {n n' : M.F} (hn : Filtration2.IsOpposite n n') (hk : ∀ v ∈ C, Filtration2.CancelsOnSteps n n' (z v))
 include hn hk

@@ -77,8 +77,8 @@ theorem weightedDigitVector_digits (β : ℕ → ℝ → ℝ≥0) (L : SampleDom
   rw [weightedDigitVector, ← Function.comp_assoc, Equiv.symm_comp_self, Function.id_comp]
 omit [W.IsDense] in
 theorem weightedDigitPair_eq_box_sums (β : ℕ → ℝ → ℝ≥0) (L L' : SampleDomain → ZMod (p ^ n)) : weightedDigitPair D c β L L' =
-    coneSum (Finset.range n) (fun i => D.weightedSupport (β i) (slotCompression p i ∘ L')) ⊞₂
-      coneSum (Finset.range n) fun i => D.weightedSupport (fun _ => c) fun ω => slotCompression p i (L ω) + slotCompression p i (L' ω) := by
+    coneSum (Finset.range n) (fun i => D.fibre_interp_indicator_eq_box_add (β i) (slotCompression p i ∘ L')) ⊞₂
+      coneSum (Finset.range n) fun i => D.fibre_interp_indicator_eq_box_add (fun _ => c) fun ω => slotCompression p i (L ω) + slotCompression p i (L' ω) := by
   rw [weightedDigitPair, weightedDigitVector_digits]
   exact congrArg _ (weightedDigitVector_eq_box_sum D fun _ => rfl)
 include hβ
@@ -146,9 +146,9 @@ theorem asymptoticDist_family_eq_component {σ : Type} [Fintype σ] [DecidableEq
     obtain ⟨Z, -, hDataZ⟩ := exists_nondegenerate_indep Unit (exists_uniform_multiplier_of_lifts α).1
     obtain ⟨B, hB, -⟩ := (exists_uniform_multiplier_of_lifts α).exists_representative_of_blocks hDataZ.symm
     exact (digit_sums_opposite_and_cancel (D := D) (exists_uniform_multiplier_of_lifts α) hB).2.1
-  obtain ⟨𝒦, flat, mem, outputNode⟩ := exists_flatSubcone_of_indep ind basic
+  obtain ⟨𝒦, flat, mem, hKSpec⟩ := exists_flatSubcone_of_indep ind basic
   rw [familyPrefixPartitionSum, ← Finset.insert_erase (Finset.mem_univ a), finset_box_sum_insert_of_flat flat (Finset.notMem_erase a _) fun α _ => mem α]
-  refine controlled_dist_add_independent (indep_pair_of_pair_indep hE a).symm (outputNode _ ((subcone_of_flatSubcone flat).coneSum fun α _ => mem α))
+  refine controlled_dist_add_independent (indep_pair_of_pair_indep hE a).symm (hKSpec _ ((subcone_of_flatSubcone flat).coneSum fun α _ => mem α))
     ((stabilizer_fixed_closed_subcone _).1.coneSum fun α hα => (basic α).2.mono fun _ _ e => ?_) (basic a).2 hx hy
   exact congrFun e ⟨α, (Finset.mem_erase.1 hα).1⟩
 

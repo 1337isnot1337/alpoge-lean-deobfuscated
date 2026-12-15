@@ -129,7 +129,7 @@ theorem wt_of_slot_six_indicator (hn : 0 < n) {s : SignedDigitExpansion n → �
 
 end Weights
 
-theorem combination_eq_zero_of_not_equidist {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} (h : HeightModel.StructuralData R Z)
+theorem eq_zero_of_K_eq_zero {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} (h : HeightModel.StructuralData R Z)
     {a : σ × Fin R.n → ℝ≥0} (e : W.K Z a = 0) : a = 0 := by
   have sum := W.gram_combination_eq_sum h a a
   rw [e, GramCone.gram_zero_right, eq_comm] at sum
@@ -160,7 +160,7 @@ theorem mul_scale_admissible_budget {t : ℝ} (h0 : 0 < t) (h2 : t < 2) :
   filter_upwards [tendsto_log_squared_div_scale.eventually_le_const h0, tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hIndexJ
   rwa [div_le_iff₀ hIndexJ] at hi
 
-theorem tendsto_log_size_div_scale {u : IntegerSequence} (h : R.batchedBoxRep u) : Tendsto (fun i => Real.log (max 1 |(u i : ℝ)|) / R.J i)
+theorem tendsto_log_size_div_scale {u : IntegerSequence} (h : R.ExpBounded u) : Tendsto (fun i => Real.log (max 1 |(u i : ℝ)|) / R.J i)
     (R.U : Filter ℕ) (𝓝 (R.budget fun i => Real.log (max 1 |(u i : ℝ)|))) := by
   have e : ∀ i, Real.log (max 1 |(u i : ℝ)|) = Real.log ((u i).natAbs : ℕ) := fun i => by
     rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
@@ -169,7 +169,7 @@ theorem tendsto_log_size_div_scale {u : IntegerSequence} (h : R.batchedBoxRep u)
     · rw [max_eq_right (by exact_mod_cast h0)]
   simp only [e]
   obtain ⟨C, hC⟩ := h
-  exact (batchedBoxRep.tendsto_scaled_log_increment ⟨C, hC.mono fun i hi => by simpa using hi⟩).1
+  exact (ExpBounded.tendsto_log_div ⟨C, hC.mono fun i hi => by simpa using hi⟩).1
 
 theorem tendsto_const_log_size_div_scale (c : ℤ) :
     Tendsto (fun i => Real.log (max 1 |(c : ℝ)|) / R.J i) (R.U : Filter ℕ) (𝓝 0) :=

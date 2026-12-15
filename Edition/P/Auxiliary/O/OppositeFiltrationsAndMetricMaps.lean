@@ -29,7 +29,7 @@ theorem inner_indicator_top (x : Filtration2 L) : pairing2 (indicator2 ⊤) x = 
 theorem abs_inner_indicator_sub_le (S T : L) (x : Filtration2 L) :
     |pairing2 (indicator2 S) x - pairing2 (indicator2 T) x| ≤ norm2 x * √(ValuedLattice.dist2 S T) := FiltrationGeometry.abs_inner_indicator_sub_le S T x
 theorem inner_indicator_mono (S : L) {x y : Filtration2 L} (h : x ≤ y) : pairing2 (indicator2 S) x ≤ pairing2 (indicator2 S) y := FiltrationGeometry.inner_indicator_mono S h
-theorem average_mono {x y : Filtration2 L} (h : x ≤ y) : x.mean2 ≤ y.mean2 := by simpa [inner_indicator_top] using inner_indicator_mono ⊤ h
+theorem firstMoment_mono2 {x y : Filtration2 L} (h : x ≤ y) : x.mean2 ≤ y.mean2 := by simpa [inner_indicator_top] using inner_indicator_mono ⊤ h
 theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.mean2 ≤ x.mean2) : x = y := FiltrationGeometry.eq_of_le_of_degree_ge h hm
 theorem step_greatest_maximizer (x : Filtration2 L) (a : ℝ) (S : L) :
     pairing2 (indicator2 S) x - a * val S ≤ pairing2 (indicator2 (x.step a)) x - a * val (x.step a) ∧

@@ -22,7 +22,7 @@ theorem entropy_restriction_eq_log_sum : H (restrictTo B.I) = Real.log q + Real.
   have : NeZero q := ⟨by omega⟩
   have : NeZero q' := ⟨by omega⟩
   have exists_uniform_multiplier_of_lifts := B.exists_uniform_multiplier_of_lifts h h'
-  rw [← le_antisymm (entropy_le_of_determined_aux (coordinate_restriction_nondegenerate _).1 (B.pair_index_mutual_dependence h h').1) (entropy_le_of_determined_aux exists_uniform_multiplier_of_lifts.1 (B.pair_index_mutual_dependence h h').2), exists_uniform_multiplier_of_lifts.H,
+  rw [← le_antisymm (entropy_le_of_measurable (coordinate_restriction_nondegenerate _).1 (B.pair_index_mutual_dependence h h').1) (entropy_le_of_measurable exists_uniform_multiplier_of_lifts.1 (B.pair_index_mutual_dependence h h').2), exists_uniform_multiplier_of_lifts.H,
     Fintype.card_prod, ZMod.card, ZMod.card, Nat.cast_mul, Real.log_mul (NeZero.ne _) (NeZero.ne _)]
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
@@ -33,7 +33,7 @@ theorem cutBoxAtSix_eq_stabilizerProj (hp : 7 ≤ p) (θ : ℝ≥0) {z : W.M.F} 
   have fix : Invariant2 (restrictTo B.I) (hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => B.g (sampleDegrees v) • z) 6) := fun g hg => by
     rw [smul_eval_int (injective_cast_zero_two_three hp)]
     exact congrArg (hDataZ p _ · 6) (funext fun v => label _ g hg)
-  rw [cutBoxAtSix, signed_tail_eq_indicator_sub (B := SignedDigitExpansion.copySupport B.I) (T := restrictTo B.I) rfl fix, SignedDigitExpansion.neg2, SignedDigitExpansion.copySupport, one_smul]
+  rw [cutBoxAtSix, signedStep_eq (B := SignedDigitExpansion.copySupport B.I) (T := restrictTo B.I) rfl fix, SignedDigitExpansion.neg2, SignedDigitExpansion.copySupport, one_smul]
 end Shadow
 
 theorem norm_stabilizerProj_le {K : Type} [Field K] {W : EquivariantModel K} {Γ : Type} (Z : SampleDomain → Γ) (u : W.M.F) :

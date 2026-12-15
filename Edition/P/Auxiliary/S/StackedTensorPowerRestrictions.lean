@@ -37,7 +37,7 @@ theorem wordProduct_isBinaryPowRestriction {a : ι → StackedTensor Wi2 Wo m ν
   rw [h', wordTensor]
   exact prod_congr rfl fun k _ => by rw [ha]; rfl
 
-theorem isBinaryPowRestriction.exists_eval_eq_pow {a : StackedTensor Wi2 Wo m ν} (h : isBinaryPowRestriction T m R ν a) (h0 : a ≠ 0) (n : ℕ) :
+theorem isBinaryPowRestriction.exists_nonzero_mul_degree {a : StackedTensor Wi2 Wo m ν} (h : isBinaryPowRestriction T m R ν a) (h0 : a ≠ 0) (n : ℕ) :
     ∃ a' : StackedTensor Wi2 Wo m (n * ν), isBinaryPowRestriction T m R _ a' ∧ a' ≠ 0 ∧
       ∀ (G : Flat) (p : GridBoundary V m → EuclideanPlane), G.val (mkLabeled a' p) = n * G.val (mkLabeled a p) := by
   have e : Equivalent (fun x => wordTensor (fun _ : Unit => a) (fun _ : Fin n => ()) fun s => flattenFinEquiv _ n ν (x s))
@@ -45,7 +45,7 @@ theorem isBinaryPowRestriction.exists_eval_eq_pow {a : StackedTensor Wi2 Wo m ν
   exact ⟨_, wordProduct_isBinaryPowRestriction (fun _ => h) _, e.2.upper_companion.ne_zero_of_ne_zero (tensorPow_ne_zero h0 n),
     fun G p => by rw [G.congr e, G.pow]⟩
 
-theorem exists_embedInterval_eq [Nonempty V] (h0 : T ≠ 0) (y : V → EuclideanPlane) {c s : ℝ} (hR : 0 < R)
+theorem exists_finite_cover [Nonempty V] (h0 : T ≠ 0) (y : V → EuclideanPlane) {c s : ℝ} (hR : 0 < R)
     (hc : ∑ v, Real.log (Fintype.card (Wo v)) ≤ c + Real.log R) {K : Set Flat} (hK : IsCompact K)
     (hProd : ∀ G ∈ K, HasSpreadGain G T y c) (hs : ∀ G ∈ K, s < G.val (mkLabeled T y)) (m : ℕ) :
     ∃ (r originData : ℕ), 0 < originData ∧ ∀ ν, originData ∣ ν → ∃ a : Fin r → StackedTensor Wi2 Wo m ν, (∀ i, isBinaryPowRestriction T m R ν (a i) ∧ a i ≠ 0) ∧
@@ -67,7 +67,7 @@ theorem exists_embedInterval_eq [Nonempty V] (h0 : T ≠ 0) (y : V → Euclidean
       ν G * (m + 1) ^ Fintype.card V * s < G'.val (mkLabeled (a G) (stackedPositions y m)) →
       ν' * (m + 1) ^ Fintype.card V * s ≤ G'.val (mkLabeled a' (stackedPositions y m)) := by
     obtain ⟨n, rfl⟩ := exists_eq_mul_left_of_dvd ((dvd_prod_of_mem ν G.2).trans hν')
-    obtain ⟨a', h1, h2, h3⟩ := (hClosed4 G).exists_eval_eq_pow (ha G) n
+    obtain ⟨a', h1, h2, h3⟩ := (hClosed4 G).exists_nonzero_mul_degree (ha G) n
     refine ⟨a', ⟨h1, h2⟩, fun G' hG' => ?_⟩
     rw [h3, Nat.cast_mul, mul_assoc, mul_assoc, ← mul_assoc (ν G : ℝ)]
     exact mul_le_mul_of_nonneg_left hG'.le n.cast_nonneg

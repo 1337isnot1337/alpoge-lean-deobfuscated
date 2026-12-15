@@ -87,8 +87,8 @@ theorem stageScore_le_support_gram (f : ℕ) (c : SaturatedFiltration M) : gener
   exact Data2.filtrationScore_le_genericInner _ c
 
 theorem filtrationScore_le_support_gram {ξ : ProjectiveFiltration Λ M} (h : ξ.HasFiniteDegree2) : ProjectiveFiltration.filtrationScore N z ξ ≤ pairing2 ξ (D.supportFiltration.generatedFiltration Λ 0) := by
-  obtain ⟨f, c, low, lim, hLow4, le⟩ := exists_generated_score_approx N z h
-  exact le_of_tendsto_of_tendsto' hLow4 ((continuous_inner2.tendsto (ξ, _)).comp (lim.prodMk_nhds tendsto_const_nhds))
+  obtain ⟨f, c, low, lim, hTendsto, le⟩ := exists_generated_score_approx N z h
+  exact le_of_tendsto_of_tendsto' hTendsto ((continuous_inner2.tendsto (ξ, _)).comp (lim.prodMk_nhds tendsto_const_nhds))
     fun n => (le n).trans (stageScore_le_support_gram D Λ hg hN hz _ _)
 
 theorem support_norm_sq_le_filtrationScore : norm2 (D.supportFiltration.generatedFiltration Λ 0) ^ 2 ≤ ProjectiveFiltration.filtrationScore N z (D.supportFiltration.generatedFiltration Λ 0) := by

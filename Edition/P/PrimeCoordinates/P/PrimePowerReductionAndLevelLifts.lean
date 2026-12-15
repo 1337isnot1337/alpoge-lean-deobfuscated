@@ -23,7 +23,7 @@ theorem reduceAddHom_surjective (h : j ≤ n) : Function.Surjective (reduceAddHo
 theorem reduceAddHom_eq_zero_iff_pow_dvd (h : j ≤ n) (x : ZMod (p ^ n)) : reduceAddHom h x = 0 ↔ (p : ZMod (p ^ n)) ^ j ∣ x := by
   rw [← map_zero (reduceAddHom h), ← sub_zero x, ← reduce_eq_iff_pow_dvd_sub h, sub_zero]
   rfl
-theorem reduce_natCast (h : j ≤ n) (m : ℕ) : reduce2 p j (m : ZMod (p ^ n)) = m := by rw [reduce_eq_castHom h, map_natCast]
+theorem reduce_nat_cast (h : j ≤ n) (m : ℕ) : reduce2 p j (m : ZMod (p ^ n)) = m := by rw [reduce_eq_castHom h, map_natCast]
 
 variable {E E' : SampleDomain → ZMod (p ^ n)}
 theorem nondegenerate_reduce (h : j ≤ n) (hE : Uniform2 E) : Uniform2 (reduce2 p j ∘ E) := hE.comp (balanced_reduce h)
@@ -35,7 +35,7 @@ theorem reduce_comp_add (h : j ≤ n) (E E' : SampleDomain → ZMod (p ^ n)) :
 theorem reduce_comp_add_prime_mul (h : j ≤ n) (E E' : SampleDomain → ZMod (p ^ n)) :
     (reduce2 p j ∘ fun ω => E ω + (p : ZMod (p ^ n)) * E' ω) =
       fun ω => (reduce2 p j ∘ E) ω + (p : ZMod (p ^ j)) * (reduce2 p j ∘ E') ω :=
-  funext fun _ => by simp only [Function.comp_apply, reduce_add h, reduce_mul h, reduce_natCast h]
+  funext fun _ => by simp only [Function.comp_apply, reduce_add h, reduce_mul h, reduce_nat_cast h]
 
 variable {x y : LevelFunction W j}
 theorem up_up (h : i ≤ j) (h' : j ≤ n) (x : LevelFunction W i) : (x.up j).up n = x.up n :=
@@ -44,7 +44,7 @@ theorem up_eq_of_pow_dvd_sub (h : j ≤ n) (x : LevelFunction W j) (e : ∀ ω, 
   congrArg x (funext fun ω => (reduce_eq_iff_pow_dvd_sub h _ _).2 (e ω))
 theorem symmetric_up2 (h : j ≤ n) (hx : EquivariantPolarFamily x) : EquivariantPolarFamily (x.up n) :=
   ⟨hx.eqv.comp (balanced_reduce h), fun _ hE => hx.outputNode _ (nondegenerate_reduce h hE)⟩
-theorem raise_exponent (h : j ≤ n) (le : Le x y) : Le (x.up n) (y.up n) := fun E E' hE => by
+theorem le_up_of_le (h : j ≤ n) (le : Le x y) : Le (x.up n) (y.up n) := fun E E' hE => by
   rw [LevelFunction.up, reduce_comp_add h]
   exact le _ _ (nondegenerate_pair_reduce h h hE)
 theorem up_unit_invariant (h : j ≤ n) (hx : ∀ (β : (ZMod (p ^ j))ˣ) E, Uniform2 E → x (fun ω => β * E ω) = x E)
@@ -62,7 +62,7 @@ theorem shiftedStep_up (h : j ≤ n) (x y : LevelFunction W j) (E₁ E₂ : Samp
   | infty => rfl
   | coe s =>
     refine congrArg (x · ⊞₂ _) (funext fun ω => ?_)
-    simp only [projectiveForm, Function.comp_apply, reduce_add h, reduce_mul h, reduce_natCast h]
+    simp only [projectiveForm, Function.comp_apply, reduce_add h, reduce_mul h, reduce_nat_cast h]
 
 variable [W.IsDense]
 theorem up_le_smul_partition (h : j ≤ n) (hx : Eqv x) {ϱ : ℝ≥0} (le : Le x fun E => ϱ • partitionValue W E) :
@@ -83,7 +83,7 @@ theorem stabilizerProj_eq_smul_prepend_up {D : WeightedSupportSystem W} {η l : 
     rw [reduceAddHom_eq_zero_iff_pow_dvd] at hx ⊢
     rw [pow_succ']
     exact mul_dvd_mul_left _ hx
-  have jet_block_map_eq_top : ∀ y, reduceAddHom hn y = 0 → ∃ x, reduceAddHom hj x = 0 ∧ AddMonoidHom.mulLeft (p : ZMod (p ^ n)) x = y :=
+  have hExistsKernelLift : ∀ y, reduceAddHom hn y = 0 → ∃ x, reduceAddHom hj x = 0 ∧ AddMonoidHom.mulLeft (p : ZMod (p ^ n)) x = y :=
     fun y hy => by
       obtain ⟨t, rfl⟩ := (reduceAddHom_eq_zero_iff_pow_dvd hn y).1 hy
       exact ⟨p ^ j * t, (reduceAddHom_eq_zero_iff_pow_dvd hj _).2 (dvd_mul_right _ _), by rw [pow_succ', mul_assoc]; rfl⟩
@@ -92,7 +92,7 @@ theorem stabilizerProj_eq_smul_prepend_up {D : WeightedSupportSystem W} {η l : 
       fun ω => (reduce2 p (j + 1) ∘ E) ω + up p j ((reduce2 p j ∘ E') ω) := funext fun ω => by
     rw [Function.comp_apply, Function.comp_apply, ← reduce_reduce j.le_succ hn, up_reduce_eq_mul]
     exact congrFun (reduce_comp_add_prime_mul hn E E') ω
-  have drop := stabilizerProj_quotient_shift (reduceAddHom_surjective hn) (reduceAddHom_surjective hj) maps jet_block_map_eq_top hE c fix
+  have drop := stabilizerProj_quotient_shift (reduceAddHom_surjective hn) (reduceAddHom_surjective hj) maps hExistsKernelLift hE c fix
   rw [low] at drop
   exact drop.trans (hG.scaled_shift_eq_successor h hRhoBound u)
 

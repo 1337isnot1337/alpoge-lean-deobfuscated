@@ -17,30 +17,30 @@ private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 
     b * (σ ^ 2 + e / (2 * b) * (e / (2 * b) / (n * a) * σ) + 2) < σ ^ 3 := by
   set N := e / (2 * b) / (n * a) * σ with hNSpec
   set Δ := e / (2 * b) * N with hDeltaAux3
-  have hNonneg6 : (0 : ℝ) < b := by linarith
+  have hBPos : (0 : ℝ) < b := by linarith
   have ha0 : 0 < a := by linarith
   have hna : (3 : ℝ) ≤ n * a := by nlinarith
   have hK : 320 * (b : ℝ) ^ 3 * n * a ≤ e ^ 2 * σ := by
     rwa [div_le_iff₀ (by positivity), mul_comm σ] at hσ
-  have hSigma : 0 < σ := by
+  have hSigmaPos : 0 < σ := by
     have : 0 < e ^ 2 * σ := lt_of_lt_of_le (by positivity) hK
     exact pos_of_mul_pos_right this (by positivity)
   have hN : N = e * σ / (2 * b * (n * a)) := by rw [hNSpec]; field_simp
   have hΔ : Δ = e ^ 2 * σ / (4 * b ^ 2 * (n * a)) := by rw [hDeltaAux3, hNSpec]; field_simp; ring
-  have hNBound : 0 ≤ N := by positivity
+  have hNNonneg : 0 ≤ N := by positivity
   have hu : e / (2 * b) ≤ 1 / 8 := by
     rw [div_le_iff₀ (by positivity)]; nlinarith
-  have hSigmaAux3 : 24 * N ≤ σ := by
+  have hTwentyFourNLeSigma : 24 * N ≤ σ := by
     rw [hN, mul_div_assoc', div_le_iff₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left hb' hSigma.le]
-  have hBBound : (b : ℝ) ≤ b ^ 3 := by nlinarith
-  have hSigmaLower : 15360 * (b : ℝ) * n ≤ σ := by
-    have hESq : e ^ 2 ≤ 1 / 16 := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left hb' hSigmaPos.le]
+  have hBLeCube : (b : ℝ) ≤ b ^ 3 := by nlinarith
+  have hScaledBNLeSigma : 15360 * (b : ℝ) * n ≤ σ := by
+    have hESqLeSixteenth : e ^ 2 ≤ 1 / 16 := by nlinarith
     have : 16 * (320 * (b : ℝ) ^ 3 * n * a) ≤ σ := by
-      nlinarith [mul_le_mul_of_nonneg_right hESq hSigma.le]
-    nlinarith [mul_le_mul_of_nonneg_right hBBound (by positivity : (0 : ℝ) ≤ n)]
+      nlinarith [mul_le_mul_of_nonneg_right hESqLeSixteenth hSigmaPos.le]
+    nlinarith [mul_le_mul_of_nonneg_right hBLeCube (by positivity : (0 : ℝ) ≤ n)]
   have hEightDeltaLe : 8 * Δ ≤ N := by rw [hDeltaAux3]; nlinarith
-  refine ⟨?_, hEightDeltaLe, ?_, hSigmaAux3, by nlinarith, ?_, by nlinarith, ?_⟩
+  refine ⟨?_, hEightDeltaLe, ?_, hTwentyFourNLeSigma, by nlinarith, ?_, by nlinarith, ?_⟩
   · rw [hΔ, le_div_iff₀ (by positivity)]; nlinarith
   · rw [hDeltaAux3]; field_simp
   · rw [hN]
@@ -48,8 +48,8 @@ private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 
     rw [this, mul_div_assoc', div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_left he (by positivity : (0 : ℝ) ≤ b * σ ^ 2)]
   · have hσ1 : 15360 * (b : ℝ) ≤ σ := by nlinarith
-    have hMapDeltaNe : Δ ≤ σ := by linarith
-    nlinarith [mul_le_mul_of_nonneg_left hσ1 (sq_nonneg σ), mul_le_mul_of_nonneg_left hσ1 hSigma.le]
+    have hDeltaLeSigma : Δ ≤ σ := by linarith
+    nlinarith [mul_le_mul_of_nonneg_left hσ1 (sq_nonneg σ), mul_le_mul_of_nonneg_left hσ1 hSigmaPos.le]
 
 theorem scaleInequalities : cornerScaleBounds := by
   intro b n a e σ P hS hP

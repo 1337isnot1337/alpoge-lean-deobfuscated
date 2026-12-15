@@ -25,12 +25,12 @@ theorem IsProjectiveTripleExtension.exists_dimension_map_of_unit_mass (hM : M.ma
       ∀ y, cancelsOnTriple L y → cancelsOnTriple L' (FiniteRankModel.mapFiltration φ hφ y) := by
   have one_lt : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   obtain ⟨i₀, hi⟩ := exists_pow_lt_of_lt_one hε (inv_lt_one_of_one_lt₀ one_lt)
-  have small : ∀ n, ProjectiveTripleExtensions.binaryValuation p i₀ 0 - ProjectiveTripleExtensions.binaryValuation p i₀ n ≤ (⟨ε, hε.le⟩ : ℝ≥0) := fun n => by
-    have : ProjectiveTripleExtensions.binaryValuation p i₀ 0 < ε := by simpa [ProjectiveTripleExtensions.binaryValuation] using hi
+  have small : ∀ n, ProjectiveTripleExtensions.powerScale p i₀ 0 - ProjectiveTripleExtensions.powerScale p i₀ n ≤ (⟨ε, hε.le⟩ : ℝ≥0) := fun n => by
+    have : ProjectiveTripleExtensions.powerScale p i₀ 0 < ε := by simpa [ProjectiveTripleExtensions.powerScale] using hi
     exact (sub_le_self _ (ProjectiveTripleExtensions.inversePowerScale_pos i₀ n).le).trans this.le
-  obtain ⟨M', φ, hφ, L', indicator_midpoint_triple_extension, law_basis_singleton_zero, controlled_approx_of_same_point, admissibleMultiplicityFamilies⟩ := ProjectiveTripleExtensions.exists_closed_join_representative (𝒰 := hyperfilter ℕ)
+  obtain ⟨M', φ, hφ, L', indicator_midpoint_triple_extension, law_basis_singleton_zero, hJoin, hRepresentative⟩ := ProjectiveTripleExtensions.exists_dimension_preserving_extension (𝒰 := hyperfilter ℕ)
     (fun n => (ProjectiveTripleExtensions.exists_iterated_perturbation hM hL i₀ n).some) small (fun n => ⟨_, mul_pos two_pos (ProjectiveTripleExtensions.inversePowerScale_pos i₀ n),
       Nat.hyperfilter_le_atTop <| (eventually_ge_atTop n).mono fun _ =>
         ProjectiveTripleExtensions.iteratedLaw_interval_bound_of_le (fun j => (ProjectiveTripleExtensions.inversePowerScale_pos i₀ j).le) (ProjectiveTripleExtensions.twice_inversePowerScale_succ_le i₀)⟩) hM
-  exact ⟨M', φ, hφ, L', indicator_midpoint_triple_extension, law_basis_singleton_zero, fun s => controlled_approx_of_same_point _, admissibleMultiplicityFamilies⟩
+  exact ⟨M', φ, hφ, L', indicator_midpoint_triple_extension, law_basis_singleton_zero, fun s => hJoin _, hRepresentative⟩
 end AuxiliaryTheory.PrimeCoordinates

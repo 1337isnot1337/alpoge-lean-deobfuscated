@@ -68,7 +68,7 @@ theorem evalRow_submatrix_stepIndex (p : K × K) (e : ℕ) (r : Fin Λ.q) : (eva
     rw [hd, mul_add] at h
     rw [mul_add]
     omega
-  simp only [Matrix.submatrix_apply, evalRow, stepIndex, Matrix.smul_apply, Λ.apply_eq_pow, smul_eq_mul, hd, he,
+  simp only [Matrix.submatrix_apply, evalRow, stepIndex, Matrix.smul_apply, Λ.action_eq_iff_eventually, smul_eq_mul, hd, he,
     Nat.add_sub_cancel_left, ← pow_mul]
   ring
 

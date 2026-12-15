@@ -72,10 +72,10 @@ theorem filtration_condition_of_tendsto (H : ∀ n, ProjectiveFiltration.IsSuppo
     linarith
   have Dg : Tendsto (fun n => (h n).extendedDegree) atTop (𝓝 (ENNReal.ofReal (∑ v ∈ N, ProjectiveFiltration.localPairing v (y v) g - pairing2 g g))) :=
     (ENNReal.tendsto_ofReal dg).congr fun n => ENNReal.ofReal_toReal (H n).fin
-  have lowerSemicontinuous := (g.extendedDegree_le_liminf h hg).trans_eq Dg.liminf_eq
-  have fin : g.HasFiniteDegree2 := ne_top_of_le_ne_top ENNReal.ofReal_ne_top lowerSemicontinuous
-  have degree_le_of_approx : g.degree4 ≤ ∑ v ∈ N, ProjectiveFiltration.localPairing v (y v) g - pairing2 g g :=
-    ENNReal.toReal_le_of_le_ofReal (ge_of_tendsto' dg fun n => ENNReal.toReal_nonneg) lowerSemicontinuous
+  have hLiminfBound := (g.extendedDegree_le_liminf h hg).trans_eq Dg.liminf_eq
+  have fin : g.HasFiniteDegree2 := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hLiminfBound
+  have hEnergyBound : g.degree4 ≤ ∑ v ∈ N, ProjectiveFiltration.localPairing v (y v) g - pairing2 g g :=
+    ENNReal.toReal_le_of_le_ofReal (ge_of_tendsto' dg fun n => ENNReal.toReal_nonneg) hLiminfBound
   refine ⟨fin, le, le_antisymm ((le g fin).trans_eq (inner_self g)) ?_⟩
   rw [ProjectiveFiltration.filtrationScore, ← inner_self]
   linarith

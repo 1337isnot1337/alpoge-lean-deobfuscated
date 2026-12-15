@@ -128,10 +128,10 @@ theorem ex_eq_exp_mul_ex_matrixGadget (F : Flat) {c G : ℝ} (hc : c = 0) (hG : 
 @[reducible] def augmentedGadget : Condition (combinedLabels a) (ρ × A) where
   O := ι ⊕ ρ × A
   Z := Unit
-  T := Sum.elim (matrixGadget a v).T (Condition.intervalModel (combinedLabels a) (ρ × A)).T
+  T := Sum.elim (matrixGadget a v).T (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).T
   w := Sum.elim (matrixGadget a v).w fun _ => 0
 
-theorem intervalModel_restricts_augmented : (Condition.intervalModel (combinedLabels a) (ρ × A)).RatRestricts (augmentedGadget a v) :=
+theorem intervalModel_restricts_augmented : (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).RatRestricts (augmentedGadget a v) :=
   .of_maps .inr id (fun _ _ => rfl) fun _ => le_rfl
 
 theorem augmented_sub_inl : (augmentedGadget a v).sub2 .inl = matrixGadget a v := rfl
@@ -189,7 +189,7 @@ theorem augmented_degenerates_fromCols [DecidableEq ρ] (h : ℝ) :
     rcases o with i | k'
     · exact congrArg (v k.1 i * ·) (single_eq_single_extend a i _ x)
     · refine Eq.trans ?_ (congrArg ((1 : Matrix ρ ρ ℚ) k.1 k'.1 * ·) (single_inr_extend a k' k.2 x).symm)
-      change (Condition.intervalModel (combinedLabels a) (ρ × A)).T k' () k x = _
+      change (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).T k' () k x = _
       simp only [Matrix.one_apply, Prod.ext_iff, ite_mul, one_mul, zero_mul, eq_comm (a := k.1), and_assoc, ite_and]
   · obtain ⟨o, _, k, x, rfl⟩ := CellSide.exists_assemble_eq x
     refine (Condition.weight_toTensor_assemble _ _ _ _ _ _ _).trans_le (le_of_le_of_eq ?_ (Condition.weight_toTensor_assemble _ _ _ _ _ _ _).symm)

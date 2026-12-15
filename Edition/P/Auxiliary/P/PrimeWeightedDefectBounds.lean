@@ -22,10 +22,10 @@ theorem prime_sum_tensor_defect_le (C : MinimalFlatLiouvilleData) {T : (∀ v, X
     (hG : Flat.halfSupportIntegral y ≤ G) (hGNonneg : 0 < G) (hProd : HasUniformSpreadGain T y (C.F.val (mkLabeled T y) - baseMap) (Real.log A.card - j))
     (hh : ∀ a, open Classical in ∑ x with x t = a, |(T x : ℝ)| ≤ Real.exp h)
     (S : Finset ℕ) (hS : ∀ ℓ ∈ S, ℓ.Prime) (z : ℕ → DiagonalProductData V) :
-    ∑ ℓ ∈ S, Real.log ℓ * (C.F.val (mkLabeled (tensor2 T (z ℓ).toTensor2) y) - valClosure C.F.toTensorValuation ℓ G (tensor2 T (z ℓ).toTensor2) y) ≤
+    ∑ ℓ ∈ S, Real.log ℓ * (C.F.val (mkLabeled (tensor2 T (z ℓ).toTensor2) y) - asymptoticValuation C.F.toTensorValuation ℓ G (tensor2 T (z ℓ).toTensor2) y) ≤
       h + j := by
   have _ : Nonempty V := ⟨t⟩
-  obtain ⟨w, hw⟩ := DiagonalProductData.exists_factorization fun ℓ : S => z ℓ
+  obtain ⟨w, hw⟩ := DiagonalProductData.exists_equivalent_big_tensor fun ℓ : S => z ℓ
   obtain ⟨ord, hOrd, ht⟩ := SequentialTensorBounds.exists_injective_order_min t
   have hTensorCertificate : SequentialTensorBounds.HasSequentialCertificate (tensor2 T w.toTensor2) y ord (h + 0) (j + 0)
       {F | C.F.val (mkLabeled (tensor2 T w.toTensor2) y) - baseMap ≤ F.val (mkLabeled (tensor2 T w.toTensor2) y)} := by
@@ -60,15 +60,15 @@ theorem prime_sum_defect_le (C : MinimalFlatLiouvilleData) {T : (∀ v, X v) →
     ∑ ℓ ∈ S, Real.log ℓ * (C.F.val (mkLabeled T y) - diagonalStabilizedCost C.F.toTensorValuation ℓ G T y) ≤ h + j := by
   refine le_of_forall_pos_le_add fun δ hδ => ?_
   obtain ⟨ε, hε, hεδ⟩ := exists_pos_mul_lt hδ (∑ ℓ ∈ S, Real.log ℓ)
-  have hz (ℓ : ℕ) : ∃ z : DiagonalProductData V, valClosure C.F.toTensorValuation ℓ G (tensor2 T z.toTensor2) y - C.F.val (mkLabeled z.toTensor2 y) <
+  have hz (ℓ : ℕ) : ∃ z : DiagonalProductData V, asymptoticValuation C.F.toTensorValuation ℓ G (tensor2 T z.toTensor2) y - C.F.val (mkLabeled z.toTensor2 y) <
       diagonalStabilizedCost C.F.toTensorValuation ℓ G T y + ε := by
     obtain ⟨_, ⟨z, rfl⟩, hz⟩ := Real.lt_sInf_add_pos
-      (s := {r | ∃ z : DiagonalProductData V, r = valClosure C.F.toTensorValuation ℓ G (tensor2 T z.toTensor2) y - C.F.val (mkLabeled z.toTensor2 y)})
+      (s := {r | ∃ z : DiagonalProductData V, r = asymptoticValuation C.F.toTensorValuation ℓ G (tensor2 T z.toTensor2) y - C.F.val (mkLabeled z.toTensor2 y)})
       ⟨_, ⟨0, Fin.elim0, Fin.elim0⟩, rfl⟩ hε
     exact ⟨z, hz⟩
   choose z hz using hz
   have hsum : ∑ ℓ ∈ S, Real.log ℓ * (C.F.val (mkLabeled T y) - diagonalStabilizedCost C.F.toTensorValuation ℓ G T y) ≤ ∑ ℓ ∈ S, (Real.log ℓ *
-      (C.F.val (mkLabeled (tensor2 T (z ℓ).toTensor2) y) - valClosure C.F.toTensorValuation ℓ G (tensor2 T (z ℓ).toTensor2) y) + Real.log ℓ * ε) := by
+      (C.F.val (mkLabeled (tensor2 T (z ℓ).toTensor2) y) - asymptoticValuation C.F.toTensorValuation ℓ G (tensor2 T (z ℓ).toTensor2) y) + Real.log ℓ * ε) := by
     refine sum_le_sum fun ℓ _ => ?_
     rw [← mul_add, C.F.mul _ _ y h0 (z ℓ).diagonal_product_ne_zero]
     exact mul_le_mul_of_nonneg_left (by linarith [hz ℓ]) (Real.log_natCast_nonneg ℓ)

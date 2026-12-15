@@ -80,13 +80,13 @@ theorem iterateFrobenius_sub {ι : Type} (k : ι → ℕ) (x y : CoordinateFamil
   funext l
   exact iterate_map_sub _ _ _ _
 
-theorem iterateFrobenius_coeff [CharP S p] {ι : Type} (k : ι → ℕ) (x : CoordinateFamily p ι S) (l : ι) (j : ℕ) :
+theorem coeff_iterateFrobenius [CharP S p] {ι : Type} (k : ι → ℕ) (x : CoordinateFamily p ι S) (l : ι) (j : ℕ) :
     (CoordinateFamily.iterateFrobenius2 k x l).coeff j = (x l).coeff j ^ p ^ k l :=
   WittVector.iterate_frobenius_coeff _ _ _
 
 theorem iterateFrobenius_coeff_mem [CharP S p] {ι : Type} (k : ι → ℕ) (x : CoordinateFamily p ι S) (l : ι) {γ : ℤ} (h : HasWittDegreeBound Φ γ m (x l))
     {j : ℕ} (hj : j ≤ m) : (CoordinateFamily.iterateFrobenius2 k x l).coeff j ∈ Φ.F (γ * (p : ℤ) ^ k l * (p : ℤ) ^ j) := by
-  rw [iterateFrobenius_coeff]
+  rw [coeff_iterateFrobenius]
   convert Φ.pow (h j hj) (p ^ k l) using 2
   push_cast
   ring
@@ -112,8 +112,8 @@ theorem ev_substitution_integer (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) (R
     exact truncate_map_ev_genericWitt (K := K) (dep := fun _ : Fin d => n) (integerWittPoint p K z) i
   have hj := congrArg (TruncatedWittVector.coeff ⟨j, j.2.trans_le (hn l)⟩) key
   simp only [WittVector.coeff_truncate, WittVector.map_coeff] at hj
-  rw [WittVector.coeff_truncate, WittVector.coeff_truncate, iterateFrobenius_coeff, CoordinateFamily.map, WittVector.map_coeff, residue_partition_sum_mem,
-    iterateFrobenius_coeff, map_pow, hj]
+  rw [WittVector.coeff_truncate, WittVector.coeff_truncate, coeff_iterateFrobenius, CoordinateFamily.map, WittVector.map_coeff, residue_partition_sum_mem,
+    coeff_iterateFrobenius, map_pow, hj]
 
 variable [Fintype ι] [DecidableEq ι]
 
@@ -151,7 +151,7 @@ theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hXiSpe
         (Nat.cast_nonneg _)
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   have h1 := mem_weightFiltration_iff.1 h a ha
-  rw [weight_natCast, Int.le_floor, le_div_iff₀ hp, Int.cast_natCast, truncDegWeight_eq_indexWeight] at h1
+  rw [weight_nat_cast, Int.le_floor, le_div_iff₀ hp, Int.cast_natCast, truncDegWeight_eq_indexWeight] at h1
   exact le_of_mul_le_mul_right h1 (by positivity)
 
 theorem substitution_translatedWeightAbove (hn : ∀ l, dep l ≤ n) (ω : Fin d → ℤ) {θ : ℝ} {R : CoordPolynomial K dep}
@@ -186,7 +186,7 @@ theorem substitution_translatedWeightAbove (hn : ∀ l, dep l ≤ n) (ω : Fin d
   have h1 := mem_weightFiltration_iff.1 h a ha
   have h2 : Finsupp.weight (fun v => -(scaledCoordWeight p n Finset.univ v : ℤ)) a =
       -((Finsupp.weight (scaledCoordWeight p n Finset.univ) a : ℕ) : ℤ) := by
-    rw [← weight_natCast]
+    rw [← weight_nat_cast]
     simp [Finsupp.weight_apply, Finsupp.sum]
   rw [h2, neg_le_neg_iff, Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp, Int.cast_natCast, truncDegWeight_eq_indexWeight] at h1
   exact lt_of_mul_lt_mul_right h1 (by positivity)

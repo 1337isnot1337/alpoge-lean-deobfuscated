@@ -59,9 +59,9 @@ theorem toTensor_add_separates (A B : Condition H K) (h s : ℝ) : ((A ⊞ B).to
   obtain ⟨a, b, k, x, rfl⟩ := CellSide.exists_assemble_eq x
   have hab : a.isLeft = b.isLeft := by
     rcases a with a | a <;> rcases b with b | b <;> first | rfl | exact absurd rfl hx
-  intro u hu v hWitness
-  simp only [coreSides, mem_insert, mem_singleton] at hu hWitness
-  rcases hu with rfl | rfl <;> rcases hWitness with rfl | rfl
+  intro u hu v hvMem
+  simp only [coreSides, mem_insert, mem_singleton] at hu hvMem
+  rcases hu with rfl | rfl <;> rcases hvMem with rfl | rfl
   exacts [rfl, hab, hab.symm, rfl]
 
 omit [Fintype K] in

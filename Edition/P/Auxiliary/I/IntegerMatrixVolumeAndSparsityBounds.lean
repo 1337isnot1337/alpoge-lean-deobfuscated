@@ -57,7 +57,7 @@ theorem volume_le_of_scalar_left_inverse [DecidableEq ι] (hS : A.Generated S) {
     simp only [mulVec_mulVec, hs, smul_mulVec, one_mulVec] at this
     exact smul_right_injective _ hc this
   have hs' : ((c : ℚ)⁻¹ • intMatrixCast ℚ s) * intMatrixCast ℚ g = 1 := by
-    rw [Matrix.smul_mul, ← of_real_int_matrix_mul, hs, intMatrixCast_smul, intMatrixCast_one, smul_smul, inv_mul_cancel₀ (Int.cast_ne_zero.2 hc),
+    rw [Matrix.smul_mul, ← intMatrixCast_mul, hs, intMatrixCast_smul, intMatrixCast_one, smul_smul, inv_mul_cancel₀ (Int.cast_ne_zero.2 hc),
       one_smul]
   have := d.commutant_bound_of_pow_sub g S hS inj
   have := mul_le_mul_of_nonneg_left (log_entry_size_le_log_bound hq) (FiniteRankModel.dim_nonneg S)

@@ -22,33 +22,33 @@ attribute [local instance] Val.empty2
 
 variable {O P Q G J J' : Type}
 
-abbrev modularAction [Fintype O] (φ : O → Option P) (v : O → F) (p : P) : F := maskedPushforward (fun _ => 1) φ v (some p)
+abbrev routedValue2 [Fintype O] (φ : O → Option P) (v : O → F) (p : P) : F := maskedPushforward (fun _ => 1) φ v (some p)
 
 def IsPartialInjection (φ : O → Option P) : Prop := ∀ a b p, φ a = some p → φ b = some p → a = b
 
 section
 variable [Fintype O] {φ : O → Option P} {v : O → F} {p : P}
 
-lemma action_eq_sum (φ : O → Option P) (v : O → F) (p : P) : modularAction φ v p = ∑ o, indicator2 (φ o = some p) * v o := by
-  simp [modularAction, maskedPushforward]
+lemma action_eq_sum (φ : O → Option P) (v : O → F) (p : P) : routedValue2 φ v p = ∑ o, indicator2 (φ o = some p) * v o := by
+  simp [routedValue2, maskedPushforward]
 
-lemma action_eq_of_partial_injection (h : IsPartialInjection φ) {o : O} (e : φ o = some p) : modularAction φ v p = v o := by
-  rw [action_eq_sum, Fintype.sum_eq_single o fun o' n => by rw [boolIndicator_of_false fun e' => n (h _ _ _ e' e), zero_mul]]
+lemma action_eq_of_partial_injection (h : IsPartialInjection φ) {o : O} (e : φ o = some p) : routedValue2 φ v p = v o := by
+  rw [action_eq_sum, Fintype.sum_eq_single o fun o' n => by rw [bool_indicator_of_false fun e' => n (h _ _ _ e' e), zero_mul]]
   simp [e]
 
-lemma action_eq_zero_of_no_preimage (e : ∀ o, φ o ≠ some p) : modularAction φ v p = 0 := by
-  rw [action_eq_sum]; exact sum_eq_zero fun o _ => by rw [boolIndicator_of_false (e o), zero_mul]
+lemma action_eq_zero_of_no_preimage (e : ∀ o, φ o ≠ some p) : routedValue2 φ v p = 0 := by
+  rw [action_eq_sum]; exact sum_eq_zero fun o _ => by rw [bool_indicator_of_false (e o), zero_mul]
 
-lemma exists_preimage_of_action_eq_one (e : modularAction φ v p = 1) : ∃ o, φ o = some p := by
+lemma exists_preimage_of_action_eq_one (e : routedValue2 φ v p = 1) : ∃ o, φ o = some p := by
   by_contra h
   rw [action_eq_zero_of_no_preimage fun o e => h ⟨o, e⟩] at e
   exact zero_ne_one e
 
-lemma action_congr_fiber {φ' : O → Option Q} {q : Q} (e : ∀ o, φ o = some p ↔ φ' o = some q) : modularAction φ v p = modularAction φ' v q := by
+lemma action_congr_fiber {φ' : O → Option Q} {q : Q} (e : ∀ o, φ o = some p ↔ φ' o = some q) : routedValue2 φ v p = routedValue2 φ' v q := by
   simp only [action_eq_sum, e]
 
 lemma action_comp [Fintype P] (φ : O → Option P) (ψ : P → Option Q) (v : O → F) (q : Q) :
-    modularAction ψ (modularAction φ v) q = modularAction (fun o => (φ o).bind ψ) v q := by
+    routedValue2 ψ (routedValue2 φ v) q = routedValue2 (fun o => (φ o).bind ψ) v q := by
   simp only [action_eq_sum, mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun o _ => ?_
@@ -97,10 +97,10 @@ lemma compose_left_ne_none (h : Ψ o ≠ none) (h' : ∀ p, exists_int_lift_of_r
   · simp
 
 variable [Fintype O] [Fintype G] [Fintype J] (v : O → F)
-lemma action_compose_left_inl (q : Q) : modularAction (composeLeft Ψ auxMap) v (g, .inl q) = modularAction auxMap (modularAction (exists_int_lift_of_reduction Ψ) v) (g, q) := by
+lemma action_compose_left_inl (q : Q) : routedValue2 (composeLeft Ψ auxMap) v (g, .inl q) = routedValue2 auxMap (routedValue2 (exists_int_lift_of_reduction Ψ) v) (g, q) := by
   rw [action_comp]; exact action_congr_fiber fun _ => compose_left_inl_iff
-lemma action_compose_left_inr (j : P) : modularAction (composeLeft Ψ auxMap) v (g, .inr j) = modularAction Ψ v (g, .inr j) := action_congr_fiber fun _ => compose_left_inr_iff
-lemma action_restrict_left (p : G × J) : modularAction (exists_int_lift_of_reduction Ψ) v p = modularAction Ψ v (p.1, .inl p.2) := action_congr_fiber fun _ => restrict_left_eq_some_iff
+lemma action_compose_left_inr (j : P) : routedValue2 (composeLeft Ψ auxMap) v (g, .inr j) = routedValue2 Ψ v (g, .inr j) := action_congr_fiber fun _ => compose_left_inr_iff
+lemma action_restrict_left (p : G × J) : routedValue2 (exists_int_lift_of_reduction Ψ) v p = routedValue2 Ψ v (p.1, .inl p.2) := action_congr_fiber fun _ => restrict_left_eq_some_iff
 end
 
 def shiftPlacement {T : ℕ} (d : P → BinaryVector T) (φ : BinaryVector T → J → Option P) (o : BinaryVector T × J) : Option (BinaryVector T × P) :=
@@ -122,7 +122,7 @@ lemma IsPartialInjection.shiftPlacement (h : ∀ g, IsPartialInjection (φ g)) :
   exact congrArg _ (h g a b _ e1 e3)
 
 lemma action_shift_placement [Fintype J] (v : BinaryVector T × J → F) (g : BinaryVector T) (p : P) :
-    modularAction (shiftPlacement d φ) v (g + d p, p) = modularAction (φ g) (fun a => v (g, a)) p := by
+    routedValue2 (shiftPlacement d φ) v (g + d p, p) = routedValue2 (φ g) (fun a => v (g, a)) p := by
   simp only [action_eq_sum, shift_placement_eq_some_iff, Fintype.sum_prod_type, add_left_inj]
   rw [Fintype.sum_eq_single g fun g' n => by simp [n]]
   simp

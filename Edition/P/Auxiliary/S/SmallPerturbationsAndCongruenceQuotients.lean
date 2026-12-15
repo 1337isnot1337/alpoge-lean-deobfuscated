@@ -120,25 +120,25 @@ theorem scale_add_nat_mul_shift {z : ℕ → ℝ} (h : R.AdmissibleLogWidth z) (
 
 variable {P : ℕ → ℕ}
 
-theorem withinBounds_of_mem_prime_range (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) : (Place2.fin P).withinBounds R := by
+theorem withinBounds_fin_of_eventually (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) : (Place2.fin P).withinBounds R := by
   refine ⟨?_, ⟨11, ?_⟩, fun u hu => by cases hu⟩
   · filter_upwards [hP, tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ using (R.mem_coefficient_window_iff hi hIndexJ).1.two_le
   · filter_upwards [hP, tendsto_scale_atTop.eventually_ge_atTop 2] with i hi hIndexJ
-    have hExp : R.J i ≤ Real.exp (R.J i) := by linarith [Real.add_one_le_exp (R.J i)]
+    have hJLeExp : R.J i ≤ Real.exp (R.J i) := by linarith [Real.add_one_le_exp (R.J i)]
     calc |((constantLift (Place2.fin P).u i : ℤ) : ℝ)| = P i := by simp [Place2.u]
       _ ≤ 2 * R.J i ^ 10 := (R.mem_coefficient_window_iff hi (one_le_two.trans     hIndexJ)).2.2.1
-      _ ≤ Real.exp (R.J i) * Real.exp (R.J i) ^ 10 := by        gcongr; exact hIndexJ.trans hExp
+      _ ≤ Real.exp (R.J i) * Real.exp (R.J i) ^ 10 := by        gcongr; exact hIndexJ.trans hJLeExp
       _ = Real.exp (11 * R.J i) := by rw [← pow_succ',          ← Real.exp_nat_mul]; norm_num
 
 theorem eventually_prime_pow_exp_bounds (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) (r : ℕ) :
     ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ P i ^ r ∧ R.J i * (P i ^ r : ℕ) ≤ Real.exp (z i) := by
   filter_upwards [hP, hz.1, tendsto_scale_atTop.eventually_ge_atTop 2,
     (Real.tendsto_log_atTop.comp tendsto_scale_atTop).eventually_ge_atTop ((11 * r + 1 : ℕ) : ℝ)] with i hi hz hIndexJ hlog
-  obtain ⟨hprime, -, hInd2, -⟩ := R.mem_coefficient_window_iff hi (one_le_two.trans hIndexJ)
+  obtain ⟨hprime, -, hPrimeAux, -⟩ := R.mem_coefficient_window_iff hi (one_le_two.trans hIndexJ)
   have hpos : 0 < R.J i := two_pos.trans_le hIndexJ
   refine ⟨Nat.one_le_pow _ _ hprime.pos, ?_⟩
   calc R.J i * (P i ^ r : ℕ) = R.J i * (P i : ℝ) ^ r := by rw [Nat.cast_pow]
-    _ ≤ R.J i * (R.J i * R.J i ^ 10) ^ r := by gcongr; exact hInd2.trans (by gcongr)
+    _ ≤ R.J i * (R.J i * R.J i ^ 10) ^ r := by gcongr; exact hPrimeAux.trans (by gcongr)
     _ = R.J i ^ (11 * r + 1) := by ring
     _ = Real.exp ((11 * r + 1 : ℕ) * Real.log (R.J i)) := by rw [Real.exp_nat_mul, Real.exp_log hpos]
     _ ≤ Real.exp (Real.log (R.J i) ^ 2) := by

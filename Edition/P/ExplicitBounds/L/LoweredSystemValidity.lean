@@ -107,7 +107,7 @@ private theorem homogenize_totalDegree_le {d : ℕ} (w : ι → ℕ) (E : ℕ) (
   · rw [totalDegree_X_pow]
     exact Nat.sub_le _ _
 
-private theorem weightedDegree_le_totalDegree_mul {B d : ℕ} (w : ι → ℕ) (hw : ∀ i, w i ≤ B) (U : MvPolynomial ι ℤ)
+private theorem weightedDegree_le2 {B d : ℕ} (w : ι → ℕ) (hw : ∀ i, w i ≤ B) (U : MvPolynomial ι ℤ)
     (hU : U.totalDegree ≤ d) : weightedDegree w U ≤ B * d := by
   refine Finset.sup_le fun a ha =>
     le_trans ?_ (Nat.mul_le_mul le_rfl ((le_totalDegree ha).trans hU))
@@ -144,7 +144,7 @@ private theorem aeval_intCast_eq_eval {ι : Type} (z : ι → ℤ) (U : MvPolyno
     aeval (fun i => (z i : ℚ)) U = ((eval z U : ℤ) : ℚ) := by
   induction U using MvPolynomial.induction_on <;> simp [*]
 
-private theorem roundedWeight_le_of_le_quarter {ι : Type} {n k : ℕ} {τ : ι → ℝ} (hτ : ∀ l, τ l ≤ 1 / 4)
+private theorem bound_le3 {ι : Type} {n k : ℕ} {τ : ι → ℝ} (hτ : ∀ l, τ l ≤ 1 / 4)
     (l : ι) :
     scaledWeight n k τ l ≤ (n + 1) * k ^ 2 := by
   rw [scaledWeight, Nat.ceil_le, scaleFactor2]
@@ -213,7 +213,7 @@ private theorem loweredSystem_bounded {heightScale Q' : ℕ} {J : ℝ} {z : ι �
       ArithmeticCore.PolynomialBound (sizeBound k) Q' J (homogenizeWith (φ := φ) (s := s) (scaledWeight n k τ)
         (weightedDegree (scaledWeight n k τ) P) P) := fun P hP =>
     ⟨(homogenize_totalDegree_le _ _ _ hP.1).trans <| (Nat.add_le_add_left
-      (weightedDegree_le_totalDegree_mul _ (roundedWeight_le_of_le_quarter fun l => (hC.1 l).2) _ hP.1) k).trans hKSumBound,
+      (weightedDegree_le2 _ (bound_le3 fun l => (hC.1 l).2) _ hP.1) k).trans hKSumBound,
       fun m => by
         rcases homogenize_coeff_cases (scaledWeight n k τ) (weightedDegree (scaledWeight n k τ) P) P m
           with h | ⟨a, h⟩

@@ -20,20 +20,20 @@ theorem integrableOn_filtration_deficit {L : Type*} [CompleteValuedLattice L] (x
     IntegrableOn (fun a => mass2 L - val (x.step a)) (Iio c) := by
   have mono : Monotone fun a => mass2 L - val (x.step a) :=
     fun a b h => sub_le_sub_left (Filtration2.val_mono (x.anti h)) _
-  have eventually_low_gap_top : IntegrableOn (fun a => mass2 L - val (x.step a)) (Iio (-1)) := by
+  have hLeftTailIntegrable : IntegrableOn (fun a => mass2 L - val (x.step a)) (Iio (-1)) := by
     refine Integrable.mono (x.massEq.mono_set (Iio_subset_Iio (by norm_num : (-1 : ℝ) ≤ 0)))
       mono.measurable.aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [norm_mul]
     refine le_mul_of_one_le_left (norm_nonneg _) ?_
     rw [Real.norm_eq_abs, abs_of_neg (ha.trans (by norm_num))]
     linarith [mem_Iio.1 ha]
-  refine (eventually_low_gap_top.union ((mono.monotoneOn (Icc (-1) c)).integrableOn_isCompact isCompact_Icc)).mono_set fun a ha => ?_
+  refine (hLeftTailIntegrable.union ((mono.monotoneOn (Icc (-1) c)).integrableOn_isCompact isCompact_Icc)).mono_set fun a ha => ?_
   exact (lt_or_ge a (-1)).imp id fun h => ⟨h, le_of_lt ha⟩
 
 theorem columnSpan_deficit_le_sum {M : FiniteRankModel.{0} ℚ} {σ κ : Type} [Fintype σ] [DecidableEq σ] (v : Matrix σ κ ℤ)
     (U : κ → M.Sub Unit) (e : σ → κ) (he : ∀ j j', v j' (e j) = if j' = j then 1 else 0) :
     FiniteRankModel.size2 (⊤ : M.Sub σ) - FiniteRankModel.size2 (columnSpan v U) ≤ ∑ j, (M.mass2 - FiniteRankModel.size2 (U (e j))) := by
-  have top : (⊤ : M.Sub σ) = sigmaMatrices 1 fun _ : σ => ⊤ := by
+  have top : (⊤ : M.Sub σ) = span2 1 fun _ : σ => ⊤ := by
     rw [span_one]
     exact ext2 fun x => iff_of_true (mem_top2 _) (Sub.mem_step_iff_fixed.2 fun _ => mem_top2 _)
   have le : M.rel (⊤ : M.Sub σ) (columnSpan v U) ≤ ∑ j, M.rel ⊤ (U (e j)) := by
@@ -64,7 +64,7 @@ theorem integral_exp_negative_halfline {a : ℝ} (ha : 0 < a) (m : ℝ) :
   rw [mul_zero, Real.exp_zero]
   field_simp
 
-theorem tendsto_log_correction (hf : Measurable f) (h₀ : ∀ β, 0 ≤ f β) (hm : ∀ β, f β ≤ m)
+theorem tendsto_integral_exp_mul_centered (hf : Measurable f) (h₀ : ∀ β, 0 ≤ f β) (hm : ∀ β, f β ≤ m)
     (high : Integrable fun β => Real.exp β * f β) (low : IntegrableOn (fun β => m - f β) (Iio 0)) :
     Tendsto (fun L : ℕ => ∫ β, Real.exp (1 / L * β) * (f β - if β < 0 then m else 0)) atTop
       (𝓝 (∫ β, (f β - if β < 0 then m else 0))) := by
@@ -92,11 +92,11 @@ theorem tendsto_scaled_log_increment {J : ℕ → ℝ} {J₀ : ℝ} (hm : 0 < m)
     Tendsto (fun L : ℕ => m * (L * (Real.log (m + 1 / L * J L) - Real.log m))) atTop (𝓝 J₀) := by
   have small : Tendsto (fun L : ℕ => 1 / (L : ℝ) * J L / m) atTop (𝓝 0) := by
     simpa using ((tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).mul hIndexJ).div_const m
-  have scaledSeq : Tendsto (fun L : ℕ => L * (1 / (L : ℝ) * J L / m)) atTop (𝓝 (J₀ / m)) := by
+  have hScaledTendsto : Tendsto (fun L : ℕ => L * (1 / (L : ℝ) * J L / m)) atTop (𝓝 (J₀ / m)) := by
     refine (hIndexJ.div_const m).congr' ((eventually_gt_atTop 0).mono fun L hL => ?_)
     have : (0 : ℝ) < L := Nat.cast_pos.2 hL
     field_simp
-  have lim := (Real.tendsto_nat_mul_log_one_add_of_tendsto scaledSeq).const_mul m
+  have lim := (Real.tendsto_nat_mul_log_one_add_of_tendsto hScaledTendsto).const_mul m
   rw [mul_div_cancel₀ _ hm.ne'] at lim
   refine lim.congr' ((small.eventually_const_lt (by norm_num : (-1 : ℝ) < 0)).mono fun L hL => ?_)
   have e : m + 1 / L * J L = m * (1 + 1 / L * J L / m) := by field_simp
@@ -114,7 +114,7 @@ theorem tendsto_log_exp_transform {V : ℝ → ℝ} (hf : Measurable f) (h₀ : 
     simp only [mul_sub, (hV a ha).2, mul_assoc]
     rw [integral_sub (hV a ha).1 (integral_exp_negative_halfline ha m).1, integral_const_mul, mul_sub,
       (integral_exp_negative_halfline ha m).2, add_sub_cancel]
-  refine (tendsto_scaled_log_increment hm₀ (tendsto_log_correction hf h₀ hm (by simpa using (hV 1 one_pos).1) low)).congr'
+  refine (tendsto_scaled_log_increment hm₀ (tendsto_integral_exp_mul_centered hf h₀ hm (by simpa using (hV 1 one_pos).1) low)).congr'
     ((eventually_gt_atTop 0).mono fun L hL => ?_)
   have : (0 : ℝ) < L := Nat.cast_pos.2 hL
   beta_reduce

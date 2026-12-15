@@ -50,8 +50,8 @@ theorem admissible_fold (a : ℝ) (k : ℝ≥0) : FrobeniusData (foldBelow a k) 
   constructor <;> nlinarith [le_abs_self t, neg_abs_le t]
 
 theorem lipschitz_fold (a : ℝ) (k : ℝ≥0) : LipschitzWith 1 (foldBelow a k) := by
-  have profile_le_add_abs := (LipschitzWith.id.min_const a).max (isometry_add_right (-(k : ℝ))).lipschitzWith
-  rwa [max_self] at profile_le_add_abs
+  have hLipschitz := (LipschitzWith.id.min_const a).max (isometry_add_right (-(k : ℝ))).lipschitzWith
+  rwa [max_self] at hLipschitz
 
 def mid (a : ℝ) (k : ℝ≥0) (y : Filtration2 L) : Filtration2 L := comp (clampWindow a k) (admissible_clamp2 a k) y
 
@@ -107,20 +107,20 @@ theorem dist_outer_le (u v : Filtration2 L) : dist (combined_hypotheses a k u) (
 theorem dist_mid_indicator_sq_le {j : ℝ} (h₀ : a < j) (h₁ : j ≤ a + k) :
     dist (mid a k y) (k • indicator2 (y.step j)) ^ 2 ≤ k ^ 2 * (val (y.step a) - val (y.step (a + k))) := by
   have hk := k.coe_nonneg
-  have level2 : FrobeniusData fun t => if j ≤ t then (k : ℝ) else 0 := by
+  have hStepProp : FrobeniusData fun t => if j ≤ t then (k : ℝ) else 0 := by
     refine ⟨fun s t h => ?_, k, fun t => ?_⟩
     · split_ifs with hs ht ht
       exacts [le_rfl, absurd (hs.trans h) ht, hk, le_rfl]
     · refine le_trans ?_ (le_mul_of_one_le_right hk (by simp))
       split_ifs <;> simp
-  have jump2 : k • indicator2 (y.step j) = comp _ level2 y := by
+  have hStepEq : k • indicator2 (y.step j) = comp _ hStepProp y := by
     ext c
     rw [step_smul_indicator]
     split_ifs with c₀ c₁
     · exact (FiltrationCalculus.step_comp_eq_top _ _ fun b => by split_ifs <;> linarith).symm
     · exact (FiltrationCalculus.step_comp_of_iff _ _ fun b => by split_ifs with hb <;> simp [hb, c₀, c₁]).symm
     · exact (FiltrationCalculus.step_comp_eq_bot _ _ fun b => by split_ifs <;> linarith).symm
-  rw [jump2, mid, dist_comp_sq, ← PrimeCoordinates.ProjectiveTripleExtensions.law_real_Ico_eq_step_sub y (by linarith), mul_comm, ← smul_eq_mul,
+  rw [hStepEq, mid, dist_comp_sq, ← PrimeCoordinates.ProjectiveTripleExtensions.law_real_Ico_eq_step_sub y (by linarith), mul_comm, ← smul_eq_mul,
     ← integral_indicator_const _ measurableSet_Ico]
   refine integral_mono_of_nonneg (.of_forall fun _ => sq_nonneg _)
     ((integrable_const _).indicator measurableSet_Ico) (.of_forall fun t => ?_)

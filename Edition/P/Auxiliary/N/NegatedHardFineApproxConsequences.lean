@@ -21,7 +21,7 @@ namespace AuxiliaryTheory
 namespace FourPointObstruction
 open SignedSumProduct TensorWordExpansion
 
-private theorem line_estimates_le_val {P : Type} (F : TensorValuation P) {κ : ℕ} {Q : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+private theorem log_card_mul_le_val {P : Type} (F : TensorValuation P) {κ : ℕ} {Q : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (y : Compatibility κ → P) {l : ℝ} (hy : ∀ i j, F.d (y (i, true, j)) (y (i, false, j)) = l) :
     2 * κ * (l * Real.log (Fintype.card Q)) ≤ F.val (mkLabeled (line_estimates κ Q) y) := by
   have h : IntRestricts (edgeDiagonal (E := Fin 2 × Fin κ) (fun w b => ((w.1, !b, w.2) : Compatibility κ)) fun _ => Q) (line_estimates κ Q) :=
@@ -55,7 +55,7 @@ theorem not_realizableByFlat (h : ¬ hardFineApprox) : ¬ RealizableByFlat cubic
   obtain ⟨p, q, hpq⟩ := exists_pair_ne Λ
   have hBetaLe := TensorValuation.AsympMonotone.le' (F := G) (TensorValuation.AsympMonotone.comap2 hF pos) (integral_weighted_edge_tensor.scale2 β)
     (tensorPow_ne_zero (weighted_edge_tensor_ne_zero ⟨(p, q), by simp [hpq]⟩) β) hle id
-  have hS := line_estimates_le_val G (Q := Fin (2 ^ u)) hm fun i j => (hG _ _).trans (hlen i j)
+  have hS := log_card_mul_le_val G (Q := Fin (2 ^ u)) hm fun i j => (hG _ _).trans (hlen i j)
   have hT := G.weighted_edge_tensor_val_le (E := (univ : Finset Λ).offDiag) (len := fun e => dist (pos e.1) (pos e.2)) u.cast_nonneg
     (L := 4 * κ + 8) (by positivity)
     fun e he => ⟨dist_pos.2 (hpos.ne (mem_offDiag.1 he).2.2), hdiam _ _, (hG _ _).le⟩

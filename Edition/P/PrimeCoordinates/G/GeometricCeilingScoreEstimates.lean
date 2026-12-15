@@ -24,11 +24,11 @@ omit [Fact p.Prime] in
 theorem geometricCeil_of_pos (ht : 0 < t) (μ : ℝ) : geometricCeil p t μ = μ * (p : ℝ) ^ ⌈Real.logb p (t / μ)⌉ := ite_eq_right ht.ne'
 theorem geometricCeil_bounds_strict2 (ht : 0 < t) (hμ : 0 < μ) : t ≤ geometricCeil p t μ ∧ geometricCeil p t μ < p * t :=
   geometricCeil_of_pos (p := p) ht μ ▸ GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ
-theorem geometricCeil_eq_of_bounds (ht : 0 < t) (hμ : 0 < μ) {n : ℤ} (h₁ : t ≤ μ * (p : ℝ) ^ n) (h₂ : μ * (p : ℝ) ^ n < p * t) :
+theorem eq_mul_zpow_of_mem_Ico (ht : 0 < t) (hμ : 0 < μ) {n : ℤ} (h₁ : t ≤ μ * (p : ℝ) ^ n) (h₂ : μ * (p : ℝ) ^ n < p * t) :
     geometricCeil p t μ = μ * (p : ℝ) ^ n := by
   rw [geometricCeil_of_pos ht, GeometricRounding.unique2 one_lt_prime_cast2 hμ (GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ) ⟨h₁, h₂⟩]
 theorem geometricCeil_eq_scale (ht : 0 < t) (h₁ : t ≤ μ) (h₂ : μ < p * t) : geometricCeil p t μ = μ := by
-  simpa using geometricCeil_eq_of_bounds (p := p) ht (ht.trans_le h₁) (n := 0) (by simpa) (by simpa)
+  simpa using eq_mul_zpow_of_mem_Ico (p := p) ht (ht.trans_le h₁) (n := 0) (by simpa) (by simpa)
 theorem geometricCeil_mul_prime_scale (hμ : 0 < μ) (ht : 0 ≤ t) : geometricCeil p t (p * μ) = geometricCeil p t μ := by
   rcases ht.eq_or_lt with rfl | ht
   · rw [geometricCeil_zero, geometricCeil_zero]
@@ -37,7 +37,7 @@ theorem geometricCeil_mul_prime_scale (hμ : 0 < μ) (ht : 0 ≤ t) : geometricC
     rw [zpow_sub_one₀ hp.ne']; field_simp
   have h := GeometricRounding.mem_hom_iff_intertwines (one_lt_prime_cast2 (p := p)) ht hμ
   rw [geometricCeil_of_pos ht μ, ← e]
-  exact geometricCeil_eq_of_bounds ht (mul_pos hp hμ) (e _ ▸ h.1) (e _ ▸ h.2)
+  exact eq_mul_zpow_of_mem_Ico ht (mul_pos hp hμ) (e _ ▸ h.1) (e _ ▸ h.2)
 theorem geometricCeil_eventually_eq (ht : 0 < t) (hμ : 0 < μ) (h : geometricCeil p t μ ≠ t) :
     ∀ᶠ s in 𝓝 t, geometricCeil p s μ = geometricCeil p t μ := by
   have hw := geometricCeil_bounds_strict2 (p := p) ht hμ
@@ -45,7 +45,7 @@ theorem geometricCeil_eventually_eq (ht : 0 < t) (hμ : 0 < μ) (h : geometricCe
     (continuous_const.mul continuous_id).continuousAt.eventually (lt_mem_nhds hw.2)
   filter_upwards [lt_mem_nhds ht, gt_mem_nhds (lt_of_le_of_ne hw.1 h.symm), h₂] with s hs h₁ h₂
   rw [geometricCeil_of_pos ht] at h₁ h₂ ⊢
-  exact geometricCeil_eq_of_bounds hs hμ h₁.le h₂
+  exact eq_mul_zpow_of_mem_Ico hs hμ h₁.le h₂
 omit [Fact p.Prime] in
 theorem measurable_geometricCeil {f : ℝ → ℝ} (hf : Measurable f) : Measurable fun μ => geometricCeil p (f μ) μ := by
   refine Measurable.ite (hf (measurableSet_singleton 0)) measurable_const (measurable_id.mul ?_)
@@ -70,7 +70,7 @@ theorem pair_score_le_geometric_error (ht : 0 ≤ t) (hμ : 0 < μ) (n : ℤ) : 
   rcases lt_or_ge (μ * (p : ℝ) ^ n) t with h₁ | h₁
   · exact h.trans (le_abs.2 (.inl (by linarith)))
   rcases lt_or_ge (μ * (p : ℝ) ^ n) (p * t) with h₂ | h₂
-  · rw [pairScore, geometricCeil_eq_of_bounds ht' hμ h₁ h₂]
+  · rw [pairScore, eq_mul_zpow_of_mem_Ico ht' hμ h₁ h₂]
   · exact h.trans (le_abs.2 (.inr (by linarith)))
 theorem pair_score_le_add_dist (hs : 0 ≤ s) (ht : 0 ≤ t) (hμ : 0 < μ) :
     pairScore p t μ ≤ pairScore p s μ + (p + 1) / 2 * |t - s| := by

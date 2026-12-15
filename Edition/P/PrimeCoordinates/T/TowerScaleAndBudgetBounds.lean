@@ -18,7 +18,7 @@ open MetricCone
 structure ParameterSet (s : Sc) (n C₀ p : ℕ) : Prop where
   ten_le_J : 10 ≤ s.J
   lowerBound2 : 2 ≤ s.t
-  n_le_M_succ : (n : ℝ) + 1 ≤ s.t
+  scaled_linear_term_le_fourth_pow : (n : ℝ) + 1 ≤ s.t
   log_le_lam : s.t ≤ s.lam
   sq_le : s.t ^ 2 ≤ s.J
   hLamSqBound : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1
@@ -91,7 +91,7 @@ theorem eta_of_scale_bounds : 0 ≤ s.etaOfScale ∧ s.etaOfScale ≤ 1 := by
 theorem upper_scale_bounds : s.lam ≤ upperScaleNN s.etaOfScale s.lam ∧ (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
   obtain ⟨h0, h1⟩ := h.eta_of_scale_bounds
   have := h.eventually_lam_pos
-  rw [upperScaleNN, Real.coe_toNNReal _ (by unfold hi2; positivity), hi2]
+  rw [upperScaleNN, Real.coe_toNNReal _ (by unfold upperWindow; positivity), upperWindow]
   constructor <;> nlinarith
 theorem variance_le_two : dyadicScale s.etaOfScale ≤ 1 := by
   obtain ⟨h0, h1⟩ := h.eta_of_scale_bounds

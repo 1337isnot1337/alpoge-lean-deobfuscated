@@ -22,7 +22,7 @@ variable {B B' C : SubFamily p} {ξ : M.F} {d : CoordSpace p}
 theorem frame_upperStack (Q : VectorFiltrationSystem a) (B : SubFamily p) [FiniteDimensional (ZMod p) B] : PrimePowerCombination Q B (UpperStack Q B) :=
   Classical.epsilon_spec (exists_frame Q B)
 
-variable (hQ : Q.IsSupportPoint)
+variable (hQ : Q.AvoidsZeroDirection)
 include hQ
 theorem upperStack_bot : UpperStack Q ⊥ = 0 := (frame_upperStack Q ⊥).unique2 hQ .bot
 theorem upperStack_sup_line [FiniteDimensional (ZMod p) B] (hd : d ∉ B) : UpperStack Q (joinedRays d ⊔ B) = Q.F d ⊞₂ UpperStack Q B :=

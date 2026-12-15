@@ -129,7 +129,7 @@ theorem compatibility_swap_iff {S : M.Sub Unit} : Filtration2.IsCellSplit (swap 
 
 theorem gradedSubobject_eq_iSup (c : CellDecomposition M) (S : M.Sub Unit) :
     c.cellClosure Unit S = ⨆ m : ℤ, ((S ⊓ intStep c.z m) ⊔ intStep c.z (m + 1)) ⊓ intStep c.z' (-m) := by
-  have one : ∀ U : M.Sub Unit, (sigmaTensor fun _ : Unit => U) = U := fun U =>
+  have one : ∀ U : M.Sub Unit, (productSub fun _ : Unit => U) = U := fun U =>
     Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans ⟨fun h => h (), fun h _ => h⟩
   simp only [CellDecomposition.cellClosure, one, intStep, Int.cast_add, Int.cast_one, Int.cast_neg]
 

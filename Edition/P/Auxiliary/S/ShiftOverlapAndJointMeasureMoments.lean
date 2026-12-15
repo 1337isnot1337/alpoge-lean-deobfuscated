@@ -44,12 +44,12 @@ theorem lintegral_shifted_step_rel (x y : Filtration2 L) (r : ℝ) : ∫⁻ a, E
 theorem memLp_joint_sub (x y : Filtration2 L) : MemLp (fun p : ℝ × ℝ => p.1 - p.2) 2 (jointMeasure x y) :=
   (memLp_fst_jointMeasure x y).sub (memLp_snd_jointMeasure x y)
 
-theorem integrable_gaussian_hinge_integrand (x y : Filtration2 L) (r : ℝ) : Integrable (fun p : ℝ × ℝ => max (p.1 - p.2 - r) 0) (jointMeasure x y) :=
+theorem integrable_shifted_pos_part (x y : Filtration2 L) (r : ℝ) : Integrable (fun p : ℝ × ℝ => max (p.1 - p.2 - r) 0) (jointMeasure x y) :=
   (((memLp_joint_sub x y).integrable one_le_two).sub (integrable_const r)).pos_part
 
 theorem ofReal_integral_shifted_posPart (x y : Filtration2 L) (r : ℝ) : ENNReal.ofReal (∫ p, max (p.1 - p.2 - r) 0 ∂jointMeasure x y) =
     ∫⁻ p, ENNReal.ofReal (p.1 - p.2 - r) ∂jointMeasure x y := by
-  rw [ofReal_integral_eq_lintegral_ofReal (integrable_gaussian_hinge_integrand x y r) (.of_forall fun p => le_max_right _ _)]
+  rw [ofReal_integral_eq_lintegral_ofReal (integrable_shifted_pos_part x y r) (.of_forall fun p => le_max_right _ _)]
   simp only [ENNReal.ofReal_max, ENNReal.ofReal_zero, zero_le, max_eq_left]
 
 theorem integrable_rel (x y : Filtration2 L) (r : ℝ) : Integrable fun a => rel (x.step a) (y.step (a - r)) := by
@@ -117,10 +117,10 @@ theorem filtrationDist_sq_eq_sum_integrals (x y : Filtration2 L) :
 theorem filtrationDist_sq_eq_integral (x y : Filtration2 L) : filtrationDist x y ^ 2 = ∫ p, (p.1 - p.2) ^ 2 ∂jointMeasure x y := by
   have int := integrable_posPart_sq_div_two y x
   rw [jointMeasure_swap x y] at int
-  have boundedBy_dual : Integrable (fun p : ℝ × ℝ => max (p.2 - p.1) 0 ^ 2 / 2) (jointMeasure x y) := int.comp_measurable measurable_swap
+  have hSwappedIntegrable : Integrable (fun p : ℝ × ℝ => max (p.2 - p.1) 0 ^ 2 / 2) (jointMeasure x y) := int.comp_measurable measurable_swap
   rw [filtrationDist_sq_eq_sum_integrals, integral_shiftOverlap_Ioi, integral_shiftOverlap_Ioi, jointMeasure_swap x y, integral_map (by fun_prop) (by fun_prop)]
   simp only [Prod.fst_swap, Prod.snd_swap]
-  rw [← integral_add (integrable_posPart_sq_div_two x y) boundedBy_dual, ← integral_const_mul]
+  rw [← integral_add (integrable_posPart_sq_div_two x y) hSwappedIntegrable, ← integral_const_mul]
   refine integral_congr_ae (.of_forall fun p => ?_)
   rcases le_total p.1 p.2 with h | h
   · simp only [max_eq_right (sub_nonpos.2 h), max_eq_left (sub_nonneg.2 h)]; ring

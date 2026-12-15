@@ -31,22 +31,22 @@ def contractKernel (L : pointMap → Col → Z → T → T → LaurentPoly) (Φ 
   ∑ z, ∑ hTLeL, ∑ tr, L xl xr z hTLeL tr * Φ z hTLeL tr
 end
 
-def ControlledApprox {pointMap Col : Type} [Fintype Col] (s h k : ℕ) (r : ℝ) (A B : pointMap → Col → ℚ) : Prop :=
+def IsCompatible2 {pointMap Col : Type} [Fintype Col] (s h k : ℕ) (r : ℝ) (A B : pointMap → Col → ℚ) : Prop :=
   ∃ Db : Matrix pointMap Col ℚ, (Db.rank : ℝ) ≤ r ∧ (∀ x y, |Db x y| ≤ k * 2 ^ (h + 1)) ∧
     ∀ x y, IsNearInteger (2 * k / 2 ^ s) (A x y) (B x y + Db x y)
 
-namespace ControlledApprox
+namespace IsCompatible2
 variable {pointMap Col : Type} [Fintype Col] {s h k k' : ℕ} {r r' : ℝ} {A B C : pointMap → Col → ℚ}
-lemma mono (H : ControlledApprox s h k r A B) (e : r ≤ r') : ControlledApprox s h k r' A B := H.imp fun _ a => ⟨a.1.trans e, a.2⟩
-lemma of_entrywise_approx (hr : 0 ≤ r) (H : ∀ x y, IsNearInteger (2 * k / 2 ^ s) (A x y) (B x y)) : ControlledApprox s h k r A B :=
+lemma mono (H : IsCompatible2 s h k r A B) (e : r ≤ r') : IsCompatible2 s h k r' A B := H.imp fun _ a => ⟨a.1.trans e, a.2⟩
+lemma of_entrywise_approx (hr : 0 ≤ r) (H : ∀ x y, IsNearInteger (2 * k / 2 ^ s) (A x y) (B x y)) : IsCompatible2 s h k r A B :=
   ⟨0, by simpa using hr, fun x y => by simp only [Matrix.zero_apply, abs_zero]; positivity,
     fun x y => by simpa using H x y⟩
-lemma of_eq2 (hr : 0 ≤ r) (H : ∀ x y, A x y = B x y) : ControlledApprox s h k r A B :=
+lemma of_pointwise_eq (hr : 0 ≤ r) (H : ∀ x y, A x y = B x y) : IsCompatible2 s h k r A B :=
   of_entrywise_approx hr fun x y => H x y ▸ IsNearInteger.refl2 (by positivity) _
-lemma congr {A' B' : pointMap → Col → ℚ} (H : ControlledApprox s h k r A B) (e : ∀ x y, A' x y = A x y) (e' : ∀ x y, B' x y = B x y) :
-    ControlledApprox s h k r A' B' := by
+lemma congr {A' B' : pointMap → Col → ℚ} (H : IsCompatible2 s h k r A B) (e : ∀ x y, A' x y = A x y) (e' : ∀ x y, B' x y = B x y) :
+    IsCompatible2 s h k r A' B' := by
   rwa [show A' = A from funext₂ e, show B' = B from funext₂ e']
-lemma trans (H : ControlledApprox s h k r A B) (H' : ControlledApprox s h k' r' B C) : ControlledApprox s h (k + k') (r + r') A C := by
+lemma trans (H : IsCompatible2 s h k r A B) (H' : IsCompatible2 s h k' r' B C) : IsCompatible2 s h (k + k') (r + r') A C := by
   obtain ⟨M, r1, a1, c1⟩ := H
   obtain ⟨M', r2, a2, c2⟩ := H'
   refine ⟨M' + M, ?_, fun x y => ?_, fun x y => ?_⟩
@@ -59,7 +59,7 @@ lemma trans (H : ControlledApprox s h k r A B) (H' : ControlledApprox s h k' r' 
     refine ((c1 x y).trans ((c2 x y).add_right2 _)).mono (le_of_eq ?_)
     push_cast
     ring
-end ControlledApprox
+end IsCompatible2
 
 lemma Frame.rho_nonneg2 (Frame2 : Frame) (h i : ℕ) : 0 ≤ Frame2.ρ h i := by
   unfold Frame.ρ
@@ -96,7 +96,7 @@ private lemma contract_sum_mul_eq_sum_prod {Y : Type} [Fintype Y] (M G : Z → T
     contractKernel L (fun z a b => ∑ y, M z a b y * G z a b y) xl xr = ∑ q : (Z × T × T) × Y,
       L xl xr q.1.1 q.1.2.1 q.1.2.2 * M q.1.1 q.1.2.1 q.1.2.2 q.2 * G q.1.1 q.1.2.1 q.1.2.2 q.2 := by
   simp only [contractKernel, Fintype.sum_prod_type, mul_sum, mul_assoc]
-private lemma KernelTestBounds.norm_mul2 {Y : Type} [Fintype Y] (H : KernelTestBounds D i c n L) {M : Z → T → T → Y → LaurentPoly}
+private lemma KernelTestBounds.sum_norm_mul_le_two_pow_add {Y : Type} [Fintype Y] (H : KernelTestBounds D i c n L) {M : Z → T → T → Y → LaurentPoly}
     (hn : ∀ z a b, ∑ y, norm2 D (M z a b y) ≤ 2 ^ m) (xl xr) : ∑ q : (Z × T × T) × Y,
       norm2 D (L xl xr q.1.1 q.1.2.1 q.1.2.2 * M q.1.1 q.1.2.1 q.1.2.2 q.2) ≤ 2 ^ (c + m) := by
   rw [Fintype.sum_prod_type]
@@ -113,11 +113,11 @@ private lemma KernelTestBounds.contract_separation_right {n' : ℝ} (H : KernelT
 private lemma KernelTestBounds.filtered_contract_rank_and_abs_le [Fintype pointMap] [Fintype Col] {H : ℕ → ℕ} {h : ℕ} {n' : ℝ} (hL : KernelTestBounds D i c n L) (hD : 0 < D)
     (hi : 1 ≤ i) (he : ∀ z a b, VarsInRange 0 i (Φ z a b)) (hn : ∀ z a b, norm2 D (Φ z a b) ≤ 2 ^ m) (hc : c + m ≤ h)
     (hw : HasRankAtMost n' (contractKernel L Φ)) :
-    ((Matrix.of fun x y => admissibleMultiplicityFamilies H i (contractKernel L Φ x y)).rank : ℝ) ≤ (2 * (D * h) + 1) ^ i * n' ∧
-      ∀ x y, |admissibleMultiplicityFamilies H i (contractKernel L Φ x y)| ≤ 2 ^ h := by
+    ((Matrix.of fun x y => frameEval H i (contractKernel L Φ x y)).rank : ℝ) ≤ (2 * (D * h) + 1) ^ i * n' ∧
+      ∀ x y, |frameEval H i (contractKernel L Φ x y)| ≤ 2 ^ h := by
   have hn' x y : norm2 D (contractKernel L Φ x y) ≤ 2 ^ h := (hL.norm_contract_le hn x y).trans (pow_le_pow_right₀ one_le_two hc)
   refine ⟨?_, fun x y => ?_⟩
-  · simpa only [Nat.cast_mul, admissibleMultiplicityFamilies] using
+  · simpa only [Nat.cast_mul, frameEval] using
       rank_filtered_matrix_le (d := D * h) (PrefixBounded H i) _ hw (hL.contract_support_bound le_rfl he) fun x y e => stage_sequence_length_le hD (hn' x y)
   · exact_mod_cast (abs_truncEval_le_norm (H := H) hi (hL.contract_support_bound le_rfl he x y)).trans (hn' x y)
 end
@@ -136,11 +136,11 @@ private lemma contract_eq_contract_pushforward (r : Z' → T' → T' → A → Z
   refine Eq.symm ((sum_rotate_three _).trans ?_)
   simp only [pushforwardTestKernel, sum_weight_pushforward_mul]
 
-private lemma KernelTestBounds.nestedBound_self (H : KernelTestBounds D i c n L) (r : Z' → T' → T' → A → Z) (he : ∀ z a b y, VarsInRange 0 i (M z a b y))
+private lemma KernelTestBounds.weighted_sum (H : KernelTestBounds D i c n L) (r : Z' → T' → T' → A → Z) (he : ∀ z a b y, VarsInRange 0 i (M z a b y))
     (hn : ∀ z a b, ∑ y, norm2 D (M z a b y) ≤ 2 ^ m) : KernelTestBounds D i (c + m) (card T' * n) (pushforwardTestKernel L M r) where
   f670928 xl xr z a b := support_range_weight_pushforward (fun _ => (H.f670928 _ _ _ _ _).mul (he _ _ _ _)) _ _
   norm xl xr := by
-    have := H.norm_mul2 (M := fun z a b y => M z a.1 b.1 y) (fun z a b => hn z a.1 b.1) xl xr
+    have := H.sum_norm_mul_le_two_pow_add (M := fun z a b y => M z a.1 b.1 y) (fun z a b => hn z a.1 b.1) xl xr
     rw [sum_extract_paired_coordinates] at this
     rw [sum_rotate_three]
     exact (sum_le_sum fun a _ => sum_le_sum fun b _ => sum_norm_weight_pushforward_le _ _).trans this
@@ -158,14 +158,14 @@ end
 
 def kernelApprox (Frame2 : Frame) (h i k c : ℕ) {Z T : Type} [Fintype Z] [Fintype T] (Φ Φ' : Z → T → T → LaurentPoly) : Prop :=
   ∀ (pointMap Col : Type) [Fintype pointMap] [Fintype Col] (n : ℝ) (L : pointMap → Col → Z → T → T → LaurentPoly), KernelTestBounds Frame2.D i c n L →
-    ControlledApprox Frame2.s h k (k * Frame2.ρ h (i + k) * n * card T / 2 ^ Frame2.Δ)
-      (fun xl xr => admissibleMultiplicityFamilies Frame2.H i (contractKernel L Φ xl xr)) fun xl xr => admissibleMultiplicityFamilies Frame2.H (i + k) (contractKernel L Φ' xl xr)
+    IsCompatible2 Frame2.s h k (k * Frame2.ρ h (i + k) * n * card T / 2 ^ Frame2.Δ)
+      (fun xl xr => frameEval Frame2.H i (contractKernel L Φ xl xr)) fun xl xr => frameEval Frame2.H (i + k) (contractKernel L Φ' xl xr)
 
 namespace kernelApprox
 variable {Frame2 : Frame} {h i k k' c c' : ℕ} {Z Z' T T' : Type} [Fintype Z] [Fintype Z'] [Fintype T] [Fintype T']
   {Φ Φ' rootElt : Z → T → T → LaurentPoly}
 lemma refl2 (Φ : Z → T → T → LaurentPoly) : kernelApprox Frame2 h i 0 c Φ Φ :=
-  fun _ _ _ _ _ _ hL => .of_eq2 (hL.correction_rank_bound_nonneg ..) fun _ _ => rfl
+  fun _ _ _ _ _ _ hL => .of_pointwise_eq (hL.correction_rank_bound_nonneg ..) fun _ _ => rfl
 lemma mono (H : kernelApprox Frame2 h i k c Φ Φ') (e : c' ≤ c) : kernelApprox Frame2 h i k c' Φ Φ' :=
   fun _ _ _ _ n L hL => H _ _ n L (hL.mono le_rfl e)
 lemma congr {Ψ auxMap} (H : kernelApprox Frame2 h i k c Φ Φ') (e : ∀ z a b, Ψ z a b = Φ z a b) (e' : ∀ z a b, auxMap z a b = Φ' z a b) :
@@ -179,19 +179,19 @@ lemma trans (H : kernelApprox Frame2 h i k c Φ Φ') (H' : kernelApprox Frame2 h
   rw [Nat.cast_add, add_mul, add_mul, add_mul, add_div]
   gcongr
   exact Frame2.rho_mono_stage h (Nat.le_add_right ..)
-lemma nodeEntropy {h'} (hF : Frame2.Flat i (i + k) h') (he : ∀ z a b, VarsInRange 0 i (Φ z a b)) : kernelApprox Frame2 h i k c Φ Φ :=
-  fun _ _ _ _ _ _ hL => .of_eq2 (hL.correction_rank_bound_nonneg ..) fun xl xr => (evaluation_eq_of_flat_interval hF (hL.contract_support_bound le_rfl he xl xr)).symm
+lemma trivial_extension {h'} (hF : Frame2.Flat i (i + k) h') (he : ∀ z a b, VarsInRange 0 i (Φ z a b)) : kernelApprox Frame2 h i k c Φ Φ :=
+  fun _ _ _ _ _ _ hL => .of_pointwise_eq (hL.correction_rank_bound_nonneg ..) fun xl xr => (evaluation_eq_of_flat_interval hF (hL.contract_support_bound le_rfl he xl xr)).symm
 lemma step_of_flat_evaluation {m h'} (hF : Frame2.Flat i (i + 1) h') (hE : ∀ z a b, AgreesOffVar i (Φ' z a b) (Φ z a b))
     (he : ∀ z a b, VarsInRange 0 (i + 1) (Φ' z a b)) (hn : ∀ z a b, norm2 Frame2.D (Φ' z a b) ≤ 2 ^ m) (hc : c + m + Frame2.s ≤ h') :
     kernelApprox Frame2 h i 1 c Φ Φ' := by
   refine fun _ _ _ _ n L hL => .of_entrywise_approx (hL.correction_rank_bound_nonneg ..) fun xl xr => ?_
-  have e : admissibleMultiplicityFamilies Frame2.H i (contractKernel L Φ xl xr) = admissibleMultiplicityFamilies Frame2.H i (contractKernel L Φ' xl xr) := by
+  have e : frameEval Frame2.H i (contractKernel L Φ xl xr) = frameEval Frame2.H i (contractKernel L Φ' xl xr) := by
     have := (AgreesOffVar.sum2 (s := univ) fun z _ => AgreesOffVar.sum2 (s := univ) fun a _ => AgreesOffVar.sum2 (s := univ) fun b _ =>
-      (AgreesOffVar.refl2 (L xl xr z a b)).mul (hE z a b)).admissibleMultiplicityFamilies (H := Frame2.H) 1
+      (AgreesOffVar.refl2 (L xl xr z a b)).mul (hE z a b)).frameEval (H := Frame2.H) 1
     simpa only [one_mul, contractKernel] using this.symm
   rw [e]
   refine (trunc (s := Frame2.s) (hL.contract_support_bound i.le_succ he xl xr) (hL.norm_contract_le hn xl xr) ?_).mono ?_
-  · exact hc.trans (hF.projectiveGauge le_rfl i.lt_succ_self).2.2
+  · exact hc.trans (hF.height_bounds le_rfl i.lt_succ_self).2.2
   · gcongr
     norm_num
 lemma exists_common_frame_coordinates {Y U : Type} [Fintype Y] [Fintype U] {m u σ h' : ℕ} {p : GadgetParams} (hF : Frame2.Flat i (i + 1) h')
@@ -202,10 +202,10 @@ lemma exists_common_frame_coordinates {Y U : Type} [Fintype Y] [Fintype U] {m u 
     kernelApprox Frame2 h i 1 c (fun z a b => ∑ y, L z a b y * ∏ u, indicator2 (I z a b y u))
       fun z a b => ∑ y, L z a b y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g z a b y u (st u) := by
   refine fun _ _ _ _ n L' hL' => .of_entrywise_approx (hL'.correction_rank_bound_nonneg ..) fun xl xr => ?_
-  obtain ⟨h1, h2, h3⟩ := hF.projectiveGauge le_rfl i.lt_succ_self
+  obtain ⟨h1, h2, h3⟩ := hF.height_bounds le_rfl i.lt_succ_self
   rw [contract_sum_mul_eq_sum_prod, contract_sum_mul_eq_sum_prod, Nat.cast_one, mul_one]
   exact filtered_truncation_mod_one _ (fun q : (Z × T × T) × Y => I q.1.1 q.1.2.1 q.1.2.2 q.2) (fun q => g q.1.1 q.1.2.1 q.1.2.2 q.2)
-    h1 h2 h3 (fun q => (hL'.f670928 _ _ _ _ _).mul (hL _ _ _ _)) (hL'.norm_mul2 hn xl xr) (fun q u => hg ..) hU hc hp
+    h1 h2 h3 (fun q => (hL'.f670928 _ _ _ _ _).mul (hL _ _ _ _)) (hL'.sum_norm_mul_le_two_pow_add hn xl xr) (fun q u => hg ..) hU hc hp
 lemma drop {m : ℕ} {leftKer right2 : Z → T → T → LaurentPoly} (hF : Frame2.Flat i (i + 1) h)
     (e : ∀ z a b, Φ z a b = Φ' z a b + leftKer z a b + right2 z a b)
     (he : ∀ z a b, VarsInRange 0 i (Φ' z a b) ∧ VarsInRange 0 i (leftKer z a b) ∧ VarsInRange 0 i (right2 z a b))
@@ -217,7 +217,7 @@ lemma drop {m : ℕ} {leftKer right2 : Z → T → T → LaurentPoly} (hF : Fram
     (hL.contract_separation_left hl)
   obtain ⟨r2, a2⟩ := hL.filtered_contract_rank_and_abs_le (H := Frame2.H) Frame2.D_pos hF.1 (fun z a b => (he z a b).2.2) (fun z a b => (hn z a b).2) hc
     (hL.contract_separation_right hr)
-  refine ⟨(.of fun x y => admissibleMultiplicityFamilies Frame2.H i (contractKernel L leftKer x y)) + .of fun x y => admissibleMultiplicityFamilies Frame2.H i (contractKernel L right2 x y), ?_,
+  refine ⟨(.of fun x y => frameEval Frame2.H i (contractKernel L leftKer x y)) + .of fun x y => frameEval Frame2.H i (contractKernel L right2 x y), ?_,
     fun x y => ?_, fun x y => ?_⟩
   · refine (Nat.cast_le.2 (matrix_rank_add_le _ _)).trans ?_
     have := hL.nonneg2
@@ -235,15 +235,15 @@ lemma drop {m : ℕ} {leftKer right2 : Z → T → T → LaurentPoly} (hF : Fram
   · have split : contractKernel L Φ x y = contractKernel L Φ' x y + (contractKernel L leftKer x y + contractKernel L right2 x y) := by
       simp only [contractKernel, e, mul_add, sum_add_distrib, add_assoc]
     simp only [Matrix.add_apply, Matrix.of_apply]
-    rw [evaluation_eq_of_flat_interval hF (hL.contract_support_bound le_rfl (fun z a b => (he z a b).1) x y), split, admissibleMultiplicityFamilies, weightedEval_add, weightedEval_add]
+    rw [evaluation_eq_of_flat_interval hF (hL.contract_support_bound le_rfl (fun z a b => (he z a b).1) x y), split, frameEval, weightedEval_add, weightedEval_add]
     exact IsNearInteger.refl2 (by positivity) _
-lemma nestedBound_self {A : Type} [Fintype A] {m : ℕ} (H : kernelApprox Frame2 h i k (c + m) Φ Φ') (M : Z' → T' → T' → A → LaurentPoly)
+lemma weighted_sum {A : Type} [Fintype A] {m : ℕ} (H : kernelApprox Frame2 h i k (c + m) Φ Φ') (M : Z' → T' → T' → A → LaurentPoly)
     (r : Z' → T' → T' → A → Z) (he : ∀ z a b y, VarsInRange 0 i (M z a b y))
     (hn : ∀ z a b, ∑ y, norm2 Frame2.D (M z a b y) ≤ 2 ^ m) :
     kernelApprox Frame2 h i k c (fun z (a b : T' × T) => ∑ y, M z a.1 b.1 y * Φ (r z a.1 b.1 y) a.2 b.2)
       fun z a b => ∑ y, M z a.1 b.1 y * Φ' (r z a.1 b.1 y) a.2 b.2 := by
   intro pointMap Col _ _ n L hL
-  refine ((H _ _ _ _ (hL.nestedBound_self r he hn)).congr (fun xl xr => ?_) fun xl xr => ?_).mono (le_of_eq ?_)
+  refine ((H _ _ _ _ (hL.weighted_sum r he hn)).congr (fun xl xr => ?_) fun xl xr => ?_).mono (le_of_eq ?_)
   · rw [contract_eq_contract_pushforward]
   · rw [contract_eq_contract_pushforward]
   · rw [Fintype.card_prod, Nat.cast_mul]
@@ -270,7 +270,7 @@ def joinedRays {Γ CellAssignment O T pointMap Col : Type} [Fintype Γ] [Fintype
 
 section
 variable {Γ CellAssignment O T pointMap Col : Type} [Fintype Γ] [Fintype CellAssignment] [Fintype O] [Fintype T]
-private def leadingCoefficientSpace (e : CellAssignment ≃ O × T) (C : Γ × O × O → T → T → LaurentPoly) (γ : Γ) (s s' : CellAssignment) : LaurentPoly :=
+private def reindexCellKernel (e : CellAssignment ≃ O × T) (C : Γ × O × O → T → T → LaurentPoly) (γ : Γ) (s s' : CellAssignment) : LaurentPoly :=
   C (γ, (e s).1, (e s').1) (e s).2 (e s').2
 private def endpointTestKernel (e : CellAssignment ≃ O × T) (Ll : Γ → pointMap → CellAssignment → LaurentPoly) (R : Γ → Col → CellAssignment → LaurentPoly) (xl : pointMap) (xr : Col)
     (z : Γ × O × O) (a b : T) : LaurentPoly := Ll z.1 xl (e.symm (z.2.1, a)) * R z.1 xr (e.symm (z.2.2, b))
@@ -282,20 +282,20 @@ private lemma sum_eq_sum_endpoint_states {K : Type} [AddCommMonoid K] (e : CellA
 
 private lemma contract_endpoint_test_eq (e : CellAssignment ≃ O × T) (Ll : Γ → pointMap → CellAssignment → LaurentPoly) (R : Γ → Col → CellAssignment → LaurentPoly)
     (C : Γ × O × O → T → T → LaurentPoly) (xl xr) :
-    contractKernel (endpointTestKernel e Ll R) C xl xr = ∑ γ, ∑ s', (∑ s, Ll γ xl s * leadingCoefficientSpace e C γ s s') * R γ xr s' := by
+    contractKernel (endpointTestKernel e Ll R) C xl xr = ∑ γ, ∑ s', (∑ s, Ll γ xl s * reindexCellKernel e C γ s s') * R γ xr s' := by
   simp only [sum_mul]
   rw [sum_congr rfl fun γ _ => sum_comm, ← sum_eq_sum_endpoint_states e]
-  simp only [contractKernel, endpointTestKernel, leadingCoefficientSpace, e.apply_symm_apply, mul_right_comm]
+  simp only [contractKernel, endpointTestKernel, reindexCellKernel, e.apply_symm_apply, mul_right_comm]
 
 private lemma endpoint_test_bounds {D i g a b : ℕ} (e : CellAssignment ≃ O × T) {Ll : Γ → pointMap → CellAssignment → LaurentPoly} {R : Γ → Col → CellAssignment → LaurentPoly}
     (e1 : ∀ γ x s, VarsInRange 0 i (Ll γ x s)) (e2 : ∀ γ x s, VarsInRange 0 i (R γ x s)) (n1 : ∀ γ x s, norm2 D (Ll γ x s) ≤ 2 ^ a)
-    (hFirstBound4 : ∀ γ x s, norm2 D (R γ x s) ≤ 2 ^ b) (hΓ : card Γ ≤ 2 ^ g) (hS : card CellAssignment ≤ 2 ^ g) :
+    (degreeBound4 : ∀ γ x s, norm2 D (R γ x s) ≤ 2 ^ b) (hΓ : card Γ ≤ 2 ^ g) (hS : card CellAssignment ≤ 2 ^ g) :
     KernelTestBounds D i (g + g + g + (a + b)) (card (Γ × O)) (endpointTestKernel e Ll R) where
   f670928 _ _ _ _ _ := (e1 _ _ _).mul (e2 _ _ _)
   norm xl xr := by
     refine (sum_eq_sum_endpoint_states e fun γ s s' => norm2 D (Ll γ xl s * R γ xr s')).le.trans ?_
     simp only [← Fintype.sum_prod_type']
-    refine sum_norm_le_of_card_bound ?_ fun q => norm_mul_le_pow_add (n1 _ _ _) (hFirstBound4 _ _ _)
+    refine sum_norm_le_of_card_bound ?_ fun q => norm_mul_le_pow_add (n1 _ _ _) (degreeBound4 _ _ _)
     simp only [Fintype.card_prod, pow_add, ← mul_assoc]
     gcongr
   left := HasRankAtMost.index (fun (j : Γ × O) (p : pointMap × T) => Ll j.1 p.1 (e.symm (j.2, p.2)))
@@ -309,24 +309,24 @@ private lemma controlled_approx_chain_recursion {Frame2 : Frame} [Fintype pointM
     (H : ∀ j, kernelApprox Frame2 h (i + j.1 * k) k c (squareSlot j) (lift3 j))
     (e1 : ∀ γ x s, VarsInRange 0 i (Ll γ x s)) (e2 : ∀ γ x s, VarsInRange 0 i (Lr γ x s)) (e3 : ∀ j z a b, VarsInRange 0 i (squareSlot j z a b))
     (hEstimate12 : ∀ j z a b, VarsInRange 0 (i + (j.1 + 1) * k) (lift3 j z a b))
-    (n1 : ∀ γ x s, norm2 Frame2.D (Ll γ x s) ≤ 2 ^ l) (hFirstBound4 : ∀ γ x s, norm2 Frame2.D (Lr γ x s) ≤ 2 ^ m)
+    (n1 : ∀ γ x s, norm2 Frame2.D (Ll γ x s) ≤ 2 ^ l) (degreeBound4 : ∀ γ x s, norm2 Frame2.D (Lr γ x s) ≤ 2 ^ m)
     (sampleDegrees : ∀ j z a b, norm2 Frame2.D (squareSlot j z a b) ≤ 2 ^ m) (hPeriod2 : ∀ j z a b, norm2 Frame2.D (lift3 j z a b) ≤ 2 ^ m)
     (hΓ : card Γ ≤ 2 ^ g) (hS : card CellAssignment ≤ 2 ^ g) (hc : l + 2 * g + B * (g + m) ≤ c) :
-    ControlledApprox Frame2.s h (B * k) (B * k * Frame2.ρ h (i + B * k) * card Γ * card CellAssignment / 2 ^ Frame2.Δ)
-      (fun xl xr => admissibleMultiplicityFamilies Frame2.H i (∑ γ, ∑ s, Ll γ xl s * transfer2 (fun j => leadingCoefficientSpace (e j) (squareSlot j) γ) (Lr γ xr) s))
-      fun xl xr => admissibleMultiplicityFamilies Frame2.H (i + B * k)
-        (∑ γ, ∑ s, Ll γ xl s * transfer2 (fun j => leadingCoefficientSpace (e j) (lift3 j) γ) (Lr γ xr) s) := by
+    IsCompatible2 Frame2.s h (B * k) (B * k * Frame2.ρ h (i + B * k) * card Γ * card CellAssignment / 2 ^ Frame2.Δ)
+      (fun xl xr => frameEval Frame2.H i (∑ γ, ∑ s, Ll γ xl s * transfer2 (fun j => reindexCellKernel (e j) (squareSlot j) γ) (Lr γ xr) s))
+      fun xl xr => frameEval Frame2.H (i + B * k)
+        (∑ γ, ∑ s, Ll γ xl s * transfer2 (fun j => reindexCellKernel (e j) (lift3 j) γ) (Lr γ xr) s) := by
   induction B generalizing i l Ll with
-  | zero => exact .of_eq2 (by simp) fun xl xr => by simp [transfer2]
+  | zero => exact .of_pointwise_eq (by simp) fun xl xr => by simp [transfer2]
   | succ B ih =>
     have first := H 0 _ _ _ _ ((endpoint_test_bounds (e 0)
-      (R := fun γ xr => transfer2 (fun j : Fin B => leadingCoefficientSpace (e j.succ) (squareSlot j.succ) γ) (Lr γ xr)) e1
+      (R := fun γ xr => transfer2 (fun j : Fin B => reindexCellKernel (e j.succ) (squareSlot j.succ) γ) (Lr γ xr)) e1
       (fun γ x s => transfer_support_bounds (fun _ _ _ => e3 _ _ _ _) (e2 γ x) s) n1
-      (fun γ x s => transfer_norm_bound hS (fun _ _ _ => sampleDegrees _ _ _ _) (hFirstBound4 γ x) s) hΓ hS).mono (Nat.le_add_right ..)
+      (fun γ x s => transfer_norm_bound hS (fun _ _ _ => sampleDegrees _ _ _ _) (degreeBound4 γ x) s) hΓ hS).mono (Nat.le_add_right ..)
       (by rw [add_one_mul] at hc; omega))
     have hk : i ≤ i + k := Nat.le_add_right ..
-    have combined_hypotheses := ih (i := i + k) (l := g + (l + m)) (fun j => e j.succ)
-      (fun γ xl s' => ∑ s, Ll γ xl s * leadingCoefficientSpace (e 0) (lift3 0) γ s s') (fun j => squareSlot j.succ) (fun j => lift3 j.succ)
+    have hTailInduction := ih (i := i + k) (l := g + (l + m)) (fun j => e j.succ)
+      (fun γ xl s' => ∑ s, Ll γ xl s * reindexCellKernel (e 0) (lift3 0) γ s s') (fun j => squareSlot j.succ) (fun j => lift3 j.succ)
       (fun j => by convert H j.succ using 1; rw [Fin.val_succ]; ring)
       (fun γ x s' => VarsInRange.sum2 fun s _ => ((e1 _ _ _).mono le_rfl hk).mul ((hEstimate12 0 _ _ _).mono le_rfl (by simp)))
       (fun γ x s => (e2 γ x s).mono le_rfl hk) (fun j z a b => (e3 _ z a b).mono le_rfl hk)
@@ -337,7 +337,7 @@ private lemma controlled_approx_chain_recursion {Frame2 : Frame} [Fintype pointM
     simp only [contract_endpoint_test_eq, Fin.val_zero, zero_mul, add_zero] at first
     simp only [sum_mul_transfer_succ]
     rw [show (B + 1) * k = k + B * k by ring, ← add_assoc]
-    refine (first.trans combined_hypotheses).mono ?_
+    refine (first.trans hTailInduction).mono ?_
     rw [Fintype.card_congr (e 0), Fintype.card_prod, Fintype.card_prod]
     have := Frame2.rho_mono_stage h (Nat.le_add_right (i + k) (B * k))
     calc _ ≤ k * Frame2.ρ h (i + k + B * k) * (card Γ * card O : ℕ) * card T / 2 ^ Frame2.Δ + _ := by gcongr
@@ -351,17 +351,17 @@ theorem controlled_approx_line_family {Frame2 : Frame} {Γ CellAssignment O T po
     (squareSlot lift3 : Fin B → Γ × O × O → T → T → LaurentPoly) (H : ∀ j, kernelApprox Frame2 h (i + j.1 * k) k c (squareSlot j) (lift3 j))
     (e1 : ∀ γ x s, VarsInRange 0 i (Ll γ x s)) (e2 : ∀ γ x s, VarsInRange 0 i (Lr γ x s)) (e3 : ∀ j z a b, VarsInRange 0 i (squareSlot j z a b))
     (hEstimate12 : ∀ j z a b, VarsInRange 0 (i + (j.1 + 1) * k) (lift3 j z a b))
-    (n1 : ∀ γ x s, norm2 Frame2.D (Ll γ x s) ≤ 2 ^ m) (hFirstBound4 : ∀ γ x s, norm2 Frame2.D (Lr γ x s) ≤ 2 ^ m)
+    (n1 : ∀ γ x s, norm2 Frame2.D (Ll γ x s) ≤ 2 ^ m) (degreeBound4 : ∀ γ x s, norm2 Frame2.D (Lr γ x s) ≤ 2 ^ m)
     (sampleDegrees : ∀ j z a b, norm2 Frame2.D (squareSlot j z a b) ≤ 2 ^ m) (hPeriod2 : ∀ j z a b, norm2 Frame2.D (lift3 j z a b) ≤ 2 ^ m)
     (hΓ : card Γ ≤ 2 ^ g) (hS : card CellAssignment ≤ 2 ^ g) (hc : (B + 2) * (g + m) ≤ c) :
-    ControlledApprox Frame2.s h (B * k) (B * k * Frame2.ρ h (i + B * k) * card Γ * card CellAssignment / 2 ^ Frame2.Δ)
-      (fun xl xr => admissibleMultiplicityFamilies Frame2.H i (joinedRays e Ll Lr squareSlot xl xr))
-      fun xl xr => admissibleMultiplicityFamilies Frame2.H (i + B * k) (joinedRays e Ll Lr lift3 xl xr) := by
+    IsCompatible2 Frame2.s h (B * k) (B * k * Frame2.ρ h (i + B * k) * card Γ * card CellAssignment / 2 ^ Frame2.Δ)
+      (fun xl xr => frameEval Frame2.H i (joinedRays e Ll Lr squareSlot xl xr))
+      fun xl xr => frameEval Frame2.H (i + B * k) (joinedRays e Ll Lr lift3 xl xr) := by
   have hl (C : Fin B → Γ × O × O → T → T → LaurentPoly) xl xr : joinedRays e Ll Lr C xl xr =
-      ∑ γ, ∑ s, Ll γ xl s * transfer2 (fun j => leadingCoefficientSpace (e j) (C j) γ) (Lr γ xr) s :=
-    sum_congr rfl fun γ _ => path_sum_eq_transfer (Ll γ xl) (fun j => leadingCoefficientSpace (e j) (C j) γ) (Lr γ xr)
+      ∑ γ, ∑ s, Ll γ xl s * transfer2 (fun j => reindexCellKernel (e j) (C j) γ) (Lr γ xr) s :=
+    sum_congr rfl fun γ _ => path_sum_eq_transfer (Ll γ xl) (fun j => reindexCellKernel (e j) (C j) γ) (Lr γ xr)
   simp only [hl]
-  exact controlled_approx_chain_recursion e Ll Lr squareSlot lift3 H e1 e2 e3 hEstimate12 n1 hFirstBound4 sampleDegrees hPeriod2 hΓ hS (by rw [add_mul] at hc; omega)
+  exact controlled_approx_chain_recursion e Ll Lr squareSlot lift3 H e1 e2 e3 hEstimate12 n1 degreeBound4 sampleDegrees hPeriod2 hΓ hS (by rw [add_mul] at hc; omega)
 
 def left_independent_input_proof {R : Type} [Fintype R] (component2 : R → Option (ℕ × Bool)) (κ : R → F) (j : ℕ × Bool) : ℕ :=
   #{r | component2 r = some j ∧ κ r = 1}
@@ -379,8 +379,8 @@ def boundedProductExpansion (p : ProductExpansionParams) (k : ℕ) {X R : Type} 
   (∀ r j, component2 r = some j → p.i₀ ≤ j.1 ∧ j.1 < p.i₀ + k) ∧
   ∀ (Q : Type) [Fintype Q], card Q ≤ p.Q → ∀ L : (Q → X) → LaurentPoly, (∀ x, VarsInRange 0 p.i₀ (L x)) →
     ∑ x, norm2 p.Frame2.D (L x) ≤ 2 ^ p.c →
-    IsNearInteger (2 * k / 2 ^ p.Frame2.s) (admissibleMultiplicityFamilies p.Frame2.H p.i₀ (∑ x, L x * ∏ q, f (x q)))
-      (admissibleMultiplicityFamilies p.Frame2.H (p.i₀ + k) (∑ x, L x * ∑ κ : Q → R → F, indicator2 (∀ j, ∑ q, left_independent_input_proof component2 (κ q) j ≤ p.σ) *
+    IsNearInteger (2 * k / 2 ^ p.Frame2.s) (frameEval p.Frame2.H p.i₀ (∑ x, L x * ∏ q, f (x q)))
+      (frameEval p.Frame2.H (p.i₀ + k) (∑ x, L x * ∑ κ : Q → R → F, indicator2 (∀ j, ∑ q, left_independent_input_proof component2 (κ q) j ≤ p.σ) *
         ∏ q, V (κ q) (x q)))
 
 namespace boundedProductExpansion
@@ -390,14 +390,14 @@ lemma refl2 (f : X → LaurentPoly) : boundedProductExpansion p 0 (R := Empty) f
   refine ⟨nofun, fun Q _ _ L _ _ => ?_⟩
   have e (x : Q → X) : ∑ κ : Q → Empty → F, indicator2 (∀ j, ∑ q, left_independent_input_proof nofun (κ q) j ≤ p.σ) * ∏ q, f (x q) =
       ∏ q, f (x q) := by
-    rw [Fintype.sum_eq_single (fun _ => nofun) fun _ h => absurd (Subsingleton.elim _ _) h, boolIndicator_of_true (by simp [left_independent_input_proof]),
+    rw [Fintype.sum_eq_single (fun _ => nofun) fun _ h => absurd (Subsingleton.elim _ _) h, bool_indicator_of_true (by simp [left_independent_input_proof]),
       one_mul]
   simp only [e]
   exact IsNearInteger.refl2 (by simp) _
-lemma nodeEntropy (H : boundedProductExpansion p k f component2 V) (hF : p.Frame2.Flat p.i₀ (p.i₀ + k + 1) p.h) (he : ∀ κ x, VarsInRange 0 (p.i₀ + k) (V κ x)) :
+lemma trivial_extension (H : boundedProductExpansion p k f component2 V) (hF : p.Frame2.Flat p.i₀ (p.i₀ + k + 1) p.h) (he : ∀ κ x, VarsInRange 0 (p.i₀ + k) (V κ x)) :
     boundedProductExpansion p (k + 1) f component2 V := by
   refine ⟨fun r j e => ⟨(H.1 r j e).1, (H.1 r j e).2.trans (by omega)⟩, fun Q _ hQ L hL hn => ?_⟩
-  obtain ⟨h1, h2, h3⟩ := hF.projectiveGauge (Nat.le_add_right _ k) (Nat.lt_succ_self _)
+  obtain ⟨h1, h2, h3⟩ := hF.height_bounds (Nat.le_add_right _ k) (Nat.lt_succ_self _)
   rw [← add_assoc, truncEval_succ_eq h1 (VarsInRange.sum2 fun x _ => ((hL x).mono le_rfl (Nat.le_add_right ..)).mul
     (VarsInRange.sum2 fun κ _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun q _ => he _ _))) (h2.trans h3)]
   refine (H.2 Q hQ L hL hn).mono ?_
@@ -419,16 +419,16 @@ private lemma extended_count_bound_iff {Q U B : Type} [Fintype Q] [Fintype U] [F
     (∀ j, ∑ q, left_independent_input_proof (Sum.elim component2 fun r => r.2.elim (fun c => some (n, c)) fun _ => none) (ω q) j ≤ σ) ↔
       (∀ j, ∑ q, left_independent_input_proof component2 (fun r => ω q (.inl r)) j ≤ σ) ∧
         ∀ c, #{v : Q × U | ω v.1 (.inr (v.2, .inl c)) = 1} ≤ σ := by
-  have to_combined_input q c : left_independent_input_proof component2 (fun r => ω q (.inl r)) (n, c) = 0 :=
+  have hLeftEvalZero q c : left_independent_input_proof component2 (fun r => ω q (.inl r)) (n, c) = 0 :=
     card_eq_zero.2 (filter_eq_empty_iff.2 fun r _ h => (hl r _ h.1).false)
   have new c : #{v : Q × U | ω v.1 (.inr (v.2, .inl c)) = 1} = ∑ q, #{u | ω q (.inr (u, .inl c)) = 1} := by
     simp only [card_filter, Fintype.sum_prod_type]
   simp only [stage_count_extend, new]
   refine ⟨fun h => ⟨fun j => (sum_le_sum fun q _ => Nat.le_add_right ..).trans (h j), fun c => ?_⟩, fun h j => ?_⟩
-  · simpa [to_combined_input] using h (n, c)
+  · simpa [hLeftEvalZero] using h (n, c)
   · obtain ⟨a, c⟩ := j
     by_cases e : a = n
-    · simpa [e, to_combined_input] using h.2 c
+    · simpa [e, hLeftEvalZero] using h.2 c
     · simpa [e] using h.1 (a, c)
 theorem exists_power_series_correction (H : boundedProductExpansion p k f component2 V) {A U B : Type} [Fintype A] [Fintype U] [Fintype B] {m u : ℕ} {t : GadgetParams}
     (hF : p.Frame2.Flat p.i₀ (p.i₀ + k + 1) p.h) (M : (R → F) → X → A → LaurentPoly) (I : (R → F) → X → A → U → Prop)
@@ -448,7 +448,7 @@ theorem exists_power_series_correction (H : boundedProductExpansion p k f compon
     · obtain rfl := Option.some.inj e
       exact ⟨Nat.le_add_right .., Nat.lt_succ_self _⟩
     · cases e
-  obtain ⟨h1, h2, h3⟩ := hF.projectiveGauge (Nat.le_add_right _ k) (Nat.lt_succ_self _)
+  obtain ⟨h1, h2, h3⟩ := hF.height_bounds (Nat.le_add_right _ k) (Nat.lt_succ_self _)
   let N (x : Q → X) (y : (Q → R → F) × (Q → A)) : LaurentPoly :=
     indicator2 (∀ j, ∑ q, left_independent_input_proof component2 (y.1 q) j ≤ p.σ) * ∏ q, M (y.1 q) (x q) (y.2 q)
   have hN x : ∑ y, norm2 p.Frame2.D (N x y) ≤ 2 ^ (p.Q * m) := by
@@ -491,7 +491,7 @@ theorem rw (H : boundedProductExpansion p k f component2 V) {Z T Y Q : Type} [Fi
   refine fun _ _ _ _ n L hL => .of_entrywise_approx (hL.correction_rank_bound_nonneg ..) fun xl xr => ?_
   have := H.2 Q hQ (weightPushforward (fun q : (Z × T × T) × Y => L xl xr q.1.1 q.1.2.1 q.1.2.2 * M q.1.1 q.1.2.1 q.1.2.2 q.2)
     fun q => r q.1.1 q.1.2.1 q.1.2.2 q.2) (support_range_weight_pushforward (fun _ => (hL.f670928 _ _ _ _ _).mul (he _ _ _ _)) _)
-    ((sum_norm_weight_pushforward_le _ _).trans ((hL.norm_mul2 hn xl xr).trans (pow_le_pow_right₀ one_le_two hc)))
+    ((sum_norm_weight_pushforward_le _ _).trans ((hL.sum_norm_mul_le_two_pow_add hn xl xr).trans (pow_le_pow_right₀ one_le_two hc)))
   rw [sum_weight_pushforward_mul, sum_weight_pushforward_mul] at this
   rwa [contract_sum_mul_eq_sum_prod, contract_sum_mul_eq_sum_prod]
 end boundedProductExpansion

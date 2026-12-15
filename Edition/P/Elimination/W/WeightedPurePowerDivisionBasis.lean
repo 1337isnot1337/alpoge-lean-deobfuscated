@@ -166,13 +166,13 @@ private lemma mem_span_division_basis (hG : HasWeightedPurePowerLeads u a g G) (
     Finsupp.ext fun v => by simp [division_lead_index_apply, e, β, Nat.div_add_mod']
   have hmem : divisionBasisElement G e β ∈ Submodule.span B (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) :=
     Submodule.subset_span ⟨⟨(e, β), hβ⟩, rfl⟩
-  have hLow4 : divisionBasisElement G e β - monomial γ 1 ∈
+  have affine_height_le_projection_add_const : divisionBasisElement G e β - monomial γ 1 ∈
       Submodule.span B (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) := by
     refine mem_of_support_monomials_mem fun δ hδ => ?_
     have hTopAux := division_basis_has_monic_lead u hG e β δ (by rwa [htop])
     rw [htop, hGamma] at hTopAux
     exact ih _ hTopAux δ rfl
-  simpa using Submodule.sub_mem _ hmem hLow4
+  simpa using Submodule.sub_mem _ hmem affine_height_le_projection_add_const
 
 private lemma division_basis_linear_independent (hG : HasWeightedPurePowerLeads u a g G) :
     LinearIndependent B fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2 := by
@@ -189,12 +189,12 @@ private lemma division_basis_linear_independent (hG : HasWeightedPurePowerLeads 
       weight u (divisionLeadIndex a i.1.1 i.1.2) ≤ weight u (divisionLeadIndex a j.1.1 j.1.2) →
       (divisionBasisElement G i.1.1 i.1.2).coeff (divisionLeadIndex a j.1.1 j.1.2) = if i = j then 1 else 0 := by
     intro i hi
-    have hLow4 : (divisionBasisElement G i.1.1 i.1.2 - monomial (divisionLeadIndex a i.1.1 i.1.2) 1).coeff
+    have affine_height_le_projection_add_const : (divisionBasisElement G i.1.1 i.1.2 - monomial (divisionLeadIndex a i.1.1 i.1.2) 1).coeff
         (divisionLeadIndex a j.1.1 j.1.2) = 0 := by
       by_contra h0
       exact absurd hi (not_le.mpr (division_basis_has_monic_lead u hG _ _ _ (MvPolynomial.mem_support_iff.mpr h0)))
-    rw [MvPolynomial.coeff_sub, sub_eq_zero, MvPolynomial.coeff_monomial] at hLow4
-    rw [hLow4]
+    rw [MvPolynomial.coeff_sub, sub_eq_zero, MvPolynomial.coeff_monomial] at affine_height_le_projection_add_const
+    rw [affine_height_le_projection_add_const]
     by_cases hij : i = j
     · subst hij
       simp

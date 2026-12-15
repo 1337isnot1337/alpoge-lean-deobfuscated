@@ -124,21 +124,21 @@ theorem dim_le_of_eventually_eval_le [Infinite K] {e : ℕ} {A : M.Sub (Fin e)} 
   simpa using Finset.sum_le_card_nsmul T _ ρ fun s hs => hT hs
 
 theorem dim_saturation_le_mul [Infinite K] {a : StructuralData M} (h : a.IsShiftStable) {ρ : ℝ}
-    (hRealization : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (e : ℕ) : size2 (a.saturation2 e) ≤ e * ρ := by
+    (homogeneousEvaluation : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (e : ℕ) : size2 (a.saturation2 e) ≤ e * ρ := by
   rw [saturation_eq_iSup_comap]
   refine dim_iSup_le_of_directed (directed_saturation_terms h e) fun x => dim_le_of_eventually_eval_le ?_
   filter_upwards [x.2.eventually_map_eval_comap_mult_le (M := M) e] with s hs
-  exact (dim_mono (hs _)).trans (hRealization s _)
+  exact (dim_mono (hs _)).trans (homogeneousEvaluation s _)
 
 theorem tendsto_zero_of_finset_sum_le {ι : Type} {f : ι → ℝ} {c : ℝ} (h₀ : ∀ i, 0 ≤ f i)
     (h : ∀ T : Finset ι, ∑ i ∈ T, f i ≤ c) : Tendsto f cofinite (𝓝 0) :=
   (summable_of_sum_le h₀ h).tendsto_cofinite_zero
 
 theorem tendsto_dim_genericFiber_of_growth {a : StructuralData M} (h : a.IsShiftStable) {ρ C : ℝ}
-    (hRealization : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (hlg : ∀ e : ℕ, e * ρ - C ≤ size2 (a e)) :
+    (homogeneousEvaluation : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (hlg : ∀ e : ℕ, e * ρ - C ≤ size2 (a e)) :
     Tendsto (fun s => size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) cofinite (𝓝 ρ) := by
   have := tendsto_zero_of_finset_sum_le (f := fun s => ρ - size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) (c := C)
-    (fun s => sub_nonneg.2 (dim_iSup_le_of_directed (monotone_eval_image h (pointToModel_ne_zero s)).directed_le (hRealization s))) fun T => by
+    (fun s => sub_nonneg.2 (dim_iSup_le_of_directed (monotone_eval_image h (pointToModel_ne_zero s)).directed_le (homogeneousEvaluation s))) fun T => by
       have h₁ := (hlg _).trans (dim_le_sum_eval T (a _))
       have h₂ := Finset.sum_le_sum fun s (_ : s ∈ T) =>
         dim_mono (le_iSup (α := M.Sub Unit) (fun e => (a e).map (evalRow (point2 s) e)) T.card)

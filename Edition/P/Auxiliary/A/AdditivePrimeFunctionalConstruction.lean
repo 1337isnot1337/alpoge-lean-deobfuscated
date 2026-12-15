@@ -27,10 +27,10 @@ theorem exists_additive_prime_functionals (I : Finset BinaryIndex) (E : Finset �
   have hW : ∑ ℓ : P, Real.log (ℓ : ℕ) = ∑ ℓ ∈ P, Real.log ℓ := sum_coe_sort P fun ℓ => Real.log ℓ
   have hmono : ∀ ℓ : P, IsSchemeMonotone I E (q ℓ) := fun ℓ => (hq ℓ ℓ.2).1.mono
   have hFiniteCombination : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] {x : ρ → PartitionPath BinaryIndex} (hx : ∀ j, Local2 I E (x j)) (β : ρ → ℝ),
-      (SchemeFunctionalExtension.weightLevelSet (diag_preserves_predicate hx β), (∑ ℓ : P, Real.log (ℓ : ℕ)) * ∑ j, β j) ∈
+      (SchemeFunctionalExtension.weightLevelSet (is_standard_diagonal hx β), (∑ ℓ : P, Real.log (ℓ : ℕ)) * ∑ j, β j) ∈
         entropyBoundSubmonoid hAdd2 hdiag (∑ ℓ ∈ P, Real.log ℓ) ∧ ∀ ℓ : P, q ℓ (Scheme2.diagonal2 x β) ≤ ∑ j, β j := fun hx β =>
-    ⟨⟨⟨diag_preserves_predicate hx β⟩, rfl, hW ▸ imported_below_diagonal hdiag hx β⟩,
-      fun ℓ => ((hq ℓ ℓ.2).1.le _ (diag_preserves_predicate hx β)).trans_eq (hdiag _ β hx)⟩
+    ⟨⟨⟨is_standard_diagonal hx β⟩, rfl, hW ▸ imported_below_diagonal hdiag hx β⟩,
+      fun ℓ => ((hq ℓ ℓ.2).1.le _ (is_standard_diagonal hx β)).trans_eq (hdiag _ β hx)⟩
   obtain ⟨D, hrel, hB⟩ := exists_weighted_additive_of_common (B := entropyBoundSubmonoid hAdd2 hdiag (∑ ℓ ∈ P, Real.log ℓ)) hw
     (fun ℓ => classFunctional (q ℓ))
     (fun ℓ a b => a.indicator2 fun hs => b.indicator2 fun ht => by
@@ -54,9 +54,9 @@ theorem exists_additive_prime_functionals (I : Finset BinaryIndex) (E : Finset �
   · beta_reduce
     rw [hD ⟨ℓ, hℓ⟩]
     refine ⟨scheme_functional_local_prime_axioms (hrel _) (hq ℓ hℓ).1 (hq ℓ hℓ).2.1, scheme_functional_sum_additive _, fun x β hx => ?_⟩
-    refine (scheme_functional_apply _ (diag_preserves_predicate hx β)).trans (eq_of_weighted_sum_ge_upper_bound hw (fun ℓ => ?_) (hB _ (hFiniteCombination hx β).1) _)
-    rw [← scheme_functional_apply (D ℓ) (diag_preserves_predicate hx β)]
-    exact (scheme_functional_le_of_subadditive (hrel ℓ) (hmono ℓ) (hq ℓ ℓ.2).2.1 (diag_preserves_predicate hx β)).trans ((hFiniteCombination hx β).2 ℓ)
+    refine (scheme_functional_apply _ (is_standard_diagonal hx β)).trans (eq_of_weighted_sum_ge_upper_bound hw (fun ℓ => ?_) (hB _ (hFiniteCombination hx β).1) _)
+    rw [← scheme_functional_apply (D ℓ) (is_standard_diagonal hx β)]
+    exact (scheme_functional_le_of_subadditive (hrel ℓ) (hmono ℓ) (hq ℓ ℓ.2).2.1 (is_standard_diagonal hx β)).trans ((hFiniteCombination hx β).2 ℓ)
   · refine (hB (SchemeFunctionalExtension.weightLevelSet hs, r) ⟨⟨hs⟩, rfl, hr⟩).trans_eq ?_
     rw [← sum_coe_sort P]
     exact sum_congr rfl fun ℓ _ => by rw [hD, scheme_functional_apply _ hs]

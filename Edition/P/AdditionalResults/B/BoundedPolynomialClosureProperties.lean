@@ -136,8 +136,8 @@ private theorem aeval_monomial_bounds {b : ℕ} (Q : σ → MvPolynomial τ ℤ)
       coeffAbsSum (aeval Q (monomial m c)) ≤ c.natAbs * 2 ^ (b * m.sum fun _ e => e) := by
   rw [aeval_monomial, algebraMap_eq]
   have hProdBound : m.prod (fun i k => Q i ^ k) = ∏ i ∈ m.support, Q i ^ m i := rfl
-  have hdeg : (m.sum fun _ e => e) = ∑ i ∈ m.support, m i := rfl
-  rw [hProdBound, hdeg]
+  have hSumSupport : (m.sum fun _ e => e) = ∑ i ∈ m.support, m i := rfl
+  rw [hProdBound, hSumSupport]
   constructor
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, zero_add, Finset.mul_sum]

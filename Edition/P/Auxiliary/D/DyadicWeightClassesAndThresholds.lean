@@ -25,13 +25,13 @@ def dyadicThreshold (a : ℕ) : ℕ → ℕ
   | 0 => 0
   | κ + 1 => 2 ^ κ * a + 1
 
-def SchemeClass (a κ n : ℕ) : Prop := dyadicThreshold a κ ≤ n ∧ n < dyadicThreshold a (κ + 1)
+def InThresholdInterval (a κ n : ℕ) : Prop := dyadicThreshold a κ ≤ n ∧ n < dyadicThreshold a (κ + 1)
 
 variable {a j k n κ w : ℕ}
 
-lemma SchemeClass.le (h : SchemeClass a κ n) : n ≤ 2 ^ κ * a := Nat.le_of_lt_succ h.2
+lemma InThresholdInterval.le (h : InThresholdInterval a κ n) : n ≤ 2 ^ κ * a := Nat.le_of_lt_succ h.2
 
-lemma exists_weightClass (h : n ≤ 2 ^ j * a) : ∃ κ : Fin (j + 1), SchemeClass a κ n := by
+lemma exists_weightClass (h : n ≤ 2 ^ j * a) : ∃ κ : Fin (j + 1), InThresholdInterval a κ n := by
   have ex : ∃ κ, n < dyadicThreshold a (κ + 1) := ⟨j, Nat.lt_succ_of_le h⟩
   refine ⟨⟨Nat.find ex, Nat.lt_succ_of_le (Nat.find_min' ex (Nat.lt_succ_of_le h))⟩, ?_, Nat.find_spec ex⟩
   show dyadicThreshold a (Nat.find ex) ≤ n
@@ -50,17 +50,17 @@ lemma classThreshold_lt_pow (hκ : κ ≤ j + 1) (ha : a ≤ 2 ^ k) : dyadicThre
 section
 variable {G Q J ι : Type} [Fintype G] [Fintype Q] [Fintype J]
 
-lemma weight_eq_sum_single_bit_encodings (S : G × Q × J → F) : wt S = ∑ p : G × Q, wt fun i => S (p.1, p.2, i) := by
+lemma wt_eq_sum_fiber_weights (S : G × Q × J → F) : wt S = ∑ p : G × Q, wt fun i => S (p.1, p.2, i) := by
   simp only [wt, card_filter, Fintype.sum_prod_type]
 
 lemma weightClass_count_bound {N : ℕ} (a0 : 0 < a) (hN : card G * card Q ≤ N) (S : G × Q × J → F) (h : wt S ≤ a * N) :
-    2 ^ κ * wt (fun p : G × Q => (indicator2 (SchemeClass a κ (wt fun i => S (p.1, p.2, i))) : F)) ≤ 2 * N := by
+    2 ^ κ * wt (fun p : G × Q => (indicator2 (InThresholdInterval a κ (wt fun i => S (p.1, p.2, i))) : F)) ≤ 2 * N := by
   rcases κ with _ | κ
-  · have : wt (fun p : G × Q => (indicator2 (SchemeClass a 0 (wt fun i => S (p.1, p.2, i))) : F)) ≤ card G * card Q :=
+  · have : wt (fun p : G × Q => (indicator2 (InThresholdInterval a 0 (wt fun i => S (p.1, p.2, i))) : F)) ≤ card G * card Q :=
       (card_le_univ _).trans (by simp)
     omega
-  have key : wt (fun p : G × Q => (indicator2 (SchemeClass a (κ + 1) (wt fun i => S (p.1, p.2, i))) : F)) * (2 ^ κ * a) ≤ wt S := by
-    rw [weight_eq_sum_single_bit_encodings S, wt, card_filter, sum_mul]
+  have key : wt (fun p : G × Q => (indicator2 (InThresholdInterval a (κ + 1) (wt fun i => S (p.1, p.2, i))) : F)) * (2 ^ κ * a) ≤ wt S := by
+    rw [wt_eq_sum_fiber_weights S, wt, card_filter, sum_mul]
     refine sum_le_sum fun p _ => ?_
     split_ifs with c
     · rw [one_mul]; exact Nat.le_of_succ_le (indicator_eq_one_iff.1 c).1
@@ -89,7 +89,7 @@ lemma auxSpace_threshold_indicator {act : (ι → F) → J → F} {o : (ι → F
 
 lemma auxSpace_weightClass_indicator {act : (ι → F) → J → F} {o : (ι → F) → F} (ha : ∀ i, DependsOnOneCoord (act · i)) (ho : DependsOnOneCoord o)
     (hIndexJ : card J ≤ 2 ^ j * a) (hk : a ≤ 2 ^ k) (hκ : κ ≤ j) :
-    hasSizeBound (50 * (card J + 1) * (j + k + 2)) fun x => indicator2 (o x = indicator2 (SchemeClass a κ (wt (act x)))) := by
+    hasSizeBound (50 * (card J + 1) * (j + k + 2)) fun x => indicator2 (o x = indicator2 (InThresholdInterval a κ (wt (act x)))) := by
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ Bool → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
   have hJ' : card J < 2 ^ (j + k + 1 + 1) :=
     lt_trans (Nat.lt_succ_of_le hIndexJ) (classThreshold_lt_pow (κ := j + 1) le_rfl hk)
@@ -101,7 +101,7 @@ lemma auxSpace_weightClass_indicator {act : (ι → F) → J → F} {o : (ι →
     (by simp; nlinarith [Nat.zero_le (card J * (j + k))])
   simp only [Sum.elim_inl, Sum.elim_inr, funext_iff, Bool.forall_bool, cond]
   refine and_congr_right fun h => ?_
-  rw [h.1, h.2, eq_indicator_iff_one_iff, ne_eq, indicator_eq_one_iff, indicator_eq_one_iff, not_lt, SchemeClass]
+  rw [h.1, h.2, eq_indicator_iff_one_iff, ne_eq, indicator_eq_one_iff, indicator_eq_one_iff, not_lt, InThresholdInterval]
 
 end
 

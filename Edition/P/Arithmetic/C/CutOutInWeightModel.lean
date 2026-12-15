@@ -88,7 +88,7 @@ theorem model_integral_pos (hb : BranchWeights p η' l' wtTop wtBot)
   have hψ := energy_admissible (p := p) η' l'
   have g₀ := generalPosition_pair (p := p) (j := j) zero_ne_one
   obtain ⟨u₀, u₁, ind⟩ := nondegenerate_pair_iff.1 g₀.exists_uniform_multiplier_of_lifts
-  have admissibleMultiplicityFamilies := cancelled_generator_pair O h hG (reduceCoeffs_basis_ne_zero 0) (reduceCoeffs_basis_ne_zero 1)
+  have hBasisPair := cancelled_generator_pair O h hG (reduceCoeffs_basis_ne_zero 0) (reduceCoeffs_basis_ne_zero 1)
   set V := O.G' (basisVector 0) ⊞₂ O.G' (basisVector 1) with hV
   set ψ := O.Z.F (energy η' l') (reduceCoeffs (basisVector 0 : LevelVector p j)) with hDet
   set n := coordinatePairCorrection W j (2 * i + 2) (2 * i + 3) with hn
@@ -116,8 +116,8 @@ theorem model_integral_pos (hb : BranchWeights p η' l' wtTop wtBot)
   have c₁ : residue_zero_iff_exists_nsmul p l' * (2 * (j * dyadicScale η)) ≤ pairing2 V (O.inducedMap u) := by
     rw [hu.inducedMap]
     refine le_trans ?_ ((add_le_add le_rfl (inner_box_left_of_compatible _ _ _)).trans (inner_box_left_of_compatible _ _ _))
-    rw [inner_smul_right2, inner_self, norm_generator_pair_sq O h hG, (admissibleMultiplicityFamilies.weight3 (hb.hp.indicator3 K.measurable_coe_real)).1 _ (by simp),
-      (admissibleMultiplicityFamilies.weight3 (hb.hm.indicator3 K.measurable_coe_real)).1 _ (by simp)]
+    rw [inner_smul_right2, inner_self, norm_generator_pair_sq O h hG, (hBasisPair.weight3 (hb.hp.indicator3 K.measurable_coe_real)).1 _ (by simp),
+      (hBasisPair.weight3 (hb.hm.indicator3 K.measurable_coe_real)).1 _ (by simp)]
     simp
   have c₂ : ∫ μ, (energy η' l' μ * energy η' l' μ : ℝ) ∂logMeasure p + doubleLowerThreshold η' l' * ∫ μ, (energy η' l' μ : ℝ) ∂logMeasure p ≤
       pairing2 ψ (O.inducedMap u) := by
@@ -129,7 +129,7 @@ theorem model_integral_pos (hb : BranchWeights p η' l' wtTop wtBot)
       (O.Z.F (fun _ => doubleLowerThreshold η' l') (Finsupp.single 0 1))
     rw [← O.Z.F_add_weight hψ hθ hd, O.Z.gram_F_F_same hψ hψ hd, O.Z.gram_F_F_same hψ hθ hd, O.Z.gram_F_F_same hψ (hψ.add hθ) hd,
       integral_mul_const, mul_comm] at add
-    rw [inner_smul_right2, inner_comm, hDet, (admissibleMultiplicityFamilies.weight3 hψ).1 _ (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis,
+    rw [inner_smul_right2, inner_comm, hDet, (hBasisPair.weight3 hψ).1 _ (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis,
       O.Z.gram_F_F_same hψ (hb.hp.indicator3 K.measurable_coe_real) hd, O.Z.gram_F_F_indep hψ (hb.hm.indicator3 K.measurable_coe_real) (linear_independent_basis_pair zero_ne_one),
       mul_zero, zero_add, add_zero, ← O.extendedGroupLaw h hG]
     refine add.trans_eq (integral_congr_ae ?_)
@@ -151,11 +151,11 @@ theorem model_integral_pos (hb : BranchWeights p η' l' wtTop wtBot)
     mul_le_mul_of_nonneg_left n₁ (mul_nonneg t r)]
 
 structure HasTaggedMatrixLimit (O : GrowthActionCompatibility D η l G) (η' l' : ℝ) (u Φ : W.M.F) : Prop where
-  hAdmissible4 : Φ ∈ routeSlots G 1 {0, 1} (upperThreshold η' l')
+  hAdmissible4 : Φ ∈ closedLevelSet G 1 {0, 1} (upperThreshold η' l')
   inducedMap : O.inducedMap Φ = limitPair O η' l' (basisVector 0) (basisVector 1)
   on : SupportedOn (pairIndexSet p j 0 1) Φ
   controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) Φ (targetDegree D η l j η' l')
-  cut : Invariant2 (inputVar p j 0 1) Φ → cut2 W (doubleLowerThreshold η' l') u = Φ
+  cut : Invariant2 (digitCoordPair p j 0 1) Φ → cut2 W (doubleLowerThreshold η' l') u = Φ
 
 theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' wtTop wtBot)
     (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (K.S.indicator wtTop) (K.S.indicator wtBot) u) : ∃ Φ, HasTaggedMatrixLimit O η' l' u Φ := by
@@ -171,23 +171,23 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' wtTop wtBot)
       · exact weighted_digit_sum_congr D (transition_weights_admissible (isAdmissibleWeight.const 0))
           (fun i => (weight3 (hb.hm.indicator3 K.measurable_coe_real) i).sub2 measurable_const)
           (fun i _ μ hμ => (transitionWeights_sub_branch_cut hb h' i hμ).2.symm) (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts)
-  set combined := limitPair O η' l' (basisVector 0) (basisVector 1)
+  set basisPairValue := limitPair O η' l' (basisVector 0) (basisVector 1)
   set β : ℕ → ℕ → W.M.F := fun m N => transferMap (fun i => shiftedPairModel j (doubleLowerThreshold η' l') u (m + i)) N with hβ
   choose r r₀ r₁ r₂ using up
   have single_coordinate_condition : ∀ m N, EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η' l')) (β m N) := fun m N =>
-    EventuallyMatchesGrowth.lift_mem_C h hG (fun i => matches_growth_rescaled h hG h' hu.single_coordinate_condition (m + i)) N
-  have low : ∀ m N, norm2 combined ^ 2 ≤ pairing2 (O.inducedMap (β m N)) combined := fun m N => by
+    EventuallyMatchesGrowth.average2 h hG (fun i => matches_growth_rescaled h hG h' hu.single_coordinate_condition (m + i)) N
+  have low : ∀ m N, norm2 basisPairValue ^ 2 ≤ pairing2 (O.inducedMap (β m N)) basisPairValue := fun m N => by
     rw [hβ, GrowthActionCompatibility.inducedMap, map_finite_average h hG O.T fun i => mem_growth_closure_of_matches (matches_growth_rescaled h hG h' hu.single_coordinate_condition (m + i))]
     exact gram_lower_bound_average (fun i => model_integral_pos h hG h' hb hu (m + i)) N
-  have exists_scheme_bound_of_orthogonality : ∀ m N, dist (O.inducedMap (β m N)) combined ^ 2 + r m N ^ 2 ≤ C / (N + 1) := fun m N => by
+  have hDistSqAddSqLe : ∀ m N, dist (O.inducedMap (β m N)) basisPairValue ^ 2 + r m N ^ 2 ≤ C / (N + 1) := fun m N => by
     have := r₁ m N
     rw [norm_targetDegree_sq h, ← norm_limitPair_sq O h hG] at this
     rw [dist_sq_eq_norm_sq_sub_inner, norm_graph_map]
     linarith [low m N]
   have ε : Tendsto (fun N : ℕ => √(C / (N + 1))) atTop (𝓝 0) := by
     simpa using (tendsto_const_div_atTop_nhds_zero_nat C |>.comp (tendsto_add_atTop_nat 1)).sqrt
-  have hGraphTendsto : ∀ m, Tendsto (fun N => O.inducedMap (β m N)) atTop (𝓝 combined) := fun m => tendsto_iff_dist_tendsto_zero.2
-    (squeeze_zero (fun _ => dist_nonneg) (fun N => Real.le_sqrt_of_sq_le (by nlinarith [exists_scheme_bound_of_orthogonality m N])) ε)
+  have hGraphTendsto : ∀ m, Tendsto (fun N => O.inducedMap (β m N)) atTop (𝓝 basisPairValue) := fun m => tendsto_iff_dist_tendsto_zero.2
+    (squeeze_zero (fun _ => dist_nonneg) (fun N => Real.le_sqrt_of_sq_le (by nlinarith [hDistSqAddSqLe m N])) ε)
   have iso : ∀ {x y}, x ∈ growthMatchingClosure G 1 → y ∈ growthMatchingClosure G 1 → dist (O.inducedMap x) (O.inducedMap y) = dist x y := fun hx hy =>
     (map_preserves_cone_geometry h hG O.T hx hy).1
   obtain ⟨Φ, lim⟩ : ∃ Φ, Tendsto (β 0) atTop (𝓝 Φ) := by
@@ -195,12 +195,12 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' wtTop wtBot)
     have := (hGraphTendsto 0).cauchySeq
     rw [Metric.cauchySeq_iff] at this ⊢
     simpa only [iso (mem_growth_closure_of_matches (single_coordinate_condition 0 _)) (mem_growth_closure_of_matches (single_coordinate_condition 0 _))] using this
-  have hAdmissible4 : Φ ∈ routeSlots G 1 {0, 1} (upperThreshold η' l') := mem_closure_of_tendsto lim (Eventually.of_forall (single_coordinate_condition 0))
-  have inducedMap : O.inducedMap Φ = combined := by
+  have hAdmissible4 : Φ ∈ closedLevelSet G 1 {0, 1} (upperThreshold η' l') := mem_closure_of_tendsto lim (Eventually.of_forall (single_coordinate_condition 0))
+  have inducedMap : O.inducedMap Φ = basisPairValue := by
     refine tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.2 ?_) (hGraphTendsto 0)
-    simpa only [iso (mem_growth_closure_of_matches (single_coordinate_condition 0 _)) (routeSlots.mem_growth_matching_closure hAdmissible4)] using tendsto_iff_dist_tendsto_zero.1 lim
+    simpa only [iso (mem_growth_closure_of_matches (single_coordinate_condition 0 _)) (closedLevelSet.mem_growth_matching_closure hAdmissible4)] using tendsto_iff_dist_tendsto_zero.1 lim
   have lim' : ∀ m, Tendsto (β m) atTop (𝓝 Φ) := fun m => tendsto_iff_dist_tendsto_zero.2 (by
-    simpa only [← inducedMap, iso (mem_growth_closure_of_matches (single_coordinate_condition m _)) (routeSlots.mem_growth_matching_closure hAdmissible4)] using tendsto_iff_dist_tendsto_zero.1 (hGraphTendsto m))
+    simpa only [← inducedMap, iso (mem_growth_closure_of_matches (single_coordinate_condition m _)) (closedLevelSet.mem_growth_matching_closure hAdmissible4)] using tendsto_iff_dist_tendsto_zero.1 (hGraphTendsto m))
   have on : SupportedOn (pairIndexSet p j 0 1) Φ := fun γ I hγ hd => by
     obtain ⟨m, hm⟩ := exists_doubling_element (p := p) (j := j) I
     refine (fixed_set_closed_subcone {γ}).2.mem_of_tendsto (lim' m) (Eventually.of_forall fun N => ?_) γ rfl
@@ -209,20 +209,20 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' wtTop wtBot)
   refine ⟨Φ, hAdmissible4, inducedMap, on, le_antisymm ?_ (asymptotic_dist_nonneg _ _ _), fun fix => ?_⟩
   · have t₁ := tendsto_iff_dist_tendsto_zero.1 lim
     have t₂ : Tendsto (r 0) atTop (𝓝 0) :=
-      squeeze_zero (r₀ 0) (fun N => Real.le_sqrt_of_sq_le (by nlinarith [exists_scheme_bound_of_orthogonality 0 N])) ε
+      squeeze_zero (r₀ 0) (fun N => Real.le_sqrt_of_sq_le (by nlinarith [hDistSqAddSqLe 0 N])) ε
     refine ge_of_tendsto' (by simpa using (t₁.add t₂).add ε) fun N => ?_
     rw [dist_comm]
     exact r₂ 0 N Φ on
-  · have pr : ∀ i, cut2 W (doubleLowerThreshold η' l') u = stabilizerProj (inputVar p j 0 1) (shiftedPairModel j (doubleLowerThreshold η' l') u i) := fun i => by
-      rw [signed_tail_eq_indicator_sub (pairExpansion_shear_is_input i) hu.fix, pairExpansion_shear_neg, shiftedPairModel]
-    have cone := stabilizer_fixed_closed_subcone (X := W.M.F) (inputVar p j 0 1)
+  · have pr : ∀ i, cut2 W (doubleLowerThreshold η' l') u = stabilizerProj (digitCoordPair p j 0 1) (shiftedPairModel j (doubleLowerThreshold η' l') u i) := fun i => by
+      rw [signedStep_eq (pairExpansion_shear_is_input i) hu.fix, pairExpansion_shear_neg, shiftedPairModel]
+    have cone := stabilizer_fixed_closed_subcone (X := W.M.F) (digitCoordPair p j 0 1)
     have h₁ : norm2 (cut2 W (doubleLowerThreshold η' l') u) ^ 2 ≤ pairing2 Φ (cut2 W (doubleLowerThreshold η' l') u) :=
       gram_lower_bound_limit lim fun N => gram_lower_bound_average (fun i => by rw [pr (0 + i)]; exact (subcone_projection_estimates cone.1 cone.2 _).2.1.ge) N
     have h₂ := (subcone_projection_estimates cone.1 cone.2 (shiftedPairModel j (doubleLowerThreshold η' l') u 0)).2.2.2.2 Φ fix
     have h₃ := model_integral_pos h hG h' hb hu 0
     rw [← stabilizerProj, ← pr 0] at h₂
     rw [show limitPair O η' l' (basisVector 0) (basisVector 1) = O.inducedMap Φ from inducedMap.symm, norm_graph_map,
-      (map_preserves_cone_geometry h hG O.T (mem_growth_closure_of_matches (matches_growth_rescaled h hG h' hu.single_coordinate_condition 0)) (routeSlots.mem_growth_matching_closure hAdmissible4)).2.2] at h₃
+      (map_preserves_cone_geometry h hG O.T (mem_growth_closure_of_matches (matches_growth_rescaled h hG h' hu.single_coordinate_condition 0)) (closedLevelSet.mem_growth_matching_closure hAdmissible4)).2.2] at h₃
     have h₄ := dist_sq_eq_norm_sq_sub_inner Φ (cut2 W (doubleLowerThreshold η' l') u)
     exact (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by linarith) (sq_nonneg _)))).symm
 

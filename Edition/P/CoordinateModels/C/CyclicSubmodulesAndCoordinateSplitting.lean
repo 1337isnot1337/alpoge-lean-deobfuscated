@@ -31,7 +31,7 @@ end Lattice
 variable {p m : ℕ} [Fact p.Prime] {N N' : Condition p m} {a : ℕ}
 
 theorem ideal_eq_span_prime_pow {n : ℕ} (I : Ideal (ZMod (p ^ n))) : ∃ i ≤ n, I = .span {(p : ZMod (p ^ n)) ^ i} := by
-  have jet_block_map_eq_top : Function.Surjective (Int.castRingHom (ZMod (p ^ n))) := ZMod.ringHom_surjective _
+  have hCastSurj : Function.Surjective (Int.castRingHom (ZMod (p ^ n))) := ZMod.ringHom_surjective _
   obtain ⟨d, hd⟩ := (IsPrincipalIdealRing.principal (I.comap (Int.castRingHom (ZMod (p ^ n))))).principal
   have dvd : d ∣ (p : ℤ) ^ n := by
     rw [← Ideal.mem_span_singleton, ← Ideal.submodule_span_eq, ← hd, Ideal.mem_comap, ← Nat.cast_pow, map_natCast,
@@ -39,7 +39,7 @@ theorem ideal_eq_span_prime_pow {n : ℕ} (I : Ideal (ZMod (p ^ n))) : ∃ i ≤
     exact I.zero_mem
   obtain ⟨i, hi, assoc⟩ := (dvd_prime_pow (Nat.prime_iff_prime_int.1 Fact.out) n).1 dvd
   refine ⟨i, hi, ?_⟩
-  rw [← I.map_comap_of_surjective _ jet_block_map_eq_top, hd, Ideal.submodule_span_eq, Ideal.span_singleton_eq_span_singleton.2 assoc,
+  rw [← I.map_comap_of_surjective _ hCastSurj, hd, Ideal.submodule_span_eq, Ideal.span_singleton_eq_span_singleton.2 assoc,
     Ideal.map_span, Set.image_singleton, map_pow, map_natCast]
 
 theorem eq_linePoint_of_le_span {v : LevelVector p m} (h : N ≤ toFamily2 v) : ∃ j ≤ m + 1, N = linearCombo v j := by

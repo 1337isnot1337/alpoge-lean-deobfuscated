@@ -36,26 +36,26 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 section
 variable {J : Type} [Fintype J]
-theorem mem_sigmaTensor_iff (A : J → M.Sub Unit) (x : J → M.W) : x ∈ (sigmaTensor A).1 ↔ ∀ j, (fun _ => x j) ∈ (A j).1 :=
+theorem mem_sigmaTensor_iff (A : J → M.Sub Unit) (x : J → M.W) : x ∈ (productSub A).1 ↔ ∀ j, (fun _ => x j) ∈ (A j).1 :=
   FiniteRankModel.mem_iInf_of_finite.trans (forall_congr' fun j => SubmoduleModel.Sub.mem_comap_reindex (f := fun _ : Unit => j))
-theorem rank_sigmaTensor (A : J → M.Sub Unit) : FiniteRankModel.size2 (sigmaTensor A) = ∑ j, FiniteRankModel.size2 (A j) := by
-  have e : sigmaTensor A = (SubmoduleModel.Sub.stack A).comap2 (selectionMatrix K (Equiv.uniqueProd J Unit)) := SubmoduleModel.Sub.ext fun x => by
+theorem rank_sigmaTensor (A : J → M.Sub Unit) : FiniteRankModel.size2 (productSub A) = ∑ j, FiniteRankModel.size2 (A j) := by
+  have e : productSub A = (SubmoduleModel.Sub.stack A).comap2 (selectionMatrix K (Equiv.uniqueProd J Unit)) := SubmoduleModel.Sub.ext fun x => by
     rw [mem_sigmaTensor_iff, SubmoduleModel.Sub.mem_comap_reindex, SubmoduleModel.Sub.mem_pi2]
     rfl
-  rw [e, FiniteRankModel.val_comap_permutation, FiniteRankModel.dim_prod]
-theorem sigmaTensor_inf (A B : J → M.Sub Unit) : sigmaTensor A ⊓ sigmaTensor B = sigmaTensor fun j => A j ⊓ B j := SubmoduleModel.Sub.ext fun x =>
+  rw [e, FiniteRankModel.dim_comap_selection_matrix, FiniteRankModel.dim_prod]
+theorem sigmaTensor_inf (A B : J → M.Sub Unit) : productSub A ⊓ productSub B = productSub fun j => A j ⊓ B j := SubmoduleModel.Sub.ext fun x =>
   ((and_congr (mem_sigmaTensor_iff A x) (mem_sigmaTensor_iff B x)).trans forall_and.symm).trans (mem_sigmaTensor_iff (fun j => A j ⊓ B j) x).symm
-theorem sigmaTensor_mono {A B : J → M.Sub Unit} (h : ∀ j, A j ≤ B j) : sigmaTensor A ≤ sigmaTensor B :=
+theorem sigmaTensor_mono {A B : J → M.Sub Unit} (h : ∀ j, A j ≤ B j) : productSub A ≤ productSub B :=
   fun x hx => (mem_sigmaTensor_iff B x).2 fun j => h j ((mem_sigmaTensor_iff A x).1 hx j)
-theorem sigmaTensor_top : sigmaTensor (fun _ : J => (⊤ : M.Sub Unit)) = ⊤ :=
+theorem sigmaTensor_top : productSub (fun _ : J => (⊤ : M.Sub Unit)) = ⊤ :=
   top_unique fun x _ => (mem_sigmaTensor_iff _ x).2 fun _ => trivial
-theorem sigmaTensor_bot : sigmaTensor (fun _ : J => (⊥ : M.Sub Unit)) = ⊥ :=
+theorem sigmaTensor_bot : productSub (fun _ : J => (⊥ : M.Sub Unit)) = ⊥ :=
   bot_unique fun x hx => funext fun j => congrFun ((mem_sigmaTensor_iff _ x).1 hx j) ()
-theorem isFiltration_sigmaTensor_steps (x : J → M.F) : IsFiltration fun a => sigmaTensor fun j => (x j).step a :=
-  Filtration2.isFiltration_comp_of_short (f := sigmaTensor) (fun _ _ => sigmaTensor_mono) sigmaTensor_top sigmaTensor_bot
+theorem isFiltration_sigmaTensor_steps (x : J → M.F) : IsFiltration fun a => productSub fun j => (x j).step a :=
+  Filtration2.isFiltration_comp_of_short (f := productSub) (fun _ _ => sigmaTensor_mono) sigmaTensor_top sigmaTensor_bot
     (fun U V _ => by simp only [FiniteRankModel.val_eq_dim, rank_sigmaTensor, Finset.sum_sub_distrib, le_refl]) x
 def coordinateFiltration (x : J → M.F) : Filtration2 (M.Sub J) := (isFiltration_sigmaTensor_steps x).toFiltration3
-private theorem coordinateFiltration_step (x : J → M.F) (a : ℝ) : (coordinateFiltration x).step a = sigmaTensor fun j => (x j).step a := rfl
+private theorem coordinateFiltration_step (x : J → M.F) (a : ℝ) : (coordinateFiltration x).step a = productSub fun j => (x j).step a := rfl
 private theorem coordinate_pair_measure_eq_sum (x y : J → M.F) : Filtration2.jointMeasure (coordinateFiltration x) (coordinateFiltration y) = ∑ j, Filtration2.jointMeasure (x j) (y j) :=
   Filtration2.jointMeasure_unique _ _ fun a b => by
     rw [coordinateFiltration_step, coordinateFiltration_step, sigmaTensor_inf, FiniteRankModel.val_eq_dim, rank_sigmaTensor, Measure.real, Measure.finsetSum_apply,

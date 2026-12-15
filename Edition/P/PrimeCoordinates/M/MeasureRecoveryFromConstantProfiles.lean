@@ -158,14 +158,14 @@ theorem measure_eq_of_tests_of_mass_le (hle : m'.real univ ≤ m.real univ) : m 
   have hν := measure_eq_add_volume_of_tail_eq (one_lt_prime_cast2 (p := p)).le (wt_compl_Ico_eq_zero h) (wt_compl_Ico_eq_zero h') c fun b hb => hc ▸ wt_tail_eq_of_const_tests h h' e hb
   have hL : volume.restrict (Ico (1 : ℝ) p) (Ico 1 (p : ℝ))ᶜ = 0 := by
     rw [Measure.restrict_apply measurableSet_Ico.compl, compl_inter_self, measure_empty]
-  have hlog : ∫ a in Ico (1 : ℝ) p, a⁻¹ = Real.log p := by
+  have hIntegralInvEqLog : ∫ a in Ico (1 : ℝ) p, a⁻¹ = Real.log p := by
     rw [integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le one_lt_prime_cast2.le, integral_inv, div_one]
     rw [uIcc_of_le one_lt_prime_cast2.le]
     exact fun h₀ => zero_lt_one.not_ge h₀.1
   have hΔ : m.real univ = m'.real univ + c * Real.log p := by
     rw [← integral_inv_wt h, hν,
       integral_add_measure (integrable_inv_of_Ico_support (wt_compl_Ico_eq_zero h')) (integrable_inv_of_Ico_support hL).smul_measure_nnreal, integral_inv_wt h',
-      integral_smul_nnreal_measure, hlog, NNReal.smul_def, smul_eq_mul]
+      integral_smul_nnreal_measure, hIntegralInvEqLog, NNReal.smul_def, smul_eq_mul]
   have hlt := Real.lt_log_one_add_of_pos hp
   rw [add_sub_cancel, div_lt_iff₀ (by linarith)] at hlt
   have hc₀ : c = 0 := by

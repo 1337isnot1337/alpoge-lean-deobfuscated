@@ -22,7 +22,7 @@ theorem linearIndependent_first_two {i j : ℕ} (h : i ≠ j) : LinearIndependen
   LinearIndependent.pair_iff.2 fun s t hst =>
     ⟨by simpa [h] using congrArg (coordForm2 p i) hst, by simpa [h.symm] using congrArg (coordForm2 p j) hst⟩
 
-theorem level_H0 {X Y : EquivariantFiltrationPair a} (h : Compatible3 X Y) (i j : ℕ) : Y.cancelsAt i (X.f j) ∧ Y.cancelsAt i (X.h j) := by
+theorem cancels_at_of_compatible {X Y : EquivariantFiltrationPair a} (h : Compatible3 X Y) (i j : ℕ) : Y.cancelsAt i (X.f j) ∧ Y.cancelsAt i (X.h j) := by
   rcases eq_or_ne i j with rfl | ne
   · exact ⟨h.cancelsOnSteps_F (admissible_coordForm i) (by simp) (e_ne_zero2 i) (.inr ⟨1, (one_smul _ _).symm⟩),
       h.cancelsOnSteps_H (admissible_coordForm i) (by simp) (admissible_coordForm i) (.inr ⟨1, (one_smul _ _).symm⟩)⟩
@@ -30,7 +30,7 @@ theorem level_H0 {X Y : EquivariantFiltrationPair a} (h : Compatible3 X Y) (i j 
       h.cancelsOnSteps_H (admissible_coordForm i) (by simp) (admissible_coordForm j) (.inl (by simp [ne.symm]))⟩
 
 section Block
-variable [Fintype L] {t : L → ℕ ↪ ℕ} (ht : DisjointSupport t) {δ : finitaryGL p →* finitaryGL p} (hδ : IsDiagonalCopyAction t Finset.univ δ)
+variable [Fintype L] {t : L → ℕ ↪ ℕ} (ht : IsAdmissible4 t) {δ : finitaryGL p →* finitaryGL p} (hδ : IsDiagonalCopyAction t Finset.univ δ)
 include ht hδ
 theorem filtrationPairAxioms_embed (X : EquivariantFiltrationPair a) (l : L) :
     FiltrationPairAxioms (a.comp δ) (fun d => X.F (embedVector (t l) d)) fun φ => X.H (embedForm (t l) φ) :=
@@ -42,7 +42,7 @@ theorem glue_f (X : EquivariantFiltrationPair a) (l : L) (i : ℕ) : (glue2 ht h
 theorem glue_h (X : EquivariantFiltrationPair a) (l : L) (i : ℕ) : (glue2 ht hδ X l).h i = X.h (t l i) := reindex_h X (t l) i
 theorem compatible_glue {X Y : EquivariantFiltrationPair a} (h : Compatible3 X Y) (l l' : L) : Compatible3 (glue2 ht hδ X l) (glue2 ht hδ Y l') := by
   simp only [Compatible3, cancelsAt, glue_f, glue_h]
-  exact ⟨(level_H0 h _ _).1, (level_H0 h _ _).2, (level_H0 h _ _).1, (level_H0 h _ _).2⟩
+  exact ⟨(cancels_at_of_compatible h _ _).1, (cancels_at_of_compatible h _ _).2, (cancels_at_of_compatible h _ _).1, (cancels_at_of_compatible h _ _).2⟩
 theorem pairing_glue_eq_dite [DecidableEq L] {X Y : EquivariantFiltrationPair a} (h : Compatible3 X Y) (l l' : L) :
     pairing4 (glue2 ht hδ X l) (glue2 ht hδ Y l') = if l = l' then pairing4 X Y else 0 := by
   rw [pairing4, glue_f, glue_f]
@@ -64,7 +64,7 @@ theorem map_add_of_gram_integral {γ γ' gammaSum : BoundedProfile} (h : ∀ μ,
     rw [normOf_box_sq, ← inner_self, ← inner_self, ← inner_self, add, inner_comm (f gammaSum), inner_comm (f gammaSum), add, add,
       inner_comm (f γ') (f γ)]
     ring
-  exact box_of_box ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 sq.ge) (by rw [sq, ← inner_self, add])
+  exact eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 sq.ge) (by rw [sq, ← inner_self, add])
 omit supp [Fact p.Prime] [IsFiniteMeasure m] in
 theorem map_smul_of_gram_integral {c : ℝ≥0} {γ γ' : BoundedProfile} (h : ∀ μ, γ'.1 μ = c * γ.1 μ) : f γ' = c • f γ := by
   have mul : ∀ η, pairing2 (f η) (f γ') = c * pairing2 (f η) (f γ) := fun η => by
@@ -110,7 +110,7 @@ private theorem exists_compatible_list_box_sum (hM : M.mass2 = 1) (X₀ : Equiva
       obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
       exact otherSet j i fun e => hi (e ▸ hj)
 
-theorem of_tensor_diagonal [Fintype L] (hM : M.mass2 = 1) (X₀ : EquivariantFiltrationPair a) (Y : L → EquivariantFiltrationPair a)
+theorem exists_compatible_realization [Fintype L] (hM : M.mass2 = 1) (X₀ : EquivariantFiltrationPair a) (Y : L → EquivariantFiltrationPair a)
     (hc : ∀ i j, Compatible3 (Y i) (Y j)) : ∃ Z : EquivariantFiltrationPair a, (∀ d, Z.F d = coneSum Finset.univ fun i => (Y i).F d) ∧
       (∀ φ, Z.H φ = coneSum Finset.univ fun i => (Y i).H φ) ∧
       (∀ V, (∀ i, Compatible3 (Y i) V) → Compatible3 Z V ∧ pairing4 Z V = ∑ i, pairing4 (Y i) V) ∧

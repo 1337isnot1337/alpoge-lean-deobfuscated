@@ -27,7 +27,7 @@ def pencilLine2 (y : M.F) (i : OnePoint (ZMod p)) (t : OnePoint (ZMod p)) : M.F 
 def transverseLine (r r' : ZMod p) (t : OnePoint (ZMod p)) : M.F :=
   t.elim (affinePointValue X OnePoint.infty r') fun s => affinePointValue X s (r + s * r')
 
-section ClassWord
+section AdmissibleFamily
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 theorem norm_affine_point_value (i r) : norm2 (affinePointValue X i r) = norm2 (X.f 0) := by
   refine X.norm_F_eq fun h => ?_
@@ -46,12 +46,12 @@ theorem exists_pencil_reparametrization : ∃ γ : GL (Fin 2) (ZMod p), γ • (
     · rw [h₃ t ht, ← X.F_smul_weight t _ ht]
       simp [pencilLine2, incidentLine, affinePointValue, smul_inv_smul₀ ht, add_comm]
 theorem transverse_line_eq_matrix_pair (r r' : ZMod p) :
-    transverseLine X r r' = fun t => X.F (matrixPair (e p 1 + r • e p 0) (e p 2 + r' • e p 0) t) := by
+    transverseLine X r r' = fun t => X.F (projectiveCombination (e p 1 + r • e p 0) (e p 2 + r' • e p 0) t) := by
   funext t
   cases t with
-  | infty => simp [transverseLine, affinePointValue, matrixPair, projectiveVector]
+  | infty => simp [transverseLine, affinePointValue, projectiveCombination, projectiveVector]
   | coe t =>
-    simp only [transverseLine, affinePointValue, matrixPair, projectiveVector, OnePoint.elim_some, map_add, _root_.map_smul, embedVector_e, succEmbedding_apply]
+    simp only [transverseLine, affinePointValue, projectiveCombination, projectiveVector, OnePoint.elim_some, map_add, _root_.map_smul, embedVector_e, succEmbedding_apply]
     congr 1
     module
 theorem sum_dist_pencil_line (y y' : M.F) (i) : ∑ t, dist (pencilLine2 X y i t) (pencilLine2 X y' i t) = dist y y' := by
@@ -61,28 +61,28 @@ theorem sum_dist_pencil_line (y y' : M.F) (i) : ∑ t, dist (pencilLine2 X y i t
     cases t with
     | infty => exact absurd rfl ht
     | coe t => exact dist_self _
-end ClassWord
+end AdmissibleFamily
 
-theorem line_norm_eq_of_group_action (g : finitaryGL p) : projectiveStarNorm (fun s => X.F (matrixPair (g.1 (e p 0)) (g.1 (e p 1)) s)) = norm2 X.vectorStarAtInfinity := by
+theorem line_norm_eq_of_group_action (g : finitaryGL p) : projectiveStarNorm (fun s => X.F (projectiveCombination (g.1 (e p 0)) (g.1 (e p 1)) s)) = norm2 X.vectorStarAtInfinity := by
   rw [norm_at_infty_eq_family_norm, ← fiber_norm_map (fun s => X.F (projectiveVector s)) (a.hom g) (a.size2 g Unit)]
   refine congrArg projectiveStarNorm (funext fun s => ?_)
-  rw [← map_matrix_pair, ← projectiveVector_eq_inclusion_rep, ← X.actionEqLeft g _ (projectiveVector_ne_zero s), GroupAction2.toFiltration3]
+  rw [← map_matrix_pair, ← projective_vector_eq_basis_combination, ← X.actionEqLeft g _ (projectiveVector_ne_zero s), GroupAction2.toFiltration3]
 theorem transverse_line_norm (r r' : ZMod p) : projectiveStarNorm (transverseLine X r r') = norm2 X.vectorStarAtInfinity := by
   obtain ⟨g, h₁, h₂⟩ := exists_map_basis_pair_of_coords (u := e p 1 + r • e p 0) (w := e p 2 + r' • e p 0) (i := 1) (k := 2)
     (by simp) (by simp) (by simp) (by simp)
   rw [transverse_line_eq_matrix_pair, ← h₁, ← h₂, line_norm_eq_of_group_action]
 
-namespace VanishingWeights
-variable {X} {j : ℕ} {c : CellDecomposition M} {η : ℝ} (h : VanishingWeights X j c η)
+namespace InvariantJetApproximation
+variable {X} {j : ℕ} {c : CellDecomposition M} {η : ℝ} (h : InvariantJetApproximation X j c η)
 include h
 theorem norm_directional_jet (i) : norm2 (vectorJet X j c (projectiveVector i)) = norm2 X.vectorStarAtInfinity := by
   obtain ⟨g, hg⟩ := exists_map_basis_zero_standard_line i
   rw [← hg, ← h.vectorJet_equivariant g (e_ne_zero2 0), GroupAction2.toFiltration3, norm_mapFiltration, vectorJet_basis_zero_norm]
 theorem pencil_line_norm_lower_bound (i) : norm2 X.vectorStarAtInfinity - η ≤ projectiveStarNorm (pencilLine2 X (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z) i) := by
   obtain ⟨γ, -, eq⟩ := exists_pencil_reparametrization X
-  have profile_le_add_abs := fiber_norm_le_add_sum_dist (pencilLine2 X (X.f 0) i) (pencilLine2 X (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z) i)
+  have hPencilLineComparison := fiber_norm_le_add_sum_dist (pencilLine2 X (X.f 0) i) (pencilLine2 X (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z) i)
   rw [sum_dist_pencil_line, dist_comm, eq, projectiveStarNorm_gl_invariant fun s => X.F (incidentLine (projectiveVector i) s), ← norm_graded_jet_space_eq_fiber_norm _ j (0 : K) c,
-    ← vectorJet, h.norm_directional_jet] at profile_le_add_abs
+    ← vectorJet, h.norm_directional_jet] at hPencilLineComparison
   linarith [h.controlled_approx_of_same_point]
 theorem dist_pencil_jet_le (i) : dist ((primeFieldInterp (pencilLine2 X (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z) i)).gradedJetSpace j OnePoint.infty c)
     (vectorJet X j c (projectiveVector i)) ≤ η := by
@@ -100,13 +100,13 @@ theorem norm_jet_sum_le_add_error : norm2 (projectiveStar (fun i => (primeFieldI
   have ht : (p + 1) * t = p := mul_div_cancel₀ _ (by positivity)
   have ht' : ((p : ℝ) + 1) * t = p := by exact_mod_cast ht
   have of_equiv2 : Filtration2.IsOpposite (δ • c.z') (δ • c.z) := smul_box_eq_zero ((box_comm _ _).trans c.of_equiv2) δ
-  have eval_pairing_cancels (i) : Filtration2.CancelsOnSteps (δ • c.z') (δ • c.z) (H i) :=
+  have hScaledFiltration (i) : Filtration2.CancelsOnSteps (δ • c.z') (δ • c.z) (H i) :=
     (of_equiv2.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.smul_left2 (Orthogonal2.symm ((c.of_equiv2.compatible_iff_inner_add_eq_zero _).1 (ProjectiveFiltration.gradedJetSpace_cancels _ _ _ _))) δ)
   have controlled_approx_of_same_point (i) : dist (H i ⊞₂ t • δ • c.z') (vectorJet X j c (projectiveVector i) ⊞₂ t • X.h 0) ≤ η + t * η := by
     refine (dist_box_eq_of_compatible ..).trans (add_le_add (h.dist_pencil_jet_le i) ?_)
     rw [MetricCone.dist_smul_smul]
     exact mul_le_mul_of_nonneg_left h.hApproxBound2 t.2
-  have keep := fiber_add_const_smul H of_equiv2 eval_pairing_cancels t OnePoint.infty
+  have keep := fiber_add_const_smul H of_equiv2 hScaledFiltration t OnePoint.infty
   rw [ht] at keep
   rw [← keep, ← projectiveStarNorm]
   refine (fiber_norm_le_add_sum_dist _ _).trans (add_le_add le_rfl ((Finset.sum_le_sum fun i _ => controlled_approx_of_same_point i).trans_eq ?_))
@@ -148,7 +148,7 @@ theorem importedPlaneHeightTheorem : (p ^ 2 + p + 1) * (X.doubleLowerThreshold -
   simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul] at count
   rw [doubleLowerThreshold]
   nlinarith [mul_le_mul_of_nonneg_left label hp]
-end VanishingWeights
+end InvariantJetApproximation
 
 end VectorJetEstimates
 end AuxiliaryTheory.PrimeCoordinates

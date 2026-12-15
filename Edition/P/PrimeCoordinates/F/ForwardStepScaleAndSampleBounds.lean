@@ -22,7 +22,7 @@ theorem exceptionRate_add_mul_pow {s : Sc} (h : 0 < s.lam) (a b : ℕ) : s.invLa
 
 theorem upperScaleNN_le_two_mul {s : Sc} (h : 0 ≤ s.lam) (ht : 1 ≤ s.t) : (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
   have η₁ : s.etaOfScale ≤ 1 := pow_le_one₀ (inv_nonneg.2 (zero_le_one.trans ht)) (inv_le_one_of_one_le₀ ht)
-  rw [upperScaleNN, Real.coe_toNNReal', max_le_iff, hi2]
+  rw [upperScaleNN, Real.coe_toNNReal', max_le_iff, upperWindow]
   exact ⟨by nlinarith, by positivity⟩
 
 theorem eventually_forward_sample_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ r : ℕ, (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →

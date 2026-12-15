@@ -272,7 +272,7 @@ theorem weighted_rule_rel_le_sum (hH : LiftedConstraints.satisfiesStageHypothese
   rw [hrw]
   linarith
 
-theorem abs_rel_sub_rel_le_dist_add {𝒲 : List (LatticeExpression (LiftedConstraints.FieldInequalityAt T))} (hε : 0 ≤ ε) (hw : ∀ x ∈ 𝒲, atomCount x ≤ w) {p : ℕ} [Fact p.Prime]
+theorem abs_rel_sub_rel_le {𝒲 : List (LatticeExpression (LiftedConstraints.FieldInequalityAt T))} (hε : 0 ≤ ε) (hw : ∀ x ∈ 𝒲, atomCount x ≤ w) {p : ℕ} [Fact p.Prime]
     [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
     (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ)
     (hy : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
@@ -300,7 +300,7 @@ theorem prime_witness_of_rule_approximation {Q : ℕ} {J : ℝ} (hH : LiftedCons
   refine ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hExistsE, hU, hProdNonneg, hSigmaMem, fun y' hy' => ?_⟩
   have h0 := ArithBounds.LatticeRealization.liftCongr_zero_at_origin T _ J q y e p y' hT hV hy'
   obtain ⟨imported_bound_spec, -, hmem⟩ := rule_expressions_bounds_and_mem hH hl
-  have key := abs_rel_sub_rel_le_dist_add L (by positivity) (fun x hx => (imported_bound_spec x hx).2) ζ σ E y' h0 (hReductionBound y' hy')
+  have key := abs_rel_sub_rel_le L (by positivity) (fun x hx => (imported_bound_spec x hx).2) ζ σ E y' h0 (hReductionBound y' hy')
   have hEvalEstimate := ArithBounds.LatticeRealization.rule_piece_normalized_height_bounds T _ J q y e hT hJPos hV
   have hk : 1 ≤ T.k := hT.card.2.2
   intro r hr

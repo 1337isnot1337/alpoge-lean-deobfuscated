@@ -18,16 +18,16 @@ theorem sum_telescope_divNat {n h : ℕ} (φ : Fin n → ℕ → ℝ) :
     ∑ x : Fin (n * h), (φ x.divNat x - φ x.divNat (x + 1)) = ∑ a : Fin n, (φ a (a * h) - φ a ((a + 1) * h)) := by
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   refine sum_congr rfl fun a _ => ?_
-  have hDivEq2 : ∀ k : Fin h, (finProdFinEquiv (a, k)).divNat = a := fun k =>
+  have hDivNatEqA : ∀ k : Fin h, (finProdFinEquiv (a, k)).divNat = a := fun k =>
     congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (a, k))
   have := sum_range_sub' (fun k => φ a (k + h * a)) h
   rw [sum_range, zero_add] at this
-  simp only [hDivEq2, finProdFinEquiv_apply_val, add_right_comm _ (h * a) 1, this]
+  simp only [hDivNatEqA, finProdFinEquiv_apply_val, add_right_comm _ (h * a) 1, this]
   congr 2 <;> ring
 
 variable {P : Type} (F : TensorValuation P) {g m h : ℕ} {κ : ℝ} (ι : ExtendedGridPoint m → P) (Φ : EuclideanPlane → P)
 
-def IsShortOffDiagonal : Prop :=
+def IsLipschitzOnSquare : Prop :=
   ∀ a a' : EuclideanPlane, (∀ i, |a i| ≤ 2) → (∀ i, |a' i| ≤ 2) → F.d (Φ a) (Φ a') ≤ |a 0 - a' 0| + |a 1 - a' 1|
 
 def ControlledApprox (κ : ℝ) : Prop := ∀ a : EuclideanPlane, (∀ i, |a i| ≤ 2) → ∀ p, |F.d (Φ a) (ι p) - dist a (extendedGridEmbedding p)| ≤ κ
@@ -38,7 +38,7 @@ noncomputable def componentEntropy (s : ImportedHeightTransferSite (2 * m * h)) 
 
 variable {F Φ}
 
-theorem IsShortOffDiagonal.dist_cellCenter_edgeMidpoint_le (hΦ : IsShortOffDiagonal F Φ) (s : ImportedHeightTransferSite g) (l : CellSide) :
+theorem IsLipschitzOnSquare.dist_cellCenter_edgeMidpoint_le (hΦ : IsLipschitzOnSquare F Φ) (s : ImportedHeightTransferSite g) (l : CellSide) :
     F.d (Φ (cellCenter s)) (Φ (edgeMidpoint (cellEdge s l))) ≤ 1 / g := by
   obtain ⟨i, b⟩ := l
   refine (hΦ _ _ (abs_cellCenter_coord_le s) (abs_edgePoint_coord_le _)).trans_eq ?_
@@ -48,7 +48,7 @@ theorem IsShortOffDiagonal.dist_cellCenter_edgeMidpoint_le (hΦ : IsShortOffDiag
   · simp only [Bool.false_eq_true, ite_false, mid_sub_gridNode, abs_of_nonneg hg]
   · simp only [ite_true, mid_sub_gridNode_succ, abs_neg, abs_of_nonneg hg]
 
-theorem IsShortOffDiagonal.componentEntropy_le_signed_diff (hΦ : IsShortOffDiagonal F Φ) (s : ImportedHeightTransferSite (2 * m * h)) (i : Fin 2) (b : Bool) :
+theorem IsLipschitzOnSquare.componentEntropy_le_signed_diff (hΦ : IsLipschitzOnSquare F Φ) (s : ImportedHeightTransferSite (2 * m * h)) (i : Fin 2) (b : Bool) :
     componentEntropy F ι Φ s (i, b) ≤ 2 / (2 * m * h : ℕ) - (if b then 1 else -1) *
       (F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i)) (mid (2 * m * h) (s i.rev)))) (ι (target (leadingCoefficientSpace s) (i, b))) -
         F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i + 1)) (mid (2 * m * h) (s i.rev)))) (ι (target (leadingCoefficientSpace s) (i, b)))) := by
@@ -63,25 +63,25 @@ theorem IsShortOffDiagonal.componentEntropy_le_signed_diff (hΦ : IsShortOffDiag
 
 variable {ι}
 
-theorem IsShortOffDiagonal.row_sum_componentEntropy_le (hΦ : IsShortOffDiagonal F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) (i : Fin 2) (b : Bool)
-    (r : Fin (2 * m * h)) : ∑ x, componentEntropy F ι Φ (selectedShiftedBase i x r) (i, b) ≤ 2 * m * (1 / m ^ 2 + 2 * κ) := by
+theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) (i : Fin 2) (b : Bool)
+    (r : Fin (2 * m * h)) : ∑ x, componentEntropy F ι Φ (axisPoint i x r) (i, b) ≤ 2 * m * (1 / m ^ 2 + 2 * κ) := by
   have hg : ((2 * m * h : ℕ) : ℝ) ≠ 0 := by exact_mod_cast r.pos.ne'
   have hm0 : (m : ℝ) ≠ 0 := by positivity
   set φ : Fin (2 * m) → ℕ → ℝ := fun a n =>
-    F.d (Φ (point2 i (gridNode2 (2 * m * h) n) (mid (2 * m * h) r))) (ι (target (selectedShiftedBase i a r.divNat) (i, b))) with hφ
+    F.d (Φ (point2 i (gridNode2 (2 * m * h) n) (mid (2 * m * h) r))) (ι (target (axisPoint i a r.divNat) (i, b))) with hφ
   have hcell : ∀ a : Fin (2 * m),
       1 / m - 1 / m ^ 2 - 2 * κ ≤ (if b then 1 else -1 : ℝ) * (φ a (a * h) - φ a ((a + 1) * h)) := fun a => by
     have hE := signed_dist_drop_ge hm i b a r
     have h₁ := abs_le.1 (hι _ (abs_pointToModel_le_two i (abs_gridNode_le_two (Nat.mul_le_mul_right h a.2.le)) (abs_mid_le_two r))
-      (target (selectedShiftedBase i a r.divNat) (i, b)))
+      (target (axisPoint i a r.divNat) (i, b)))
     have h₂ := abs_le.1 (hι _ (abs_pointToModel_le_two i (abs_gridNode_le_two (Nat.mul_le_mul_right h (Nat.succ_le_of_lt a.2)))
-      (abs_mid_le_two r)) (target (selectedShiftedBase i a r.divNat) (i, b)))
+      (abs_mid_le_two r)) (target (axisPoint i a r.divNat) (i, b)))
     simp only [hφ]
     cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hE ⊢ <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
-  calc ∑ x, componentEntropy F ι Φ (selectedShiftedBase i x r) (i, b)
+  calc ∑ x, componentEntropy F ι Φ (axisPoint i x r) (i, b)
       ≤ ∑ x : Fin (2 * m * h), (2 / (2 * m * h : ℕ) - (if b then 1 else -1 : ℝ) *
           (φ x.divNat x - φ x.divNat (x + 1))) := sum_le_sum fun x _ => by
-        simpa only [selectedShiftedBase_self, selectedShiftedBase_rev, coarsen_selectedShiftedBase] using hΦ.componentEntropy_le_signed_diff ι (selectedShiftedBase i x r) i b
+        simpa only [selectedShiftedBase_self, selectedShiftedBase_rev, coarsen_selectedShiftedBase] using hΦ.componentEntropy_le_signed_diff ι (axisPoint i x r) i b
     _ = 2 - ∑ a : Fin (2 * m), (if b then 1 else -1 : ℝ) * (φ a (a * h) - φ a ((a + 1) * h)) := by
         rw [sum_sub_distrib, ← mul_sum, ← mul_sum, sum_telescope_divNat, sum_const, card_univ, Fintype.card_fin,
           nsmul_eq_mul, mul_div_cancel₀ _ hg]
@@ -92,7 +92,7 @@ theorem IsShortOffDiagonal.row_sum_componentEntropy_le (hΦ : IsShortOffDiagonal
         field_simp
         ring
 
-theorem IsShortOffDiagonal.sum_componentEntropy_le (hΦ : IsShortOffDiagonal F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) :
+theorem IsLipschitzOnSquare.sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) :
     ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, componentEntropy F ι Φ s l ≤ 4 * ((2 * m * h : ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) := by
   rw [sum_comm]
   refine (sum_le_card_nsmul _ _ ((2 * m * h : ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) fun l _ => ?_).trans_eq

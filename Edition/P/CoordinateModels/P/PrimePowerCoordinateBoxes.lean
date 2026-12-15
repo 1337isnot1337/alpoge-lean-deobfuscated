@@ -66,7 +66,7 @@ def box (g : LinearGroup p m) (e : ℕ → ℕ) : Condition p m where
 
 variable {g : LinearGroup p m} {e e' : ℕ → ℕ} {N : Condition p m}
 
-theorem mem_box_iff {a : LevelVector p m} : a ∈ box g e ↔ ∀ l, (p : ZMod (p ^ (m + 1))) ^ e l ∣ g.1.symm a l := Iff.rfl
+theorem mem_box_iff_dvd {a : LevelVector p m} : a ∈ box g e ↔ ∀ l, (p : ZMod (p ^ (m + 1))) ^ e l ∣ g.1.symm a l := Iff.rfl
 
 theorem smul_basis_mem_box {c : ZMod (p ^ (m + 1))} {l : ℕ} (h : (p : ZMod (p ^ (m + 1))) ^ e l ∣ c) :
     c • PrimeCoordinates.survives g l ∈ box g e := fun k => by
@@ -81,7 +81,7 @@ theorem eq_sum_transformed_basis (g : LinearGroup p m) (a : LevelVector p m) : a
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
 
-theorem box_mono_of_depth_eq (h : ∀ l, e l ≤ m → (p : ZMod (p ^ (m + 1))) ^ e l • PrimeCoordinates.survives g l ∈ N) : box g e ≤ N := fun a ha => by
+theorem box_le_of_pow_smul_mem (h : ∀ l, e l ≤ m → (p : ZMod (p ^ (m + 1))) ^ e l • PrimeCoordinates.survives g l ∈ N) : box g e ≤ N := fun a ha => by
   rw [eq_sum_transformed_basis g a]
   refine N.sum_mem fun l _ => ?_
   obtain ⟨c, hc⟩ := ha l
@@ -95,7 +95,7 @@ theorem box_antitone (h : ∀ l, e' l ≤ e l) : box g e ≤ box g e' := fun _ h
 
 theorem box_sup_box : box g e ⊔ box g e' = box g fun l => min (e l) (e' l) := by
   refine le_antisymm (sup_le (box_antitone fun _ => min_le_left _ _) (box_antitone fun _ => min_le_right _ _))
-    (box_mono_of_depth_eq fun l _ => ?_)
+    (box_le_of_pow_smul_mem fun l _ => ?_)
   rcases le_total (e l) (e' l) with le | le
   · exact Submodule.mem_sup_left (smul_basis_mem_box (by rw [min_eq_left le]))
   · exact Submodule.mem_sup_right (smul_basis_mem_box (by rw [min_eq_right le]))
@@ -109,12 +109,12 @@ theorem box_inf_box : box g e ⊓ box g e' = box g fun l => max (e l) (e' l) := 
 
 theorem box_zero (g : LinearGroup p m) : box g (fun _ => 0) = ⊤ := top_unique fun _ _ _ => by simp
 
-theorem box_modulus_eq_bot (g : LinearGroup p m) : box g (fun _ => m + 1) = ⊥ := bot_unique (box_mono_of_depth_eq fun _ h => by omega)
+theorem box_modulus_eq_bot (g : LinearGroup p m) : box g (fun _ => m + 1) = ⊥ := bot_unique (box_le_of_pow_smul_mem fun _ h => by omega)
 
 open Classical in
 theorem span_basis_eq_box (g : LinearGroup p m) (S : Set ℕ) :
     (.span _ (PrimeCoordinates.survives g '' S) : Condition p m) = box g fun l => if l ∈ S then 0 else m + 1 := by
-  refine le_antisymm (Submodule.span_le.2 ?_) (box_mono_of_depth_eq fun l hl => ?_)
+  refine le_antisymm (Submodule.span_le.2 ?_) (box_le_of_pow_smul_mem fun l hl => ?_)
   · rintro _ ⟨l, hl, rfl⟩
     have : (1 : ZMod (p ^ (m + 1))) • PrimeCoordinates.survives g l ∈ box g fun l => if l ∈ S then 0 else m + 1 :=
       smul_basis_mem_box (by rw [ite_eq_left hl, pow_zero])
@@ -138,7 +138,7 @@ theorem tail_span_eq_box (g : LinearGroup p m) (d : ℕ) : eventually_low_gap_to
 
 theorem diagonal_eq_box (g : LinearGroup p m) {d : ℕ} (j : Fin d → ℕ) :
     diagonal2 g j = box g fun l => if h : l < d then m + 1 - j ⟨l, h⟩ else m + 1 := by
-  refine le_antisymm (iSup_le fun l => (Submodule.span_singleton_le_iff_mem _ _).2 ?_) (box_mono_of_depth_eq fun l hl => ?_)
+  refine le_antisymm (iSup_le fun l => (Submodule.span_singleton_le_iff_mem _ _).2 ?_) (box_le_of_pow_smul_mem fun l hl => ?_)
   · exact smul_basis_mem_box (by rw [dite_eq_left l.2])
   · have lt : l < d := by
       by_contra not

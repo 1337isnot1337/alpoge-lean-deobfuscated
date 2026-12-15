@@ -127,14 +127,14 @@ theorem shear_fix_scaledPlane (h : c ≠ d) : modularAction (transvectionElem c 
   exact mem_sup_lines_iff.2 ⟨0, x, by simp [h]⟩
 
 structure FourPointHypotheses (a b c d : ℕ) : Prop where
-  exists_fourth_roots : a ≠ b
+  selectedCoordinates : a ≠ b
   ac : a ≠ c
   ad : a ≠ d
   quarterMin : b ≠ c
   rowSchedule : b ≠ d
   cd : c ≠ d
 
-theorem FourPointHypotheses.symm (h : FourPointHypotheses a b c d) : FourPointHypotheses c d a b := ⟨h.cd, h.ac.symm, h.quarterMin.symm, h.ad.symm, h.rowSchedule.symm, h.exists_fourth_roots⟩
+theorem FourPointHypotheses.symm (h : FourPointHypotheses a b c d) : FourPointHypotheses c d a b := ⟨h.cd, h.ac.symm, h.quarterMin.symm, h.ad.symm, h.rowSchedule.symm, h.selectedCoordinates⟩
 theorem exists_four_distinct (h : a ≠ b) : ∃ c d, FourPointHypotheses a b c d :=
   ⟨a + b + 1, a + b + 2, h, by omega, by omega, by omega, by omega, by omega⟩
 
@@ -142,7 +142,7 @@ def pairedShear (q : ZMod (p ^ (m + 1))) (a b c d : ℕ) : LinearGroup p m := tr
 
 theorem pairedShear_apply (h : FourPointHypotheses a b c d) (v : LevelVector p m) :
     (pairedShear q a b c d).1 v = v + (v c * q) • basisVector a + (v d * q) • basisVector b := by
-  obtain ⟨exists_fourth_roots, ac, ad, quarterMin, rowSchedule, cd⟩ := h
+  obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
   rw [pairedShear, mul_apply2, transvectionElem_apply, transvectionElem_apply, Finsupp.erase_of_notMem_support (by simp [rowSchedule.symm]),
     Finsupp.erase_of_notMem_support (by simp [ac.symm])]
   have e : (v + v d • q • basisVector b : LevelVector p m) c = v c := by simp [quarterMin.symm]
@@ -152,10 +152,10 @@ theorem simultaneous_shears_commute (h : FourPointHypotheses a b c d) :
     transvectionElem a (basisVector b) * transvectionElem c (basisVector d) * pairedShear q a b c d = pairedShear q a b c d * (transvectionElem a (basisVector b) * transvectionElem c (basisVector d)) := by
   refine Subtype.ext (LinearEquiv.ext fun v => ?_)
   simp only [mul_apply2, pairedShear_apply h, transvectionElem_apply]
-  obtain ⟨exists_fourth_roots, ac, ad, quarterMin, rowSchedule, cd⟩ := h
-  rw [Finsupp.erase_of_notMem_support (f := basisVector b) (by simp [exists_fourth_roots]),
+  obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
+  rw [Finsupp.erase_of_notMem_support (f := basisVector b) (by simp [selectedCoordinates]),
     Finsupp.erase_of_notMem_support (f := basisVector d) (by simp [cd])]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, ac, quarterMin, rowSchedule, exists_fourth_roots.symm,
+  simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, ac, quarterMin, rowSchedule, selectedCoordinates.symm,
     ad.symm, cd.symm, ite_true, ite_false, smul_eq_mul]
   module
 
@@ -171,11 +171,11 @@ theorem erase_pair_pairedShear_slopeBlock (h : FourPointHypotheses a b c d) :
     ((modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s)).map (consequence_of_common_and_shared c)).map (consequence_of_common_and_shared d) = twistedBlock i a b s := by
   rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines]
   simp only [Submodule.map_sup, toFamily2, Submodule.map_span, Set.image_singleton]
-  obtain ⟨exists_fourth_roots, ac, ad, quarterMin, rowSchedule, cd⟩ := h
+  obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
   congr 3 <;> simp [consequence_of_common_and_shared, ac.symm, ad.symm, quarterMin.symm, rowSchedule.symm, cd, cd.symm]
   abel
 
-theorem span_add_mem_sup (h : v ∈ N) : toFamily2 (u + v) ⊔ N = toFamily2 u ⊔ N := by
+theorem span_add_sup_eq_of_mem (h : v ∈ N) : toFamily2 (u + v) ⊔ N = toFamily2 u ⊔ N := by
   refine le_antisymm (sup_le ?_ le_sup_right) (sup_le ?_ le_sup_right) <;>
     rw [Submodule.span_singleton_le_iff_mem]
   · exact Submodule.add_mem_sup (Submodule.mem_span_singleton_self _) h
@@ -183,7 +183,7 @@ theorem span_add_mem_sup (h : v ∈ N) : toFamily2 (u + v) ⊔ N = toFamily2 u �
 
 theorem pairedShear_slopeBlock_sup_plane (h : FourPointHypotheses a b c d) :
     modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s) ⊔ bracket2 1 c d = twistedBlock i a b s ⊔ bracket2 1 c d := by
-  rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines, sup_sup_distrib_right, sup_sup_distrib_right (c := bracket2 1 c d), span_add_mem_sup, span_add_mem_sup]
+  rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines, sup_sup_distrib_right, sup_sup_distrib_right (c := bracket2 1 c d), span_add_sup_eq_of_mem, span_add_sup_eq_of_mem]
   · exact mem_sup_lines_iff.2 ⟨0, p, by simp⟩
   · exact mem_sup_lines_iff.2 ⟨1, s, by simp⟩
 
@@ -209,8 +209,8 @@ theorem pairedShear_slopeBlock_inf_plane (h : FourPointHypotheses a b c d) (hi :
     obtain ⟨x, y, rfl⟩ := mem_sup_lines_iff.1 hWitness
     have ha := mem_hyp_one_iff.1 (scaledPlane_le_hyp h.ac h.ad hC)
     have hb := mem_hyp_one_iff.1 (scaledPlane_le_hyp h.quarterMin h.rowSchedule hC)
-    obtain ⟨exists_fourth_roots, ac, ad, quarterMin, rowSchedule, cd⟩ := h
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, exists_fourth_roots, exists_fourth_roots.symm, ac.symm,
+    obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
+    simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, selectedCoordinates, selectedCoordinates.symm, ac.symm,
       ad.symm, quarterMin.symm, rowSchedule.symm, ite_true, ite_false, smul_eq_mul] at ha hb
     have ha' : x * p ^ i = 0 := by linear_combination ha
     have hb' : (x * s + y * p) * p ^ i = 0 := by linear_combination hb

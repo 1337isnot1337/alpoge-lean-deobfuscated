@@ -34,7 +34,7 @@ private theorem lintegral_eq_tsum_grid_intervals {δ : ℝ} (hδ : 0 < δ) (θ :
 
 theorem exists_grid_shift_lintegral_le {F : ℝ → ℝ≥0∞} (hF : Measurable F) {δ : ℝ} (hδ : 0 < δ) :
     ∃ θ, ∫⁻ a, F (θ + δ * ⌈(a - θ) / δ⌉) ≤ ∫⁻ a, F a := by
-  have exists_bounded_coeffs_det_ne_zero : ∀ θ, ∫⁻ a, F (θ + δ * ⌈(a - θ) / δ⌉) = (∑' k : ℤ, F (θ + (k + 1) • δ)) * ENNReal.ofReal δ := fun θ => by
+  have hLintegral : ∀ θ, ∫⁻ a, F (θ + δ * ⌈(a - θ) / δ⌉) = (∑' k : ℤ, F (θ + (k + 1) • δ)) * ENNReal.ofReal δ := fun θ => by
     rw [lintegral_eq_tsum_grid_intervals hδ θ, ← ENNReal.tsum_mul_right]
     refine tsum_congr fun k => ?_
     rw [setLIntegral_congr_fun (g := fun _ => F (θ + (k + 1) • δ)) measurableSet_Ioc fun a ha => ?_,
@@ -47,9 +47,9 @@ theorem exists_grid_shift_lintegral_le {F : ℝ → ℝ≥0∞} (hF : Measurable
         push_cast at ha ⊢
         constructor <;> linarith [ha.1, ha.2]
       simp only [this, zsmul_eq_mul, mul_comm]
-  have measurable_coe_real : ∀ k : ℤ, Measurable fun θ => F (θ + (k + 1) • δ) := fun k => hF.comp (measurable_add_const _)
+  have hMeasurable : ∀ k : ℤ, Measurable fun θ => F (θ + (k + 1) • δ) := fun k => hF.comp (measurable_add_const _)
   have mean : ∫⁻ θ in Ioc (-δ) 0, ∑' k : ℤ, F (θ + (k + 1) • δ) = ∫⁻ a, F a := by
-    rw [lintegral_tsum fun k => (measurable_coe_real k).aemeasurable, lintegral_eq_tsum_grid_intervals hδ 0]
+    rw [lintegral_tsum fun k => (hMeasurable k).aemeasurable, lintegral_eq_tsum_grid_intervals hδ 0]
     refine tsum_congr fun k => ?_
     rw [← lintegral_indicator measurableSet_Ioc, ← lintegral_indicator measurableSet_Ioc,
       ← lintegral_add_right_eq_self ((Ioc (0 + k • δ) (0 + (k + 1) • δ)).indicator F) ((k + 1) • δ)]
@@ -58,12 +58,12 @@ theorem exists_grid_shift_lintegral_le {F : ℝ → ℝ≥0∞} (hF : Measurable
       simp only [mem_Ioc, add_smul, one_smul]
       constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
     simp only [indicator, this]
-  have volume3 : volume (Ioc (-δ) 0) = ENNReal.ofReal δ := by simp
+  have hVolume : volume (Ioc (-δ) 0) = ENNReal.ofReal δ := by simp
   have pos : ENNReal.ofReal δ ≠ 0 := by simpa using hδ
-  obtain ⟨θ, -, hθ⟩ := exists_le_setLAverage (μ := volume) (s := Ioc (-δ) 0) (volume3 ▸ pos) measure_Ioc_lt_top.ne
-    (f := fun θ => ∑' k : ℤ, F (θ + (k + 1) • δ)) (Measurable.tsum measurable_coe_real).aemeasurable
-  rw [setLAverage_eq, mean, volume3, ENNReal.le_div_iff_mul_le (.inl pos) (.inl ENNReal.ofReal_ne_top)] at hθ
-  exact ⟨θ, (exists_bounded_coeffs_det_ne_zero θ).trans_le hθ⟩
+  obtain ⟨θ, -, hθ⟩ := exists_le_setLAverage (μ := volume) (s := Ioc (-δ) 0) (hVolume ▸ pos) measure_Ioc_lt_top.ne
+    (f := fun θ => ∑' k : ℤ, F (θ + (k + 1) • δ)) (Measurable.tsum hMeasurable).aemeasurable
+  rw [setLAverage_eq, mean, hVolume, ENNReal.le_div_iff_mul_le (.inl pos) (.inl ENNReal.ofReal_ne_top)] at hθ
+  exact ⟨θ, (hLintegral θ).trans_le hθ⟩
 
 namespace IsAdmissibleCost
 variable (h : IsAdmissibleCost ε)

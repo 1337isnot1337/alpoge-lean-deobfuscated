@@ -114,14 +114,14 @@ theorem wt_mul_prime (e : ℕ) : wt p (fun v => p * ω v) e = wt p ω (e + 1) :=
   funext v
   simp only [wt, pow_succ, mul_assoc]
 
-theorem tendsto_mul_lam_div_lam (e : ℕ) : Tendsto (fun j => e + j) atTop atTop :=
+theorem tendsto_sequence (e : ℕ) : Tendsto (fun j => e + j) atTop atTop :=
   tendsto_atTop_mono (fun j => Nat.le_add_left j e) tendsto_id
 
 theorem tendsto_sum_abs_normalized_wt_sub (c : OnePoint (ZMod p) → ℝ) (e : ℕ) :
     Tendsto (fun j => ∑ v ∈ N, |(wt p ω (e + j) v : ℝ) / p ^ (e + j) - c v|) atTop
       (𝓝 (∑ v ∈ N, |(ω v : ℝ) - c v|)) := by
   refine tendsto_finsetSum _ fun v _ => Tendsto.abs (Tendsto.sub_const ?_ _)
-  exact (tendsto_normalized_wt ω v).comp (tendsto_mul_lam_div_lam e)
+  exact (tendsto_normalized_wt ω v).comp (tendsto_sequence e)
 
 theorem tendsto_sum_abs_normalized_wt_diff (ω' : OnePoint (ZMod p) → ℝ≥0) :
     Tendsto (fun e => ∑ v ∈ N, |(wt p ω e v : ℝ) / p ^ e - (wt p ω' e v : ℝ) / p ^ e|) atTop
@@ -156,10 +156,10 @@ theorem exists_normalized_max_score_limit (N : Finset (OnePoint (ZMod p))) :
 theorem eventually_eval_eq_of_score_gap (h : IsCoprime f g) {e : ℕ}
     (hlt : ∑ v ∈ N, |(ω v : ℝ) - a v / p ^ e| < diagonalPairScore a N f g / p ^ e) {F G : ℕ → (ZMod p)[X]}
     (hFG : ∀ m, IsMaximizingPair (wt p ω m) N (F m) (G m)) : ∀ᶠ m in atTop, projectivePairEval (F m) (G m) = projectivePairEval f g := by
-  obtain ⟨j₀, hjZero⟩ := eventually_atTop.1 ((tendsto_sum_abs_normalized_wt_sub ω _ e).eventually_lt_const hlt)
+  obtain ⟨j₀, hEventuallyLt⟩ := eventually_atTop.1 ((tendsto_sum_abs_normalized_wt_sub ω _ e).eventually_lt_const hlt)
   refine eventually_atTop.2 ⟨e + j₀, fun m hm => ?_⟩
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (le_self_add.trans hm)
-  have h1 := hjZero j (by omega)
+  have h1 := hEventuallyLt j (by omega)
   have h2 := (abs_le.1 (normalized_expanded_score_diff_le (N := N) a (wt p ω (e + j)) f g e j)).1
   have h3 : (0 : ℝ) < (diagonalPairScore (wt p ω (e + j)) N (expand _ (p ^ j) f) (expand _ (p ^ j) g) : ℝ) / p ^ (e + j) := by
     linarith

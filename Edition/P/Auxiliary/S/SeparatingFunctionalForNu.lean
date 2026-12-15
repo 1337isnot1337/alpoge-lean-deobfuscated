@@ -12,11 +12,11 @@ public import P.Auxiliary.A.AsymptoticRestrictionRateNu
 
 open Finset
 
-namespace AuxiliaryTheory.TensorValuationBounds.FinitePlace2
+namespace AuxiliaryTheory.TensorValuationBounds.ComparisonData
 open TensorValuationExtension TensorRestrictions
 
 variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Fintype Z] [DecidableEq Z] [Fintype Ω] [Inhabited P]
-  (D : FinitePlace2 P Z Ω)
+  (D : ComparisonData P Z Ω)
 
 theorem exists_separating_functional : ∃ ψ : FiniteTensor ℚ (P ⊕ Z) → ℝ, SubFamily ψ ∧ (∀ W : FiniteTensor ℚ (P ⊕ Z), W.f ≠ 0 → ψ W ≤ D.u W.f) ∧
     (∀ x : LabeledTensor P, x.T ≠ 0 → Real.exp (D.F.val x / D.G) ≤ ψ (ofFunction (push (Sum.inl ∘ x.y) x.T))) ∧
@@ -44,16 +44,16 @@ theorem exists_separating_functional : ∃ ψ : FiniteTensor ℚ (P ⊕ Z) → �
   · simpa using H _ (.inr (.inr ⟨S, T, h, rfl⟩))
 
 theorem exists_finite_firstMoment_extension : ∃ G : TensorValuation (P ⊕ Z), G.AsympMonotone D.O ∧ G.comap2 Sum.inl = D.F ∧ ∀ x, G.val x ≤ mean2 D.F D.w D.σ x := by
-  obtain ⟨ψ, hψ, hu, hφ, hCongr3⟩ := D.exists_separating_functional
+  obtain ⟨ψ, hψ, hu, hφ, hPsiAux⟩ := D.exists_separating_functional
   obtain ⟨G, hG⟩ := TensorValuation.exists_of_log_valuation hψ
   have hpos : ∀ x : LabeledTensor (P ⊕ Z), x.T ≠ 0 → 0 < ψ (ofFunction (push x.y x.T)) := fun x hx =>
     let ⟨t, ht⟩ := Function.ne_iff.1 (push_ne_zero hx x.y)
     one_pos.trans_le (hψ.one_le_height _ t ht)
-  have hGNonneg : ∀ {Q : Type} (H : TensorValuation Q) (x : LabeledTensor Q), x.T = 0 → H.val x = 0 := fun H x hx =>
+  have hValZeroOfTZero : ∀ {Q : Type} (H : TensorValuation Q) (x : LabeledTensor Q), x.T = 0 → H.val x = 0 := fun H x hx =>
     (congrArg (fun T => H.val (mkLabeled T x.y)) hx).trans (H.zero _)
   have upper : ∀ x, (G.scale_transfer_props _ D.G_pos.le).val x ≤ mean2 D.F D.w D.σ x := fun x => by
     by_cases hx : x.T = 0
-    · exact (hGNonneg _ x hx).trans_le (firstMoment_nonneg _ _ D.nonneg x)
+    · exact (hValZeroOfTZero _ x hx).trans_le (firstMoment_nonneg _ _ D.nonneg x)
     rw [TensorValuation.scale_val, hG, ← le_div_iff₀' D.G_pos, ← firstMoment_push, Real.log_le_iff_le_exp (hpos x hx)]
     exact (hu _ (push_ne_zero hx _)).trans_eq (D.u_of_ne_zero (push_ne_zero hx _))
   refine ⟨G.scale_transfer_props _ D.G_pos.le, TensorValuation.AsympMonotone.scale_transfer_props (fun {V} _ _ _ _ _ _ S T y _ _ hS hT h => ?_) _ _,
@@ -61,11 +61,11 @@ theorem exists_finite_firstMoment_extension : ∃ G : TensorValuation (P ⊕ Z),
   · rcases isEmpty_or_nonempty V with hV | hV
     · rw [G.zero_of_forall S y fun v => isEmptyElim v, G.zero_of_forall T y fun v => isEmptyElim v]
     rw [hG, hG]
-    exact Real.log_le_log (hpos (mkLabeled S y) hS) (hCongr3 _ _ (h.push y))
+    exact Real.log_le_log (hpos (mkLabeled S y) hS) (hPsiAux _ _ (h.push y))
   · by_cases hx : x.T = 0
-    · exact (hGNonneg _ x hx).trans_le (TensorValuation.nonneg2 _ x)
+    · exact (hValZeroOfTZero _ x hx).trans_le (TensorValuation.nonneg2 _ x)
     show _ ≤ D.G * G.val (mkLabeled x.T (Sum.inl ∘ x.y))
     rw [hG, ← div_le_iff₀' D.G_pos, Real.le_log_iff_exp_le (hpos (mkLabeled x.T (Sum.inl ∘ x.y)) hx)]
     exact hφ x hx
 
-end AuxiliaryTheory.TensorValuationBounds.FinitePlace2
+end AuxiliaryTheory.TensorValuationBounds.ComparisonData

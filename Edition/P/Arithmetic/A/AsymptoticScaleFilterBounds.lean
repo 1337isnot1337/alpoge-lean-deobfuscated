@@ -100,21 +100,21 @@ theorem eventually_two_pow_le_J (n : ℕ) [hn : Control (n : ℝ)] : ∀ᶠ s : 
   filter_upwards [eventually_scale_pos, eventually_withinBounds] with s ⟨h2, _, hIndexJ⟩ h
   exact (pow_le_pow_left₀ (by norm_num) h2 _).trans ((h.pow_le_lam (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))).trans hIndexJ)
 omit K in
-private theorem mul_pow_inv_pow_le {c x : ℝ} (hx : 0 < x) (hc : c ≤ x) (b a : ℕ) :
+private theorem mul_pow_mul_inv_pow_le_inv_pow {c x : ℝ} (hx : 0 < x) (hc : c ≤ x) (b a : ℕ) :
     c * x ^ b * x⁻¹ ^ (a + b + 1) ≤ x⁻¹ ^ a :=
   calc c * x ^ b * x⁻¹ ^ (a + b + 1) ≤ x * x ^ b * x⁻¹ ^ (a + b + 1) := by gcongr
     _ = (x * x⁻¹) ^ (b + 1) * x⁻¹ ^ a := by ring
     _ = x⁻¹ ^ a := by rw [mul_inv_cancel₀ hx.ne', one_pow, one_mul]
 theorem eventually_log_power_absorption (c : ℝ) (b a : ℕ) (hT : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter, c * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ b * (ArithmeticCore.Scales.invLogPow s) (a + b + 1) ≤ (ArithmeticCore.Scales.invLogPow s) a := by
   filter_upwards [eventually_le_log c hT, eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hc h1
-  exact mul_pow_inv_pow_le (one_pos.trans_le h1) hc b a
+  exact mul_pow_mul_inv_pow_le_inv_pow (one_pos.trans_le h1) hc b a
 theorem eventually_lambda_power_absorption (c : ℝ) (b a : ℕ) (hT : c ≤ logT.T) : ∀ᶠ s : Sc in scaleFilter, c * s.lam ^ b * s.invLambdaPow (a + b + 1) ≤ s.invLambdaPow a := by
   filter_upwards [eventually_le_lambda c hT, eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hc h1
-  exact mul_pow_inv_pow_le (one_pos.trans_le h1) hc b a
+  exact mul_pow_mul_inv_pow_le_inv_pow (one_pos.trans_le h1) hc b a
 theorem eventually_invLambda_le_invLogPow (c : ℝ) (a : ℕ) (hT : c ≤ logT.T) (ha : a + 1 ≤ K.al) : ∀ᶠ s : Sc in scaleFilter, c * s.invLambdaPow 1 ≤ (ArithmeticCore.Scales.invLogPow s) a := by
   filter_upwards [eventually_mul_log_pow_le_lambda c a hT ha, eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)), eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hc ht hl
-  have hPowAux4 : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s) ^ a := by positivity
-  rw [Sc.invLambdaPow, ArithmeticCore.Scales.invLogPow, pow_one, inv_pow, ← div_eq_mul_inv, ← one_div, div_le_div_iff₀ (by positivity) hPowAux4, one_mul]
+  have hPowPos : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s) ^ a := by positivity
+  rw [Sc.invLambdaPow, ArithmeticCore.Scales.invLogPow, pow_one, inv_pow, ← div_eq_mul_inv, ← one_div, div_le_div_iff₀ (by positivity) hPowPos, one_mul]
   exact hc
 theorem eventually_invPowers_pos_antitone : ∀ᶠ s : Sc in scaleFilter, (∀ a, 0 < (ArithmeticCore.Scales.invLogPow s) a) ∧ Antitone (ArithmeticCore.Scales.invLogPow s) ∧ (∀ a, 0 < s.invLambdaPow a) ∧ Antitone s.invLambdaPow := by
   filter_upwards [eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)), eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s ht hl
@@ -127,20 +127,20 @@ theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) [
   filter_upwards [eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)), eventually_two_pow_le_J n, eventually_log_J_le, eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h2 hn hLogNormBound2 h3
   set N := (n + 4) * C₀ + 20 with hN
   have hIndexJ : 0 < s.J := by linarith
-  have hJDef : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
-  have hLow4 : s.J ^ N ≤ s.base_proof n C₀ := Nat.le_ceil _
-  have hInd2 : (s.base_proof n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
+  have hOneLeJPow : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
+  have hJPowLeBase : s.J ^ N ≤ s.base_proof n C₀ := Nat.le_ceil _
+  have hBaseLeJPowSucc : (s.base_proof n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
     calc (s.base_proof n C₀ : ℝ) ≤ s.J ^ N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
       _ ≤ s.J ^ N * 2 := by linarith
       _ ≤ s.J ^ N * s.J := by gcongr
       _ = s.J ^ (N + 1) := (pow_succ _ _).symm
-  refine ⟨?_, ?_, le_trans ?_ hLow4⟩
+  refine ⟨?_, ?_, le_trans ?_ hJPowLeBase⟩
   · have one : 1 ≤ Real.log s.J := (Real.le_log_iff_exp_le hIndexJ).2 (by linarith [Real.exp_one_lt_d9])
-    have hPowTwentyLe : (20 : ℝ) ≤ N := by exact_mod_cast Nat.le_add_left _ _
-    calc (20 : ℝ) ≤ (N : ℝ) * Real.log s.J := hPowTwentyLe.trans (le_mul_of_one_le_right N.cast_nonneg one)
+    have hTwentyLeN : (20 : ℝ) ≤ N := by exact_mod_cast Nat.le_add_left _ _
+    calc (20 : ℝ) ≤ (N : ℝ) * Real.log s.J := hTwentyLeN.trans (le_mul_of_one_le_right N.cast_nonneg one)
       _ = Real.log (s.J ^ N) := (Real.log_pow _ _).symm
-      _ ≤ s.logSizeBound n C₀ := Real.log_le_log (by positivity) hLow4
-  · calc s.logSizeBound n C₀ ≤ Real.log (s.J ^ (N + 1)) := Real.log_le_log (by linarith) hInd2
+      _ ≤ s.logSizeBound n C₀ := Real.log_le_log (by positivity) hJPowLeBase
+  · calc s.logSizeBound n C₀ ≤ Real.log (s.J ^ (N + 1)) := Real.log_le_log (by linarith) hBaseLeJPowSucc
       _ = ((n + 4) * C₀ + 21) * Real.log s.J := by rw [Real.log_pow, hN]; push_cast; ring
       _ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.encoding_of_combined_input s) := mul_le_mul_of_nonneg_left hLogNormBound2 (by positivity)
   · have hC : (2 : ℝ) ^ (n + 3) ≤ s.J ^ C₀ := hn.trans (le_self_pow₀ (by linarith) (by omega))
@@ -157,12 +157,12 @@ theorem eventually_J_pow_nine_le_primeCount {C₀ : ℕ} (h : 10 ≤ C₀) : ∀
   have hle : (m : ℝ) ≤ s.J ^ C₀ := Nat.floor_le (by positivity)
   have hsub : InfiniteDepthScaling.dyadicPrimes m ⊆ (Finset.Icc ⌈s.J ^ C₀⌉₊ ⌊2 * s.J ^ C₀⌋₊).filter Nat.Prime := by
     refine Finset.filter_subset_filter _ fun q hq => ?_
-    obtain ⟨hqLower, hTwoLe7⟩ := Finset.mem_Ioc.1 hq
-    refine Finset.mem_Icc.2 ⟨Nat.ceil_le.2 (hlt.le.trans (by exact_mod_cast hqLower)), Nat.le_floor ?_⟩
-    have : (q : ℝ) ≤ 2 * m := by exact_mod_cast hTwoLe7
+    obtain ⟨hLowerLtQ, hQLeUpper⟩ := Finset.mem_Ioc.1 hq
+    refine Finset.mem_Icc.2 ⟨Nat.ceil_le.2 (hlt.le.trans (by exact_mod_cast hLowerLtQ)), Nat.le_floor ?_⟩
+    have : (q : ℝ) ≤ 2 * m := by exact_mod_cast hQLeUpper
     linarith
-  have hScaleAux2 : s.J ^ 10 ≤ 2 * m := by linarith [pow_le_pow_right₀ h1 h]
-  exact (InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ hScaleAux2).trans (by exact_mod_cast Finset.card_le_card hsub)
+  have hJPowTenLeTwiceM : s.J ^ 10 ≤ 2 * m := by linarith [pow_le_pow_right₀ h1 h]
+  exact (InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ hJPowTenLeTwiceM).trans (by exact_mod_cast Finset.card_le_card hsub)
 theorem eventually_goodPrimeCount_pos {C₀ : ℕ} (h : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, 0 < goodPrimeCount C₀ s.J := by
   filter_upwards [eventually_J_pow_nine_le_primeCount h, eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hs h1
   exact_mod_cast (one_pos.trans_le (one_le_pow₀ h1)).trans_le hs

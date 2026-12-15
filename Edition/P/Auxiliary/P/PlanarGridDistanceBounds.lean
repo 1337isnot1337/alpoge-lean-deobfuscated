@@ -66,19 +66,19 @@ theorem gridPoint_corner (hm : 0 < m) (a b : Bool) :
   ext i
   fin_cases i <;> cases a <;> cases b <;> simp [extendedGridEmbedding, gridCorner, this] <;> norm_num
 
-def centre2 (m : ℕ) : ExtendedGridPoint m := fun _ => ⟨2 * m, by omega⟩
+def centerPoint (m : ℕ) : ExtendedGridPoint m := fun _ => ⟨2 * m, by omega⟩
 
-theorem center_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint m → ExtendedGridPoint m → ℝ} (hd : BoundedOffDiagonals d) (p : ExtendedGridPoint m) : d (centre2 m) p ≤ 4 := by
-  have h0 : ∀ i, extendedGridEmbedding (centre2 m) i = 0 := fun i => by
+theorem center_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint m → ExtendedGridPoint m → ℝ} (hd : BoundedOffDiagonals d) (p : ExtendedGridPoint m) : d (centerPoint m) p ≤ 4 := by
+  have h0 : ∀ i, extendedGridEmbedding (centerPoint m) i = 0 := fun i => by
     have : (m : ℝ) ≠ 0 := by positivity
-    simp [extendedGridEmbedding, centre2, this]
+    simp [extendedGridEmbedding, centerPoint, this]
   refine (hd _ _ fun a b h => ?_).trans ((dist_le_sum_abs_sub _ _).trans ?_)
   · have := congrArg (fun pairValue => (pairValue.1 0 : ℕ)) h
-    cases a <;> simp [centre2, gridCorner] at this <;> omega
+    cases a <;> simp [centerPoint, gridCorner] at this <;> omega
   · rw [h0, h0, zero_sub, zero_sub, abs_neg, abs_neg]
     linarith [abs_gridPoint_coord_le p 0, abs_gridPoint_coord_le p 1]
 
-private theorem corner_injective (hm : 0 < m) {a b a' b' : Bool} (h : gridCorner m a b = gridCorner m a' b') : a = a' ∧ b = b' := by
+private theorem gridCorner_injective (hm : 0 < m) {a b a' b' : Bool} (h : gridCorner m a b = gridCorner m a' b') : a = a' ∧ b = b' := by
   have h0 := congrArg (fun p => (p 0 : ℕ)) h
   have h1 := congrArg (fun p => (p 1 : ℕ)) h
   cases a <;> cases b <;> cases a' <;> cases b' <;> simp [gridCorner] at h0 h1 ⊢ <;> omega
@@ -87,8 +87,8 @@ private theorem adjacent_corner_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint
     (h : a = a' ∨ b = b') : d (gridCorner m a b) (gridCorner m a' b') ≤ 4 := by
   refine (hd _ _ fun a₀ b₀ h₀ => ?_).trans ((dist_le_sum_abs_sub _ _).trans ?_)
   · obtain ⟨h1, h2⟩ := Prod.ext_iff.1 h₀
-    obtain ⟨rfl, rfl⟩ := corner_injective hm h1
-    obtain ⟨rfl, rfl⟩ := corner_injective hm h2
+    obtain ⟨rfl, rfl⟩ := gridCorner_injective hm h1
+    obtain ⟨rfl, rfl⟩ := gridCorner_injective hm h2
     simp at h
   · rw [gridPoint_corner hm, gridPoint_corner hm]
     cases a <;> cases b <;> cases a' <;> cases b' <;> simp at h ⊢ <;> norm_num
@@ -96,7 +96,7 @@ private theorem adjacent_corner_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint
 theorem diagonal_sum_le_eight_mul_sqrt_two (hm : 0 < m) (F : TensorValuation (ExtendedGridPoint m)) (hd : BoundedOffDiagonals F.d) : diagonalCost F.d ≤ 8 * √2 := by
   have sq : ∀ {a b a' b' : Bool}, a = a' ∨ b = b' → F.d (gridCorner m a b) (gridCorner m a' b') ^ 2 ≤ 4 ^ 2 := fun h =>
     pow_le_pow_left₀ (F.d_nonneg ..) (adjacent_corner_dist_le_four hm hd h) 2
-  have hq := F.normalize_to_quadric (gridCorner m true true) (gridCorner m true false) (gridCorner m false false) (gridCorner m false true)
+  have hq := F.distance_bounds (gridCorner m true true) (gridCorner m true false) (gridCorner m false false) (gridCorner m false true)
   have h1 := sq (a := true) (b := true) (a' := true) (b' := false) (.inl rfl)
   have h2 := sq (a := true) (b := false) (a' := false) (b' := false) (.inr rfl)
   have h3 := sq (a := false) (b := false) (a' := false) (b' := true) (.inl rfl)

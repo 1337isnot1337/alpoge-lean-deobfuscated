@@ -57,7 +57,7 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
     pairing2 (mixRows (G j) (G (j + 1)) α E) (mixRows (G j) (G (j + 1)) α' E) = (j + α * α') * dyadicScale η
   mix_rows_shift_add : ∀ j < n, ∀ α ≤ 1, ∀ L L', Uniform2 (pair2 L L') →
     mixRows (G j) (G (j + 1)) α (fun ω => L ω + p * L' ω) ⊞₂ G j L' = mixRows (G j) (G (j + 1)) α L ⊞₂ G j L'
-  gaussian_moments_and_box : ∀ j < n, ∀ α ≤ 1, ∀ E E', Uniform2 (pair2 E E') → HasGaussianMoments (mixRows (G j) (G (j + 1)) α E) ∧ HasGaussianMoments (q j E) ∧
+  has_gaussian_moments_row_combinations : ∀ j < n, ∀ α ≤ 1, ∀ E E', Uniform2 (pair2 E E') → HasGaussianMoments (mixRows (G j) (G (j + 1)) α E) ∧ HasGaussianMoments (q j E) ∧
     HasGaussianMoments (mixRows (G j) (G (j + 1)) α E ⊞₂ G j E') ∧ HasGaussianMoments (q j E ⊞₂ upperThreshold η l • G j E')
   endpoint_row_pair_estimate : ∀ j < n, ∀ x, x = f j ∨ x = G (j + 1) → ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →
     let X := component2 (LevelFunction.mul l.toNNReal x) (LevelFunction.mul l.toNNReal (G j)) E₁ E₂
@@ -74,9 +74,9 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
     2 * Real.exp (dyadicScale η) ≤ C.card * (α : ℝ) →
     let c : ℝ≥0 := (lo η l).toNNReal
     let x := fun v => c • component2 (mixRows (G j) (G (j + 1)) α) (G j) E₁ E₂ v
-    norm2 (fibreInterp p C x s) ^ 2 = C.card ^ 2 * norm2 (x s) ^ 2 - 2 * C.card * α * lo η l * (hi2 η l - lo η l) +
-      (hi2 η l ^ 2 - lo η l ^ 2) ∧
-    dist (fibreInterp p C x s) ((C.card : ℝ≥0) • x s) ^ 2 = hi2 η l ^ 2 - lo η l ^ 2 ∧
+    norm2 (fibreInterp p C x s) ^ 2 = C.card ^ 2 * norm2 (x s) ^ 2 - 2 * C.card * α * lo η l * (upperWindow η l - lo η l) +
+      (upperWindow η l ^ 2 - lo η l ^ 2) ∧
+    dist (fibreInterp p C x s) ((C.card : ℝ≥0) • x s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2 ∧
     dist (((C.card : ℝ≥0) * c)⁻¹ • fibreInterp p C x s)
       (component2 (mixRows (G j) (G (j + 1)) (α - (C.card : ℝ≥0)⁻¹)) (mixRows (G j) (G (j + 1)) (C.card : ℝ≥0)⁻¹) E₁ E₂ s) ≤
       η * √(2 * dyadicScale η) / C.card
@@ -85,21 +85,21 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
     dist (fibreInterp p C Φ s) ((C.card : ℝ≥0) • Φ s) ≤ 7 * l * √(dyadicScale η)
 
 open RowInterpolation in
-private theorem OrderedLevels.raise_exponent [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) (T : OrderedLevels D η l) {n j j' : ℕ}
+private theorem OrderedLevels.le_up [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) (T : OrderedLevels D η l) {n j j' : ℕ}
     (hj : j ≤ j') (hn : j' ≤ n) : Le ((T.G j).up n) ((T.G j').up n) := by
   induction j', hj using Nat.le_induction with
-  | base => exact RowInterpolation.raise_exponent hn (T.good j).flat
+  | base => exact RowInterpolation.le_up hn (T.good j).flat
   | succ i hi ih =>
     obtain ⟨O, hG', -⟩ := T.step i
     have hi' := i.le_succ.trans hn
-    have step := RowInterpolation.raise_exponent hn ((O.lift_up_zero h (T.good i)).mono h (T.good i) hG' le_rfl fun _ _ => zero_le)
+    have step := RowInterpolation.le_up hn ((O.lift_up_zero h (T.good i)).mono h (T.good i) hG' le_rfl fun _ _ => zero_le)
     rw [up_up i.le_succ hn] at step
     exact Le.trans (symmetric_up2 (hi.trans hi') (T.good j).symmetric2).eqv (symmetric_up2 hi' (T.good i).symmetric2)
       (symmetric_up2 hn (T.good (i + 1)).symmetric2).eqv (ih hi') step
 namespace RowInterpolation
 variable {j n : ℕ}
 private theorem mix_rows_up (x y : LevelFunction W j) (α : ℝ≥0) : mixRows (x.up n) (y.up n) α = (mixRows x y α).up n := rfl
-private theorem mul_up_eq_up_mul (c : ℝ≥0) (x : LevelFunction W j) : LevelFunction.mul c (x.up n) = (LevelFunction.mul c x).up n := rfl
+private theorem mul_up (c : ℝ≥0) (x : LevelFunction W j) : LevelFunction.mul c (x.up n) = (LevelFunction.mul c x).up n := rfl
 
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
   (hj : j + 1 ≤ n) {G' q x : LevelFunction W (j + 1)} {E₁ E₂ : SampleDomain → ZMod (p ^ n)}
@@ -111,7 +111,7 @@ private theorem lift_up_shift_add {ϱ : ℝ≥0} {γ} (hx : O.Lift ϱ γ x) (hE 
 private theorem lift_up_gaussian_moments {ϱ : ℝ≥0} {γ} (hx : O.Lift ϱ γ x) (hE : Uniform2 (pair2 E₁ E₂)) :
     HasGaussianMoments (x.up n E₁) ∧ HasGaussianMoments (x.up n E₁ ⊞₂ ϱ • G.up n E₂) := by
   rw [← up_up j.le_succ hj G]
-  exact hx.gaussian_moments_and_box h hG (O.lift_smul_up_zero h hG ϱ) (nondegenerate_pair_reduce hj hj hE)
+  exact hx.has_gaussian_moments_row_combinations h hG (O.lift_smul_up_zero h hG ϱ) (nondegenerate_pair_reduce hj hj hE)
 private theorem exists_lift_mix_rows (hG' : O.Lift 1 (windowIndicator η l) G') {α : ℝ≥0} (hα : α ≤ 1) :
     ∃ x, O.Lift 1 (α • windowIndicator η l) x ∧ mixRows (G.up n) (G'.up n) α = x.up n :=
   ⟨_, lift_mix_window h hG hG' hα, by rw [← up_up j.le_succ hj G, mix_rows_up]; rfl⟩
@@ -125,7 +125,7 @@ private theorem mix_rows_admissible_and_bounds : EquivariantPolarFamily (mixRows
   obtain ⟨x, hx, e⟩ := exists_lift_mix_rows h hG hj hG' hα
   rw [e, ← up_up j.le_succ hj G]
   exact ⟨symmetric_up2 hj hx.symmetric2, up_le_partition hj hx.symmetric2.eqv (by simpa only [one_smul] using hx.le),
-    raise_exponent hj ((O.lift_up_zero h hG).mono h hG hx le_rfl fun _ _ => zero_le)⟩
+    le_up hj ((O.lift_up_zero h hG).mono h hG hx le_rfl fun _ _ => zero_le)⟩
 private theorem gram_mix_rows (hα' : α' ≤ 1) (hE : Uniform2 E₁) :
     pairing2 (mixRows (G.up n) (G'.up n) α E₁) (mixRows (G.up n) (G'.up n) α' E₁) = (j + α * α') * dyadicScale η := by
   rw [← up_up j.le_succ hj G]
@@ -135,7 +135,7 @@ private theorem mix_rows_shift_add (hE : Uniform2 (pair2 E₁ E₂)) :
   obtain ⟨x, hx, e⟩ := exists_lift_mix_rows h hG hj hG' hα
   simpa only [one_smul, e] using lift_up_shift_add h hG hj hx hE
 include hq in
-private theorem gaussian_moments_and_box (hE : Uniform2 (pair2 E₁ E₂)) : HasGaussianMoments (mixRows (G.up n) (G'.up n) α E₁) ∧ HasGaussianMoments (q.up n E₁) ∧
+private theorem has_gaussian_moments_row_combinations (hE : Uniform2 (pair2 E₁ E₂)) : HasGaussianMoments (mixRows (G.up n) (G'.up n) α E₁) ∧ HasGaussianMoments (q.up n E₁) ∧
     HasGaussianMoments (mixRows (G.up n) (G'.up n) α E₁ ⊞₂ G.up n E₂) ∧ HasGaussianMoments (q.up n E₁ ⊞₂ upperThreshold η l • G.up n E₂) := by
   obtain ⟨x, hx, e⟩ := exists_lift_mix_rows h hG hj hG' hα
   have sub := lift_up_gaussian_moments h hG hj hx hE
@@ -145,9 +145,9 @@ private theorem mix_rows_large_set_estimate (C : Finset (OnePoint (ZMod p))) (s)
     (hC : 2 * Real.exp (dyadicScale η) ≤ C.card * (α : ℝ)) :
     let c : ℝ≥0 := (lo η l).toNNReal
     let x := fun v => c • component2 (mixRows (G.up n) (G'.up n) α) (G.up n) E₁ E₂ v
-    norm2 (fibreInterp p C x s) ^ 2 = C.card ^ 2 * norm2 (x s) ^ 2 - 2 * C.card * α * lo η l * (hi2 η l - lo η l) +
-      (hi2 η l ^ 2 - lo η l ^ 2) ∧
-    dist (fibreInterp p C x s) ((C.card : ℝ≥0) • x s) ^ 2 = hi2 η l ^ 2 - lo η l ^ 2 ∧
+    norm2 (fibreInterp p C x s) ^ 2 = C.card ^ 2 * norm2 (x s) ^ 2 - 2 * C.card * α * lo η l * (upperWindow η l - lo η l) +
+      (upperWindow η l ^ 2 - lo η l ^ 2) ∧
+    dist (fibreInterp p C x s) ((C.card : ℝ≥0) • x s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2 ∧
     dist (((C.card : ℝ≥0) * c)⁻¹ • fibreInterp p C x s) (component2 (mixRows (G.up n) (G'.up n) (α - (C.card : ℝ≥0)⁻¹))
       (mixRows (G.up n) (G'.up n) (C.card : ℝ≥0)⁻¹) E₁ E₂ s) ≤ η * √(2 * dyadicScale η) / C.card := by
   rw [← up_up j.le_succ hj G, mix_rows_up, mix_rows_up, mix_rows_up, shiftedStep_up hj, shiftedStep_up hj]
@@ -169,20 +169,20 @@ private theorem endpoint_row_pair_estimate {x : LevelFunction W n} (hx : x = (pr
   have u := nondegenerate_pair_reduce hj hj hE
   have low : determinedBy (pair2 (reduce2 p (j + 1) ∘ E₁) (reduce2 p (j + 1) ∘ E₂)) (pair2 E₁ E₂) := fun _ _ e =>
     congrArg (fun a : ZMod (p ^ n) × ZMod (p ^ n) => (reduce2 p (j + 1) a.1, reduce2 p (j + 1) a.2)) e
-  rw [← up_up j.le_succ hj G, mul_up_eq_up_mul _ x', mul_up_eq_up_mul l.toNNReal (G.up _), mul_up_eq_up_mul (upperThreshold η l), shiftedStep_up hj, shiftedStep_up hj]
+  rw [← up_up j.le_succ hj G, mul_up _ x', mul_up l.toNNReal (G.up _), mul_up (upperThreshold η l), shiftedStep_up hj, shiftedStep_up hj]
   exact ⟨fun Z y C s hLiftCondition hy => lift.fibreInterp_add_fixed h hG u C (hLiftCondition.mono low fun _ _ e => e) y hy s, three_node_interp_polar_and_cut h hG hq hS hA lift u⟩
 private theorem lift_projected_row_approximation {ρ : ℝ≥0} (hρ : 1 ≤ ρ) (controlled_approx_of_same_point : ∀ L, Uniform2 L →
       dist (meet2 W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ) :
     EquivariantPolarFamily (meet2 W l.toNNReal (LevelFunction.mul ρ (q.up n))) ∧ ∀ E, Uniform2 E →
       dist (meet2 W l.toNNReal (LevelFunction.mul ρ (q.up n)) E) (l.toNNReal • G'.up n E) ^ 2 ≤ l ^ 2 / ρ := by
   have eqv : Eqv (LevelFunction.mul ρ q) := hq.symmetric2.eqv.smul ρ
-  rw [mul_up_eq_up_mul]
+  rw [mul_up]
   refine ⟨⟨projected_shift_equivariant (eqv.comp (balanced_reduce hj)) _, fun E hE => ?_⟩, fun E hE => ?_⟩ <;> rw [scaled_operator_up hj eqv _ hE]
   exacts [(O.lift_scaled_energy h hG hq hρ).symmetric2.outputNode _ (nondegenerate_reduce hj hE), controlled_approx_of_same_point _ (nondegenerate_reduce hj hE)]
 private theorem three_point_set_estimate (C : Finset (OnePoint (ZMod p))) (s) (hE : Uniform2 (pair2 E₁ E₂)) (hC : 3 ≤ C.card) :
     let Φ := component2 (q.up n) (LevelFunction.mul (upperThreshold η l) (G.up n)) E₁ E₂
     dist (fibreInterp p C Φ s) ((C.card : ℝ≥0) • Φ s) ≤ 7 * l * √(dyadicScale η) := by
-  rw [← up_up j.le_succ hj G, mul_up_eq_up_mul, shiftedStep_up hj]
+  rw [← up_up j.le_succ hj G, mul_up, shiftedStep_up hj]
   exact hq.dist_fibreInterp_card_smul_le h hG (nondegenerate_pair_reduce hj hj hE) C hC s
 end RowInterpolation
 

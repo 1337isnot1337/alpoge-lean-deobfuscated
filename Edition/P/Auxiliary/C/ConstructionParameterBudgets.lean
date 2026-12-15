@@ -39,11 +39,11 @@ namespace ParameterSet
 variable (k : ConstParams) (hFirstTerm : AuxConstants) (P : ParameterSet)
 abbrev T := P.T' + (P.l + 1)
 abbrev BlockIndex := Fin P.W₀ × BinaryVector (P.T₂ + P.l₂)
-abbrev FirstGadget := InitialLabel (k.a * P.I₁ + 1) (k.a * P.I₁ + 1) P.γ₁ P.zetaEq (P.l + 1) (0 + k.a + 1)
+abbrev FirstGadget := TaggedExpansionIndex (k.a * P.I₁ + 1) (k.a * P.I₁ + 1) P.γ₁ P.zetaEq (P.l + 1) (0 + k.a + 1)
 abbrev FirstSlots := DyadicOutputIndex (k.a * P.I₁ + 1) (k.a * P.I₁ + 1)
 abbrev FirstLayer := P.FirstGadget k ⊕ P.FirstSlots k × BinaryVector (P.l + 1)
 abbrev α := 0 + k.K * P.no
-abbrev SecondLayer := InitialLabel (k.a * P.I₂ + 1) (k.a * P.I₂ + 1) P.γ₂ P.alphaBound P.l₂ (P.α k + k.a + 1) ⊕
+abbrev SecondLayer := TaggedExpansionIndex (k.a * P.I₂ + 1) (k.a * P.I₂ + 1) P.γ₂ P.alphaBound P.l₂ (P.α k + k.a + 1) ⊕
   DyadicOutputIndex (k.a * P.I₂ + 1) (k.a * P.I₂ + 1) × BinaryVector P.l₂
 abbrev toLayout (ε : BinaryVector P.T' × BinaryVector (P.l + 1) ≃+ BinaryVector P.T)
     (ψ : (BinaryVector P.T × Fin (P.H + 1) × Fin P.π → Fin P.b → F) → BinaryVector P.T × Fin (P.H + 1) × Fin P.π →
@@ -64,10 +64,10 @@ def secondScale := 2 ^ (k.a * P.I₂) * P.n₂ k
 def secondGadgetSize := (k.a * P.I₂ + 2) * 2 ^ (k.a * P.I₂ + 1) * P.γ₂ *
   ((P.α k + k.a + 1) * 2 ^ P.l₂ + 2 * (k.K * 2 ^ P.l₂ * size2 (2 ^ P.l₂)))
 def q₂ := 10 ^ 5 + 4 * 2 ^ (k.a * P.I₂ + 1) * P.γ₂ + P.alphaBound + (P.α k + k.a + 1) * (P.l₂ + (k.a * P.I₂ + 1))
-def classIndex (b : Bool) := cond b P.firstScaleBound P.localScale
+def sideBound (b : Bool) := cond b P.firstScaleBound P.localScale
 def firstLayerVolume := 2 ^ (P.T₂ + P.l₂) * card (P.FirstLayer k)
-def budget (b : Bool) := 2 * P.classIndex b * 2 ^ (k.a * P.I₂ + 1) * (P.q₂ k + 3 * P.Λ) ^ 1020 + P.secondScale k +
-  10 ^ 6 * (P.classIndex b * card (P.SecondLayer k) + P.firstLayerVolume k + 1) * (P.Λ + P.l₂ + 1) ^ 3
+def budget (b : Bool) := 2 * P.sideBound b * 2 ^ (k.a * P.I₂ + 1) * (P.q₂ k + 3 * P.Λ) ^ 1020 + P.secondScale k +
+  10 ^ 6 * (P.sideBound b * card (P.SecondLayer k) + P.firstLayerVolume k + 1) * (P.Λ + P.l₂ + 1) ^ 3
 def blockCost := P.W₀ * P.localScale + P.ambient * P.firstScaleBound
 def firstCost := card P.BlockIndex * card (P.FirstSlots k) * 2 ^ (P.l + 1)
 def p₁ : BoxBudget := ⟨0, 0, P.firstCost k, 0, P.firstCost k⟩
@@ -151,7 +151,7 @@ structure Orthogonal2 (k : ConstParams) (hFirstTerm : AuxConstants) (P : Paramet
   second_admissible_scale : (gadgetParams k.K P.RoutingDataIndex P.thirdScaleBound P.l₂).AdmissibleScale P.secondScaleBound (P.W₀ * 2 ^ P.T * P.secondScale k) P.σ₂
   second_combined_count_bound : 2 * (k.a * (P.I₂ + 2) * P.n₂ k + P.γ₂ * (card (P.FirstLayer k) * 2 ^ P.T₂)) ≤ P.localScale * (2 ^ (k.a * P.I₂ + 1) * P.γ₂)
   second_scaled_n_two_bound : 16 * k.a * 2 ^ (k.a * P.I₂) * P.n₂ k ≤ P.firstScaleBound * 2 ^ (k.a * P.I₂ + 1)
-  class_counts_le_two_pow_Lambda : ∀ b, 2 * (P.classIndex b * (2 ^ (k.a * P.I₂ + 1) + card (P.SecondLayer k)) + P.firstLayerVolume k + 1) ≤ 2 ^ P.Λ
+  class_counts_le_two_pow_Lambda : ∀ b, 2 * (P.sideBound b * (2 ^ (k.a * P.I₂ + 1) + card (P.SecondLayer k)) + P.firstLayerVolume k + 1) ≤ 2 ^ P.Λ
   scaled_n_two_lt_two_pow_Lambda : P.secondScale k < 2 ^ P.Λ
   q_two_le_two_pow_Lambda : P.q₂ k ≤ 2 ^ P.Λ
   scaled_sigma_two_le_sigma_three_mul : 2 * (k.e * P.I₂) * P.σ₂ ≤ P.σ₃ * (P.ambient * 2 ^ P.T)

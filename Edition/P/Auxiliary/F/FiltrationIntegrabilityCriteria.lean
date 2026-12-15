@@ -67,29 +67,29 @@ theorem IsOpposite.cellSplit_decomp {x x' : Filtration2 L} (h : IsOpposite x x')
     S = S ⊓ x.step a ⊔ S ⊓ ⨆ b ∈ Ioi (-a), x'.step b := by
   set C := ⨆ b ∈ Ioi (-a), x'.step b
   have atoms : {b | 0 < x.extendedGroupLaw {t | id t = b}}.Countable := Measure.countable_meas_level_set_pos measurable_id
-  have normalizeTransport : ∃ᶠ b in 𝓝[<] a, x.extendedGroupLaw {b} = 0 := (nhdsLT_basis a).frequently_iff.2 fun l hl => by
+  have hFrequentlyZeroLeft : ∃ᶠ b in 𝓝[<] a, x.extendedGroupLaw {b} = 0 := (nhdsLT_basis a).frequently_iff.2 fun l hl => by
     obtain ⟨b, hb, hb'⟩ := (atoms.dense_compl ℝ).exists_between hl
     exact ⟨b, hb', by simpa using hb⟩
   have bound : ∃ᶠ b in 𝓝[<] a, val S - val (S ⊓ x.step a) - val (S ⊓ C) + val (x.step a) ≤ val (x.step b) := by
-    refine (normalizeTransport.and_eventually self_mem_nhdsWithin).mono fun b ⟨hb, hba⟩ => ?_
+    refine (hFrequentlyZeroLeft.and_eventually self_mem_nhdsWithin).mono fun b ⟨hb, hba⟩ => ?_
     have h₁ := ValuedLattice.val_sup_add_val_inf2 (S ⊓ x.step b) (S ⊓ x'.step (-b))
     rw [← (h.isCellSplit_iff S).1 hS b hb] at h₁
     have h₂ : val (S ⊓ x'.step (-b)) ≤ val (S ⊓ C) :=
       val_mono (inf_le_inf_left S (le_iSup₂_of_le (-b) (neg_lt_neg hba) le_rfl))
     linarith [ValuedLattice.val_inf_sub_le_of_le S (x.anti hba.le), val_nonneg (S ⊓ x.step b ⊓ (S ⊓ x'.step (-b)))]
   have lim := isClosed_Ici.mem_of_frequently_of_tendsto bound (tendsto_val_step_left x a)
-  have hDisjoint7 : S ⊓ x.step a ⊓ (S ⊓ C) = ⊥ :=
+  have hInfEqBot : S ⊓ x.step a ⊓ (S ⊓ C) = ⊥ :=
     le_bot_iff.1 ((inf_le_inf inf_le_right inf_le_right).trans (h.isCompl_step_iSup_gt a).inf_eq_bot.le)
   have h₃ := ValuedLattice.val_sup_add_val_inf2 (S ⊓ x.step a) (S ⊓ C)
-  rw [hDisjoint7, CompleteValuedLattice.val_bot] at h₃
+  rw [hInfEqBot, CompleteValuedLattice.val_bot] at h₃
   exact (ValuedLattice.eq_of_le_of_val_le (sup_le inf_le_left inf_le_left) (by linarith [mem_Ici.1 lim])).symm
 
 theorem summable_sq_val_diff (x : Filtration2 L) {δ : ℝ} (hδ : 0 < δ) :
     Summable fun i : ℤ => (i : ℝ) ^ 2 * (val (x.step (i * δ)) - val (x.step ((i + 1 : ℤ) * δ))) := by
-  have measurable_coe_real : Measurable fun a : ℝ => (⌊a / δ⌋ : ℝ) := by fun_prop
+  have hFloorDivMeasurable : Measurable fun a : ℝ => (⌊a / δ⌋ : ℝ) := by fun_prop
   have mem : MemLp (fun a : ℝ => (⌊a / δ⌋ : ℝ)) 2 x.extendedGroupLaw := by
-    have := (((memLp_two_weighted_sum x).mul_const δ⁻¹).norm.add (memLp_const (μ := x.extendedGroupLaw) (1 : ℝ)))
-    refine this.mono' measurable_coe_real.aestronglyMeasurable (ae_of_all _ fun a => ?_)
+    have := (((memLp_two_id2 x).mul_const δ⁻¹).norm.add (memLp_const (μ := x.extendedGroupLaw) (1 : ℝ)))
+    refine this.mono' hFloorDivMeasurable.aestronglyMeasurable (ae_of_all _ fun a => ?_)
     simp only [Pi.add_apply, Real.norm_eq_abs, ← div_eq_mul_inv]
     rw [abs_le]
     constructor <;>

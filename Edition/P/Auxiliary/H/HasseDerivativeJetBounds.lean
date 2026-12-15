@@ -96,7 +96,7 @@ theorem productSections_map_le (j e : ℕ) :
     omega
 
 theorem sections_le_step_sum_of_identity (hoff : D.IsAdapted (0, 1)) (e : ℕ) :
-    D.product_le_sections e ≤ sigmaTensor fun j : Fin e => (D.product_le_sections (e + j * (k - 2))).map (evalRow (0, 1) _) := by
+    D.product_le_sections e ≤ productSub fun j : Fin e => (D.product_le_sections (e + j * (k - 2))).map (evalRow (0, 1) _) := by
   intro x hx
   refine (mem_sigmaTensor_iff _ _).2 fun j => ?_
   have hc : (∏ v ∈ Finset.univ.erase v₀, D.g v 0 1) ^ (j : ℕ) ≠ 0 :=
@@ -113,7 +113,7 @@ theorem sections_le_step_sum_of_identity (hoff : D.IsAdapted (0, 1)) (e : ℕ) :
 end Normal
 
 theorem shiftSpan_le_transformed (D : Data2 M k) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (h₁ : g 0 1 = 0)
-    {A : ℕ → M.Sub Unit} (hA : Monotone A) {e e' : ℕ} (he : e ≤ e') (h : D.product_le_sections e ≤ sigmaTensor fun j : Fin e => A j) :
+    {A : ℕ → M.Sub Unit} (hA : Monotone A) {e e' : ℕ} (he : e ≤ e') (h : D.product_le_sections e ≤ productSub fun j : Fin e => A j) :
     D.product_le_shiftSpan e e' ≤ transformedFamily g A e' := by
   have hc : g 0 0 ≠ 0 := fun h0 => hg (by simp [Matrix.det_fin_two, h0, h₁])
   refine iSup_le fun i => (SubmoduleModel.Sub.map_mono2 _ (h.trans_eq (transformed_family_one A e).symm)).trans ?_
@@ -129,7 +129,7 @@ theorem shiftSpan_le_transformed (D : Data2 M k) {g : Matrix (Fin 2) (Fin 2) K} 
     linear_combination (-X ^ r * X ^ (i : ℕ)) * this
 
 theorem transformed_map_le {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (A : ℕ → M.Sub Unit) {q e : ℕ} (h : q ≤ e) :
-    (transformedFamily g A e).map (truncInvSymPow g q e) ≤ sigmaTensor fun j : Fin q => A j := by
+    (transformedFamily g A e).map (truncInvSymPow g q e) ≤ productSub fun j : Fin q => A j := by
   have : truncInvSymPow g q e * symPowMatrix g e = trunc K q e :=
     Matrix.nonsing_inv_mul_cancel_right _ _ (det_symPowMatrix_ne_zero hg e).isUnit
   rw [transformedFamily, SubmoduleModel.Sub.map_map2, this]
@@ -146,11 +146,11 @@ theorem stepIndex_totalRadius_sub (D : Data2 M k) {β : ℝ} (h : D.stepIndex β
 variable [Infinite K]
 theorem jets_step_le_vertical (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h₀ : D.g v₀ 0 0 = 0) (hoff : D.IsAdapted (0, 1))
     {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (h₁ : g 0 1 = 0) (β : ℝ) (q : ℕ) : (D.supportFiltration.step β).jets g q ≤
-      sigmaTensor fun j : Fin q => (D.supportFiltration.eval2 (0, 1)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
+      productSub fun j : Fin q => (D.supportFiltration.eval2 (0, 1)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
   have hc : g 0 0 ≠ 0 := fun h0 => hg (by simp [Matrix.det_fin_two, h0, h₁])
-  have hAdapted : D.IsAdapted (kernelVector g) :=
+  have hKernelProp : D.IsAdapted (kernelVector g) :=
     ⟨by simp [kernelVector, hc], fun v => by simpa [Data2.ratio_scalar_descends, kernelVector, h₁, hc] using hoff.2 v⟩
-  refine (D.map_shiftSpan_eq_jets hg hAdapted (D.stepIndex β) q q le_rfl).ge.trans ?_
+  refine (D.map_shiftSpan_eq_jets hg hKernelProp (D.stepIndex β) q q le_rfl).ge.trans ?_
   rcases eq_or_ne (D.stepIndex β) 0 with h | h
   · rw [h, SubmoduleModel.Sub.map_le_iff_le_comap2]
     refine iSup_le fun i => ?_
@@ -165,7 +165,7 @@ theorem jets_step_le_vertical (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h�
 
 theorem jets_step_le_kernel (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
     (hoff : D.IsAdapted (kernelVector g)) (β : ℝ) (q : ℕ) : (D.supportFiltration.step β).jets g q ≤
-      sigmaTensor fun j : Fin q => (D.supportFiltration.eval2 (kernelVector g)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
+      productSub fun j : Fin q => (D.supportFiltration.eval2 (kernelVector g)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
   let v₀ : Fin k := ⟨0, by omega⟩
   let γ : Matrix (Fin 2) (Fin 2) K := !![D.g v₀ 0 1, -g 0 1; -D.g v₀ 0 0, g 0 0]
   have row : ∀ (a : Matrix (Fin 2) (Fin 2) K) j, (a * γ) 0 j = a 0 0 * γ 0 j + a 0 1 * γ 1 j := fun a j => by

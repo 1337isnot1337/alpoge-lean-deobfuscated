@@ -31,12 +31,12 @@ theorem crossPairing_le_window_integral {δ t : ℝ} (ht : t ∈ Icc lo (p * lo)
     crossPairing X (S.J.I fun x => x⁻¹) (S.J.I ψ) - (pairing4 X (S.J.I ψ) - pairing4 (S.J.I fun x => x⁻¹) (S.J.I ψ)) / 2 ≤
       (lo ^ 2)⁻¹ * δ * ∫ x, ψ x ∂S.n := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hPos12 : 0 < t := hlo.trans_le ht.1
+  have htPos : 0 < t := hlo.trans_le ht.1
   have hz := S.inv_admissible hlo
   let c : ℝ≥0 := (p * t).toNNReal⁻¹
-  have hc : (c : ℝ) = (p * t)⁻¹ := by simp only [c, NNReal.coe_inv, Real.coe_toNNReal _ (mul_pos hp hPos12).le]
+  have hc : (c : ℝ) = (p * t)⁻¹ := by simp only [c, NNReal.coe_inv, Real.coe_toNNReal _ (mul_pos hp htPos).le]
   have hr := (admissible_threshold_step (n := S.n) (p := p) t).smul c
-  have hZEstimate : (fun x => c * exists_power_series_correction p t x) ≤ᵐ[S.n] fun x => x⁻¹ := S.supp.mono fun x hx => by
+  have hScaledLeInv : (fun x => c * exists_power_series_correction p t x) ≤ᵐ[S.n] fun x => x⁻¹ := S.supp.mono fun x hx => by
     have hx0 := hlo.trans_le hx.1
     simp only [exists_power_series_correction, hc]
     split_ifs with h
@@ -45,21 +45,21 @@ theorem crossPairing_le_window_integral {δ t : ℝ} (ht : t ∈ Icc lo (p * lo)
     · rw [mul_one]
       exact inv_anti₀ hx0 (hx.2.trans (mul_le_mul_of_nonneg_left ht.1 hp.le))
   have hle := (S.upper t ht.1).smul c
-  rw [EquivariantFiltrationPair.smul_smul2, inv_mul_cancel₀ (Real.toNNReal_pos.2 (mul_pos hp hPos12)).ne', EquivariantFiltrationPair.one_smul3] at hle
+  rw [EquivariantFiltrationPair.smul_smul2, inv_mul_cancel₀ (Real.toNNReal_pos.2 (mul_pos hp htPos)).ne', EquivariantFiltrationPair.one_smul3] at hle
   obtain ⟨D, hD⟩ := hle.congr (eqv_symm (S.J.eqv_smul c (admissible_threshold_step t) hr (.of_forall fun _ => rfl))) (eqv_refl X)
-  have hC := S.J.sum_certificate_of_ae_add hr (hz.sub2 hr hZEstimate) hz (.of_forall fun x => by ring)
+  have hC := S.J.sum_certificate_of_ae_add hr (hz.sub2 hr hScaledLeInv) hz (.of_forall fun x => by ring)
   have h := crossPairing_le_half_diff_add hD hC (S.base hz).symm (S.J.compat hr hψ) (S.base hψ).symm (S.J.compat hz hψ)
-  rw [S.J.pairing2 (hz.sub2 hr hZEstimate) hψ] at h
+  rw [S.J.pairing2 (hz.sub2 hr hScaledLeInv) hψ] at h
   refine (sub_le_iff_le_add'.2 h).trans ?_
   rw [← integral_const_mul]
-  refine integral_mono_ae ((hz.sub2 hr hZEstimate).integrable_mul_comp hψ) (hψ.integrable2.const_mul _) ?_
+  refine integral_mono_ae ((hz.sub2 hr hScaledLeInv).integrable_mul_comp hψ) (hψ.integrable2.const_mul _) ?_
   filter_upwards [hs, S.supp, hψ.2] with x h₁ h₂ h₃
   by_cases h0 : ψ x = 0
   · simp [h0]
   refine mul_le_mul_of_nonneg_right ?_ h₃
   obtain ⟨h₄, h₅⟩ := h₁ h0
   have hx0 := hlo.trans_le h₂.1
-  rw [exists_power_series_correction, ite_eq_left h₅, hc, mul_inv_rev, inv_mul_cancel_right₀ hp.ne', inv_sub_inv hx0.ne' hPos12.ne',
+  rw [exists_power_series_correction, ite_eq_left h₅, hc, mul_inv_rev, inv_mul_cancel_right₀ hp.ne', inv_sub_inv hx0.ne' htPos.ne',
     inv_mul_eq_div]
   refine div_le_div₀ (by linarith) (by linarith) (by positivity) ?_
   rw [sq]
@@ -114,10 +114,10 @@ theorem inv_image_eqv : Eqv (S.J.I fun x => x⁻¹) X := by
       have h₃ := pairing_sum_eq_add hs (S.J.compat hφ hz) (S.J.compat hψ hz)
       linarith) (fun δ hδ t ht ψ hψ hs => S.pairing_diff_le_window_integral hlo hδ ht hψ hs) a₁
   obtain ⟨O, hO⟩ := S.inv_image_le hlo
-  have hSphere : ∀ {ψ}, IsAdmissibleExtension S.n ψ → Compatible3 O (S.J.I ψ) := fun hψ => hO.compatible_right_of_sum (S.J.compat hz hψ) (S.base hψ).symm
-  have h₂ := hO.pairing4 (S.J.compat hz a₁) (hSphere a₁)
+  have hImageInO : ∀ {ψ}, IsAdmissibleExtension S.n ψ → Compatible3 O (S.J.I ψ) := fun hψ => hO.compatible_right_of_sum (S.J.compat hz hψ) (S.base hψ).symm
+  have h₂ := hO.pairing4 (S.J.compat hz a₁) (hImageInO a₁)
   have h₃ := S.step_function_pairing_lower_bound (half_pos hlo).le ((half_le_self hlo.le).trans (lo_le_p_mul_lo hlo)) (sum_certificate_compatible_right hO)
-    (hSphere (admissible_threshold_step _)).symm
+    (hImageInO (admissible_threshold_step _)).symm
   have h₄ : Eqv (S.J.I (exists_power_series_correction p (lo / 2))) (S.J.I fun _ => 1) := S.J.torsion_eq_iff_mod_eq a₁ (admissible_threshold_step _) (S.supp.mono fun x hx => by
     rw [exists_power_series_correction, ite_eq_right ((half_lt_self hlo).trans_le hx.1).not_ge])
   rw [pairing_congr_eqv h₄ (eqv_refl O), pairing_comm2 (S.J.I _) O] at h₃
@@ -125,7 +125,7 @@ theorem inv_image_eqv : Eqv (S.J.I fun x => x⁻¹) X := by
     by_contra h
     linarith [mul_pos (half_pos hlo) (not_le.1 h)]
   have h₆ := hO.pairing4 hO.1 (compatible_refl O)
-  have h₇ := eqv_zero_of_pairing_self_nonpos (hSphere hz) (by linarith [hO.1.compat_pairing_nonneg])
+  have h₇ := eqv_zero_of_pairing_self_nonpos (hImageInO hz) (by linarith [hO.1.compat_pairing_nonneg])
   exact sum_certificate_unique (sum_certificate_zero_smul_right (compatible_refl _)) (sum_certificate_congr_eqv hO (eqv_refl _) h₇ (eqv_refl _))
 
 end AuxiliaryTheory.PrimeCoordinates.FiltrationIntegration.Spec

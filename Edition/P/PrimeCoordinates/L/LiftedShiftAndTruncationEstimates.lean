@@ -62,7 +62,7 @@ theorem shift_lift_error_le {X : SampleDomain → ZMod q} {Y : SampleDomain → 
   exact h (by simp only [e.1, project2, lift2, Int.cast_natCast, cast])
 end PrimePowerApproximation
 
-theorem eventually_shifted_lift_approx (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (k : ℕ), k ≠ 0 →
+theorem eventually_exists_indep_box_approx (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (k : ℕ), k ≠ 0 →
     ∀ B : Box (s.budget n C₀ (k + 1)) (s.budget n C₀ k), ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), PrimePowerApproximation s E (lift2 B.Y) ∧
       Indep B.X (pair2 B.Y E) ∧ (∀ v, rename2 (B.g v) E = E) ∧ ∀ v ≤ s.floorJPower C₀ + 1,
       prob (fun ω => upper_companion p.1 n (B.X ω) + ((v : ℤ) : ZMod _) * E ω ≠ upper_companion p.1 n (shift2 B.X (fun ω => v * lift2 B.Y ω) ω)) ≤
@@ -140,11 +140,11 @@ theorem chain_of_normal {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueCl
   have range' : ∀ i, IsBoundedBy (S.shiftIncrement (g i • w)) (r * ϑ) := fun i => IsBoundedBy.mono (R := R)
     ⟨(congrArg (S.φ.app Unit) (range i).1).trans (map_top _), fun a ha =>
       (congrArg (S.φ.app Unit) ((range i).2 a ha)).trans (map_bot _)⟩ (by linarith)
-  obtain ⟨ξ₁, h₁, -⟩ := L'.exists_constrained_minimizer hν pos (by positivity) width _ fun i => (hSmulCondition i).2
-  obtain ⟨ξ₂, h₂, -⟩ := L'.exists_constrained_minimizer hν pos (by positivity) width _ range'
+  obtain ⟨ξ₁, h₁, -⟩ := L'.exists_strict_minimizer hν pos (by positivity) width _ fun i => (hSmulCondition i).2
+  obtain ⟨ξ₂, h₂, -⟩ := L'.exists_strict_minimizer hν pos (by positivity) width _ range'
   obtain ⟨err, e₀, e₁, e₂⟩ := exists_sample_error_bound ambient.mass L' hComparisonStep hν hπ hSmulCondition h₁
   refine ⟨err, e₀, e₁, fun σ hσ => ?_⟩
-  have profile_le_add_abs : dist ξ₁ ξ₂ ≤ dist anchor (S.shiftIncrement w) := (h₁.profile_le_add_abs h₂).trans <|
+  have distBound2 : dist ξ₁ ξ₂ ≤ dist anchor (S.shiftIncrement w) := (h₁.distBound2 h₂).trans <|
     Finset.expect_le Finset.univ_nonempty fun i _ => by rw [S.pushforward_group_smul, _root_.dist_smul]
   have compare : dist (S.shiftIncrement (L.evalAt 0 ξ)) (L'.evalAt 0 ξ₂) ≤ 9 * √r * ϑ :=
     evaluation_transfer_map_bound S.W.mass ambient.mass S.φ S.size2 L L' hComparisonStep hν hπ hR hr range hξ h₂ 0

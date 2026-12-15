@@ -119,7 +119,7 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
   refine
     { qLarge := h.qLarge
       hNPos5 := h.hNPos5
-      n_le_M_succ := h.n_le_M_succ
+      scaled_linear_term_le_fourth_pow := h.scaled_linear_term_le_fourth_pow
       ten_le_J := hQSixtyLeJ
       hQPowLower := ((pow_le_of_pow_two_hundred_le hOneLeQ (by norm_num) ht).trans
         (le_self_pow₀ htLower (by norm_num))).trans hLamBound
@@ -133,7 +133,7 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
       hProb2 := ?_
       nested_growth_le_nine_iterates := ?_
       chain_scales_mem := ?_
-      projectiveGauge := ?_
+      parameter_bounds := ?_
       nodes := ?_ }
   · obtain ⟨boundExponent, hKAddTwo, -, hExponentBound⟩ := h.num.hKBound6
     exact ⟨boundExponent, hKAddTwo, hExponentBound⟩
@@ -141,7 +141,7 @@ theorem numerical_bounds (h : CanonicalScaleConditions S b C J t Q) : (canonical
     change 0 ≤ S.frameApproximationError ∧ S.frameApproximationError * (Q : ℝ) ^ 2 ≤ (S.lam : ℝ) / (Q : ℝ) ^ 60
     obtain ⟨e0, e1⟩ := h.num.frameApproximationError
     refine ⟨e0, ?_⟩
-    have hn : (n : ℝ) ≤ Q := by exact_mod_cast h.n_le_M_succ
+    have hn : (n : ℝ) ≤ Q := by exact_mod_cast h.scaled_linear_term_le_fourth_pow
     have hs : √(2 * (n : ℝ)) ≤ 2 * Q :=
       Real.sqrt_le_iff.2 ⟨by positivity, two_mul_le_two_mul_sq hn hOneLeQ⟩
     have hTwiceQPowLeTSq : 2 * (Q : ℝ) ^ 63 ≤ t ^ 2 :=

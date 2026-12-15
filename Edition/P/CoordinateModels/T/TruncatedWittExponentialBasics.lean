@@ -16,7 +16,7 @@ open MvPolynomial
 
 variable {p : ℕ} [Fact p.Prime] {c : ℕ → ℕ} {S : Type} [CommRing S]
 
-theorem sum_zero2 (h0 : c 0 = 1) {N : ℕ} (hN : N ≠ 0) : ∑ i ∈ Finset.range N, (c i : S) * 0 ^ i = 1 := by
+theorem sum_mul_zero_pow_eq_one (h0 : c 0 = 1) {N : ℕ} (hN : N ≠ 0) : ∑ i ∈ Finset.range N, (c i : S) * 0 ^ i = 1 := by
   rw [Finset.sum_eq_single 0]
   · simp [h0]
   · intro i _ hi
@@ -29,12 +29,12 @@ theorem prime_pow_ne_zero (n : ℕ) : p ^ n ≠ 0 := pow_ne_zero _ (Fact.out : p
 theorem truncExp_zero_witt (h0 : c 0 = 1) (n : ℕ) (ν : S) : wittCharacterSeries c n (0 : WittVector p S) ν = 1 := by
   refine Finset.prod_eq_one fun k _ => ?_
   rw [WittVector.zero_coeff, zero_mul]
-  exact sum_zero2 h0 (prime_pow_ne_zero n)
+  exact sum_mul_zero_pow_eq_one h0 (prime_pow_ne_zero n)
 
 theorem truncExp_zero_arg (h0 : c 0 = 1) (n : ℕ) (ξ : WittVector p S) : wittCharacterSeries c n ξ 0 = 1 := by
   refine Finset.prod_eq_one fun k _ => ?_
   rw [zero_pow (prime_pow_ne_zero k), mul_zero]
-  exact sum_zero2 h0 (prime_pow_ne_zero n)
+  exact sum_mul_zero_pow_eq_one h0 (prime_pow_ne_zero n)
 
 theorem truncExp_stable_of_nilpotent (h0 : c 0 = 1) {n n' : ℕ} (hn : n ≤ n') (ξ : WittVector p S) {ν : S} (hν : ν ^ p ^ n = 0) :
     wittCharacterSeries c n' ξ ν = wittCharacterSeries c n ξ ν := by
@@ -45,7 +45,7 @@ theorem truncExp_stable_of_nilpotent (h0 : c 0 = 1) {n n' : ℕ} (hn : n ≤ n')
   refine Finset.prod_subset_one_on_sdiff (Finset.range_mono hn) (fun k hk => ?_) (fun k _ => ?_)
   · have hk' : n ≤ k := by simpa using (Finset.mem_sdiff.1 hk).2
     rw [hz _ (Nat.pow_le_pow_right hp hk'), mul_zero]
-    exact sum_zero2 h0 (prime_pow_ne_zero n')
+    exact sum_mul_zero_pow_eq_one h0 (prime_pow_ne_zero n')
   · refine Finset.sum_subset (Finset.range_mono (Nat.pow_le_pow_right hp hn)) fun i _ hi => ?_
     have hi' : p ^ n ≤ i := by simpa using hi
     rw [mul_pow, ← pow_mul, hz _ (hi'.trans (Nat.le_mul_of_pos_left i (Nat.pos_of_ne_zero (prime_pow_ne_zero k))))]
@@ -61,13 +61,13 @@ theorem truncExp_of_single_coord (h0 : c 0 = 1) {n j : ℕ} (hj : j < n) {ξ : W
   rw [Finset.prod_eq_single j]
   · intro k _ hk
     rw [hξ k hk, zero_mul]
-    exact sum_zero2 h0 (prime_pow_ne_zero n)
+    exact sum_mul_zero_pow_eq_one h0 (prime_pow_ne_zero n)
   · intro h
     exact absurd (Finset.mem_range.2 hj) h
 
 variable {K : Type} [CommRing K] [Algebra K S]
 
-theorem exists_relation_leading_coeff_ne_zero (h0 : c 0 = 1) (n : ℕ) (ξ : WittVector p K) (ν : S) :
+theorem exists_poly_wittCharacterSeries_eq (h0 : c 0 = 1) (n : ℕ) (ξ : WittVector p K) (ν : S) :
     ∃ g : Polynomial K, g.coeff 0 = 1 ∧
       wittCharacterSeries c n (WittVector.map (algebraMap K S) ξ) ν = Polynomial.aeval ν g := by
   refine ⟨wittCharacterSeries c n (WittVector.map Polynomial.C ξ) Polynomial.X, ?_, ?_⟩
@@ -95,13 +95,13 @@ theorem aeval_sub_one_mem {N : Submodule K S} {ν : S} (h : ∀ s, ν ^ (s + 1) 
 
 theorem truncExp_int_mem (h0 : c 0 = 1) {N : Submodule K S} {ν : S} (h : ∀ s, ν ^ s ∈ N) (n : ℕ) (z : ℤ) :
     wittCharacterSeries c n (z : WittVector p S) ν ∈ N := by
-  obtain ⟨g, -, hg⟩ := exists_relation_leading_coeff_ne_zero h0 n (z : WittVector p K) ν
+  obtain ⟨g, -, hg⟩ := exists_poly_wittCharacterSeries_eq h0 n (z : WittVector p K) ν
   rw [map_intCast] at hg
   exact hg ▸ aeval_mem h g
 
 theorem truncExp_int_sub_one_mem (h0 : c 0 = 1) {N : Submodule K S} {ν : S} (h : ∀ s, ν ^ (s + 1) ∈ N) (n : ℕ) (z : ℤ) :
     wittCharacterSeries c n (z : WittVector p S) ν - 1 ∈ N := by
-  obtain ⟨g, hg0, hg⟩ := exists_relation_leading_coeff_ne_zero h0 n (z : WittVector p K) ν
+  obtain ⟨g, hg0, hg⟩ := exists_poly_wittCharacterSeries_eq h0 n (z : WittVector p K) ν
   rw [map_intCast] at hg
   exact hg ▸ aeval_sub_one_mem h hg0
 

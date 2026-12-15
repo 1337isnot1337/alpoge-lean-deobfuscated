@@ -48,10 +48,10 @@ def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasure
 
 theorem lift_subspace_lift_eq (S : M.Sub Unit) : StrictMeasuredSystem.lift (subspaceLift A S) = (S.pow κ ⊓ A).importedIteratedJumpAckermannBound Unit := by
   have bot : (⊥ : M.Sub κ).importedIteratedJumpAckermannBound Unit ≤ (S.pow κ).importedIteratedJumpAckermannBound Unit ⊓ A.importedIteratedJumpAckermannBound Unit := fun x hx =>
-    ⟨Sub.mem_replicate_iff.2 fun i => (bot_le : ⊥ ≤ S.pow κ) (Sub.mem_replicate_iff.1 hx i),
-      Sub.mem_replicate_iff.2 fun i => (bot_le : ⊥ ≤ A) (Sub.mem_replicate_iff.1 hx i)⟩
+    ⟨Sub.mem_product_iff.2 fun i => (bot_le : ⊥ ≤ S.pow κ) (Sub.mem_product_iff.1 hx i),
+      Sub.mem_product_iff.2 fun i => (bot_le : ⊥ ≤ A) (Sub.mem_product_iff.1 hx i)⟩
   rw [subspaceLift, StrictMeasuredSystem.lift_project, sup_eq_left.2 bot]
-  exact Sub.ext fun x => by simp only [Sub.val_inf, Submodule.mem_inf, Sub.mem_replicate_iff, forall_and]
+  exact Sub.ext fun x => by simp only [Sub.val_inf, Submodule.mem_inf, Sub.mem_product_iff, forall_and]
 
 theorem mem_subspace_lift_iff (S : M.Sub Unit) (y : Unit → (subspaceSystem A).toSubmoduleModel.W) :
     y ∈ (subspaceLift A S).1 ↔ ∀ k, (fun _ : Unit => subspaceRep A (y ()) k) ∈ S.1 := by
@@ -60,7 +60,7 @@ theorem mem_subspace_lift_iff (S : M.Sub Unit) (y : Unit → (subspaceSystem A).
   have above : (fun _ => Submodule.Quotient.mk x) ∈ (subspaceLift A S).1 ↔
       (fun q : Unit × κ => x.1 q.2) ∈ (StrictMeasuredSystem.lift (subspaceLift A S)).1 := ⟨fun h => ⟨fun _ => x.2, h⟩, fun h => h.2⟩
   refine above.trans ?_
-  rw [lift_subspace_lift_eq, Sub.mem_replicate_iff]
+  rw [lift_subspace_lift_eq, Sub.mem_product_iff]
   exact ⟨fun h => Sub.mem_step_iff_fixed.1 (h ()).1, fun h _ => ⟨Sub.mem_step_iff_fixed.2 h, x.2⟩⟩
 
 theorem dim_subspace_lift (S : M.Sub Unit) : size2 (subspaceLift A S) = size2 (S.pow κ ⊓ A) := by

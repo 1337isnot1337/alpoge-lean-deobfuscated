@@ -80,9 +80,9 @@ def CombinationSystem.SatisfiesFiberIdentity {n η Λ} (𝒥 : CombinationSystem
     Uniform2 (fun ω => (E₁ ω, E₂ ω)) → 3 ≤ N.card →
     let h := supportFiberLimit p (N.map (embed2 p))
       (fun v => (lo η l).toNNReal • 𝒥.constrainedValue l j E₁ E₂ (Function.invFun (embed2 p) v)) (embed2 p s)
-    norm2 h ^ 2 = N.card ^ 2 * lo η l ^ 2 * (2 * j + 1) * dyadicScale η - 2 * N.card * lo η l * (hi2 η l - lo η l) +
-      (hi2 η l ^ 2 - lo η l ^ 2) ∧
-    dist h (((N.card : ℝ≥0) * (lo η l).toNNReal) • 𝒥.constrainedValue l j E₁ E₂ s) ^ 2 = hi2 η l ^ 2 - lo η l ^ 2
+    norm2 h ^ 2 = N.card ^ 2 * lo η l ^ 2 * (2 * j + 1) * dyadicScale η - 2 * N.card * lo η l * (upperWindow η l - lo η l) +
+      (upperWindow η l ^ 2 - lo η l ^ 2) ∧
+    dist h (((N.card : ℝ≥0) * (lo η l).toNNReal) • 𝒥.constrainedValue l j E₁ E₂ s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2
 end CombinationSystem
 
 end AuxiliaryTheory.PrimeCoordinates

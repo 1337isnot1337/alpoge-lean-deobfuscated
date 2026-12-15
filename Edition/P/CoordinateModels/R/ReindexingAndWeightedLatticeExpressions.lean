@@ -77,8 +77,8 @@ theorem map_const_bot : X.LatticeExpr w ⊥ := of_le_const_level Submodule.fg_bo
 
 theorem add (h : X.LatticeExpr w B) (h' : X.LatticeExpr w' B) : X.LatticeExpr (w + w') B := by
   obtain ⟨s, hs⟩ := exists_finset_supportedOn_of_fg h.1
-  obtain ⟨k, hk⟩ := exists_uniform_excess_penalty s w
-  obtain ⟨k', hk'⟩ := exists_uniform_excess_penalty s w'
+  obtain ⟨k, hk⟩ := exists_finsupp_eq_on_finset s w
+  obtain ⟨k', hk'⟩ := exists_finsupp_eq_on_finset s w'
   refine of_dist_le2 h.1 (hs.trans (supportedOn_mono fun l hl => ?_))
     ((h.2 k (hs.trans (supportedOn_mono hk))).add (h'.2 k' (hs.trans (supportedOn_mono hk'))))
   exact congrArg₂ (· + ·) (hk l hl) (hk' l hl)
@@ -86,7 +86,7 @@ theorem add (h : X.LatticeExpr w B) (h' : X.LatticeExpr w' B) : X.LatticeExpr (w
 theorem cut2 (h : X.LatticeExpr w B) (T : Set ℕ) : X.LatticeExpr w (B ⊓ supportedOn p m T) := by
   classical
   obtain ⟨s, hs⟩ := exists_finset_supportedOn_of_fg h.1
-  obtain ⟨k, hk⟩ := exists_uniform_excess_penalty s w
+  obtain ⟨k, hk⟩ := exists_finsupp_eq_on_finset s w
   have e : B ⊓ supportedOn p m (↑(s.filter (· ∉ T)))ᶜ = B ⊓ supportedOn p m T := by
     refine le_antisymm (fun v hWitness => ⟨hWitness.1, ?_⟩) (inf_le_inf_left _ (supportedOn_mono fun l hl => by simp [hl]))
     refine supportedOn_mono (fun l hl => ?_) (mem_supported_inter.2 ⟨hs hWitness.1, hWitness.2⟩)
@@ -97,7 +97,7 @@ theorem cut2 (h : X.LatticeExpr w B) (T : Set ℕ) : X.LatticeExpr w (B ⊓ supp
 
 theorem map_of_disjoint_support (h : X.LatticeExpr w B) {s t : Finset ℕ} (hs : B ≤ supportedOn p m s) (d : Disjoint s t)
     (hf : ∀ l ∈ s, f (basisVector l) ∈ supportedOn p m (t ∩ {l' | w l' = w l})) : X.LatticeExpr w (B.map f) := by
-  obtain ⟨k, hk⟩ := exists_uniform_excess_penalty (s ∪ t) w
+  obtain ⟨k, hk⟩ := exists_finsupp_eq_on_finset (s ∪ t) w
   have hEqOnS : ∀ l ∈ s, k l = w l := fun l hl => hk l (Finset.mem_union_left _ hl)
   have hEqOnT : ∀ l ∈ t, k l = w l := fun l hl => hk l (Finset.mem_union_right _ hl)
   refine of_dist_le2 (h.1.map f) ((Submodule.map_mono hs).trans (map_supportedOn_le fun l hl => ?_))

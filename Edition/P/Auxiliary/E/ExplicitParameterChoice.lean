@@ -12,7 +12,7 @@ public import P.Auxiliary.P.ParameterChoicesAndExpandedIdentities
 namespace AuxiliaryTheory.SignedSumProduct
 open Log2
 
-private theorem exists_edge_slope_lower_bound (c : ℕ) : ∃ ν, 10000 ≤ ν ∧ c * ν ≤ 2 ^ ν := by
+private theorem exists_large_mul_le_two_pow (c : ℕ) : ∃ ν, 10000 ≤ ν ∧ c * ν ≤ 2 ^ ν := by
   obtain ⟨b₀, hb⟩ := @exists_pow_le_two_pow Val.empty2 c 1
   have := hb (b₀ + 10000) (Nat.le_add_right ..)
   rw [pow_one] at this
@@ -57,7 +57,7 @@ theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) 
   refine ⟨2 * quadraticGrowthFactor k.a + 8, Nat.le_add_left .., fun hFirstTerm he => ?_⟩
   obtain ⟨S, hS⟩ : ∃ S, S = 1000 + k.a + k.e + k.K + k.n₀ + k.cp + hFirstTerm.x + hFirstTerm.C + hFirstTerm.C₂ + hFirstTerm.C₃ + hFirstTerm.n₀ + hFirstTerm.β + hFirstTerm.K :=
     ⟨_, rfl⟩
-  obtain ⟨ν, hNuBound, hν⟩ := exists_edge_slope_lower_bound ((10400 + 20 * hFirstTerm.C₂ + 2 * hFirstTerm.C₃) * quadraticGrowthFactor k.a * (10000 + hFirstTerm.C₃) + S)
+  obtain ⟨ν, hNuBound, hν⟩ := exists_large_mul_le_two_pow ((10400 + 20 * hFirstTerm.C₂ + 2 * hFirstTerm.C₃) * quadraticGrowthFactor k.a * (10000 + hFirstTerm.C₃) + S)
   obtain ⟨ζ, hζ⟩ : ∃ ζ, ζ = (10000 + hFirstTerm.C₃) * ν := ⟨_, rfl⟩
   have hZetaExpand : 10000 * ν + hFirstTerm.C₃ * ν = ζ := by rw [hζ, add_mul]
   obtain ⟨A₁, hA₁⟩ : ∃ A₁, k.a * (464 * ζ + 2 * ζ) = A₁ := ⟨_, rfl⟩
@@ -74,8 +74,8 @@ theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) 
     refine le_trans ?_ hν
     calc μ = (10400 + 20 * hFirstTerm.C₂ + 2 * hFirstTerm.C₃) * quadraticGrowthFactor k.a * (10000 + hFirstTerm.C₃) * ν + S := by rw [hμ, hl, hTauEq, hζ]; ring
       _ ≤ _ := by rw [add_mul _ S]; exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by                omega)) _
-  have kt : 100 * μ ≤ 2 ^ (74 * ζ) := le_of_upper_bound ((Upper.of_nat2 _ : Upper 100 100).mul μν) (.two_pow _) (by omega)
-  have levelStepCount : 100 * 2 ^ (74 * ζ) ≤ 2 ^ τ := le_of_upper_bound ((Upper.of_nat2 _ : Upper 100 100).mul (.two_pow _)) (.two_pow _) (by omega)
+  have kt : 100 * μ ≤ 2 ^ (74 * ζ) := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul μν) (.two_pow _) (by omega)
+  have levelStepCount : 100 * 2 ^ (74 * ζ) ≤ 2 ^ τ := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul (.two_pow _)) (.two_pow _) (by omega)
   obtain ⟨slack, hwb⟩ : ∃ slack, slack + A₂ + I₂ + (A₁ + I₂ + A₂ + (l + 1)) + l₂ + A₁ + (l + 1) = 10 * 2 ^ τ :=
     ⟨10 * 2 ^ τ - (A₂ + I₂ + (A₁ + I₂ + A₂ + (l + 1)) + l₂ + A₁ + (l + 1)), by omega⟩
   obtain ⟨w₃, hw₃⟩ : ∃ w₃, w₃ + τ + 2 * 2 ^ τ = 10 * 2 ^ τ + 4 * ζ := ⟨8 * 2 ^ τ + 4 * ζ - τ, by omega⟩

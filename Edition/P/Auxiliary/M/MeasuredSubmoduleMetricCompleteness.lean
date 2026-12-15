@@ -99,7 +99,7 @@ theorem tendsto_sup (h : Tendsto A l (𝓝 S)) (h' : Tendsto A' l (𝓝 S')) :
     ((continuous_of_rel_le_add (rel_sup_le_add M)).tendsto (S, S')).comp (h.prodMk_nhds h')
 end Tendsto
 
-private theorem exists_antitone_tail_majorant (hM : M.Complete2) (u : ℕ → M.toSubmoduleModel.Sub ι) (h : ∑' j, M.rel (u (j + 1)) (u j) ≠ ∞) :
+private theorem exists_tail_upper_bounds (hM : M.Complete2) (u : ℕ → M.toSubmoduleModel.Sub ι) (h : ∑' j, M.rel (u (j + 1)) (u j) ≠ ∞) :
     ∃ D : ℕ → M.toSubmoduleModel.Sub ι, ∀ n, (∀ k, M.rel (u (k + n)) (D n) = 0) ∧
       M.rel (D n) (u n) ≤ ∑' j, M.rel (u (j + n + 1)) (u (j + n)) := by
   have run : ∀ n k, M.rel (partialSups (fun j => u (j + n)) k) (u n) ≤
@@ -123,36 +123,36 @@ private theorem exists_antitone_tail_majorant (hM : M.Complete2) (u : ℕ → M.
   · refine ge_of_tendsto' (by simpa using (hlim n).add_const _) fun k =>
       (rel_triangle M _ _ _).trans (add_le_add le_rfl (hb n k))
 
-private theorem exists_limit_of_edist_sum_ne_top (hM : M.Complete2) (u : ℕ → M.toSubmoduleModel.Sub ι)
+private theorem exists_limit_of_tsum_edist_ne_top (hM : M.Complete2) (u : ℕ → M.toSubmoduleModel.Sub ι)
     (h : ∑' j, edist (u j) (u (j + 1)) ≠ ∞) : ∃ E, Tendsto u atTop (𝓝 E) := by
   have h' : ∑' j, M.rel (u (j + 1)) (u j) ≠ ∞ :=
     ne_top_of_le_ne_top h (ENNReal.tsum_le_tsum fun j => rel_le_edist_swap _ _)
-  obtain ⟨D, hD⟩ := exists_antitone_tail_majorant hM u h'
-  have hEst : Tendsto (fun n => M.rel (D n) (u n)) atTop (𝓝 0) :=
+  obtain ⟨D, hD⟩ := exists_tail_upper_bounds hM u h'
+  have hRelTendsto : Tendsto (fun n => M.rel (D n) (u n)) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (ENNReal.tendsto_sum_nat_add _ h')
       (fun _ => zero_le) fun n => (hD n).2
   let E : ℕ → M.toSubmoduleModel.Sub ι := fun n => (Finset.range (n + 1)).inf D
   have hE : Antitone E := fun m n hmn => Finset.inf_mono (Finset.range_mono (Nat.succ_le_succ hmn))
-  have hConditions : ∀ n, E n ≤ D n := fun n => Finset.inf_le (Finset.self_mem_range_succ n)
-  have huMem : ∀ n, M.rel (u n) (E n) = 0 := fun n => by
+  have hELeD : ∀ n, E n ≤ D n := fun n => Finset.inf_le (Finset.self_mem_range_succ n)
+  have hRelUEZero : ∀ n, M.rel (u n) (E n) = 0 := fun n => by
     refine Finset.inf_induction (p := fun X => M.rel (u n) X = 0) (M.rel_eq_zero_of_le le_top) (fun X hX Y hY => ?_)
       fun k hk => ?_
     · simpa [hX, hY] using rel_inf_le_add M (u n) X (u n) Y
     · simpa [Nat.sub_add_cancel (Finset.mem_range_succ_iff.1 hk)] using (hD k).1 (n - k)
-  have hBounded3 : ∀ n, M.rel (E 0) (E n) ≤ ∑' j, M.rel (u (j + 1)) (u j) + ∑' j, edist (u j) (u (j + 1)) := fun n => by
-    refine (rel_triangle M _ (u 0) _).trans (add_le_add ((rel_mono_left M (hConditions 0) _).trans (hD 0).2) ?_)
+  have hRelELeSum : ∀ n, M.rel (E 0) (E n) ≤ ∑' j, M.rel (u (j + 1)) (u j) + ∑' j, edist (u j) (u (j + 1)) := fun n => by
+    refine (rel_triangle M _ (u 0) _).trans (add_le_add ((rel_mono_left M (hELeD 0) _).trans (hD 0).2) ?_)
     refine (rel_triangle M _ (u n) _).trans ?_
-    rw [huMem, add_zero]
+    rw [hRelUEZero, add_zero]
     exact (rel_le_edist _ _).trans ((edist_le_range_sum_edist u n).trans (ENNReal.sum_le_tsum _))
-  obtain ⟨F, hF, hlim⟩ := hM.down E hE (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨h', h⟩) (iSup_le hBounded3))
+  obtain ⟨F, hF, hlim⟩ := hM.down E hE (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨h', h⟩) (iSup_le hRelELeSum))
   refine ⟨F, tendsto_iff_rel_add_rel.2 (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (by simpa using hlim.add hEst) (fun _ => zero_le) fun n => add_le_add ?_ ?_)⟩
-  · simpa [huMem] using rel_triangle M (u n) (E n) F
-  · simpa [hF] using (rel_triangle M F (E n) (u n)).trans (add_le_add le_rfl (rel_mono_left M (hConditions n) _))
+    (by simpa using hlim.add hRelTendsto) (fun _ => zero_le) fun n => add_le_add ?_ ?_)⟩
+  · simpa [hRelUEZero] using rel_triangle M (u n) (E n) F
+  · simpa [hF] using (rel_triangle M F (E n) (u n)).trans (add_le_add le_rfl (rel_mono_left M (hELeD n) _))
 
 theorem submoduleCompleteSpace (hM : M.Complete2) : CompleteSpace (M.toSubmoduleModel.Sub ι) := by
   refine EMetric.complete_of_convergent_controlled_sequences (fun n => 2⁻¹ ^ n)
-    (fun n => ENNReal.pow_pos (by simp) n) fun u hu => exists_limit_of_edist_sum_ne_top hM u ?_
+    (fun n => ENNReal.pow_pos (by simp) n) fun u hu => exists_limit_of_tsum_edist_ne_top hM u ?_
   refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum fun j => (hu j j (j + 1) le_rfl j.le_succ).le)
   simp [ENNReal.tsum_geometric]
 

@@ -43,7 +43,7 @@ theorem star (D depth4 : Type) [Fintype D] [Fintype depth4] (c : ℕ) {δ : ℝ}
   refine ⟨c', fun 𝒜 X _ π nR N K B Ψ ok hk ⟨A, ⟨ψ, hψ, hsplit⟩, hA⟩
     ⟨R, Λ, _, _, cl, n, component2, V, hR, hReflect, hst, hLogDeriv, hK, hΨ⟩ hz hB hnb hAtomCount2 => ?_⟩
   have hG : 4 * card (TaggedIndex D depth4) ≤ (t + 4) * card (TaggedIndex D depth4) := Nat.mul_le_mul_right _ (by omega)
-  have hK4 : c₂ * (2 * K + 1) + 40 * (K + 1) ≤ c' * (K + 1) :=
+  have hCombinedConstLe : c₂ * (2 * K + 1) + 40 * (K + 1) ≤ c' * (K + 1) :=
     le_trans (by nlinarith) (Nat.mul_le_mul_right (K + 1) (by omega : 2 * c₂ + 40 ≤ c'))
   obtain ⟨V', hFrame5, s₁⟩ := exists_common_frame_coordinates ok hk hψ hReflect (fun k o ω => (hK k o ω).trans (by omega)) (hR.trans hnb)
     (le_trans (by
@@ -57,22 +57,22 @@ theorem star (D depth4 : Type) [Fintype D] [Fintype depth4] (c : ℕ) {δ : ℝ}
   rw [← hn'] at s₁
   have hComp7 : ∀ k o, IsCheapDecodable 𝒜.Γ c (n' k o) := fun k o => hn' ▸ (hLogDeriv k o).comp _
   have hK' : ∀ k o ω, n' k o ω ≤ K := fun k o ω => hn' ▸ hK ..
-  have hTransform2 : ∀ ω, Good 𝒜.σ₁ (extendedStep component2 (𝒜.P.i₀ + 𝒜.k)) ω → ∑ k, ∑ o, (n' k o ω : ℝ) ^ 2 ≤ Ψ :=
+  have hSumSquaresLe : ∀ ω, Good 𝒜.σ₁ (extendedStep component2 (𝒜.P.i₀ + 𝒜.k)) ω → ∑ k, ∑ o, (n' k o ω : ℝ) ^ 2 ≤ Ψ :=
     fun ω hω => hn' ▸ hΨ _ (growth_restrict_inl hω)
   have hμ := fun o => hc₁ ▸ segment_profile_cheap_decodable (fun u b => Sum.inr (u, b)) o hComp7
-  have importedIteratedJumpAckermannBound : ∀ ω o g row, (segmentProfile n' (fun u b => Sum.inr (u, b)) o ω g).2 row ≤
+  have hRowBound : ∀ ω o g row, (segmentProfile n' (fun u b => Sum.inr (u, b)) o ω g).2 row ≤
       8 * quarterMin (segmentProfile n' (fun u b => Sum.inr (u, b)) o ω g).1 := fun ω o g row =>
     count_active_slot_le (c := quarterMin (pairCounts (n' · · ω) o g)) (by have := quarter_le_counts (n := (n' · · ω)) o g; have := hK' (falseTaggedIndex g) o ω; omega)
-  have s₂ := SquareStep.exists_low_rank_identity_split (𝒜 := 𝒜.next 1) hA hsplit hμ hK' (by dsimp only; omega) (fun ω hω => coeffAbsSum2 (hTransform2 ω hω) hB) s₁
+  have s₂ := SquareStep.segment_consistency_expansion (𝒜 := 𝒜.next 1) hA hsplit hμ hK' (by dsimp only; omega) (fun ω hω => coeffAbsSum2 (hSumSquaresLe ω hω) hB) s₁
   have s₃ := expand_linking_constraints (𝒜 := 𝒜.next 1) (fun o => (hμ o).map opt) (fun _ _ _ => rfl) s₂
   refine (hn (𝒜.next 1) X X _ _ (fun q b => endpointPermutation π q b) _ (2 * K) _ (3 * B) _ _ V' hFrame5
     (fun q b => (endpointPermutation π q b).injective)
     (fun q p o => (link_data_cheap_decodable (fun k o => (hComp7 k o).mono (by omega)) hμ (fun o => (hμ o).map opt) q p o).mono (by omega))
-    (s₃.mono (by omega) le_rfl) (fun q p o ω => rowCount_le (fun _ _ => rfl) (importedIteratedJumpAckermannBound ω) (hK' · · ω) q p o)
+    (s₃.mono (by omega) le_rfl) (fun q p o ω => rowCount_le (fun _ _ => rfl) (hRowBound ω) (hK' · · ω) q p o)
     (by dsimp only; omega)
-    (fun ω hω => (sum_rowCount_le (fun _ _ => rfl) (importedIteratedJumpAckermannBound ω)).trans (Nat.mul_le_mul_left 3 (coeffAbsSum2 (hTransform2 ω hω) hB)))
+    (fun ω hω => (sum_rowCount_le (fun _ _ => rfl) (hRowBound ω)).trans (Nat.mul_le_mul_left 3 (coeffAbsSum2 (hSumSquaresLe ω hω) hB)))
     fun ω hω => link_length_square_sum_le (𝒜 := 𝒜.next 1) hε (fun k o => (hK' k o ω).trans (by dsimp only; omega)) (growth_inr_count_le hω)
-      (hTransform2 ω hω)).mono (by omega) ?_ ?_ (by omega) ?_
+      (hSumSquaresLe ω hω)).mono (by omega) ?_ ?_ (by omega) ?_
   · have : card (TaggedIndex D depth4) * 3 ≤ c' := by omega
     rw [Fintype.card_sum, Fintype.card_prod,        Fintype.card_prod, Fintype.card_prod _ X, Fintype.card_fin,
       show card (Bool ⊕ Unit) = 3 by simp]

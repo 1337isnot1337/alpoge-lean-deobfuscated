@@ -13,7 +13,7 @@ namespace AuxiliaryTheory.CoordinateModels.WeightedCoordinateSums
 open PrimeCoordinates
 variable {p m : ℕ} {ι : ℕ ↪ ℕ} {g : LinearGroup p m} {d : ℕ} {a : LevelVector p m}
 
-theorem permuted_cone_mem : a ∈ low p m d ↔ ∀ l, d ≤ l → a l = 0 := by
+theorem mem_low_iff : a ∈ low p m d ↔ ∀ l, d ≤ l → a l = 0 := by
   simp only [low, Finsupp.mem_supported', Set.mem_Iio, not_lt]
 
 theorem eq_sum_basis_of_mem_low (h : a ∈ low p m d) : a = ∑ l : Fin d, a l • basisVector l := by
@@ -22,7 +22,7 @@ theorem eq_sum_basis_of_mem_low (h : a ∈ low p m d) : a = ∑ l : Fin d, a l �
   by_cases hk : k < d
   · rw [Finset.sum_eq_single ⟨k, hk⟩ (fun l _ e => by simp [Fin.val_ne_of_ne e]) (by simp)]
     simp
-  · rw [permuted_cone_mem.1 h k (not_lt.1 hk)]
+  · rw [mem_low_iff.1 h k (not_lt.1 hk)]
     exact (Finset.sum_eq_zero fun l _ => by simp [(l.2.trans_le (not_lt.1 hk)).ne]).symm
 
 theorem eval_eq_sum_transformed_basis (h : g.1.symm a ∈ low p m d) :
@@ -48,7 +48,7 @@ variable [Fact p.Prime]
 
 theorem low_eq_diagonal (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryLinearGroup.Support2 g⁻¹ d) : low p m d = diagonal2 g fun _ : Fin d => m + 1 := by
   ext a
-  rw [mem_diagonal_iff fun _ => le_rfl, ← permuted_cone_mem]
+  rw [mem_diagonal_iff fun _ => le_rfl, ← mem_low_iff]
   simp only [Nat.sub_self, pow_zero, one_dvd, implies_true, true_and]
   exact ⟨map_mem_low_of_supported hg', fun h => g.1.apply_symm_apply a ▸ map_mem_low_of_supported hg h⟩
 
@@ -57,7 +57,7 @@ theorem initial_coords_mutually_determined (hg : finitaryLinearGroup.Support2 g 
     determinedBy (fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω) (restrictTo (initialCoordSet (p ^ (m + 1)) ι d)) := by
   have two : 2 ≤ p ^ (m + 1) := (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow m.succ_ne_zero p)
   have one : ∀ l : Fin d, (basisVector l : LevelVector p m) ∈ low p m d := fun l =>
-    permuted_cone_mem.2 fun k hk => by simp [(l.2.trans_le hk).ne]
+    mem_low_iff.2 fun k hk => by simp [(l.2.trans_le hk).ne]
   refine ⟨fun ω ω' e => ?_, fun ω ω' e => funext fun l => ?_⟩
   · refine (Setoid.ext_iff.1 (initial_coords_is_copySupport ι two d) ω ω').1 (funext fun l => ?_)
     beta_reduce

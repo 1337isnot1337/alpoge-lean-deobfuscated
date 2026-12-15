@@ -45,7 +45,7 @@ theorem limLocalRel_triangle2 (A B C : ℕ → M.toSubmoduleModel.Sub ι) : resi
   rw [ENNReal.iInf_add]
   exact le_iInf fun q'' => iInf_le_of_le q'' (M.rel_triangle _ _ _)
 
-theorem residue_count_add_modulus (hA : Antitone A) (hB : Antitone B) (hC : Antitone C) (hCB : ∀ q, C q ≤ B q)
+theorem residue_count_add (hA : Antitone A) (hB : Antitone B) (hC : Antitone C) (hCB : ∀ q, C q ≤ B q)
     (hBA : ∀ q, B q ≤ A q) : residueCount M A C = residueCount M A B + residueCount M B C := by
   refine le_antisymm (limLocalRel_triangle2 A B C) ?_
   refine (ENNReal.iSup_add_iSup_of_monotone (f := fun q => ⨅ q', M.rel (A q') (B q))
@@ -67,7 +67,7 @@ theorem isMeasuredSystem_limLocalRel : IsMeasuredSystem (rankStructure hP) fun S
   rel_refl S T := limLocalRel_congr (tow_isTower hP S).anti (tow_isTower hP S).anti fun q q' h => by
     rw [tow_inf]
     exact M.rel_eq_of_inf_eq (by rw [← inf_assoc, inf_eq_left.2 ((tow_isTower hP S).anti h)])
-  rel_add {_ _ S T U} h h' := residue_count_add_modulus (tow_isTower hP S).anti (tow_isTower hP T).anti (tow_isTower hP U).anti
+  rel_add {_ _ S T U} h h' := residue_count_add (tow_isTower hP S).anti (tow_isTower hP T).anti (tow_isTower hP U).anti
     (tow_mono hP h) (tow_mono hP h')
   rel_map t S T := limLocalRel_congr (tow_isTower hP _).anti (tow_isTower hP S).anti fun q q' h => by
     rw [tow_map_sup, tow_comap, sup_comm, M.rel_sup_eq_right_of_le ((tow_isTower hP T).anti h), M.rel_map_eq_rel_comap]

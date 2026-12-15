@@ -13,7 +13,7 @@ section BasicProperties
 
 variable {L A : Type*} [Field L] [CommRing A] [Algebra L A]
 
-private lemma sup_lower_filtration_pow_le (X Y : Submodule L A) (n : ℕ) :
+private lemma sup_pow_succ_le (X Y : Submodule L A) (n : ℕ) :
     (X ⊔ Y) ^ (n + 1) ≤ X * (X ⊔ Y) ^ n ⊔ Y ^ (n + 1) := by
   induction n with
   | zero => simp
@@ -162,7 +162,7 @@ section Step
 variable {K L A Y : Type} [Field K] [Infinite K] [Field L] [Algebra K L] [CommRing A] [Nontrivial A]
   [Algebra L A] [Algebra K A] [IsScalarTower K L A] [AddCommGroup Y] [Module K Y]
 
-private lemma exists_liftStep (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hOneLe : HasTranscendenceBound L A t)
+private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hOneLe : HasTranscendenceBound L A t)
     [FiniteDimensional K V] (hV : t < finrank K V) (hπ : finrank K (V.map π) ≤ t) :
     ∃ V₁ : Submodule K A, V₁ ≤ V ∧ finrank K V₁ < finrank K V ∧ V₁.map π = V.map π ∧ ∃ n : ℕ,
       (1 ⊔ span L (V : Set A)) ^ (n + 1) ≤ (1 ⊔ span L (V₁ : Set A)) * (1 ⊔ span L (V : Set A)) ^ n := by
@@ -265,7 +265,7 @@ private lemma exists_liftStep (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y)
         refine pow_le_pow_left' (sup_le (le_sup_of_le_left le_sup_left) (hWLeSupSpan.trans ?_)) _
         exact sup_le_sup_right le_sup_right _
     _ ≤ (1 ⊔ W₁) * ((1 ⊔ W₁) ⊔ span L {(u₀ : A)}) ^ n ⊔ span L {(u₀ : A)} ^ (n + 1) :=
-        sup_lower_filtration_pow_le _ _ n
+        sup_pow_succ_le _ _ n
     _ ≤ (1 ⊔ W₁) * (1 ⊔ W) ^ n := by
         refine sup_le (mul_le_mul' le_rfl (pow_le_pow_left' (sup_le hW₁ ?_) n)) ?_
         · exact (span_le.2 (Set.singleton_subset_iff.2 hUZeroMemW)).trans le_sup_right
@@ -282,7 +282,7 @@ private lemma exists_normalization_by_finrank (t : ℕ) (π : A →ₗ[K] Y) (hO
     intro V _ hV hπ
     by_cases ht : finrank K V ≤ t
     · exact ⟨V, le_rfl, ht, rfl, 0, by simp⟩
-    obtain ⟨V₁, h₁, hlt, hπ₁, a, ha⟩ := exists_liftStep t V π hOneLe (not_le.1 ht) hπ
+    obtain ⟨V₁, h₁, hlt, hπ₁, a, ha⟩ := exists_smaller_submodule_map_eq_pow_le t V π hOneLe (not_le.1 ht) hπ
     have : FiniteDimensional K V₁ := Submodule.finiteDimensional_of_le h₁
     obtain ⟨V', h', ht', hπ', c, hc⟩ := ih V₁ (by omega) (hπ₁ ▸ hπ)
     exact ⟨V', h'.trans h₁, ht', hπ'.trans hπ₁, a + c,

@@ -85,11 +85,11 @@ theorem eventually_good_reduction_bound : ∀ᶠ C in atTop, d.GoodReductionBoun
   filter_upwards [eventually_ge_atTop 90] with C hC k E
   refine ⟨SupportReduction.reductionDefect E, SupportReduction.reductionDefect_nonneg E, fun s => ?_, fun P E' h =>
     ⟨fun p p' hp hp' => SupportReduction.norm_sq_eval_reduction E h hp hp', fun p hp => SupportReduction.dist_sq_reduce_eval_le E h hp⟩⟩
-  have hSumEstimate4 := Finset.sum_le_sum fun P (_ : P ∈ s) =>
+  have hLogWeightedSumLe := Finset.sum_le_sum fun P (_ : P ∈ s) =>
     mul_le_mul_of_nonneg_right (SupportReduction.reductionDefect_le_sum_localDefect E d P) (Real.log_natCast_nonneg P)
-  simp only [Finset.sum_mul] at hSumEstimate4
-  rw [Finset.sum_comm] at hSumEstimate4
-  refine hSumEstimate4.trans ((Finset.sum_le_card_nsmul _ _ _ fun j hj => d.weighted_section_defect_sum_le hC E ?_ ?_ s).trans_eq ?_)
+  simp only [Finset.sum_mul] at hLogWeightedSumLe
+  rw [Finset.sum_comm] at hLogWeightedSumLe
+  refine hLogWeightedSumLe.trans ((Finset.sum_le_card_nsmul _ _ _ fun j hj => d.weighted_section_defect_sum_le hC E ?_ ?_ s).trans_eq ?_)
   · have := Finset.mem_range.1 hj
     omega
   · have := Finset.mem_range.1 hj

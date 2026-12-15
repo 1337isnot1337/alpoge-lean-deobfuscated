@@ -27,11 +27,11 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {hM : M.m
 theorem firstMoment_evalAt (s : K) (ξ : Filtration2 L.S) : (L.evalAt s ξ).mean2 = ξ.mean2 := Filtration2.degree_map2 _ _ _ ξ
 
 theorem nonempty_lift_int {k : ℕ} {c : Fin k → K} (hc : Function.Injective c) (U : Fin k → M.Sub Unit) :
-    ∃ H : Filtration2 L.S, (∀ s, L.evalAt s H = (pointCombine hM hc U).eval2 (s, 1)) ∧ L.totalDegree2 H ≤ ENNReal.ofReal (pointCombine hM hc U).degree4 ∧
+    ∃ H : Filtration2 L.S, (∀ s, L.evalAt s H = (inducedGrading hM hc U).eval2 (s, 1)) ∧ L.totalDegree2 H ≤ ENNReal.ofReal (inducedGrading hM hc U).degree4 ∧
       ∀ (ξ : Filtration2 L.S) (R : ℝ), 0 ≤ R → IsBoundedBy ξ R → L.totalDegree2 ξ ≠ ∞ →
         ∑ v, pairing2 (Filtration2.indicator2 (U v)) (L.evalAt (c v) ξ) - (L.totalDegree2 ξ).toReal ≤ pairing2 ξ H := by
-  obtain ⟨H, hRealization, third_joint_of_generation_and_bounds, hdeg⟩ := L.hn (chartData3 c hc U)
-  have ev : ∀ s, L.evalAt s H = (pointCombine hM hc U).eval2 (s, 1) := fun s => Filtration2.ext (funext (hRealization s))
+  obtain ⟨H, homogeneousEvaluation, third_joint_of_generation_and_bounds, hdeg⟩ := L.hn (chartData3 c hc U)
+  have ev : ∀ s, L.evalAt s H = (inducedGrading hM hc U).eval2 (s, 1) := fun s => Filtration2.ext (funext (homogeneousEvaluation s))
   refine ⟨H, ev, third_joint_of_generation_and_bounds, fun ξ R hR hξ fin => ?_⟩
   have mean : H.mean2 = ∑ v, val (U v) := by rw [← firstMoment_evalAt L 0, ev, chart_fiber_firstMoment]
   have node : ∀ v, pairing2 (Filtration2.indicator2 (U v)) (L.evalAt (c v) ξ) =
@@ -89,17 +89,17 @@ theorem sampledPenalizedCorrelation_le (hξ : IsBoundedBy ξ (r * ϑ)) (σ : Fin
 
 theorem strictMinimizer_bounded (hComparisonStep : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 2 * r * π ≤ 1) (hz : ∀ i, IsBoundedBy (z i) (r * ϑ))
     (hξ : L.IsStrictMinimizer ν ϑ z ξ) : IsBoundedBy ξ (r * ϑ) := by
-  obtain ⟨approxFamily, h', range⟩ := L.exists_constrained_minimizer hν (show (0 : ℝ) < ϑ from hComparisonStep) (R := r * ϑ) (by positivity)
+  obtain ⟨approxFamily, h', range⟩ := L.exists_strict_minimizer hν (show (0 : ℝ) < ϑ from hComparisonStep) (R := r * ϑ) (by positivity)
     (by nlinarith [ϑ.coe_nonneg]) z hz
-  have : dist ξ approxFamily ≤ 0 := by simpa using hξ.profile_le_add_abs h'
+  have : dist ξ approxFamily ≤ 0 := by simpa using hξ.distBound2 h'
   rwa [dist_le_zero.1 this]
 
 theorem exists_genericFiber_lift_dist_sq_le (hξ : L.IsStrictMinimizer ν ϑ z ξ) (range : IsBoundedBy ξ (r * ϑ)) {σ : Fin (2 * r) → ι}
     (h : Function.Injective (ν ∘ σ)) : ∃ Ξ : Filtration2 L.S, (∀ s, L.evalAt s Ξ = genericFiberPoint hM ν ϑ r z σ s) ∧
       dist Ξ ξ ^ 2 ≤ symmetricTowerExcess hM ν ϑ r z σ + norm2 ξ ^ 2 - sampledPenalizedCorrelation L ν ϑ r z ξ σ := by
-  obtain ⟨H, hRealization, third_joint_of_generation_and_bounds, hdeg⟩ := nonempty_lift_int L h (component2 ϑ r z σ)
+  obtain ⟨H, homogeneousEvaluation, third_joint_of_generation_and_bounds, hdeg⟩ := nonempty_lift_int L h (component2 ϑ r z σ)
   have ev : ∀ s, L.evalAt s ((ϑ • H).translate2 (-(r * ϑ))) = genericFiberPoint hM ν ϑ r z σ s := fun s => by
-    rw [L.evalAt_translate, L.evalAt_smul, hRealization, genericFiberPoint_of_injective hM h]
+    rw [L.evalAt_translate, L.evalAt_smul, homogeneousEvaluation, genericFiberPoint_of_injective hM h]
   refine ⟨_, ev, ?_⟩
   have gradedPencilPoint : L.totalDegree2 H ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top third_joint_of_generation_and_bounds
   have hTranslateScale : L.totalDegree2 ((ϑ • H).translate2 (-(r * ϑ))) = ϑ * L.totalDegree2 H := by rw [L.totalDegree_translate, L.totalDegree_smul]

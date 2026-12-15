@@ -37,11 +37,11 @@ theorem line_pair_approx_of_rename_error {s : Sc} (hIndexJ : 4 ≤ s.J) {m : ℕ
     (hE : Uniform2 (pair2 E₁ E₂)) (h : prob (fun ω => E₁ ω ≠ project2 _ X ω ∨ E₂ ω ≠ project2 _ Y ω) ≤ 3 * s.J⁻¹ ^ 5)
     (hg : prob (fun ω => rename2 g (pair2 X Y) ω ≠ (X ω + v * Y ω, Y ω)) ≤ s.J⁻¹ ^ 5) :
     PrimePowerApproximation s (linearCombo E₁ E₂ v) (rename2 g X) ∧ PrimePowerApproximation s E₂ (rename2 g Y) := by
-  have hJNonneg : 0 < s.J := by linarith
+  have hJPos : 0 < s.J := by linarith
   have four : 3 * s.J⁻¹ ^ 5 + s.J⁻¹ ^ 5 ≤ s.J⁻¹ ^ 4 :=
     calc 3 * s.J⁻¹ ^ 5 + s.J⁻¹ ^ 5 = 4 * s.J⁻¹ * s.J⁻¹ ^ 4 := by ring
       _ ≤ s.J * s.J⁻¹ * s.J⁻¹ ^ 4 := by gcongr
-      _ = s.J⁻¹ ^ 4 := by rw [mul_inv_cancel₀ hJNonneg.ne', one_mul]
+      _ = s.J⁻¹ ^ 4 := by rw [mul_inv_cancel₀ hJPos.ne', one_mul]
   have key : ∀ B : SampleDomain → Prop, (∀ ω, E₁ ω = project2 m X ω → E₂ ω = project2 m Y ω → rename2 g X ω = X ω + v * Y ω →
       rename2 g Y ω = Y ω → ¬ B ω) → prob B ≤ s.J⁻¹ ^ 4 := fun B hB => by
     refine (event_measure_le_add_of_imp_or fun ω hω => ?_).trans ((add_le_add h hg).trans four)
@@ -54,7 +54,7 @@ theorem line_pair_approx_of_rename_error {s : Sc} (hIndexJ : 4 ≤ s.J) {m : ℕ
     rfl
   · simp only [project2, h₂, h₄, not_not]
 
-theorem badDensity_nonneg {C₀ : ℕ} {J ε : ℝ} {Q : PowerOfTwoConstraints C₀ J → Prop} (h : ForMostGoodPrimes ε Q) (hn : 0 < goodPrimeCount C₀ J) : 0 ≤ ε := by
+theorem error_nonneg {C₀ : ℕ} {J ε : ℝ} {Q : PowerOfTwoConstraints C₀ J → Prop} (h : ForMostGoodPrimes ε Q) (hn : 0 < goodPrimeCount C₀ J) : 0 ≤ ε := by
   obtain ⟨b, hb, -⟩ := h
   exact nonneg_of_mul_nonneg_left ((Nat.cast_nonneg _).trans hb) (by exact_mod_cast hn)
 
@@ -73,10 +73,10 @@ structure UnitIntervalModel (η l : ℝ) : Prop where
   small : η < 1 / 4
   bot_le2 : η / 2 ≤ dyadicScale η
   variance_le_two : dyadicScale η ≤ η
-  expLe : Real.exp (dyadicScale η) ≤ 1 + η
+  scaled_bound_le : Real.exp (dyadicScale η) ≤ 1 + η
   lower_scale_ge_fifteen_sixteenths : l / 2 ≤ lo η l
   lo_le : lo η l ≤ l
-  len : hi2 η l - lo η l ≤ (1 + η) * lo η l * dyadicScale η
+  len : upperWindow η l - lo η l ≤ (1 + η) * lo η l * dyadicScale η
 
 theorem joinShiftedUnit {η l : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 0 ≤ l) : UnitIntervalModel η l := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
@@ -84,19 +84,19 @@ theorem joinShiftedUnit {η l : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 0 ≤
   have hlo : l / 2 ≤ lo η l := by unfold lo; nlinarith
   refine ⟨h0, h4, h₁, h₂, h₃, hlo, by unfold lo; nlinarith, ?_⟩
   have hw : 0 ≤ dyadicScale η := by linarith
-  have hhi : hi2 η l = lo η l * Real.exp (dyadicScale η) := by
+  have hhi : upperWindow η l = lo η l * Real.exp (dyadicScale η) := by
     have : 0 < 1 - η / 4 := by linarith
     have h₀ := h0.le
-    rw [dyadicScale, Real.exp_log (by positivity), hi2, lo, mul_assoc, mul_div_cancel₀ _ this.ne']
-  have hExp : Real.exp (dyadicScale η) - 1 ≤ Real.exp (dyadicScale η) * dyadicScale η := by
+    rw [dyadicScale, Real.exp_log (by positivity), upperWindow, lo, mul_assoc, mul_div_cancel₀ _ this.ne']
+  have hExpSubOneLe : Real.exp (dyadicScale η) - 1 ≤ Real.exp (dyadicScale η) * dyadicScale η := by
     have := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-dyadicScale η)) (Real.exp_pos (dyadicScale η)).le
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at this
     linarith
-  calc hi2 η l - lo η l = lo η l * (Real.exp (dyadicScale η) - 1) := by rw [hhi]; ring
+  calc upperWindow η l - lo η l = lo η l * (Real.exp (dyadicScale η) - 1) := by rw [hhi]; ring
     _ ≤ lo η l * ((1 + η) * dyadicScale η) := by
         gcongr
         · linarith
-        · exact hExp.trans (by gcongr)
+        · exact hExpSubOneLe.trans (by gcongr)
     _ = _ := by ring
 
 theorem eventually_unitIntervalModel : ∀ᶠ s : Sc in scaleFilter, UnitIntervalModel s.etaOfScale s.lam := by
@@ -137,8 +137,8 @@ theorem levelStep_one (j : ℕ) : T.interpolated j 1 = T.G (j + 1) := by
   funext E
   simp [TowerConstants2.interpolated, geodesicPoint]
 
-theorem levelStep_symmetric (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) : EquivariantPolarFamily (T.interpolated j α) := T.mix_rows_admissible_and_bounds j hj α hα
-theorem levelStep_le_partitionElement (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) : Le (T.interpolated j α) (partitionValue W) := T.interp_le_partition j hj α hα
+theorem levelStep_symmetric (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) : EquivariantPolarFamily (T.interpolated j α) := T.equivariant_polar_family_of_weights j hj α hα
+theorem levelStep_le_partitionElement (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) : Le (T.interpolated j α) (partitionValue W) := T.weighted_family_le_of_le j hj α hα
 
 theorem norm_levelStep_le (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) (hw : 0 ≤ dyadicScale η) {E} (hE : Uniform2 E) :
     norm2 (T.interpolated j α E) ≤ √(n * dyadicScale η) := by

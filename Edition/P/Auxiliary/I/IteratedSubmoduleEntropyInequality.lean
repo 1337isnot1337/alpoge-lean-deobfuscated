@@ -29,7 +29,7 @@ structure SubmoduleIterationData (A : ArithmeticModel) (ι κ₁ κ₂ μ θ : T
   steps : ∀ j, U j ∈ A.basicSubs
   T : A.M.Sub θ
   e : (κ₁ ⊕ κ₂) ⊕ μ ≃ ι ⊕ θ
-  hPermEq : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S))) (LocalModels.sigmaTensor U)) = blockSum2 S T
+  hPermEq : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S))) (LocalModels.productSub U)) = blockSum2 S T
 
 namespace SubmoduleIterationData
 variable {ι κ₁ κ₂ μ θ : Type} [Fintype ι] [Fintype κ₁] [Fintype κ₂] [Fintype μ] [Fintype θ]
@@ -60,18 +60,18 @@ private theorem geometric_weight_sum_succ (L : ℝ) (k : ℕ) : ∑ j ∈ Finset
 private theorem geometric_weight_sum_lower_bound {k : ℕ} (hk : 0 < k) {L : ℝ} (hL : L = 2 * k) :
     L ^ k * (k / 2) ≤ ∑ j ∈ Finset.range k, (L - 1) ^ j * L ^ (k - j) := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hLBound : 0 < L := by linarith
+  have hLPos : 0 < L := by linarith
   have h (j : ℕ) (hj : j ∈ Finset.range k) : L ^ k / 2 ≤ (L - 1) ^ j * L ^ (k - j) := by
     have hjk := (Finset.mem_range.1 hj).le
     have hb := one_add_mul_le_pow (a := -L⁻¹) (by linarith [inv_le_one_of_one_le₀ (by linarith : 1 ≤ L)]) j
     have hj2 : (j : ℝ) * L⁻¹ ≤ 1 / 2 := by
-      rw [← div_eq_mul_inv, div_le_iff₀ hLBound]
+      rw [← div_eq_mul_inv, div_le_iff₀ hLPos]
       linarith [(Nat.cast_le (α := ℝ)).2 hjk]
     have e : (L - 1) ^ j * L ^ (k - j) = L ^ k * (1 + -L⁻¹) ^ j := by
       rw [show L - 1 = L * (1 + -L⁻¹) by field_simp; ring, mul_pow, mul_right_comm, ← pow_add,
         Nat.add_sub_cancel' hjk]
     rw [e, div_eq_mul_one_div]
-    exact mul_le_mul_of_nonneg_left (by linarith) (pow_pos hLBound k).le
+    exact mul_le_mul_of_nonneg_left (by linarith) (pow_pos hLPos k).le
   calc L ^ k * (k / 2) = ∑ _j ∈ Finset.range k, L ^ k / 2 := by simp; ring
     _ ≤ _ := Finset.sum_le_sum h
 
@@ -96,10 +96,10 @@ theorem iteration_gain_nonpos : c.auxiliary_structure_of_components ≤ 0 := by
   have hpos : 0 < c.auxiliary_structure_of_components := not_le.1 hpos
   obtain ⟨B, hB⟩ := exists_upper_bound_of_generated c.word
   obtain ⟨k, hk⟩ := exists_nat_gt (max 0 (2 * B / c.auxiliary_structure_of_components))
-  have hkReal : 0 < k := by exact_mod_cast (le_max_left _ _).trans_lt hk
-  have hkMul : 2 * B < k * c.auxiliary_structure_of_components := (div_lt_iff₀ hpos).1 ((le_max_right _ _).trans_lt hk)
+  have hKPos : 0 < k := by exact_mod_cast (le_max_left _ _).trans_lt hk
+  have hTwoBLt : 2 * B < k * c.auxiliary_structure_of_components := (div_lt_iff₀ hpos).1 ((le_max_right _ _).trans_lt hk)
   have h := hB.le _ (c.iterate_bound_of_nonneg_gain hpos.le (2 * k) (by omega) k 0)
-  have h' := mul_le_mul_of_nonneg_left (geometric_weight_sum_lower_bound hkReal (L := ((2 * k : ℕ) : ℝ)) (by simp)) hpos.le
+  have h' := mul_le_mul_of_nonneg_left (geometric_weight_sum_lower_bound hKPos (L := ((2 * k : ℕ) : ℝ)) (by simp)) hpos.le
   have hL : (0 : ℝ) < ((2 * k : ℕ) : ℝ) ^ k := by positivity
   rw [Nat.cast_pow] at h
   nlinarith

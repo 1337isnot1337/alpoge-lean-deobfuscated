@@ -50,7 +50,7 @@ theorem gram_norm_pushforward (x y : c.W'.M.F) : pairing2 (c.shiftIncrement x) (
 theorem measure_first_moment_pushforward (x : c.W'.M.F) : (c.shiftIncrement x).extendedGroupLaw = x.extendedGroupLaw ∧ (c.shiftIncrement x).mean2 = x.mean2 :=
   ⟨FiniteRankModel.isoTransfer_preserves_total _ _ x, FiniteRankModel.firstMoment_mapFiltration _ _ x⟩
 theorem pushforward_action (g : RenamingGroup) (x : c.W'.M.F) : c.shiftIncrement (g • x) = g • c.shiftIncrement x := c.g g x
-theorem pushforward_truncate (A : ℝ≥0) (x : c.W'.M.F) : c.shiftIncrement (x.truncate2 A) = (c.shiftIncrement x).truncate2 A := FiniteRankModel.isoTransfer_truncate _ _ A x
+theorem shift_commute (A : ℝ≥0) (x : c.W'.M.F) : c.shiftIncrement (x.truncate2 A) = (c.shiftIncrement x).truncate2 A := FiniteRankModel.isoTransfer_truncate _ _ A x
 theorem pushforward_partitionElement {Z : SampleDomain → Γ} (h : Loc Z) : c.shiftIncrement (partitionValue c.W' Z) = partitionValue W Z := c.F _ (partitionPath_isAdapted h)
 theorem mem_range_iff_generated (y : W.M.F) : y ∈ Set.range c.shiftIncrement ↔ IsGenerated W y := by
   refine ⟨?_, fun h => FiniteRankModel.exists_mapFiltration_of_steps_in_range _ _ fun t => (c.range Unit _).2 (h t)⟩
@@ -58,7 +58,7 @@ theorem mem_range_iff_generated (y : W.M.F) : y ∈ Set.range c.shiftIncrement �
   exact (c.range Unit _).1 ⟨x.step t, rfl⟩
 theorem fixed_pushforward_iff (Z : SampleDomain → Γ) (x : c.W'.M.F) : Invariant2 Z (c.shiftIncrement x) ↔ Invariant2 Z x :=
   forall₂_congr fun g _ => by rw [← c.pushforward_action, c.isometry_pushforward.injective.eq_iff]
-private theorem dist_pushforward (x y : c.W'.M.F) : dist (c.shiftIncrement x) (c.shiftIncrement y) = dist x y := c.isometry_pushforward.dist_eq x y
+private theorem dist_shift (x y : c.W'.M.F) : dist (c.shiftIncrement x) (c.shiftIncrement y) = dist x y := c.isometry_pushforward.dist_eq x y
 end Field
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} (c : Core W)
 private theorem generated_fixed_iff_exists_lift {Γ : Type} {Z : SampleDomain → Γ} {y : W.M.F} : IsGeneratedFixed W Z y ↔ ∃ x, IsGeneratedFixed c.W' Z x ∧ c.shiftIncrement x = y := by
@@ -85,7 +85,7 @@ private def pushforwardCombinationFamily [NeZero p] {n η Λ} (𝒥 : Combinatio
   prod E Z a b y y' h hDataZ hy hy' := by
     obtain ⟨x, hx, rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy
     obtain ⟨x', hx', rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy'
-    rw [← c.pushforward_add, ← c.pushforward_add, c.dist_pushforward, c.dist_pushforward, c.dist_pushforward, 𝒥.prod E Z a b x x' h hDataZ hx hx']
+    rw [← c.pushforward_add, ← c.pushforward_add, c.dist_shift, c.dist_shift, c.dist_shift, 𝒥.prod E Z a b x x' h hDataZ hx hx']
   pos E Z a y h hDataZ hy := by
     obtain ⟨x, hx, rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy
     rw [(c.gram_norm_pushforward _ _).1]
@@ -94,7 +94,7 @@ private def pushforwardCombinationFamily [NeZero p] {n η Λ} (𝒥 : Combinatio
     rw [(c.measure_first_moment_pushforward _).1, (c.gram_norm_pushforward _ 0).2]
     exact 𝒥.moment E a k h
   nondegeneratePairBound E E' a ϱ h h' hRhoBound := by
-    rw [c.dist_pushforward]
+    rw [c.dist_shift]
     exact 𝒥.nondegeneratePairBound E E' a ϱ h h' hRhoBound
   mean E a h := by rw [(c.measure_first_moment_pushforward _).2, 𝒥.mean E a h]
   unit E a β h := by rw [𝒥.unit E a β h]
@@ -106,7 +106,7 @@ theorem exists_pushforward_combination_family [NeZero p] {n η Λ} (𝒥 : Combi
   have hom := supportFiberLimit_map p (N.map (embed2 p))
     (fun v => (lo η l).toNNReal • 𝒥.constrainedValue l j E₁ E₂ (Function.invFun (embed2 p) v)) (embed2 p s) c.φ (c.size2 Unit)
   change supportFiberLimit p _ (fun v => c.shiftIncrement _) _ = c.shiftIncrement _ at hom
-  simp only [c.constrained_value_pushforward, ← c.pushforward_smul, hom, c.dist_pushforward, (c.gram_norm_pushforward _ 0).2]
+  simp only [c.constrained_value_pushforward, ← c.pushforward_smul, hom, c.dist_shift, (c.gram_norm_pushforward _ 0).2]
   exact h l j E₁ E₂ N s hE hN
 end Core
 

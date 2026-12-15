@@ -61,7 +61,7 @@ def BoxLaw (Z : IntegerProcess) (z : ℕ → ℝ) : Prop := R.JointBoxLaw (fun _
 def UniformResidues {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (Q : σ → ℕ → ℕ) : Prop :=
   R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω % Q α i)
     (Measure.pi fun α => ProbabilityTheory.uniformOn (Set.Ico (0 : ℤ) (Q α i)))
-def batchedBoxRep (u : IntegerSequence) : Prop := ∃ C : ℝ, ∀ᶠ i in (R.U : Filter ℕ), (|u i| : ℝ) ≤ Real.exp (C * R.J i)
+def ExpBounded (u : IntegerSequence) : Prop := ∃ C : ℝ, ∀ᶠ i in (R.U : Filter ℕ), (|u i| : ℝ) ≤ Real.exp (C * R.J i)
 def ImportedBelow (Y : IntegerProcess) (N : ℕ → ℝ) : Prop := R.IsInverseScaleError fun i => pairConsistencyIndicator.real {ω | N i < |(Y i ω : ℝ)|}
 
 noncomputable def joinShiftedUnit (i : ℕ) : Finset ℕ := (Finset.Icc (R.P₀ i) ⌊2 * R.J i ^ 10⌋₊).filter Nat.Prime
@@ -102,7 +102,7 @@ def ApproxIndependent {τ : Type} [Fintype τ] (Z : IntegerProcess) (V : τ → 
   R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
 def CompatibleOrder (Q : ℕ → ℕ) (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i => pairConsistencyIndicator.real {ω | ¬ Z i ω ≡ Z' i ω [ZMOD Q i]}
 def UniformResiduesBelowDepth {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (t : σ → ℝ) : Prop :=
-  ∀ Q : σ → ℕ → ℕ, (∀ α i, 1 ≤ Q α i) → (∀ α, R.batchedBoxRep (constantLift (Q α))) →
+  ∀ Q : σ → ℕ → ℕ, (∀ α i, 1 ≤ Q α i) → (∀ α, R.ExpBounded (constantLift (Q α))) →
     (∀ α, Q α = 1 ∨ R.budget (fun i => Real.log (Q α i)) < t α) → R.UniformResidues Z Q
 def PrimePowerApproximation {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess)
     (E : ∀ p : ℕ × Nat.Primes, σ → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)) : Prop :=

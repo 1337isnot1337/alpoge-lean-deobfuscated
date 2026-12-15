@@ -65,7 +65,7 @@ theorem pair_monotone (T : L) (y : ℝ) : Monotone (pair2 P₀ P₁ Q₀ Q₁ B 
   ⟨sup_le_sup_right (sup_le_sup (h.monoP0 hab) (h.monoP1 (by linarith))) _,
     inf_le_inf_right _ (inf_le_inf (h.monoQ0 hab) (h.monoQ1 (by linarith)))⟩
 
-theorem le_value_tower (T : L) (y a : ℝ) : P (a - t * y) ≤ (pair2 P₀ P₁ Q₀ Q₁ B T y a).1 := by
+theorem shifted_le_pair_fst (T : L) (y a : ℝ) : P (a - t * y) ≤ (pair2 P₀ P₁ Q₀ Q₁ B T y a).1 := by
   have e : a - t * y = s * a + t * (a - y) := by linear_combination (-a) * h.hst
   rw [e]; exact h.col _ _
 
@@ -78,11 +78,11 @@ theorem row_inf_sup_base_le {a a' Λ b : ℝ} (ha : 0 ≤ a) (ha' : 0 ≤ a') (h
   rw [inf_comm, sup_comm _ B, sup_inf_assoc_of_le _ hB, inf_comm]
   exact sup_le (h.bot.trans (h.mQ (h0.trans hb))) ((h.row a a' Λ).trans (h.mQ hb))
 
-theorem tower_height_le {y a Λ b : ℝ} (hy : 0 ≤ y) (ha : 0 ≤ a) (hb : a + t * y ≤ b) :
+theorem pair_snd_le {y a Λ b : ℝ} (hy : 0 ≤ y) (ha : 0 ≤ a) (hb : a + t * y ≤ b) :
     (pair2 P₀ P₁ Q₀ Q₁ B (P₀ Λ ⊔ P₁ Λ ⊔ B) y a).2 ≤ Q b :=
   h.row_inf_sup_base_le ha (add_nonneg ha hy) (le_of_eq_of_le (by linear_combination a * h.hst) hb)
 
-theorem rel_U_K_eq_exp {y a Λ : ℝ} (hy : 0 ≤ y) (h0 : 0 ≤ a) (ha : a ≤ Λ) :
+theorem rel_pair_le_exp {y a Λ : ℝ} (hy : 0 ≤ y) (h0 : 0 ≤ a) (ha : a ≤ Λ) :
     M.rel (pair2 P₀ P₁ Q₀ Q₁ B (P₀ Λ ⊔ P₁ Λ ⊔ B) y a).1 (pair2 P₀ P₁ Q₀ Q₁ B (P₀ Λ ⊔ P₁ Λ ⊔ B) y a).2 ≤
       .ofReal (v + (v + 2 * C) * Real.exp (-y)) := by
   have hWitness := h.hWitness
@@ -156,9 +156,9 @@ theorem rel_add_le_merged_pair {η Λ : ℝ} (hη : 0 ≤ η) {k l n p q : ℕ} 
         (by rw [level i j, e, e₁]))
       exact le_inf (inf_le_inf (inf_le_left.trans inf_le_left) (inf_le_left.trans inf_le_left))
         (inf_le_left.trans inf_le_right)
-    · exact h.tower_height_le hy (by positivity) (by rw [e₁, ← e]; exact h.grid_upper_bound hη hq (by omega))
+    · exact h.pair_snd_le hy (by positivity) (by rw [e₁, ← e]; exact h.grid_upper_bound hη hq (by omega))
     · rw [sup_comm (P₀ Λ)]
-      exact h.symm.tower_height_le hy (by positivity) (by rw [e₁, ← e, add_comm p]; exact h.symm.grid_upper_bound hη hp (by omega))
+      exact h.symm.pair_snd_le hy (by positivity) (by rw [e₁, ← e, add_comm p]; exact h.symm.grid_upper_bound hη hp (by omega))
   have low : P (l * η) ≤ (z (l + 1)).1 := by
     refine (hz.ge _ hl (P (l * η), ⊥) (fun i _ j _ e => ⟨?_, bot_le⟩) (fun _ => ⟨?_, bot_le⟩)
       (fun _ => ⟨?_, bot_le⟩)).1
@@ -166,8 +166,8 @@ theorem rel_add_le_merged_pair {η Λ : ℝ} (hη : 0 ≤ η) {k l n p q : ℕ} 
       rw [← level]
       exact (h.col _ _).trans (sup_le (sup_le_sup (le_sup_of_le_left le_sup_left) (le_sup_of_le_left le_sup_left))
         (le_sup_of_le_left le_sup_right))
-    · exact (h.hP5 (h.grid_lower_bound hη hk)).trans (h.le_value_tower _ _ _)
-    · exact (h.hP5 (h.symm.grid_lower_bound hη hk)).trans (h.symm.le_value_tower _ _ _)
+    · exact (h.hP5 (h.grid_lower_bound hη hk)).trans (h.shifted_le_pair_fst _ _ _)
+    · exact (h.hP5 (h.symm.grid_lower_bound hη hk)).trans (h.symm.shifted_le_pair_fst _ _ _)
   have meet : (P₀ (l * η) ⊔ B) ⊓ (P₁ (l * η) ⊔ B) ≤ (z (l + 1)).1 := by
     have h₀ : ∀ {a}, l * η ≤ a → (P₀ (l * η) ⊔ B) ⊓ (P₁ (l * η) ⊔ B) ≤ P₀ a ⊔ P₁ (a - k * η) ⊔ B := fun ha =>
       inf_le_left.trans (sup_le_sup_right (le_sup_of_le_left (h.monoP0 ha)) _)
@@ -189,7 +189,7 @@ theorem rel_add_le_merged_pair {η Λ : ℝ} (hη : 0 ≤ η) {k l n p q : ℕ} 
   rw [e₂, ← h.val, ← M.sup (P _), ← M.sup _ (P _ ⊔ _), ← M.add le_sup_right le_sup_right, ← sup_assoc, M.sup]
   exact M.mono (sup_le meet low) up
 
-theorem exists_model_at_tower_stage {η : ℝ} (hη : 0 ≤ η) (k N : ℕ) (hN : 0 < N) [BoundedOrder L] : ∃ a ≥ 0,
+theorem exists_nonneg_rel_add_exp_le {η : ℝ} (hη : 0 ≤ η) (k N : ℕ) (hN : 0 < N) [BoundedOrder L] : ∃ a ≥ 0,
     M.rel ((P₀ a ⊔ B) ⊓ (P₁ a ⊔ B)) (P a ⊔ Q (a + η)) + .ofReal (v * Real.exp (-η)) ≤
       .ofReal ((N + 2 * k + 3) / N * (v + (v + 2 * C) * Real.exp (-(k * η)))) := by
   have hs := h.hs
@@ -219,10 +219,10 @@ theorem exists_model_at_tower_stage {η : ℝ} (hη : 0 ≤ η) (k N : ℕ) (hN 
     refine hsum.trans ((add_le_add (sum_le_card_nsmul _ _ (.ofReal w) fun i hi => ?_)
       (sum_le_card_nsmul _ _ (.ofReal w) fun j hj => ?_)).trans ?_)
     · have hi := (mem_range.1 hi).le
-      exact h.rel_U_K_eq_exp (by positivity) (by positivity) (le_add_of_le_of_nonneg (by gcongr) (by positivity))
+      exact h.rel_pair_le_exp (by positivity) (by positivity) (le_add_of_le_of_nonneg (by gcongr) (by positivity))
     · have hj := (mem_range.1 hj).le
       rw [sup_comm (P₀ Λ)]
-      exact h.symm.rel_U_K_eq_exp (by positivity) (by positivity) (le_add_of_nonneg_of_le (by positivity) (by gcongr))
+      exact h.symm.rel_pair_le_exp (by positivity) (by positivity) (le_add_of_nonneg_of_le (by positivity) (by gcongr))
     · rw [card_range, card_range, ← add_nsmul, ← ENNReal.ofReal_nsmul, nsmul_eq_mul]
       gcongr; exact_mod_cast hControl4
   have hmid : ∑ m ∈ Ico (k + 1) (k + 1 + N), M.rel (z m).1 (z m).2 ≤
@@ -252,7 +252,7 @@ theorem exists_small_rel {ε : ℝ} (hε : 0 < ε) [BoundedOrder L] :
   set w := v + (v + 2 * C) * Real.exp (-(k * η)) with hw
   obtain ⟨N, hN⟩ := exists_nat_gt ((2 * k + 3) * w / (ε / 3))
   have hN₀ : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
-  obtain ⟨a, ha₀, ha⟩ := h.exists_model_at_tower_stage hη.le k N (by exact_mod_cast hN₀)
+  obtain ⟨a, ha₀, ha⟩ := h.exists_nonneg_rel_add_exp_le hη.le k N (by exact_mod_cast hN₀)
   have hIntegralZero : (N + 2 * k + 3) / N * w ≤ ε + v * Real.exp (-η) := by
     have h₁ : (2 * k + 3) * w / N ≤ ε / 3 := by
       rw [div_lt_iff₀ (by positivity)] at hN

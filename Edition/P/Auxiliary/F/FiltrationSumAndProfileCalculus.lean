@@ -129,11 +129,11 @@ theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.mean2 
     rw [← integral_eq_iff_of_ae_le (integrable_fst x y) (integrable_snd x y) le]
     refine le_antisymm (integral_mono_ae (integrable_fst x y) (integrable_snd x y) le) ?_
     rwa [← degree_eq_integral_fst, ← degree_eq_integral_snd]
-  have additionLawsExistIff : x.extendedGroupLaw = y.extendedGroupLaw := by
+  have hExtendedGroupLawEq : x.extendedGroupLaw = y.extendedGroupLaw := by
     rw [← map_fst_jointMeasure x y, ← map_snd_jointMeasure x y]
     exact Measure.map_congr eq
   ext a
-  exact ValuedLattice.eq_of_le_of_val_le (h a) (by rw [← distribution_Ici, ← distribution_Ici, additionLawsExistIff])
+  exact ValuedLattice.eq_of_le_of_val_le (h a) (by rw [← distribution_Ici, ← distribution_Ici, hExtendedGroupLawEq])
 
 theorem degree_sum (x y : Filtration2 L) : (sum2 x y).mean2 = x.mean2 + y.mean2 := by
   rw [mean2, measure_sum, integral_map (by fun_prop) (by fun_prop),
@@ -145,11 +145,11 @@ theorem distribution_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtrat
   rfl
 
 theorem integrable_profile {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : Integrable φ x.extendedGroupLaw := by
-  have := (memLp_two_weighted_sum (comp φ h x)).integrable one_le_two
+  have := (memLp_two_id2 (comp φ h x)).integrable one_le_two
   rw [distribution_comp] at this
   exact this.comp_measurable h.mono.measurable
 
-theorem average_eq_sum_fiber_prob_mul {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).mean2 = ∫ a, φ a ∂x.extendedGroupLaw := by
+theorem firstMoment_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).mean2 = ∫ a, φ a ∂x.extendedGroupLaw := by
   rw [mean2, distribution_comp, integral_map h.mono.measurable.aemeasurable (by fun_prop)]
 
 theorem sum_comp_sum_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (h : FrobeniusData (φ + ψ)) (V x : Filtration2 L) :
@@ -162,7 +162,7 @@ theorem sum_comp_sum_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : 
       _ ≤ (sum2 (comp φ hφ V) (sum2 (comp ψ hψ V) x)).step (φ b + (ψ b + v)) := inf_step_le_step_sum ..
       _ ≤ (sum2 (comp φ hφ V) (sum2 (comp ψ hψ V) x)).step (u + v) :=
         Filtration2.anti _ (by rw [Pi.add_apply] at hb; linarith)
-  · simp only [degree_sum, average_eq_sum_fiber_prob_mul, Pi.add_apply]
+  · simp only [degree_sum, firstMoment_comp, Pi.add_apply]
     rw [integral_add (integrable_profile hφ V) (integrable_profile hψ V), add_assoc]
 
 theorem sum_comp_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (h : FrobeniusData (φ + ψ)) (x : Filtration2 L) :

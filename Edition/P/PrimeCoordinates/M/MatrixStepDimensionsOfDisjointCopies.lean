@@ -34,7 +34,7 @@ theorem exists_common_source_of_step_dims_eq (R : Set (M.F × N.F)) (h0 : (0, 0)
     (M.mem_range_closureInclusion_iff 𝒰).2 (M.generated_mem_approxClosure2 𝒰 (.gen ⟨j, rfl⟩))
   have inj := FiniteRankModel.injective_app_of_preserves_dim (ι := Unit) _ (M.dim_closureInclusion 𝒰)
   choose U hU using id mem
-  obtain ⟨ψ, hPsiMem, hψ⟩ := FiniteRankModel.exists_complex_curve_evaluation (M.gen 𝒰) N (U ∘ tag) (fun j => (tag j).1.1.2.step (tag j).2)
+  obtain ⟨ψ, hPsi, hψ⟩ := FiniteRankModel.exists_complex_curve_evaluation (M.gen 𝒰) N (U ∘ tag) (fun j => (tag j).1.1.2.step (tag j).2)
     (inj ((hU _).trans (Filtration2.step_const_of_le le_rfl))) (Filtration2.step_const_of_le le_rfl)
     (fun ι _ => FiniteRankModel.approxClosure_eq_univ_of_lifts (by rintro _ ⟨j, rfl⟩; exact ⟨_, ⟨some j, rfl⟩, hU j⟩)) fun a t => by
       rw [← M.dim_closureInclusion 𝒰, FiniteRankModel.app_iSup_finite]
@@ -45,7 +45,7 @@ theorem exists_common_source_of_step_dims_eq (R : Set (M.F × N.F)) (h0 : (0, 0)
   refine ⟨x, hx, Filtration2.ext (funext fun a => ?_)⟩
   have : x.step a = U (⟨z, hz⟩, a) := inj ((congrArg (·.step a) hx).trans (hU (⟨z, hz⟩, a)).symm)
   rw [FiniteRankModel.isoTransfer_step, this]
-  exact hPsiMem (some (⟨z, hz⟩, a))
+  exact hPsi (some (⟨z, hz⟩, a))
 end Graph
 
 theorem graph_isCompatibleCone {p : ℕ} [Fact p.Prime] {M₀ M N : FiniteRankModel.{0} (PrimeFieldClosure p)} (φ : M₀.toSubmoduleModel.Hom M.toSubmoduleModel)
@@ -98,7 +98,7 @@ theorem map_copy_power_single_update {m : ℕ} (c : DisjointCopySystem m) (j : F
     W.F (c.pow (Function.update (fun _ => .topPath) j x)) =
       (NNReal.sqrt (c.q j))⁻¹ • coneSum Finset.univ fun k => c.g j k • W.F x := by
   have pos : ∀ i, 0 < 1 / √(c.q i) := fun i => by have := c.pos i; positivity
-  have on : ∀ k, (x.move (c.g j k).1).Adapted2 (c.I' j k) := fun k => hx.move (c.move_agreeOn j k) (c.move_agree j k)
+  have on : ∀ k, (x.move (c.g j k).1).Adapted2 (c.I' j k) := fun k => hx.move (c.exists_uniform_gram_eq j k) (c.move_agree j k)
   have hDisjoint7 : Pairwise fun k k' => Disjoint (c.I' j k) (c.I' j k') := fun k k' ne =>
     c.hDisjoint3 (i := ⟨j, k⟩) (j := ⟨j, k'⟩) (by simpa using ne)
   have scale : 1 / √(c.q j) = ((NNReal.sqrt (c.q j))⁻¹ : ℝ≥0) := by simp
@@ -111,7 +111,7 @@ theorem map_copy_power_single_update {m : ℕ} (c : DisjointCopySystem m) (j : F
 
 theorem matrixStepDimension_disjoint_copies {σ : Type} [Fintype σ] {I : σ → Finset CoordSlot} (hDisjoint7 : Pairwise fun α β => Disjoint (I α) (I β))
     {q : σ → ℕ} (pos : ∀ α, 0 < q α) {g : ∀ α, Fin (q α) → RenamingGroup} {I' : ∀ α, Fin (q α) → Finset CoordSlot}
-    (move_agreeOn : ∀ α k, (agreeOn (I α)).move (g α k).1 = agreeOn (I' α k) ∧ (agreeOff (I α)).move (g α k).1 = agreeOff (I' α k))
+    (exists_uniform_gram_eq : ∀ α k, (agreeOn (I α)).move (g α k).1 = agreeOn (I' α k) ∧ (agreeOff (I α)).move (g α k).1 = agreeOff (I' α k))
     (hDisjoint3 : Pairwise fun a b : Σ α, Fin (q α) => Disjoint (I' a.1 a.2) (I' b.1 b.2))
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ K) (z : κ → W.M.F × W.M.F) (a : κ → ℝ)
     (hz : ∀ i, z i = (0, 0) ∨ ∃ α x, PartitionPath.Adapted2 x (I α) ∧
@@ -119,9 +119,9 @@ theorem matrixStepDimension_disjoint_copies {σ : Type} [Fintype σ] {I : σ →
     matrixStepDimension v (fun i => (z i).1) a = matrixStepDimension v (fun i => (z i).2) a := by
   let e := (Fintype.equivFin σ).symm
   let c : DisjointCopySystem (Fintype.card σ) := ⟨fun j => I (e j), fun _ _ ne => hDisjoint7 (e.injective.ne ne), fun j => q (e j),
-    fun j => pos _, fun j => g (e j), fun j => I' (e j), fun j k => (move_agreeOn _ k).1, fun j k => (move_agreeOn _ k).2,
+    fun j => pos _, fun j => g (e j), fun j => I' (e j), fun j k => (exists_uniform_gram_eq _ k).1, fun j k => (exists_uniform_gram_eq _ k).2,
     fun _ _ ne => hDisjoint3 (((Equiv.sigmaCongrLeft (β := fun α => Fin (q α)) e).injective.ne ne))⟩
-  have eventually_local : ∀ i, ∃ x : Fin (Fintype.card σ) → PartitionPath CoordSlot, (∀ j, (x j).Adapted2 (c.I j)) ∧
+  have hExistsChain : ∀ i, ∃ x : Fin (Fintype.card σ) → PartitionPath CoordSlot, (∀ j, (x j).Adapted2 (c.I j)) ∧
       (z i).1 = W.F (PartitionPath.listSum2 (List.ofFn x)) ∧ (z i).2 = W.F (c.pow x) := fun i => by
     rcases hz i with h | ⟨α, x, hx, h⟩ <;> rw [h]
     · exact ⟨fun _ => .topPath, fun _ => PartitionPath.supported_zero, by rw [c.pow_and_list_sum_zero.2, W.embed_base_eq_zero], by rw [c.pow_and_list_sum_zero.1, W.embed_base_eq_zero]⟩
@@ -131,7 +131,7 @@ theorem matrixStepDimension_disjoint_copies {σ : Type} [Fintype σ] {I : σ →
       · rwa [Function.update_self]
       · rw [Function.update_of_ne ne]; exact PartitionPath.supported_zero
     · rw [PartitionPath.list_sum_of_fn_eq_sum, partition_sum_eq_of_others_top j fun _ ne => Function.update_of_ne ne _ _, Function.update_self]
-  choose x on h₁ h₂ using eventually_local
+  choose x on h₁ h₂ using hExistsChain
   simp only [matrixStepDimension, h₁, h₂]
   exact (W.power c v x a on).symm
 end Power

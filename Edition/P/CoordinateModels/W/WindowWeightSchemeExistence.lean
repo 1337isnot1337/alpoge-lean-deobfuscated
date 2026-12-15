@@ -34,7 +34,7 @@ abbrev Scheme2.G {D : WeightedSupportSystem W} (S : Scheme2 D) (γ : ℝ → ℝ
 
 variable [W.IsDense] {D : WeightedSupportSystem W}
 
-theorem scheme_bound (D : WeightedSupportSystem W) (hp : 7 ≤ p) : Nonempty (Scheme2 D) := by
+theorem scheme_nonempty (D : WeightedSupportSystem W) (hp : 7 ≤ p) : Nonempty (Scheme2 D) := by
   classical
   let A := fun γ (h : isWindowWeight p γ) => (GradedWeightFamilies.nonempty_graded_approximation D hp h).some
   let Z : (ℝ → ℝ≥0) → ∀ j, LevelFunction W j := fun γ => if h : isWindowWeight p γ then (A γ h).Z else fun _ _ => 0

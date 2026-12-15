@@ -127,9 +127,9 @@ open MixedLift
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
 include h hG
-theorem MixedLift.hasOppositePairs_eq_of_supported {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) : hasOppositePairs G d = mixedLiftSum G g ∅ d :=
-  generator_sum_eq_of_same_submodule h hG (adapted_basis_empty hg) (adapted_basis_empty (exists_pair_consistency_factorization d))
-theorem submoduleValue_bot : subspaceLiftSum G ⊥ d = hasOppositePairs G d := (submodule_value_eq_generator_sum h hG (adapted_basis_empty (exists_pair_consistency_factorization d))).trans rfl
+theorem MixedLift.hasOppositePairs_eq_of_supported {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) : truncatedSum G d = mixedLiftSum G g ∅ d :=
+  generator_sum_eq_of_same_submodule h hG (adapted_basis_empty hg) (adapted_basis_empty (one_supported_in_range d))
+theorem submoduleValue_bot : subspaceLiftSum G ⊥ d = truncatedSum G d := (submodule_value_eq_generator_sum h hG (adapted_basis_empty (one_supported_in_range d))).trans rfl
 theorem submoduleValue_succ (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) : subspaceLiftSum G ExpansionTermIndex (d + 1) = subspaceLiftSum G ExpansionTermIndex d ⊞₂ G.up (j + 1) (evenLinearForm (basisVector d)) := by
   obtain ⟨g, s, ha⟩ := exists_adapted_basis (j := j) hB
   rw [submodule_value_eq_generator_sum h hG ha, submodule_value_eq_generator_sum h hG (ha.mono d.le_succ), generator_sum_eq_mixed_lift_sum, Finset.range_add_one,
@@ -185,7 +185,7 @@ theorem MixedLift.gram_partition_up {a : LevelVector p j} (ha : reduceCoeffs a �
     inner_comm, gram_pointToModel_partition h hG (u i)]
   simp
 theorem prepend_add_opposite_eq_span {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hDep2 : a.support ⊆ Finset.range d) :
-    prependDigit G (evenLinearForm a) ⊞₂ hasOppositePairs G d = subspaceLiftSum G (Submodule.span (ZMod p) {reduceCoeffs a}) d ⊞₂ G.up (j + 1) (evenLinearForm a) := by
+    prependDigit G (evenLinearForm a) ⊞₂ truncatedSum G d = subspaceLiftSum G (Submodule.span (ZMod p) {reduceCoeffs a}) d ⊞₂ G.up (j + 1) (evenLinearForm a) := by
   obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector (ExpansionTermIndex := ⊥) bot_le ha hDep2
   have prod := fun (t : Finset ℕ) (c : Prop) [Decidable c] => (finsetBoxSum_box_single_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g _)
     (fun i _ => mixed_lift_polar_and_fixed (c := i ∈ t) h hG (generator_form_nondegenerate g i)) (Finset.mem_range.2 hi)

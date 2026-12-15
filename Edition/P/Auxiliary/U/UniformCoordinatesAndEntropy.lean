@@ -41,7 +41,7 @@ theorem prob_mem_le_card_ratio {E : SampleDomain → Γ} (h : Uniform2 E) (A : F
 theorem entropy_le_log_card2 [AddCommGroup Γ] {Z : SampleDomain → Γ} (h : Loc Z) : H Z ≤ Real.log (Fintype.card Γ) := by
   obtain ⟨E, hE, hi⟩ := exists_nondegenerate_indep Γ h
   have hS : Uniform2 fun ω => E ω + Z ω := (hi.shearMatrix hE fun z => Equiv.addRight z).1
-  have h₁ : H (pair2 E Z) ≤ H (pair2 E fun ω => E ω + Z ω) := entropy_le_of_determined_aux (hE.1.pair2 hS.1) fun ω ω' e => by
+  have h₁ : H (pair2 E Z) ≤ H (pair2 E fun ω => E ω + Z ω) := entropy_le_of_measurable (hE.1.pair2 hS.1) fun ω ω' e => by
     obtain ⟨e₁, e₂⟩ := Prod.mk.inj e
     exact Prod.ext e₁ (add_left_cancel (e₂.trans (congrArg (· + Z ω') e₁.symm)))
   have h₂ := joint_entropy_le_add hE.1 hS.1
@@ -58,7 +58,7 @@ theorem entropy_sub_mod_le_log_two {S : SampleDomain → ℕ} (h : Loc S) {q : �
   have hLocMod : Loc fun ω => S ω % q := h.comp (· % q)
   have loc_comp_binary : Loc fun ω => ((S ω / q : ℕ) : ZMod 2) := h.comp fun s => ((s / q : ℕ) : ZMod 2)
   have h₁ : H S ≤ H (pair2 (fun ω => S ω % q) fun ω => ((S ω / q : ℕ) : ZMod 2)) :=
-    entropy_le_of_determined_aux (hLocMod.pair2 loc_comp_binary) fun ω ω' e => by
+    entropy_le_of_measurable (hLocMod.pair2 loc_comp_binary) fun ω ω' e => by
       obtain ⟨e₁, e₂⟩ := Prod.mk.inj e
       have small : ∀ ω, S ω / q % 2 = S ω / q := fun ω =>
         Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (by rw [mul_comm]; exact hS ω))

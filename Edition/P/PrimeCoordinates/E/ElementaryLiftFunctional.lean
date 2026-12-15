@@ -39,21 +39,21 @@ private theorem liftCandidate_insert_eq (hg : ∀ a, (survives g a).support ⊆ 
     (e : survives g a = basisVector a) : liftCandidate D η l G g i (insert a t) = liftCandidate D η l G g i t := by
   obtain ⟨f₁, f₂⟩ := liftCandidate_parts_fixed h hG hg hi
   have u : Uniform2 (evenLinearForm (basisVector a : LevelVector p j)) := generator_form_nondegenerate 1 a
-  have hStepAux2 := tail_relation_prependDigit h hG u
+  have hFlat := tail_relation_prependDigit h hG u
   have flat : HasCommonFlatCone (insert a t) fun a => tailComplementSum D η l j (evenLinearForm (survives 1 a)) :=
     hasCommonFlatCone_of_indep (Z := fun a => evenLinearForm (survives 1 a)) (generator_forms_independent 1 _) fun a _ => tail_inFixedPolar_and_fixed h hG (generator_form_nondegenerate 1 a)
   have top : partitionValue W (evenLinearForm (basisVector a : LevelVector p j)) = partitionValue W (restrictTo (pairIndexImage (p ^ (j + 1)) evenEmbedding {a})) := by
     rw [partitionElement_image_eq_boxSum, finsetBoxSum_singleton, evenLinearForm, linear_form_single_one, ← (singleton_copySupport_is_coord (twice_last_radius_le_twice_total p j) _).top, copySupport_top]
   have names : pairIndexImage (p ^ (j + 1)) evenEmbedding (insert a t) = pairIndexImage (p ^ (j + 1)) evenEmbedding t ∪ pairIndexImage (p ^ (j + 1)) evenEmbedding {a} := by
     rw [← Finset.image_union, Finset.union_comm, ← Finset.insert_eq]
-  have hOrthOn := (((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ f₂).supported_on_of_depends_on (restrict_dependsOn _)).mono (names.ge.trans' Finset.subset_union_left)
-  have hSwap2 := ((partitionElement_fixedByStabilizer (W := W) ⟨_, restrict_dependsOn _⟩).supported_on_of_depends_on (restrict_dependsOn _)).mono
+  have hSupported := (((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ f₂).supported_on_of_depends_on (restrict_dependsOn _)).mono (names.ge.trans' Finset.subset_union_left)
+  have hSupportedW := ((partitionElement_fixedByStabilizer (W := W) ⟨_, restrict_dependsOn _⟩).supported_on_of_depends_on (restrict_dependsOn _)).mono
     (names.ge.trans' Finset.subset_union_right)
   rw [liftCandidate, liftCandidate, (generator_mixed_lift_family h hG g _ (· ≠ i)).insert2 ha, flat.insert2 ha,
     mixed_lift_of_true G (c := a ≠ i) fun e => ha (e ▸ hi), e,
     show survives (1 : LinearGroup p j) a = basisVector a from rfl,
-    (indep_product_formulas (indep_basis_of_not_mem ha) hStepAux2.outputNode hStepAux2.hxPrime hStepAux2.box hStepAux2.fix hStepAux2.fix' f₁ f₂).2.2, hG.prepend_box_tail_complement h u, top,
-    box_comm (partitionValue W _), ← add_assoc_indexElement hOrthOn hSwap2, names, ← indexElement_eq_box_union (pairIndexImage_disjoint (by simpa using ha))]
+    (indep_product_formulas (indep_basis_of_not_mem ha) hFlat.outputNode hFlat.hxPrime hFlat.box hFlat.fix hFlat.fix' f₁ f₂).2.2, hG.prepend_box_tail_complement h u, top,
+    box_comm (partitionValue W _), ← add_assoc_indexElement hSupported hSupportedW, names, ← indexElement_eq_box_union (pairIndexImage_disjoint (by simpa using ha))]
 private theorem liftCandidate_superset_eq (hg : ∀ a, (survives g a).support ⊆ {a, i}) (hi : i ∈ t) (e : ∀ a ∉ t, survives g a = basisVector a)
     {t' : Finset ℕ} (ht : t ⊆ t') : liftCandidate D η l G g i t' = liftCandidate D η l G g i t := by
   rw [← Finset.union_eq_right.2 ht]
@@ -93,16 +93,16 @@ theorem liftFunctional_polar_supported : InFixedPolar (functionalElement D η l 
   obtain ⟨d, hd⟩ := eventually_atTop.1 hφ.2
   rw [liftFunctional_eq_of_vanish h hG hφ hd]
   refine ⟨?_, fun s hs => ?_⟩
-  · obtain ⟨of_equiv2, outputNode, on, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (exists_pair_consistency_factorization d)
+  · obtain ⟨of_equiv2, outputNode, on, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (one_supported_in_range d)
     simpa [kernelLiftWithCorrection] using (polar_box_smul_opposites of_equiv2 ⟨(submoduleValue_polar_fixed_gram_nonneg h hG le_rfl).1, _, supportedOn_oppositeBase h hG le_rfl⟩ ⟨outputNode, _, on⟩
       (submoduleValue_polar_fixed_gram_nonneg h hG inf_le_right).1 (eval_pairing_cancels (LinearMap.ker φ ⊓ firstCoordsSubmodule p d) d inf_le_right le_rfl) 1).2
   · obtain ⟨g, i, t, hi, ht, -, supp, e⟩ := exists_elementary_lift_data h hG hφ
     rw [e d hd]
     exact (liftCandidate_supportedOn h hG supp hi).mono (Finset.image_subset_image fun a ha => not_not.1 (mt (hs a) ((ht a).1 ha)))
-theorem eventually_gram_liftFunctional_zero : ∀ᶠ d in atTop, pairing2 (hasOppositePairs G d) (functionalElement D η l G φ) = 0 := by
+theorem eventually_gram_liftFunctional_zero : ∀ᶠ d in atTop, pairing2 (truncatedSum G d) (functionalElement D η l G φ) = 0 := by
   obtain ⟨d₀, hd₀⟩ := eventually_atTop.1 hφ.2
   filter_upwards [eventually_ge_atTop d₀] with d hd
-  obtain ⟨of_equiv2, -, -, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (exists_pair_consistency_factorization d)
+  obtain ⟨of_equiv2, -, -, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (one_supported_in_range d)
   have par : ∀ ExpansionTermIndex ≤ firstCoordsSubmodule p d, MetricCone.Orthogonal2 (correctionSum D η l 1 d) (fullLiftSum G d) (subspaceLiftSum G ExpansionTermIndex d) := fun ExpansionTermIndex hB =>
     MetricCone.Orthogonal2.symm ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 (eval_pairing_cancels ExpansionTermIndex d hB le_rfl))
   have bot := par ⊥ bot_le
@@ -116,15 +116,15 @@ theorem liftFunctional_lapply (i : ℕ) : functionalElement D η l G (Finsupp.la
     G.up (j + 1) (evenLinearForm (basisVector i)) ⊞₂ (tailComplementSum D η l j (evenLinearForm (basisVector i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W) := by
   have val : ∀ a, (Finsupp.lapply i : CoordDual p) (Finsupp.single a 1) ≠ 0 ↔ a = i := fun a => by
     simp [Finsupp.single_apply]
-  have eventually_low_gap_top : ∀ a, i + 1 ≤ a → (Finsupp.lapply i : CoordDual p) (Finsupp.single a 1) = 0 := fun a ha =>
+  have hLapplyZero : ∀ a, i + 1 ≤ a → (Finsupp.lapply i : CoordDual p) (Finsupp.single a 1) = 0 := fun a ha =>
     not_not.1 (mt (val a).1 (by omega))
   have hφ : IsAdmissibleForm p (Finsupp.lapply i) :=
-    ⟨fun e => (val i).2 rfl (by rw [e, LinearMap.zero_apply]), eventually_atTop.2 ⟨i + 1, eventually_low_gap_top⟩⟩
+    ⟨fun e => (val i).2 rfl (by rw [e, LinearMap.zero_apply]), eventually_atTop.2 ⟨i + 1, hLapplyZero⟩⟩
   obtain ⟨g, i', t, hi, ht, self, supp, e⟩ := exists_elementary_lift_data h hG hφ
   obtain rfl : i' = i := (val i').1 ((ht i').1 hi)
   obtain rfl : t = {i'} := Finset.ext fun a => by rw [ht, val, Finset.mem_singleton]
   obtain ⟨f₁, f₂⟩ := liftCandidate_parts_fixed h hG supp hi
-  rw [liftFunctional_eq_of_vanish h hG hφ eventually_low_gap_top, e _ eventually_low_gap_top, liftCandidate, ← add_assoc_indexElement (f₁.supported_on_of_depends_on (restrict_dependsOn _)) (f₂.supported_on_of_depends_on (restrict_dependsOn _)),
+  rw [liftFunctional_eq_of_vanish h hG hφ hLapplyZero, e _ hLapplyZero, liftCandidate, ← add_assoc_indexElement (f₁.supported_on_of_depends_on (restrict_dependsOn _)) (f₂.supported_on_of_depends_on (restrict_dependsOn _)),
     finsetBoxSum_singleton, finsetBoxSum_singleton, mixed_lift_of_false G (by simp), self, pairIndexImage, Finset.image_singleton, SignedDigitExpansion.neg2, coordinateExpansion, map_one,
     one_smul]
   rfl

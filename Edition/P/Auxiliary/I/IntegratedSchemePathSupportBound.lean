@@ -34,16 +34,16 @@ theorem integrableOn_log_class_word_count {x : PartitionPath BinaryIndex} (hx : 
   have : t₀ ≤ t := le_of_not_ge fun h => ht.2 ⟨le_of_lt ht.1, h⟩
   rw [top_le_iff.1 (ht₀.ge.trans (hx.mono this)), log_class_word_count_top]
 
-theorem path_cost_eq_weighted_log_sum (x : PartitionPath BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) :
+theorem scaled_path_log_count_eq_integral (x : PartitionPath BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) :
     scaledPathLogCount x I j = (∫ t in Set.Ioi (0 : ℝ), logClassWordCount (x (t * (dyadicScale j)⁻¹)) I j) / 2 := by
-  rw [integral_comp_mul_right_Ioi (fun t => logClassWordCount (x t) I j) 0 (inv_pos.2 (variance_pos j)), scaledPathLogCount, zero_mul, inv_inv,
+  rw [integral_comp_mul_right_Ioi (fun t => logClassWordCount (x t) I j) 0 (inv_pos.2 (dyadic_scale_pos j)), scaledPathLogCount, zero_mul, inv_inv,
     smul_eq_mul]
   ring
 
 theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : ℝ} (hMBound : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M) (hn : 0 < n)
     (h : typeModel s I E j n τ ≠ 0) : layerIntegral (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) ≤
       ∑ c, colCount τ c * scaledPathLogCount (s.x c) I j + M * Real.log (Fintype.card κ) * n := by
-  have hw := variance_pos j
+  have hw := dyadic_scale_pos j
   have hκ : 0 ≤ n * Real.log (Fintype.card κ) := mul_nonneg n.cast_nonneg (Real.log_natCast_nonneg _)
   set a : ℝ → ℝ := (Set.Ioc 0 (M * dyadicScale j)).indicator fun _ => n * Real.log (Fintype.card κ) with ha
   set b : κ → ℝ → ℝ := fun c t => colCount τ c * logClassWordCount (s.x c (t * (dyadicScale j)⁻¹)) I j with hb
@@ -75,7 +75,7 @@ theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : 
   have hB : ∑ c, ∫ t in Set.Ioi (0 : ℝ), b c t = 2 * ∑ c, colCount τ c * scaledPathLogCount (s.x c) I j := by
     rw [mul_sum]
     refine sum_congr rfl fun c _ => ?_
-    rw [hb, integral_const_mul, path_cost_eq_weighted_log_sum]
+    rw [hb, integral_const_mul, scaled_path_log_count_eq_integral]
     ring
   rw [integral_add hai (integrable_finsetSum _ fun c _ => hBIntegrableOn c), integral_finsetSum _ fun c _ => hBIntegrableOn c,
     hA, hB] at hle

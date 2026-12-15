@@ -15,24 +15,24 @@ theorem additive_degree_error_bound (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 *
     (hIndexJ : 8 * t ^ 31 ≤ J) (hc0 : 0 ≤ c) (hc : c ≤ t ^ 2) (hL : X ≤ L) :
     2 * t ^ 2 * (X * Y + 2 * c * (X * X * t ^ 10)) ≤ L ^ 2 * J / t ^ 17 := by
   have htPos2 : 0 < t := by linarith
-  have hPowerEstimate2 : 0 < t ^ 17 := pow_pos htPos2 17
-  have hNonneg7 : 0 ≤ X := le_trans (by positivity) hX
-  have hJ8 : 0 ≤ J := le_trans (by positivity) hIndexJ
-  rw [le_div_iff₀ hPowerEstimate2]
+  have hT17Pos : 0 < t ^ 17 := pow_pos htPos2 17
+  have hXNonneg : 0 ≤ X := le_trans (by positivity) hX
+  have hJNonneg : 0 ≤ J := le_trans (by positivity) hIndexJ
+  rw [le_div_iff₀ hT17Pos]
   have a1 : 2 * t ^ 19 * X * Y ≤ X * X * J / 2 := by
     have h1 : 2 * t ^ 19 * Y ≤ X / 2 * J := mul_le_mul (by linarith) hY hYNonneg (by linarith)
-    nlinarith [mul_le_mul_of_nonneg_left h1 hNonneg7]
+    nlinarith [mul_le_mul_of_nonneg_left h1 hXNonneg]
   have a2 : 4 * c * t ^ 29 * X * X ≤ X * X * J / 2 := by
     have h2 : 4 * c * t ^ 29 ≤ J / 2 := by
       have : c * t ^ 29 ≤ t ^ 2 * t ^ 29 := mul_le_mul_of_nonneg_right hc (by positivity)
       have e : t ^ 2 * t ^ 29 = t ^ 31 := by ring
       linarith
-    nlinarith [mul_le_mul_of_nonneg_right h2 (mul_nonneg hNonneg7 hNonneg7)]
-  have a3 : X * X ≤ L ^ 2 := by rw [sq]; exact mul_le_mul hL hL hNonneg7 (hNonneg7.trans hL)
+    nlinarith [mul_le_mul_of_nonneg_right h2 (mul_nonneg hXNonneg hXNonneg)]
+  have a3 : X * X ≤ L ^ 2 := by rw [sq]; exact mul_le_mul hL hL hXNonneg (hXNonneg.trans hL)
   calc 2 * t ^ 2 * (X * Y + 2 * c * (X * X * t ^ 10)) * t ^ 17
         = 2 * t ^ 19 * X * Y + 4 * c * t ^ 29 * X * X := by ring
     _ ≤ X * X * J := by linarith
-    _ ≤ L ^ 2 * J := mul_le_mul_of_nonneg_right a3 hJ8
+    _ ≤ L ^ 2 * J := mul_le_mul_of_nonneg_right a3 hJNonneg
 
 theorem reduction_error_bound (t L : ℝ) (k : ℕ) (hTwentyLe : 20 ≤ t) (hk : 15 ≤ k) (hL : t ^ k * t ^ 5 ≤ L) :
     2 * t ^ 2 * (3 + 2 * t ^ k) ≤ L * (4 / t ^ 3 + 1 / t ^ 5) := by
@@ -40,7 +40,7 @@ theorem reduction_error_bound (t L : ℝ) (k : ℕ) (hTwentyLe : 20 ≤ t) (hk :
   have q : 0 ≤ 4 / t ^ 3 + 1 / t ^ 5 := by positivity
   have e : t ^ k * t ^ 5 * (4 / t ^ 3 + 1 / t ^ 5) = 4 * t ^ 2 * t ^ k + t ^ k := by
     field_simp
-  have hPowLe10 : 6 * t ^ 2 ≤ t ^ k := by
+  have hSixT2Le : 6 * t ^ 2 ≤ t ^ k := by
     have h3 : t ^ 3 ≤ t ^ k := pow_le_pow_right₀ (by linarith) (by omega)
     have e3 : t ^ 3 = t * t ^ 2 := by ring
     nlinarith [mul_le_mul_of_nonneg_right hTwentyLe (sq_nonneg t)]
@@ -48,7 +48,7 @@ theorem reduction_error_bound (t L : ℝ) (k : ℕ) (hTwentyLe : 20 ≤ t) (hk :
     _ ≤ L * (4 / t ^ 3 + 1 / t ^ 5) := mul_le_mul_of_nonneg_right hL q
 
 theorem good_system_assembly : goodSystemAssembly := by
-  intro hAdmissible hL3 hC2 hDataZ hK A d n W 𝔖 h𝔖 hc
+  intro hAdmissible hL2 hC fibreInterpInt hK A d n W 𝔖 h𝔖 hc
   have hB := W.hGrowth3
   have hTwentyLe : (20 : ℝ) ≤ W.t := by
     have h := hB.htLarge.2.1
@@ -59,17 +59,17 @@ theorem good_system_assembly : goodSystemAssembly := by
   have t1 : 1 ≤ W.t := by linarith
   have tpos : 0 < W.t := by linarith
   have tb : W.t ^ (10 * (W.b + 30)) ≤ W.J := hB.hPowB
-  have htLeJ : ∀ i : ℕ, i ≤ 500 → W.t ^ i ≤ W.J := fun i hi =>
+  have hTPowLeJ : ∀ i : ℕ, i ≤ 500 → W.t ^ i ≤ W.J := fun i hi =>
     (pow_le_pow_right₀ t1 (by have := hB.hbLarge; omega)).trans tb
-  have hJPos2 : 0 < W.J := by have := hB.hJLarge; linarith
+  have hJPos : 0 < W.J := by have := hB.hJLarge; linarith
   have hJ1 : 1 ≤ W.J := by have := hB.hJLarge; linarith
-  have hJLower2 : (361 : ℝ) ^ 2 ≤ W.J := by
+  have hJ361Sq : (361 : ℝ) ^ 2 ≤ W.J := by
     have h4 : (20 : ℝ) ^ 4 ≤ W.t ^ 4 := pow_le_pow_left₀ (by norm_num) hTwentyLe 4
-    have := htLeJ 4 (by norm_num)
+    have := hTPowLeJ 4 (by norm_num)
     norm_num at h4 ⊢
     linarith
-  have hTSqLe : W.t ^ 2 ≤ 2 * W.J := by have := htLeJ 2 (by norm_num); linarith
-  have hTCubeLe : W.t ^ 3 ≤ W.J := htLeJ 3 (by norm_num)
+  have hT2Le2J : W.t ^ 2 ≤ 2 * W.J := by have := hTPowLeJ 2 (by norm_num); linarith
+  have hT3LeJ : W.t ^ 3 ≤ W.J := hTPowLeJ 3 (by norm_num)
   have F : ∀ (z : ℝ) (j : Fin n), ∃ (y : A.M.F) (B : Finset Nat.Primes), W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J →
       (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.stepRadius ∧ d.D y ≤ (1 + W.relativeDegreeError) * ((j : ℕ) + 1) * ackermannBound2 W.t W.Λ * z + W.additiveDegreeError ∧
       (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 ∧
@@ -77,13 +77,13 @@ theorem good_system_assembly : goodSystemAssembly := by
         dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.reductionError) := by
     intro z j
     by_cases hz : W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J
-    · obtain ⟨y, B, h⟩ := hL3 W j z hz.1 hz.2
+    · obtain ⟨y, B, h⟩ := hL2 W j z hz.1 hz.2
       exact ⟨y, B, fun _ => h⟩
-    · obtain ⟨y, B, -⟩ := hL3 W j (W.t ^ 2) le_rfl hTSqLe
+    · obtain ⟨y, B, -⟩ := hL2 W j (W.t ^ 2) le_rfl hT2Le2J
       exact ⟨y, B, fun h => absurd h hz⟩
   choose y B hyMem using F
   set Ball : Finset Nat.Primes := 𝔖.biUnion fun z => Finset.univ.biUnion fun j : Fin n => B z j with hBSpec
-  have hCardLe4 : (Ball.card : ℝ) ≤ (primeDivisors W.J : ℝ) / 50 + W.J ^ 5 := by
+  have hBallCard : (Ball.card : ℝ) ≤ (primeDivisors W.J : ℝ) / 50 + W.J ^ 5 := by
     set X : ℝ := 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 with hX
     have h1 : Ball.card ≤ ∑ z ∈ 𝔖, ∑ j : Fin n, (B z j).card :=
       Finset.card_biUnion_le.trans (Finset.sum_le_sum fun z _ => Finset.card_biUnion_le)
@@ -93,29 +93,29 @@ theorem good_system_assembly : goodSystemAssembly := by
     have h3 : (∑ z ∈ 𝔖, ∑ _j : Fin n, X) = (𝔖.card : ℝ) * n * X := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
-    have hCube2 : W.t ^ 3 * W.t⁻¹ ^ 3 = 1 := by
+    have hT3InvCancel : W.t ^ 3 * W.t⁻¹ ^ 3 = 1 := by
       rw [← mul_pow, mul_inv_cancel₀ tpos.ne', one_pow]
-    have hInvCubeNonneg : 0 ≤ W.t⁻¹ ^ 3 := pow_nonneg (inv_nonneg.2 t0) 3
+    have hInvPowNonneg : 0 ≤ W.t⁻¹ ^ 3 := pow_nonneg (inv_nonneg.2 t0) 3
     have e1 : (n : ℝ) * 𝔖.card * W.t⁻¹ ^ 3 ≤ 1 / 100 := by
       calc (n : ℝ) * 𝔖.card * W.t⁻¹ ^ 3 ≤ (W.t ^ 3 / 100) * W.t⁻¹ ^ 3 :=
-            mul_le_mul_of_nonneg_right (by linarith) hInvCubeNonneg
+            mul_le_mul_of_nonneg_right (by linarith) hInvPowNonneg
         _ = (W.t ^ 3 * W.t⁻¹ ^ 3) / 100 := by ring
-        _ = 1 / 100 := by rw [hCube2]
-    have hCardSmall : (n : ℝ) * 𝔖.card ≤ W.J / 100 := by linarith
+        _ = 1 / 100 := by rw [hT3InvCancel]
+    have hnCardLe : (n : ℝ) * 𝔖.card ≤ W.J / 100 := by linarith
     have e2 : (n : ℝ) * 𝔖.card * (2 * W.J ^ 4) ≤ W.J / 100 * (2 * W.J ^ 4) :=
-      mul_le_mul_of_nonneg_right hCardSmall (by positivity)
+      mul_le_mul_of_nonneg_right hnCardLe (by positivity)
     have hP0 : (0 : ℝ) ≤ primeDivisors W.J := Nat.cast_nonneg _
     have e3 := mul_le_mul_of_nonneg_right e1 hP0
-    have hProj4 : 0 ≤ W.J ^ 5 := by positivity
+    have hJ5Nonneg : 0 ≤ W.J ^ 5 := by positivity
     calc (Ball.card : ℝ) ≤ (𝔖.card : ℝ) * n * X := by
           rw [← h3]; exact le_trans (by exact_mod_cast h1) h2
       _ = 2 * ((n : ℝ) * 𝔖.card * W.t⁻¹ ^ 3 * primeDivisors W.J) + (n : ℝ) * 𝔖.card * (2 * W.J ^ 4) := by
           rw [hX]; ring
       _ ≤ (primeDivisors W.J : ℝ) / 50 + W.J ^ 5 := by nlinarith
-  obtain ⟨hcard, hJoin⟩ := hAdmissible W.J hJLower2 Ball hCardLe4
+  obtain ⟨hcard, hAdmSpec⟩ := hAdmissible W.J hJ361Sq Ball hBallCard
   have hsub : ∀ P ∈ ArithBounds.scalePrimes W.J \ Ball, P ∈ ArithBounds.scalePrimes W.J := fun P hP => (Finset.mem_sdiff.1 hP).1
   have hl : ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) = ((ceilLogPow W.b W.t : ℕ) : ℝ) := NNReal.coe_natCast _
-  have hLamBound : W.t ^ W.b ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) := Nat.le_ceil _
+  have hTbLeCeil : W.t ^ W.b ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) := Nat.le_ceil _
   have hKW := hK W
   have c0 : 0 ≤ W.c₀ := W.hA.nonneg
   refine ⟨{
@@ -124,27 +124,27 @@ theorem good_system_assembly : goodSystemAssembly := by
     primeDivisors := ArithBounds.scalePrimes W.J \ Ball
     bound2 := ⌈W.J ^ 10⌉₊
     width2 := 11 * W.t
-    hSecond := fun P hP => ⟨(hJoin P (hsub P hP)).2.2.1, (hJoin P (hsub P hP)).2.2.2.trans (by linarith [hB.log_two_le])⟩
+    hSecond := fun P hP => ⟨(hAdmSpec P (hsub P hP)).2.2.1, (hAdmSpec P (hsub P hP)).2.2.2.trans (by linarith [hB.log_two_le])⟩
     lam := (ceilLogPow W.b W.t : ℝ≥0)
     κ := ackermannBound2 W.t W.Λ
     κ₁ := linearBudget W.t W.Λ
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ
     hKappaNonneg := le_trans (by positivity) hKW.1
     frameApproximationError := W.frameDistanceFactor
-    towerCombinationSystem := W.ζ
+    spanningFamily := W.ζ
     frame2 := W.ζ'
-    hDependent := fun P hP => (hDataZ W P (hsub P hP)).1
+    hDependent := fun P hP => (fibreInterpInt W P (hsub P hP)).1
     hFourth3 := by
       intro P hP
-      exact (hDataZ W P (hsub P hP)).2.2.2
-    isExact := fun P hP => (hDataZ W P (hsub P hP)).2.1
+      exact (fibreInterpInt W P (hsub P hP)).2.2.2
+    isExact := fun P hP => (fibreInterpInt W P (hsub P hP)).2.1
     hThird2 := by
       intro P hP
-      exact (hDataZ W P (hsub P hP)).2.2.1
+      exact (fibreInterpInt W P (hsub P hP)).2.2.1
     frameErrorBound := W.coordinateGramError
     auxiliary_arithmetic_input := by
       intro P hP
-      exact (hC2 W).1 P (hsub P hP)
+      exact (hC W).1 P (hsub P hP)
     sizes := 𝔖
     sqLe := fun z hz => le_trans (pow_nonneg t0 2) (h𝔖 z hz).1
     logPowerCutoff := W.stepRadius
@@ -156,16 +156,16 @@ theorem good_system_assembly : goodSystemAssembly := by
     lift_spec := by
       intro z hz j
       obtain ⟨h1, h2, h3, -, h5⟩ := hyMem z j (h𝔖 z hz)
-      refine ⟨h1, h2, h3, fun P hP => h5 P (hsub P hP) fun hBControl => (Finset.mem_sdiff.1 hP).2 ?_⟩
-      exact Finset.mem_biUnion.2 ⟨z, hz, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hBControl⟩⟩
+      refine ⟨h1, h2, h3, fun P hP => h5 P (hsub P hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
+      exact Finset.mem_biUnion.2 ⟨z, hz, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hMem⟩⟩
     absSum := ⌊W.J ^ (1 / 4 : ℝ)⌋₊
     cutoffAt := W.J ^ 3
     η := W.J⁻¹ ^ 2
     hOneLeFloor := Nat.le_floor (by rw [Nat.cast_one]; exact Real.one_le_rpow hJ1 (by norm_num))
-    etaPos := pow_pos (inv_pos.2 hJPos2) 2 }, ?_, rfl, rfl, rfl, rfl⟩
+    etaPos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl⟩
   refine
     { cardLower := hcard
-      hFirst6 := fun P hP => ⟨(hJoin P (hsub P hP)).1, (hJoin P (hsub P hP)).2.1⟩
+      hFirst6 := fun P hP => ⟨(hAdmSpec P (hsub P hP)).1, (hAdmSpec P (hsub P hP)).2.1⟩
       bound2 := Nat.le_ceil _
       width2 := rfl
       scaleParameter2 := hB.htLarge.2.2
@@ -199,7 +199,7 @@ theorem good_system_assembly : goodSystemAssembly := by
   · intro k s hk hs0 hs
     show 0 ≤ W.coordinateGramError k s ∧ W.coordinateGramError k s ≤ n * ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) ^ 2 / (2 * W.t ^ 2)
     rw [hl]
-    exact (hC2 W).2 k s hk hs0 hs
+    exact (hC W).2 k s hk hs0 hs
   · show 0 ≤ W.additiveDegreeError ∧ W.additiveDegreeError ≤ ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) ^ 2 * W.J / W.t ^ 17
     rw [hl]
     have eA : W.additiveDegreeError = 2 * W.t ^ 2 * (W.t ^ W.b * W.t ^ W.C + 2 * W.c₀ * (W.t ^ W.b * W.t ^ W.b * W.t ^ 10)) := by
@@ -208,26 +208,26 @@ theorem good_system_assembly : goodSystemAssembly := by
     rw [eA]
     refine ⟨by positivity, ?_⟩
     have hX : 4 * W.t ^ 19 ≤ W.t ^ W.b := by
-      have hPow20 : W.t ^ 20 ≤ W.t ^ W.b := pow_le_pow_right₀ t1 (by have := hB.hbLarge; omega)
-      have hPow19 := pow_nonneg t0 19
+      have hT20LeTb : W.t ^ 20 ≤ W.t ^ W.b := pow_le_pow_right₀ t1 (by have := hB.hbLarge; omega)
+      have hT19Nonneg := pow_nonneg t0 19
       calc 4 * W.t ^ 19 ≤ 20 * W.t ^ 19 := by linarith
-        _ ≤ W.t * W.t ^ 19 := mul_le_mul_of_nonneg_right hTwentyLe hPow19
+        _ ≤ W.t * W.t ^ 19 := mul_le_mul_of_nonneg_right hTwentyLe hT19Nonneg
         _ = W.t ^ 20 := by ring
-        _ ≤ W.t ^ W.b := hPow20
-    have hJSize : 8 * W.t ^ 31 ≤ W.J := by
-      have h32 := htLeJ 32 (by norm_num)
+        _ ≤ W.t ^ W.b := hT20LeTb
+    have hEightT31LeJ : 8 * W.t ^ 31 ≤ W.J := by
+      have h32 := hTPowLeJ 32 (by norm_num)
       have h31 := pow_nonneg t0 31
       calc 8 * W.t ^ 31 ≤ 20 * W.t ^ 31 := by linarith
         _ ≤ W.t * W.t ^ 31 := mul_le_mul_of_nonneg_right hTwentyLe h31
         _ = W.t ^ 32 := by ring
         _ ≤ W.J := h32
-    exact additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX (pow_nonneg t0 _) hB.hPowC hJSize c0 hB.htLarge.2.2 hLamBound
+    exact additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX (pow_nonneg t0 _) hB.hPowC hEightT31LeJ c0 hB.htLarge.2.2 hTbLeCeil
   · show W.reductionError ≤ ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) * (4 / W.t ^ 3 + 1 / W.t ^ 5)
     rw [hl]
     unfold Setup2.reductionError
-    have hMulLe3 : 5 ≤ W.b := by have := hB.hbLarge; omega
+    have hFiveLeB : 5 ≤ W.b := by have := hB.hbLarge; omega
     refine reduction_error_bound W.t _ (W.b - 5) hTwentyLe (by have := hB.hbLarge; omega) ?_
-    rw [← pow_add, Nat.sub_add_cancel hMulLe3]
-    exact hLamBound
+    rw [← pow_add, Nat.sub_add_cancel hFiveLeB]
+    exact hTbLeCeil
 
 end ArithmeticCore.E.ScaleApproximation.Setup2

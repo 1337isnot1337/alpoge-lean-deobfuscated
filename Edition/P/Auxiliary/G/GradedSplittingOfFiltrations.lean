@@ -18,7 +18,7 @@ namespace LocalModels.OppositeSplitting
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 def gradedPiece (z z' : M.F) (m : ℤ) (S : M.Sub ι) : M.Sub ι :=
-  ((S ⊓ sigmaTensor fun _ => z.step m) ⊔ sigmaTensor fun _ => z.step (m + 1)) ⊓ sigmaTensor fun _ => z'.step (-m)
+  ((S ⊓ productSub fun _ => z.step m) ⊔ productSub fun _ => z.step (m + 1)) ⊓ productSub fun _ => z'.step (-m)
 def inducedMap (z z' : M.F) (S : M.Sub ι) : M.Sub ι := ⨆ m : ℤ, gradedPiece z z' m S
 
 variable {z z' : M.F} {R : ℕ} {e : ℤ → M.toSubmoduleModel.endomorphismAlgebra}
@@ -28,7 +28,7 @@ theorem split_monotone : Monotone (inducedMap z z' : M.Sub ι → M.Sub ι) := f
 
 theorem gradedPiece_le_split (m : ℤ) (S : M.Sub ι) : gradedPiece z z' m S ≤ inducedMap z z' S := le_iSup (fun m => gradedPiece z z' m S) m
 
-theorem constPow_unit_eq (U : M.Sub Unit) : (sigmaTensor fun _ : Unit => U) = U :=
+theorem constPow_unit_eq (U : M.Sub Unit) : (productSub fun _ : Unit => U) = U :=
   Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans ⟨fun h => h (), fun h _ => h⟩
 
 theorem mul_apply_of_eq {f g k : M.toSubmoduleModel.endomorphismAlgebra} (h : f * g = k) (w : M.W) : f.1 (g.1 w) = k.1 w :=
@@ -40,14 +40,14 @@ namespace SplitData
 variable (c : SplitData z z' R e)
 include c
 
-theorem mem_step_iff_fixed {m : ℤ} {x : ι → M.W} : x ∈ (sigmaTensor fun _ : ι => z.step m).1 ↔ ∀ i, (e m).1 (x i) = x i := by
+theorem mem_step_iff_fixed {m : ℤ} {x : ι → M.W} : x ∈ (productSub fun _ : ι => z.step m).1 ↔ ∀ i, (e m).1 (x i) = x i := by
   simp only [mem_sigmaTensor_iff, ← c.commutant_bound_of_pow_sub, mem_endoMap_top_iff_fixed (c.idem m), forall_const]
 
 theorem mem_step_succ_iff_fixed {m : ℤ} {x : ι → M.W} :
-    x ∈ (sigmaTensor fun _ : ι => z.step (m + 1)).1 ↔ ∀ i, (e (m + 1)).1 (x i) = x i := by
+    x ∈ (productSub fun _ : ι => z.step (m + 1)).1 ↔ ∀ i, (e (m + 1)).1 (x i) = x i := by
   rw [← c.mem_step_iff_fixed, Int.cast_add, Int.cast_one]
 
-theorem mem_dual_step_iff_kernel {m : ℤ} {x : ι → M.W} : x ∈ (sigmaTensor fun _ : ι => z'.step (-m)).1 ↔ ∀ i, (e (m + 1)).1 (x i) = 0 := by
+theorem mem_dual_step_iff_kernel {m : ℤ} {x : ι → M.W} : x ∈ (productSub fun _ : ι => z'.step (-m)).1 ↔ ∀ i, (e (m + 1)).1 (x i) = 0 := by
   simp only [mem_sigmaTensor_iff, ← c.range_one_sub_projector_succ, mem_endoMap_top_iff_fixed (c.one_sub_projector_idempotent _), forall_const]
   exact forall_congr' fun i => sub_eq_self
 
@@ -59,7 +59,7 @@ theorem sum_diffProj_eq_self (x : ι → M.W) : ∑ m ∈ Finset.Icc (-(R : ℤ)
   rw [Finset.sum_apply]
   exact h
 
-theorem gradedPiece_eq_image (m : ℤ) (S : M.Sub ι) : gradedPiece z z' m S = (S ⊓ sigmaTensor fun _ => z.step m).mapEnd (leadingCoefficientSpace e m) := by
+theorem gradedPiece_eq_image (m : ℤ) (S : M.Sub ι) : gradedPiece z z' m S = (S ⊓ productSub fun _ => z.step m).mapEnd (leadingCoefficientSpace e m) := by
   refine le_antisymm ?_ (endoMap_le_iff.2 fun s hs => ⟨mem_sup2.2 ⟨s, hs, fun i => -(e (m + 1)).1 (s i), ?_, ?_⟩, ?_⟩)
   · rintro x ⟨hx, hx'⟩
     obtain ⟨s, hs, t, ht, rfl⟩ := mem_sup2.1 hx
@@ -99,8 +99,8 @@ theorem gradedPiece_split_eq (m : ℤ) (S : M.Sub ι) : gradedPiece z z' m (indu
     exact c.mem_gradedPiece_iff.2 ⟨_, gradedPiece_le_split m S hx, fun i => mul_apply_of_eq (c.projector_mul_graded_of_le le_rfl) _,
       funext fun i => mul_apply_of_eq (c.gradedProjector_idempotent m) _⟩
 
-theorem rank_inf_step_eq_add (m : ℤ) (S : M.Sub ι) : FiniteRankModel.size2 (M := M) (S ⊓ sigmaTensor fun _ => z.step m) =
-    FiniteRankModel.size2 (gradedPiece z z' m S) + FiniteRankModel.size2 (M := M) (S ⊓ sigmaTensor fun _ => z.step (m + 1 : ℤ)) := by
+theorem rank_inf_step_eq_add (m : ℤ) (S : M.Sub ι) : FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => z.step m) =
+    FiniteRankModel.size2 (gradedPiece z z' m S) + FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => z.step (m + 1 : ℤ)) := by
   rw [FiniteRankModel.dim_eq_endo_add_ker (leadingCoefficientSpace e m), c.gradedPiece_eq_image]
   congr 2
   refine Sub.ext fun x => ?_
@@ -110,9 +110,9 @@ theorem rank_inf_step_eq_add (m : ℤ) (S : M.Sub ι) : FiniteRankModel.size2 (M
   exact ⟨fix, fun i => (fix i).trans (hx i).symm⟩
 
 theorem rank_split_inf_step_eq (m : ℤ) (S : M.Sub ι) :
-    FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ sigmaTensor fun _ => z.step m) = FiniteRankModel.size2 (M := M) (S ⊓ sigmaTensor fun _ => z.step m) := by
+    FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ productSub fun _ => z.step m) = FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => z.step m) := by
   have high : ∀ l : ℤ, R < l →
-      FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ sigmaTensor fun _ => z.step l) = FiniteRankModel.size2 (M := M) (S ⊓ sigmaTensor fun _ => z.step l) :=
+      FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ productSub fun _ => z.step l) = FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => z.step l) :=
     fun l hl => by rw [step_eq_bot_of_radius_lt c.int hl, sigmaTensor_bot, inf_bot_eq, inf_bot_eq]
   rcases le_or_gt m (R + 1) with hm | hm
   · induction m, hm using Int.leInductionDown with

@@ -49,8 +49,8 @@ include r hQ h
 theorem tower_value_eq_hinge {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (ϑ : ℝ) :
     J (Scheme2.pair2 x x' ϑ) = ϑ + ∫ p, max (p.1 - p.2 - ϑ) 0 ∂Filtration2.jointMeasure (F x) (F x') := by
   have snd := Filtration2.integrable_snd (F x) (F x')
-  have hSndAddIntegrable : Integrable (fun p : ℝ × ℝ => p.2 + ϑ) (Filtration2.jointMeasure (F x) (F x')) := snd.add (integrable_const ϑ)
-  have symmetricTowerExcess : Integrable (fun p : ℝ × ℝ => max (p.1 - p.2 - ϑ) 0) (Filtration2.jointMeasure (F x) (F x')) :=
+  have hIntegrableSnd : Integrable (fun p : ℝ × ℝ => p.2 + ϑ) (Filtration2.jointMeasure (F x) (F x')) := snd.add (integrable_const ϑ)
+  have hIntegrableMax : Integrable (fun p : ℝ × ℝ => max (p.1 - p.2 - ϑ) 0) (Filtration2.jointMeasure (F x) (F x')) :=
     PositivePartMoments.integrable_pos_part_sub ((Filtration2.integrable_fst (F x) (F x')).sub snd) ϑ
   have split : ∀ p : ℝ × ℝ, max p.1 (p.2 + ϑ) = (p.2 + ϑ) + max (p.1 - p.2 - ϑ) 0 := fun p => by
     rw [← max_add_add_left]
@@ -59,7 +59,7 @@ theorem tower_value_eq_hinge {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (�
     rw [← r.deg _ (tower_isStandard hx hx' ϑ), integrated_column_dimension_eq_integral, ← two_column_integral_eq_integral_max r.mass]
     simp only [Scheme2.pair2, apply_ite F]
   simp only [deg, split]
-  rw [integral_add hSndAddIntegrable symmetricTowerExcess, integral_add snd (integrable_const ϑ), ← Filtration2.degree_eq_integral_snd, r.degree_eq_zero h hx',
+  rw [integral_add hIntegrableSnd hIntegrableMax, integral_add snd (integrable_const ϑ), ← Filtration2.degree_eq_integral_snd, r.degree_eq_zero h hx',
     integral_const, Filtration2.jointMeasure_univ, FiniteRankModel.lattice_unitDim_eq, r.mass, one_smul, zero_add]
 
 private theorem law_eq_gaussian {x : PartitionPath N} (hx : Q x) :
@@ -107,12 +107,12 @@ theorem scale_eq_smul {x : PartitionPath N} (hx : Q x) {ξ : ℝ≥0} (hξ : ξ 
   obtain ⟨I, hI⟩ := hQ.plus hx
   have pos : (0 : ℝ) < ξ := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hξ)
   have chain := hI.compatible_scales pos one_pos
-  have pairwise_first_rows_independent := hI.dist_scale_scale2 pos one_pos
-  rw [PartitionPath.scale_one] at chain pairwise_first_rows_independent
+  have hChain := hI.dist_scale_scale2 pos one_pos
+  rw [PartitionPath.scale_one] at chain hChain
   refine GaussianLimits.eq_smul_of_norm_dist ?_ ?_
   · rw [(r.state_comparison_of_same_subset hQ h (hQ.scale hx pos)).2, (r.state_comparison_of_same_subset hQ h hx).2, (hQ.plus hx).norm_scale pos]
-  · rw [r.dist_eq_quantileDist hQ h (hQ.scale hx pos) hx chain, pairwise_first_rows_independent, (r.state_comparison_of_same_subset hQ h hx).2]
-theorem tendsto_dim {I : Type*} (l : Filter I) (Q' : PartitionPath N → Prop) (le : ∀ x, Q' x → Q x) (z : Q' PartitionPath.topPath)
+  · rw [r.dist_eq_quantileDist hQ h (hQ.scale hx pos) hx chain, hChain, (r.state_comparison_of_same_subset hQ h hx).2]
+theorem tendsto_dim_of_limit {I : Type*} (l : Filter I) (Q' : PartitionPath N → Prop) (le : ∀ x, Q' x → Q x) (z : Q' PartitionPath.topPath)
     (M' : I → FiniteRankModel.{0} ℚ) (hM' : ∀ i, (M' i).mass2 = 1) (F' : ∀ i, PartitionPath N → (M' i).F)
     (h0 : ∀ i, F' i PartitionPath.topPath = 0)
     (lim : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ), s.IsStandard Q' →
@@ -150,8 +150,8 @@ theorem dim_eq_of_functional_eq {kappa : Type} (x x' : kappa → PartitionPath N
   r.dim_eq_of_functional_eq_aux hQ h x x' hx hx' z.choose_spec.1 (fun c => (z' c).1) e v fun i => some (a i, b i)
 theorem exists_restricted_action : ∃ (M' : FiniteRankModel.{0} ℚ) (F' : PartitionPath N → M'.F), DegreeCompatible Q J M' F' ∧
     ∀ (ι : Type) [Fintype ι], M'.approxClosure (stepSet Q F') ι = Set.univ := by
-  have eval_pairing_cancels := FiniteRankModel.closureInclusion_preserves (M := M) (𝒰 := stepSet Q F)
-  have lift : ∀ x, ∃ y, Q x → FiniteRankModel.mapFiltration (M.closureInclusion (stepSet Q F)) (eval_pairing_cancels Unit) y = F x := fun x => by
+  have hCover := FiniteRankModel.closureInclusion_preserves (M := M) (𝒰 := stepSet Q F)
+  have lift : ∀ x, ∃ y, Q x → FiniteRankModel.mapFiltration (M.closureInclusion (stepSet Q F)) (hCover Unit) y = F x := fun x => by
     by_cases hx : Q x
     · obtain ⟨y, hy⟩ := FiniteRankModel.range_filtrationMap_eq.ge fun a =>
         FiniteRankModel.generated_mem_approxClosure (𝒰 := stepSet Q F) (.gen ⟨x, a, hx, rfl⟩)
@@ -160,16 +160,16 @@ theorem exists_restricted_action : ∃ (M' : FiniteRankModel.{0} ℚ) (F' : Part
   choose F' hF' using lift
   have step : ∀ x a, Q x → (M.closureInclusion (stepSet Q F)).app Unit ((F' x).step a) = (F x).step a := fun x a hx => by
     rw [← hF' x hx, FiniteRankModel.isoTransfer_step]
-  refine ⟨M.gen (stepSet Q F), F', ⟨r.mass, (FiniteRankModel.isometry_isoTransfer _ (eval_pairing_cancels Unit)).injective ?_, fun s hs => ?_⟩,
+  refine ⟨M.gen (stepSet Q F), F', ⟨r.mass, (FiniteRankModel.isometry_isoTransfer _ (hCover Unit)).injective ?_, fun s hs => ?_⟩,
     fun ι _ => ?_⟩
   · rw [hF' _ hQ.zero, r.zero, FiniteRankModel.isoTransfer_zero]
-  · rw [← r.deg s hs, integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral, ← GaussianLimits.integral_stat_map_eq eval_pairing_cancels]
+  · rw [← r.deg s hs, integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral, ← GaussianLimits.integral_stat_map_eq hCover]
     simp only [fun i => hF' _ (hs.1 i)]
   · rw [← FiniteRankModel.approxClosure_preimage_eq_univ]
     congr 1
     ext U
     exact ⟨fun ⟨x, a, hx, e⟩ => ⟨x, a, hx, e ▸ step x a hx⟩,
-      fun ⟨x, a, hx, e⟩ => ⟨x, a, hx, eval_pairing_cancels.app_injective2 (e.trans (step x a hx).symm)⟩⟩
+      fun ⟨x, a, hx, e⟩ => ⟨x, a, hx, hCover.app_injective2 (e.trans (step x a hx).symm)⟩⟩
 theorem exists_lifted_group_action (gen : ∀ (ι : Type) [Fintype ι], M.approxClosure (stepSet Q F) ι = Set.univ) :
     ∃ a : SubmoduleModel.GroupAction2 (finiteRenamingGroup N) M.toSubmoduleModel,
       (∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := M) ((a.hom g).app ι S) = FiniteRankModel.size2 S) ∧

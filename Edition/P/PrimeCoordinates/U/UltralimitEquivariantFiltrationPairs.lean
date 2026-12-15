@@ -27,7 +27,7 @@ theorem exists_ultralimit_group_action {I : Type} {𝒰 : Ultrafilter I} {P : I 
   have hπ : ∀ g, ∀ᶠ i in (𝒰 : Filter I), (π g i : Γ) = g := fun g => (hH g).mono fun i hi => by simp [π, hi]
   have germ : ∀ {σ τ : ∀ i, H i}, (∀ᶠ i in (𝒰 : Filter I), σ i = τ i) →
       ∀ ι [Fintype ι] S, (B.hom σ).app ι S = (B.hom τ).app ι S := fun e ι _ S => by
-    obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective S
+    obtain ⟨S, rfl⟩ := U.quotient_map_surjective S
     rw [hB, hB]
     exact U.class_eq_of_eventually_eq (e.mono fun i hi => by rw [hi])
   refine ⟨⟨⟨fun g => B.hom (π g), fun ι _ S => ?_, fun g g' ι _ S => ?_⟩, fun g => B.size2 (π g)⟩, π, hπ,
@@ -37,27 +37,27 @@ theorem exists_ultralimit_group_action {I : Type} {𝒰 : Ultrafilter I} {P : I 
     filter_upwards [hπ g, hπ g', hπ (g * g')] with i h₁ h₂ h₃
     exact Subtype.ext (by rw [h₃, Pi.mul_apply, Subgroup.coe_mul, h₁, h₂])
 
-structure TowerConstants2 (O : LabeledGradedFamily K (finitaryGL p)) (Q : VectorFiltrationSystem O.a) where
+structure TowerConstants2 (O : AdmissibleData K (finitaryGL p)) (Q : VectorFiltrationSystem O.a) where
   N : ℕ → FiniteRankModel.{0} K
   c : ∀ n, FiniteRankModel.DimensionPreservingMap O.M (N n)
   V' : ∀ n, (N n).F
   segmentPoint : ∀ n, FiniteRankModel.AsymptoticCompatibility (c n) (UpperStack Q (A p n)) (V' n)
-  Ω : LabeledGradedFamily K (finitaryGL p)
+  Ω : AdmissibleData K (finitaryGL p)
   U : FiniteRankModel.UltraLimit (hyperfilter ℕ) N Ω.M
   hEquivariant : ∀ g ι [Fintype ι] (S : O.M.Sub ι),
     (U.pushforward2 c).inducedMap ι ((O.a.hom g).app ι S) = (Ω.a.hom g).app ι ((U.pushforward2 c).inducedMap ι S)
   dim_le2 : ∀ g (x : ℕ → O.M.F), (Filtration2.uniformlyApproximableAlong (hyperfilter ℕ) fun n => (c n).toFiltration3 (x n) ⊞₂ V' n) →
     Ω.a.toFiltration3 g (U.ultralimitFiltration fun n => (c n).toFiltration3 (x n) ⊞₂ V' n) = U.ultralimitFiltration fun n => (c n).toFiltration3 (O.a.toFiltration3 g (x n)) ⊞₂ V' n
 
-variable {O : LabeledGradedFamily K (finitaryGL p)} {Q : VectorFiltrationSystem O.a}
-private theorem eventually_low_gap_top {s : ℕ → Prop} (h : ∀ᶠ n in atTop, s n) : ∀ᶠ n in (hyperfilter ℕ : Filter ℕ), s n :=
+variable {O : AdmissibleData K (finitaryGL p)} {Q : VectorFiltrationSystem O.a}
+private theorem eventually_hyperfilter_of_atTop {s : ℕ → Prop} (h : ∀ᶠ n in atTop, s n) : ∀ᶠ n in (hyperfilter ℕ : Filter ℕ), s n :=
   Nat.hyperfilter_le_atTop h
 
-theorem exists_stage_representative_of_log (hQ : Q.IsSupportPoint) : Nonempty (TowerConstants2 O Q) := by
+theorem exists_stage_representative_of_log (hQ : Q.AvoidsZeroDirection) : Nonempty (TowerConstants2 O Q) := by
   choose O' c V' segmentPoint fix using fun n => exists_fixed_asymptotic_ext (O.upper_companion (diagonal_equalizer_stable (A p n)).subtype) (UpperStack Q (A p n))
     fun g => (upperStack_equivariant hQ g.1 _).trans (congrArg _ (map_eq_of_stabilizer g.2))
   obtain ⟨Ω, ⟨U⟩⟩ := FiniteRankModel.exists_ultraproduct_of_bdd (hyperfilter ℕ) (fun n => (O' n).M) 1 fun n => (O' n).one.le
-  obtain ⟨B, π, hπ, hB⟩ := exists_ultralimit_group_action U _ (fun g => eventually_low_gap_top (eventually_stabilizes_initial_coord g)) fun n => (O' n).a
+  obtain ⟨B, π, hπ, hB⟩ := exists_ultralimit_group_action U _ (fun g => eventually_hyperfilter_of_atTop (eventually_stabilizes_initial_coord g)) fun n => (O' n).a
   have hEquivariant : ∀ g, ∀ᶠ n in (hyperfilter ℕ : Filter ℕ), ∀ (ι : Type) [Fintype ι] (S : O.M.Sub ι),
       ((O' n).a.hom (π g n)).app ι ((c n).inducedMap ι S) = (c n).inducedMap ι ((O.a.hom g).app ι S) :=
     fun g => (hπ g).mono fun n hn ι _ S =>
@@ -85,19 +85,19 @@ def H (φ : CoordDual p) : T.Ω.M.F := T.U.ultralimitFiltration (T.low φ)
 theorem toFiltration_eq_ultralimit (x : O.M.F) : T.d.toFiltration3 x = T.U.ultralimitFiltration fun n => (T.c n).toFiltration3 x := T.U.induced_eq_graded_filtration T.c x
 private theorem gram_ultralimit_eq_zero {x y : ∀ n, (T.N n).F} (hx : Filtration2.uniformlyApproximableAlong (hyperfilter ℕ) x) (hy : Filtration2.uniformlyApproximableAlong (hyperfilter ℕ) y)
     (h : ∀ᶠ n in atTop, pairing2 (x n) (y n) = 0) : pairing2 (T.U.ultralimitFiltration x) (T.U.ultralimitFiltration y) = 0 :=
-  tendsto_nhds_unique ((T.U.latticeUltraproduct Unit).tendsto_scaled_inner hx hy) (tendsto_const_nhds.congr' (eventually_low_gap_top (h.mono fun _ => .symm)))
+  tendsto_nhds_unique ((T.U.latticeUltraproduct Unit).tendsto_scaled_inner hx hy) (tendsto_const_nhds.congr' (eventually_hyperfilter_of_atTop (h.mono fun _ => .symm)))
 
-variable (hQ : Q.IsSupportPoint) {u v : CoordSpace p} {φ ψ : CoordDual p}
+variable (hQ : Q.AvoidsZeroDirection) {u v : CoordSpace p} {φ ψ : CoordDual p}
 include hQ
 theorem eventually_opposite_low (h : φ u ≠ 0) : ∀ᶠ n in atTop, Filtration2.IsOpposite ((T.c n).toFiltration3 (Q.F u)) (T.low φ n) :=
   (eventually_mem_initial_coord u).mono fun n hn => Top.eventually_opposite_low hQ (T.segmentPoint n) hn h
 theorem uniformlyApproximable_low (h : φ ≠ 0) : Filtration2.uniformlyApproximableAlong (hyperfilter ℕ) (T.low φ) := by
   obtain ⟨u, hu⟩ := DFunLike.ne_iff.1 h
-  exact .of_eventually_const_measure (eventually_low_gap_top ((T.eventually_opposite_low hQ hu).mono fun n hn => by rw [hn.extendedGroupLaw, law_toFiltration]))
+  exact .of_eventually_const_measure (eventually_hyperfilter_of_atTop ((T.eventually_opposite_low hQ hu).mono fun n hn => by rw [hn.extendedGroupLaw, law_toFiltration]))
 theorem of_equiv2 (h : φ u ≠ 0) : Filtration2.IsOpposite (T.d.toFiltration3 (Q.F u)) (T.H φ) := by
   have uniformly_approximable_translates := T.uniformlyApproximable_low hQ (φ := φ) fun e => h (by rw [e, LinearMap.zero_apply])
   rw [Filtration2.IsOpposite, toFiltration_eq_ultralimit, H, ← ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c _) uniformly_approximable_translates).2,
-    (T.U.latticeUltraproduct Unit).ultraproduct_congr (y := fun _ => Filtration2.const 0) (eventually_low_gap_top (T.eventually_opposite_low hQ h)),
+    (T.U.latticeUltraproduct Unit).ultraproduct_congr (y := fun _ => Filtration2.const 0) (eventually_hyperfilter_of_atTop (T.eventually_opposite_low hQ h)),
     ((T.U.latticeUltraproduct Unit).ultraproduct_const 0).2, Filtration2.zero_eq_mk2]
 theorem gram_vector_vector_and_dual_zero (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ v ≠ 0) :
     pairing2 (T.d.toFiltration3 (Q.F u)) (T.d.toFiltration3 (Q.F v)) = 0 ∧ pairing2 (T.d.toFiltration3 (Q.F u)) (T.H ψ) = 0 := by
@@ -112,11 +112,11 @@ theorem dual_gram_zero_and_box_eq (hφ : φ u ≠ 0) (h₀ : ψ u = 0) (h₁ : �
   have level := ((eventually_mem_initial_coord u).and (eventually_mem_initial_coord v)).mono fun n hn =>
     Top.dual_gram_zero_and_box_eq hQ (T.segmentPoint n) hn.1 hn.2 hφ h₀ h₁
   have uniformly_approximable_translates := T.uniformlyApproximable_low hQ (φ := φ) fun e => hφ (by rw [e, LinearMap.zero_apply])
-  have hApprox7 := T.uniformlyApproximable_low hQ (φ := ψ) fun e => h₁ (by rw [e, LinearMap.zero_apply])
-  exact ⟨T.gram_ultralimit_eq_zero uniformly_approximable_translates hApprox7 (level.mono fun _ => And.left), ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus uniformly_approximable_translates hApprox7).2.symm.trans
-    ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_low_gap_top (level.mono fun _ => And.right)))⟩
+  have hPsiAux := T.uniformlyApproximable_low hQ (φ := ψ) fun e => h₁ (by rw [e, LinearMap.zero_apply])
+  exact ⟨T.gram_ultralimit_eq_zero uniformly_approximable_translates hPsiAux (level.mono fun _ => And.left), ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus uniformly_approximable_translates hPsiAux).2.symm.trans
+    ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_hyperfilter_of_atTop (level.mono fun _ => And.right)))⟩
 theorem dual_filtration_equivariant (g : finitaryGL p) (h : φ ≠ 0) : T.Ω.a.toFiltration3 g (T.H φ) = T.H (dualAction g φ) := by
-  refine (T.dim_le2 g _ (T.uniformlyApproximable_low hQ h)).trans ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_low_gap_top ?_))
+  refine (T.dim_le2 g _ (T.uniformlyApproximable_low hQ h)).trans ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_hyperfilter_of_atTop ?_))
   filter_upwards [eventually_stabilizes_initial_coord g] with n hn
   rw [upperStack_equivariant hQ, map_inf_ker_of_stabilizer hn, low]
 theorem map_box_of_separated_vectors (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ v ≠ 0) :
@@ -158,13 +158,13 @@ theorem eval_pairing_cancels {n n' : O.M.F} (ho : Filtration2.IsOpposite n n') (
     (tendsto_const_nhds.congr fun m => (((level i m).1.compatible_iff_inner_add_eq_zero _).1 (level i m).2).symm)
 end TowerConstants2
 
-theorem exists_extension_of_support_point (O : LabeledGradedFamily K (finitaryGL p)) (Q : VectorFiltrationSystem O.a) (hQ : Q.IsSupportPoint) :
-    ∃ (O' : LabeledGradedFamily K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (P : EquivariantFiltrationPair O'.a), (∀ v ≠ 0, P.F v = d.toFiltration3 (Q.F v)) ∧
+theorem exists_extension_of_support_point (O : AdmissibleData K (finitaryGL p)) (Q : VectorFiltrationSystem O.a) (hQ : Q.AvoidsZeroDirection) :
+    ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (P : EquivariantFiltrationPair O'.a), (∀ v ≠ 0, P.F v = d.toFiltration3 (Q.F v)) ∧
       ∀ G : EquivariantFiltrationPair O.a, Q.HasDefectBound G → ∃ G' : EquivariantFiltrationPair O'.a, d.AffineCompatible G G' ∧ EquivariantFiltrationPair.Compatible3 G' P := by
   obtain ⟨T⟩ := exists_stage_representative_of_log hQ
   refine ⟨T.Ω, T.d, (T.filtrationPairAxioms hQ).final_consequence, fun _ _ => rfl, fun G hG => ?_⟩
-  obtain ⟨of_equiv2, admissibleMultiplicityFamilies⟩ := T.eval_pairing_cancels hQ G.of_equiv2 (defect_bound_on_basis hG)
+  obtain ⟨of_equiv2, hEquiv⟩ := T.eval_pairing_cancels hQ G.of_equiv2 (defect_bound_on_basis hG)
   have hDimPreserve := fun i => (map_cancellation_and_gram T.d.toDimensionPreservingMap of_equiv2 (defect_bound_on_basis hG i)).1
-  exact ⟨G.map T.d of_equiv2, EquivariantFiltrationPair.affine_compatible_map T.d of_equiv2, EquivariantFiltrationPair.Compatible3.symm ⟨hDimPreserve 0, admissibleMultiplicityFamilies 0, hDimPreserve 1, admissibleMultiplicityFamilies 1⟩⟩
+  exact ⟨G.map T.d of_equiv2, EquivariantFiltrationPair.affine_compatible_map T.d of_equiv2, EquivariantFiltrationPair.Compatible3.symm ⟨hDimPreserve 0, hEquiv 0, hDimPreserve 1, hEquiv 1⟩⟩
 
 end AuxiliaryTheory.PrimeCoordinates.Top

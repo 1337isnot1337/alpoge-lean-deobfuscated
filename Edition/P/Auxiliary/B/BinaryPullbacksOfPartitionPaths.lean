@@ -45,7 +45,7 @@ theorem agree_on_extend_iff {ω : Config N} {b : (n : I) → Fin (SizedIndex.siz
     agreeOn I ω (extend2 I b) ↔ (fun n : I => ω n) = b := by
   rw [agreeOn, Setoid.ker_def, restrict_extend2]
 
-theorem agree_on_extend_restrict (I : Finset N) (ω : Config N) : agreeOn I ω (extend2 I fun n => ω n) :=
+theorem agree_on_extend (I : Finset N) (ω : Config N) : agreeOn I ω (extend2 I fun n => ω n) :=
   agree_on_extend_iff.2 rfl
 
 omit [DecidableEq N] in
@@ -71,15 +71,15 @@ theorem entropy_gap_comap_small_of_mismatch (I : Finset N) {ε : ℝ} (hε : 0 <
   obtain ⟨δ, hδ, h⟩ := conditional_entropy_small_of_mismatch (Fintype.card ((n : I) → Fin (SizedIndex.size (n : N))))
     (show 0 < (ε / 2) ^ 2 by positivity)
   refine ⟨δ, hδ, fun J A A' Y hY hp => ?_⟩
-  have cellsFromWires : ∀ A A' : Config N' → Config N, finiteProb J (fun ω => ¬ agreeOn I (A ω) (A' ω)) ≤ δ →
+  have hTransfer : ∀ A A' : Config N' → Config N, finiteProb J (fun ω => ¬ agreeOn I (A ω) (A' ω)) ≤ δ →
       √(partitionEntropy J (Setoid.comap A Y ⊓ Setoid.comap A' Y) - partitionEntropy J (Setoid.comap A' Y)) ≤ ε / 2 := by
     intro A A' hp
     rw [Real.sqrt_le_iff, entropy_comap_inf_sub_eq_conditional]
     refine ⟨by positivity, h _ _ (Finset.univ.image fun b => Quotient.mk Y (extend2 I b)) Finset.card_image_le
-      (fun a => Finset.mem_image.2 ⟨_, Finset.mem_univ _, (Quotient.sound (hY (agree_on_extend_restrict I _))).symm⟩)
+      (fun a => Finset.mem_image.2 ⟨_, Finset.mem_univ _, (Quotient.sound (hY (agree_on_extend I _))).symm⟩)
       ((prob_mono fun a ne e => ne (Quotient.sound (hY e))).trans hp)⟩
-  have h₁ := cellsFromWires A A' hp
-  have h₂ := cellsFromWires A' A ((prob_mono fun a ne e => ne ((agreeOn I).symm e)).trans hp)
+  have h₁ := hTransfer A A' hp
+  have h₂ := hTransfer A' A ((prob_mono fun a ne e => ne ((agreeOn I).symm e)).trans hp)
   rw [inf_comm] at h₂
   rw [importedHeightGapProof]
   linarith
@@ -129,7 +129,7 @@ theorem quantile_inner_eq_integral_sup (hx : x.ImportedChain) (h : x.Adapted2 I)
   rw [← off L hL, off _ fun t ht => entropy_antitone I (h.pos t ht), quantileInner,
     intervalIntegral.integral_of_le (entropy_nonneg2 _ _)]
   exact setIntegral_congr_fun measurableSet_Ioc fun r hr => by
-    simp only [clamped_floor_eq_of_no_mismatch hx h hr.1, clamped_floor_eq_of_no_mismatch hx' h' hr.1]
+    simp only [eq_sSup_of_adapted hx h hr.1, eq_sSup_of_adapted hx' h' hr.1]
 
 theorem entropy_superlevel_sup_antitone (h : x.Adapted2 I) : AntitoneOn (fun r => sSup (four_point_height_bound I x r)) (Set.Ioi 0) :=
   fun r hr _ _ le => Real.sSup_le
@@ -155,7 +155,7 @@ end ImportedGeneralCase
 
 variable {I : Finset CoordSlot} {x x' : PartitionPath CoordSlot}
 
-theorem pull_eq_reindexed_stack (k : ℕ) (x : PartitionPath CoordSlot) : x.pull k = pullbackPath (CoordSlot.approx k) x := rfl
+theorem pull_eq_approx (k : ℕ) (x : PartitionPath CoordSlot) : x.pull k = pullbackPath (CoordSlot.approx k) x := rfl
 
 theorem pull_chain_and_adapted (k : ℕ) (h : x.Adapted2 I) : (x.pull k).ImportedChain ∧ (x.pull k).Adapted2 (CoordSlot.bitIndices k I) :=
   pullback_chain_and_adapted h (agreeOn_le_comap_approx subset_rfl)
@@ -175,10 +175,10 @@ theorem tendsto_renamed_approx_config_prob {g : Equiv.Perm (Config CoordSlot)} (
 theorem tendsto_entropy_comap_approx {Y : CoordIndex CoordSlot} (hY : Y.On2 I) :
     Tendsto (fun k => partitionEntropy (CoordSlot.bitIndices k I) (Setoid.comap (CoordSlot.approx k) Y)) atTop (𝓝 (partitionEntropy I Y)) := by
   rw [entropy_eq_quotient_entropy I Y]
-  refine (tendsto_entropy_of_rare_nonzero _ (tendsto_approx_config_prob I) fun b => Quotient.mk Y (extend2 I b)).congr fun k => ?_
+  refine (tendsto_entropy_comp_of_uniform _ (tendsto_approx_config_prob I) fun b => Quotient.mk Y (extend2 I b)).congr fun k => ?_
   rw [entropy_comap_eq_quotient_entropy]
   congr 1
-  exact funext fun a => (Quotient.sound (hY (agree_on_extend_restrict I _))).symm
+  exact funext fun a => (Quotient.sound (hY (agree_on_extend I _))).symm
 
 theorem eventually_pull_superlevel_eq (h : x.Adapted2 I) {r : ℝ} (hr : r ∉ partitionEntropy I '' Set.range x) :
     ∀ᶠ k in atTop, four_point_height_bound (CoordSlot.bitIndices k I) (x.pull k) r = four_point_height_bound I x r := by
@@ -189,13 +189,13 @@ theorem eventually_pull_superlevel_eq (h : x.Adapted2 I) {r : ℝ} (hr : r ∉ p
       · exact ((tendsto_entropy_comap_approx on).eventually_const_lt lt).mono fun k hk _ => iff_of_true hk.le lt.le
       · exact ((tendsto_entropy_comap_approx on).eventually_lt_const gt).mono fun k hk _ =>
           iff_of_false hk.not_ge gt.not_ge
-    · exact .of_forall fun k hGenerated => absurd hGenerated on
+    · exact .of_forall fun k hKMem => absurd hKMem on
   refine ((eventually_all_finite h.finite).2 this).mono fun k hk => Set.ext fun t => ?_
   refine and_congr_right fun ht => ?_
-  rw [pull_eq_reindexed_stack, pullbackPath, cut_out_in_weight_of_pos _ ht]
+  rw [pull_eq_approx, pullbackPath, cut_out_in_weight_of_pos _ ht]
   exact hk _ ⟨t, rfl⟩ (h.pos t ht)
 
-theorem exists_typeClass_lower_bound (h : x.Adapted2 I) (h' : x'.Adapted2 I) : ∃ T, 0 < T ∧ x T = ⊤ ∧ x' T = ⊤ := by
+theorem exists_top (h : x.Adapted2 I) (h' : x'.Adapted2 I) : ∃ T, 0 < T ∧ x T = ⊤ ∧ x' T = ⊤ := by
   obtain ⟨t, ht⟩ := h.high
   obtain ⟨t', ht'⟩ := h'.high
   refine ⟨max 1 (max t t'), lt_max_of_lt_left one_pos, top_le_iff.1 (ht.ge.trans (h.mono ?_)),
@@ -204,19 +204,19 @@ theorem exists_typeClass_lower_bound (h : x.Adapted2 I) (h' : x'.Adapted2 I) : �
 theorem tendsto_quantileInner_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : x.Adapted2 I) (h' : x'.Adapted2 I) :
     Tendsto (fun k => quantileInner (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k)) atTop (𝓝 (quantileInner I x x')) := by
   set L := Real.log (Fintype.card ((n : I) → Fin (SizedIndex.size (n : CoordSlot))))
-  obtain ⟨T, hT, top, top'⟩ := exists_typeClass_lower_bound h h'
+  obtain ⟨T, hT, top, top'⟩ := exists_top h h'
   have bound : ∀ {y : PartitionPath CoordSlot}, y.Adapted2 I → y T = ⊤ → ∀ k r, 0 < r →
       |sSup (four_point_height_bound (CoordSlot.bitIndices k I) (y.pull k) r)| ≤ T := fun hy e k r hr => by
     rw [abs_of_nonneg (entropy_superlevel_sup_nonneg r)]
-    exact entropy_superlevel_sup_le_top_time (pull_chain_and_adapted k hy).2.mono hT.le (by rw [pull_eq_reindexed_stack, pullbackPath, cut_out_in_weight_of_pos _ hT, e]; rfl) hr
-  have measurable_coe_real : ∀ {y : PartitionPath CoordSlot}, y.Adapted2 I → ∀ k, AEStronglyMeasurable
+    exact entropy_superlevel_sup_le_top_time (pull_chain_and_adapted k hy).2.mono hT.le (by rw [pull_eq_approx, pullbackPath, cut_out_in_weight_of_pos _ hT, e]; rfl) hr
+  have hMeasurable : ∀ {y : PartitionPath CoordSlot}, y.Adapted2 I → ∀ k, AEStronglyMeasurable
       (fun r => sSup (four_point_height_bound (CoordSlot.bitIndices k I) (y.pull k) r)) (volume.restrict (Set.Ioc 0 L)) := fun hy k =>
     (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc
       ((entropy_superlevel_sup_antitone (pull_chain_and_adapted k hy).2).mono Set.Ioc_subset_Ioi_self)).aestronglyMeasurable
   rw [quantile_inner_eq_integral_sup (L := L) hx h hx' h' fun t ht => entropy_comap_le_log_card I id (h.pos t ht)]
   simp only [fun k => quantile_inner_eq_integral_sup (L := L) (pull_chain_and_adapted k h).1 (pull_chain_and_adapted k h).2 (pull_chain_and_adapted k h').1
-    (pull_chain_and_adapted k h').2 fun t ht => by rw [pull_eq_reindexed_stack, pullbackPath, cut_out_in_weight_of_pos _ ht]; exact entropy_comap_le_log_card _ _ (h.pos t ht)]
-  refine tendsto_integral_of_dominated_convergence (fun _ => T * T) (fun k => (measurable_coe_real h k).mul (measurable_coe_real h' k))
+    (pull_chain_and_adapted k h').2 fun t ht => by rw [pull_eq_approx, pullbackPath, cut_out_in_weight_of_pos _ ht]; exact entropy_comap_le_log_card _ _ (h.pos t ht)]
+  refine tendsto_integral_of_dominated_convergence (fun _ => T * T) (fun k => (hMeasurable h k).mul (hMeasurable h' k))
     (integrableOn_const (by simp)) (fun k => ?_) ?_
   · refine (ae_restrict_iff' measurableSet_Ioc).2 (.of_forall fun r hr => ?_)
     rw [Real.norm_eq_abs, abs_mul]

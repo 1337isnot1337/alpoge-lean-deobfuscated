@@ -104,7 +104,7 @@ lemma weight_test_cost_bound {a : (ι → F) → J → F} (ha : ∀ j, DependsOn
   rcases lt_or_ge σ (2 ^ (2 * T + 1)) with h | h
   · exact weight_test_cost_of_threshold_lt ha h hIndexJ
   refine translated_mono_congr (local_rules.loc representable_one) le_rfl fun x => ?_
-  rw [prod_const_one, boolIndicator_of_true]
+  rw [prod_const_one, bool_indicator_of_true]
   calc _ ≤ #univ * 2 ^ T := sum_le_card_nsmul _ _ _ fun g _ => (weaken_factorial_parameter _).trans hIndexJ
     _ ≤ 2 ^ (2 * T + 1) := by simp [← pow_add]; exact Nat.pow_le_pow_right two_pos (by omega)
     _ ≤ σ := h

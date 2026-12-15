@@ -31,7 +31,7 @@ theorem inf_transitionWeights_of_supported {γ : ℝ → ℝ≥0} (hγ : ∀ μ 
   rw [Pi.inf_apply, Pi.inf_apply, transitionWeights_apply_of_supported hγ, transitionWeights_apply_of_supported fun μ hμ => by simp [hγ μ hμ]]
   by_cases h : μ ∈ joinShiftedUnit η l <;> split_ifs <;> simp [windowIndicator, h, le]
 omit [Fact p.Prime] in
-theorem integrable_admissible_weight {m : Measure ℝ} [IsFiniteMeasure m] (hm : m (Set.Ico 1 (p : ℝ))ᶜ = 0) {γ : ℝ → ℝ≥0}
+theorem integrable_of_admissible_weight {m : Measure ℝ} [IsFiniteMeasure m] (hm : m (Set.Ico 1 (p : ℝ))ᶜ = 0) {γ : ℝ → ℝ≥0}
     (hγ : isAdmissibleWeight p γ) : Integrable (fun μ => (γ μ : ℝ)) m := by
   obtain ⟨C, hC⟩ := hγ.2
   refine Integrable.of_bound hγ.1.coe_nnreal_real.aestronglyMeasurable C ?_
@@ -59,7 +59,7 @@ include h hG hx
 theorem dist_sq_lifts_eq_integral (hx' : O.Lift ϱ β' x') {L} (hL : Uniform2 L) :
     dist (x L) (x' L) ^ 2 = ∫ μ, ((β μ : ℝ) - β' μ) ^ 2 ∂logMeasure p := by
   have int : ∀ {γ γ' : ℝ → ℝ≥0}, isAdmissibleWeight p γ → isAdmissibleWeight p γ' → Integrable (fun μ => (γ μ * γ' μ : ℝ)) (logMeasure p) :=
-    fun hγ hγ' => O.extendedGroupLaw h hG ▸ integrable_admissible_weight O.Z.measure_compl_support_eq_zero (hγ.mul hγ')
+    fun hγ hγ' => O.extendedGroupLaw h hG ▸ integrable_of_admissible_weight O.Z.measure_compl_support_eq_zero (hγ.mul hγ')
   have sq : ∀ μ, ((β μ : ℝ) - β' μ) ^ 2 = (β μ * β μ + β' μ * β' μ) - 2 * (β μ * β' μ) := fun μ => by ring
   simp only [sq]
   rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, hx.inner_eq_integral_mul h hG hx hL, hx'.inner_eq_integral_mul h hG hx' hL, hx.inner_eq_integral_mul h hG hx' hL,
@@ -122,6 +122,6 @@ theorem lift_inf_const_of_supported (hc : c ≠ 0) (le : c ≤ ϱ) (hβ : ∀ μ
     rw [← eqv g _ hL, ← hObjectSpec.symmetric2.eqv g _ hL, inner_smul_smul2]
     refine (map_preserves_cone_geometry h hG O.T hQMemCone (subset_closure ⟨_, hObjectSpec.single_coordinate_condition h hG 1 0⟩)).2.2.symm.trans ?_
     rw [← GrowthActionCompatibility.inducedMap, inducedMap, inner_comm]
-    exact (inner_smul_box_self (O.G' (basisVector 0)) _ c).trans (by rw [hGramZero, norm_sq_basis_growth_eq_variance h hG, add_zero])
+    exact (gram_smul_self_box_add (O.G' (basisVector 0)) _ c).trans (by rw [hGramZero, norm_sq_basis_growth_eq_variance h hG, add_zero])
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedDigitApproximation

@@ -40,7 +40,7 @@ private theorem tensor_pow_cost_subadditive (h0 : S ≠ 0) : Subadditive fun n =
   linarith [((hm.tensor2 hGNonneg hn).of_intRestricts hGNonneg (tensorPow_add S m n).1).infVal_le hGNonneg (tensorPow_ne_zero h0 _)]
 
 private theorem tendsto_normalized_tensor_pow_cost (h0 : S ≠ 0) :
-    Tendsto (fun n : ℕ => padicDecompositionCost F ℓ G (scale2 n S) y / n) atTop (𝓝 (valClosure F ℓ G S y)) := by
+    Tendsto (fun n : ℕ => padicDecompositionCost F ℓ G (scale2 n S) y / n) atTop (𝓝 (asymptoticValuation F ℓ G S y)) := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   have hb : BddBelow (Set.range fun n : ℕ => padicDecompositionCost F ℓ G (scale2 n S) y / n) := by
     refine ⟨min 0 (-(padicValRat ℓ (S x) : ℝ)), ?_⟩
@@ -49,20 +49,20 @@ private theorem tendsto_normalized_tensor_pow_cost (h0 : S ≠ 0) :
     · simp
     · exact (min_le_right _ _).trans (neg_padic_val_le_normalized_cost hGNonneg hx hn)
   convert (tensor_pow_cost_subadditive hGNonneg h0).tendsto_lim hb
-  rw [valClosure, Subadditive.lim]
+  rw [asymptoticValuation, Subadditive.lim]
   congr 1
   ext r
   exact ⟨fun ⟨n, hn, hr⟩ => ⟨n, hn, hr.symm⟩, fun ⟨n, hn, hr⟩ => ⟨n, hn, hr.symm⟩⟩
 
-theorem eventually_tensor_pow_decomposition (h0 : S ≠ 0) (h : valClosure F ℓ G S y < a) :
+theorem eventually_tensor_pow_decomposition (h0 : S ≠ 0) (h : asymptoticValuation F ℓ G S y < a) :
     ∀ᶠ n : ℕ in atTop, PadicDecompBound F ℓ G y (scale2 n S) (n * a) := by
   filter_upwards [(tendsto_normalized_tensor_pow_cost hGNonneg h0).eventually_lt_const h, eventually_gt_atTop 0] with n hn hnNonneg
   exact of_infVal_lt hGNonneg (tensorPow_ne_zero h0 n) ((div_lt_iff₀' (by exact_mod_cast hnNonneg)).1 hn)
 
-theorem exists_tensor_pow_decomposition (h0 : S ≠ 0) (h : valClosure F ℓ G S y < a) : ∃ n : ℕ, 0 < n ∧ PadicDecompBound F ℓ G y (scale2 n S) (n * a) :=
+theorem exists_tensor_pow_decomposition (h0 : S ≠ 0) (h : asymptoticValuation F ℓ G S y < a) : ∃ n : ℕ, 0 < n ∧ PadicDecompBound F ℓ G y (scale2 n S) (n * a) :=
   ((eventually_gt_atTop 0).and (eventually_tensor_pow_decomposition hGNonneg h0 h)).exists
 
-theorem PadicDecompBound.mul_asymptotic_cost_le {n : ℕ} (h : PadicDecompBound F ℓ G y (scale2 n S) r) (h0 : S ≠ 0) : n * valClosure F ℓ G S y ≤ r := by
+theorem PadicDecompBound.mul_asymptotic_cost_le {n : ℕ} (h : PadicDecompBound F ℓ G y (scale2 n S) r) (h0 : S ≠ 0) : n * asymptoticValuation F ℓ G S y ≤ r := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   rcases n.eq_zero_or_pos with rfl | hn
   · simpa [scale2] using h.neg_padicValRat_le hGNonneg (x := fun _ => Fin.elim0) (by simp [scale2])
@@ -73,10 +73,10 @@ theorem PadicDecompBound.mul_asymptotic_cost_le {n : ℕ} (h : PadicDecompBound 
   · exact div_le_div_of_nonneg_right (h.infVal_le hGNonneg (tensorPow_ne_zero h0 n)) n.cast_nonneg
 
 theorem PadicDecompBound.asymptotic_cost_le {n : ℕ} (h : PadicDecompBound F ℓ G y (scale2 n S) (n * a)) (h0 : S ≠ 0) (hn : 0 < n) :
-    valClosure F ℓ G S y ≤ a :=
+    asymptoticValuation F ℓ G S y ≤ a :=
   le_of_mul_le_mul_left (h.mul_asymptotic_cost_le hGNonneg h0) (by exact_mod_cast hn)
 
-private theorem exists_uniform_grid_bounds (h : ∀ᶠ n : ℕ in atTop, PadicDecompBound F ℓ G y (scale2 n S) (n * a)) :
+private theorem exists_uniform_additive_bound (h : ∀ᶠ n : ℕ in atTop, PadicDecompBound F ℓ G y (scale2 n S) (n * a)) :
     ∃ K : ℝ, ∀ n : ℕ, PadicDecompBound F ℓ G y (scale2 n S) (n * a + K) := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 h
   choose r hr using fun n : ℕ => PadicDecompBound.exists_bound (F := F) (ℓ := ℓ) (G := G) (y := y) (scale2 n S)
@@ -100,19 +100,19 @@ private theorem big_tensor_decomposition_of_pow {ι : Type} [Fintype ι] [Decida
   rw [scale2, ← (e i).symm.prod_comp]
   exact prod_congr rfl fun j _ => by rw [((e i).symm j).2]
 
-theorem asymptotic_cost_sum_le {ι : Type} [Fintype ι] (T : ι → (∀ v, X v) → ℚ) (h : ∀ i, T i ≠ 0 → valClosure F ℓ G (T i) y ≤ s)
-    (h0 : ∑ i, T i ≠ 0) : valClosure F ℓ G (∑ i, T i) y ≤ s + G * Real.log (Fintype.card ι) := by
+theorem asymptotic_cost_sum_le {ι : Type} [Fintype ι] (T : ι → (∀ v, X v) → ℚ) (h : ∀ i, T i ≠ 0 → asymptoticValuation F ℓ G (T i) y ≤ s)
+    (h0 : ∑ i, T i ≠ 0) : asymptoticValuation F ℓ G (∑ i, T i) y ≤ s + G * Real.log (Fintype.card ι) := by
   classical
   obtain ⟨i₀, -, -⟩ := exists_ne_zero_of_sum_ne_zero h0
   have hc : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos_iff.2 ⟨i₀⟩
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  have hRealization (i : ι) : ∀ᶠ n : ℕ in atTop, PadicDecompBound F ℓ G y (scale2 n (T i)) (n * (s + ε)) := by
+  have hEventuallyTensor (i : ι) : ∀ᶠ n : ℕ in atTop, PadicDecompBound F ℓ G y (scale2 n (T i)) (n * (s + ε)) := by
     by_cases hi : T i = 0
     · filter_upwards [eventually_gt_atTop 0] with n hn
       rw [show scale2 n (T i) = 0 from funext fun _ => by simp [scale2, hi, hn.ne']]
       exact PadicDecompBound.topPath _
     · exact eventually_tensor_pow_decomposition hGNonneg hi ((h i hi).trans_lt (lt_add_of_pos_right _ hε))
-  choose K hK using fun i => exists_uniform_grid_bounds hGNonneg (hRealization i)
+  choose K hK using fun i => exists_uniform_additive_bound hGNonneg (hEventuallyTensor i)
   refine TensorDegeneration.le_of_linear_const_bound (c := ∑ i, K i) fun n => PadicDecompBound.mul_asymptotic_cost_le hGNonneg ?_ h0
   rw [show scale2 n (∑ i, T i) = ∑ u : Fin n → ι, bigTensor fun k => T (u k) from
     funext fun z => by simp only [scale2, bigTensor, Finset.sum_apply, Fintype.prod_sum]]

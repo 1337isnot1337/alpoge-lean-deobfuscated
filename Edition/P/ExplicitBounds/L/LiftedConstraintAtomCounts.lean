@@ -27,7 +27,7 @@ private theorem atomCount_compose_le {α β : Type} (g : α → LatticeExpressio
     simp only [LatticeExpression.compose_sum, atomCount, Nat.mul_add]
     exact Nat.add_le_add ih ih'
 
-private theorem atomCount_joinExpressions {α : Type} (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) :
+private theorem atom_count_join_expressions {α : Type} (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) :
     atomCount (LatticeExpression.joinExpressions x₀ l) = atomCount x₀ + (l.map atomCount).sum := by
   induction l with
   | nil => simp [LatticeExpression.joinExpressions]
@@ -75,7 +75,7 @@ private theorem atomCount_M_le :
 
 private theorem atomCount_wittCoordinatePolynomial : atomCount (G.InfiniteDepthScaling.CoordPolynomial dep s : LatticeExpression (G.StageDatum dep V)) =
     atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + 1 + Fintype.card (G.SignedDigitExpansion dep) := by
-  have h := atomCount_joinExpressions (LatticeExpression.atom (G.InfiniteDepthScaling.cut2 dep s 1 1 : G.StageDatum dep V))
+  have h := atom_count_join_expressions (LatticeExpression.atom (G.InfiniteDepthScaling.cut2 dep s 1 1 : G.StageDatum dep V))
     ((Finset.univ : Finset (G.SignedDigitExpansion dep)).toList.map
       fun β => LatticeExpression.atom (G.InfiniteDepthScaling.volume3 dep β (s.A + s.ε * s.N)))
   rw [sum_atomCount_map_atom, Finset.length_toList, Finset.card_univ] at h
@@ -122,7 +122,7 @@ theorem rule_K_atomCount_and_piece_bounds : ruleShapeStatement := by
   have hK := (hT.rule r hr).2.1
   unfold ArithmeticCore.Rule2.K at hK ⊢
   rw [LatticeExpression.everyAtom_supList] at hK
-  refine ⟨by rw [atomCount_joinExpressions, List.map_map]; rfl, fun f hf => ?_⟩
+  refine ⟨by rw [atom_count_join_expressions, List.map_map]; rfl, fun f hf => ?_⟩
   have hf' := (everyAtom_inf _ _ _).1 (hK.2 _ (List.mem_map.2 ⟨f, hf, rfl⟩))
   exact ⟨hf'.1, ((LatticeExpression.everyAtom_atom _ _).1 hf'.2).1⟩
 

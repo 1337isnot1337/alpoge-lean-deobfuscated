@@ -131,16 +131,16 @@ theorem ext_proj_mul {f g : M.toSubmoduleModel.endomorphismAlgebra} (h : ∀ i, 
   have : (1 - ∑ i ∈ s, G.π i) * (f - g) = f - g := by simp [sub_mul, mul_sub, Finset.sum_mul, h]
   exact this ▸ (FiniteRankModel.rank_mul_le_both _ _).1
 
-theorem of_tensor_diagonal (a : ℤ → M.toSubmoduleModel.endomorphismAlgebra) : ∃ u : M.toSubmoduleModel.endomorphismAlgebra, ∀ i, u * G.π i = a i * G.π i := by
+theorem exists_compatible_realization (a : ℤ → M.toSubmoduleModel.endomorphismAlgebra) : ∃ u : M.toSubmoduleModel.endomorphismAlgebra, ∀ i, u * G.π i = a i * G.π i := by
   obtain ⟨u, hu⟩ := FiniteRankModel.exists_rank_sum_of_summable (fun i => a i * G.π i)
     (G.summable_dim_proj.of_nonneg_of_le (fun _ => FiniteRankModel.rank_nonneg _) fun i => (FiniteRankModel.rank_mul_le_both _ _).2)
   refine ⟨u, fun i => (sub_eq_zero.1 (eq_zero_of_rank_bound_tendsto_zero hu ((eventually_ge_atTop {i}).mono fun s hi => ?_))).symm⟩
   rw [← G.sum_mul_proj_mul_proj a (Finset.singleton_subset_iff.1 hi), ← sub_mul]
   exact (FiniteRankModel.rank_mul_le_both _ _).1
 
-def subst_computed_inputs (f : ℤ → K) : M.toSubmoduleModel.endomorphismAlgebra := (G.of_tensor_diagonal fun i => f i • 1).choose
+def subst_computed_inputs (f : ℤ → K) : M.toSubmoduleModel.endomorphismAlgebra := (G.exists_compatible_realization fun i => f i • 1).choose
 theorem diagonal_mul_proj (f : ℤ → K) (i : ℤ) : G.subst_computed_inputs f * G.π i = f i • G.π i := by
-  rw [subst_computed_inputs, (G.of_tensor_diagonal fun i => f i • 1).choose_spec i, smul_one_mul]
+  rw [subst_computed_inputs, (G.exists_compatible_realization fun i => f i • 1).choose_spec i, smul_one_mul]
 theorem proj_mul_diagonal (f : ℤ → K) (i : ℤ) : G.π i * G.subst_computed_inputs f = f i • G.π i := G.ext_mul_proj fun j => by
   rw [mul_assoc, diagonal_mul_proj, mul_smul_comm, smul_mul_assoc, proj_mul_proj]
   split_ifs with h
@@ -382,7 +382,7 @@ private theorem successive_diff_mul_diff (i j : ℤ) :
 private theorem successive_diff_mul_succ (i : ℤ) : (e i - e (i + 1)) * e (i + 1) = 0 := by simp [sub_mul, mul]
 end Chain
 
-private theorem exists_maximizing_filtration {A C : ℤ → M.Sub Unit} (hA : Antitone A) (hC : Monotone C)
+private theorem exists_projections_of_compl {A C : ℤ → M.Sub Unit} (hA : Antitone A) (hC : Monotone C)
     (h : ∀ i, IsCompl (A i) (C i)) : ∃ e : ℤ → M.toSubmoduleModel.endomorphismAlgebra, (∀ i j, e i * e j = e (max i j)) ∧
       (∀ i, endoRange (e i) = A i) ∧ ∀ i, endoRange (1 - e i) = C i := by
   choose e idem hSupEq imC using fun i => SubmoduleModel.exists_projector_of_isCompl (h i)
@@ -409,7 +409,7 @@ theorem exists_grading_of_compl_tails {A C : ℤ → M.Sub Unit} (hA : Antitone 
     (top : ⨆ i, A i = ⊤) (bot : ⨅ i, A i = ⊥)
     (sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * (FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)))) :
     ∃ G : IntegerGrading M, (∀ i, G.upperTail i = A i) ∧ ∀ i, G.lowerTail i = C i := by
-  obtain ⟨e, mul, hSupEq, imC⟩ := exists_maximizing_filtration hA hC h
+  obtain ⟨e, mul, hSupEq, imC⟩ := exists_projections_of_compl hA hC h
   have idem : ∀ i, e i * e i = e i := fun i => by rw [mul, max_self]
   have hIdem2 := fun i => (successive_diff_mul_diff mul i i).trans (ite_eq_left rfl)
   have hDimSub : ∀ i, FiniteRankModel.size2 (endoRange (e i - e (i + 1))) = FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)) := fun i => by

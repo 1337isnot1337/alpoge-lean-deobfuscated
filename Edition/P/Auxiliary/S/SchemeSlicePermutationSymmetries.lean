@@ -27,14 +27,14 @@ theorem slice_invariant_of_perm_and_maps {V : Type} {X Λ : V → Type} [Fintype
     {c : ∀ v, X v → Λ v} {T : (∀ v, X v) → ℚ} {n : ℕ} {τ : ∀ v, Λ v → ℕ} (σ : Equiv.Perm (Fin n))
     (e : Fin n → ∀ v, X v → X v) (hT : ∀ k z, T (fun v => e k v (z v)) = T z) (hc : ∀ k v a, c v (e k v a) = c v a)
     (z : ∀ v, Fin n → X v) : coordinateSubmodule c T n τ (fun v k => e k v (z v (σ k))) = coordinateSubmodule c T n τ z := by
-  have hCount2 (v : V) : left_independent_input_proof (c v) (fun k => e k v (z v (σ k))) = left_independent_input_proof (c v) (z v) := by
+  have hReindexEq (v : V) : left_independent_input_proof (c v) (fun k => e k v (z v (σ k))) = left_independent_input_proof (c v) (z v) := by
     rw [← counts_comp_perm (c v) (z v) σ]
     exact funext fun _ => count_eq_of_iff fun k => by rw [hc]
   by_cases h : ∀ v, left_independent_input_proof (c v) (z v) = τ v
-  · rw [slice_eq_pow_of_counts_eq _ _ h, slice_eq_pow_of_counts_eq _ _ fun v => (hCount2 v).trans (h v), scale2, scale2,
+  · rw [slice_eq_pow_of_counts_eq _ _ h, slice_eq_pow_of_counts_eq _ _ fun v => (hReindexEq v).trans (h v), scale2, scale2,
       ← σ.prod_comp univ (fun k => T fun v => z v k) (by simp)]
     exact prod_congr rfl fun k _ => hT k fun v => z v (σ k)
-  · rw [slice_eq_zero_of_counts_ne _ _ h, slice_eq_zero_of_counts_ne _ _ fun h' => h fun v => (hCount2 v).symm.trans (h' v)]
+  · rw [slice_eq_zero_of_counts_ne _ _ h, slice_eq_zero_of_counts_ne _ _ fun h' => h fun v => (hReindexEq v).symm.trans (h' v)]
 
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
   {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
@@ -70,7 +70,7 @@ theorem move_assignment_word (σ : Equiv.Perm (Fin n)) (g : Fin n → Equiv.Perm
       int_matrix_ext_of_mod_mul_vec s E (fun k => r (σ k)) (fun k => i (σ k)) (fun k => g k • ω (σ k)) v :=
   funext fun _ => permute_word_positions_assignment ..
 
-theorem exists_move_weighted_copies (b : Bool) {x x' : SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j} (hx : typeModel s I E j n τ x ≠ 0)
+theorem exists_move_of_type_model_ne_zero (b : Bool) {x x' : SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j} (hx : typeModel s I E j n τ x ≠ 0)
     (hx' : typeModel s I E j n τ x' ≠ 0) : ∃ σ g, move σ g (x (.inl b)) = x' (.inl b) := by
   obtain ⟨r, i, ω, ho, rfl⟩ := exists_admissible_of_apply_ne_zero hx
   obtain ⟨r', i', ω', ho', rfl⟩ := exists_admissible_of_apply_ne_zero hx'
@@ -92,7 +92,7 @@ theorem row_assignment_eq_imp {r r' : Fin n → ρ} {i i' : Fin n → κ} {ω ω
   simp only [funext_iff, int_matrix_ext_of_mod_mul_vec, schemeAssignment, Prod.mk.injEq, Sum.inr.injEq] at h
   exact ⟨funext fun k => (h k).1, funext fun k => CMFieldProperties2.class_word_bot_injective (funext (h k).2)⟩
 
-theorem variance_pos (j : ℕ) : 0 < dyadicScale j := Real.sqrt_pos.2 (by positivity)
+theorem dyadic_scale_pos (j : ℕ) : 0 < dyadicScale j := Real.sqrt_pos.2 (by positivity)
 
 theorem scheme_labels_eq_scaled_labels (E : Finset ℝ) (j : ℕ) (L : ℝ) : schemeLabels E j L = trapezoidPositions (fun e : E => e * dyadicScale j) L := by
   funext v
@@ -102,8 +102,8 @@ theorem scheme_slice_symmetry_of_monotone (hmono : ∀ i, Monotone (s.x i)) {M :
     (h : typeModel s I E j n τ ≠ 0) : ChainedSymmetricConfig (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) (M * dyadicScale j)
       (tensorStabilizer (typeModel s I E j n τ)) (stabilizerProjection _) where
   ne := h
-  hYNonneg3 := mul_nonneg hMBound (variance_pos j).le
-  range e := ⟨mul_nonneg (hM e e.2).1 (variance_pos j).le, mul_le_mul_of_nonneg_right (hM e e.2).2 (variance_pos j).le⟩
+  hYNonneg3 := mul_nonneg hMBound (dyadic_scale_pos j).le
+  range e := ⟨mul_nonneg (hM e e.2).1 (dyadic_scale_pos j).le, mul_le_mul_of_nonneg_right (hM e e.2).2 (dyadic_scale_pos j).le⟩
   reindex_pullback x x' hx hx' ho e := by
     obtain ⟨r, i, ω, -, rfl⟩ := exists_admissible_of_apply_ne_zero hx
     obtain ⟨r', i', ω', -, rfl⟩ := exists_admissible_of_apply_ne_zero hx'
@@ -117,10 +117,10 @@ theorem scheme_slice_symmetry_of_monotone (hmono : ∀ i, Monotone (s.x i)) {M :
     obtain hi : i k = i' k := Sum.inl_injective hi
     rw [← hi] at hl
     simp only [int_matrix_ext_of_mod_mul_vec, schemeAssignment, ← hi]
-    rw [CMFieldProperties2.class_word_eq_of_le (hmono _ (le_of_mul_le_mul_right hee (variance_pos j))) hl]
+    rw [CMFieldProperties2.class_word_eq_of_le (hmono _ (le_of_mul_le_mul_right hee (dyadic_scale_pos j))) hl]
   inv g := g.2
   trans b _ _ hx hx' :=
-    let ⟨σ, g, hg⟩ := exists_move_weighted_copies b hx hx'
+    let ⟨σ, g, hg⟩ := exists_move_of_type_model_ne_zero b hx hx'
     ⟨⟨_, move_mem_tensor_stabilizer σ g⟩, hg⟩
 
 end AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates

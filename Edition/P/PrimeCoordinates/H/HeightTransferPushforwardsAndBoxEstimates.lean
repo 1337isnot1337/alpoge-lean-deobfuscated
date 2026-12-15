@@ -73,7 +73,7 @@ theorem g (h : GoodApprox 𝒮 ς e y x V) (hx : ∀ p, Eqv (x p)) (hV : Loc V) 
   rw [← (back E).2, ← hx p g _ hat.1, ImportedHeightTransferSite.pushforward_group_smul, reduce_smul_action, _root_.dist_smul]
   exact H _ hat
 end GoodApprox
-private theorem eventually_log_card_prime_pow_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+private theorem eventually_log_card_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
     Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ s.J := by
   filter_upwards [eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1, eventually_scale_pos, eventually_le_J 2] with s hl ⟨ht, _, hIndexJ⟩ h2 p
   have hp : ((p.1 : ℕ) : ℝ) ≤ s.J ^ (C₀ + 1) := by
@@ -89,31 +89,31 @@ set_option linter.unusedVariables false in
 theorem eventually_approx_of_small_change (h₀ : 10 ≤ C₀) (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (ς e : ℝ) (y : A.M.F) x
     (V V' : SampleDomain → ℤ), (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → SizeParams s n C₀ V' →
     prob (fun ω => V ω ≠ V' ω) ≤ 2 * s.J⁻¹ ^ 5 → GoodApprox 𝒮 ς e y x V → GoodApprox 𝒮 ς (e + s.invLambdaPow c) y x V' := by
-  filter_upwards [eventually_entropy_error_le (c + 1), eventually_log_card_prime_pow_le n C₀, eventually_le_J 4, eventually_le_lambda 4, eventually_invPowers_pos_antitone]
+  filter_upwards [eventually_entropy_error_le (c + 1), eventually_log_card_le n C₀, eventually_le_J 4, eventually_le_lambda 4, eventually_invPowers_pos_antitone]
     with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _, anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hElim h
   refine ForMostGoodPrimes.mono h le_rfl fun p H E hE => ?_
-  obtain ⟨E₀, exists_uniform_multiplier_of_lifts, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
+  obtain ⟨E₀, hBaseEvent, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
   have hInvJNonneg : 0 ≤ s.J⁻¹ := by positivity
-  have hEstimate3 : s.J⁻¹ ≤ 1 / 4 := by rw [one_div]; gcongr
+  have hInvJLeQuarter : s.J⁻¹ ≤ 1 / 4 := by rw [one_div]; gcongr
   have hat : PrimePowerApproximation s E₀ V := by
-    refine ⟨exists_uniform_multiplier_of_lifts, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hElim fun ω h₁ h₂ => ?_).trans ?_⟩
+    refine ⟨hBaseEvent, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hElim fun ω h₁ h₂ => ?_).trans ?_⟩
     · rw [not_not] at h₁ h₂ ⊢
       rw [h₁, project2, project2, h₂]
-    · nlinarith [mul_le_mul_of_nonneg_left hEstimate3 (pow_nonneg hInvJNonneg 4)]
-  have pairwise_first_rows_independent : prob (fun ω => E₀ ω ≠ E ω) ≤ s.J⁻¹ ^ 3 := by
+    · nlinarith [mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 4)]
+  have hMismatchLe : prob (fun ω => E₀ ω ≠ E ω) ≤ s.J⁻¹ ^ 3 := by
     refine (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hE.2 fun ω h₁ h₂ => ?_).trans ?_
     · rw [not_not] at h₁ h₂ ⊢
       rw [h₁, h₂]
-    · nlinarith [mul_le_mul_of_nonneg_left hEstimate3 (pow_nonneg hInvJNonneg 4), mul_le_mul_of_nonneg_left hEstimate3 (pow_nonneg hInvJNonneg 3),
+    · nlinarith [mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 4), mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 3),
         pow_nonneg hInvJNonneg 3]
-  have cellsFromWires : s.J⁻¹ ^ 3 ≤ 1 / 2 := (pow_le_pow_left₀ hInvJNonneg hEstimate3 3).trans (by norm_num)
+  have cellsFromWires : s.J⁻¹ ^ 3 ≤ 1 / 2 := (pow_le_pow_left₀ hInvJNonneg hInvJLeQuarter 3).trans (by norm_num)
   have le : ApproxLe 0 (x p) fun E => (1 : ℝ≥0) • partitionValue (𝒮 p).W E := by simpa only [one_smul] using app_le_app_iff.1 (hx p).2
-  have move := dist_le_of_close_partitions (hx p).1 le exists_uniform_multiplier_of_lifts hE.1 pairwise_first_rows_independent cellsFromWires
-  have endpointCutWeight := (conditionalEntropy_le_error_bound _ _ (pow_nonneg hInvJNonneg 3) le_rfl (card p)).trans (anti (Nat.le_succ c))
+  have move := dist_le_of_close_partitions (hx p).1 le hBaseEvent hE.1 hMismatchLe cellsFromWires
+  have hSuccBound := (conditionalEntropy_le_error_bound _ _ (pow_nonneg hInvJNonneg 3) le_rfl (card p)).trans (anti (Nat.le_succ c))
   have four : 4 ≤ s.lam ^ (c + 1) := hl.trans (le_self_pow₀ (by linarith) (Nat.succ_ne_zero c))
   refine (dist_triangle _ _ _).trans (add_le_add (H E₀ hat) ?_)
   rw [ImportedHeightTransferSite.dist_pushforward]
-  refine move.trans (le_trans ?_ endpointCutWeight)
+  refine move.trans (le_trans ?_ hSuccBound)
   rw [mul_zero, zero_add, NNReal.coe_one, mul_one]
   gcongr
 
@@ -144,7 +144,7 @@ theorem eventually_approx_bounded_radius (c : ℕ) : ∀ᶠ s : Sc in scaleFilte
       (((𝒮 p).pushforward_firstMoment_and_norm _).1.trans mean)
     rw [ArithmeticModel.degree_reduce] at h₄
     exact ⟨h₄.1.trans h₃, h₄.2.trans h₃⟩
-  obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_growth_data_of_samples h hSigmaLe hn
+  obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_of_lt_one h hSigmaLe hn
   obtain ⟨E, hE⟩ := hat eventually_sizeParams_of_large_radius p
   have mean := (controlled_approx_of_same_point p E hE.1 (hp E hE)).2
   have cellsFromWires : s.invLambdaPow (c + 1) ≤ 1 / 2 := by
@@ -165,9 +165,9 @@ theorem exists_rational_projection_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : S
   filter_upwards [hC', eventually_lambda_power_absorption 3 0 c, eventually_le_lambda 1, eventually_invPowers_pos_antitone]
     with s mean small hl ⟨_, _, pos, _⟩ 𝒮 Γ Z v R B localVectors hDataZ hWitness hR hB
   rw [pow_zero, mul_one, add_zero] at small
-  have hTauNeZero := pos (c + 1)
-  obtain ⟨I, hI, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le hDataZ v hTauNeZero).and
-    (eventually_all.2 fun p => Lift.eventually_dist_stabilizerProj_le hDataZ (localVectors p) hTauNeZero)).exists
+  have hSuccPos := pos (c + 1)
+  obtain ⟨I, hI, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le hDataZ v hSuccPos).and
+    (eventually_all.2 fun p => Lift.eventually_dist_stabilizerProj_le hDataZ (localVectors p) hSuccPos)).exists
   have := Lift.finite_finiteStabilizer Z I
   obtain ⟨w, hw, controlled_approx_of_same_point, hMeanBound2⟩ := mean (Lift.finiteStabilizer Z I) v R B hWitness (hR.trans (pow_le_pow_right₀ hl c.le_succ)) hB
   refine ⟨w, hw, (dist_triangle _ _ _).trans ((add_le_add controlled_approx_of_same_point hI).trans (by linarith)),
@@ -208,8 +208,8 @@ theorem exists_rational_box_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in sc
     with s pre proj wittAdditionPullback hSevenLe hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift hq hq' partitionEntropy hz hR hD fix
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
-  have hRate : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))
-  have errorBound : 5 * s.invLambdaPow (c + 3) ≤ s.invLambdaPow c := by
+  have hInvLambdaPowLeOne : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))
+  have hFiveInvLambdaPowLe : 5 * s.invLambdaPow (c + 3) ≤ s.invLambdaPow c := by
     rw [pow_zero, mul_one] at small
     linarith [anti (show c + 0 + 1 ≤ c + 3 by omega)]
   have step : ∀ a, 18 * s.lam ^ a ≤ s.lam ^ (a + 1) := fun a => by
@@ -223,36 +223,36 @@ theorem exists_rational_box_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in sc
       mul_le_mul_of_nonneg_left hTLeL (show 0 ≤ s.lam by linarith), pow_nonneg (show 0 ≤ s.lam by linarith) c]
   have height : 3 * D + 3 * s.lam ^ m ≤ 2 * s.J ^ 2 := by nlinarith
   rw [← Lift.entropy_restriction_eq_log_sum B hq hq'] at partitionEntropy ⊢
-  obtain ⟨v, hIndexBound2, hvApprox, hvBound2⟩ := pre (fun i => B.g (sampleDegrees i) • z) R D B.I (upperLevel s.etaOfScale s.lam) (fun _ => hz.g hA _)
+  obtain ⟨v, hvSpec, hvApprox, hvComparison⟩ := pre (fun i => B.g (sampleDegrees i) • z) R D B.I (upperLevel s.etaOfScale s.lam) (fun _ => hz.g hA _)
     (hR.trans (hLamPowMono (by omega))) hD partitionEntropy (Lift.upperLevel_le_two_mul (by linarith))
-  obtain ⟨u, hFamilyBound, huSpec2, hProjSpec⟩ := proj 𝒮 (restrictTo B.I) v _ _ (fun p => hDataZ p.1 (fun i => (sampleDegrees i : ℤ))
-    (fun i => B.g (sampleDegrees i) • localLift p) 6 ⊞₂ upperLevel s.etaOfScale s.lam • indexElement (𝒮 p).W B.I) (coordinate_restriction_nondegenerate _).1 hIndexBound2 (by linarith)
+  obtain ⟨u, hFamilyBound, huProjection, huComparison⟩ := proj 𝒮 (restrictTo B.I) v _ _ (fun p => hDataZ p.1 (fun i => (sampleDegrees i : ℤ))
+    (fun i => B.g (sampleDegrees i) • localLift p) 6 ⊞₂ upperLevel s.etaOfScale s.lam • indexElement (𝒮 p).W B.I) (coordinate_restriction_nondegenerate _).1 hvSpec (by linarith)
     (by linarith)
-  have hLoc4 : Loc B.pointAtSix := Loc.rename2 ⟨_, coord_dependsOn_singleton q B.hXLoc⟩ _
-  obtain ⟨w, hwSpec, hwApprox, hwBound2⟩ := proj 𝒮 B.pointAtSix u _ _ (fun p => cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)) hLoc4 hFamilyBound
+  have hLocAtSix : Loc B.pointAtSix := Loc.rename2 ⟨_, coord_dependsOn_singleton q B.hXLoc⟩ _
+  obtain ⟨w, hwSpec, hwProjection, hwComparison⟩ := proj 𝒮 B.pointAtSix u _ _ (fun p => cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)) hLocAtSix hFamilyBound
     (by linarith) (by linarith)
-  have hPullbackU := wittAdditionPullback 𝒮 u _ _ (fun p => cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)) hFamilyBound (by linarith) (by linarith)
-  have hPullbackW := wittAdditionPullback 𝒮 w _ _ (fun p => stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p))) hwSpec (by linarith) (by linarith)
+  have huCutBound := wittAdditionPullback 𝒮 u _ _ (fun p => cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)) hFamilyBound (by linarith) (by linarith)
+  have hwProjectedCutBound := wittAdditionPullback 𝒮 w _ _ (fun p => stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p))) hwSpec (by linarith) (by linarith)
   refine ⟨(B.g 6)⁻¹ • w, (hwSpec.g hA _).mono (by linarith) (by linarith [step m]), ?_, ?_,
-    ((((hvBound2.conj2 hProjSpec).conj2 hwBound2).conj2 hPullbackU).conj2 hPullbackW).mono (by linarith) ?_⟩
+    ((((hvComparison.conj2 huComparison).conj2 hwComparison).conj2 huCutBound).conj2 hwProjectedCutBound).mono (by linarith) ?_⟩
   ·
     have cc := (stabilizer_fixed_closed_subcone (X := A.M.F) B.pointAtSix).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone B.pointAtSix).2
     rw [← _root_.dist_smul (B.g 6), smul_stabilizer_proj, smul_inv_smul]
-    exact ((CompleteCATZeroSpace.dist_proj_le cc w (CompleteCATZeroSpace.proj_mem cc u)).trans hwApprox).trans (by linarith [pos (c + 3)])
-  · have hNormSmul : ∀ (g : RenamingGroup) (y : A.M.F), norm2 (g • y) = norm2 y := fun g y => by
+    exact ((CompleteCATZeroSpace.dist_proj_le cc w (CompleteCATZeroSpace.proj_mem cc u)).trans hwProjection).trans (by linarith [pos (c + 3)])
+  · have hNormSmulEq : ∀ (g : RenamingGroup) (y : A.M.F), norm2 (g • y) = norm2 y := fun g y => by
       rw [norm2, norm2, ← _root_.dist_smul g y, action_zero]
     have h₁ := Lift.norm_stabilizerProj_le B.pointAtSix u
     have h₂ := Lift.norm_stabilizerProj_le (restrictTo B.I) v
-    simp only [hNormSmul, Fin.sum_univ_three] at hvApprox ⊢
+    simp only [hNormSmulEq, Fin.sum_univ_three] at hvApprox ⊢
     unfold norm2 at h₁ h₂ hvApprox ⊢
     linarith [dist_triangle w (stabilizerProj B.pointAtSix u) 0, dist_triangle u (stabilizerProj (restrictTo B.I) v) 0]
   · rintro p ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₅⟩
     have h₁ := h₁ fun i => (𝒮 p).shiftIncrement (B.g (sampleDegrees i) • localLift p)
     rw [← Lift.cutBoxAtSix_eq_stabilizerProj B hq hq' (hSevenLe p) _ (fix p), ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_indexElement,
       ImportedHeightTransferSite.pushforward_integer_family_operation _ (injective_cast_zero_two_three (hSevenLe p))] at h₂
-    have component2 : ∀ g : RenamingGroup, dist (A.restrictValue p.1 (g • z)) ((𝒮 p).shiftIncrement (g • localLift p)) = dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) :=
+    have hDistInvariant : ∀ g : RenamingGroup, dist (A.restrictValue p.1 (g • z)) ((𝒮 p).shiftIncrement (g • localLift p)) = dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) :=
       fun g => by rw [reduce_smul_action, ImportedHeightTransferSite.pushforward_group_smul, _root_.dist_smul]
-    simp only [component2, Fin.sum_univ_three] at h₁
+    simp only [hDistInvariant, Fin.sum_univ_three] at h₁
     have h₂ := h₂.trans (add_le_add_left h₁ _)
     rw [reduce_smul_action, smul_inv_smul]
     exact ⟨by linarith, by linarith [pos (c + 3)], by linarith⟩

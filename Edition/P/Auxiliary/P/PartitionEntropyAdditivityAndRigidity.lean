@@ -18,12 +18,12 @@ open PartitionPathRenaming
 section Finite
 variable {A B α β : Type*} [Fintype A] [Fintype B]
 
-private theorem prob_pos_of_mem {p : A → Prop} {a : A} (h : p a) : 0 < FiniteEntropy.prob p := by
+private theorem prob_pos_of_witness {p : A → Prop} {a : A} (h : p a) : 0 < FiniteEntropy.prob p := by
   unfold FiniteEntropy.prob
   refine div_pos (Nat.cast_pos.2 (Finset.card_pos.2 ⟨a, by simpa using h⟩)) ?_
   exact Nat.cast_pos.2 (Fintype.card_pos_iff.2 ⟨a⟩)
 
-private theorem fiber_prob_pos (f : A → α) (a : A) : 0 < FiniteEntropy.prob fun u => f u = f a := prob_pos_of_mem (a := a) rfl
+private theorem fiber_prob_pos (f : A → α) (a : A) : 0 < FiniteEntropy.prob fun u => f u = f a := prob_pos_of_witness (a := a) rfl
 
 private theorem prob_prod_and (p : A → Prop) (q : B → Prop) :
     FiniteEntropy.prob (fun z : A × B => p z.1 ∧ q z.2) = FiniteEntropy.prob p * FiniteEntropy.prob q := by
@@ -74,7 +74,7 @@ end Finite
 set_option linter.unusedSectionVars false
 variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {Y Y' : CoordIndex N}
 
-theorem agree_on_extend_restrict (I : Finset N) (ω : Config N) : agreeOn I (extend2 I fun n => ω n) ω :=
+theorem agree_on_extend (I : Finset N) (ω : Config N) : agreeOn I (extend2 I fun n => ω n) ω :=
   agree_on_iff.2 fun n hn => by simp [extend2, hn]
 
 theorem entropy_eq_quotient_entropy (I : Finset N) (Y : CoordIndex N) :
@@ -99,8 +99,8 @@ theorem entropy_top (I : Finset N) : partitionEntropy I (⊤ : CoordIndex N) = 0
 theorem eq_of_le_of_entropy_le (hY : Y.On2 I) (h : Y ≤ Y') (e : partitionEntropy I Y ≤ partitionEntropy I Y') : Y = Y' := by
   rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy] at e
   refine le_antisymm h fun a b hab => ?_
-  have ha := hY (agree_on_extend_restrict I a)
-  have hb := hY (agree_on_extend_restrict I b)
+  have ha := hY (agree_on_extend I a)
+  have hb := hY (agree_on_extend I b)
   have key := determined_of_entropy_le (fun _ _ e => Quotient.sound (h (Quotient.exact e))) e
     (a := fun n => a n) (a' := fun n => b n) (Quotient.sound (Y'.trans (h ha) (Y'.trans hab (Y'.symm (h hb)))))
   exact Y.trans (Y.symm ha) (Y.trans (Quotient.exact key) hb)

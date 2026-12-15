@@ -133,8 +133,8 @@ theorem cycle_approx_of_signed_dyadic_approx (hQ : Fintype.card Q = 2 ^ L) {θ a
     exists_cycle_contraction_of_pairings hQ ω fun v x y => T j v x fun k => ⟨ω k, y k⟩
   refine ⟨Fin J × (Fin l → Bool), inferInstance, fun i => f i.1 i.2, fun i => e i.1, Z, by simp,
     fun i => hf _ _, fun x => ?_⟩
-  have hc : scale2 l (input_bound_double_exp (Q := Q) 0 2 1 3) x = exists_low_rank_identity_split x := by
-    simp only [scale2, input_bound_double_exp, exists_low_rank_identity_split, prod_ite_zero, mem_univ, forall_const, prod_const_one, funext_iff, forall_and]
+  have hc : scale2 l (input_bound_double_exp (Q := Q) 0 2 1 3) x = fourCycleIndicator x := by
+    simp only [scale2, input_bound_double_exp, fourCycleIndicator, prod_ite_zero, mem_univ, forall_const, prod_const_one, funext_iff, forall_and]
     split_ifs <;> simp
   have hs : ∀ j, signedLocalApply (T j) (scale2 l (sigmaTensor (propSplitEquiv (Q := Q)))) x = ∑ ω, (f j ω x : ℚ) := fun j => by
     rw [signedLocalApply, local_apply_tensor_pow_sigma, Finset.sum_apply]

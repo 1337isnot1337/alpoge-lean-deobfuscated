@@ -41,7 +41,7 @@ theorem offCoordinateLift_of_bounded_lifts {j a c : ℕ} (h : HasBoundedInputLif
 theorem norm_le_two_of_good_coord_approx : ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s), ∀ j ≤ n, ∀ (k l : ℕ) (ε : ℝ) (G : A.M.F), 1 ≤ k →
     ε < 1 → GoodApprox 𝒮 ε ε G (fun p => (𝒮 p).T.G j) (lift2 (coord2 (s.budget n C₀ k) l)) → norm2 G ≤ 2 := by
   filter_upwards [eventually_coord_primePowerApprox n h₀, eventually_tower_norm_le_one n, eventually_goodPrimeCount_pos h₀] with s hat hG hP 𝒮 j hj k l ε G hk hε lift
-  obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_growth_data_of_samples lift hε hP
+  obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_of_lt_one lift hε hP
   obtain ⟨E, hE⟩ := hat k l hk p
   have := norm_le_norm_add_dist (A.restrictValue p.1 G) ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
   rw [(degree_reduce p.1 G).2, (ImportedHeightTransferSite.pushforward_firstMoment_and_norm _ _).2] at this
@@ -112,14 +112,14 @@ theorem one2 (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, ∀ᶠ s : Sc 
   have hq := s.two_le_budget n C₀ (ex n j + 1)
   have hScaledRat := hG.rat.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hScaledRat
-  obtain ⟨z, hz, hZApprox, hZBound⟩ := hFirstEstimate B.X _ _ _ (nondegenerate_coord2 hq _) (small _ (ex_le n j)) hScaledRat
+  obtain ⟨z, hz, hZApprox, hZBound⟩ := hFirstEstimate B.X _ _ _ (nondegenerate_coord2 hq _) (small _ (ex_add_one_le n j)) hScaledRat
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq]) (by linarith)
   have hScaleEstimate := hNormBound 𝒮 j hj.le _ _ _ G (one_le_ex n j) (by linarith [hs.hundred_mul_errorBound_le_one (show 0 < a₁ + a' + 2 by omega)])
     hG.lift
   rw [normOf_smul, hs.lambdaNNReal] at hZApprox
   choose localLift fix controlled_approx_of_same_point sh using fun p => hloc p (𝒮 p).W (𝒮 p).T j hj B
-  obtain ⟨y, hy, hDist, hNormBound2, hYBound⟩ := hQ 𝒮 B z _ localLift hq (s.two_le_budget n C₀ _) (small _ (ex_le n j))
-    (small _ ((Nat.le_succ _).trans (ex_le n j)))
+  obtain ⟨y, hy, hDist, hNormBound2, hYBound⟩ := hQ 𝒮 B z _ localLift hq (s.two_le_budget n C₀ _) (small _ (ex_add_one_le n j))
+    (small _ ((Nat.le_succ _).trans (ex_add_one_le n j)))
     (hz.mono le_rfl (hs.add_lam_pow_le_of_lt (by omega) (by omega)))
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.hundred_le_lam]) fix
   refine ⟨y, ⟨hy, hDist, ((hZBound.conj2 hG.lift).conj2 hYBound).mono ?_ fun p hp => ?_⟩, by nlinarith [hs.hundred_le_lam]⟩

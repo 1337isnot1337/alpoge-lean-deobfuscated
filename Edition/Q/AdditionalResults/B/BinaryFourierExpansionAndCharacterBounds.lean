@@ -18,7 +18,7 @@ lemma trace_zero_on_real_span (x y : BinaryVector k) : ∑ t, walshMatrix ℝ k 
   rw [← walshMatrix_normalized_orthogonality two_ne_zero, sum_mul]
   exact sum_congr rfl fun t _ => by rw [walshMatrix_comm t]; field_simp
 lemma walshMatrix_zero_left (x : BinaryVector k) : walshMatrix ℝ k 0 x = 1 := by simp [walshMatrix]
-lemma int_dvd_of_zsmul_eq_cast (f : BinaryVector k → ℝ) : ∃ c : BinaryVector k → ℝ, c 0 * 2 ^ k = ∑ u, f u ∧
+lemma exists_walsh_expansion (f : BinaryVector k → ℝ) : ∃ c : BinaryVector k → ℝ, c 0 * 2 ^ k = ∑ u, f u ∧
     ∀ u, f u = ∑ ξ, c ξ * walshMatrix ℝ k ξ u := by
   refine ⟨fun ξ => ∑ v, f v / 2 ^ k * walshMatrix ℝ k ξ v, by simp [walshMatrix_zero_left, sum_mul], fun u => ?_⟩
   simp only [sum_mul]; rw [sum_comm]
@@ -36,7 +36,7 @@ lemma conv (c : BinaryVector k → ℝ) (g : BinaryVector k) :
     fun η _ => by rw [← mul_assoc, ← trace_zero_on_real_span, sum_mul]; exact sum_congr rfl fun _ _ => by ring,
     sum_indicator_eq_mul, sq]
 
-lemma coneGenerators (a : ℕ) (h : k ≤ a * a) : ∃ g : Fin (4 ^ a) → BinaryVector k, ∀ ξ ≠ 0,
+lemma exists_walsh_sum_le_half (a : ℕ) (h : k ≤ a * a) : ∃ g : Fin (4 ^ a) → BinaryVector k, ∀ ξ ≠ 0,
     2 * ∑ p, walshMatrix ℝ k ξ (g p) ≤ 4 ^ a := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Fin k) (β := Fin a × Fin a) (by simpa)
   let q : Fin (4 ^ a) ≃ BinaryVector a × BinaryVector a := (Fintype.equivFinOfCardEq (by simp [← mul_pow])).symm

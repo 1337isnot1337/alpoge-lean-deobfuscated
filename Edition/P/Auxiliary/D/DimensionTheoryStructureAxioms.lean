@@ -42,7 +42,7 @@ theorem structure_axioms_scale (M : FiniteRankModel.{u} R) (c : ℝ≥0) (hc : c
         exact ⟨B, fun n => mul_eq_zero_of_right _ (h₀ n), tendsto_const_mul_zero c lim⟩ }
   fin := ENNReal.mul_ne_top ENNReal.coe_ne_top M.fin
 
-section ReducedFourVertexData
+section SubmoduleSequence
 variable {κ : Type} [Fintype κ]
 
 theorem rel_axioms_subquotient (M : MeasuredSystem.{u} R) (A B : M.toSubmoduleModel.Sub κ) (hBA : B ≤ A) :
@@ -51,9 +51,9 @@ theorem rel_axioms_subquotient (M : MeasuredSystem.{u} R) (A B : M.toSubmoduleMo
   rel_refl S T := by rw [quotientEmbed_inf, M.rel_refl]
   rel_add h h' := M.rel_add (quotientEmbed_le_iff.2 h) (quotientEmbed_le_iff.2 h')
   rel_map t S T := by
-    rw [quotientEmbed_sup, quotientEmbed_map, quotientEmbed_comap, sup_assoc, sup_eq_right.2 (replicate_le_quotientEmbed T), M.rel_map]
+    rw [quotientEmbed_sup, quotientEmbed_map, quotientEmbed_comap, sup_assoc, sup_eq_right.2 (lower_le_quotient_embed T), M.rel_map]
     refine M.rel_eq_of_inf_eq ?_
-    rw [inf_comm (Sub.comap2 _ _), ← inf_assoc, inf_eq_left.2 (quotientEmbed_le_replicate S)]
+    rw [inf_comm (Sub.comap2 _ _), ← inf_assoc, inf_eq_left.2 (quotient_embed_le_upper S)]
 
 theorem structure_axioms_subquotient (M : StrictMeasuredSystem.{u} R) (A B : M.toSubmoduleModel.Sub κ) (hBA : B ≤ A) (h : M.rel A B ≠ ∞) (h') :
     IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 (SubmoduleModel.exists_lattice_matrix_factorization A B hBA) (fun S T => M.rel (quotientEmbed S) (quotientEmbed T)) h') where
@@ -61,27 +61,27 @@ theorem structure_axioms_subquotient (M : StrictMeasuredSystem.{u} R) (A B : M.t
   complete :=
     { up S hS hb := by
         obtain ⟨X, h₀, lim⟩ := M.complete.up (fun n => quotientEmbed (S n)) (fun _ _ l => quotientEmbed_le_iff.2 (hS l)) hb
-        have low : B.importedIteratedJumpAckermannBound _ ≤ X := (replicate_le_quotientEmbed (S 0)).trans (M.strict (h₀ 0))
+        have low : B.importedIteratedJumpAckermannBound _ ≤ X := (lower_le_quotient_embed (S 0)).trans (M.strict (h₀ 0))
         have high : X ≤ A.importedIteratedJumpAckermannBound _ := M.strict <| le_zero_iff.1 <|
-          ge_of_tendsto' lim fun n => M.rel_anti_right X (quotientEmbed_le_replicate (S n))
+          ge_of_tendsto' lim fun n => M.rel_anti_right X (quotient_embed_le_upper (S n))
         refine ⟨quotientOf hBA X, ?_⟩
         change (∀ n, M.rel _ (quotientEmbed _) = 0) ∧ Tendsto (fun n => M.rel (quotientEmbed _) _) _ _
-        rw [quotientEmbed_quotientOf_of_between low high]
+        rw [quotient_embed_of_interval low high]
         exact ⟨h₀, lim⟩
       down S hS hb := by
         obtain ⟨X, h₀, lim⟩ := M.complete.down (fun n => quotientEmbed (S n)) (fun _ _ l => quotientEmbed_le_iff.2 (hS l)) hb
-        have high : X ≤ A.importedIteratedJumpAckermannBound _ := (M.strict (h₀ 0)).trans (quotientEmbed_le_replicate (S 0))
+        have high : X ≤ A.importedIteratedJumpAckermannBound _ := (M.strict (h₀ 0)).trans (quotient_embed_le_upper (S 0))
         have low : B.importedIteratedJumpAckermannBound _ ≤ X := M.strict <| le_zero_iff.1 <|
-          ge_of_tendsto' lim fun n => M.rel_mono_left (replicate_le_quotientEmbed (S n)) X
+          ge_of_tendsto' lim fun n => M.rel_mono_left (lower_le_quotient_embed (S n)) X
         refine ⟨quotientOf hBA X, ?_⟩
         change (∀ n, M.rel (quotientEmbed _) _ = 0) ∧ Tendsto (fun n => M.rel _ (quotientEmbed _)) _ _
-        rw [quotientEmbed_quotientOf_of_between low high]
+        rw [quotient_embed_of_interval low high]
         exact ⟨h₀, lim⟩ }
   fin := by
     change M.rel (quotientEmbed _) (quotientEmbed _) ≠ ∞
     rw [quotientEmbed_top, quotientEmbed_bot, M.rel_replicate]
     simpa using h
-end ReducedFourVertexData
+end SubmoduleSequence
 
 section Pi
 variable {J : Type} {ι κ : Type} [Fintype ι] [Fintype κ]

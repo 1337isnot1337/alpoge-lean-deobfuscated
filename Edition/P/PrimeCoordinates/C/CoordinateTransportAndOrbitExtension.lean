@@ -36,11 +36,11 @@ theorem exists_renaming_of_digit_expansion (ι : ℕ ↪ ℕ) {n : ℕ} {B : Sig
     (hB : B.Is fun ω α => E α ω) : ∃ g : RenamingGroup,
       (∀ d, supportBelow p n d → rename2 g (tripleForm p ι d) = fun ω => ∑ α : Fin n, d α * E α ω) ∧
         g • indexElement W (copySupport p ι (Finset.range n)) = B.neg2 W := by
-  obtain ⟨g, hg, cast_val_of_dvd⟩ := SignedDigitExpansion.exists_extension_volume_zero twice_last_radius_le_twice_total hB hE (Fin.valEmbedding.trans ι)
+  obtain ⟨g, hg, hgSpec⟩ := SignedDigitExpansion.exists_coordinate_realization twice_last_radius_le_twice_total hB hE (Fin.valEmbedding.trans ι)
   refine ⟨g, fun d hd => ?_, ?_⟩
   · simp only [triple_form_eq_fin_sum hd, ← hg]
     rfl
-  · rw [← SignedDigitExpansion.neg_eq_of_agreeOff_eq cast_val_of_dvd, SignedDigitExpansion.neg2]
+  · rw [← SignedDigitExpansion.neg_eq_of_agreeOff_eq hgSpec, SignedDigitExpansion.neg2]
     congr 2
     ext m
     simp [copySupport, Fin.exists_iff]
@@ -66,7 +66,7 @@ theorem exists_automorphism_map_basis_zero {d : CoordSpace p} (hd : d ≠ 0) : �
   · exact show f (e p n) = e p n by simp [f, hn]
   · exact show f (e p 0) = d by simp [f, h₁]
 
-theorem admissible_one : isAdmissibleWeight p 1 := isAdmissibleWeight.const 1
+theorem is_admissible_weight_one : isAdmissibleWeight p 1 := isAdmissibleWeight.const 1
 
 variable [W.IsDense]
 def coordinateTransport (W : ResidueClosureModel p) [W.IsDense] (ι : ℕ ↪ ℕ) : TransportedFamily p W.M where
@@ -89,29 +89,29 @@ theorem reindex_smul_F (g : finitaryGL p) {d : CoordSpace p} (hd : d ≠ 0) : re
 
 theorem F_fixed_by_triple_form_stabilizer {d₀ : CoordSpace p} (h₀ : d₀ ≠ 0) : Invariant2 (tripleForm p ι d₀) ((coordinateTransport W ι).F γ d₀) := fun g hg => by
   obtain ⟨I, hI⟩ := g.2
-  obtain ⟨i, hi, eventually_low_gap_top⟩ :=
+  obtain ⟨i, hi, hForallGe⟩ :=
     ((eventually_support_below d₀).and (eventually_forall_ge_atTop.2 (eventually_digit_index_not_mem (p := p) ι I))).exists
-  refine (coordinateTransport W ι).F_mem_cone_of_tail (fixed_set_closed_projective_op {g}) i d₀ h₀ hi (fun c d hd hl => ?_) (fun φ hφ hVanish4 => ?_) hγ g rfl
+  refine (coordinateTransport W ι).F_mem_cone_of_tail (fixed_set_closed_projective_op {g}) i d₀ h₀ hi (fun c d hd hl => ?_) (fun φ hφ hPhiCond => ?_) hγ g rfl
   · rintro g rfl
     have ne : c • d₀ + d ≠ 0 := fun h => by
       obtain ⟨l, mem⟩ := Finsupp.support_nonempty_iff.2 hd
       have zero : d₀ l = 0 := Finsupp.notMem_support_iff.1 fun h => (Finset.mem_range.1 (hi h)).not_ge (hl l mem)
       exact Finsupp.mem_support_iff.1 mem (by simpa [zero] using DFunLike.congr_fun h l)
     have fix : rename2 g (tripleForm p ι d) = tripleForm p ι d :=
-      Renaming.rename_eq_of_disjoint hI (copy_support_disjoint fun l mem => eventually_low_gap_top l (hl l mem)).symm (triple_form_depends_on subset_rfl)
+      Renaming.rename_eq_of_disjoint hI (copy_support_disjoint fun l mem => hForallGe l (hl l mem)).symm (triple_form_depends_on subset_rfl)
     rw [coordinate_transport_F_one ne]
     refine partitionElement_fixedByStabilizer (triple_form_loc _) g (funext fun ω => ?_)
     simp only [linear_form_add, linear_form_smul]
     exact congrArg₂ (c * · + ·) (congrFun hg ω) (congrFun fix ω)
   · rintro g rfl
     obtain ⟨n, hn⟩ := (eventually_supported_on_range hφ).exists
-    have bounded2 : SupportedIn (Finset.Ico i n) φ := fun l hl =>
-      (lt_or_ge l i).elim (hVanish4 l) fun h => hn l (by simpa [h] using hl)
-    rw [coordinate_transport_H_one hφ.1 bounded2]
-    exact supported_hyperplane_element _ φ g I hI (copy_support_disjoint fun l hl => eventually_low_gap_top l (Finset.mem_Ico.1 hl).1)
+    have hOnIco : SupportedIn (Finset.Ico i n) φ := fun l hl =>
+      (lt_or_ge l i).elim (hPhiCond l) fun h => hn l (by simpa [h] using hl)
+    rw [coordinate_transport_H_one hφ.1 hOnIco]
+    exact supported_hyperplane_element _ φ g I hI (copy_support_disjoint fun l hl => hForallGe l (Finset.mem_Ico.1 hl).1)
 
 omit hγ in
-theorem exists_tendsto_norm (W : ResidueClosureModel p) [W.IsDense] (ι ι' : ℕ ↪ ℕ) : ∃ g : ℕ → RenamingGroup,
+theorem exists_renamings_tendsto_coord_transport (W : ResidueClosureModel p) [W.IsDense] (ι ι' : ℕ ↪ ℕ) : ∃ g : ℕ → RenamingGroup,
     (∀ d, ∀ᶠ n in atTop, rename2 (g n) (tripleForm p ι d) = tripleForm p ι' d) ∧ ∀ γ, isAdmissibleWeight p γ → ∀ d, d ≠ 0 →
       Tendsto (fun n => g n • (coordinateTransport W ι).F γ d) atTop (𝓝 ((coordinateTransport W ι').F γ d)) := by
   choose g hg neg using fun n =>
@@ -132,26 +132,26 @@ theorem exists_tendsto_norm (W : ResidueClosureModel p) [W.IsDense] (ι ι' : �
 
 omit hγ in
 theorem transport_measure_eq (W : ResidueClosureModel p) [W.IsDense] (ι ι' : ℕ ↪ ℕ) : (coordinateTransport W ι).m = (coordinateTransport W ι').m := by
-  obtain ⟨g, -, lim⟩ := exists_tendsto_norm W ι ι'
+  obtain ⟨g, -, lim⟩ := exists_renamings_tendsto_coord_transport W ι ι'
   have h₀ : e p 0 ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   refine Measure.ext fun I hI => ?_
-  have weight3 := (admissible_one (p := p)).indicator3 hI
-  have target_matches := (continuous_inner2.tendsto _).comp ((lim _ weight3 _ h₀).prodMk_nhds (lim 1 admissible_one _ h₀))
+  have weight3 := (is_admissible_weight_one (p := p)).indicator3 hI
+  have hTendstoProd := (continuous_inner2.tendsto _).comp ((lim _ weight3 _ h₀).prodMk_nhds (lim 1 is_admissible_weight_one _ h₀))
   have mass : ∀ ι, pairing2 ((coordinateTransport W ι).F (I.indicator 1) (e p 0)) ((coordinateTransport W ι).F 1 (e p 0)) = (coordinateTransport W ι).m.real I :=
     fun ι => by
-      rw [TransportedFamily.gram_F_F_same _ weight3 admissible_one h₀, ← integral_indicator_one hI]
+      rw [TransportedFamily.gram_F_F_same _ weight3 is_admissible_weight_one h₀, ← integral_indicator_one hI]
       refine integral_congr_ae (.of_forall fun μ => ?_)
       by_cases h : μ ∈ I <;> simp [h]
-  simp only [Function.comp_def, inner_smul_smul2, mass] at target_matches
+  simp only [Function.comp_def, inner_smul_smul2, mass] at hTendstoProd
   exact (measureReal_eq_measureReal_iff (by finiteness) (by finiteness)).1
-    (tendsto_nhds_unique tendsto_const_nhds target_matches)
+    (tendsto_nhds_unique tendsto_const_nhds hTendstoProd)
 
 theorem F_eq_orbit_extension (ι ι' : ℕ ↪ ℕ) {d : CoordSpace p} (hd : d ≠ 0) :
     (coordinateTransport W ι').F γ d = orbitExtension (tripleForm p ι (e p 0)) ((coordinateTransport W ι).F γ (e p 0)) (tripleForm p ι' d) := by
   have h₀ : e p 0 ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   have fix := F_fixed_by_triple_form_stabilizer (W := W) (ι := ι) hγ h₀
   obtain ⟨h, rfl⟩ := exists_automorphism_map_basis_zero hd
-  obtain ⟨g, carry, lim⟩ := exists_tendsto_norm W ι ι'
+  obtain ⟨g, carry, lim⟩ := exists_renamings_tendsto_coord_transport W ι ι'
   rw [← reindex_smul_F hγ h h₀, ← reindex_apply_linear_form, ← (orbit_extension_eqv_and_base (nondegenerate_linear_form h₀) fix).1 _ _ (nondegenerate_linear_form h₀)]
   refine congrArg _ (tendsto_nhds_unique (lim γ hγ _ h₀) (tendsto_const_nhds.congr' ?_))
   filter_upwards [carry (e p 0)] with n hn

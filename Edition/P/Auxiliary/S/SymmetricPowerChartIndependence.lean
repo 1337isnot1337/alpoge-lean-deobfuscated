@@ -23,7 +23,7 @@ open SubmoduleModel SubmoduleModel.Sub
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {g g' : Matrix (Fin 2) (Fin 2) K} {X X' : ℕ → M.Sub Unit}
 
 def filteredWindow (g : Matrix (Fin 2) (Fin 2) K) (X : ℕ → M.Sub Unit) (e : ℕ) : M.Sub (Fin e) :=
-  (sigmaTensor fun j : Fin e => X j).map (symPowMatrix g e)
+  (productSub fun j : Fin e => X j).map (symPowMatrix g e)
 
 theorem map_symPow_eq_comap_inv (hg : g.det ≠ 0) {e : ℕ} (A : M.Sub (Fin e)) :
     A.map (symPowMatrix g e) = A.comap2 (symPowMatrix g⁻¹ e) :=
@@ -33,7 +33,7 @@ theorem map_symPow_eq_comap_inv (hg : g.det ≠ 0) {e : ℕ} (A : M.Sub (Fin e))
 theorem symPowFamily_top (hg : g.det ≠ 0) (hX : ∀ j, X j = ⊤) (e : ℕ) : filteredWindow g X e = ⊤ := by
   simp only [filteredWindow, hX, sigmaTensor_top, map_symPow_eq_comap_inv hg, comap_top2]
 
-private theorem symPowMatrix_eq_zero_of_upper_zero {u : Matrix (Fin 2) (Fin 2) K} (hu : u 0 1 = 0) {e : ℕ} {i j : Fin e} (h : i < j) :
+private theorem symPowMatrix_eq_zero_of_lt {u : Matrix (Fin 2) (Fin 2) K} (hu : u 0 1 = 0) {e : ℕ} {i j : Fin e} (h : i < j) :
     symPowMatrix u e i j = 0 := by
   rw [symPowMatrix, linearForm, hu, C_0, add_zero, mul_pow, ← C_pow, mul_assoc, coeff_C_mul, coeff_X_pow_mul',
     ite_eq_right (not_le.2 (show (i : ℕ) < j from h)), mul_zero]
@@ -47,7 +47,7 @@ private theorem symPowFamily_le_of_row_smul (hg : g.det ≠ 0) {c : K} (h : g' 0
     simp only [h, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum, this]
     simp
   rw [filteredWindow, eq, symPowMatrix_mul, ← Sub.map_map2]
-  exact Sub.map_mono2 _ (map_sigmaTensor_le_of_lowerTriangular (fun _ _ hij => hX hij) fun _ _ => symPowMatrix_eq_zero_of_upper_zero hu)
+  exact Sub.map_mono2 _ (map_sigmaTensor_le_of_lowerTriangular (fun _ _ hij => hX hij) fun _ _ => symPowMatrix_eq_zero_of_lt hu)
 
 theorem symPowFamily_eq_of_row_smul (hg : g.det ≠ 0) (hg' : g'.det ≠ 0) {c : K} (h : g' 0 = c • g 0) (hX : Monotone X) (e : ℕ) :
     filteredWindow g' X e = filteredWindow g X e := by
@@ -68,7 +68,7 @@ private theorem shiftMatrix_action_snoc_zero {e : ℕ} (y : Fin e → M.W) : act
   · simp [arithmeticAction_apply, shiftMatrix, Fin.val_inj]
 
 private theorem sigmaTensor_cons_bot (h₀ : X' 0 = ⊥) (h : ∀ j, X' (j + 1) = X j) (e : ℕ) :
-    (sigmaTensor fun j : Fin (e + 1) => X' j) = (sigmaTensor fun j : Fin e => X j).map (shiftMatrix 1 0 e) := by
+    (productSub fun j : Fin (e + 1) => X' j) = (productSub fun j : Fin e => X j).map (shiftMatrix 1 0 e) := by
   refine Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans (Fin.forall_fin_succ.trans ?_)
   simp only [Sub.mem_map2, mem_sigmaTensor_iff, shiftMatrix_action_cons_zero, Fin.val_zero, Fin.val_succ, h₀, h]
   constructor
@@ -79,7 +79,7 @@ private theorem sigmaTensor_cons_bot (h₀ : X' 0 = ⊥) (h : ∀ j, X' (j + 1) 
     exact ⟨rfl, hy⟩
 
 private theorem comap_sigmaTensor_snoc_zero (X : ℕ → M.Sub Unit) (e : ℕ) :
-    (sigmaTensor fun j : Fin (e + 1) => X j).comap2 (shiftMatrix 0 1 e) = sigmaTensor fun j : Fin e => X j := by
+    (productSub fun j : Fin (e + 1) => X j).comap2 (shiftMatrix 0 1 e) = productSub fun j : Fin e => X j := by
   refine Sub.ext fun y => ?_
   simp only [Sub.mem_comap2, mem_sigmaTensor_iff, shiftMatrix_action_snoc_zero, Fin.forall_fin_succ', Fin.snoc_castSucc, Fin.snoc_last,
     Fin.val_castSucc]

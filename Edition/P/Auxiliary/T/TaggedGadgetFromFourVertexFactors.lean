@@ -83,7 +83,7 @@ def SupportedOnSlots (m : Bool × Fin (x + 2) → F) (σ : TaggedSlotIndex x w �
 def frontSlot (c : Fin (x + 1)) (q : BlockCoordinate c w) : TaggedSlotIndex x w := (true, ⟨weightLevelSet c true, q⟩)
 def tailSlot (c : Fin (x + 1)) (q : BlockCoordinate (x + 1 - c) w) : TaggedSlotIndex x w := (false, ⟨weightLevelSet c false, q⟩)
 
-lemma sum_dims_and_increments_eq_card (c : Fin (x + 1)) (H : (BlockCoordinate c w → F) → (BlockCoordinate (x + 1 - c) w → F) → LaurentPoly) :
+lemma sum_consistent_slots_eq_sum_blocks (c : Fin (x + 1)) (H : (BlockCoordinate c w → F) → (BlockCoordinate (x + 1 - c) w → F) → LaurentPoly) :
     ∑ σ : TaggedSlotIndex x w → F, indicator2 (SupportedOnSlots (slotMask c) σ) * H (fun q => σ (frontSlot c q)) (fun q => σ (tailSlot c q)) =
       ∑ f, ∑ t, H f t := by
   have inj : (Sum.elim (frontSlot c) (tailSlot c) : _ → TaggedSlotIndex x w).Injective := by
@@ -93,8 +93,8 @@ lemma sum_dims_and_increments_eq_card (c : Fin (x + 1)) (H : (BlockCoordinate c 
     · cases (Prod.mk.inj h).1
     · cases eq_of_heq (Sigma.mk.inj (Prod.mk.inj h).2).2; rfl
   have := sum_indicator_injective_extend 0 _ inj fun u => H (fun q => u (.inl q)) fun q => u (.inr q)
-  rw [sum_mul_sum_index_functions] at this
-  refine Eq.trans (sum_congr rfl fun σ _ => congrArg (· * _) (boolIndicator_congr (forall_congr' ?_))) this
+  rw [sum_sum_type_fun] at this
+  refine Eq.trans (sum_congr rfl fun σ _ => congrArg (· * _) (bool_indicator_congr (forall_congr' ?_))) this
   rintro ⟨h, c', q⟩
   refine imp_congr_left (bool_indicator_eq_zero_iff.trans (not_congr ⟨fun e => ?_, ?_⟩))
   · dsimp only at e
@@ -115,7 +115,7 @@ lemma sum_elim_eq_components {A B : Type} {a a' : A → F} {b b' : B → F} (h :
   ⟨funext fun j => congrFun h (.inl j), funext fun j => congrFun h (.inr j)⟩
 lemma tagged_selector_injective : (taggedSelector (x := x)).Injective := by
   rintro (c | h) (c' | h') k
-  · have := bool_indicator_eq_one_iff.1 ((congrFun (sum_elim_eq_components k).2 (true, weightLevelSet c true)).symm.trans (boolIndicator_of_true rfl))
+  · have := bool_indicator_eq_one_iff.1 ((congrFun (sum_elim_eq_components k).2 (true, weightLevelSet c true)).symm.trans (bool_indicator_of_true rfl))
     exact congrArg _ (Fin.ext (congrArg Fin.val this).symm)
   · cases selector_state_eq_of_mask_eq (sum_elim_eq_components k).1
   · cases selector_state_eq_of_mask_eq (sum_elim_eq_components k).1
@@ -152,7 +152,7 @@ lemma sum_tagged_factors_eq_branch (m) : ∑ θ, ∑ σ, ∏ b, taggedFactor S b
   rw [sum_comm]
   rcases m with c | h
   · simp only [sum_tagged_factor_vertex_branch S y (fun _ => _), prod_boolIndicator, forall_const]
-    rw [sum_dims_and_increments_eq_card c fun f₁ t₁ => ∑ θ, ∏ b, taggedVertexFactor S c b θ (y b) f₁ t₁ t, Sum.elim_inl, ← sum_tagged_vertex_factors_eq_hat]
+    rw [sum_consistent_slots_eq_sum_blocks c fun f₁ t₁ => ∑ θ, ∏ b, taggedVertexFactor S c b θ (y b) f₁ t₁ t, Sum.elim_inl, ← sum_tagged_vertex_factors_eq_hat]
     exact (sum_congr rfl fun _ _ => sum_comm).trans sum_comm
   · simp only [sum_tagged_factor_aux_branch S y (fun _ => _), prod_boolIndicator, forall_const, sum_zero_slot_mask, Sum.elim_inr]
 
@@ -169,25 +169,25 @@ lemma cut_weight_tagged_vertex_sum (h : Bool) (c : Fin (x + 1)) : CutOutInWeight
       (fun q => Y (.inl (b, .inr (tailSlot c q)))) fun q => Y (.inr q) := by
   refine (cut_weight_sum_assignments (b := (x + 1 - weightLevelSet c h) * w) fun θ => ?_).mono (by simp)
   let P := fun v => S.P c v fun k => θ ((), k)
-  have k2 := cut_weight_three_inputs_one_side (sd := taggedCutSide x w h) (fun q => .inl (true, .inl q)) (fun q => .inl (true, .inr (frontSlot c q)))
+  have hThreeInputCut := cut_weight_three_inputs_one_side (sd := taggedCutSide x w h) (fun q => .inl (true, .inl q)) (fun q => .inl (true, .inr (frontSlot c q)))
     (fun q => .inl (true, .inr (tailSlot c q))) false (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (P 2)
   cases h
-  · have k1_2 := fun f₀ => cut_weight_two_inputs_one_side (sd := taggedCutSide x w false) (fun q => .inr (false, q))
+  · have hFalseTwoInputCut := fun f₀ => cut_weight_two_inputs_one_side (sd := taggedCutSide x w false) (fun q => .inr (false, q))
       (fun q => .inl (false, .inr (tailSlot c q))) true (fun _ => rfl) (fun _ => rfl) fun X t₁ => P 1 X f₀ t₁
-    have hKeyZeroThree := fun f₀ => cut_weight_three_inputs_one_side (sd := taggedCutSide x w false) (fun q => .inl (false, .inl q))
+    have hFalseThreeInputCut := fun f₀ => cut_weight_three_inputs_one_side (sd := taggedCutSide x w false) (fun q => .inl (false, .inl q))
       (fun q => .inr (true, q)) (fun q => .inl (false, .inr (frontSlot c q))) false (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) fun X₀ X₃ f₁ => ∑ t₀, P 0 X₀ f₀ t₀ * P 3 X₃ f₁ t₀
-    refine ((k2.mul (cut_weight_sum_assignments fun f₀ => (k1_2 f₀).mul (hKeyZeroThree f₀))).mono (le_of_eq ?_)).congr fun Y => ?_
+    refine ((hThreeInputCut.mul (cut_weight_sum_assignments fun f₀ => (hFalseTwoInputCut f₀).mul (hFalseThreeInputCut f₀))).mono (le_of_eq ?_)).congr fun Y => ?_
     · simp [weightLevelSet, Nat.cast_sub c.2.le]
     · refine (Fintype.prod_bool _).trans (congrArg₂ _ rfl (sum_congr rfl fun f₀ _ => ?_))
       rw [mul_sum]
       exact sum_congr rfl fun t₀ _ => (mul_assoc ..).trans (mul_left_comm ..)
-  · have hLower8 := fun t₀ => cut_weight_two_inputs_one_side (sd := taggedCutSide x w true) (fun q => .inr (true, q))
+  · have hTrueTwoInputCut := fun t₀ => cut_weight_two_inputs_one_side (sd := taggedCutSide x w true) (fun q => .inr (true, q))
       (fun q => .inl (false, .inr (frontSlot c q))) true (fun _ => rfl) (fun _ => rfl) fun X f₁ => P 3 X f₁ t₀
-    have hKeyZeroOne := fun t₀ => cut_weight_three_inputs_one_side (sd := taggedCutSide x w true) (fun q => .inl (false, .inl q))
+    have hTrueThreeInputCut := fun t₀ => cut_weight_three_inputs_one_side (sd := taggedCutSide x w true) (fun q => .inl (false, .inl q))
       (fun q => .inr (false, q)) (fun q => .inl (false, .inr (tailSlot c q))) false (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) fun X₀ X₁ t₁ => ∑ f₀, P 0 X₀ f₀ t₀ * P 1 X₁ f₀ t₁
-    refine ((k2.mul (cut_weight_sum_assignments fun t₀ => (hKeyZeroOne t₀).mul (hLower8 t₀))).mono (le_of_eq ?_)).congr fun Y => ?_
+    refine ((hThreeInputCut.mul (cut_weight_sum_assignments fun t₀ => (hTrueThreeInputCut t₀).mul (hTrueTwoInputCut t₀))).mono (le_of_eq ?_)).congr fun Y => ?_
     · simp [weightLevelSet, Nat.cast_sub c.2.le]
     · exact (Fintype.prod_bool _).trans (congrArg₂ _ rfl (sum_comm.trans (sum_congr rfl fun t₀ _ => (sum_mul ..).symm)))
 
@@ -229,11 +229,11 @@ private lemma tagged_factor_true_independent {u θ y σ t t'} : taggedFactor S t
 
 include S in
 theorem has_tagged_gadget_of_vertex_data (hs : w ≤ s) : HasTaggedGadget D i p x w (1000 * (x + 2) ^ 2 * (s + 1)) := by
-  have combinedTensor := fun b => tagged_factor_bound S hs b (ι := (_ ⊕ _) ⊕ (_ ⊕ _) ⊕ _) (u := fun z j => z (.inl (.inl j)))
+  have hLeftInputs := fun b => tagged_factor_bound S hs b (ι := (_ ⊕ _) ⊕ (_ ⊕ _) ⊕ _) (u := fun z j => z (.inl (.inl j)))
     (θ := fun z j => z (.inl (.inr j))) (y := fun z j => z (.inr (.inl (.inl j))))
     (σ := fun z j => z (.inr (.inl (.inr j)))) (t := fun z j => z (.inr (.inr j))) (fun _ => .coord3 _) (fun _ => .coord3 _)
     (fun _ => .coord3 _) (fun _ => .coord3 _) fun _ => .coord3 _
-  refine ⟨_, fun b => (combinedTensor b).1, fun b => (combinedTensor b).2, fun u y t t' => ?_, fun b a m θ y σ t h => ?_, fun y t => ?_,
+  refine ⟨_, fun b => (hLeftInputs b).1, fun b => (hLeftInputs b).2, fun u y t t' => ?_, fun b a m θ y σ t h => ?_, fun y t => ?_,
     fun h a m => ?_⟩
   · exact tagged_factor_true_independent S
   · obtain ⟨h1, h2, n, e⟩ := tagged_factor_ne_zero_conditions S (u := Sum.elim a m) (θ := θ) (σ := σ) h
@@ -247,7 +247,7 @@ theorem has_tagged_gadget_of_vertex_data (hs : w ≤ s) : HasTaggedGadget D i p 
     · simp [interleaveTaggedInputs, funext_iff]
     · funext st
       simp only [Sum.elim_inl, Sum.elim_inr, mul_sum (s := univ (α := Bool × Fin (x + 2) → F))]
-      refine (sum_mul_sum_index_functions fun u => indicator2 (IsSelectorCode (fun j => u (.inl j)) st) *
+      refine (sum_sum_type_fun fun u => indicator2 (IsSelectorCode (fun j => u (.inl j)) st) *
         ∑ θ, ∑ σ, ∏ b, taggedFactor S b u θ (y b) σ t).symm.trans ?_
       rw [sum_eq_sum_over_masks tagged_selector_injective fun u h => ?_]
       · simp only [sum_tagged_factors_eq_branch, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]

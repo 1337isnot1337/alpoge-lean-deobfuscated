@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 section
 variable {A : ArithmeticModel} {d : DegreeTheory A}
 
-private theorem isIntegerStep_indicator (U : A.M.Sub Unit) : LocalModels.IsIntegerStep (Filtration2.indicator2 U : A.M.F) 1 := by
+private theorem is_integer_step_bool_indicator (U : A.M.Sub Unit) : LocalModels.IsIntegerStep (Filtration2.indicator2 U : A.M.F) 1 := by
   refine ⟨fun a => ?_, Filtration2.step_indicator_of_nonpos U (by norm_num),
     Filtration2.step_indicator_of_one_lt U (by norm_num)⟩
   have h₀ : ((⌈a⌉ : ℤ) : ℝ) ≤ 0 ↔ a ≤ 0 := by exact_mod_cast Int.ceil_nonpos
@@ -25,11 +25,11 @@ private theorem degree_nat_smul (N : ℕ) (y : A.M.F) :
     d.D ((N : ℝ≥0) • y) = N * d.D y := by
   simpa using d.D_smul_translate (N : ℝ≥0) 0 y
 
-private theorem neg_step_degree_le_degree {y : A.M.F} {R : ℕ} (hFixE : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R)
+private theorem neg_step_degree_le_degree {y : A.M.F} {R : ℕ} (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R)
     (l : ℤ) : -d.deg (y.step l) ≤ d.D y := by
-  have hsum := d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) hFixE hy
+  have hsum := d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) compatibility_of_successive_data hy
   simp only [d.adjustedD_triv, d.adjustedDegree_triv] at hsum
-  have nonneg : ∀ i : ℤ, 0 ≤ -d.deg (y.step i) := fun i => neg_nonneg.2 (d.nonpos _ (hFixE.2 _))
+  have nonneg : ∀ i : ℤ, 0 ≤ -d.deg (y.step i) := fun i => neg_nonneg.2 (d.nonpos _ (compatibility_of_successive_data.2 _))
   rw [hsum, ← Finset.sum_neg_distrib]
   by_cases hl : l ∈ Finset.Ioc (-(R : ℤ)) R
   · exact Finset.single_le_sum (fun i _ => nonneg i) hl
@@ -46,10 +46,10 @@ private theorem neg_step_degree_le_degree {y : A.M.F} {R : ℕ} (hFixE : A.isFin
       rw [mono, d.deg_bot, neg_zero]
 
 private theorem degree_box_sum_le {C : ℝ} (hC : d.BoxDefectLowerBound C) {y z : A.M.F} {R : ℕ}
-    (hR : 1 ≤ R) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : LocalModels.IsIntegerStep y R) (hz : LocalModels.IsIntegerStep z R) :
+    (hR : 1 ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : LocalModels.IsIntegerStep y R) (hz : LocalModels.IsIntegerStep z R) :
     d.D (y ⊞₂ z) ≤ d.D y + d.D z + C * R * Real.log (2 * R / 1) := by
   simpa only [d.adjustedD_triv] using d.adjustedD_boxplus_le (ArithmeticModel.LocalPointData.triv A) hC one_pos
-    (by exact_mod_cast hR) hFixE hFixedPair (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hz)
+    (by exact_mod_cast hR) compatibility_of_successive_data hFixedPair (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hz)
 
 end
 
@@ -93,7 +93,7 @@ private theorem pow_mul_rho_degree_budget_mono {i j : ℕ} (hij : i ≤ j) :
 end NumericalBounds3
 
 theorem boundedFiltration.low (h : K.NumericalBounds3) {c : ℕ} {y : A.M.F} (hy : K.boundedFiltration c y)
-    (hc : c ≤ K.Q ^ 60) : K.level.IsFiniteInf y :=
+    (hc : c ≤ K.Q ^ 60) : K.level.IsBoundedFiniteIntegerStep y :=
   ⟨hy.1, h.integer_step_at_level_bound hy.2.1 hc,
     hy.2.2.trans ((h.mul_degree_budget_le_pow_mul_rho (by exact_mod_cast hc)).trans h.low.2.1)⟩
 
@@ -102,7 +102,7 @@ theorem boundedFiltration.to_test_filtration (h : K.NumericalBounds3) {c : ℕ} 
   ⟨hy.1, hy.2.1.mono (Nat.mul_le_mul_right _ hc),
     hy.2.2.trans (h.mul_degree_budget_le_pow_mul_rho (by exact_mod_cast hc))⟩
 
-theorem testFiltration.low (h : K.NumericalBounds3) {y : A.M.F} (hy : K.testFiltration y) : K.level.IsFiniteInf y :=
+theorem testFiltration.low (h : K.NumericalBounds3) {y : A.M.F} (hy : K.testFiltration y) : K.level.IsBoundedFiniteIntegerStep y :=
   ⟨hy.1, h.integer_step_at_level_bound hy.2.1 (Nat.pow_le_pow_right (by have := h.qLarge; omega) (by norm_num)),
     hy.2.2.trans ((h.pow_mul_rho_degree_budget_mono (by norm_num : 10 ≤ 60)).trans h.low.2.1)⟩
 
@@ -131,16 +131,16 @@ theorem testFiltration.smul (h : K.NumericalBounds3) (g : finiteRenamingGroup) {
 
 theorem boundedFiltration.boxSum (h : K.NumericalBounds3) {c c' : ℕ} {y y' : A.M.F} (hy : K.boundedFiltration c y)
     (hy' : K.boundedFiltration c' y') (hc : c + c' ≤ K.Q ^ 60) : K.boundedFiltration (c + c' + 1) (y ⊞₂ y') := by
-  obtain ⟨hFixE, hI, hD⟩ := hy
+  obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
   obtain ⟨hEqvMono, hI', hD'⟩ := hy'
-  have hB := degree_box_sum_le K.level.hA8.box K.level.hOneLeFloor hFixE hEqvMono
+  have hB := degree_box_sum_le K.level.hA8.box K.level.hOneLeFloor compatibility_of_successive_data hEqvMono
     (h.integer_step_at_level_bound hI ((Nat.le_add_right _ _).trans hc))
     (h.integer_step_at_level_bound hI' ((Nat.le_add_left _ _).trans hc))
   have sizeLogCost := h.box_defect_le_degree_budget
   have hR : c * K.ρ + c' * K.ρ ≤ (c + c' + 1) * K.ρ := by
     rw [← add_mul]
     exact Nat.mul_le_mul_right _ (Nat.le_succ _)
-  refine ⟨hFixE.box hEqvMono, (hI.box hI').mono hR, ?_⟩
+  refine ⟨compatibility_of_successive_data.box hEqvMono, (hI.box hI').mono hR, ?_⟩
   push_cast
   linarith
 
@@ -167,7 +167,7 @@ theorem test_indicator_and_box_sum (h : K.NumericalBounds3) (N : ℕ) {T : A.M.S
   have D_one_pos := h.degree_budget_pos
   have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   have hFixed7 : A.isFiniteBasic ((N : ℝ≥0) • Filtration2.indicator2 T) := (ArithmeticModel.isFiniteBasic.indicator2 hT).smul _
-  have hIndicator2 : LocalModels.IsIntegerStep ((N : ℝ≥0) • Filtration2.indicator2 T : A.M.F) (N * 1) := (isIntegerStep_indicator T).smul N
+  have hIndicator2 : LocalModels.IsIntegerStep ((N : ℝ≥0) • Filtration2.indicator2 T : A.M.F) (N * 1) := (is_integer_step_bool_indicator T).smul N
   have hEst : d.D ((N : ℝ≥0) • Filtration2.indicator2 T) ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by
     have hN' : (N : ℝ) ≤ K.ρ := by exact_mod_cast hN
     have := h.q_pow_pos 9

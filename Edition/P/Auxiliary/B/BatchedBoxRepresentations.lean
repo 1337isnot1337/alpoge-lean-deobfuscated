@@ -28,15 +28,15 @@ namespace batchedBoxRep
 variable {D i u u' m m' : ℕ} {p : GadgetParams} {X X' A A' B J : Type} [Fintype A] [Fintype A'] [Fintype B] [Fintype J]
   {f : X → LaurentPoly} {f' : X → A → LaurentPoly} {n : X → A → Bool → ℕ}
 
-private lemma exists_gaussian_dim (h : batchedBoxRep D i p u m f f' n) (x : X) : hasCountedExpansion D i p (Fin u) m (f x) (f' x) (n x) := by
+private lemma has_counted_expansion (h : batchedBoxRep D i p u m f f' n) (x : X) : hasCountedExpansion D i p (Fin u) m (f x) (f' x) (n x) := by
   obtain ⟨Y, U, iY, iU, L, I, g, hU, hL, hn, hg, hf, hk⟩ := h x
   refine hasCountedExpansion.fin (U := U) ⟨Y, iY, L, I, g, hL, hn, hg, hf, fun G => ?_⟩ hU
-  have hProdFactor : equalFiberWeights (fun t : Y × (U → TriState) => branchCounts t.2) (fun t => L t.1 * ∏ v, g t.1 v (t.2 v))
+  have hWeightedProduct : equalFiberWeights (fun t : Y × (U → TriState) => branchCounts t.2) (fun t => L t.1 * ∏ v, g t.1 v (t.2 v))
       (n x) (f' x) := by
     intro k
     rw [← hk, ← weighted_branch_sum_eq_sum_pairs L g fun c => indicator2 (c = k)]
     simp only [funext_iff, branchCounts]
-  rw [weighted_branch_sum_eq_sum_pairs, hProdFactor.lossWeight G]
+  rw [weighted_branch_sum_eq_sum_pairs, hWeightedProduct.sum_mul_eq G]
 private lemma of_uniform_box {U : Type} [Fintype U] (hU : card U ≤ u) (h : ∀ x, hasCountedExpansion D i p U m (f x) (f' x) (n x)) :
     batchedBoxRep D i p u m f f' n := by
   intro x
@@ -47,8 +47,8 @@ private lemma of_uniform_box {U : Type} [Fintype U] (hU : card U ≤ u) (h : ∀
 
 lemma mono (h : batchedBoxRep D i p u m f f' n) (h1 : u ≤ u') (h2 : m ≤ m') : batchedBoxRep D i p u' m' f f' n := by
   intro x
-  obtain ⟨Y, U, iY, iU, L, I, g, hU, hL, hn, combined_hypotheses⟩ := h x
-  exact ⟨Y, U, iY, iU, L, I, g, hU.trans h1, hL, hn.trans (pow_le_pow_right₀ one_le_two h2), combined_hypotheses⟩
+  obtain ⟨Y, U, iY, iU, L, I, g, hU, hL, hn, hRepresentation⟩ := h x
+  exact ⟨Y, U, iY, iU, L, I, g, hU.trans h1, hL, hn.trans (pow_le_pow_right₀ one_le_two h2), hRepresentation⟩
 lemma congr (h : batchedBoxRep D i p u m f f' n) {g : X → LaurentPoly} {g' : X → A' → LaurentPoly} {n'} (e : ∀ x, g x = f x)
     (e' : ∀ x k, ∑ a, indicator2 (n' x a = k) * g' x a = ∑ a, indicator2 (n x a = k) * f' x a) : batchedBoxRep D i p u m g g' n' := by
   intro x
@@ -75,19 +75,19 @@ lemma abelianProd {f : J → X → LaurentPoly} {f' : J → X → A → LaurentP
     batchedBoxRep D i p (card J * u) (card J * m) (fun x => ∏ j, f j x) (fun x (a : J → A) => ∏ j, f' j x (a j))
       fun x a c => ∑ j, n j x (a j) c := by
   refine of_uniform_box (U := J × Fin u) (by simp) fun x => ?_
-  convert hasCountedExpansion.abelianProd fun j => (h j).exists_gaussian_dim x using 2
+  convert hasCountedExpansion.abelianProd fun j => (h j).has_counted_expansion x using 2
   funext c
   rw [Finset.sum_apply]
-lemma nestedBound_self (h : batchedBoxRep D i p u m f f' n) (M : X' → B → LaurentPoly) (r : X' → B → X) (he : ∀ x b, VarsInRange 0 i (M x b))
+lemma weighted_sum2 (h : batchedBoxRep D i p u m f f' n) (M : X' → B → LaurentPoly) (r : X' → B → X) (he : ∀ x b, VarsInRange 0 i (M x b))
     (hn : ∀ x, ∑ b, norm2 D (M x b) ≤ 2 ^ m') : batchedBoxRep D i p u (m' + m) (fun x => ∑ b, M x b * f (r x b))
       (fun x (a : B × A) => M x a.1 * f' (r x a.1) a.2) fun x a => n (r x a.1) a.2 :=
-  of_uniform_box (U := Fin u) (by simp) fun x => hasCountedExpansion.nestedBound_self (fun b => h.exists_gaussian_dim (r x b)) (M x) (he x) (hn x)
+  of_uniform_box (U := Fin u) (by simp) fun x => hasCountedExpansion.weighted_sum2 (fun b => h.has_counted_expansion (r x b)) (M x) (he x) (hn x)
 theorem rw {Frame2 : Frame} {Z T : Type} [Fintype Z] [Fintype T] {h h' c σ : ℕ} {f : Z × T × T → LaurentPoly}
     {f' : Z × T × T → A → LaurentPoly} {n} (H : batchedBoxRep Frame2.D i p u m f f' n) (hF : Frame2.Flat i (i + 1) h')
     (hc : c + m + u * (p.m + 2) + Frame2.s ≤ h') (hp : p.AdmissibleScale h' u σ) :
     kernelApprox Frame2 h i 1 c (fun z a b => f (z, a, b))
       fun z a b => ∑ y, indicator2 (∀ c, n (z, a, b) y c ≤ σ) * f' (z, a, b) y := by
-  choose Y iY L I g hL hn hg hf hG using H.exists_gaussian_dim
+  choose Y iY L I g hL hn hg hf hG using H.has_counted_expansion
   have fibre {K : Type} [AddCommMonoid K] (x : Z × T × T) (Φ : (Σ x, Y x) → K) (h0 : ∀ y, y.1 ≠ x → Φ y = 0) :
       ∑ y, Φ y = ∑ y, Φ ⟨x, y⟩ := by
     rw [Fintype.sum_sigma]
@@ -95,11 +95,11 @@ theorem rw {Frame2 : Frame} {Z T : Type} [Fintype Z] [Fintype T] {h h' c σ : �
   refine (kernelApprox.exists_common_frame_coordinates (Y := Σ x, Y x) (U := Fin u) (m := m) hF (fun z a b y => indicator2 (y.1 = (z, a, b)) * L y.1 y.2)
     (fun _ _ _ y => I y.1 y.2) (fun _ _ _ y => g y.1 y.2) (fun z a b y => (IsSign.indicator2 _).f670928.mul (hL _ _))
     (fun z a b => ?_) (fun z a b y v => hg _ _ _) (by simp) hc hp).congr (fun z a b => ?_) fun z a b => ?_
-  · rw [fibre (z, a, b) _ fun y e => by rw [boolIndicator_of_false e, zero_mul, normOf_zero]]
+  · rw [fibre (z, a, b) _ fun y e => by rw [bool_indicator_of_false e, zero_mul, norm_from_zero_zero]]
     simpa using hn (z, a, b)
-  · rw [fibre (z, a, b) _ fun y e => by rw [boolIndicator_of_false e, zero_mul, zero_mul]]
+  · rw [fibre (z, a, b) _ fun y e => by rw [bool_indicator_of_false e, zero_mul, zero_mul]]
     simpa using hf (z, a, b)
-  · rw [fibre (z, a, b) _ fun y e => by rw [boolIndicator_of_false e, zero_mul, zero_mul],
+  · rw [fibre (z, a, b) _ fun y e => by rw [bool_indicator_of_false e, zero_mul, zero_mul],
       ← hG (z, a, b) fun k => indicator2 (∀ c, k c ≤ σ)]
     simp only [boolIndicator_true, one_mul, boundedBranchCounts, branchCounts]
 end batchedBoxRep

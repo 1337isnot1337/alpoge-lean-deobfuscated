@@ -31,12 +31,12 @@ theorem continuous_toFiltration {G : Type} [Group G] (a : GroupAction2 G M) (g :
 
 theorem exists_filtration_ultralimit {v : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (h : φ v ≠ 0) :
     ∃ g : finitaryGL p, ∀ X : EquivariantFiltrationPair a, X.F v = a.toFiltration3 g (X.f 0) ∧ X.H φ = a.toFiltration3 g (X.h 0) := by
-  obtain ⟨g, hWitness, hg⟩ := exists_grading_with_upperTails hφ h
+  obtain ⟨g, hWitness, hg⟩ := exists_gl_map_basis_and_normalized_dual hφ h
   refine ⟨g, fun X => ⟨by rw [X.actionEqLeft g _ (e_ne_zero2 0), hWitness], ?_⟩⟩
   rw [X.actionEq g _ (admissible_coordForm 0), ← X.H_smul_weight _ φ (inv_ne_zero h), ← hg]
 
 theorem coordForm_e_ne_zero (i : ℕ) : coordForm2 p i (e p i) ≠ 0 := by simp
-theorem isOpposite_f_h (X : EquivariantFiltrationPair a) (i : ℕ) : Filtration2.IsOpposite (X.f i) (X.h i) := X.opposite_box_map_eq_zero (admissible_coordForm i) (coordForm_e_ne_zero i)
+theorem isOpposite_f_h (X : EquivariantFiltrationPair a) (i : ℕ) : Filtration2.IsOpposite (X.f i) (X.h i) := X.filtration_compatible (admissible_coordForm i) (coordForm_e_ne_zero i)
 theorem cancelsAt_f_of_compatible (h : Compatible3 X Y) (i j : ℕ) : Y.cancelsAt i (X.f j) :=
   h.cancelsOnSteps_F (admissible_coordForm i) (coordForm_e_ne_zero i) (e_ne_zero2 j) <|
     (eq_or_ne i j).elim (fun e => .inr ⟨1, by simp [e]⟩) fun e => .inl (by simp [e])
@@ -71,14 +71,14 @@ end Two
 
 theorem box_interchange_F_F (h : Compatible3 X Y) {u v : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) (hWitness : v ≠ 0)
     (h₀ : φ v = 0) : (X.F u ⊞₂ Y.F u) ⊞₂ (X.F v ⊞₂ Y.F v) = (X.F u ⊞₂ X.F v) ⊞₂ (Y.F u ⊞₂ Y.F v) :=
-  box_box_interchange (X.opposite_box_map_eq_zero hφ hu) (Y.opposite_box_map_eq_zero hφ hu)
+  box_box_interchange (X.filtration_compatible hφ hu) (Y.filtration_compatible hφ hu)
     (h.cancelsOnSteps_F hφ hu (fun e => hu (by simp [e])) (.inr ⟨1, (one_smul _ _).symm⟩))
     (X.compatible_refl.cancelsOnSteps_F hφ hu hWitness (.inl h₀)) (h.symm.cancelsOnSteps_F hφ hu hWitness (.inl h₀)) (h.cancelsOnSteps_F hφ hu hWitness (.inl h₀))
     (Y.compatible_refl.cancelsOnSteps_F hφ hu hWitness (.inl h₀))
 theorem box_interchange_H_H (h : Compatible3 X Y) {u : CoordSpace p} {φ ψ : CoordDual p} (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0)
     (hψ : IsAdmissibleForm p ψ) (h₀ : ψ u = 0) :
     (X.H φ ⊞₂ Y.H φ) ⊞₂ (X.H ψ ⊞₂ Y.H ψ) = (X.H φ ⊞₂ X.H ψ) ⊞₂ (Y.H φ ⊞₂ Y.H ψ) :=
-  box_box_interchange (X.opposite_box_map_eq_zero hφ hu).symm (Y.opposite_box_map_eq_zero hφ hu).symm
+  box_box_interchange (X.filtration_compatible hφ hu).symm (Y.filtration_compatible hφ hu).symm
     (h.cancelsOnSteps_H hφ hu hφ (.inr ⟨1, (one_smul _ _).symm⟩)).symm
     (X.compatible_refl.cancelsOnSteps_H hφ hu hψ (.inl h₀)).symm (h.symm.cancelsOnSteps_H hφ hu hψ (.inl h₀)).symm
     (h.cancelsOnSteps_H hφ hu hψ (.inl h₀)).symm (Y.compatible_refl.cancelsOnSteps_H hφ hu hψ (.inl h₀)).symm
@@ -86,7 +86,7 @@ theorem box_interchange_F_H (h : Compatible3 X Y) {u : CoordSpace p} {ψ : Coord
     (X.F u ⊞₂ Y.F u) ⊞₂ (X.H ψ ⊞₂ Y.H ψ) = (X.F u ⊞₂ X.H ψ) ⊞₂ (Y.F u ⊞₂ Y.H ψ) := by
   obtain ⟨i, hi⟩ := exists_coordForm_ne_zero hu
   have hφ := admissible_coordForm (p := p) i
-  exact box_box_interchange (X.opposite_box_map_eq_zero hφ hi) (Y.opposite_box_map_eq_zero hφ hi) (h.cancelsOnSteps_F hφ hi hu (.inr ⟨1, (one_smul _ _).symm⟩))
+  exact box_box_interchange (X.filtration_compatible hφ hi) (Y.filtration_compatible hφ hi) (h.cancelsOnSteps_F hφ hi hu (.inr ⟨1, (one_smul _ _).symm⟩))
     (X.compatible_refl.cancelsOnSteps_H hφ hi hψ (.inl h₀)) (h.symm.cancelsOnSteps_H hφ hi hψ (.inl h₀)) (h.cancelsOnSteps_H hφ hi hψ (.inl h₀))
     (Y.compatible_refl.cancelsOnSteps_H hφ hi hψ (.inl h₀))
 
@@ -140,7 +140,7 @@ theorem tendsto_scaled_inner (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y at
   simpa only [Function.comp_def] using (continuous_inner2.tendsto (x', y')).comp (hx.prodMk_nhds hy)
 theorem gram_eq_zero_of_tendsto (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y atTop (𝓝 y')) (h : ∀ n, pairing2 (x n) (y n) = 0) :
     pairing2 x' y' = 0 := tendsto_nhds_unique (tendsto_scaled_inner hx hy) (by simpa only [h] using tendsto_const_nhds)
-theorem tendsto_translated_box_error_zero [CompleteCATZeroSpace E] (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y atTop (𝓝 y')) :
+theorem tendsto_box_add2 [CompleteCATZeroSpace E] (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y atTop (𝓝 y')) :
     Tendsto (fun n => x n ⊞₂ y n) atTop (𝓝 (x' ⊞₂ y')) := by
   simpa only [Function.comp_def] using (continuous_box.tendsto (x', y')).comp (hx.prodMk_nhds hy)
 end Cont

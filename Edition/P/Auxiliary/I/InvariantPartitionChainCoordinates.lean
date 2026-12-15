@@ -71,7 +71,7 @@ theorem exists_injOn_lt_card (s : Finset Z) : ∃ φ : Z → ℕ, Set.InjOn φ s
 
 variable [MulAction.IsPretransitive G X] [Nonempty X]
 
-theorem exists_quotient_complement {L L' : X → Z} (hL : InvariantFibers G L) (hL' : InvariantFibers G L')
+theorem exists_uniform_fiber_refinement {L L' : X → Z} (hL : InvariantFibers G L) (hL' : InvariantFibers G L')
     (h : ∀ ω ω', L ω = L ω' → L' ω = L' ω') :
     ∃ (n : ℕ) (f : X → Fin n), #(univ.image L) = n * #(univ.image L') ∧
       ∀ ω ω', L ω = L ω' ↔ L' ω = L' ω' ∧ f ω = f ω' := by
@@ -98,12 +98,12 @@ theorem exists_partition_chain_coordinates {q : ℕ} (L : Fin (q + 1) → X → 
       (∀ i, #(univ.image (L i.castSucc)) = n i * #(univ.image (L i.succ))) ∧
       ∀ m ω ω', L m ω = L m ω' ↔ ∀ i : Fin q, m ≤ i.castSucc → e ω i = e ω' i := by
   classical
-  choose n f hn hf using fun i : Fin q => exists_quotient_complement (hL i.castSucc) (hL i.succ) (h i)
+  choose n f hn hf using fun i : Fin q => exists_uniform_fiber_refinement (hL i.castSucc) (hL i.succ) (h i)
   have hle (i i' : Fin q) : i.castSucc ≤ i'.castSucc ↔ i' = i ∨ i.succ ≤ i'.castSucc := by
     simp only [Fin.le_def, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
     omega
   have hlast (i : Fin q) : ¬ Fin.last q ≤ i.castSucc := (Fin.castSucc_lt_last i).not_ge
-  have hPointEq (ω ω' : X) (m) : L m ω = L m ω' ↔ ∀ i : Fin q, m ≤ i.castSucc → f i ω = f i ω' := by
+  have hLabelEqIff (ω ω' : X) (m) : L m ω = L m ω' ↔ ∀ i : Fin q, m ≤ i.castSucc → f i ω = f i ω' := by
     induction m using Fin.reverseInduction with
     | last => simp [hq ω ω', hlast]
     | cast i ih => simp only [hf, ih, hle, or_imp, forall_and, forall_eq, and_comm]
@@ -121,9 +121,9 @@ theorem exists_partition_chain_coordinates {q : ℕ} (L : Fin (q + 1) → X → 
       rw [hn, ih, this, prod_insert (by simp)]
   have hbij : Function.Bijective fun ω i => f i ω := by
     rw [Fintype.bijective_iff_injective_and_card]
-    refine ⟨fun ω ω' e => h0 ((hPointEq ω ω' 0).2 fun i _ => congrFun e i), ?_⟩
+    refine ⟨fun ω ω' e => h0 ((hLabelEqIff ω ω' 0).2 fun i _ => congrFun e i), ?_⟩
     rw [← card_univ, ← card_image_of_injective univ h0, hcard]
     simp
-  exact ⟨n, Equiv.ofBijective _ hbij, hn, fun m ω ω' => hPointEq ω ω' m⟩
+  exact ⟨n, Equiv.ofBijective _ hbij, hn, fun m ω ω' => hLabelEqIff ω ω' m⟩
 
 end AuxiliaryTheory.PlanarValuation.BalancedWords

@@ -21,7 +21,7 @@ variable (A) in
 def hasBasicBound (S : A.M.Sub ι) (B : ℝ) : Prop :=
   ∃ (ν : Type) (_ : Fintype ν) (U : ν → A.M.Sub Unit) (a₀ : ν → ℝ), (∀ j, U j ∈ A.basicSubs) ∧
     ∀ {μ : Type} [Fintype μ] (S' : A.M.Sub μ) (a' : μ → ℝ),
-      A.canTransfer (blockSum2 S S') (Sum.elim 0 a') (blockSum2 (LocalModels.sigmaTensor U) S') (Sum.elim a₀ a') (A.weightedEntropyBound U a₀ - B)
+      A.canTransfer (blockSum2 S S') (Sum.elim 0 a') (blockSum2 (LocalModels.productSub U) S') (Sum.elim a₀ a') (A.weightedEntropyBound U a₀ - B)
 
 namespace hasBasicBound
 variable {S : A.M.Sub ι} {T : A.M.Sub κ} {B B' : ℝ}
@@ -33,7 +33,7 @@ theorem exists_power_series_correction {U : A.M.Sub Unit} (hU : U ∈ A.basicSub
 
 theorem empty [IsEmpty ι] (S : A.M.Sub ι) : A.hasBasicBound S 0 := by
   refine ⟨ι, inferInstance, isEmptyElim, 0, isEmptyElim, fun S' a' => ?_⟩
-  rw [weight_of_isEmpty, sub_self, eq_of_isEmpty (LocalModels.sigmaTensor _) S]
+  rw [weight_of_isEmpty, sub_self, eq_of_isEmpty (LocalModels.productSub _) S]
   exact canTransfer.reindex3 (Equiv.refl _) perm_matrix_refl fun _ => rfl
 
 theorem of_transfer (h : A.hasBasicBound S B) (hT : ∀ {μ : Type} [Fintype μ] (S' : A.M.Sub μ) (a' : μ → ℝ),
@@ -68,7 +68,7 @@ theorem commutant_bound_of_pow_sub (h : A.hasBasicBound S B) {g : Matrix κ ι �
   obtain ⟨r, hr⟩ := Finite.exists_le fun p : κ × ι => Real.log |(g p.1 p.2 : ℝ)|
   let U' : ν ⊕ κ → A.M.Sub Unit := Sum.elim U fun _ => ⊥
   let a' : ν ⊕ κ → ℝ := Sum.elim (fun j => a j + r) 0
-  let d : ℝ := -logRowSupport g - r * FiniteRankModel.size2 S + (A.weightedEntropyBound U a - B) + r * FiniteRankModel.size2 (LocalModels.sigmaTensor U)
+  let d : ℝ := -logRowSupport g - r * FiniteRankModel.size2 S + (A.weightedEntropyBound U a - B) + r * FiniteRankModel.size2 (LocalModels.productSub U)
   refine ⟨A.weightedEntropyBound U' a' - d, ν ⊕ κ, inferInstance, U', a', Sum.forall.2 ⟨hU, fun _ => A.bot_mem_basicSubs⟩,
     fun V c => ?_⟩
   have gate : A.canTransfer (ArithmeticModel.blockSum2 (ArithmeticModel.commutant_bound_of_pow_sub g S) V) (Sum.elim 0 c) (ArithmeticModel.blockSum2 S (ArithmeticModel.blockSum2 ⊥ V))
@@ -77,7 +77,7 @@ theorem commutant_bound_of_pow_sub (h : A.hasBasicBound S B) {g : Matrix κ ι �
   have down : A.canTransfer (ArithmeticModel.blockSum2 S (ArithmeticModel.blockSum2 (⊥ : A.M.Sub κ) V)) (Sum.elim (fun _ => r) (Sum.elim 0 c)) _
       (Sum.elim 0 (Sum.elim (fun _ => -r) fun j => c j - r)) _ :=
     canTransfer.shift (-r) (by rintro (i | i | i) <;> simp [sub_eq_add_neg])
-  have up : A.canTransfer (ArithmeticModel.blockSum2 (LocalModels.sigmaTensor U) (ArithmeticModel.blockSum2 (⊥ : A.M.Sub κ) V))
+  have up : A.canTransfer (ArithmeticModel.blockSum2 (LocalModels.productSub U) (ArithmeticModel.blockSum2 (⊥ : A.M.Sub κ) V))
       (Sum.elim a (Sum.elim (fun _ => -r) fun j => c j - r)) _ (Sum.elim (fun j => a j + r) (Sum.elim 0 c)) _ :=
     canTransfer.shift r (by rintro (i | i | i) <;> simp)
   rw [sigmaTensor_sum_elim, sigmaTensor_bot]
@@ -86,12 +86,12 @@ theorem commutant_bound_of_pow_sub (h : A.hasBasicBound S B) {g : Matrix κ ι �
   ring
 
 theorem bound (h : A.hasBasicBound S B) {V : μ → A.M.Sub Unit} (hV : ∀ j, V j ∈ A.basicSubs) {c : μ → ℝ} {X y}
-    (hc : A.Elimination2 (ι ⊕ μ) (ArithmeticModel.blockSum2 S (LocalModels.sigmaTensor V)) (Sum.elim 0 c) 0 X y) :
+    (hc : A.Elimination2 (ι ⊕ μ) (ArithmeticModel.blockSum2 S (LocalModels.productSub V)) (Sum.elim 0 c) 0 X y) :
     X ≠ ∞ ∧ X.toReal + y - A.weightedEntropyBound V c ≤ B := by
   obtain ⟨ν, _, U, a, hU, h⟩ := h
   obtain ⟨X', y', hX, hy, hc'⟩ := h _ _ X y hc
   rw [← sigmaTensor_sum_elim] at hc'
-  obtain ⟨hX', hle⟩ := hc'.val_pi_le (Sum.forall.2 ⟨hU, hV⟩)
+  obtain ⟨hX', hle⟩ := hc'.ne_top_and_to_real_add_le (Sum.forall.2 ⟨hU, hV⟩)
   rw [weight_sum_elim] at hle
   have := ENNReal.toReal_mono hX' hX
   exact ⟨ne_top_of_le_ne_top hX' hX, by linarith⟩
@@ -101,7 +101,7 @@ theorem mapDefect_ne_top {Q : A.M.Sub (ι ⊕ κ)} (h : A.hasBasicBound Q B) : A
   obtain ⟨X, h₀⟩ := Elimination2.self2 (ArithmeticModel.sharp_inequalities_and_all_degrees Q) 0
   obtain ⟨X'', hX, hc⟩ := h'.of_flat_and_projection h₀
   rw [Sum.elim_zero_zero] at hc
-  have hc' := hc.reindex3 (T := ArithmeticModel.blockSum2 Q (LocalModels.sigmaTensor (isEmptyElim : Empty → A.M.Sub Unit)))
+  have hc' := hc.reindex3 (T := ArithmeticModel.blockSum2 Q (LocalModels.productSub (isEmptyElim : Empty → A.M.Sub Unit)))
     (b := Sum.elim 0 0) (Equiv.sumEmpty _ Empty).symm (perm_matrix_symm_of_eq perm_matrix_sumEmpty_directSum) (by rintro (i | i) <;> rfl)
   exact ne_top_of_le_ne_top (h.bound isEmptyElim hc').1 ((le_add_self.trans le_self_add).trans hX)
 

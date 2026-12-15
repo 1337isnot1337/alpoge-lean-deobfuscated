@@ -91,8 +91,8 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParamete
 
 private theorem error_add_sqrt_dim_div_k_le (h : K.NumericalBounds3) (hLamBound : (K.Q : ℝ) ^ 61 ≤ K.lambdaScale)
     (hk : (K.k : ℝ) = (K.Q : ℝ) ^ 122) :
-    K.heightError 60 + 1 + K.level.lam * √(n / K.k) ≤ 2 * K.heightError 60 := by
-  have hRatioGeOne : 1 ≤ K.heightError 61 := (one_le_div (h.q_pow_pos 61)).2 hLamBound
+    K.levelLambdaDivPow 60 + 1 + K.level.lam * √(n / K.k) ≤ 2 * K.levelLambdaDivPow 60 := by
+  have hRatioGeOne : 1 ≤ K.levelLambdaDivPow 61 := (one_le_div (h.q_pow_pos 61)).2 hLamBound
   have m := h.hundred_mul_scaled_lambda_le (i := 60) (j := 61) (by norm_num)
   have hQ := h.q_pow_pos 120
   have hInvQPowPos : (0 : ℝ) < 1 / (10 * (K.Q : ℝ) ^ 60) :=
@@ -106,10 +106,10 @@ private theorem error_add_sqrt_dim_div_k_le (h : K.NumericalBounds3) (hLamBound 
       _ = 1 * (K.Q : ℝ) ^ 122 := by ring
   have hs : √((n : ℝ) / K.k) ≤ 1 / (10 * (K.Q : ℝ) ^ 60) :=
     (Real.sqrt_le_sqrt hq).trans_eq (Real.sqrt_sq hInvQPowPos.le)
-  have hl : K.level.lam * √((n : ℝ) / K.k) ≤ K.heightError 60 / 10 := by
+  have hl : K.level.lam * √((n : ℝ) / K.k) ≤ K.levelLambdaDivPow 60 / 10 := by
     calc K.level.lam * √((n : ℝ) / K.k) ≤ K.level.lam * (1 / (10 * (K.Q : ℝ) ^ 60)) :=
           mul_le_mul_of_nonneg_left hs h.lambda_pos.le
-      _ = K.heightError 60 / 10 := by simp only [heightError]; ring
+      _ = K.levelLambdaDivPow 60 / 10 := by simp only [levelLambdaDivPow]; ring
   linarith
 
 end ScaleParameters
@@ -148,7 +148,7 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     hRep.ne (fun v w e => Fin.ext (by simpa using e))
     (fun v => by have := v.isLt; rw [abs_of_nonneg (by positivity)]; omega)
     hKkPos hfin hRep.rank_bound_fin.1
-  have hValid : ∀ s : ℕ, F.IsBounded2 (-(s : ℤ), 1) := fun s =>
+  have hValid : ∀ s : ℕ, F.IsAdmissiblePair (-(s : ℤ), 1) := fun s =>
     ⟨isCoprime_one_right, one_ne_zero, fun v => by dsimp only; omega⟩
   refine ⟨fun s => F.fiber2 (-(s : ℤ), 1), fun s hs => ?_, fun s u G L a₀ hs hu hL => ?_⟩
   · have hZGap : z γ + t ^ 2 ≤ z α := hRep.importedHeightGapProof
@@ -179,16 +179,16 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
       · change ((1 : ℕ) : ℝ) * J ^ 6 + J ^ 5 ≤ ((2 : ℕ) : ℝ) * J ^ 6
         push_cast
         linarith [pow_le_pow_right₀ hJ1 (by norm_num : 5 ≤ 6)]
-  · have hAdaptedZero : F.nodeIntegralSupportData.IsAdapted (0, 1) := by simpa [discriminantSecondFactor] using hAdapted F (0, 1) (by simpa using hValid 0)
-    have hAdaptedNeg : F.nodeIntegralSupportData.IsAdapted (((-(s : ℤ) : ℤ) : ℚ), 1) := by simpa [discriminantSecondFactor] using hAdapted F _ (hValid s)
+  · have hAdaptedZero : F.nodeIntegralSupportData.IsAdapted (0, 1) := by simpa [intPairToRat] using hAdapted F (0, 1) (by simpa using hValid 0)
+    have hAdaptedNeg : F.nodeIntegralSupportData.IsAdapted (((-(s : ℤ) : ℤ) : ℚ), 1) := by simpa [intPairToRat] using hAdapted F _ (hValid s)
     obtain ⟨c, hc1, hcProp, hc3⟩ := LocalDegreeBounds.local_degree_estimates.hLiftEstimate A d K.k F.nodeIntegralSupportData (-(s : ℤ)) u G
         L a₀ hTwoLeKk (by omega)
       (dvd_neg.2 (Int.natCast_dvd_natCast.2        hu)) hAdaptedZero hAdaptedNeg hL
     refine ⟨c, hc1, hcProp, ?_⟩
     have e0 : F.fiber2 (-((0 : ℕ) : ℤ), 1)        = F.nodeIntegralSupportData.eval2 (0, 1) :=
-        by simp [CoordinateTranslation.TranslationFamily.fiber2,          discriminantSecondFactor]
+        by simp [CoordinateTranslation.TranslationFamily.fiber2,          intPairToRat]
     have hFiberEq : F.fiber2 (-(s : ℤ), 1) = F.nodeIntegralSupportData.eval2 (((-(s : ℤ) : ℤ) : ℚ), 1) := by
-      simp only [CoordinateTranslation.TranslationFamily.fiber2,          discriminantSecondFactor, Int.cast_one]
+      simp only [CoordinateTranslation.TranslationFamily.fiber2,          intPairToRat, Int.cast_one]
     dsimp only
     rw [e0, hFiberEq]
     refine hc3.trans ?_
@@ -205,7 +205,7 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     have hKJEq : K.J = J := rfl
     unfold LocalDegreeBounds.supportDefectBound
     simp only [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hTotalRadiusEq,
-      F.H_eq_of_admissible, hKJEq]
+      F.H_eq_map_weight, hKJEq]
     linarith
 
 end CanonicalScaleConditions

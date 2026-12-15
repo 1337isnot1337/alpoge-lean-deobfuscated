@@ -21,7 +21,7 @@ private theorem prob_pos_of_mem {p : Ω → Prop} {ω : Ω} (h : p ω) : 0 < pro
   div_pos (Nat.cast_pos.2 (Finset.card_pos.2 ⟨ω, by simpa using h⟩))
     (Nat.cast_pos.2 (Fintype.card_pos_iff.2 ⟨ω⟩))
 
-private theorem set_proj_eq_zero_of_disjoint {p : Ω → Prop} (h : ∀ ω, ¬p ω) : prob p = 0 := by
+private theorem prob_eq_zero2 {p : Ω → Prop} (h : ∀ ω, ¬p ω) : prob p = 0 := by
   simp [prob, h]
 
 private theorem average_eq_sum_fiber_prob_mul (Y : Ω → α) (g : α → ℝ) {s : Finset α} (hs : ∀ ω, Y ω ∈ s) :
@@ -32,7 +32,7 @@ private theorem average_eq_sum_fiber_prob_mul (Y : Ω → α) (g : α → ℝ) {
   rw [Finset.sum_congr rfl (g := fun _ => g a) fun ω hω => by rw [(Finset.mem_filter.1 hω).2],
     Finset.sum_const, nsmul_eq_mul, prob, div_mul_eq_mul_div]
 
-private theorem sum_projections_eq_self [Nonempty Ω] (Y : Ω → α) {s : Finset α} (hs : ∀ ω, Y ω ∈ s) :
+private theorem sum_prob_eq_one [Nonempty Ω] (Y : Ω → α) {s : Finset α} (hs : ∀ ω, Y ω ∈ s) :
     ∑ a ∈ s, prob (fun ω => Y ω = a) = 1 := by
   simpa using (average_eq_sum_fiber_prob_mul Y (fun _ => 1) hs).symm
 
@@ -53,14 +53,14 @@ theorem prob_eq_of_entropy_eq_crossEntropy [Nonempty Ω] (Y : Ω → α) (q : α
     (e : H Y = (∑ ω, -Real.log (q (Y ω))) / Fintype.card Ω) : ∀ a ∈ s, prob (fun ω => Y ω = a) = q a := by
   have pos : ∀ a, 0 < prob (fun ω => Y ω = a) → 0 < q a := fun a ha => by
     by_contra h
-    exact ha.ne' (set_proj_eq_zero_of_disjoint fun ω e => h (e ▸ hq ω))
+    exact ha.ne' (prob_eq_zero2 fun ω e => h (e ▸ hq ω))
   have term := fun a ha => mul_log_sub_le_sub_and_eq_imp (prob_nonneg fun ω => Y ω = a) (h0 a ha) (pos a)
   rw [entropy_eq_average_neg_log, average_eq_sum_fiber_prob_mul Y (fun a => -Real.log (prob fun ω => Y ω = a)) hs,
     average_eq_sum_fiber_prob_mul Y (fun a => -Real.log (q a)) hs] at e
   have total : ∑ a ∈ s, prob (fun ω => Y ω = a) * (Real.log (q a) - Real.log (prob fun ω => Y ω = a)) =
       ∑ a ∈ s, (q a - prob fun ω => Y ω = a) := by
     simp only [mul_neg, Finset.sum_neg_distrib, neg_inj] at e
-    simp only [mul_sub, Finset.sum_sub_distrib, e, h1, sum_projections_eq_self Y hs, sub_self]
+    simp only [mul_sub, Finset.sum_sub_distrib, e, h1, sum_prob_eq_one Y hs, sub_self]
   exact fun a ha => (term a ha).2 ((Finset.sum_eq_sum_iff_of_le fun a ha => (term a ha).1).1 total a ha)
 
 theorem prob_inter_eq_mul_of_entropy_add {Y : Ω → α} {Z : Ω → β} (h : H (fun ω => (Y ω, Z ω)) = H Y + H Z) (a : α) (b : β) :
@@ -77,7 +77,7 @@ theorem prob_inter_eq_mul_of_entropy_add {Y : Ω → α} {Z : Ω → β} (h : H 
     (fun ω => mul_pos (hProbY ω) (hProbZ ω)) _ (fun ω => Finset.mk_mem_product (hY ω) (hDataZ ω))
     (fun _ _ => mul_nonneg (prob_nonneg _) (prob_nonneg _)) ?_ ?_ (a, b) (by simp)
   · rw [Finset.sum_product' (f := fun a b => prob (fun ω => Y ω = a) * prob fun ω => Z ω = b), ← Finset.sum_mul_sum,
-      sum_projections_eq_self Y hY, sum_projections_eq_self Z hDataZ, one_mul]
+      sum_prob_eq_one Y hY, sum_prob_eq_one Z hDataZ, one_mul]
   · simp only [fun ω => Real.log_mul (hProbY ω).ne' (hProbZ ω).ne', neg_add, Finset.sum_add_distrib, add_div]
     rw [h, entropy_eq_average_neg_log Y, entropy_eq_average_neg_log Z]
 

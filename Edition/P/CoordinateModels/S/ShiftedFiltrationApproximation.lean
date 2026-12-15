@@ -79,44 +79,44 @@ theorem field_point_ext_of_base_change {z' : Filtration2 L} (hz : Filtration2.Is
   rwa [hz.box_opposite_cancel hx, hz.box_opposite_cancel hy, add_zero] at sum
 end ControlledApprox
 
-def PackedStages (p : ℕ) {ι : Type} (x y : ℕ → ι → Filtration2 L) : Prop :=
+def UniformGeometricApprox (p : ℕ) {ι : Type} (x y : ℕ → ι → Filtration2 L) : Prop :=
   ∃ c : ℝ, ∀ᶠ D in atTop, ∀ i, ControlledApprox (x D i) (y D i) (c / (p : ℝ) ^ D)
 
-namespace PackedStages
+namespace UniformGeometricApprox
 variable {p : ℕ} {ι ι' : Type} {x y z x' y' : ℕ → ι → Filtration2 L}
-theorem refl2 (x : ℕ → ι → Filtration2 L) : PackedStages p x x :=
+theorem refl2 (x : ℕ → ι → Filtration2 L) : UniformGeometricApprox p x x :=
   ⟨0, .of_forall fun D i => ControlledApprox.refl2 (x D i) (zero_div _).ge⟩
-theorem of_eq2 (h : ∀ D i, x D i = y D i) : PackedStages p x y := by
+theorem of_eq2 (h : ∀ D i, x D i = y D i) : UniformGeometricApprox p x y := by
   obtain rfl : x = y := funext₂ h
   exact refl2 x
-theorem symm (h : PackedStages p x y) : PackedStages p y x := h.imp fun _ hc => hc.mono fun _ hD i => (hD i).symm
-theorem trans (h : PackedStages p x y) (h' : PackedStages p y z) : PackedStages p x z := by
+theorem symm (h : UniformGeometricApprox p x y) : UniformGeometricApprox p y x := h.imp fun _ hc => hc.mono fun _ hD i => (hD i).symm
+theorem trans (h : UniformGeometricApprox p x y) (h' : UniformGeometricApprox p y z) : UniformGeometricApprox p x z := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨c', hc'⟩ := h'
   refine ⟨c + c', ?_⟩
   filter_upwards [hc, hc'] with D hD hD' i
   exact add_div c c' _ ▸ (hD i).trans (hD' i)
-theorem smul (e : ℕ → ι → ValPreservingAut L) (h : PackedStages p x y) : PackedStages p (fun D i => e D i • x D i) fun D i => e D i • y D i :=
+theorem smul (e : ℕ → ι → ValPreservingAut L) (h : UniformGeometricApprox p x y) : UniformGeometricApprox p (fun D i => e D i • x D i) fun D i => e D i • y D i :=
   h.imp fun _ hc => hc.mono fun D hD i => (hD i).smul (e D i)
-theorem box (h : PackedStages p x y) (h' : PackedStages p x' y') :
-    PackedStages p (fun D i => x D i ⊞₂ x' D i) fun D i => y D i ⊞₂ y' D i := by
+theorem box (h : UniformGeometricApprox p x y) (h' : UniformGeometricApprox p x' y') :
+    UniformGeometricApprox p (fun D i => x D i ⊞₂ x' D i) fun D i => y D i ⊞₂ y' D i := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨c', hc'⟩ := h'
   refine ⟨c + c', ?_⟩
   filter_upwards [hc, hc'] with D hD hD' i
   exact add_div c c' _ ▸ (hD i).box (hD' i)
-theorem comp (h : PackedStages p x y) (f : ℕ → ι' → ι) : PackedStages p (fun D i => x D (f D i)) fun D i => y D (f D i) :=
+theorem comp (h : UniformGeometricApprox p x y) (f : ℕ → ι' → ι) : UniformGeometricApprox p (fun D i => x D (f D i)) fun D i => y D (f D i) :=
   h.imp fun _ hc => hc.mono fun D hD i => hD (f D i)
-theorem of_predicate_reindex {J : Type} [Finite J] (f : ι → J)
-    (h : ∀ j, PackedStages p (fun D (i : {i // f i = j}) => x D i) fun D i => y D i) : PackedStages p x y := by
+theorem of_finite_fibers2 {J : Type} [Finite J] (f : ι → J)
+    (h : ∀ j, UniformGeometricApprox p (fun D (i : {i // f i = j}) => x D i) fun D i => y D i) : UniformGeometricApprox p x y := by
   choose c hc using h
   obtain ⟨C, hC⟩ := (Set.finite_range c).bddAbove
   refine ⟨C, (eventually_all.2 hc).mono fun D hD i => (hD (f i) ⟨i, rfl⟩).mono ?_⟩
   exact div_le_div_of_nonneg_right (hC (Set.mem_range_self _)) (by positivity)
 theorem field_point_ext_of_base_change {z z' : Filtration2 L} (hz : Filtration2.IsOpposite z z') (hx : ∀ D i, Filtration2.CancelsOnSteps z z' (x D i))
-    (hy : ∀ D i, Filtration2.CancelsOnSteps z z' (y D i)) (h : PackedStages p (fun D i => x D i ⊞₂ z) fun D i => y D i ⊞₂ z) : PackedStages p x y :=
+    (hy : ∀ D i, Filtration2.CancelsOnSteps z z' (y D i)) (h : UniformGeometricApprox p (fun D i => x D i ⊞₂ z) fun D i => y D i ⊞₂ z) : UniformGeometricApprox p x y :=
   h.imp fun _ hc => hc.mono fun D hD i => (hD i).field_point_ext_of_base_change hz (hx D i) (hy D i)
-end PackedStages
+end UniformGeometricApprox
 end Lattice
 
 variable {K : Type} [Field K] {M M' : FiniteRankModel.{0} K}

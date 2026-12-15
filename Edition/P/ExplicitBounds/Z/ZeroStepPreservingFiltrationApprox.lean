@@ -102,7 +102,7 @@ variable [Fintype ι] [DecidableEq ι] {K : ScaleParameters d n} {dep : ι → �
 
 theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (t : SignedDigitExpansion dep → ℝ≥0)
     (ht : ∀ β, t β ≤ 1) :
-    ∃ x' : A.M.F, dist (V.rep 0 t) x' ≤ K.heightError 10 ∧
+    ∃ x' : A.M.F, dist (V.rep 0 t) x' ≤ K.levelLambdaDivPow 10 ∧
       ∀ S : A.M.Sub Unit, (∀ β, S ≤ V.stageSubobject ⟨0, 0, Pi.single β 1, 0⟩) → S ≤ x'.step 0 := by
   have hQ := h.qLarge
   have hWeightBound : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := (card_indexTypes_le_pow h hs).2.2
@@ -127,7 +127,7 @@ theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBo
   have hr : ∀ b, r b ≤ N := fun b =>
     Nat.floor_le_of_le (mul_le_of_le_one_right hNPos.le (by exact_mod_cast ht b))
   have hx : ∀ b, K.representsWeights a.frame (G.wt dep 0 (Pi.single b 1)) (V.rep 0 (Pi.single b 1))
-      (K.heightError 60) 100 1 := fun b =>
+      (K.levelLambdaDivPow 60) 100 1 := fun b =>
     (V.rep_spec 0 _ fun β => ⟨by simp, by rw [Pi.single_apply]; split_ifs <;> simp⟩).2.1
   obtain ⟨y, hy, hStep17⟩ := exists_finset_approx_step_zero h a.frame
     (fun b => V.rep 0 (Pi.single b 1)) r N (h.scaled_lambda_pos 60).le hx hr Finset.univ hCardMulLe
@@ -139,7 +139,7 @@ theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBo
       (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2) hWeightBound).2.1
     have hd := (abs_sub_le_iff.1 (hMulX.distance_gram_and_norm_bounds h weightedColumnBlocks hy (by norm_num) (by norm_num)
       (by nlinarith)).1).1
-    set u := K.heightError 10
+    set u := K.levelLambdaDivPow 10
     have hLamBound : K.lambdaScale = (K.Q : ℝ) ^ 10 * u := by
       rw [h.q_pow_mul_scaled_lambda (a := 10) (i := 0) rfl, ScaleParameters.scaled_lambda_zero]
     have hsum : ∑ α : IsPlaneNorm dep, (∑ j : Fin n, |((((N : ℝ≥0) • G.wt dep 0 t) (α, j) : ℝ≥0) : ℝ) -
@@ -156,13 +156,13 @@ theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBo
       refine (mul_le_mul h.n_mul_kappa_le hsum (by positivity) (by positivity)).trans ?_
       rw [hLamBound]
       nlinarith [h.q_pow_pos 36, sq_nonneg u]
-    have hForty : (N : ℝ) * K.heightError 60 = K.heightError 40 := by
+    have hForty : (N : ℝ) * K.levelLambdaDivPow 60 = K.levelLambdaDivPow 40 := by
       rw [hN, Nat.cast_pow]
       exact h.q_pow_mul_scaled_lambda rfl
-    have hPow25 : (K.Q : ℝ) ^ 15 * K.heightError 40 = K.heightError 25 := h.q_pow_mul_scaled_lambda rfl
+    have hPow25 : (K.Q : ℝ) ^ 15 * K.levelLambdaDivPow 40 = K.levelLambdaDivPow 25 := h.q_pow_mul_scaled_lambda rfl
     have hcard : (Fintype.card (SignedDigitExpansion dep) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by exact_mod_cast hCardQ15
-    have hTPower : K.heightError 40 ≤ u := h.scaled_lambda_antitone (by norm_num)
-    have hU25 : K.heightError 25 ≤ u := h.scaled_lambda_antitone (by norm_num)
+    have hTPower : K.levelLambdaDivPow 40 ≤ u := h.scaled_lambda_antitone (by norm_num)
+    have hU25 : K.levelLambdaDivPow 25 ≤ u := h.scaled_lambda_antitone (by norm_num)
     have hu1 : 1 ≤ u := h.one_le_scaled_lambda (by norm_num)
     have hPow18 := mul_le_mul_of_nonneg_right
       (h.hundred_mul_q_pow_le_real (i := 18) (j := 20) (by norm_num)) (by linarith : 0 ≤ u)
@@ -172,7 +172,7 @@ theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBo
       le_mul_of_one_le_right (h.q_pow_pos 15).le hu1
     have hPowBound7 : u ≤ (K.Q : ℝ) ^ 15 * u := le_mul_of_one_le_left (by linarith) (h.one_le_q_pow_real 15)
     have hCardCast := mul_le_mul_of_nonneg_right hcard
-      (by linarith [h.scaled_lambda_pos 40] : (0 : ℝ) ≤ K.heightError 40 + 1)
+      (by linarith [h.scaled_lambda_pos 40] : (0 : ℝ) ≤ K.levelLambdaDivPow 40 + 1)
     have hNQ : (N : ℝ) = (K.Q : ℝ) ^ 20 := by rw [hN, Nat.cast_pow]
     have hdist : dist ((N : ℝ≥0) • V.rep 0 t) y ≤ (K.Q : ℝ) ^ 20 * u := by
       rw [hForty] at hd

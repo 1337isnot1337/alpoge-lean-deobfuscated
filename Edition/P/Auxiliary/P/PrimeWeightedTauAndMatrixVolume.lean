@@ -20,17 +20,17 @@ variable {ι ι' κ κ' μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fint
 
 theorem localTau_eq_of_agree_on (ℓ : Nat.Primes) {t t' : Matrix κ ι ℤ} (h : S ≤ comap2 (intMatrixCast ℚ t - intMatrixCast ℚ t') ⊥) :
     A.localMapDefect ℓ t S = A.localMapDefect ℓ t' S := by
-  have hFrob : A.transferMap ℓ S ≤ comap2 (t - t') ⊥ := by
+  have hFrobeniusLiftLe : A.transferMap ℓ S ≤ comap2 (t - t') ⊥ := by
     rw [← inf_eq_left.2 h, ← intMatrixCast_sub, lift_kernel]
     exact inf_le_right
-  rw [localMapDefect, localMapDefect, map_eq_of_le_ker_sub h, map_eq_of_le_ker_sub hFrob]
+  rw [localMapDefect, localMapDefect, map_eq_of_le_ker_sub h, map_eq_of_le_ker_sub hFrobeniusLiftLe]
 
 theorem localTau_eq_fromCols_add_kernel [DecidableEq ι'] (ℓ : Nat.Primes) {t : Matrix κ ι ℤ} {t' : Matrix κ ι' ℤ}
     (h : commutant_bound_of_pow_sub t' S' ≤ commutant_bound_of_pow_sub t S) :
     A.localMapDefect ℓ t S = A.localMapDefect ℓ (fromCols t t') (blockSum2 S S') +
       A.localMapDefect ℓ (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) := by
   have hle : (A.transferMap ℓ S).map t ⊔ (A.transferMap ℓ S').map t' ≤ A.transferMap ℓ (commutant_bound_of_pow_sub t S) :=
-    sup_le (A.lift_map_eq_saturation ℓ t S) ((A.lift_map_eq_saturation ℓ t' S').trans ((A.transferMap ℓ).monotone h))
+    sup_le (A.map_frobenius_lift2 ℓ t S) ((A.map_frobenius_lift2 ℓ t' S').trans ((A.transferMap ℓ).monotone h))
   have hProj := map_snd_inf_ker_fromCols S S' (intMatrixCast ℚ t) (intMatrixCast ℚ t')
   rw [inf_eq_left.2 (map_le_iff_le_comap3.1 h)] at hProj
   rw [localMapDefect, localMapDefect, localMapDefect, lift_kernel, A.blockSum3, map_snd_inf_ker_fromCols, nsmul_eq_zero_of_mem_kernel, intMatrixCast_fromCols, intMatrixCast_fromCols, intMatrixCast_zero,
@@ -113,7 +113,7 @@ theorem volume_zero_of_image_bot {t : Matrix κ ι ℤ} (h : commutant_bound_of_
 
 theorem volume_eq_add_of_split [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) :
     d.volume3 S t = d.deg S - d.deg (commutant_bound_of_pow_sub t S) := by
-  have h' : intMatrixCast ℚ s * intMatrixCast ℚ t = 1 := by rw [← of_real_int_matrix_mul, h, intMatrixCast_one]
+  have h' : intMatrixCast ℚ s * intMatrixCast ℚ t = 1 := by rw [← intMatrixCast_mul, h, intMatrixCast_one]
   rw [DegreeTheory.volume3, tau_zero_of_left_inverse h, nsmul_eq_zero_of_mem_kernel, comap_bot_of_leftInverse h', inf_bot_eq, deg_bot, sub_zero, add_zero]
 
 theorem volume_block_diagonal (hS : A.Generated S) (hS' : A.Generated S') (t : Matrix κ ι ℤ) (t' : Matrix κ' ι' ℤ) :
@@ -145,7 +145,7 @@ theorem volume_mul_of_image_top [DecidableEq κ] (hS : A.Generated S) {t : Matri
     rw [int_image_mul, ht]
     exact SubmoduleModel.Sub.map_top_of_rightInverse (Matrix.mul_nonsing_inv _ hu)
   have hKer : nsmul_eq_zero_of_mem_kernel (p * t) S = nsmul_eq_zero_of_mem_kernel t S := by
-    rw [nsmul_eq_zero_of_mem_kernel, of_real_int_matrix_mul, ← comap_comap2, comap_bot_of_leftInverse (Matrix.nonsing_inv_mul _ hu)]
+    rw [nsmul_eq_zero_of_mem_kernel, intMatrixCast_mul, ← comap_comap2, comap_bot_of_leftInverse (Matrix.nonsing_inv_mul _ hu)]
   rw [DegreeTheory.volume3, hCompat, hKer, tau_mul_of_image_top d hS ht hp, DegreeTheory.volume3, add_assoc]
 
 theorem volume_mul_add_volume_kernel (hS : A.Generated S) (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) :

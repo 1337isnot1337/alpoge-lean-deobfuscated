@@ -24,9 +24,9 @@ lemma indicator_eq_one_eq_self (p : Prop) [Decidable p] : (indicator2 p : K) = i
 @[simp] lemma boolIndicator_false : (indicator2 False : K) = 0 := by simp [indicator2]
 lemma indicator_mul (p q : Prop) : (indicator2 p * indicator2 q : K) = indicator2 (p ∧ q) := by
   by_cases p <;> by_cases q <;> simp [*]
-lemma boolIndicator_of_false {p : Prop} (h : ¬ p) : (indicator2 p : K) = 0 := by simp [h]
-lemma boolIndicator_of_true {p : Prop} (h : p) : (indicator2 p : K) = 1 := by simp [h]
-lemma boolIndicator_congr {p q : Prop} (h : p ↔ q) : (indicator2 p : K) = indicator2 q := by rw [propext h]
+lemma bool_indicator_of_false {p : Prop} (h : ¬ p) : (indicator2 p : K) = 0 := by simp [h]
+lemma bool_indicator_of_true {p : Prop} (h : p) : (indicator2 p : K) = 1 := by simp [h]
+lemma bool_indicator_congr {p q : Prop} (h : p ↔ q) : (indicator2 p : K) = indicator2 q := by rw [propext h]
 lemma of_indicator_ne_zero {p : Prop} (h : (indicator2 p : K) ≠ 0) : p := by by_contra hp; simp [hp] at h
 variable [Fintype X] [Fintype V] [Fintype W]
 lemma prod_boolIndicator (p : X → Prop) : (∏ i, indicator2 (p i) : K) = indicator2 (∀ i, p i) := by
@@ -45,7 +45,7 @@ lemma sum_prod_sigma {U : ι → Type} [Fintype ι] [∀ i, Fintype (U i)] (F : 
     ∑ u : (Σ i, U i) → W, ∏ i, F i (fun j => u ⟨i, j⟩) = ∏ i, ∑ u, F i u := by
   rw [Fintype.prod_sum]
   exact Fintype.sum_equiv (Equiv.piCurry fun _ _ => W) _ _ fun _ => rfl
-lemma sum_mul_sum_index_functions {U U' : Type} [Fintype U] [Fintype U'] (F : (U ⊕ U' → W) → K) :
+lemma sum_sum_type_fun {U U' : Type} [Fintype U] [Fintype U'] (F : (U ⊕ U' → W) → K) :
     ∑ u, F u = ∑ u, ∑ v, F (Sum.elim u v) := by
   rw [← Fintype.sum_prod_type']
   exact (Fintype.sum_equiv (Equiv.sumArrowEquivProdArrow _ _ W).symm _ _ fun _ => rfl).symm
@@ -60,7 +60,7 @@ lemma sum_indicator_injective_extend {Y A : Type} [Fintype Y] [Fintype A] (d : A
     by_cases hy : ∃ x, pl x = y
     · obtain ⟨x, rfl⟩ := hy; exact hp.extend_apply ..
     · exact (Function.extend_apply' _ _ _ hy).trans (of_indicator_ne_zero (left_ne_zero_of_mul hNonzero) y hy).symm
-  · rw [boolIndicator_congr (iff_true_intro fun y hy => Function.extend_apply' _ _ _ hy)]
+  · rw [bool_indicator_congr (iff_true_intro fun y hy => Function.extend_apply' _ _ _ hy)]
     simp [hp.extend_apply]
 lemma sum_curry_prod {S Λ : Type} [Fintype S] [Fintype Λ] (F : (X → S × Λ → W) → K) :
     ∑ a, F a = ∑ a : X × S → Λ → W, F fun x l => a (x, l.1) l.2 :=

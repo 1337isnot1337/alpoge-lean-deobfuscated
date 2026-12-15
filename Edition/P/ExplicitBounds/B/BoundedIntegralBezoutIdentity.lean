@@ -60,11 +60,11 @@ private theorem exists_small_powerBasis_remainder (θ : 𝓞 F) (pb : PowerBasis
   have hmem := Algebra.discr_mul_isIntegral_mem_adjoin ℚ (B := pb) (hpb ▸ hθ) x.isIntegral_coe
   rw [hpb, Algebra.adjoin_singleton_eq_range_aeval] at hmem
   obtain ⟨p, hp⟩ := hmem
-  have hMon : (minpoly ℤ (θ : F)).Monic := minpoly.monic hθ
+  have hMonic : (minpoly ℤ (θ : F)).Monic := minpoly.monic hθ
   set q := p %ₘ minpoly ℤ (θ : F)
-  have hdeg : q.natDegree < finrank ℚ F := by
-    refine (Polynomial.natDegree_modByMonic_lt p hMon (minpoly.ne_one ℤ _)).trans_le ?_
-    rw [← hMon.natDegree_map (algebraMap ℤ ℚ),
+  have hDegLt : q.natDegree < finrank ℚ F := by
+    refine (Polynomial.natDegree_modByMonic_lt p hMonic (minpoly.ne_one ℤ _)).trans_le ?_
+    rw [← hMonic.natDegree_map (algebraMap ℤ ℚ),
       ← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hθ]
     exact minpoly.natDegree_le _
   have hq : Polynomial.aeval θ q = (n : 𝓞 F) * x := by
@@ -76,7 +76,7 @@ private theorem exists_small_powerBasis_remainder (θ : 𝓞 F) (pb : PowerBasis
     simp [Algebra.smul_def]
   refine ⟨∑ i ∈ Finset.range (finrank ℚ F), ((q.coeff i % ν : ℤ) : 𝓞 F) * θ ^ i,
     ∑ i ∈ Finset.range (finrank ℚ F), ((q.coeff i / ν : ℤ) : 𝓞 F) * θ ^ i, ?_, ?_⟩
-  · rw [← hq, Polynomial.aeval_eq_sum_range' hdeg, Finset.mul_sum, ← Finset.sum_add_distrib]
+  · rw [← hq, Polynomial.aeval_eq_sum_range' hDegLt, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
     conv_lhs => rw [← Int.mul_ediv_add_emod (q.coeff i) ν]
     ring
@@ -101,12 +101,12 @@ private theorem log_max_le_degree_mul_lD {x : ℝ}
   have hle : max 1 x ≤ 2 ^ (finrank ℚ F + 2) * Real.sqrt |(discr F : ℝ)| := by
     rw [pow_add]
     exact max_le (by nlinarith) (by nlinarith)
-  have hlog : Real.log (2 ^ (finrank ℚ F + 2) * Real.sqrt |(discr F : ℝ)|) =
+  have hLogDiscr : Real.log (2 ^ (finrank ℚ F + 2) * Real.sqrt |(discr F : ℝ)|) =
       (finrank ℚ F + 2) * Real.log 2 + Real.log |(discr F : ℝ)| / 2 := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_sqrt (abs_nonneg _)]
     push_cast
     ring
-  have h := (Real.log_le_log (by positivity) hle).trans_eq hlog
+  have h := (Real.log_le_log (by positivity) hle).trans_eq hLogDiscr
   have hLogTwo : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hLogDiscrNonneg : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
@@ -128,56 +128,56 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
   have hnle : |(n : ℝ)| ≤ (2 * H) ^ (2 * (d * d)) := by
     simpa [← pb.finrank] using
       NumberFieldBounds.abs_discr_le_of_house_le pb n hn H hOneLeH (hpb ▸ le_max_right _ _)
-  have hnNonneg : n ≠ 0 := by
+  have hnNeZero : n ≠ 0 := by
     rintro rfl
     exact Algebra.discr_not_zero_of_basis ℚ pb.basis (by rw [← hn, Int.cast_zero])
-  have hNBound : Ideal.absNorm (Ideal.span {a, c}) ≠ 0 := by
+  have hNormSpanNe : Ideal.absNorm (Ideal.span {a, c}) ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff]
     exact fun h => hc (by simpa [h] using (Ideal.subset_span (by simp) : c ∈ Ideal.span {a, c}))
-  have hSignBound : Ideal.absNorm (Ideal.span {c}) ≠ 0 := by
+  have hNormCNe : Ideal.absNorm (Ideal.span {c}) ≠ 0 := by
     rwa [Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_singleton_eq_bot]
   obtain ⟨s₀, t₀, hst⟩ := Ideal.mem_span_pair.1 (Ideal.absNorm_mem (Ideal.span {a, c}))
   obtain ⟨g, hg⟩ := Ideal.mem_span_singleton'.1 (Ideal.absNorm_mem (Ideal.span {c}))
-  obtain ⟨s, w, hSwap, hs⟩ := exists_small_powerBasis_remainder θ pb hpb n hn s₀
-    (Ideal.absNorm (Ideal.span {c}) : ℤ) (by exact_mod_cast Nat.pos_of_ne_zero hSignBound)
-  push_cast at hSwap hs
+  obtain ⟨s, w, hSProp, hs⟩ := exists_small_powerBasis_remainder θ pb hpb n hn s₀
+    (Ideal.absNorm (Ideal.span {c}) : ℤ) (by exact_mod_cast Nat.pos_of_ne_zero hNormCNe)
+  push_cast at hSProp hs
   have hLogHLe : Real.log H ≤ (d + 3) * ArithmeticCore.HeightElimination.lD2 F := log_max_le_degree_mul_lD hHouseBound
-  have hLBound2 : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+  have hOneLeLD : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
     unfold ArithmeticCore.HeightElimination.lD2
     linarith [Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F) :
       (1 : ℝ) ≤ |(discr F : ℝ)|)]
-  have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos
+  have hDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos
   have hLogTwo : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hB : (bezoutConstant d : ℝ) = 100 * ((d : ℝ) + 1) ^ 3 := by
     simp [bezoutConstant]
   refine ⟨s, n * t₀ + g * w * a, n * Ideal.absNorm (Ideal.span {a, c}), ?_, ?_, ?_, ?_⟩
-  · exact mul_ne_zero hnNonneg (by exact_mod_cast hNBound)
+  · exact mul_ne_zero hnNeZero (by exact_mod_cast hNormSpanNe)
   · push_cast
-    linear_combination (n : 𝓞 F) * hst - a * hSwap + w * a * hg
-  · have hnpos : 0 < |(n : ℝ)| := abs_pos.2 (by exact_mod_cast hnNonneg)
-    have hLogN2 : Real.log |(n : ℝ)| ≤ 2 * (d * d) * (Real.log 2 + Real.log H) := by
+    linear_combination (n : 𝓞 F) * hst - a * hSProp + w * a * hg
+  · have hnpos : 0 < |(n : ℝ)| := abs_pos.2 (by exact_mod_cast hnNeZero)
+    have hLogNBound : Real.log |(n : ℝ)| ≤ 2 * (d * d) * (Real.log 2 + Real.log H) := by
       have := Real.log_le_log hnpos hnle
       rwa [Real.log_pow, Real.log_mul two_ne_zero (by positivity), Nat.cast_mul, Nat.cast_mul,
         Nat.cast_ofNat] at this
     have hA : (0 : ℝ) ≤ 2 * (d * d) := by positivity
     have hPolyBound4 : 2 * ((d : ℝ) * d) * (d + 4) ≤ 100 * ((d : ℝ) + 1) ^ 3 := by
-      nlinarith [mul_nonneg (mul_nonneg hdNonneg hdNonneg) hdNonneg, mul_nonneg hdNonneg hdNonneg]
+      nlinarith [mul_nonneg (mul_nonneg hDNonneg hDNonneg) hDNonneg, mul_nonneg hDNonneg hDNonneg]
     rw [Int.cast_mul, Int.cast_natCast, abs_mul, Real.log_mul hnpos.ne' (by positivity),
       Nat.abs_cast, hB]
     nlinarith [mul_le_mul_of_nonneg_left (add_le_add hLogTwo hLogHLe) hA,
-      mul_le_mul_of_nonneg_left hLBound2 hA, mul_le_mul_of_nonneg_right hPolyBound4
+      mul_le_mul_of_nonneg_left hOneLeLD hA, mul_le_mul_of_nonneg_right hPolyBound4
           (by linarith : 0 ≤ ArithmeticCore.HeightElimination.lD2 F)]
-  · have hLower3 : (1 : ℝ) ≤ (Ideal.absNorm (Ideal.span {c}) : ℝ) := by
-      exact_mod_cast Nat.one_le_iff_ne_zero.2 hSignBound
+  · have hOneLeNormC : (1 : ℝ) ≤ (Ideal.absNorm (Ideal.span {c}) : ℝ) := by
+      exact_mod_cast Nat.one_le_iff_ne_zero.2 hNormCNe
     have hX1 : 1 ≤ (d : ℝ) * ((Ideal.absNorm (Ideal.span {c}) : ℝ) * H ^ d) :=
-      one_le_mul_of_one_le_of_one_le hBasicBound (one_le_mul_of_one_le_of_one_le hLower3 (one_le_pow₀ hOneLeH))
-    have hLogNu : Real.log (Ideal.absNorm (Ideal.span {c}) : ℝ) ≤ d * ArithmeticCore.HeightElimination.logHouse c := by
+      one_le_mul_of_one_le_of_one_le hOneLeD (one_le_mul_of_one_le_of_one_le hOneLeNormC (one_le_pow₀ hOneLeH))
+    have hLogNormC : Real.log (Ideal.absNorm (Ideal.span {c}) : ℝ) ≤ d * ArithmeticCore.HeightElimination.logHouse c := by
       rw [ArithmeticCore.HeightElimination.logHouse, ← Real.log_pow]
       exact Real.log_le_log (by linarith) (absNorm_span_le_house_pow c)
-    have hLogDegree := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < d)
+    have hLogLe := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < d)
     have hPolyBound4 : (d : ℝ) * (d + 4) ≤ 100 * ((d : ℝ) + 1) ^ 3 := by
-      nlinarith [mul_nonneg (mul_nonneg hdNonneg hdNonneg) hdNonneg, mul_nonneg hdNonneg hdNonneg]
+      nlinarith [mul_nonneg (mul_nonneg hDNonneg hDNonneg) hDNonneg, mul_nonneg hDNonneg hDNonneg]
     rw [ArithmeticCore.HeightElimination.logHouse, hB]
     calc Real.log (max 1 (house (s : F)))
         ≤ Real.log ((d : ℝ) * ((Ideal.absNorm (Ideal.span {c}) : ℝ) * H ^ d)) :=
@@ -187,7 +187,7 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
             Real.log_mul (by positivity) (by positivity), Real.log_pow]
           ring
       _ ≤ _ := by
-          nlinarith [mul_le_mul_of_nonneg_left hLogHLe hdNonneg, mul_le_mul_of_nonneg_left hLBound2 hdNonneg,
+          nlinarith [mul_le_mul_of_nonneg_left hLogHLe hDNonneg, mul_le_mul_of_nonneg_left hOneLeLD hDNonneg,
             mul_le_mul_of_nonneg_right hPolyBound4 (by linarith : 0 ≤ ArithmeticCore.HeightElimination.lD2 F)]
 
 end ArithBounds.NumberFieldReduction2

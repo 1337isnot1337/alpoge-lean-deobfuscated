@@ -31,13 +31,13 @@ def threePointData (hc : Function.Injective fun i => ((sampleDegrees i : ℤ) : 
 
 variable {hc : Function.Injective fun i => ((sampleDegrees i : ℤ) : K)} {z : Fin 3 → M.F} {ρ : ℕ} {h : ∀ v, LocalModels.IsIntegerStep (z v) ρ}
 theorem threePointData_totalRadius : (threePointData hc z ρ h).degree2 = 3 * ρ := by simp [LocalModels.Data2.degree2, threePointData]
-def standardThreeMatrices (v : Fin 3) : Matrix (Fin 2) (Fin 2) ℤ := !![1, -(sampleDegrees v : ℤ); 0, 1]
-theorem threePointData_chart_eq_cast (v : Fin 3) : (threePointData hc z ρ h).g v = intMatrixCast K (standardThreeMatrices v) := by
+def shearMatrix3 (v : Fin 3) : Matrix (Fin 2) (Fin 2) ℤ := !![1, -(sampleDegrees v : ℤ); 0, 1]
+theorem threePointData_chart_eq_cast (v : Fin 3) : (threePointData hc z ρ h).g v = intMatrixCast K (shearMatrix3 v) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [threePointData, chartMatrix_coe, standardThreeMatrices]
-theorem entryNorm_standardThreeMatrices_le (v : Fin 3) : matrixHeight (standardThreeMatrices v) ≤ 3 := by
+  fin_cases i <;> fin_cases j <;> simp [threePointData, chartMatrix_coe, shearMatrix3]
+theorem norm_shearMatrix_le (v : Fin 3) : matrixHeight (shearMatrix3 v) ≤ 3 := by
   refine Finset.sup_le fun ⟨i, j⟩ _ => ?_
-  fin_cases v <;> fin_cases i <;> fin_cases j <;> simp [standardThreeMatrices, sampleDegrees]
+  fin_cases v <;> fin_cases i <;> fin_cases j <;> simp [shearMatrix3, sampleDegrees]
 theorem six_one_ne_zero : ((((6 : ℤ) : K), ((1 : ℤ) : K)) : K × K) ≠ 0 := fun e => by
   simpa using congrArg Prod.snd e
 theorem threePointData_adapted_at_six (h6 : ∀ v, ((6 - sampleDegrees v : ℤ) : K) ≠ 0) : (threePointData hc z ρ h).IsAdapted (((6 : ℤ) : K), ((1 : ℤ) : K)) :=
@@ -72,15 +72,15 @@ theorem six_sub_sampleDegrees_ne_zero_mod (P : Nat.Primes) (hP : 7 ≤ P.1) (v :
   refine fun h => absurd (Int.le_of_dvd ?_ h) ?_ <;> fin_cases v <;> simp [sampleDegrees] <;> omega
 
 def threePointIntegralData (z : Fin 3 → A.M.F) (ρ : ℕ) (h : ∀ v, LocalModels.IsIntegerStep (z v) ρ) (fin : ∀ v, A.isFiniteBasic (z v)) : ArithmeticModel.IntegralSupportData A 3 :=
-  ⟨threePointData sampleDegrees_injective_rat z ρ h, standardThreeMatrices, threePointData_chart_eq_cast, fun v => by simp [standardThreeMatrices], fin, 3, entryNorm_standardThreeMatrices_le⟩
+  ⟨threePointData sampleDegrees_injective_rat z ρ h, shearMatrix3, threePointData_chart_eq_cast, fun v => by simp [shearMatrix3], fin, 3, norm_shearMatrix_le⟩
 
 section Exact
 variable {z : Fin 3 → A.M.F} {ρ : ℕ} (h : ∀ v, LocalModels.IsIntegerStep (z v) ρ) (fin : ∀ v, A.isFiniteBasic (z v))
 theorem threePointIntegralData_totalRadius : (threePointIntegralData z ρ h fin).degree2 = 3 * ρ := threePointData_totalRadius (hc := sampleDegrees_injective_rat)
-theorem threePointIntegralData_adapted : (threePointIntegralData z ρ h fin).IsAdapted (discriminantSecondFactor (6, 1)) := threePointData_adapted_at_six (hc := sampleDegrees_injective_rat) six_sub_sampleDegrees_ne_zero_rat
-theorem genericFiber_six_bounds : IsBoundedBy ((threePointIntegralData z ρ h fin).eval2 (discriminantSecondFactor (6, 1))) (3 * ρ : ℕ) ∧
-    ((threePointIntegralData z ρ h fin).eval2 (discriminantSecondFactor (6, 1))).mean2 = ∑ v, (z v).mean2 ∧
-    norm2 ((threePointIntegralData z ρ h fin).eval2 (discriminantSecondFactor (6, 1))) ≤ ∑ v, norm2 (z v) := by
+theorem threePointIntegralData_adapted : (threePointIntegralData z ρ h fin).IsAdapted (intPairToRat (6, 1)) := threePointData_adapted_at_six (hc := sampleDegrees_injective_rat) six_sub_sampleDegrees_ne_zero_rat
+theorem genericFiber_six_bounds : IsBoundedBy ((threePointIntegralData z ρ h fin).eval2 (intPairToRat (6, 1))) (3 * ρ : ℕ) ∧
+    ((threePointIntegralData z ρ h fin).eval2 (intPairToRat (6, 1))).mean2 = ∑ v, (z v).mean2 ∧
+    norm2 ((threePointIntegralData z ρ h fin).eval2 (intPairToRat (6, 1))) ≤ ∑ v, norm2 (z v) := by
   have off := threePointIntegralData_adapted h fin
   rw [← LocalModels.Data2.supportFiltration_eval_of_adapted _ off, ← threePointIntegralData_totalRadius h fin]
   exact ⟨bounded_of_integerStep2 (LocalModels.Data2.supportFiltration_eval_boundedBy _ off.1), LocalModels.Data2.supportFiltration_degree_eq_sum _ off.1,
@@ -89,7 +89,7 @@ end Exact
 
 theorem degree_genericFiber_six_le (hA : DegreeEstimates d C) {z : Fin 3 → A.M.F} {ρ : ℕ} (h : ∀ v, LocalModels.IsIntegerStep (z v) ρ) (fin : ∀ v, A.isFiniteBasic (z v))
     {r : ℝ} (h1 : 1 ≤ r) (hr : (3 * ρ : ℕ) ≤ r) :
-    d.D ((threePointIntegralData z ρ h fin).eval2 (discriminantSecondFactor (6, 1))) ≤ ∑ v, d.D (z v) + (6 + 6 * C) * r ^ 3 := by
+    d.D ((threePointIntegralData z ρ h fin).eval2 (intPairToRat (6, 1))) ≤ ∑ v, d.D (z v) + (6 + 6 * C) * r ^ 3 := by
   have hFirstFamily := hA.evaluationDegree (threePointIntegralData z ρ h fin) (6, 1) isCoprime_one_right (threePointIntegralData_adapted h fin)
   have hC := hA.nonneg
   have htBound3 : ht (6, 1) ≤ 6 * r := by
@@ -157,12 +157,12 @@ theorem exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C
     linarith [ht 0, ht 1, ht 2]
   have hBound := degree_genericFiber_six_le hA int fin (one_le_pow₀ (by linarith)) hRhoLeLam
   set E := threePointIntegralData z ρ int fin
-  have hAbsLe : |(E.eval2 (discriminantSecondFactor (6, 1))).mean2| ≤ 6 := by
+  have hAbsLe : |(E.eval2 (intPairToRat (6, 1))).mean2| ≤ 6 := by
     rw [hRangeBound2]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     rw [Fin.sum_univ_three]
     linarith [mean 0, mean 1, mean 2]
-  have rat := IsRat.center2 hA (ArithmeticModel.finite_basic_data_fiber E.toData2 fin (discriminantSecondFactor (6, 1))) range
+  have rat := IsRat.center2 hA (ArithmeticModel.finite_basic_data_fiber E.toData2 fin (intPairToRat (6, 1))) range
   refine ⟨_, rat.mono (by push_cast; linarith) (hBound.trans (add_le_add hSumLe ?_)), ?_, ?_⟩
   · rw [← pow_mul, mul_comm (c + 1), pow_succ, mul_comm]
     gcongr
@@ -181,7 +181,7 @@ theorem exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C
     have htJ : ∑ v, d.D (E.z v) ≤ s.J ^ 4 := hSumLe.trans (by nlinarith [pow_le_pow_left₀ (by norm_num) hIndexJ 3])
     refine (fib E (by rw [degree2]; linarith) log htJ).mono (anti (by omega)) fun p hp yb => ?_
     obtain ⟨E', red, hReduced, e⟩ := exists_threePoint_reduction p.1 (hSevenLe p) int fin
-    have h₁ : dist (A.restrictValue p.1 (E.eval2 (discriminantSecondFactor (6, 1))).center2) (A.restrictValue p.1 (E.eval2 (discriminantSecondFactor (6, 1)))) ≤ 6 :=
+    have h₁ : dist (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1))).center2) (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1)))) ≤ 6 :=
       (lipschitz_reduce _ _ _).trans ((dist_centered_eq_abs_first_moment (L := A.M.Sub Unit) A.mass _).trans_le hAbsLe)
     have h₂ := (hp E' red (6, 1) hReduced).trans (anti (Nat.zero_le _))
     have h₃ := dist_eval_int_le_sum p.1 (injective_cast_zero_two_three (hSevenLe p)) (fun v => A.restrictValue p.1 (z v)) yb 6

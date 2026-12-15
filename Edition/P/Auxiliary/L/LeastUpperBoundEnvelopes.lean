@@ -40,7 +40,7 @@ theorem volume_mono2 {ι : Type} [Fintype ι] {A B : T.Sub ι} (hA : A ∈ T.L �
     T.toMeasuredLattice.volume3 A ≤ T.toMeasuredLattice.volume3 B :=
   (T.toMeasuredLattice.strictMono_volume ι).monotone (a := ⟨A, hA⟩) (b := ⟨B, hB⟩) h
 theorem shift_neg_shift {ι : Type} [Fintype ι] {A : T.Sub ι} (hA : A ∈ T.C ι) (c : ℝ) : T.scale2 (-c) (T.scale2 c A) = A := by
-  rw [← tensorPow_add _ _ hA, neg_add_cancel, shift_zero hA]
+  rw [← shift_add5 _ _ hA, neg_add_cancel, shift_zero hA]
 theorem pairing_eq_inf (F G : T.toMeasuredLattice.X) (r : ℝ) :
     ImportedChain.shiftOverlap F G r = T.toMeasuredLattice.volume3 F.pt.1 - T.toMeasuredLattice.volume3 (F.pt.1 ⊓ T.scale2 (-r) G.pt.1) := by
   rw [← shift_coe]; rfl
@@ -85,19 +85,19 @@ theorem IsEnvelope.volume3 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : T.toM
 theorem IsEnvelope.mono (h : P.IsEnvelope s n) (h' : P.IsEnvelope s' n') (le : ∀ β, s β ≤ s' β) : n ≤ n' :=
   h.le_of_upper_bound fun β => ((shift_le_shift_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.transferMap.monotone (le β))).trans (h'.le β)
 
-private theorem IsEnvelope.scale_le_level_bound {c : ℝ} (h : P.IsEnvelope (fun β => s (β - c)) n') (h' : P.IsEnvelope s n)
+private theorem IsEnvelope.le_shift_of_shifted_envelope {c : ℝ} (h : P.IsEnvelope (fun β => s (β - c)) n') (h' : P.IsEnvelope s n)
     (hn : n ∈ T.C Unit) : n' ≤ T.scale2 (-c) n :=
   h.le_of_upper_bound fun β => by
-    rw [show -β = -c + -(β - c) by ring, tensorPow_add _ _ (P.lift_mem_C _)]
+    rw [show -β = -c + -(β - c) by ring, shift_add5 _ _ (P.lift_mem_C _)]
     exact (shift_le_shift_iff _ (T.tensorPow_mem _ _ (P.lift_mem_C _)) hn).2 (h'.le _)
 
 theorem IsEnvelope.scale2 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) (c : ℝ) : P.IsEnvelope (fun β => s (β - c)) (T.scale2 (-c) n) := by
   obtain ⟨m, hm, h', -⟩ := P.exists_envelope (hs.sub2 c)
   have hUnitBound := T.baseLe Unit hm
-  have back : n ≤ T.scale2 (- -c) m := IsEnvelope.scale_le_level_bound (s := fun β => s (β - c)) (by simpa using h) h' hUnitBound
+  have back : n ≤ T.scale2 (- -c) m := IsEnvelope.le_shift_of_shifted_envelope (s := fun β => s (β - c)) (by simpa using h) h' hUnitBound
   have := (shift_le_shift_iff (-c) (h.mem_C hs) (T.tensorPow_mem _ _ hUnitBound)).2 back
   rw [neg_neg, shift_neg_shift hUnitBound] at this
-  rwa [le_antisymm this (h'.scale_le_level_bound h (h.mem_C hs))]
+  rwa [le_antisymm this (h'.le_shift_of_shifted_envelope h (h.mem_C hs))]
 
 theorem IsEnvelope.sup2 (h : P.IsEnvelope s n) (h' : P.IsEnvelope s' n') (cmp : ∀ β, s β ≤ s' β ∨ s' β ≤ s β) :
     P.IsEnvelope (fun β => s β ⊔ s' β) (n ⊔ n') := by
@@ -124,7 +124,7 @@ theorem envelope_zero : P.IsEnvelope (0 : Filtration2 𝔏).step T.o := by
   · rw [zero_step]
     split_ifs with h
     · rw [P.lift_top2]
-      exact T.tensorPow_le _ (neg_nonneg.2 h) _ origin_mem_C
+      exact T.pow_le_pow_of_le _ (neg_nonneg.2 h) _ origin_mem_C
     · rw [P.lift_bot, shift_bot]
       exact bot_le
   · simpa only [zero_step, le_refl, ite_true, P.lift_top2, neg_zero, shift_zero origin_mem_C] using hU (mem_range_self 0)

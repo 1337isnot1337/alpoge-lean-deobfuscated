@@ -29,7 +29,7 @@ def levelSub (Λ : FrobeniusData K) (f : ℕ) (s : OnePoint K) (c : CellDecompos
   𝔟.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq f s)) c
 
 theorem levelSub_congr {f : ℕ} {s : OnePoint K} {c c' : CellDecomposition M} (𝔟 : SaturatedFamily M) (hz : c'.z = c.z) (hz' : c'.z' = c.z') :
-    levelSub Λ f s c' 𝔟 = levelSub Λ f s c 𝔟 := gradedJetSpace_congr2 (chart_matrix_det_ne_zero _) 𝔟 hz hz'
+    levelSub Λ f s c' 𝔟 = levelSub Λ f s c 𝔟 := gradedJetSpace_congr2 (det_ne_zero2 _) 𝔟 hz hz'
 
 theorem levelSub_smul_pow_zero (f : ℕ) (s : OnePoint K) (c : CellDecomposition M) (𝔟 : SaturatedFamily M) :
     levelSub Λ f s (c.smul (Λ.q ^ 0)) 𝔟 = levelSub Λ f s c 𝔟 :=
@@ -66,9 +66,9 @@ private theorem rel_levelSub_le_rel_gen (f : ℕ) (s : OnePoint K) (c : CellDeco
   have le : levelSub Λ f s c (𝔟.inf2 other2) ≤ levelSub Λ f s c 𝔟 ⊓ levelSub Λ f s c other2 :=
     le_inf (SaturatedFamily.gradedJetSpace_mono c (SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_left)) (SaturatedFamily.gradedJetSpace_mono c (SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_right))
   have := FiniteRankModel.dim_mono le
-  rw [levelSub, SaturatedFamily.dim_gradedJetSpace (chart_matrix_det_ne_zero _)] at this
+  rw [levelSub, SaturatedFamily.dim_gradedJetSpace (det_ne_zero2 _)] at this
   rw [ValuedLattice.rel, ValuedLattice.rel, ← ApproximableFamily.gen_inf, ApproximableFamily.val_gen, ApproximableFamily.val_gen, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim]
-  rw [levelSub, SaturatedFamily.dim_gradedJetSpace (chart_matrix_det_ne_zero _), ← levelSub]
+  rw [levelSub, SaturatedFamily.dim_gradedJetSpace (det_ne_zero2 _), ← levelSub]
   linarith
 
 structure IsLevelExtension (j : ℕ) (s : OnePoint K) (c : CellDecomposition M) (F : ApproximableFamily Λ M →o M.Sub Unit) : Prop where
@@ -96,7 +96,7 @@ theorem exists_level_extension (j : ℕ) (s : OnePoint K) (c : CellDecomposition
     obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, controlled_approx_of_same_point⟩ := mem_closure_tail j x ε hε
     exact ⟨_, ⟨_, i, 𝔟, h, rfl, rfl⟩, controlled_approx_of_same_point⟩
   · rintro _ _ ⟨i, 𝔟, h, rfl, rfl⟩
-    rw [ApproximableFamily.val_gen, FiniteRankModel.val_eq_dim, levelSub, SaturatedFamily.dim_gradedJetSpace (chart_matrix_det_ne_zero _)]
+    rw [ApproximableFamily.val_gen, FiniteRankModel.val_eq_dim, levelSub, SaturatedFamily.dim_gradedJetSpace (det_ne_zero2 _)]
 
 theorem eq_of_monotone_agree_on_gen (j : ℕ) {L : Type*} [CompleteValuedLattice L] {F G : ApproximableFamily Λ M → L} (hF : Monotone F) (hG : Monotone G)
     (weightedSlopeSum : ∀ x, val (F x) = val x) (hGZero : ∀ x, val (G x) = val x)
@@ -121,10 +121,10 @@ theorem map_gen_base (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : F (
   (hF.gen 0 𝔟 h).trans (levelSub_smul_pow_zero j s c 𝔟)
 
 theorem constantLift (S : M.Sub Unit) : F (ApproximableFamily.constantLift Λ S) = c.cellClosure Unit S := by
-  rw [const_eq_gen j, hF.map_gen_base, levelSub, SaturatedFamily.gradedJetSpace_const (chart_matrix_det_ne_zero _)]
+  rw [const_eq_gen j, hF.map_gen_base, levelSub, SaturatedFamily.gradedJetSpace_const (det_ne_zero2 _)]
 
 theorem smul_pow_eval_eq (i : ℕ) (S : M.Sub Unit) : (c.smul (Λ.q ^ i)).cellClosure Unit S = c.cellClosure Unit S := by
-  rw [← hF.constantLift, const_eq_gen (j + i), hF.gen, levelSub, SaturatedFamily.gradedJetSpace_const (chart_matrix_det_ne_zero _)]
+  rw [← hF.constantLift, const_eq_gen (j + i), hF.gen, levelSub, SaturatedFamily.gradedJetSpace_const (det_ne_zero2 _)]
 
 theorem map_le_of_le_const {A : M.Sub Unit} (hA : Filtration2.IsCellSplit c.z c.z' A) {x : ApproximableFamily Λ M} (hx : x ≤ ApproximableFamily.constantLift Λ A) : F x ≤ A :=
   (F.mono hx).trans_eq ((hF.constantLift A).trans (c.cellClosure_of_isCellSplit hA))

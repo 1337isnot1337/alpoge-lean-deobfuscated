@@ -28,14 +28,14 @@ def shearMatrix (p j : ℕ) {a b c d : ℕ} (h : a ≠ b ∧ a ≠ d ∧ c ≠ b
       simp [t, (max_lt_iff.1 hn).1.ne, (max_lt_iff.1 hn).2.ne]⟩
 theorem transvection_apply {a b c d : ℕ} (h : a ≠ b ∧ a ≠ d ∧ c ≠ b ∧ c ≠ d) (x : LevelVector p j) :
     (shearMatrix p j h).1 x = x + (x a • basisVector b + x c • basisVector d) := rfl
-def swapNodeAssignments (p j a b : ℕ) : LinearGroup p j :=
+def swapBasis (p j a b : ℕ) : LinearGroup p j :=
   ⟨Finsupp.domLCongr (Equiv.swap a b), (eventually_gt_atTop (max a b)).mono fun n hn => by
     simp [Equiv.swap_apply_of_ne_of_ne (max_lt_iff.1 hn).1.ne' (max_lt_iff.1 hn).2.ne']⟩
-theorem swapNodes_basis (a b l : ℕ) : (swapNodeAssignments p j a b).1 (basisVector l) = basisVector (Equiv.swap a b l) := by simp [swapNodeAssignments]
+theorem swapNodes_basis (a b l : ℕ) : (swapBasis p j a b).1 (basisVector l) = basisVector (Equiv.swap a b l) := by simp [swapBasis]
 
 def shearToBase (p j i : ℕ) : LinearGroup p j := shearMatrix p j (a := 2 * i + 2) (b := 0) (c := 2 * i + 3) (d := 1) (by omega)
 def shearFromBase (p j i : ℕ) : LinearGroup p j := shearMatrix p j (a := 0) (b := 2 * i + 2) (c := 1) (d := 2 * i + 3) (by omega)
-def swapBaseWithPair (p j i : ℕ) : LinearGroup p j := swapNodeAssignments p j 0 (2 * i + 2) * swapNodeAssignments p j 1 (2 * i + 3)
+def swapBaseWithPair (p j i : ℕ) : LinearGroup p j := swapBasis p j 0 (2 * i + 2) * swapBasis p j 1 (2 * i + 3)
 
 theorem survives_mul (g h : LinearGroup p j) (l : ℕ) : survives (g * h) l = g.1 (survives h l) := rfl
 theorem survives_shearToBase (i : ℕ) : survives (shearToBase p j i) (2 * i + 2) = basisVector 0 + basisVector (2 * i + 2) ∧
@@ -57,10 +57,10 @@ theorem rename_evenLinearForm (g : LinearGroup p j) (a : LevelVector p j) : rena
 def pairExpansion (g : LinearGroup p j) (a b : ℕ) : SignedDigitExpansion := ⟨rho2 _ evenEmbedding g, pairIndexSet p j a b⟩
 theorem pairExpansion_is (g : LinearGroup p j) {a b : ℕ} (h : a ≠ b) : (pairExpansion g a b).Is (pair2 (evenLinearForm (survives g a)) (evenLinearForm (survives g b))) := by
   rw [SignedDigitExpansion.Is, ← rename_evenLinearForm, ← rename_evenLinearForm]
-  exact (ker_rename (rho2 _ evenEmbedding g) (inputVar p j a b)).trans (congrArg _ (generalPosition_pair h).is)
+  exact (ker_rename (rho2 _ evenEmbedding g) (digitCoordPair p j a b)).trans (congrArg _ (generalPosition_pair h).is)
 theorem pairExpansion_neg_eq_box (g : LinearGroup p j) {a b : ℕ} (h : a ≠ b) :
     (pairExpansion g a b).neg2 W = (coordinateExpansion evenEmbedding g a).neg2 W ⊞₂ (coordinateExpansion evenEmbedding g b).neg2 W :=
-  (expansion_union_split (rho2 _ evenEmbedding g) (by simpa [evenPairIndex_inj] using h)).booleanVertices.2.1
+  (expansion_union_split (rho2 _ evenEmbedding g) (by simpa [evenPairIndex_inj] using h)).top_and_neg_decomposition.2.1
 theorem nondegenerate_basis_pair (g : LinearGroup p j) {a b : ℕ} (h : a ≠ b) : Uniform2 (pair2 (evenLinearForm (survives g a)) (evenLinearForm (survives g b))) := by
   rw [← rename_evenLinearForm, ← rename_evenLinearForm]
   exact (generalPosition_pair h).exists_uniform_multiplier_of_lifts.rename2 _
@@ -82,12 +82,12 @@ theorem pairExpansion_shear_neg (i : ℕ) : (pairExpansion (shearToBase p j i) 0
     · rcases Finset.mem_union.1 (s₁ hl) with h | h <;> simp [pairIndexSet, Finset.mem_singleton.1 (s₃ _ h)]
     · rcases Finset.mem_union.1 (s₂ hl) with h | h <;> simp [pairIndexSet, Finset.mem_singleton.1 (s₃ _ h)]
   have s := (expansion_union_split (rho2 _ evenEmbedding (shearToBase p j i))
-    (disjoint_pairIndexSet (p := p) (j := j) (a := 0) (b := 1) (c := 2 * i + 2) (d := 2 * i + 3) (by omega))).booleanVertices (W := W)
+    (disjoint_pairIndexSet (p := p) (j := j) (a := 0) (b := 1) (c := 2 * i + 2) (d := 2 * i + 3) (by omega))).top_and_neg_decomposition (W := W)
   rw [pairExpansion, s.2.2, ← pairExpansion, (pairExpansion_is _ (by omega)).top,
     SignedDigitExpansion.neg_eq_of_agreeOff_eq (B := ⟨_, _⟩) (B' := SignedDigitExpansion.copySupport _) reindex2.move_coordinate_relations.2,
     copySupport_neg, (survives_shearToBase i).1, (survives_shearToBase i).2.1, evenLinearForm, evenLinearForm, linear_form_add, linear_form_add]
   rfl
-theorem pairExpansion_shear_is_input (i : ℕ) : (pairExpansion (shearToBase p j i) 0 1).Is (inputVar p j 0 1) := by
+theorem pairExpansion_shear_is_input (i : ℕ) : (pairExpansion (shearToBase p j i) 0 1).Is (digitCoordPair p j 0 1) := by
   have := pairExpansion_is (shearToBase p j i) zero_ne_one
   rwa [(survives_shearToBase i).2.2 0 (by omega) (by omega), (survives_shearToBase i).2.2 1 (by omega) (by omega)] at this
 
@@ -110,13 +110,13 @@ theorem pairExpansion_agree_off {g : LinearGroup p j} {m m' : ℕ} (hm : 2 ≤ m
     rfl
   have other : ∀ n, (∀ l, evenPairIndex p j l ≠ n) → ∀ z, (rho2 _ evenEmbedding g).1.symm z n = z n := fun n hn z =>
     congrFun (reindex2.1 z) ⟨n, fun h => let ⟨l, _, e⟩ := Finset.mem_image.1 h; hn l e⟩
-  have eventually_low_gap_top : ∀ a b n, (∀ l, evenPairIndex p j l ≠ n) → n ∉ pairIndexSet p j a b := fun a b n hn h =>
+  have hNotMemOfNe : ∀ a b n, (∀ l, evenPairIndex p j l ≠ n) → n ∉ pairIndexSet p j a b := fun a b n hn h =>
     (Finset.mem_union.1 h).elim (fun e => hn a (Finset.mem_singleton.1 e).symm) fun e =>
       hn b (Finset.mem_singleton.1 e).symm
   have mem : ∀ a b l, evenPairIndex p j l ∉ pairIndexSet p j a b ↔ l ≠ a ∧ l ≠ b := fun a b l => by simp [pairIndexSet, evenPairIndex_inj]
   refine ⟨fun e => funext fun n => ?_, fun e => funext fun n => ?_⟩ <;> obtain ⟨n, hn⟩ := n <;>
     by_cases hl : ∀ l, evenPairIndex p j l ≠ n
-  · exact (other n hl x).symm.trans ((congrFun e ⟨n, eventually_low_gap_top 0 1 n hl⟩).trans (other n hl y))
+  · exact (other n hl x).symm.trans ((congrFun e ⟨n, hNotMemOfNe 0 1 n hl⟩).trans (other n hl y))
   · obtain ⟨l, rfl⟩ : ∃ l, evenPairIndex p j l = n := by simpa using hl
     have hn := (mem _ _ _).1 hn
     rcases eq_or_ne l 0 with rfl | l₀
@@ -124,7 +124,7 @@ theorem pairExpansion_agree_off {g : LinearGroup p j} {m m' : ℕ} (hm : 2 ≤ m
     rcases eq_or_ne l 1 with rfl | l₁
     · exact (named m' 1 h₁).1 (congrFun e ⟨_, (mem  _ _ _).2 (by omega)⟩)
     · exact (named l l (h l l₀ l₁ hn.1 hn.2)).1     (congrFun e ⟨_, (mem _ _ _).2 ⟨l₀, l₁⟩⟩)
-  · exact (other n hl x).trans ((congrFun e ⟨n, eventually_low_gap_top m m' n hl⟩).trans (other n hl y).symm)
+  · exact (other n hl x).trans ((congrFun e ⟨n, hNotMemOfNe m m' n hl⟩).trans (other n hl y).symm)
   · obtain ⟨l, rfl⟩ : ∃ l, evenPairIndex p j l = n := by simpa using hl
     have hn := (mem _ _ _).1 hn
     rcases eq_or_ne l m with rfl | l₀
@@ -145,7 +145,7 @@ theorem weighted_boxSum_single_neg_one (g : LinearGroup p j) (a : ℕ) (θ : ℝ
     signedCoordinateSum W evenEmbedding g (Finsupp.single a (-(θ : ℝ))) = θ • (coordinateExpansion evenEmbedding g a).neg2 W := by
   rcases eq_or_ne θ 0 with rfl | h
   · simp [signedCoordinateSum, coneSum]
-  · rw [signedCoordinateSum, Finsupp.support_single _ (by simpa using h), box_sum_eq_single (Finset.mem_singleton_self a) (by simp)]
+  · rw [signedCoordinateSum, Finsupp.support_single _ (by simpa using h), finsetBoxSum_eq_single (Finset.mem_singleton_self a) (by simp)]
     simp [level2, Real.toNNReal_of_nonpos]
 
 def indicatorWeight3 (s : Finset ℕ) (ϱ : ℝ≥0) : ℕ →₀ ℝ := ∑ i ∈ s, Finsupp.single i (ϱ : ℝ)
@@ -164,9 +164,9 @@ theorem subFamily_eq_of_mutual_mem {g g' : LinearGroup p j} {s s' : Finset ℕ} 
     SubFamily g s = SubFamily g' s' :=
   le_antisymm (Submodule.span_le.2 (by rintro _ ⟨l, hl, rfl⟩; exact h l hl))
     (Submodule.span_le.2 (by rintro _ ⟨l, hl, rfl⟩; exact h' l hl))
-def routeSlots (G : LevelFunction W j) (g : LinearGroup p j) (s : Finset ℕ) (ϱ : ℝ≥0) : Set W.M.F := closure {x | EventuallyMatchesGrowth G g (indicatorWeight3 s ϱ) x}
+def closedLevelSet (G : LevelFunction W j) (g : LinearGroup p j) (s : Finset ℕ) (ϱ : ℝ≥0) : Set W.M.F := closure {x | EventuallyMatchesGrowth G g (indicatorWeight3 s ϱ) x}
 
-theorem routeSlots.mem_growth_matching_closure {G : LevelFunction W j} {g : LinearGroup p j} {s : Finset ℕ} {ϱ : ℝ≥0} {x : W.M.F} (h : x ∈ routeSlots G g s ϱ) : x ∈ growthMatchingClosure G g :=
+theorem closedLevelSet.mem_growth_matching_closure {G : LevelFunction W j} {g : LinearGroup p j} {s : Finset ℕ} {ϱ : ℝ≥0} {x : W.M.F} (h : x ∈ closedLevelSet G g s ϱ) : x ∈ growthMatchingClosure G g :=
   closure_mono (fun _ hx => by exact ⟨_, hx⟩) h
 theorem mem_growth_closure_of_matches {G : LevelFunction W j} {g : LinearGroup p j} {β : ℕ →₀ ℝ} {x : W.M.F} (h : EventuallyMatchesGrowth G g β x) : x ∈ growthMatchingClosure G g :=
   subset_closure ⟨_, h⟩
@@ -176,11 +176,11 @@ variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2
 include h hG
 theorem matches_growth_of_subFamily_eq (e : SubFamily g s = SubFamily g' s') (hx : EventuallyMatchesGrowth G g (indicatorWeight3 s ϱ) x) : EventuallyMatchesGrowth G g' (indicatorWeight3 s' ϱ) x :=
   hx.congr h hG (weightedSum_eq_of_span_eq h hG g g' s s' e ϱ _ _ (indicatorWeight_apply s ϱ) (indicatorWeight_apply s' ϱ))
-theorem routeSlots.toFamily2 (e : SubFamily g s = SubFamily g' s') (hx : x ∈ routeSlots G g s ϱ) : x ∈ routeSlots G g' s' ϱ :=
+theorem closedLevelSet.toFamily2 (e : SubFamily g s = SubFamily g' s') (hx : x ∈ closedLevelSet G g s ϱ) : x ∈ closedLevelSet G g' s' ϱ :=
   closure_mono (fun _ hx => matches_growth_of_subFamily_eq h hG e hx) hx
-theorem routeSlots.move (hx : x ∈ routeSlots G g s ϱ) (g' : LinearGroup p j) : rho2 _ evenEmbedding g' • x ∈ routeSlots G (g' * g) s ϱ :=
+theorem closedLevelSet.move (hx : x ∈ closedLevelSet G g s ϱ) (g' : LinearGroup p j) : rho2 _ evenEmbedding g' • x ∈ closedLevelSet G (g' * g) s ϱ :=
   map_mem_closure (isometry_smul _ (rho2 _ evenEmbedding g')).continuous hx fun _ hx => hx.move h hG g'
-theorem routeSlots.box (hd : Disjoint s s') (hx : x ∈ routeSlots G g s ϱ) (hy : y ∈ routeSlots G g s' ϱ) : x ⊞₂ y ∈ routeSlots G g (s ∪ s') ϱ :=
+theorem closedLevelSet.box (hd : Disjoint s s') (hx : x ∈ closedLevelSet G g s ϱ) (hy : y ∈ closedLevelSet G g s' ϱ) : x ⊞₂ y ∈ closedLevelSet G g (s ∪ s') ϱ :=
   map_mem_closure₂ (f := (· ⊞₂ ·)) continuous_box hx hy fun _ hx _ hy => by
     rw [Set.mem_ofPred_eq, indicatorWeight3, Finset.sum_union hd]
     exact hx.box h hG hy

@@ -19,8 +19,8 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : DegreeEstimates d C) (c : ℕ)
     [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 7 * c + 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
     1 ≤ Q → (∀ v, E.R v = R) → (∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) → E.H = k → (k : ℝ) ≤ s.lam ^ c →
-    (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (discriminantSecondFactor (Q, 1))) ≤ ∑ v, d.D (E.z v) +
-      Real.log Q * (norm2 (E.eval2 (discriminantSecondFactor (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (discriminantSecondFactor (Q, 1))).center2)) +
+    (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (intPairToRat (Q, 1))) ≤ ∑ v, d.D (E.z v) +
+      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
       s.lam ^ C') := by
   refine ⟨7 * c + 1, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_le_lambda (8 * C) (ArithmeticCore.Scales.eight_mul_le_T C),

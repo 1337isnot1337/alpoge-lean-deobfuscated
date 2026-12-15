@@ -34,21 +34,21 @@ theorem dist_sq_convex_of_dist_add (F : TensorValuation P) {x c v : P} {p q : �
   ring
 
 structure IsMetricSquare (F : TensorValuation P) (L : ℝ) (A B C D : P) : Prop where
-  exists_fourth_roots : F.d A B = L
+  selectedCoordinates : F.d A B = L
   quarterMin : F.d B C = L
   cd : F.d C D = L
   hDA2 : F.d D A = L
   ac : F.d A C ^ 2 = 2 * L ^ 2
   rowSchedule : F.d B D ^ 2 = 2 * L ^ 2
 
-theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P} (exists_fourth_roots : F.d A B ≤ L) (quarterMin : F.d B C ≤ L)
+theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P} (selectedCoordinates : F.d A B ≤ L) (quarterMin : F.d B C ≤ L)
     (cd : F.d C D ≤ L) (hDA2 : F.d D A ≤ L) (h : 2 * √2 * L ≤ F.d A C + F.d B D) : IsMetricSquare F L A B C D := by
-  have hL : 0 ≤ L := (F.d_nonneg _ _).trans exists_fourth_roots
-  have hq := F.normalize_to_quadric A B C D
+  have hL : 0 ≤ L := (F.d_nonneg _ _).trans selectedCoordinates
+  have hq := F.distance_bounds A B C D
   have hs : 8 * L ^ 2 ≤ (F.d A C + F.d B D) ^ 2 := by
     have := pow_le_pow_left₀ (by positivity) h 2
     rwa [mul_pow, mul_pow, Real.sq_sqrt zero_le_two, show (2 : ℝ) ^ 2 * 2 = 8 by norm_num] at this
-  have h1 := pow_le_pow_left₀ (F.d_nonneg _ _) exists_fourth_roots 2
+  have h1 := pow_le_pow_left₀ (F.d_nonneg _ _) selectedCoordinates 2
   have h2 := pow_le_pow_left₀ (F.d_nonneg _ _) quarterMin 2
   have h3 := pow_le_pow_left₀ (F.d_nonneg _ _) cd 2
   have h4 := pow_le_pow_left₀ (F.d_nonneg _ _) hDA2 2
@@ -57,7 +57,7 @@ theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P
   rw [he] at hq hs
   have side : ∀ {s : ℝ}, 0 ≤ s → s ≤ L → L ^ 2 ≤ s ^ 2 → s = L := fun h0 h1 h2 =>
     le_antisymm h1 (le_of_sq_le_sq h2 h0)
-  refine ⟨side (F.d_nonneg _ _) exists_fourth_roots ?_, side (F.d_nonneg _ _) quarterMin ?_, side (F.d_nonneg _ _) cd ?_,
+  refine ⟨side (F.d_nonneg _ _) selectedCoordinates ?_, side (F.d_nonneg _ _) quarterMin ?_, side (F.d_nonneg _ _) cd ?_,
     side (F.d_nonneg _ _) hDA2 ?_, ?_, ?_⟩
   all_goals try rw [he]
   all_goals nlinarith
@@ -65,13 +65,13 @@ theorem square_of_diagonal_sum_ge (F : TensorValuation P) {L : ℝ} {A B C D : P
 namespace IsMetricSquare
 variable {F : TensorValuation P} {G : GeodesicValuation P} {L : ℝ} {A B C D : P}
 
-theorem nonneg2 (h : IsMetricSquare F L A B C D) : 0 ≤ L := h.exists_fourth_roots ▸ F.d_nonneg _ _
+theorem nonneg2 (h : IsMetricSquare F L A B C D) : 0 ≤ L := h.selectedCoordinates ▸ F.d_nonneg _ _
 
 theorem rotate2 (h : IsMetricSquare F L A B C D) : IsMetricSquare F L B C D A :=
-  ⟨h.quarterMin, h.cd, h.hDA2, h.exists_fourth_roots, h.rowSchedule, F.d_comm A C ▸ h.ac⟩
+  ⟨h.quarterMin, h.cd, h.hDA2, h.selectedCoordinates, h.rowSchedule, F.d_comm A C ▸ h.ac⟩
 
 theorem reflect3 (h : IsMetricSquare F L A B C D) : IsMetricSquare F L B A D C :=
-  ⟨F.d_comm A B ▸ h.exists_fourth_roots, F.d_comm D A ▸ h.hDA2, F.d_comm C D ▸ h.cd, F.d_comm B C ▸ h.quarterMin, h.rowSchedule, h.ac⟩
+  ⟨F.d_comm A B ▸ h.selectedCoordinates, F.d_comm D A ▸ h.hDA2, F.d_comm C D ▸ h.cd, F.d_comm B C ▸ h.quarterMin, h.rowSchedule, h.ac⟩
 
 theorem half_side_sq_le_midpoint_dist_sq (h : IsMetricSquare G.toTensorValuation L A B C D) : L ^ 2 / 2 ≤ G.d (G.interp A C (1 / 2)) B ^ 2 := by
   have hr : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
@@ -133,7 +133,7 @@ theorem side_le_opposite_points_dist (h : IsMetricSquare G.toTensorValuation L A
     (by rw [G.d_comm, z₁]; ring)
   have hu := h.rotate2.rotate2.side_point_dist_sq_lower (u := u) (r := 1 - r) (by linarith) (G.d_comm u C ▸ secondVolume)
     (by rw [G.d_comm, u₁]; ring)
-  have hq := G.normalize_to_quadric A z u D
+  have hq := G.distance_bounds A z u D
   rw [z₁, G.d_comm u D, u₁, h.hDA2, G.d_comm A u] at hq
   refine le_of_sq_le_sq ?_ (G.d_nonneg _ _)
   nlinarith

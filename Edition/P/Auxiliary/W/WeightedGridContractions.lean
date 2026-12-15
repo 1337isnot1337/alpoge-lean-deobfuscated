@@ -66,10 +66,10 @@ theorem gridContraction_int_multiple (hθ : ∀ q a, θ q a = 0 ∨ θ q a = 1) 
     {e : (V → Fin (m + 1)) → ℕ} (hG : ∀ t w, ∃ n : ℤ, G t w = N ^ e t * n) (x : ∀ s : GridBoundary V m, Ξ s.1.2) :
     ∃ n : ℤ, gridContraction r θ G x = N ^ (∑ t, e t) * n := by
   choose n hn using hG
-  have hInt2 (q a) : ∃ k : ℤ, θ q a = k := by
+  have hThetaIntegral (q a) : ∃ k : ℤ, θ q a = k := by
     rcases hθ q a with e | e
     exacts [⟨0, by simp [e]⟩, ⟨1, by simp [e]⟩]
-  choose k hk using hInt2
+  choose k hk using hThetaIntegral
   refine ⟨∑ z : (V → Fin m) → A, (∏ q, k q (z q)) * ∏ t, n t (gridAssignment r z x t), ?_⟩
   simp only [gridContraction, hn, hk, prod_mul_distrib, prod_pow_eq_pow_sum, Int.cast_sum, Int.cast_mul, Int.cast_prod, mul_sum,
     mul_left_comm]

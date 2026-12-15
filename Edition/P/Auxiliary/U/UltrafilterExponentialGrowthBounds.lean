@@ -168,7 +168,7 @@ theorem UniformlyBounded.eventually_error_le_mul_scale (h : UniformlyBounded σ 
   · simp [e, sizeLogCost]
   · exact le_mul_of_one_le_left (sizeLogCost_nonneg _) (by exact_mod_cast pos)
 
-theorem UniformlyBounded.self_le_exp (h : UniformlyBounded σ m) {ε : ℝ} (hε : 0 < ε) :
+theorem UniformlyBounded.eventually_le_exp (h : UniformlyBounded σ m) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ J in (σ.𝒰 : Filter ℕ), (m J : ℝ) ≤ Real.exp (ε * σ.u J) := by
   filter_upwards [h.eventually_error_le_mul_scale hε, eventually_scale_pos σ] with J hIndexJ pos
   rcases (m J).eq_zero_or_pos with e | hm
@@ -264,7 +264,7 @@ theorem MatrixExpBound.add (h : MatrixExpBound σ a g) (h' : MatrixExpBound σ a
 theorem MatrixExpBound.mul [∀ J, Fintype (κ J)] (rank_bound_fin : UniformlyBounded σ fun J => Fintype.card (κ J)) {s : ∀ J, Matrix (μ J) (κ J) ℚ}
     (hs : MatrixExpBound σ a s) (h : MatrixExpBound σ b g) : MatrixExpBound σ (a + b) fun J => s J * g J := fun ε hε => by
   have hε' := half_pos (half_pos hε)
-  filter_upwards [hs _ hε', h _ hε', rank_bound_fin.self_le_exp (half_pos hε)] with J hs h hm k i
+  filter_upwards [hs _ hε', h _ hε', rank_bound_fin.eventually_le_exp (half_pos hε)] with J hs h hm k i
   have e := exp_half_error_mul_exp_half_error (a + b) 0 ε (σ.u J)
   rw [add_zero, zero_add] at e
   rw [Matrix.mul_apply, Rat.cast_sum, ← e, mul_comm]

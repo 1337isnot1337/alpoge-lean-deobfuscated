@@ -97,7 +97,7 @@ theorem isFiltration_comp_of_short {L' : Type*} [CompleteValuedLattice L'] {κ :
     (short : ∀ U V, V ≤ U → val (f U) - val (f V) ≤ ∑ i, (val (U i) - val (V i))) (y : κ → Filtration2 L) :
     IsFiltration fun a => f fun i => (y i).step a := by
   have anti : Antitone fun a => f fun i => (y i).step a := fun a b h => mono fun i => (y i).anti h
-  have measurable_coe_real : Measurable fun a => val (f fun i => (y i).step a) :=
+  have hStepValMeasurable : Measurable fun a => val (f fun i => (y i).step a) :=
     Antitone.measurable fun a b h => val_mono (anti h)
   have high : ∀ a, val (f fun i => (y i).step a) ≤ ∑ i, val ((y i).step a) := fun a => by
     simpa [bot, CompleteValuedLattice.val_bot] using short (fun i => (y i).step a) ⊥ bot_le
@@ -122,11 +122,11 @@ theorem isFiltration_comp_of_short {L' : Type*} [CompleteValuedLattice L'] {κ :
     rw [Finset.sum_const_zero] at lim
     exact ge_of_tendsto' lim fun n => (val_mono (iInf_le (fun a => f fun i => (y i).step a) n)).trans (high n)
   · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).valid3)
-      (measurable_id.mul measurable_coe_real).aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
+      (measurable_id.mul hStepValMeasurable).aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_of_lt ha) (val_nonneg _)), ← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (high a) (le_of_lt ha)
   · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).massEq).neg
-      (measurable_id.mul (measurable_coe_real.const_sub _)).aestronglyMeasurable
+      (measurable_id.mul (hStepValMeasurable.const_sub _)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Real.norm_eq_abs, abs_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_lt ha)
       (sub_nonneg.2 (val_le_total _))), Pi.neg_apply, ← Finset.mul_sum]

@@ -51,7 +51,7 @@ theorem orthogonal_core_flat : FlatSubcone (orthogonalCore S) where
     have sum := box_opposite_pairs_compatible hySpec o (constantFamily2 x k) (constantFamily2 x' k')
     ⟨x' ⊞₂ y', sum.1, h.orthogonal_to_family_box k equivC, h.orthogonal_to_family_box k' ky', fun z hz => sum.2 z (constantFamily2 z hz) (c z hz)⟩
   add _ hx _ hy _ hz := orthogonalCore.inner_box_left_of_compatible hx (orthogonalCore.admissibleMultiplicityFamilies hy) (orthogonalCore.admissibleMultiplicityFamilies hz)
-theorem gram_zero_slice_subcone (hz : HasDefectBound S z) : PrimeCoordinates.TangentRealization {x | x ∈ orthogonalCore S ∧ pairing2 z x = 0} where
+theorem gram_zero_slice_subcone (hz : HasDefectBound S z) : PrimeCoordinates.IsBoxCone {x | x ∈ orthogonalCore S ∧ pairing2 z x = 0} where
   zero := ⟨h.orthogonal_core_flat.zero, inner_zero_right2 z⟩
   smul a x hx := ⟨h.orthogonal_core_flat.smul a x hx.1, by rw [inner_smul_right2, hx.2, mul_zero]⟩
   box x hx y hy := ⟨h.orthogonal_core_flat.box x hx.1 y hy.1, by

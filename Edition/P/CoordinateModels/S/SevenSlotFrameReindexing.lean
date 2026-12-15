@@ -68,16 +68,16 @@ theorem sevenSlot_level_lt (hn : 0 < n) (β : CoordinateModels.WittPolynomials.C
   unfold CoordinateModels.WittPolynomials.sevenSlotDepth
   split_ifs
   exacts [hn, le_rfl]
-theorem eventually_split_of_not_hardFineApprox (hn : 0 < n) (l : Fin 7) : ∃ β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n), β.1.1 = l := by
+theorem exists_coord_index_of_slot (hn : 0 < n) (l : Fin 7) : ∃ β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n), β.1.1 = l := by
   refine ⟨⟨(l, 0), ?_⟩, rfl⟩
   unfold CoordinateModels.WittPolynomials.sevenSlotDepth
   split_ifs
   exacts [one_pos, hn]
 theorem sevenSlot_coords_nonempty (hn : 0 < n) {T : Finset (Fin 7)} (h : T.Nonempty) : (four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).Nonempty := by
   obtain ⟨l, hl⟩ := h
-  obtain ⟨β, rfl⟩ := eventually_split_of_not_hardFineApprox hn l
+  obtain ⟨β, rfl⟩ := exists_coord_index_of_slot hn l
   exact ⟨β, Finset.mem_filter.2 ⟨Finset.mem_univ β, hl⟩⟩
-private theorem count_eq_card_filter (T : Finset (Fin 7)) : o097893 n T = (four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card :=
+private theorem slot_count_eq_card (T : Finset (Fin 7)) : o097893 n T = (four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card :=
   (Finset.card_equiv (torsion_eq_iff_mod_eq n) fun β => by simp [four_point_height_bound, sevenSlotEquiv_slot]).symm
 
 section Finite
@@ -145,10 +145,10 @@ include d in
 theorem frame_step_eq_geometric_step (x : StageDatum (CoordinateFamily (ZMod (p ^ n))) n) : stageSubspace ζ E σ x =
     d.interp.Y (fun β => ((x.y β.1.1).val : ℤ)) (x.s ∘ torsion_eq_iff_mod_eq n) (x.t ∘ torsion_eq_iff_mod_eq n) (x.β * σ) := by
   obtain ⟨κ₁, l, hζ⟩ := d.ex.zeta
-  have exists_uniform_multiplier_of_lifts : Uniform2 fun ω α => survives x.y E α ω := by
+  have hNondegFamily : Uniform2 fun ω α => survives x.y E α ω := by
     have h := nondegenerate_reindex (pairedSevenSlotEquiv n).symm (d.nondegenerate_shearFrame fun β => ((x.y β.1.1).val : ℤ))
     simpa only [← reindex_shift_eq_shearFrame, Function.comp_apply, Equiv.apply_symm_apply] using h
-  have sub := hζ.sub (survives x.y E) (pairedSevenSlotEquiv n).toEmbedding (wt x.s x.t) exists_uniform_multiplier_of_lifts
+  have sub := hζ.sub (survives x.y E) (pairedSevenSlotEquiv n).toEmbedding (wt x.s x.t) hNondegFamily
     fun q hq => absurd ((pairedSevenSlotEquiv n).surjective q.1) hq
   have weights : (fun q : (CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n) × Bool) × Fin n => wt x.s x.t (pairedSevenSlotEquiv n q.1, q.2)) =
       pairedLevelWeights n (coordLevel _) (x.s ∘ torsion_eq_iff_mod_eq n) (x.t ∘ torsion_eq_iff_mod_eq n) := by
@@ -186,17 +186,17 @@ theorem eval_M_eq_geometric_M : (s.M n).eval (stageSubspace ζ E σ) = d.interp.
   exact (h _).1
 include hA hN hΔ
 theorem eval_lower_eq_geometric_lower : (s.CoordPolynomial n).eval (stageSubspace ζ E σ) = d.interp.CoordPolynomial P := by
-  have hMeasAbove : MeasurableSet {ω : logT (CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) | ∃ β, P.A + P.Δ ≤ lowerUnit ω β} := by
+  have hMeasurableExistsBeta : MeasurableSet {ω : logT (CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) | ∃ β, P.A + P.Δ ≤ lowerUnit ω β} := by
     rw [Set.ofPred_exists]
     exact .iUnion fun β => measurableSet_coord_sum_ge β _
-  have hMeasCount : MeasurableSet {ω : logT (CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) | P.N ≤ ∑ β, (ω β).2} :=
+  have hMeasurableSumGeN : MeasurableSet {ω : logT (CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) | P.N ≤ ∑ β, (ω β).2} :=
     measurableSet_le measurable_const (by fun_prop)
   have cut : stageSubspace ζ E σ (s.cut2 n 1 1) = d.interp.C.cell {ω | P.N ≤ ∑ β, (ω β).2} := by
     simp only [InfiniteDepthScaling.cut2, zero_shift_step_eq_cell d, ← weighted_sum_zero_one, one_mul, hN]
     rfl
   have scale : (s.A + s.ε * s.N) * σ = P.A + P.Δ := by rw [hΔ, hA, hN]; ring
-  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hA, GeometricPoint2.CoordPolynomial, Orthogonal2.exceptionalRegion, d.interp.C.cellInter _ _ P.measurableSet_lower_region (hMeasAbove.union hMeasCount),
-    d.interp.C.cellUnion _ _ hMeasAbove hMeasCount]
+  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hA, GeometricPoint2.CoordPolynomial, Orthogonal2.exceptionalRegion, d.interp.C.cellInter _ _ P.measurableSet_lower_region (hMeasurableExistsBeta.union hMeasurableSumGeN),
+    d.interp.C.cellUnion _ _ hMeasurableExistsBeta hMeasurableSumGeN]
   refine congrArg _ (eq_of_forall_ge_iff fun S => ?_)
   rw [sup_le_iff, and_comm]
   refine Iff.trans ?_ (and_congr_right' (cell_exists_le_iff d.interp.C fun β => measurableSet_coord_sum_ge (n := n) β (P.A + P.Δ)).symm)
@@ -209,7 +209,7 @@ theorem eval_shift_constraint (z : CoordinateFamily (ZMod (p ^ n))) (T : Finset 
     funext β
     simp [ratIndicator, four_point_height_bound, sevenSlotEquiv_slot]
   have scale : (o097893 n T * s.A - θ * s.N) * σ = (four_point_height_bound (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card * P.A - θ * P.N := by
-    rw [count_eq_card_filter, hA, hN]; ring
+    rw [slot_count_eq_card, hA, hN]; ring
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hA, eval_lower_eq_geometric_lower d hA hN hΔ, frame_step_eq_geometric_step d, InfiniteDepthScaling.controlled_approx_of_same_point,
     weight, scale, Pi.zero_comp]
 theorem eval_weight_constraint (ω : Fin 7 → ℝ≥0) (γ : ℝ) : (s.S n (.c ω γ)).eval (stageSubspace ζ E σ) =

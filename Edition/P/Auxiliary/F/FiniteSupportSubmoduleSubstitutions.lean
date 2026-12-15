@@ -60,17 +60,17 @@ theorem compatible_inf_mono (c : M.CompatibleOrder) {S T S' T' : M.Sub ι} (h : 
 
 def pull {α : Type} (x : α → X) (S : M.Sub α) : Submodule R (X → M.W) := S.1.comap (LinearMap.funLeft R M.W x)
 
-theorem mem_pull_mul_iff {α : Type} {x : α → X} {S : M.Sub α} {ω : X → M.W} : ω ∈ pull x S ↔ ω ∘ x ∈ S.1 := Iff.rfl
+theorem mem_pull_iff {α : Type} {x : α → X} {S : M.Sub α} {ω : X → M.W} : ω ∈ pull x S ↔ ω ∘ x ∈ S.1 := Iff.rfl
 
 theorem pull_comp (z : κ → X) (f : ι → κ) (S : M.Sub ι) : pull (z ∘ f) S = pull z (S.comap2 (selectionMatrix R f)) :=
-  Submodule.ext fun _ => by rw [mem_pull_mul_iff, mem_pull_mul_iff, Sub.mem_comap_reindex]; rfl
+  Submodule.ext fun _ => by rw [mem_pull_iff, mem_pull_iff, Sub.mem_comap_reindex]; rfl
 
 theorem pull_inf (x : ι → X) (S T : M.Sub ι) : pull x (S ⊓ T) = pull x S ⊓ pull x T := rfl
 
 theorem le_of_pull_le_of_injective {z : ι → X} (hz : Injective z) {S T : M.Sub ι} (h : pull z S ≤ pull z T) : S ≤ T := by
   intro y hy
   have e : extend z y 0 ∘ z = y := extend_comp hz y 0
-  have := mem_pull_mul_iff.1 (h (mem_pull_mul_iff.2 (e.symm ▸ hy)))
+  have := mem_pull_iff.1 (h (mem_pull_iff.2 (e.symm ▸ hy)))
   rwa [e] at this
 
 def On2 (M : SubmoduleModel.{u} R) (s : Set X) (A : Submodule R (X → M.W)) : Prop :=
@@ -180,13 +180,13 @@ theorem ev_matrix_action (t : Matrix κ ι R) (v : ι → X →₀ R) (ω : X �
 theorem ev_add {α : Type} (v v' : α → X →₀ R) (ω : X → M.W) : ev M (v + v') ω = ev M v ω + ev M v' ω := by
   funext i; simp [ev_apply]
 
-theorem ev_substitution {α : Type} (v v' : α → X →₀ R) (ω : X → M.W) : ev M (v - v') ω = ev M v ω - ev M v' ω := by
+theorem ev_sub {α : Type} (v v' : α → X →₀ R) (ω : X → M.W) : ev M (v - v') ω = ev M v ω - ev M v' ω := by
   funext i; simp [ev_apply]
 
 theorem ev_smul {α : Type} (r : R) (v : α → X →₀ R) (ω : X → M.W) : ev M (r • v) ω = r • ev M v ω := by
   funext i; simp [ev_apply]
 
-theorem eval_zero_length_eq_bot {α : Type} (ω : X → M.W) : ev M (0 : α → X →₀ R) ω = 0 := by
+theorem ev_zero2 {α : Type} (ω : X → M.W) : ev M (0 : α → X →₀ R) ω = 0 := by
   funext i; simp [ev_apply]
 
 theorem exists_matrix_coordinate_vectors (v : ι → X →₀ R) :
@@ -209,7 +209,7 @@ def sub2 {α : Type} (v : α → X →₀ R) (S : M.Sub α) : Submodule R (X →
 theorem mem_sub_iff {α : Type} {v : α → X →₀ R} {S : M.Sub α} {ω : X → M.W} : ω ∈ sub2 v S ↔ ev M v ω ∈ S.1 := Iff.rfl
 
 theorem sub_coordinate_vectors {α : Type} (x : α → X) (S : M.Sub α) : sub2 (coordinateVectors R x) S = pull x S :=
-  Submodule.ext fun ω => by rw [mem_sub_iff, ev_coordinate_vectors, mem_pull_mul_iff]
+  Submodule.ext fun ω => by rw [mem_sub_iff, ev_coordinate_vectors, mem_pull_iff]
 
 theorem sub_matrix_action (t : Matrix κ ι R) (v : ι → X →₀ R) (S : M.Sub κ) :
     sub2 (act2 (X →₀ R) t v) S = sub2 v (S.comap2 t) :=

@@ -31,7 +31,7 @@ structure WeightedValuationBounds (V : Type) [Fintype V] [DecidableEq V] where
   pow : ∀ {X : V → Type} [∀ v, Fintype (X v)] {T : (∀ v, X v) → ℚ} (n : ℕ), T ≠ 0 → val (scale2 n T) = n * val T
   sum_le : ∀ {X : V → Type} {ι : Type} [∀ v, Fintype (X v)] [Fintype ι] (T : ι → (∀ v, X v) → ℚ) {s : ℝ},
     (∀ i, T i ≠ 0 → val (T i) ≤ s) → ∑ i, T i ≠ 0 → val (∑ i, T i) ≤ s + G * Real.log (Fintype.card ι)
-  pushforward2 : ∀ {X Y : V → Type} [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
+  val_le_of_degenerates_with : ∀ {X Y : V → Type} [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ}, IntDegeneratesWith A e S T → S ≠ 0 → val S ≤ val T
   unit : ∀ {X : V → Type} {M : Type} [∀ v, Fintype (X v)] [Fintype M] [DecidableEq M] [Nonempty M] {T : (∀ v, X v) → ℚ} (S : Finset V),
     T ≠ 0 → val (tensor2 T (diagonalIndicator (A := M) S)) = val T + g S * Real.log (Fintype.card M)

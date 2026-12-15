@@ -18,7 +18,7 @@ open MetricCone
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {s : Sc} {n C₀ : ℕ} (h : ParameterSet s n C₀ p)
 
 omit [NeZero p] in
-theorem stabilizerProj_box_of_complement {Γ Δ : Type} [Fintype Γ] [AddCommGroup Γ] [Fintype Δ] {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (l : ℝ≥0)
+theorem stabilizer_proj_sub_box_add_partition {Γ Δ : Type} [Fintype Γ] [AddCommGroup Γ] [Fintype Δ] {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (l : ℝ≥0)
     {E L : SampleDomain → Γ} {Q : SampleDomain → Δ} (hu : Uniform2 (pair2 E Q)) (hL : Uniform2 L) (hi : Indep (pair2 E Q) L) :
     stabilizerProj L (y (fun ω => E ω - L ω) ⊞₂ l • partitionValue W (pair2 E Q)) = meet2 W l y L := by
   obtain ⟨hENondegenerate2, hPart2, hAgreeL⟩ := nondegenerate_pair_iff.1 hu
@@ -34,7 +34,7 @@ theorem stabilizerProj_box_of_complement {Γ Δ : Type} [Fintype Γ] [AddCommGro
 
 include h
 omit [NeZero p] [W.IsDense] in
-theorem partition_first_digit_tail {q m : ℕ} [NeZero q] [NeZero m] (hq : Real.log q ≤ s.J) {X : SampleDomain → ZMod q} {E : SampleDomain → ZMod m}
+theorem dist_partition_pair_le_of_lift_error {q m : ℕ} [NeZero q] [NeZero m] (hq : Real.log q ≤ s.J) {X : SampleDomain → ZMod q} {E : SampleDomain → ZMod m}
     {Q : SampleDomain → Fin (q / m)} (hX : Loc X) (hu : Loc (pair2 E Q))
     (hpr : prob (fun ω => lift2 X ω ≠ lift2 E ω + m * (Q ω : ℕ)) ≤ s.J⁻¹ ^ 3) :
     dist (partitionValue W X) (partitionValue W (pair2 E Q)) ≤ 2 * ackermannBound2 s := by
@@ -62,7 +62,7 @@ theorem is_unit_of_componentwise_is_unit {T : TowerConstants2 W n s.lam s.etaOfS
     (hLZeroIndep : prob (fun ω => L₀ ω ≠ project2 _ V ω) ≤ 2 * s.J⁻¹ ^ 5) : ∃ E₀, PrimePowerApproximation s E₀ (lift2 X') ∧ ∀ E, PrimePowerApproximation s E V →
       dist (stabilizerProj V (ρ • T.q j E₀ ⊞₂ s.lambdaNNReal • partitionValue W (shift2 X' V))) (s.lambdaNNReal • T.G (j + 1) E) ≤ √(s.lam ^ 2 / ρ) + 3 := by
   obtain ⟨hFrame7, hFrame6⟩ := h.exists_rounded_average 4
-  obtain ⟨hRound, hSumEstimate3⟩ := h.exists_rounded_average 3
+  obtain ⟨hRound, conclusion_of_auxiliary_hypotheses⟩ := h.exists_rounded_average 3
   obtain ⟨L, hLAux, iL, hCouplingError⟩ := exists_indep_coupling_le_error (V := project2 (p ^ n) V) hi.symm (by solveDeterminedBy) hNondegL
   obtain ⟨E₀, hNondegEZero, hAgreeV, hEZeroIndep⟩ := exists_indep_coupling_le_error (V := project2 (p ^ n) (lift2 X')) iL.symm (by solveDeterminedBy) hNondegXZero
   replace hCouplingError := hCouplingError.trans hLZeroIndep
@@ -82,7 +82,7 @@ theorem is_unit_of_componentwise_is_unit {T : TowerConstants2 W n s.lam s.etaOfS
     rw [h₁.1, h₁.2, this, add_sub_cancel_right]
   have symmetric2 := T.q_symmetric j hj
   have dq := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J symmetric2.eqv (app_le_app_iff.1 (T.q_le_integrated_column_dimension j hj)) hNondegEZero uD hErr
-  have hSplitBound := partition_first_digit_tail (W := W) h hq hValAux.1 hEQ.1 (split.trans (by linarith))
+  have hSplitBound := dist_partition_pair_le_of_lift_error (W := W) h hq hValAux.1 hEQ.1 (split.trans (by linarith))
   have hApprox12 := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J (T.up_symmetric (j + 1) hj).eqv (approx_le_zero_of_le_partition (T.generator_mono (j + 1) hj)) hLAux hE.1
     ((event_measure_le_add_of_imp_or hCouplingError hE.2 fun ω h₁ h₂ => not_not.2 ((not_not.1 h₁).trans (not_not.1 h₂).symm)).trans (by linarith))
   set u := ρ • T.q j E₀ ⊞₂ s.lambdaNNReal • partitionValue W (shift2 X' V) with hu
@@ -92,7 +92,7 @@ theorem is_unit_of_componentwise_is_unit {T : TowerConstants2 W n s.lam s.etaOfS
   have e₂ : stabilizerProj (pair2 L V) u' = stabilizerProj L u' := stabilizer_proj_eq_of_indep hAgreeL (fst_factors_through_pair _ _)
     (fixed_box (fixed_smul_of_determined_by symmetric2.eqv uD (by solveDeterminedBy) ρ) (fixed_smul_of_determined_by partitionElement_equivariant hEQ (fst_factors_through_pair _ _) _))
   have e₃ : stabilizerProj L u' = meet2 W s.lambdaNNReal (fun E' => ρ • T.q j E') L :=
-    stabilizerProj_box_of_complement (eqv_smul symmetric2.eqv ρ) s.lambdaNNReal hEQ hLAux (indep_of_determined_right hAgreeL (fst_factors_through_pair _ _))
+    stabilizer_proj_sub_box_add_partition (eqv_smul symmetric2.eqv ρ) s.lambdaNNReal hEQ hLAux (indep_of_determined_right hAgreeL (fst_factors_through_pair _ _))
   have hMeetDist := Real.le_sqrt_of_sq_le (T.scaledStage j hj ρ hρ L hLAux).2
   have hDistTwo : dist u u' ≤ 2 := by
     refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
@@ -114,7 +114,7 @@ theorem is_unit_of_componentwise_is_unit {T : TowerConstants2 W n s.lam s.etaOfS
   linarith [dist_triangle4 (stabilizerProj V u) (meet2 W s.lambdaNNReal (fun E' => ρ • T.q j E') L) (s.lambdaNNReal • T.G (j + 1) L)
     (s.lambdaNNReal • T.G (j + 1) E), show dist (meet2 W s.lambdaNNReal (fun E' => ρ • T.q j E') L) (s.lambdaNNReal • T.G (j + 1) L) ≤ _ from hMeetDist]
 
-theorem liftIndex {x x' : (SampleDomain → ZMod (p ^ n)) → W.M.F} {X Y : SampleDomain → ℤ} {Q : ℤ} {E' L₀ : SampleDomain → ZMod (p ^ n)} (hx : EquivariantPolarFamily x)
+theorem exists_pair_stabilizer_proj_dist_le {x x' : (SampleDomain → ZMod (p ^ n)) → W.M.F} {X Y : SampleDomain → ℤ} {Q : ℤ} {E' L₀ : SampleDomain → ZMod (p ^ n)} (hx : EquivariantPolarFamily x)
     (hx' : EquivariantPolarFamily x') (le : Le x (partitionValue W)) (hNondegL : Uniform2 L₀)
     (hLZeroIndep : prob (fun ω => L₀ ω ≠ project2 _ (fun ω => X ω + Q * Y ω) ω) ≤ 2 * s.J⁻¹ ^ 5) (hNondegEPrime : Uniform2 E')
     (hi : Indep E' fun ω => X ω + Q * Y ω) (hFourMulAddLe : prob (fun ω => E' ω ≠ project2 _ Y ω) ≤ s.J⁻¹ ^ 5) :
@@ -122,10 +122,10 @@ theorem liftIndex {x x' : (SampleDomain → ZMod (p ^ n)) → W.M.F} {X Y : Samp
       ∀ E, PrimePowerApproximation s E (fun ω => X ω + Q * Y ω) →
         dist (stabilizerProj (fun ω => X ω + Q * Y ω) (x (linearCombo E₁ E₂ Q) ⊞₂ x' E₂)) (x E) ≤ 8 * ackermannBound2 s := by
   obtain ⟨hFrame7, hFrame6⟩ := h.exists_rounded_average 4
-  obtain ⟨hRound, hSumEstimate3⟩ := h.exists_rounded_average 3
+  obtain ⟨hRound, conclusion_of_auxiliary_hypotheses⟩ := h.exists_rounded_average 3
   set V := fun ω => X ω + Q * Y ω with hV
-  have hDetermined3 : determinedBy (project2 (p ^ n) V) V := fun ω ω' e => congrArg Int.cast e
-  obtain ⟨L, hLAux, iL, hCouplingError⟩ := exists_indep_coupling_le_error hi.symm hDetermined3 hNondegL
+  have hCastFactors : determinedBy (project2 (p ^ n) V) V := fun ω ω' e => congrArg Int.cast e
+  obtain ⟨L, hLAux, iL, hCouplingError⟩ := exists_indep_coupling_le_error hi.symm hCastFactors hNondegL
   replace hCouplingError := hCouplingError.trans hLZeroIndep
   obtain ⟨u₁, i₁⟩ := nondegenerate_indep_sub (f := fun ω => (Q : ZMod (p ^ n)) * E' ω) hLAux (indep_of_determined_left iL (fst_factors_through_pair _ _))
     (by solveDeterminedBy)
@@ -135,7 +135,7 @@ theorem liftIndex {x x' : (SampleDomain → ZMod (p ^ n)) → W.M.F} {X Y : Samp
     simp [h₁, h₂]
   rw [show linearCombo (fun ω => L ω - (Q : ZMod (p ^ n)) * E' ω) E' Q = L from funext fun ω => by simp [linearCombo], box_comm,
     proj_box_eq_of_indep iL.symm (snd_factors_through_pair _ _) (hx'.outputNode _ hNondegEPrime) (hx'.eqv.perm_apply_eq_of_fixes_torsion hNondegEPrime) ((hx.eqv.perm_apply_eq_of_fixes_torsion hLAux).mono (fst_factors_through_pair _ _))]
-  have d₁ := dist_stabilizer_proj_of_approx h.two_le_J h.log_card_prime_power_le_J hx.eqv (approx_le_zero_of_le_partition le) hLAux hi.2.1 hDetermined3 hCouplingError (by linarith)
+  have d₁ := dist_stabilizer_proj_of_approx h.two_le_J h.log_card_prime_power_le_J hx.eqv (approx_le_zero_of_le_partition le) hLAux hi.2.1 hCastFactors hCouplingError (by linarith)
   have d₂ := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J hx.eqv (approx_le_zero_of_le_partition le) hLAux hE.1
     ((event_measure_le_add_of_imp_or hCouplingError hE.2 fun ω h₁ h₂ => not_not.2 ((not_not.1 h₁).trans (not_not.1 h₂).symm)).trans (by linarith))
   simp only [NNReal.coe_one] at d₁ d₂

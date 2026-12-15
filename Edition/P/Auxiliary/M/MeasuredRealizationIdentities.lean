@@ -29,7 +29,7 @@ section cmFieldPropertiesProof
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {ι κ kappa : Type}
   [Fintype ι] [Fintype κ] [Fintype kappa]
 
-theorem ones_map_eq_sup {M : SubmoduleModel.{0} ℚ} (U : ι → M.Sub Unit) : sigmaMatrices (fun _ _ => 1) U = univ.sup U := by
+theorem ones_map_eq_sup {M : SubmoduleModel.{0} ℚ} (U : ι → M.Sub Unit) : span2 (fun _ _ => 1) U = univ.sup U := by
   have e : (fun _ _ => 1 : Matrix Unit Unit ℚ) = 1 := by ext; simp
   exact congrArg _ (funext fun i => (congrArg (SubmoduleModel.Sub.map · (U i)) e).trans (SubmoduleModel.Sub.map_one2 _))
 
@@ -69,16 +69,16 @@ theorem high_pair (ρ : RankRealization r) (u u' : C) : ρ.high ![u, u'] = ρ.U 
 theorem low_pair (ρ : RankRealization r) (k k' : R) : ρ.low ![k, k'] = ρ.K k ⊓ ρ.K k' := by
   simp [RankRealization.low, Finset.univ_fin2]
 
-theorem rank_nonneg3 (r : OrderedMatrixRank C R) (b : κ → R) (a : ι → C) : 0 ≤ r.sumRow b a := NNReal.coe_nonneg _
+theorem rank_nonneg3 (r : OrderedMatrixRank C R) (b : κ → R) (a : ι → C) : 0 ≤ r.onesRank b a := NNReal.coe_nonneg _
 
 theorem rank_repeat_column (ρ : RankRealization r) (b : κ → R) (a : ι → C) (i : ι) :
-    r.sumRow b (fun o : Option ι => o.elim (a i) a) = r.sumRow b a := by
+    r.onesRank b (fun o : Option ι => o.elim (a i) a) = r.onesRank b a := by
   refine (ENNReal.ofReal_eq_ofReal_iff (NNReal.coe_nonneg _) (NNReal.coe_nonneg _)).1
     ((ρ.rel_high_low_eq_ofReal _ _).symm.trans (Eq.trans ?_ (ρ.rel_high_low_eq_ofReal _ _)))
   rw [high_option, sup_eq_right.2 (show ρ.U (a i) ≤ ρ.high a from le_sup (f := ρ.U ∘ a) (mem_univ i))]
 
 theorem rank_repeat_row (ρ : RankRealization r) (b : κ → R) (a : ι → C) (k : κ) :
-    r.sumRow (fun o : Option κ => o.elim (b k) b) a = r.sumRow b a := by
+    r.onesRank (fun o : Option κ => o.elim (b k) b) a = r.onesRank b a := by
   refine (ENNReal.ofReal_eq_ofReal_iff (NNReal.coe_nonneg _) (NNReal.coe_nonneg _)).1
     ((ρ.rel_high_low_eq_ofReal _ _).symm.trans (Eq.trans ?_ (ρ.rel_high_low_eq_ofReal _ _)))
   rw [low_option, inf_eq_right.2 (show ρ.low b ≤ ρ.K (b k) from inf_le (mem_univ k))]

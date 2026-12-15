@@ -99,7 +99,7 @@ private theorem chart_one_first_slot_degree_le_twice [Fact p.Prime] (a : WittMul
       simpa [u] using
         second_variable_coeff_mem_filtration (m := m) (u := u) (c := fun _ => 0) (fun j hj => by simp [u]) j)
     a b hb
-  rw [weight_int_scale, WittAuxiliary.weight_natCast] at hPowProd
+  rw [weight_int_scale, WittAuxiliary.weight_nat_cast] at hPowProd
   unfold slotDegree
   exact_mod_cast hPowProd
 
@@ -121,7 +121,7 @@ private theorem chart_level_weight_le [Fact p.Prime] [CharP K p] (e : ℕ) (a : 
     (fun j hj => by simpa [u] using hAbsBound j (Nat.lt_succ_iff.mp hj))
     (fun j hj => second_variable_coeff_mem_filtration (m := m) (u := u) (c := fun j => ((j * p ^ j : ℕ) : ℤ))
       (fun j hj => le_rfl) j) a b hb
-  rw [WittAuxiliary.weight_natCast, WittAuxiliary.weight_natCast] at hPowProd
+  rw [WittAuxiliary.weight_nat_cast, WittAuxiliary.weight_nat_cast] at hPowProd
   exact_mod_cast hPowProd
 
 theorem substitutionSupport : chartPreservesDegree := by

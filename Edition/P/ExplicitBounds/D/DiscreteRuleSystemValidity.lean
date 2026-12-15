@@ -18,16 +18,16 @@ variable [Size2]
 
 namespace Validity
 
-private theorem atomCount_inf {α : Type} (a b : LatticeExpression α) : atomCount (a ⊓ b) = atomCount a + atomCount b := rfl
+private theorem atom_count_inf {α : Type} (a b : LatticeExpression α) : atomCount (a ⊓ b) = atomCount a + atomCount b := rfl
 private theorem atomCount_atom {α : Type} (a : α) : atomCount (LatticeExpression.atom a) = 1 := rfl
 private theorem everyAtom_inf_iff {α : Type} (q : α → Prop) (a b : LatticeExpression α) : (a ⊓ b).everyAtom q ↔ a.everyAtom q ∧
     b.everyAtom q := Iff.rfl
 
-private theorem atomCount_joinExpressions {α : Type} (x₀ : LatticeExpression α) : ∀ l : List (LatticeExpression α), atomCount (LatticeExpression.joinExpressions x₀ l) = atomCount x₀ +
+private theorem atom_count_join_expressions2 {α : Type} (x₀ : LatticeExpression α) : ∀ l : List (LatticeExpression α), atomCount (LatticeExpression.joinExpressions x₀ l) = atomCount x₀ +
     (l.map atomCount).sum
   | [] => by simp [LatticeExpression.joinExpressions]
   | a :: l => by
-    have ih := atomCount_joinExpressions x₀ l
+    have ih := atom_count_join_expressions2 x₀ l
     simp only [LatticeExpression.joinExpressions] at ih ⊢
     simp only [List.foldr_cons, List.map_cons, List.sum_cons, atomCount, ih]
     omega
@@ -53,10 +53,10 @@ private theorem atomCount_ruleK_le {ι V : Type} (o : V) (r : Rule2 ι V) (c : �
       intro hL
       have h1 := hL f (by simp)
       have h2 := ih (fun g hg => hL g (by simp [hg]))
-      simp only [List.map_cons, List.sum_cons, List.length_cons, atomCount_inf, atomCount_atom]
+      simp only [List.map_cons, List.sum_cons, List.length_cons, atom_count_inf, atomCount_atom]
       nlinarith
   unfold Rule2.K
-  rw [atomCount_joinExpressions, atomCount_atom]
+  rw [atom_count_join_expressions2, atomCount_atom]
   exact Nat.add_le_add_left (key r.pl h) 1
 
 private theorem everyAtom_ruleK {ι V : Type} (o : V) (r : Rule2 ι V) (q : Constraint ι V → Prop) (hc : q
@@ -135,7 +135,7 @@ private theorem pieceThreshold_le_k (hk : 1 ≤ k) (j G : ℕ) (hG : G ≤ k) : 
   have hc' := stageCoefficient_nonneg (s := s) hk (j - 1)
   have hθ := theta_nonneg2 (s := s) hk
   have hGNonneg : (0 : ℝ) ≤ G := Nat.cast_nonneg G
-  have hGrowth5 : (G : ℝ) ≤ k := by exact_mod_cast hG
+  have hGLeK : (G : ℝ) ≤ k := by exact_mod_cast hG
   apply max_le (by positivity)
   nlinarith
       [mul_nonneg hGNonneg
@@ -203,28 +203,28 @@ private theorem tupleWeight_bounds (hR : 3 ≤ Size2.sz k) (x : ParameterTuple �
     2 / (Size2.sz k : ℝ) ≤ (tupleWeight2 x l : ℝ) ∧ (tupleWeight2 x l : ℝ) ≤ 1 - 1 / (Size2.sz k : ℝ) :=
         by
   have hWitness : (x.1 l : ℕ) < Size2.sz k := (x.1 l).isLt
-  have hHalfBound : 2 ≤ max 2 (x.1 l : ℕ) := le_max_left _ _
+  have hTwoLeMax : 2 ≤ max 2 (x.1 l : ℕ) := le_max_left _ _
   have hm : max 2 (x.1 l : ℕ) + 1 ≤ Size2.sz k := by
     have : max 2 (x.1 l : ℕ) ≤ Size2.sz k - 1 := max_le (by omega) (by omega)
     omega
   have e : (tupleWeight2 x l : ℝ) = ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) / (Size2.sz k : ℝ) := by
     rw [tupleWeight2, NNReal.coe_div, NNReal.coe_natCast, NNReal.coe_natCast]
   have hRBound : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by omega)
-  have hTwoLeMReal : (2 : ℝ) ≤ ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) := by exact_mod_cast hHalfBound
-  have hOneLe3 : ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) + 1 ≤ Size2.sz k := by exact_mod_cast hm
+  have hTwoLeMaxReal : (2 : ℝ) ≤ ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) := by exact_mod_cast hTwoLeMax
+  have hMaxSuccLe : ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) + 1 ≤ Size2.sz k := by exact_mod_cast hm
   rw [e]
-  refine ⟨div_le_div_of_nonneg_right hTwoLeMReal hRBound.le, ?_⟩
+  refine ⟨div_le_div_of_nonneg_right hTwoLeMaxReal hRBound.le, ?_⟩
   rw [le_sub_iff_add_le, ← add_div, div_le_one hRBound]
-  exact hOneLe3
+  exact hMaxSuccLe
 
 private theorem tupleExpWeight_eq_weight_or_one (x : ParameterTuple ι φ s k) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : (∃ l',
-    tupleExpWeight x l = tupleWeight2 x l') ∨ tupleExpWeight x l = 1 := by
+    primeDefectWeight x l = tupleWeight2 x l') ∨ primeDefectWeight x l = 1 := by
   rcases l with l | c | p | ⟨j, l⟩ | u
   exacts [Or.inl ⟨l, rfl⟩, Or.inr rfl, Or.inr rfl, Or.inl ⟨l, rfl⟩, Or.inr rfl]
 
 private theorem tupleExpWeight_bounds (hR : 3 ≤ Size2.sz k) (x : ParameterTuple ι φ s k)
     (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
-    2 / (Size2.sz k : ℝ) ≤ (tupleExpWeight x l : ℝ) ∧ (tupleExpWeight x l : ℝ) ≤ 1 := by
+    2 / (Size2.sz k : ℝ) ≤ (primeDefectWeight x l : ℝ) ∧ (primeDefectWeight x l : ℝ) ≤ 1 := by
   have hRBound : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by omega)
   have hRAux3 : (3 : ℝ) ≤ Size2.sz k := by exact_mod_cast hR
   rcases tupleExpWeight_eq_weight_or_one x l with ⟨l', h⟩ | h
@@ -236,7 +236,7 @@ private theorem tupleExpWeight_bounds (hR : 3 ≤ Size2.sz k) (x : ParameterTupl
     exact ⟨by rw [div_le_one hRBound]; linarith, le_rfl⟩
 
 private theorem tupleExpWeight_le_one (hR : 3 ≤ Size2.sz k) (x : ParameterTuple ι φ s k)
-    (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : tupleExpWeight x l ≤ 1 := by
+    (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : primeDefectWeight x l ≤ 1 := by
   have := (tupleExpWeight_bounds hR x l).2
   exact_mod_cast this
 
@@ -245,10 +245,10 @@ private theorem tupleGamma_bounds (hk : 1 ≤ k) (x : ParameterTuple ι φ s k)
   have hRBound : (0 : ℝ) < Size2.sz k :=
       by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
   have hWitness : (x.2.1 i : ℕ) ≤ k * k * Size2.sz k := Nat.lt_succ_iff.1 (x.2.1 i).isLt
-  have hvAux2 : ((x.2.1 i : ℕ) : ℝ) ≤ (k : ℝ) ^ 2 * Size2.sz k := by
+  have hCoordLe : ((x.2.1 i : ℕ) : ℝ) ≤ (k : ℝ) ^ 2 * Size2.sz k := by
     rw [sq]; exact_mod_cast hWitness
   unfold tupleGamma
-  exact ⟨by positivity, by rw [div_le_iff₀ hRBound]; exact hvAux2⟩
+  exact ⟨by positivity, by rw [div_le_iff₀ hRBound]; exact hCoordLe⟩
 
 
 private theorem atomCount_gridExpression (i : Fin s) :
@@ -264,7 +264,7 @@ private theorem atomCount_gridExpression (i : Fin s) :
     | nil => simp
     | cons b L ih => simp only [List.map_cons, List.sum_cons, hf, ih, List.length_cons]; omega
   unfold gridConstraint
-  rw [atomCount_joinExpressions, atomCount_atom, key _ _ (fun _ => rfl), Finset.length_toList, Finset.card_univ,
+  rw [atom_count_join_expressions2, atomCount_atom, key _ _ (fun _ => rfl), Finset.length_toList, Finset.card_univ,
     Fintype.card_eq_nat_card, Nat.card_fun, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
         Fintype.card_fin]
 
@@ -292,7 +292,7 @@ private theorem atomCount_stageRuleK_le (hφ : Fintype.card φ ≤ k) (x : Param
             (tupleGridBound ι n s k + 1) ^ Fintype.card ι) + 2) := by
   have h := atomCount_ruleK_le (Sum.inl ()) (stageRule κ n x i P) (atomCount P + (1 +
       (tupleGridBound ι n s k + 1) ^ Fintype.card ι) + 1)
-    (fun f hf => by rw [(stageRule_piece_spec x i P hf).1, atomCount_inf, atomCount_inf, atomCount_gridExpression]; exact le_rfl)
+    (fun f hf => by rw [(stageRule_piece_spec x i P hf).1, atom_count_inf, atom_count_inf, atomCount_gridExpression]; exact le_rfl)
   have hl := stageRule_length_le (κ := κ) (n := n) hφ x i P
   calc _ ≤ _ := h
     _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_right _ hl) 1
@@ -312,7 +312,7 @@ private theorem prefix_atomCount_growth_bound (hφ : Fintype.card φ ≤ k) (x :
     have ih := prefix_atomCount_growth_bound hφ x j
     rw [prefixExpression_succ]
     split_ifs with h
-    · rw [atomCount_inf]
+    · rw [atom_count_inf]
       have hK : atomCount (stageExpression κ n x ⟨j, h⟩) ≤
           1 + k * (atomCount (prefixExpression κ n x j) + (1 + (tupleGridBound ι n s k + 1) ^ Fintype.card ι) + 2) :=
         atomCount_stageRuleK_le hφ x ⟨j, h⟩ (prefixExpression κ n x j)
@@ -332,10 +332,10 @@ private theorem prefix_atomCount_eq_sum (x : ParameterTuple ι φ s k) : ∀ j :
   | j + 1 => by
     rw [Finset.sum_range_succ, prefixExpression_succ]
     split_ifs with h
-    · rw [atomCount_inf, prefix_atomCount_eq_sum x j]; omega
+    · rw [atom_count_inf, prefix_atomCount_eq_sum x j]; omega
     · rw [prefix_atomCount_eq_sum x j]; omega
 
-private theorem quadratic_base_le_power (hL : SizeConditions ι κ φ n s k) (hφ : Fintype.card φ ≤ k)
+private theorem sum_atom_count_le_size (hL : SizeConditions ι κ φ n s k) (hφ : Fintype.card φ ≤ k)
     (x : ParameterTuple ι φ s k) : ((List.finRange s).map fun i => atomCount
         (stageExpression κ n x i)).sum ≤ Size2.sz k := by
   rw [← List.ofFn_eq_map, List.sum_ofFn]
@@ -434,7 +434,7 @@ theorem discrete_rule_system_validity : discreteRuleSystemValidity := by
     nlinarith [Nat.mul_le_mul hk (le_refl (k ^ 2)), Nat.mul_le_mul hk (le_refl k)]
   have hR : k ^ 2 + 2 * k + 2 ≤ Size2.sz k := by nlinarith
   have hRAux3 : 3 ≤ Size2.sz k := by nlinarith
-  have hRStep : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k := by exact_mod_cast hR
+  have hSqLeSz : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k := by exact_mod_cast hR
   refine ⟨by nlinarith, fun x => ?_⟩
   refine ⟨⟨?_, (show n ≤ Size2.sz k
       by omega), (show 0 < Size2.sz k
@@ -449,7 +449,7 @@ theorem discrete_rule_system_validity : discreteRuleSystemValidity := by
     rcases l with l | c | p | q | u
     exacts [⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩, ⟨Nat.one_pos, hn⟩, ⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩]
   · intro l
-    show 2 / ((Size2.sz k : ℕ) : ℝ) ≤ (tupleExpWeight x l : ℝ) ∧ (tupleExpWeight x l : ℝ) ≤ 2 - 1 /
+    show 2 / ((Size2.sz k : ℕ) : ℝ) ≤ (primeDefectWeight x l : ℝ) ∧ (primeDefectWeight x l : ℝ) ≤ 2 - 1 /
         ((Size2.sz k : ℕ) : ℝ)
     have h := Validity.tupleExpWeight_bounds hRAux3 x l
     have hRBound : (1 : ℝ) ≤ Size2.sz k := by exact_mod_cast (show 1 ≤ Size2.sz k by omega)
@@ -459,11 +459,11 @@ theorem discrete_rule_system_validity : discreteRuleSystemValidity := by
   · show (((List.finRange s).map fun i => stageRule κ n x i (prefixExpression κ n x i)).map
       fun r => atomCount (r.K (Sum.inl ()))).sum ≤ Size2.sz k
     rw [List.map_map]
-    exact Validity.quadratic_base_le_power hL hφ x
+    exact Validity.sum_atom_count_le_size hL hφ x
   · intro r hr
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hr
-    refine ⟨?_, Validity.stageRuleK_atoms_valid hk hs hRStep hRAux3 x i _
-      (Validity.prefixExpression_atoms_valid hk hs hRStep hRAux3 x i),
+    refine ⟨?_, Validity.stageRuleK_atoms_valid hk hs hSqLeSz hRAux3 x i _
+      (Validity.prefixExpression_atoms_valid hk hs hSqLeSz hRAux3 x i),
         ?_⟩
     · show Constraint.withinBounds (Size2.sz k) (Constraint.t (Sum.inr (Sum.inl i) : PrimeDefectBounds.PointBounds2 ι s
         (PrimeDefectBounds.tupleGridBound ι n s k)) (PrimeDefectBounds.stageSlots κ i)

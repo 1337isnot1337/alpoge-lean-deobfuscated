@@ -55,14 +55,14 @@ lemma decodable_badLocus (i : Option (Fin z × H)) : IsCheapDecodable Γ (2 * c 
   rcases i with _ | j
   · have h := (hr.left_independent_input_proof tagInput (fun i n t => ¬ i.1.1 < n ∧ t = 1) block_slots).map (· ≠ 0)
     exact (h.mono (by omega)).congr fun ω => by simp [badLocus]
-  · exact ((hr.pair2 (IsCheapDecodable.stack fun t => IsCheapDecodable.joinAt (tagInput (j, t)))).map fun s => j.1 < s.1 ∧ ¬ IsOneHot s.2).mono
+  · exact ((hr.pair2 (IsCheapDecodable.pi_family fun t => IsCheapDecodable.eval_coord (tagInput (j, t)))).map fun s => j.1 < s.1 ∧ ¬ IsOneHot s.2).mono
       (by simp; omega)
 
 lemma decodable_operator (fl : G → Equiv.Perm H) (A : H → TranslationFactorFamily 𝓦.W H G β ld) (hAdmissible4 : H → Fin z × H → Bool × Fin β → Λ)
     (v : H) (i : UniformBounds2 z H ⊕ Option (Fin z × H)) : IsCheapDecodable Γ (3 * c + 2 * (card H + (ld + 1 + 2 * β * card H)) + 2000)
     fun ω => choiceLocalFactor fl A hAdmissible4 (r ω) (fun i => ω (tagInput i)) v i := by
   rcases i with i | i
-  · exact (((hr.pair2 (IsCheapDecodable.joinAt (tagInput i))).pair2 (decodable_offset (β := β) (ld := ld) hr tagInput i)).map fun s =>
+  · exact (((hr.pair2 (IsCheapDecodable.eval_coord (tagInput i))).pair2 (decodable_offset (β := β) (ld := ld) hr tagInput i)).map fun s =>
       shiftedBlockOp (z := z) (incidentEdge fl) (fun v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (hAdmissible4 v i.1) id))
         (i.1.1 < s.1.1 ∧ s.1.2 = 1) s.2 v).mono (by omega)
   · exact ((decodable_badLocus hr tagInput i).map fun (s : Prop) (_ : Λ ⊕ (H × G) × Fin z → 𝓦.W) => (indicator2 (¬ s) : LaurentPoly)).mono (by omega)
@@ -92,7 +92,7 @@ lemma sum_count_le {ω} (h : Good σ (extendedSlots component2 (X' × Fin z × H
   refine (sum_le_card_nsmul _ _ σ fun c _ => ?_).trans_eq (by simp)
   exact (count_prod2 fun u : X' × Fin z × H => ω (.inr (u, .inl c)) = 1).ge.trans (count_active_le h c)
 
-lemma entropy_sub_rowEntropy_le {β ld : ℕ} {ω} (h : Good σ (extendedSlots component2 (X' × Fin z × H) i) ω) (r : X' → ℕ) (hr : ∀ o, r o ≤ z) :
+lemma sum_sq_load_le {β ld : ℕ} {ω} (h : Good σ (extendedSlots component2 (X' × Fin z × H) i) ω) (r : X' → ℕ) (hr : ∀ o, r o ≤ z) :
     ∑ o, (∑ j, activeChoiceLoad β ld (r o) (fun i : UniformBounds2 z H => ω (.inr ((o, i.1), i.2))) j) ^ 2 ≤
       2 * ∑ o, (r o * card H * (ld + 1)) ^ 2 + 8 * card H * (2 * β * card H) ^ 2 * (z * σ) := by
   have k := sum_count_le h r
@@ -154,7 +154,7 @@ theorem shift_step (fl : G → Equiv.Perm H) (β ld c : ℕ) : ∃ c', c ≤ c' 
       by_cases hu : u.2.1 < r u.1 κ
       · simp only [hu, ite_true, forall_const]
         exact ok.1 ▸ hA u.2.2 fun v t => a (ε (u.1, v)) (hAdmissible4 v u.2 t)
-      · simpa only [hu, ite_false, false_imp_iff] using IsSplitGadget.nodeEntropy 𝒜.p)
+      · simpa only [hu, ite_false, false_imp_iff] using IsSplitGadget.trivial_extension 𝒜.p)
     (fun κ a u s => by convert conditional_eq_sum_encoded_factors _ _ s) (fun κ a u b => encoded_factor_zero_of_both_bits _ _) h1
     ((Nat.mul_le_mul_left _ (budget_mono (by omega))).trans h2) (hU ▸ (Nat.mul_le_mul_left _ hZLe).trans h2)
     (h.congr fun κ a => by simp only [prod_boolIndicator, indicator_mul, shiftConsistent, Prod.forall])
@@ -182,7 +182,7 @@ theorem shift_step (fl : G → Equiv.Perm H) (β ld c : ℕ) : ∃ c', c ≤ c' 
     fun o => (hMatrixBound o).mono (by omega), hM, fun ω hω => ?_,
     (s2.mono ?_ (Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _)).congr fun ω a => ?_⟩
   · rw [Fintype.card_sum, Fintype.card_prod _ (Bool ⊕ Unit), hU]; simp; ring_nf; rfl
-  · exact (entropy_sub_rowEntropy_le hω _ fun o => (Nat.le_mul_of_pos_left _ (by omega)).trans (hz o _)).trans
+  · exact (sum_sq_load_le hω _ fun o => (Nat.le_mul_of_pos_left _ (by omega)).trans (hz o _)).trans
       (Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _)
   · rw [Fintype.card_prod Unit, Fintype.card_unit]; omega
   · simp only [indicator_mul, Unique.forall_iff, id]; rfl

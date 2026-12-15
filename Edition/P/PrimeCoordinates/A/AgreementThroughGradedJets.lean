@@ -18,18 +18,18 @@ open MetricCone CompleteCATZeroSpace
 open LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {A B : M.Sub Unit}
 
-structure agreeThrough (A : M.Sub Unit) (c c' : LocalModels.CellDecomposition M) : Prop where
+structure CellAgreement (A : M.Sub Unit) (c c' : LocalModels.CellDecomposition M) : Prop where
   eval_pairing_cancels : Filtration2.IsCellSplit c.z c.z' A
   hDerived : Filtration2.IsCellSplit c'.z c'.z' A
   z : ∀ t, c.z.step t ⊓ A = c'.z.step t ⊓ A
   z' : ∀ t, c.z'.step t ⊓ A = c'.z'.step t ⊓ A
 
-namespace agreeThrough
-variable {c c' : LocalModels.CellDecomposition M} (h : agreeThrough A c c')
+namespace CellAgreement
+variable {c c' : LocalModels.CellDecomposition M} (h : CellAgreement A c c')
 include h
-theorem symm : agreeThrough A c' c := ⟨h.hDerived, h.eval_pairing_cancels, fun t => (h.z t).symm, fun t => (h.z' t).symm⟩
+theorem symm : CellAgreement A c' c := ⟨h.hDerived, h.eval_pairing_cancels, fun t => (h.z t).symm, fun t => (h.z' t).symm⟩
 
-theorem smul {n : ℕ} (hn : n ≠ 0) : agreeThrough A (c.smul n) (c'.smul n) := by
+theorem smul {n : ℕ} (hn : n ≠ 0) : CellAgreement A (c.smul n) (c'.smul n) := by
   have hn' : (n : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 hn
   refine ⟨h.eval_pairing_cancels.smul _, h.hDerived.smul _, fun t => ?_, fun t => ?_⟩ <;> simp only [LocalModels.CellDecomposition.smul, Filtration2.smul_step_of_ne_zero hn']
   exacts [h.z _, h.z' _]
@@ -37,9 +37,9 @@ theorem smul {n : ℕ} (hn : n ≠ 0) : agreeThrough A (c.smul n) (c'.smul n) :=
 variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) {𝔟 : SaturatedFamily M} (hFiniteDegree : 𝔟 ≤ SaturatedFamily.const A)
 include hg hFiniteDegree
 private theorem leadingSpace_inf_eq (R j : ℕ) : 𝔟.leadingCoefficientSpace g c.z R j ⊓ A = 𝔟.leadingCoefficientSpace g c'.z R j ⊓ A := by
-  have jets : 𝔟.jets g (2 * R + 1) ≤ sigmaTensor fun _ => A := (SaturatedFamily.jets_mono hFiniteDegree g _).trans_eq (SaturatedFamily.jet_const A hg _)
-  have localShiftPoint : ∀ (z : M.F) (a : Fin (2 * R + 1) → ℝ), 𝔟.jets g (2 * R + 1) ⊓ sigmaTensor (fun i => z.step (a i)) =
-      𝔟.jets g (2 * R + 1) ⊓ sigmaTensor fun i => z.step (a i) ⊓ A := fun z a => by
+  have jets : 𝔟.jets g (2 * R + 1) ≤ productSub fun _ => A := (SaturatedFamily.jets_mono hFiniteDegree g _).trans_eq (SaturatedFamily.jet_const A hg _)
+  have hInfStepEq : ∀ (z : M.F) (a : Fin (2 * R + 1) → ℝ), 𝔟.jets g (2 * R + 1) ⊓ productSub (fun i => z.step (a i)) =
+      𝔟.jets g (2 * R + 1) ⊓ productSub fun i => z.step (a i) ⊓ A := fun z a => by
     rw [← sigmaTensor_inf, ← inf_assoc, eq_comm, inf_eq_left]
     exact inf_le_left.trans jets
   have lead : ∀ X : M.Sub (Fin (2 * R + 1)), (𝔟.jets g (2 * R + 1) ⊓ X).map (coord2 K _ j) ≤ A := fun X => by
@@ -49,7 +49,7 @@ private theorem leadingSpace_inf_eq (R j : ℕ) : 𝔟.leadingCoefficientSpace g
       simp [arithmeticAction_apply]
     rw [this]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ((mem_sigmaTensor_iff _ x).1 (jets hx.1) i)
-  rw [SaturatedFamily.leadingCoefficientSpace, SaturatedFamily.leadingCoefficientSpace, sup_inf_assoc_of_le _ (lead _), sup_inf_assoc_of_le _ (lead _), localShiftPoint c.z, localShiftPoint c'.z]
+  rw [SaturatedFamily.leadingCoefficientSpace, SaturatedFamily.leadingCoefficientSpace, sup_inf_assoc_of_le _ (lead _), sup_inf_assoc_of_le _ (lead _), hInfStepEq c.z, hInfStepEq c'.z]
   simp only [h.z]
 
 private theorem gradedJet_le_of_R_eq (hR : c.R = c'.R) : 𝔟.gradedJetSpace g c ≤ 𝔟.gradedJetSpace g c' := by
@@ -66,12 +66,12 @@ theorem gradedJet_eq : 𝔟.gradedJetSpace g c = 𝔟.gradedJetSpace g c' := by
   let wide : LocalModels.CellDecomposition M → ℕ → LocalModels.CellDecomposition M := fun c n => ⟨c.z, c.z', c.R + n, c.of_equiv2, c.int.mono (Nat.le_add_right _ _)⟩
   have e : ∀ c n, 𝔟.gradedJetSpace g (wide c n) = 𝔟.gradedJetSpace g c := fun c n =>
     SaturatedFamily.gradedJetSpace_translate hg 𝔟 c hg (a := 1) (one_smul _ _).symm _ 0 (by simp [wide]) (by simp [wide])
-  have H : agreeThrough A (wide c c'.R) (wide c' c.R) := ⟨h.eval_pairing_cancels, h.hDerived, h.z, h.z'⟩
+  have H : CellAgreement A (wide c c'.R) (wide c' c.R) := ⟨h.eval_pairing_cancels, h.hDerived, h.z, h.z'⟩
   rw [← e c c'.R, ← e c' c.R]
   exact le_antisymm (H.gradedJet_le_of_R_eq hg hFiniteDegree (add_comm _ _)) (H.symm.gradedJet_le_of_R_eq hg hFiniteDegree (add_comm _ _))
-end agreeThrough
+end CellAgreement
 
-private theorem chart_matrix_det_ne_zero (s : OnePoint K) : (chartMatrix s).det ≠ 0 := by rw [det_chartMatrix]; exact one_ne_zero
+private theorem det_chartMatrix_ne_zero (s : OnePoint K) : (chartMatrix s).det ≠ 0 := by rw [det_chartMatrix]; exact one_ne_zero
 
 variable [Infinite K] {Λ : FrobeniusData K} (j : ℕ) (s : OnePoint K)
 
@@ -87,27 +87,27 @@ private theorem exists_gen_approx2 (x : ApproximableFamily Λ M) {ε : ℝ} (hε
   obtain ⟨other2, h', e⟩ := up j
   exact ⟨f, other2, h', e ▸ (ApproximableFamily.dist_le_iff_forall _ _ ε).2 controlled_approx_of_same_point⟩
 
-private theorem const_eq_gen (A : M.Sub Unit) (f : ℕ) : ApproximableFamily.constantLift Λ A = ApproximableFamily.gen Λ f (.const A) (SaturatedFamily.const_finiteDegree_and_degree_zero A).1 :=
+private theorem constantLift_eq_gen (A : M.Sub Unit) (f : ℕ) : ApproximableFamily.constantLift Λ A = ApproximableFamily.gen Λ f (.const A) (SaturatedFamily.const_finiteDegree_and_degree_zero A).1 :=
   ApproximableFamily.ext fun _ => (SaturatedFamily.eval_const2 A _).symm
 
 private theorem approxMap_constLift {c : LocalModels.CellDecomposition M} (h : Filtration2.IsCellSplit c.z c.z' A) : ApproximableFamily.gradedJetMap j s c (ApproximableFamily.constantLift Λ A) = A := by
-  rw [const_eq_gen A (j + 0), ApproximableFamily.gradedJetMap_gen, SaturatedFamily.gradedJetSpace_const (chart_matrix_det_ne_zero _)]
+  rw [constantLift_eq_gen A (j + 0), ApproximableFamily.gradedJetMap_gen, SaturatedFamily.gradedJetSpace_const (det_chartMatrix_ne_zero _)]
   exact (c.smul (Λ.q ^ 0)).cellClosure_of_isCellSplit (h.smul ((Λ.q ^ 0 : ℕ) : ℝ≥0))
 
-theorem agreeThrough.gradedJetMap {c c' : LocalModels.CellDecomposition M} (h : agreeThrough A c c') {y : ApproximableFamily Λ M} (hy : y ≤ ApproximableFamily.constantLift Λ A) :
+theorem CellAgreement.gradedJetMap {c c' : LocalModels.CellDecomposition M} (h : CellAgreement A c c') {y : ApproximableFamily Λ M} (hy : y ≤ ApproximableFamily.constantLift Λ A) :
     ApproximableFamily.gradedJetMap j s c y = ApproximableFamily.gradedJetMap j s c' y := by
   refine ValuedLattice.eq_of_valDist_eq_zero (le_antisymm (le_of_forall_pos_le_add fun ε hε => ?_) (ValuedLattice.valDist_nonneg _ _))
   obtain ⟨i, 𝔟, fin, controlled_approx_of_same_point⟩ := exists_gen_approx2 j y (half_pos hε)
-  have hApproxBound2 : ValuedLattice.dist2 y (ApproximableFamily.gen Λ (j + i) _ (fin.inf2 (SaturatedFamily.const_finiteDegree_and_degree_zero A).1)) ≤ ε / 2 := by
-    rw [ApproximableFamily.gen_inf _ fin (SaturatedFamily.const_finiteDegree_and_degree_zero A).1, ← const_eq_gen, ← inf_eq_left.2 hy]
+  have hGenDistLeHalf : ValuedLattice.dist2 y (ApproximableFamily.gen Λ (j + i) _ (fin.inf2 (SaturatedFamily.const_finiteDegree_and_degree_zero A).1)) ≤ ε / 2 := by
+    rw [ApproximableFamily.gen_inf _ fin (SaturatedFamily.const_finiteDegree_and_degree_zero A).1, ← constantLift_eq_gen, ← inf_eq_left.2 hy]
     exact (ValuedLattice.valDist_inf_le _ _ _).trans controlled_approx_of_same_point
-  have profile_le_add_abs : ∀ c : LocalModels.CellDecomposition M, ValuedLattice.dist2 (ApproximableFamily.gradedJetMap j s c y)
+  have hUniformDistBound : ∀ c : LocalModels.CellDecomposition M, ValuedLattice.dist2 (ApproximableFamily.gradedJetMap j s c y)
       (ApproximableFamily.gradedJetMap j s c (ApproximableFamily.gen Λ (j + i) _ (fin.inf2 (SaturatedFamily.const_finiteDegree_and_degree_zero A).1))) ≤ ε / 2 := fun c =>
-    (ValuedLattice.valDist_map_le (ApproximableFamily.gradedJetMap j s c).monotone (ApproximableFamily.val_gradedJetMap j s c) _ _).trans hApproxBound2
-  have h₁ := profile_le_add_abs c
-  have h₂ := profile_le_add_abs c'
+    (ValuedLattice.valDist_map_le (ApproximableFamily.gradedJetMap j s c).monotone (ApproximableFamily.val_gradedJetMap j s c) _ _).trans hGenDistLeHalf
+  have h₁ := hUniformDistBound c
+  have h₂ := hUniformDistBound c'
   rw [ApproximableFamily.gradedJetMap_gen] at h₁ h₂
-  rw [(h.smul (pow_ne_zero i Λ.q_pos.ne')).gradedJet_eq (chart_matrix_det_ne_zero _) fun _ => inf_le_right] at h₁
+  rw [(h.smul (pow_ne_zero i Λ.q_pos.ne')).gradedJet_eq (det_chartMatrix_ne_zero _) fun _ => inf_le_right] at h₁
   rw [ValuedLattice.valDist_comm] at h₂
   linarith [ValuedLattice.valDist_triangle (ApproximableFamily.gradedJetMap j s c y) _ (ApproximableFamily.gradedJetMap j s c' y) |>.trans (add_le_add h₁ h₂)]
 
@@ -137,7 +137,7 @@ theorem gradedJet_step_inf_graded {e c c' : LocalModels.CellDecomposition M} (ξ
     (ξ.gradedJetSpace j s c).step t ⊓ gradedPiece e m = (ξ.gradedJetSpace j s c').step t ⊓ gradedPiece e m := by
   have k := c.of_equiv2.compatible_pairs_swap e.of_equiv2 hc.1 hc.2
   have k' := c'.of_equiv2.compatible_pairs_swap e.of_equiv2 hc'.1 hc'.2
-  have H : agreeThrough (gradedPiece e m) c c' :=
+  have H : CellAgreement (gradedPiece e m) c c' :=
     ⟨piece_isCellSplit_of_cancels c.of_equiv2 k.1 k.2 m, piece_isCellSplit_of_cancels c'.of_equiv2 k'.1 k'.2 m, fun t => (h t).1, fun t => (h t).2⟩
   have split : ∀ u, (ξ.step t).1 u = ((ξ.step t).1 u ⊓ gradedPiece e m) ⊔ ((ξ.step t).1 u ⊓ combined_hypotheses e m) := fun u =>
     eq_piece_sup_complement (hξ u t) m

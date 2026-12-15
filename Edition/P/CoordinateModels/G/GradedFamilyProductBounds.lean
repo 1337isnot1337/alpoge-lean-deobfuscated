@@ -109,7 +109,7 @@ theorem weightedCoeffBound.mul (hP : IsAdditiveRelation P) {Q Q' : MvPolynomial 
   rw [← Finset.HasAntidiagonal.mem_antidiagonal.1 hq]
   exact F.mul (hP.add _ _) (h _) (h' _)
 
-theorem weighted_coeff_bound_one (hP : IsAdditiveRelation P) : F.weightedCoeffBound P 1 := fun I => by
+theorem weightedCoeffBound_one2 (hP : IsAdditiveRelation P) : F.weightedCoeffBound P 1 := fun I => by
   classical
   rw [coeff_one]
   split_ifs with h
@@ -118,21 +118,21 @@ theorem weighted_coeff_bound_one (hP : IsAdditiveRelation P) : F.weightedCoeffBo
 
 theorem weightedCoeffBound.abelianProd (hP : IsAdditiveRelation P) {α : Type} (s : Finset α) {Q : α → MvPolynomial σ A}
     (h : ∀ i ∈ s, F.weightedCoeffBound P (Q i)) : F.weightedCoeffBound P (∏ i ∈ s, Q i) :=
-  Finset.prod_induction Q (F.weightedCoeffBound P) (fun _ _ => weightedCoeffBound.mul hP) (weighted_coeff_bound_one hP) h
+  Finset.prod_induction Q (F.weightedCoeffBound P) (fun _ _ => weightedCoeffBound.mul hP) (weightedCoeffBound_one2 hP) h
 
 theorem weightedCoeffBound.coeff_mul_sub_add_mem (hP' : ∀ I J w w', I ≠ 0 → J ≠ 0 → P I w → P J w' → P' (I + J) (w + w'))
     {Q Q' : MvPolynomial σ A} (h : F.weightedCoeffBound P Q) (h' : F.weightedCoeffBound P Q') (h0 : constantCoeff Q = 1)
     (hAtZero : constantCoeff Q' = 1) {I : σ →₀ ℕ} (hI : I ≠ 0) :
     (Q * Q').coeff I - (Q.coeff I + Q'.coeff I) ∈ F.G (P' I) := by
   classical
-  have hNonzero : ((I, 0) : (σ →₀ ℕ) × (σ →₀ ℕ)) ≠ (0, I) := fun e => hI (Prod.ext_iff.1 e).1
+  have hPairSwapNe : ((I, 0) : (σ →₀ ℕ) × (σ →₀ ℕ)) ≠ (0, I) := fun e => hI (Prod.ext_iff.1 e).1
   have hsub : ({(I, 0), (0, I)} : Finset ((σ →₀ ℕ) × (σ →₀ ℕ))) ⊆
       Finset.HasAntidiagonal.antidiagonal I := by
     intro q hq
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq
     rcases hq with rfl | rfl <;> simp
   rw [constantCoeff_eq] at h0 hAtZero
-  rw [coeff_mul, ← Finset.sum_sdiff hsub, Finset.sum_pair hNonzero]
+  rw [coeff_mul, ← Finset.sum_sdiff hsub, Finset.sum_pair hPairSwapNe]
   simp only [h0, hAtZero, mul_one, one_mul, add_sub_cancel_right]
   refine Submodule.sum_mem _ fun q hq => ?_
   obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 hq

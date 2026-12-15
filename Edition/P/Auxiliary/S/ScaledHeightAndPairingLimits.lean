@@ -84,7 +84,7 @@ theorem pairing_superadditive_eventually (x z : S.X) : R.ForGenericSequence fun 
     filter_upwards [eventually_le_of_isBigO_rpow ((hρ.add hRhoPrimeAux).add (FiltrationApproximation.const_isBigO_J_tenth R 1)), eventually_le_pow_succ_of_isBigO (height_isBigO_J_sq hy.1),
       eventually_le_pow_succ_of_isBigO (height_isBigO_J_sq hy'.1)] with i h₁ h₂ h₃
     exact ⟨hy.1.fin i, hy'.1.fin i, (both i).1, (both i).2, by omega, by exact_mod_cast h₁, h₂, h₃⟩)
-  refine ((GrowthScale.exists_prime_sequence_of_eventually small).conj2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨⟨ℓ, hℓ⟩, hP⟩ p => ?_
+  refine ((GrowthScale.exists_prime_sequence_of_eventually small).and2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨⟨ℓ, hℓ⟩, hP⟩ p => ?_
   obtain ⟨n, hn, rfl⟩ := (S.finite_stage_factor_spec hP).surj p
   have eq := hℓ.mono fun _ => And.left
   have left := ((tendsto_pairing2 hP eq hy hn).add (tendsto_pairing2 hP eq hy' hn)).sub (tendsto_const_div_lam_sq S 1)
@@ -102,7 +102,7 @@ theorem isFlat_range_of_graded {σ : Type} [Fintype σ] {Z : σ → IntegerProce
   obtain ⟨T, count, dense⟩ := TopologicalSpace.exists_countable_dense (σ × Fin R.n → ℝ≥0)
   have hDoubleCount := GrowthScale.ForGenericSequence.forall_mem_countable count fun a _ => GrowthScale.ForGenericSequence.forall_mem_countable count fun b _ =>
     pairing_superadditive_eventually (S.K Z a) (S.K Z b)
-  exact (hDoubleCount.conj2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨h, hP⟩ =>
+  exact (hDoubleCount.and2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨h, hP⟩ =>
     S.exists_geometric_base_change.isFlat_range_of_superadditive hP hDataZ (S.exists_geometric_base_change.superadditive_of_dense hP hDataZ dense h)
 
 end ScaledLimitSetup

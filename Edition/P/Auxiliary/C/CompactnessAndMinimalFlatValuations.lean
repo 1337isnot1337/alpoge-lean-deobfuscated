@@ -75,9 +75,9 @@ theorem compactSpace_flat : CompactSpace Flat := by
   refine ⟨isCompact_iff_ultrafilter_le_nhds.2 fun 𝒰 _ => ?_⟩
   obtain ⟨F, hF, -⟩ := TensorValuation.exists_ultralimit 𝒰 (fun G : Flat => G.toTensorValuation) fun p q =>
     ⟨dist p q, .of_forall fun G => (G.distEq p q).le⟩
-  have hDistEq2 : ∀ p q, F.d p q = dist p q := fun p q =>
+  have hDistEq : ∀ p q, F.d p q = dist p q := fun p q =>
     tendsto_nhds_unique (TensorValuation.tendsto_d hF p q) (tendsto_const_nhds.congr fun G => (G.distEq p q).symm)
-  refine ⟨⟨F, hDistEq2⟩, Set.mem_univ _, ?_⟩
+  refine ⟨⟨F, hDistEq⟩, Set.mem_univ _, ?_⟩
   rw [nhds_induced, ← tendsto_iff_comap, tendsto_pi_nhds]
   exact hF
 
@@ -96,8 +96,8 @@ theorem exists_homogeneous_flat_below : ∃ G : Flat, G.PositivelyHomogeneous �
 end Flat
 
 theorem isClosed_asymp_monotone (O : GrowthClass) : IsClosed {F : Flat | F.AsympMonotone O} := by
-  refine isClosed_of_closure_subset fun F hF V X Y _ _ _ _ S T y hS hT hS0 hT0 H => ?_
-  have hsub : {G : Flat | G.AsympMonotone O} ⊆ {G | G.val (mkLabeled S y) ≤ G.val (mkLabeled T y)} := fun G hG => hG S T y hS hT hS0 hT0 H
+  refine isClosed_of_closure_subset fun F hF V X Y _ _ _ _ S T y hS hT hS0 hTZero H => ?_
+  have hsub : {G : Flat | G.AsympMonotone O} ⊆ {G | G.val (mkLabeled S y) ≤ G.val (mkLabeled T y)} := fun G hG => hG S T y hS hT hS0 hTZero H
   exact closure_minimal hsub (isClosed_le (Flat.continuous_val2 _) (Flat.continuous_val2 _)) hF
 
 theorem isClosed_positively_homogeneous : IsClosed {F : Flat | F.PositivelyHomogeneous} := by
@@ -126,7 +126,7 @@ theorem exists_minimal_flat {K : Set Flat} (hK : IsClosed K) (h : K.Nonempty) :
       (fun G => ⟨G.1, hc G.2, fun _ => le_rfl⟩) (fun G => (hClosed4 G).isCompact) hClosed4
     rw [Set.mem_iInter] at hB
     exact ⟨B, (hB ⟨G₀, hG₀⟩).1, fun G hG => (hB ⟨G, hG⟩).2⟩) F₀ hF₀
-  exact ⟨F, hF.1, fun G hG hGBound2 => Flat.ext (funext fun x => le_antisymm (hGBound2 x) (hF.2 hG hGBound2 x))⟩
+  exact ⟨F, hF.1, fun G hG hGLeF => Flat.ext (funext fun x => le_antisymm (hGLeF x) (hF.2 hG hGLeF x))⟩
 
 private theorem imported_below_of_unit_ball_le {F G : Flat} (hF : F.PositivelyHomogeneous) (hG : G.PositivelyHomogeneous)
     (h : ∀ l : LabeledTensor EuclideanPlane, (∀ v, ‖l.y v‖ ≤ 1) → G.val l ≤ F.val l) : G.ImportedBelow F.toTensorValuation := fun x => by
@@ -151,12 +151,12 @@ theorem MinimalFlatLiouvilleData.exists_finite_tests_for_lower_bound (C : Minima
     ⟨⟨(i.1.1 ++ j.1.1, min i.1.2 j.1.2), List.forall_mem_append.2 ⟨i.2.1, j.2.1⟩, lt_min i.2.2 j.2.2⟩,
       fun _ hG l hl => (hG l (List.mem_append_left _ hl)).trans (add_le_add le_rfl (min_le_left ..)),
       fun _ hG l hl => (hG l (List.mem_append_right _ hl)).trans (add_le_add le_rfl (min_le_right ..))⟩
-  have hBadCard : IsClosed (C.K ∩ {G | G.val x ≤ C.F.val x - ε}) :=
+  have hSublevelInterClosed : IsClosed (C.K ∩ {G | G.val x ≤ C.F.val x - ε}) :=
     C.closed.inter (isClosed_le (Flat.continuous_val2 x) continuous_const)
-  obtain ⟨i, hi⟩ := hBadCard.isCompact.elim_directed_family_closed t hClosed4 (Set.disjoint_left.2 fun G hG hGAux4 => by
+  obtain ⟨i, hi⟩ := hSublevelInterClosed.isCompact.elim_directed_family_closed t hClosed4 (Set.disjoint_left.2 fun G hG hMemInter => by
     obtain rfl := C.minimal G hG.1 (imported_below_of_unit_ball_le (C.of_le_const_level _ C.mem) (C.of_le_const_level G hG.1) fun l hl =>
       le_of_forall_pos_le_add fun δ hδ =>
-        Set.mem_iInter.1 hGAux4 ⟨([l], δ), List.forall_mem_singleton.2 hl, hδ⟩ l (List.mem_singleton_self l))
+        Set.mem_iInter.1 hMemInter ⟨([l], δ), List.forall_mem_singleton.2 hl, hδ⟩ l (List.mem_singleton_self l))
     exact (sub_lt_self _ hε).not_ge hG.2) hdir
   exact ⟨i.1.1, i.1.2, i.2.1, i.2.2, fun G hG h => le_of_not_ge fun hx => Set.disjoint_left.1 hi ⟨hG, hx⟩ h⟩
 

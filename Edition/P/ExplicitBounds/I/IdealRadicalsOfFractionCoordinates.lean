@@ -114,9 +114,9 @@ theorem sum_idealLogRadical_le_fraction {F : Type} [Field F] [NumberField F] (a 
   set T := (Ideal.finite_factors hI).toFinset
   have hT : ∀ v : HeightOneSpectrum (𝓞 F), a * (c - a) * c ∈ v.asIdeal → v ∈ T := fun v hWitness ↦
     (Set.Finite.mem_toFinset _).2 (Ideal.dvd_span_singleton.2 hWitness)
-  have hIndexJ : (Ideal.span {a, c} : Ideal (𝓞 F)) ≠ ⊥ := fun h ↦
+  have hSpanNeBot : (Ideal.span {a, c} : Ideal (𝓞 F)) ≠ ⊥ := fun h ↦
     hc (Ideal.span_eq_bot.1 h c (by simp))
-  have hle := sum_log_prime_norm_le_log_norm hIndexJ T (p := fun v ↦ a ∈ v.asIdeal ∧ c ∈ v.asIdeal)
+  have hle := sum_log_prime_norm_le_log_norm hSpanNeBot T (p := fun v ↦ a ∈ v.asIdeal ∧ c ∈ v.asIdeal)
     fun v h ↦ Ideal.span_le.2 (by simp [Set.insert_subset_iff, h.1, h.2])
   rw [degree_mul_radical_eq_finset_sum _ fun v h ↦ hT v (abc_mem_of_radical_support hc h)]
   have h1 := idealLogRadical_span_le_sum (y := a) (T := T) fun v h ↦
@@ -130,7 +130,7 @@ theorem sum_idealLogRadical_le_fraction {F : Type} [Field F] [NumberField F] (a 
     ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun v _ ↦ ?_
   have hw : 0 ≤ Real.log (Ideal.absNorm v.asIdeal : ℝ) := Real.log_natCast_nonneg _
-  have hBadCard : (a ∈ v.asIdeal ↔ c ∉ v.asIdeal) ∨ (c - a ∈ v.asIdeal ∧ c ∉ v.asIdeal) →
+  have hIdealImp : (a ∈ v.asIdeal ↔ c ∉ v.asIdeal) ∨ (c - a ∈ v.asIdeal ∧ c ∉ v.asIdeal) →
       v.valuation F ((a : F) / c) ≠ 1 ∨ v.valuation F ((a : F) / c - 1) ≠ 1 := by
     rw [Ne, Ne, (valuation_fraction_eq_one_iff (a := a) v hc).1, (valuation_fraction_eq_one_iff v hc).2]
     exact Or.imp (valuation_ne_of_opposite_membership v) fun h ↦
@@ -141,14 +141,14 @@ theorem sum_idealLogRadical_le_fraction {F : Type} [Field F] [NumberField F] (a 
   by_cases ha' : a ∈ v.asIdeal
   · have hc' : c ∉ v.asIdeal := fun h ↦ hac ⟨ha', h⟩
     have hb' : c - a ∉ v.asIdeal := fun h ↦ hc' (by simpa using v.asIdeal.add_mem h ha')
-    simp only [ha', hb', hc', hBadCard (.inl (iff_of_true ha' hc')), ↓reduceIte]
+    simp only [ha', hb', hc', hIdealImp (.inl (iff_of_true ha' hc')), ↓reduceIte]
     linarith
   by_cases hc' : c ∈ v.asIdeal
   · have hb' : c - a ∉ v.asIdeal := fun h ↦ ha' (by simpa using v.asIdeal.sub_mem hc' h)
-    simp only [ha', hb', hc', hBadCard (.inl (iff_of_false ha' (not_not.2 hc'))), ↓reduceIte]
+    simp only [ha', hb', hc', hIdealImp (.inl (iff_of_false ha' (not_not.2 hc'))), ↓reduceIte]
     linarith
   by_cases hb' : c - a ∈ v.asIdeal
-  · simp only [ha', hb', hc', hBadCard (.inr ⟨hb', hc'⟩), ↓reduceIte]
+  · simp only [ha', hb', hc', hIdealImp (.inr ⟨hb', hc'⟩), ↓reduceIte]
     linarith
   · simp only [ha', hb', hc', ↓reduceIte]
     split_ifs <;> linarith

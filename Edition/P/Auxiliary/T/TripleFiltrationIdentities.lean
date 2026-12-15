@@ -22,8 +22,8 @@ theorem triple_eq_eval_infty (x y z : M.F) : degree_blockSum_ge p x y z = perfec
   have nodes : Finset.univ.image (zeroOneInfinity K) = {((0 : K) : OnePoint K), ((1 : K) : OnePoint K), OnePoint.infty} := by
     simp [Fin.univ_succ, zeroOneInfinity]
   rw [degree_blockSum_ge, perfectFieldFiltration, nodes]
-  refine supportFiberLimit_congr p _ _ _ _ fun v hWitness => ?_
-  obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (nodes ▸ hWitness)
+  refine supportFiberLimit_congr p _ _ _ _ fun v hVMemNodes => ?_
+  obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (nodes ▸ hVMemNodes)
   rw [standardThreePoints_injective.extend_apply]
   fin_cases i <;> simp [zeroOneInfinity]
 

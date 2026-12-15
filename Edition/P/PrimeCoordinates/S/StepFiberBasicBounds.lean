@@ -53,18 +53,18 @@ theorem cancels_on_steps_genericFiber (X : EquivariantFiltrationPair a) (t : One
   exact support_fiber_cancels_on_steps p _ _ t X.opposite_V (forall_mem_prime_projective_image fun s => by
     rw [extend_apply_projective_embedding]; exact (X.compatible_refl.cancels_plane_projective_values s).1)
 
-variable {X G : EquivariantFiltrationPair a} {ε : ℝ} {Φ : StepFiber X ε}
-theorem slot_mono {η η' : ℝ} {Z : M.F} (h : Φ.SlotIndex η Z) (le : η ≤ η') : Φ.SlotIndex η' Z := fun hDataZ =>
-  (sub_le_sub_left (mul_le_mul_of_nonneg_right le (normOf_nonneg Z)) _).trans (h hDataZ)
+variable {X G : EquivariantFiltrationPair a} {ε : ℝ} {Φ : EquivariantFamilyData X ε}
+theorem slot_mono {η η' : ℝ} {Z : M.F} (h : Φ.SlotIndex η Z) (le : η ≤ η') : Φ.SlotIndex η' Z := fun arg =>
+  (sub_le_sub_left (mul_le_mul_of_nonneg_right le (normOf_nonneg Z)) _).trans (h arg)
 theorem step_bound_mono {η η' : ℝ} (h : Φ.BoundedTensorSublattice η) (le : η ≤ η') : Φ.BoundedTensorSublattice η' := fun N φ hφ n n' hn hk =>
   (sub_le_sub_left (mul_le_mul_of_nonneg_right le (normOf_nonneg n)) _).trans (h N φ hφ n n' hn hk)
-theorem norm_H0_le_star_add (Φ : StepFiber X ε) : norm2 Φ.H₀ ≤ norm2 X.vectorStarAtInfinity + ε := by linarith [(abs_le.1 Φ.norm).2]
-theorem norm_b_le_norm_H0 (Φ : StepFiber X ε) : norm2 Φ.b ≤ norm2 Φ.H₀ := Φ.swapSupport.norm_limit_le2
-theorem norm_shifted_le (Φ : StepFiber X ε) : norm2 Φ.shiftedVertexProduct ≤ norm2 X.vectorStarAtInfinity + ε + (p + 1) / 2 * norm2 (X.f 0) := by
+theorem norm_H0_le_star_add (Φ : EquivariantFamilyData X ε) : norm2 Φ.H₀ ≤ norm2 X.vectorStarAtInfinity + ε := by linarith [(abs_le.1 Φ.norm).2]
+theorem norm_b_le_norm_H0 (Φ : EquivariantFamilyData X ε) : norm2 Φ.b ≤ norm2 Φ.H₀ := Φ.pairwise_H_basis.norm_limit_le2
+theorem norm_shifted_le (Φ : EquivariantFamilyData X ε) : norm2 Φ.shiftedVertexProduct ≤ norm2 X.vectorStarAtInfinity + ε + (p + 1) / 2 * norm2 (X.f 0) := by
   have h := dist_box_eq_of_compatible Φ.b ((((p : ℝ≥0) + 1) / 2) • X.h 0) 0 0
   rw [box_zero, ← norm2, ← norm2, ← norm2, normOf_smul, X.of_equiv2.norm_eq2] at h
   push_cast at h
-  rw [StepFiber.shiftedVertexProduct]
+  rw [EquivariantFamilyData.shiftedVertexProduct]
   linarith [norm_b_le_norm_H0 Φ, norm_H0_le_star_add Φ]
 
 section Pos
@@ -84,7 +84,7 @@ theorem defect_V_nonpos_of_compatible (hc : Compatible3 X G) : sectionMassDefect
   defect_nonpos_of_opposite_star hΦ G.opposite_V (cancels_zero_V_pair_of_compatible hc.symm) fun s => (hc.cancels_plane_projective_values s).2.1
 end Pos
 
-theorem cancels_zero_swapped_shifted {Ψ : StepFiber X.dualValuation ε} (hΨ : ∀ Z, Ψ.SlotIndex 0 Z) (hc : Compatible3 X G) :
+theorem cancels_zero_swapped_shifted {Ψ : EquivariantFamilyData X.dualValuation ε} (hΨ : ∀ Z, Ψ.SlotIndex 0 Z) (hc : Compatible3 X G) :
     G.cancelsAt 0 (a.toFiltration3 (swapCoords p 0 1) Ψ.shiftedVertexProduct) := by
   have h := cancelsOnSteps_action a (swapCoords p 0 1) (Ψ.levels_succ_of_defect_nonpos hc.dualValuation (vectorJet_defect_two_nonpos hΨ hc.dualValuation) 0).2
   rw [dual_f, dual_h, swap_action_f, swap_action_h, zero_add, Equiv.swap_apply_right] at h

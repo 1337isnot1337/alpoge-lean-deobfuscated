@@ -46,7 +46,7 @@ def extendPolynomialKernel {Y : V → Type} (Λ : Type) (A : ∀ v, X v → Y v 
   | .inl v => A v
   | .inr _ => fun a b => Polynomial.C (if b = a then 1 else 0)
 
-theorem pushforward2 (hG : 0 < G) [Nonempty V] {Y : V → Type} [∀ v, Fintype (Y v)] {A : ∀ v, X v → Y v → Polynomial ℚ}
+theorem val_le_of_degenerates_with (hG : 0 < G) [Nonempty V] {Y : V → Type} [∀ v, Fintype (Y v)] {A : ∀ v, X v → Y v → Polynomial ℚ}
     {e : ℕ} {S : StructuralData B Z W V X} {T : StructuralData B Z W V Y} (h : ∀ z w, DegeneratesWith A e (S z w) (T z w)) (y : V → P) :
     ψ.val S y ≤ ψ.val T y := by
   classical
@@ -84,8 +84,8 @@ theorem val_tensor_const (hF : ψ.ExtendsTensorValuation F id id) {Y : V → Typ
     ψ.val (fun z w => tensor2 (T z w) U : StructuralData B Z W V _) y = ψ.val T y + F.val (mkLabeled U y) := by
   have e : ψ.val (StructuralData.trivialGrading B U) y = F.val (mkLabeled U y) := hF U y
   rw [← e, ← ψ.mul y hT (trivialGrading_ne_zero_iff.2 hU)]
-  exact int_image_eq_map_of_smul ψ (Reaches.reindex_pullback (Equiv.prodPUnit _).symm (fun w => (w, ())) (g := id) (fun v _ _ h => h v rfl)
-    fun _ _ _ => rfl) (Reaches.reindex_pullback (Equiv.prodPUnit _) Prod.fst (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm (fun w => (w, ())) (g := id) (fun v _ _ h => h v rfl)
+    fun _ _ _ => rfl) (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _) Prod.fst (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
 def singleNodeLabels (m : ℕ) [NeZero m] (b b' : B) : Finset (Fin m) := if b' = b then univ else {0}
 
@@ -114,22 +114,22 @@ theorem nodeCost_option_log_bound (hG : 0 < G) (hF : ψ.ExtendsTensorValuation F
   have hS : ∀ {p : Option A → Prop}, (∀ u ∈ S, p u) ↔ ∀ a, p (some a) := by simp [S]
   let T : StructuralData B (Fin m) Unit (Option A) fun _ => Fin m := fun z w x =>
     component2 (fun _ : A => b) (singleNodeLabels m b) z w fun a => x (some a)
-  have hT : Reaches T y (component2 (fun _ : A => b) (singleNodeLabels m b)) pos :=
-    Reaches.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := some) (fun _ => rfl) fun _ => id) fun _ _ _ => rfl
+  have hT : LocallyRestricts T y (component2 (fun _ : A => b) (singleNodeLabels m b)) pos :=
+    LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := some) (fun _ => rfl) fun _ => id) fun _ _ _ => rfl
   have hTNeZero : T ≠ 0 := by
     obtain ⟨z, w, x, hx⟩ := graded_ne_zero_iff.1 (labelCopy_ne_zero (fun _ : A => b) (singleNodeLabels_nonempty m b))
     exact graded_ne_zero_iff.2 ⟨z, w, fun o => o.elim 0 x, hx⟩
   obtain ⟨L, e, -, hrel⟩ := exists_diagonalColor_degeneration (X := fun _ : Option A => Fin m) m S (by simp [S]) none (by simp [S])
     fun _ => id
-  have mid := pushforward2 ψ hG (S := fun z w => diagonalColorTensor S none (fun _ => id) (T z w)) (fun z w => hrel (T z w)
+  have mid := val_le_of_degenerates_with ψ hG (S := fun z w => diagonalColorTensor S none (fun _ => id) (T z w)) (fun z w => hrel (T z w)
     fun x hx => hS.2 fun u => hS.2 fun v => by
       have := (shiftedStep_support_of_ne_zero hx).2
       exact (this u).trans (this v).symm) y
   rw [val_tensor_const ψ hF hTNeZero (diagonal_ne_zero _), F.val_uniform, Fintype.card_fin, card_map, card_univ,
     F.g_eq_of_range_eq (y' := y) (by ext p; simp [S, y, Option.exists])] at mid
-  have low : Reaches (fun z w => tensor2 (component2 (fun _ : Option A => b) (singleNodeLabels m b) z w) (diagonalIndicator (A := Fin m) S)) y
+  have low : LocallyRestricts (fun z w => tensor2 (component2 (fun _ : Option A => b) (singleNodeLabels m b) z w) (diagonalIndicator (A := Fin m) S)) y
       (fun z w => diagonalColorTensor S none (fun _ => id) (T z w)) y := by
-    refine Reaches.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := id) (fun _ => rfl)
+    refine LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := id) (fun _ => rfl)
       fun o (a : Fin m × Fin m) => o.elim (0, a.1) fun _ => a) fun z w x => ?_
     simp only [tensor2, diagonalColorTensor, T, component2, diagonalIndicator, hS, Option.forall, Option.elim, id, Equiv.refl_apply, ← ite_and]
     refine (ite_one_zero_and_eq_mul ?_).symm
@@ -171,22 +171,22 @@ theorem move (hF : ψ.ExtendsTensorValuation F id id) [Nonempty M] (T : Structur
   let H : (B → Z) → (B → W) → M → (Option V → M) → ℚ := fun z w a x =>
     T z w (Function.update (fun u => x (some u)) v a)
   obtain ⟨L, -, hrel⟩ := controlledTensor_move_control (X := fun _ : Option V => M) (some v) none (Option.some_ne_none v) a₀
-  have hUpdateReachesNone : Reaches T (Function.update y v q) (fun z w => controlledTensor none (H z w)) y' := by
-    refine Reaches.reindex_pullback (.refl _) id (g := fun x o => o.elim (a₀, x v) fun u => (Function.update x v a₀ u, a₀))
+  have hUpdateReachesNone : LocallyRestricts T (Function.update y v q) (fun z w => controlledTensor none (H z w)) y' := by
+    refine LocallyRestricts.reindex_pullback (.refl _) id (g := fun x o => o.elim (a₀, x v) fun u => (Function.update x v a₀ u, a₀))
       (fun o x x' h => ?_) fun z w x => by simp [controlledTensor, H]
     rcases o with _ | u
     · simp only [Option.elim, h v (Function.update_self ..)]
     · by_cases hu : u = v
       · simp [hu]
       · simp only [Option.elim, Function.update_of_ne hu, h u (Function.update_of_ne hu ..)]
-  have hSomeReachesT : Reaches (fun z w => controlledTensor (some v) (H z w) : StructuralData B Z W _ _) y' T y := by
-    refine Reaches.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := some) (fun _ => rfl)
+  have hSomeReachesT : LocallyRestricts (fun z w => controlledTensor (some v) (H z w) : StructuralData B Z W _ _) y' T y := by
+    refine LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := some) (fun _ => rfl)
       fun u (a : M × M) => if u = v then a.2 else a.1) fun z w x => ?_
     refine congrArg (T z w) (funext fun u => ?_)
     by_cases hu : u = v <;> simp [hu]
-  have hNoneReaches : Reaches (fun z w => controlledTensor none (H z w) : StructuralData B Z W _ _) y'
+  have hNoneReaches : LocallyRestricts (fun z w => controlledTensor none (H z w) : StructuralData B Z W _ _) y'
       (fun z w => tensor2 (controlledTensor (some v) (H z w)) (diagonalIndicator (A := M) {some v, none})) y' :=
-    Reaches.of_ratRestricts ⟨_, fun z w => congrFun (hrel (H z w))⟩
+    LocallyRestricts.of_rat_restricts ⟨_, fun z w => congrFun (hrel (H z w))⟩
   have h1 : (fun z w => controlledTensor (some v) (H z w) : StructuralData B Z W _ _) ≠ 0 := fun h => (hUpdateReachesNone.trans hNoneReaches).ne_zero_of_ne_zero h0 (by
     funext z w x; simp only [tensor2, congrFun (congrFun h z) w, Pi.zero_apply, zero_mul])
   have := val_mono2 ψ (hUpdateReachesNone.trans hNoneReaches)

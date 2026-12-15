@@ -128,11 +128,11 @@ theorem mixed_sum_invariant_under_matrix {σ : Type} [Fintype σ] [DecidableEq �
     have row : ratio_scalar_descends ((β : ZMod (p ^ (j + 1))) • M a) E = fun ω => β * ratio_scalar_descends (M a) E ω := by
       funext ω
       simp [ratio_scalar_descends, Finset.mul_sum, mul_assoc]
-    have hRowEq := linear_combination_update_row M E a ((β : ZMod (p ^ (j + 1))) • M a)
-    rw [row] at hRowEq
+    have hScaledEntry := linear_combination_update_row M E a ((β : ZMod (p ^ (j + 1))) • M a)
+    rw [row] at hScaledEntry
     refine ⟨?_, Eq.trans (finsetBoxSum_congr fun α _ => ?_) e⟩
-    · simpa only [← hRowEq] using nondegenerate_update_of_injective u a (fun v => β * v a) fun v w _ e => by simpa using e
-    · rw [congrFun hRowEq α]
+    · simpa only [← hScaledEntry] using nondegenerate_update_of_injective u a (fun v => β * v a) fun v w _ e => by simpa using e
+    · rw [congrFun hScaledEntry α]
       rcases eq_or_ne α a with rfl | hα
       · rw [Function.update_self, mixed_lift_unit_mul h hG β ((nondegenerate_family_iff.1 u).1 α)]
       · rw [Function.update_of_ne hα]

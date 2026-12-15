@@ -47,7 +47,7 @@ theorem val_step_le_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Typ
 theorem extendedGroupLaw_eq_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Type*} {l : Filter α} [l.NeBot] {x : α → Filtration2 L}
     {y : α → Filtration2 L'} {x₀ : Filtration2 L} {y₀ : Filtration2 L'} (hx : Tendsto x l (𝓝 x₀)) (hy : Tendsto y l (𝓝 y₀))
     (h : ∀ n a, val ((x n).step a) = val ((y n).step a)) : x₀.extendedGroupLaw = y₀.extendedGroupLaw :=
-  compatible_group_law_unique _ fun a => by
+  extendedGroupLaw_eq_of_tail _ fun a => by
     rw [distribution_Ici]
     exact le_antisymm (val_step_le_of_tendsto hy hx (fun n b => (h n b).ge) a)
       (val_step_le_of_tendsto hx hy (fun n b => (h n b).le) a)

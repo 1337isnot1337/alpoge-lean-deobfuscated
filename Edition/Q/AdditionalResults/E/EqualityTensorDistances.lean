@@ -94,7 +94,7 @@ lemma SubFamily.two_rpow_le_triple_eq (h : SubFamily φ) {r : ℝ} (hr : 2 ^ r �
   rw [h.triple_eq_eq_card_rpow, Real.rpow_mul two_pos.le]
   exact Real.rpow_le_rpow (by positivity) hr (h.g_nonneg2 ..)
 
-lemma le_left_of_product_le {a b : ℝ} (h : (2:ℝ) ^ a ≤ 2 ^ b) : a ≤ b :=
+lemma le_of_two_rpow_le_two_rpow {a b : ℝ} (h : (2:ℝ) ^ a ≤ 2 ^ b) : a ≤ b :=
   (Real.rpow_le_rpow_left_iff one_lt_two).1 h
 
 lemma RatRestricts.move (u v : V) (G : X → (V → Y) → K) : RatRestricts (controlledTensor u G) (tensor2 (wittVariables K X u v v) (controlledTensor v G)) := by
@@ -118,12 +118,12 @@ lemma d_comm (u v) : d φ u v = d φ v u := by
   unfold d g; congr 4; ext x; simp only [wittVariables]; congr 1; grind
 
 lemma SubFamily.d_self (h : SubFamily φ) (u) : d φ u u = 0 := by
-  refine le_antisymm (le_left_of_product_le ?_) (h.d_nonneg ..)
+  refine le_antisymm (le_of_two_rpow_le_two_rpow ?_) (h.d_nonneg ..)
   rw [d, ← h.triple_eq_bool_eq_two_rpow, Real.rpow_zero]
   convert h.single_coordinate_le_one u fun _ : Bool => (1:K) using 3; ext; simp [wittVariables]
 
 lemma SubFamily.d_le_one (h : SubFamily φ) (u v) : d φ u v ≤ 1 := by
-  refine le_left_of_product_le ?_
+  refine le_of_two_rpow_le_two_rpow ?_
   rw [d, ← h.triple_eq_bool_eq_two_rpow, Real.rpow_one]
   refine (h.val_sum_le_log_card (fun (b : Bool) x => (if x u = b then 1 else 0) * if x v = b then 1 else 0)
     (fun x => ?_) (b := 1) fun b => ?_).trans (by simp)
@@ -132,7 +132,7 @@ lemma SubFamily.d_le_one (h : SubFamily φ) (u v) : d φ u v ≤ 1 := by
     exact h.upper_companion (RatRestricts.compare_of_coordinate_dependence u (fun s => if s = b then 1 else 0) (fun _ s => s) fun x => rfl)
 
 lemma SubFamily.degree_blockSum_ge (h : SubFamily φ) (u v w) : d φ u w ≤ d φ u v + d φ v w := by
-  refine le_left_of_product_le ?_
+  refine le_of_two_rpow_le_two_rpow ?_
   have := h.move (X := Bool) (r := 1) (by simp) u v fun s (z : V → Bool) => indicator2 (s = z w)
   rw [Real.rpow_add two_pos, d, d, d, ← h.triple_eq_bool_eq_two_rpow u w, ← h.triple_eq_bool_eq_two_rpow v w]
   refine (h.upper_companion (RatRestricts.sub' (fun _ s => (s, s)) fun x => by simp [wittVariables, controlledTensor])).trans

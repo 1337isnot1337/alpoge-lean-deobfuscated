@@ -46,7 +46,7 @@ theorem IsLogDerivMod.pow (h : IsLogDerivMod N F L) (m : ℕ) : IsLogDerivMod N 
 theorem IsLogDerivMod.map (h : IsLogDerivMod N F L) (f : T →+* T') : IsLogDerivMod N (F.map f) (L.map f) := by
   simpa [IsLogDerivMod, derivative_map] using Polynomial.map_dvd f h
 
-theorem IsLogDerivMod.of_coordinate_maps (f : T →+* T') (hf : Function.Injective f) (h : IsLogDerivMod N (F.map f) (L.map f)) :
+theorem IsLogDerivMod.of_map_injective (f : T →+* T') (hf : Function.Injective f) (h : IsLogDerivMod N (F.map f) (L.map f)) :
     IsLogDerivMod N F L := by
   refine X_pow_dvd_iff.2 fun m hm => hf ?_
   rw [← coeff_map, map_zero]
@@ -70,7 +70,7 @@ theorem coeff_X_mul_derivative (F : T[X]) (m : ℕ) : (X * derivative F).coeff m
   | zero => simp
   | succ m => rw [coeff_X_mul, coeff_derivative]; push_cast; ring
 
-theorem IsLogDerivMod.unique2 [NoZeroDivisors T] [CharZero T] (h : IsLogDerivMod N F L) (h' : IsLogDerivMod N G L)
+theorem IsLogDerivMod.X_pow_dvd_sub [NoZeroDivisors T] [CharZero T] (h : IsLogDerivMod N F L) (h' : IsLogDerivMod N G L)
     (h0 : F.coeff 0 = G.coeff 0) (hL : L.coeff 0 = 0) : X ^ N ∣ F - G := by
   have hD : X ^ N ∣ X * derivative (F - G) - (F - G) * L := by
     have e : X * derivative (F - G) - (F - G) * L =

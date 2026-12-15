@@ -47,9 +47,9 @@ theorem exists_lt_val_step_lt_add (x : Filtration2 L) (a : ℝ) {ε : ℝ} (hε 
     ∃ b < a, val (x.step b) < val (x.step a) + ε := by
   have dir : Directed (· ≥ ·) fun b : Iio a => x.step b := fun b c =>
     ⟨max b c, x.anti (le_max_left b c), x.anti (le_max_right b c)⟩
-  have hGlb := CompleteValuedLattice.isGLB_val_iInf dir
-  rw [iInf_subtype'', ← x.left a] at hGlb
-  obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hGlb.exists_between (lt_add_of_pos_right _ hε)
+  have hDir := CompleteValuedLattice.isGLB_val_iInf dir
+  rw [iInf_subtype'', ← x.left a] at hDir
+  obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hDir.exists_between (lt_add_of_pos_right _ hε)
   exact ⟨b, b.2, hb⟩
 end Filtration2
 
@@ -87,7 +87,7 @@ theorem box_step_eq_iSup_int {x y : Filtration2 L} (hx : ∀ t, x.step t ∈ �
 
 theorem exceptionalSet_isClosed : IsClosed {y : Filtration2 L | ∀ t, y.step t ∈ 𝒟} := by
   refine isClosed_of_closure_subset fun y hy t => h.lim _ fun ε hε => ?_
-  obtain ⟨b, hb, hWitness⟩ := exists_lt_val_step_lt_add y t (half_pos hε)
+  obtain ⟨b, hb, hB⟩ := exists_lt_val_step_lt_add y t (half_pos hε)
   obtain ⟨r, hr, rfl⟩ : ∃ r > 0, b = t - r - r := ⟨(t - b) / 2, by linarith, by ring⟩
   obtain ⟨z, hz, hd⟩ := Metric.mem_closure_iff.1 hy (r * √(ε / 4)) (by positivity)
   have hsq : dist y z ^ 2 < r ^ 2 * (ε / 4) := by

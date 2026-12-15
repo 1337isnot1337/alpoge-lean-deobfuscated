@@ -37,7 +37,7 @@ private theorem coupled_of_rename_prob_le {σ : Type} (g : finiteRenamingGroup) 
   simp only [Set.mem_ofPred_eq, Ne, funext_iff, not_forall]
   rfl
 
-private instance law_isProbabilityMeasure {σ : Type} (Z : σ → IntRandomVariable) :
+private instance isProbabilityMeasure_jointLaw {σ : Type} (Z : σ → IntRandomVariable) :
     IsProbabilityMeasure (jointLaw Z) := by
   unfold jointLaw
   infer_instance
@@ -62,8 +62,8 @@ theorem exists_renaming_coupling2 : ExistsRenamingCoupling := by
 
 theorem exists_renaming_box_sample : ExistsRenamingBoxSample := by
   intro X x π hX hx
-  have relativeMass := ScaleAssembly.loc_sample x
-  obtain ⟨g, hg⟩ := exists_renaming_coupling relativeMass hX.1
+  have hXSpec := ScaleAssembly.loc_sample x
+  obtain ⟨g, hg⟩ := exists_renaming_coupling hXSpec hX.1
   refine ⟨g, hg.trans ?_⟩
   refine (total_variation_triangle _ (box_estimate_of_components x) _).trans ?_
   rw [total_variation_symm (box_estimate_of_components x)]

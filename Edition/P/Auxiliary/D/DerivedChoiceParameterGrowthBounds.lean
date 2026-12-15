@@ -81,12 +81,12 @@ theorem combined_count_lower_bound : Lower (P.secondVolume k) (P.l + 1) := by
 theorem combined_count_dim_upper_bound : Upper (size2 (P.secondVolume k)) (3 * g.ν) := h.combined_count_upper_bound.size2 (h.small (by orthogonal_point_hyp h))
 theorem false_branch_upper_bound : Upper (P.budget k false) (P.T₂ + P.l₂ + g.A₁ + (P.l + 1) + g.ζ + 12 * g.ν) := by
   have := h.q_two_upper_bound; have := h.scaled_n_two_upper_bound; have := h.second_index_card_upper_bound; have := h.scaled_index_count_upper_bound
-  simp only [ParameterSet.budget, ParameterSet.classIndex, Bool.cond_false]
+  simp only [ParameterSet.budget, ParameterSet.sideBound, Bool.cond_false]
   unpackParams h
   upperBound3 h
 theorem true_branch_upper_bound : Upper (P.budget k true) (P.T₂ + P.l₂ + g.A₁ + (P.l + 1) + g.A₂ + P.I₂ + g.ζ + 12 * g.ν) := by
   have := h.q_two_upper_bound; have := h.scaled_n_two_upper_bound; have := h.second_index_card_upper_bound; have := h.scaled_index_count_upper_bound
-  simp only [ParameterSet.budget, ParameterSet.classIndex, Bool.cond_true]
+  simp only [ParameterSet.budget, ParameterSet.sideBound, Bool.cond_true]
   unpackParams h
   upperBound3 h
 theorem combined_width_upper_bound : Upper P.blockCost (g.w₀ + 2 * g.A₁ + 2 * (P.l + 1) + P.I₂ + 2 * g.ζ + 1) := by

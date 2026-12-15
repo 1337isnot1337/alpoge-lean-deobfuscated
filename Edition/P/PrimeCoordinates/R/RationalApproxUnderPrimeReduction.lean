@@ -55,7 +55,7 @@ private theorem exists_rat_approx_of_adapted (c : ℕ) : ∀ᶠ s : Sc in scaleF
       _ ≤ (s.t - 1) * s.t := by gcongr; nlinarith
       _ ≤ a := by nlinarith
   have tail := clip (A.F x) a (gaussian_moments_of_adapted hx) (by linarith [le_self_pow₀ hl₁ (c.add_one_ne_zero)]) hScaledNormLeA
-  obtain ⟨fin, height⟩ := hA.eventually_local x _ 0 δ₀ a hx
+  obtain ⟨fin, height⟩ := hA.scaledPartitionFamily x _ 0 δ₀ a hx
   have controlled_approx_of_same_point : dist (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.F x) ≤ s.invLambdaPow c := by
     have hDistMulBound := (Filtration2.lipschitz_truncate a).dist_le_mul (A.F x) ((A.F x).discretize _ 0 δ₀)
     have round := Filtration2.dist_discretize_le (θ := 0) δ₀ (A.F x)
@@ -191,7 +191,7 @@ theorem reduction_genericFiber_close (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, �
     Real.log (2 * E.H * E.degree2) ≤ s.lam ^ c → ∑ v, d.D (E.z v) ≤ s.J ^ 4 →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ E' : LocalModels.Data2 (A.res p.1).M k, E.IsReduction p.1 E' →
       ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
-      dist (A.restrictValue p.1 (E.eval2 (discriminantSecondFactor x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow c := by
+      dist (A.restrictValue p.1 (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow c := by
   filter_upwards [mostPrimes_of_log_weighted_sum h₀ (c + 1) c, eventually_le_lambda 4, eventually_mul_lambda_pow_le_J 4 c, eventually_mul_lambda_pow_le_J C (3 * c), eventually_le_J 1, eventually_invPowers_pos_antitone]
     with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hlog hD
   obtain ⟨reductionData, hReductionSpec, sum, loc⟩ := hA.goodReduction E

@@ -36,23 +36,23 @@ namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
-variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.ReducedFourVertexData}
+variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.SubmoduleSequence}
 
 private theorem prime_log_sum_le_weighted_rms {m : ℕ} (hm : 2 ≤ m) (d : Nat.Primes → ℝ) : ∑ ℓ ∈ supportFunction m, Real.log ℓ * d ℓ ≤
     Real.log m * √((∑ ℓ ∈ supportFunction m, Real.log ℓ / m.factorization ℓ * d ℓ ^ 2) / Real.log m) := by
   have pos : 0 < Real.log m := Real.log_pos (by exact_mod_cast hm)
-  have cs : (∑ ℓ : supportFunction m, ProductConeConstruction.signedEncodedMonomial m ℓ.1 * d ℓ.1) ^ 2 ≤ (∑ ℓ : supportFunction m, ProductConeConstruction.signedEncodedMonomial m ℓ.1 * m.factorization ℓ.1) *
-      ∑ ℓ : supportFunction m, ProductConeConstruction.signedEncodedMonomial m ℓ.1 / m.factorization ℓ.1 * d ℓ.1 ^ 2 := by
+  have cs : (∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 * d ℓ.1) ^ 2 ≤ (∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 * m.factorization ℓ.1) *
+      ∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 / m.factorization ℓ.1 * d ℓ.1 ^ 2 := by
     refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun ℓ _ => (mul_pos (ProductConeConstruction.logWeight_pos ℓ) (ProductConeConstruction.factorization_pos ℓ)).le)
       (fun ℓ _ => mul_nonneg (div_pos (ProductConeConstruction.logWeight_pos ℓ) (ProductConeConstruction.factorization_pos ℓ)).le (sq_nonneg _)) fun ℓ _ => le_of_eq ?_
     field_simp [(ProductConeConstruction.factorization_pos ℓ).ne']
-  rw [ProductConeConstruction.sum_logWeight_mul_factorization hm, one_mul, Finset.sum_coe_sort (supportFunction m) fun ℓ => ProductConeConstruction.signedEncodedMonomial m ℓ * d ℓ,
-    Finset.sum_coe_sort (supportFunction m) fun ℓ => ProductConeConstruction.signedEncodedMonomial m ℓ / m.factorization ℓ * d ℓ ^ 2] at cs
+  rw [ProductConeConstruction.sum_logWeight_mul_factorization hm, one_mul, Finset.sum_coe_sort (supportFunction m) fun ℓ => ProductConeConstruction.logRatio m ℓ * d ℓ,
+    Finset.sum_coe_sort (supportFunction m) fun ℓ => ProductConeConstruction.logRatio m ℓ / m.factorization ℓ * d ℓ ^ 2] at cs
   rw [← div_le_iff₀' pos, Finset.sum_div, Finset.sum_div]
   refine Real.le_sqrt_of_sq_le ?_
   convert cs using 2
-  · exact Finset.sum_congr rfl fun ℓ _ => by rw [ProductConeConstruction.signedEncodedMonomial, div_mul_eq_mul_div]
-  · rw [ProductConeConstruction.signedEncodedMonomial]
+  · exact Finset.sum_congr rfl fun ℓ _ => by rw [ProductConeConstruction.logRatio, div_mul_eq_mul_div]
+  · rw [ProductConeConstruction.logRatio]
     ring
 
 private theorem weighted_shifted_rel_le_sum_dist (m : ℕ) {w w' : S.A.M.F} (hw : (Set.range w.step).Finite)
@@ -71,7 +71,7 @@ private theorem DegreeCompatible.centered_step_rel_nonpos {u : ℕ → ℕ} (hu 
   obtain ⟨hFactorLeft2, hFactorRight⟩ := (S.finite_stage_factor_spec hu).factorizationSpec x' y' h'
   have small := (S.finite_stage_factor_spec hu).dist_pointToModel_eq _ _ hFactorLeft hFactorLeft2
   rw [← pt, ← hFactorRight, show (S.stageFactor (.fin u)).ν x = (S.stageFactor (.fin u)).ν x' from e, dist_self] at small
-  have lim := hu.2.1.tendsto_scaled_log_increment.1.mul small.sqrt
+  have lim := hu.2.1.tendsto_log_div.1.mul small.sqrt
   rw [zero_pow two_ne_zero, Real.sqrt_zero, mul_zero] at lim
   refine le_of_tendsto_of_tendsto (tendsto_localRelSum_div hu hg _ _) lim ?_
   filter_upwards [hu.1, FiltrationApproximation.eventually_one_le_lam S, FiltrationApproximation.eventually_one_le_J R] with i hm hl hIndexJ
@@ -83,7 +83,7 @@ private theorem DegreeCompatible.centered_step_rel_nonpos {u : ℕ → ℕ} (hu 
     mul_comm (R.J i)]
   rfl
 
-private theorem DegreeCompatible.tendsto_mul_lam_div_lam (h : S.DegreeCompatible y x.1) (b : ℝ) :
+private theorem DegreeCompatible.tendsto_scaled_sub_div (h : S.DegreeCompatible y x.1) (b : ℝ) :
     Tendsto (fun i => (b * S.lam i - -(y i).mean2) / S.lam i) (R.U : Filter ℕ) (𝓝 b) := by
   have lim := h.1.mean.tendsto_div_nhds_zero.const_add b
   rw [add_zero] at lim
@@ -101,17 +101,17 @@ theorem shifted_rel_nonpos_of_nu_eq {u : ℕ → ℕ} (hu : (Place2.fin u).withi
     have hRep := S.rep_spec2 x'
     have mid := rep.centered_step_rel_nonpos hu hg e hRep (b + g)
     simp only [← sub_mul, add_sub_cancel_right] at mid
-    set U : S.ReducedFourVertexData := fun i => (S.rep x i).center2.step ((b + g) * S.lam i)
-    set U' : S.ReducedFourVertexData := fun i => (S.rep x' i).center2.step (b * S.lam i)
-    have low : S.weightLevelSet T ≤ S.weightLevelSet U := h.trans (rep.copy_step_le_of_limit_lt (rep.tendsto_mul_lam_div_lam (b + g)) (by linarith))
-    have high : S.weightLevelSet U' ≤ (S.copyIndex x').step b := hRep.scaled_step_le_class_of_lt (hRep.tendsto_mul_lam_div_lam b) le_rfl
+    set U : S.SubmoduleSequence := fun i => (S.rep x i).center2.step ((b + g) * S.lam i)
+    set U' : S.SubmoduleSequence := fun i => (S.rep x' i).center2.step (b * S.lam i)
+    have low : S.weightLevelSet T ≤ S.weightLevelSet U := h.trans (rep.copy_step_le_of_limit_lt (rep.tendsto_scaled_sub_div (b + g)) (by linarith))
+    have high : S.weightLevelSet U' ≤ (S.copyIndex x').step b := hRep.scaled_step_le_class_of_lt (hRep.tendsto_scaled_sub_div b) le_rfl
     have first := stage_sequence_length_le hu hg T U
     rw [rel_eq_zero_of_le low, mul_zero] at first
     have tail : rel (S.weightLevelSet U') (S.weightLevelSet T') ≤ val ((S.copyIndex x').step b) - val ((S.copyIndex x').step (β - g)) := by
       refine ((rel_mono_left high _).trans (rel_anti_right _ h')).trans_eq ?_
       rw [rel, inf_eq_right.2 ((S.copyIndex x').anti hb.le)]
     have last := (stage_sequence_length_le hu hg U' T').trans
-      (mul_le_mul_of_nonneg_left tail (mul_nonneg hu.2.1.tendsto_scaled_log_increment.2 hg))
+      (mul_le_mul_of_nonneg_left tail (mul_nonneg hu.2.1.tendsto_log_div.2 hg))
     linarith [limLocalRel_triangle hu hg T U T', limLocalRel_triangle hu hg U U' T']
   have lim := ((Filtration2.tendsto_val_step_left (S.copyIndex x') (β - g)).sub_const (val ((S.copyIndex x').step (β - g)))).const_mul
     ((Place2.fin u).depth R * g)

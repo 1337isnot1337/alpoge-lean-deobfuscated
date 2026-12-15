@@ -123,11 +123,11 @@ theorem saturation_isSaturated (h : a.IsShiftStable) : a.saturation2.IsSaturated
 
 end CompatibleExtension
 
-theorem directSum_const_restrictsOver {J : Type} [Fintype J] (S : M.Sub Unit) : (sigmaTensor fun _ : J => S) = S.pow J :=
+theorem productSub_const {J : Type} [Fintype J] (S : M.Sub Unit) : (productSub fun _ : J => S) = S.pow J :=
   ext2 fun x => (mem_sigmaTensor_iff _ x).trans mem_step_iff_fixed.symm
 
-theorem isSaturated_const (S : M.Sub Unit) : StructuralData.IsSaturated2 fun e => sigmaTensor fun _ : Fin e => S := fun α β e h₀ => by
-  simp only [directSum_const_restrictsOver]
+theorem isSaturated_const (S : M.Sub Unit) : StructuralData.IsSaturated2 fun e => productSub fun _ : Fin e => S := fun α β e h₀ => by
+  simp only [productSub_const]
   refine le_antisymm ?_ (map_le_iff_le_comap2.1 (map_pow_le _ S))
   obtain ⟨s, hs⟩ := exists_leftInverse_shiftMatrix
     ((Semifield.isCoprime_iff (m := α) (n := β)).2 (by simpa [imp_iff_not_or] using h₀)) e

@@ -54,10 +54,10 @@ theorem exists_averaged_jet_approximation (hM : M.mass2 = 1) (H : CompatibleOppo
       (∃ (κ : ℝ≥0) (R : ℕ), e.z = normalizeTrunc R (κ • (α ⊞₂ β))) ∧
       (∀ i, GluedAlongPieces e (c i) fun m => primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) ∧
       ∑ i, dist (ξ.gradedJetSpace j s (c i)) (ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ)) ≤ J * ε := by
-  obtain ⟨rho5, J, hIndexJ, main⟩ := exists_average_jet_dist_le (p := p) hM H hβ ξ hξ s hε
-  refine ⟨rho5, J, hIndexJ, fun ϱ hRhoBound j => ?_⟩
-  obtain ⟨e, c, κ, R, -, he, hc, controlled_approx_of_same_point⟩ := main ϱ hRhoBound j
-  exact ⟨e, c, he.cellSplit_transport, ⟨κ, R, by rw [he.z, Filtration2.translate_zero]⟩, hc, controlled_approx_of_same_point⟩
+  obtain ⟨rho5, J, hJ, main⟩ := exists_average_jet_dist_le (p := p) hM H hβ ξ hξ s hε
+  refine ⟨rho5, J, hJ, fun ϱ hRhoBound j => ?_⟩
+  obtain ⟨e, c, κ, R, -, he, hc, hBound⟩ := main ϱ hRhoBound j
+  exact ⟨e, c, he.cellSplit_transport, ⟨κ, R, by rw [he.z, Filtration2.translate_zero]⟩, hc, hBound⟩
 theorem exists_shifts_gram_jet_le (hM : M.mass2 = 1) (H : CompatibleOppositePairs2 α α' β β') (hβ : Filtration2.IsOpposite β' β) (ξ : FrobeniusProjectiveFiltration p M)
     (hξ : ∀ t, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (ξ.eval2 t)) (s : OnePoint K) (d : FiniteRankModel.DimensionPreservingMap M N)
     (hd : Filtration2.IsOpposite (d.toFiltration3 (α ⊞₂ β)) (d.toFiltration3 (α' ⊞₂ β'))) (z : N.F)

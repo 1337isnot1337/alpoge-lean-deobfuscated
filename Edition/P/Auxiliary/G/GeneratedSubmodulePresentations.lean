@@ -21,7 +21,7 @@ def MatchedGenerated (𝒰 : Set (M.Sub Unit)) {ι : Type} (A : M.Sub ι) : Prop
     (∀ j, U j ∈ 𝒰 ∨ U j = ⊤) ∧
       ∀ y, y ∈ A.1 ↔ ∃ x, (∀ j, (fun _ => x j) ∈ (U j).1) ∧ act2 M.W k x = 0 ∧ act2 M.W p x = y
 
-private theorem sum_elim_eq_zero_iff {α β : Type} {f : α → M.W} {g : β → M.W} : Sum.elim f g = 0 ↔ f = 0 ∧ g = 0 := by
+private theorem sum_elim_eq_zero {α β : Type} {f : α → M.W} {g : β → M.W} : Sum.elim f g = 0 ↔ f = 0 ∧ g = 0 := by
   simp [funext_iff]
 
 theorem MatchedGenerated.gen {U} (hU : U ∈ 𝒰) : MatchedGenerated 𝒰 U := by
@@ -44,7 +44,7 @@ theorem MatchedGenerated.comap2 (t : Matrix κ ι R) {B : M.Sub κ} (h : Matched
   obtain ⟨n, m, _, _, U, k, p, hU, hB⟩ := h
   refine ⟨ι ⊕ n, m ⊕ κ, inferInstance, inferInstance, Sum.elim (fun _ => ⊤) U, Matrix.fromBlocks 0 k (-t) p,
     selectionMatrix R Sum.inl, Sum.forall.2 ⟨fun _ => .inr rfl, hU⟩, fun y => ?_⟩
-  simp only [Sub.mem_comap2, hB, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, zero_add, arithmeticAction_neg_apply, arithmeticAction_selection_apply, sum_elim_eq_zero_iff,
+  simp only [Sub.mem_comap2, hB, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, zero_add, arithmeticAction_neg_apply, arithmeticAction_selection_apply, sum_elim_eq_zero,
     neg_add_eq_zero]
   exact ⟨fun ⟨x, hx, hk, e⟩ => ⟨Sum.elim y x, Sum.forall.2 ⟨fun _ => trivial, hx⟩, ⟨hk, e.symm⟩, rfl⟩,
     fun ⟨x, hx, ⟨hk, e⟩, e'⟩ => ⟨_, fun j => hx (.inr j), hk, e' ▸ e.symm⟩⟩
@@ -55,7 +55,7 @@ theorem MatchedGenerated.sup2 {A B : M.Sub ι} (h : MatchedGenerated 𝒰 A) (h'
   refine ⟨n ⊕ n', m ⊕ m', inferInstance, inferInstance, Sum.elim U U', Matrix.fromBlocks k 0 0 k',
     Matrix.fromCols p p', Sum.forall.2 ⟨hU, hU'⟩, fun y => ?_⟩
   simp only [Sub.val_sup, Submodule.mem_sup, hA, hB, arithmeticAction_fromBlocks, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, add_zero,
-    sum_elim_eq_zero_iff]
+    sum_elim_eq_zero]
   constructor
   · rintro ⟨_, ⟨x, hx, hk, rfl⟩, _, ⟨x', hx', hk', rfl⟩, rfl⟩
     exact ⟨Sum.elim x x', Sum.forall.2 ⟨hx, hx'⟩, ⟨hk, hk'⟩, rfl⟩
@@ -69,7 +69,7 @@ theorem MatchedGenerated.inf2 {A B : M.Sub ι} (h : MatchedGenerated 𝒰 A) (h'
     Matrix.fromRows (Matrix.fromBlocks k 0 0 k') (Matrix.fromCols (-p) p'), Matrix.fromCols p 0,
     Sum.forall.2 ⟨hU, hU'⟩, fun y => ?_⟩
   simp only [Sub.val_inf, Submodule.mem_inf, hA, hB, arithmeticAction_fromRows, arithmeticAction_fromBlocks, arithmeticAction_fromCols, arithmeticAction_zero_apply, arithmeticAction_neg_apply,
-    zero_add, add_zero, sum_elim_eq_zero_iff, neg_add_eq_zero]
+    zero_add, add_zero, sum_elim_eq_zero, neg_add_eq_zero]
   constructor
   · rintro ⟨⟨x, hx, hk, rfl⟩, x', hx', hk', e⟩
     exact ⟨Sum.elim x x', Sum.forall.2 ⟨hx, hx'⟩, ⟨⟨hk, hk'⟩, e.symm⟩, rfl⟩

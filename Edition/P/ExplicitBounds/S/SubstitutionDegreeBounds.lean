@@ -37,7 +37,7 @@ private theorem mem_weightAtMost_of_filtration2 {σ : Type} (c : σ → ℕ) {x 
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   have h1 := WittAuxiliary.mem_weightFiltration_iff.1 h a ha
-  rw [WittAuxiliary.weight_natCast] at h1
+  rw [WittAuxiliary.weight_nat_cast] at h1
   have h2 : ((Finsupp.weight (fun v : CoordIndex (fun _ : σ => n) => c v.1.1 * p ^ v.1.2) a : ℕ) : ℝ)
       ≤ x := by
     exact_mod_cast h1
@@ -113,7 +113,7 @@ private theorem substitution_monomial_mem (k : ℕ) (τ : ι → ℝ)
     (hG : ∀ v : CoordIndex (fun _ : ι => n), (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl v.1.1) *
       truncatedInversePower p K n (scaledWeight n k τ v.1.1)).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (G v))
     (a : WittMultiIndex (fun _ : ι => n)) (c : K) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ (monomial a c) ∈
+    weightedHomogenization (s := s) (φ := φ) p K n k τ (monomial a c) ∈
       (WittAuxiliary.weightFiltration2 K u).F (Finsupp.weight G a) := by
   have hC : ∀ c : K, algebraMap K (CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) c ∈
       (WittAuxiliary.weightFiltration2 K u).F 0 := fun c => by
@@ -126,7 +126,7 @@ private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)
     (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ)
     (hx : ∀ l j (hj : j < n), u ⟨(Sum.inl l, j), hj⟩ ≤ 0)
     (hν : ∀ j (hj : 0 < j ∧ j < n), u ⟨(homogVar, j), hj.2⟩ ≤ 0) (P : CoordPolynomial K (fun _ : ι => n)) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ P ∈ (WittAuxiliary.weightFiltration2 K u).F 0 := by
+    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ (WittAuxiliary.weightFiltration2 K u).F 0 := by
   rw [P.as_sum, map_sum]
   refine sum_mem fun a _ => ?_
   have h := substitution_monomial_mem (p := p) (K := K) k τ u (fun _ => 0) (fun v =>
@@ -140,7 +140,7 @@ private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)
 private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (netParams : LiftedVar ι φ s → ℕ)
     (c : ι → ℕ) (g : ℕ) (hc : ∀ l, netParams (Sum.inl l) ≤ c l) (hg : netParams homogVar ≤ g)
     (a : WittMultiIndex (fun _ : ι => n)) (c₀ : K) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (netParams l : ℝ))
+    weightedHomogenization (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (netParams l : ℝ))
       (indexWeight p (fun l => (c l : ℝ)) a + ((n : ℝ) - 1) * indexWeight p (fun _ => (g : ℝ)) a) := by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   set u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ := fun v => ((netParams v.1.1 * p ^ v.1.2 : ℕ) : ℤ)
@@ -158,13 +158,13 @@ private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (netPar
           simp only [hu]; push_cast
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast hg) (by positivity)) _))
   have h := mem_weightAtMost_of_filtration2 netParams (substitution_monomial_mem k τ u _ hG a c₀)
-  rw [weight_add_smul, WittAuxiliary.weight_natCast, WittAuxiliary.weight_natCast] at h
+  rw [weight_add_smul, WittAuxiliary.weight_nat_cast, WittAuxiliary.weight_nat_cast] at h
   refine mem_weightAtMost_iff.2 fun b hb => (mem_weightAtMost_iff.1 h b hb).trans (le_of_eq ?_)
-  have hCoeffIdentity := indexWeight_mul_pow (p := p) c a
-  have hRankEq := indexWeight_mul_pow (p := p) (fun _ : ι => g) a
+  have hCAux := indexWeight_mul_pow (p := p) c a
+  have hConstGAux := indexWeight_mul_pow (p := p) (fun _ : ι => g) a
   rw [div_eq_iff (pow_pos hp n).ne']
   push_cast
-  linear_combination -hCoeffIdentity - ((n : ℝ) - 1) * hRankEq
+  linear_combination -hCAux - ((n : ℝ) - 1) * hConstGAux
 
 private theorem inverseSeries_coeff_zero (hn : 0 < n) (m : ℕ) :
     (truncatedInversePower (ι := ι) (φ := φ) (s := s) p K n m).coeff 0 = 1 := by
@@ -175,17 +175,17 @@ private theorem inverseSeries_coeff_zero (hn : 0 < n) (m : ℕ) :
   simp [-WittVector.constantCoeff_apply, hν]
 
 private theorem substitution_comp_lift (k : ℕ) (τ : ι → ℝ) :
-    (witt_filtration_criterion (s := s) (φ := φ) p K n k τ).comp (transferMap p (fun _ : ι => n) K) =
+    (weightedHomogenization (s := s) (φ := φ) p K n k τ).comp (transferMap p (fun _ : ι => n) K) =
       (transferMap p (fun _ : LiftedVar ι φ s => n) K).comp (rename Sum.inl) := by
   refine MvPolynomial.algHom_ext fun l => ?_
-  have e : witt_filtration_criterion (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0) =
+  have e : weightedHomogenization (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0) =
       (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)).coeff 0 := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · have h0 : ∀ (σ : Type) (l : σ), (wittVariables p (fun _ : σ => 0) K l).coeff 0 = 0 := by
         simp [wittVariables]
       rw [h0, h0, map_zero]
-    · calc witt_filtration_criterion (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0)
-          _ = witt_filtration_criterion (s := s) (φ := φ) p K n k τ (X ⟨(l, 0), hn⟩) := by
+    · calc weightedHomogenization (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0)
+          _ = weightedHomogenization (s := s) (φ := φ) p K n k τ (X ⟨(l, 0), hn⟩) := by
             rw [show (wittVariables p (fun _ : ι => n) K l).coeff 0 = X ⟨(l, 0), hn⟩ by simp [wittVariables, hn]]
           _ = (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l) *
               truncatedInversePower p K n (scaledWeight n k τ l)).coeff 0 := by
@@ -200,7 +200,7 @@ variable {ι φ : Type} {s : ℕ} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] 
   (τ : ι → ℝ)
 
 theorem substitution_homogenizer_free (hn : 0 < n) (P : CoordPolynomial K (fun _ : ι => n)) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ P ∈
+    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈
       restrictSupport K {a | a (homogenizingCoord n hn) = 0} := by
   have h := substitution_mem_zero_filtration (s := s) (φ := φ) (p := p) (K := K) k τ
     (Finsupp.single (homogenizingCoord n hn) 1)
@@ -215,7 +215,7 @@ theorem substitution_homogenizer_free (hn : 0 < n) (P : CoordPolynomial K (fun _
   omega
 
 theorem substitution_aux_weight_zero (P : CoordPolynomial K (fun _ : ι => n)) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K auxiliaryWeight 0 := by
+    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K auxiliaryWeight 0 := by
   have h := mem_weightAtMost_of_filtration2 (p := p) auxIndicator
     (substitution_mem_zero_filtration (s := s) (φ := φ) (p := p) (K := K) k τ _
       (fun l j hj => by simp [auxIndicator])
@@ -226,8 +226,8 @@ theorem substitution_aux_weight_zero (P : CoordPolynomial K (fun _ : ι => n)) :
 
 theorem substitution_degree_bound {P : CoordPolynomial K (fun _ : ι => n)} {d e : ℝ} (hn : 0 < n)
     (hd : P ∈ weightAtMost p _ K 1 d) (he : P ∈ weightAtMost p _ K (fun l => (scaledWeight n k τ l : ℝ)) e) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K (tupleExpWeight n k τ) (e + (n - 1) * d) ∧
-      witt_filtration_criterion (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K 1 (n * d) := by
+    weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K (liftedWeight n k τ) (e + (n - 1) * d) ∧
+      weightedHomogenization (s := s) (φ := φ) p K n k τ P ∈ weightAtMost p _ K 1 (n * d) := by
   rw [P.as_sum, map_sum]
   constructor
   · refine sum_mem fun a ha => ?_
@@ -236,9 +236,9 @@ theorem substitution_degree_bound {P : CoordPolynomial K (fun _ : ι => n)} {d e
       (by simp [tupleSlotWeight, homogVar]) a (P.coeff a)
     rw [Nat.cast_one] at h
     have hn1 : (0 : ℝ) ≤ n - 1 := sub_nonneg.2 (Nat.one_le_cast.2 hn)
-    have hω : ∀ l, tupleExpWeight (ι := ι) (φ := φ) (s := s) n k τ l ≤
+    have hω : ∀ l, liftedWeight (ι := ι) (φ := φ) (s := s) n k τ l ≤
         (tupleSlotWeight n k τ l : ℝ) := by
-      rintro (l | _ | _) <;> simp [tupleExpWeight, tupleSlotWeight]
+      rintro (l | _ | _) <;> simp [liftedWeight, tupleSlotWeight]
     refine mem_weightAtMost_iff.2 fun b hb => (indexWeight_mono hω b).trans ((mem_weightAtMost_iff.1 h b hb).trans ?_)
     exact add_le_add (mem_weightAtMost_iff.1 he a ha) (mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hd a ha) hn1)
   · refine sum_mem fun a ha => ?_
@@ -250,7 +250,7 @@ theorem substitution_degree_bound {P : CoordPolynomial K (fun _ : ι => n)} {d e
       _ ≤ n * d := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hd a ha) n.cast_nonneg
 
 theorem substitution_lift_map (U : MvPolynomial ι ℤ) :
-    witt_filtration_criterion (s := s) (φ := φ) p K n k τ (transferMap p _ K (MvPolynomial.map (Int.castRingHom K) U)) =
+    weightedHomogenization (s := s) (φ := φ) p K n k τ (transferMap p _ K (MvPolynomial.map (Int.castRingHom K) U)) =
       transferMap p _ K (MvPolynomial.map (Int.castRingHom K)
         (rename (Sum.inl : ι → LiftedVar ι φ s) U)) := by
   rw [map_rename]

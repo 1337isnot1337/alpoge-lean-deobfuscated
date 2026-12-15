@@ -102,7 +102,7 @@ theorem arithmeticAction_eval_mem_filtration (Φ : Filtration2 (MvPolynomial (V 
     convert this using 2
     simp only [linearSlotWeight]; push_cast; ring
   · intro a ha
-    rw [weight_natCast (w := linearSlotWeight p)]
+    rw [weight_nat_cast (w := linearSlotWeight p)]
     exact_mod_cast hP a ha
 
 theorem algebraMap_mem_weight_filtration_zero (u : V n → ℤ) (c : k) :

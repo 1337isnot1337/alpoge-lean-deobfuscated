@@ -24,11 +24,11 @@ private theorem matchedGenerated_of_gaussian {L : Type} [CompleteValuedLattice L
 
 theorem matchedGenerated_weightedSupportSum (D : WeightedSupportSystem W) (hp : 3 ≤ p) {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod p}
     (hE : Uniform2 fun ω α => E α ω) (γ : σ → ℝ → ℝ≥0) (hγ : ∀ α, isAdmissibleWeight p (γ α)) :
-    MatchedGenerated (coneSum Finset.univ fun α => D.weightedSupport (γ α) (E α)) := by
-  have hProb2 : IsProbabilityMeasure (D.weightedSupportSum γ E).extendedGroupLaw :=
+    MatchedGenerated (coneSum Finset.univ fun α => D.fibre_interp_indicator_eq_box_add (γ α) (E α)) := by
+  have hProb : IsProbabilityMeasure (D.weightedSupportSum γ E).extendedGroupLaw :=
     ⟨(ENNReal.toReal_eq_one_iff _).1 ((Filtration2.distribution_univ _).trans W.mass)⟩
   exact matchedGenerated_of_gaussian (y := D.weightedSupportSum γ E) (eq_gaussian_of_stein_identity
-    (c := ⟨∑ α, norm2 (D.weightedSupport (γ α) (E α)) ^ 2, Finset.sum_nonneg fun _ _ => sq_nonneg _⟩)
-    ((Filtration2.memLp_two_weighted_sum _).integrable one_le_two) fun _ _ _ h => weightedSupportSum_stein_identity D hγ hE hp h)
+    (c := ⟨∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2, Finset.sum_nonneg fun _ _ => sq_nonneg _⟩)
+    ((Filtration2.memLp_two_id2 _).integrable one_le_two) fun _ _ _ h => weightedSupportSum_stein_identity D hγ hE hp h)
 
 end AuxiliaryTheory.CoordinateModels

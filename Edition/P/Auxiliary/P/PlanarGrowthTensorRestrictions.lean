@@ -19,15 +19,15 @@ def gradeCopyFactor (hz : Q D → Prop) : ∀ p, (∀ v, X₀ v) × (B → Z₀)
   | .inl v, h, x => indicator2 (x = h.1 v)
   | .inr q, h, x => indicator2 (q.isLeft → x.2 = h.2.2 (auxNode D q)) * indicator2 (hz q → x.1 = h.2.1 (auxNode D q))
 
-def copyFiltration (T₀ : StructuralData B Z₀ W₀ V X₀) (hz : Q D → Prop) : (∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) → ℚ :=
+def maskedGradedTensor (T₀ : StructuralData B Z₀ W₀ V X₀) (hz : Q D → Prop) : (∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) → ℚ :=
   weightedProductSum (fun h => T₀ h.2.1 h.2.2 h.1) (gradeCopyFactor hz)
 
 variable (T₀ : StructuralData B Z₀ W₀ V X₀)
 
-theorem copy_left_eq_grade_sum (x : ∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) : copyFiltration T₀ (fun q => q.isLeft) x =
+theorem copy_left_eq_grade_sum (x : ∀ p, sumFamily X₀ (fun _ : Q D => Z₀ × W₀) p) : maskedGradedTensor T₀ (fun q => q.isLeft) x =
     ∑ z : B → Z₀, ∑ w : B → W₀, indicator2 (∀ a, x (.inr (.inl a)) = (z (D.node a), w (D.node a))) *
       T₀ z w fun v => x (.inl v) := by
-  rw [copyFiltration, weightedProductSum, Fintype.sum_prod_type, Fintype.sum_eq_single (fun v => x (.inl v)) fun ξ hξ => ?_,
+  rw [maskedGradedTensor, weightedProductSum, Fintype.sum_prod_type, Fintype.sum_eq_single (fun v => x (.inl v)) fun ξ hξ => ?_,
     Fintype.sum_prod_type]
   · refine sum_congr rfl fun z _ => sum_congr rfl fun w _ => ?_
     simp only [Fintype.prod_sum_type (α₁ := V), gradeCopyFactor, ← boolIndicator_and, prod_boolIndicator, implies_true, true_and]
@@ -40,7 +40,7 @@ theorem copy_left_eq_grade_sum (x : ∀ p, sumFamily X₀ (fun _ : Q D => Z₀ �
     exact sum_eq_zero fun _ _ => mul_eq_zero_of_right _ (prod_eq_zero (mem_univ (Sum.inl v)) (boolIndicator_of_false hWitness.symm))
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X₀ v)] in
-theorem evaluate_of_fiber_section (x : ∀ p, sumFamily X₀ (fun _ : D.A => Z₀ × W₀) p) : T₀.exposeGrades D.node x =
+theorem node_tensor_eq_sum_indicator (x : ∀ p, sumFamily X₀ (fun _ : D.A => Z₀ × W₀) p) : T₀.exposeGrades D.node x =
     ∑ z : B → Z₀, ∑ w : B → W₀, indicator2 (∀ a, x (.inr a) = (z (D.node a), w (D.node a))) *
       T₀ z w fun v => x (.inl v) := by
   simp only [StructuralData.exposeGrades, indicator2, ite_mul, one_mul, zero_mul]
@@ -50,9 +50,9 @@ def patchState {Y : V → Type} {M : Type} :
   | .inl v, z => z (.inl v)
   | .inr q, z => z (.inr (Sum.elim id (Sum.elim D.selectedPoint D.selectedPoint) q))
 
-theorem pushed_grades_restrict_copy_all : RatRestricts (push (Sum.map id Sum.inl) (T₀.exposeGrades D.node)) (copyFiltration (D := D) T₀ fun _ => True) := by
-  refine RatRestricts.trans (T := copyFiltration T₀ fun q => q.isLeft)
-    (RatRestricts.sub' patchState fun z => by rw [copy_left_eq_grade_sum, push, evaluate_of_fiber_section]; rfl) ?_
+theorem pushed_grades_restrict_copy_all : RatRestricts (push (Sum.map id Sum.inl) (T₀.exposeGrades D.node)) (maskedGradedTensor (D := D) T₀ fun _ => True) := by
+  refine RatRestricts.trans (T := maskedGradedTensor T₀ fun q => q.isLeft)
+    (RatRestricts.sub' patchState fun z => by rw [copy_left_eq_grade_sum, push, node_tensor_eq_sum_indicator]; rfl) ?_
   refine weightedProductSum_ratRestricts (Equiv.refl _) (fun _ => rfl) ?_
   rintro (v | a | j)
   · exact Loc.reindex4 id fun _ _ _ => rfl
@@ -68,7 +68,7 @@ theorem expose_grades_ne_zero (hD : Function.Surjective D.node) (h0 : T₀ ≠ 0
   refine Function.ne_iff.2 ⟨fun p => match p with
     | .inl v => ξ v
     | .inr a => (z (D.node a), w (D.node a)), ?_⟩
-  rw [evaluate_of_fiber_section, Fintype.sum_eq_single z fun z' hz' => ?_, Fintype.sum_eq_single w fun w' hw' => ?_]
+  rw [node_tensor_eq_sum_indicator, Fintype.sum_eq_single z fun z' hz' => ?_, Fintype.sum_eq_single w fun w' hw' => ?_]
   · simpa using hξ
   · exact mul_eq_zero_of_left (boolIndicator_of_false fun k => hw' (funext (hD.forall.2 fun a => (congrArg Prod.snd (k a)).symm))) _
   · exact sum_eq_zero fun _ _ => mul_eq_zero_of_left
@@ -76,7 +76,7 @@ theorem expose_grades_ne_zero (hD : Function.Surjective D.node) (h0 : T₀ ≠ 0
 
 variable (t : Decoration D Z W) (T : StructuralData B Z W V X)
 
-def fullBoxFactor : ∀ p, (∀ v, X v) × FiniteEntropy t → sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p → ℚ
+def fullBoxFactor : ∀ p, (∀ v, X v) × LabelAssignment t → sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p → ℚ
   | .inl v, h, x => indicator2 (x = h.1 v)
   | .inr q, h, x => boxCoord t (IsSelected univ q) q (readCoordinate t q h.2) x.1 x.2
 
@@ -95,9 +95,9 @@ theorem full_box_point_eq_indicator (a : D.A) (l l' : t.ExtendedLabel) (m : t.Db
   | none => rw [box_coord_of_inactive t (by simp [IsSelected, auxClass, h])]; simp
   | some i => rw [box_coord_of_active t ⟨i, mem_univ i, h⟩]; simp [post]
 
-theorem single_eq (x : ∀ p, sumFamily X t.auxFibers p) : t.embedBranch T x = act2 t T fun p => embedAuxFiber t p (x p) := by
+theorem weighted_label_sum_eq_reindexed_tensor (x : ∀ p, sumFamily X t.auxFibers p) : t.weightedLabelSum T x = act2 t T fun p => embedAuxFiber t p (x p) := by
   rw [act2, weightedProductSum, Fintype.sum_prod_type, Fintype.sum_eq_single (fun v => x (.inl v)) fun ξ hξ => ?_,
-    Fintype.sum_prod_type, Decoration.embedBranch]
+    Fintype.sum_prod_type, Decoration.weightedLabelSum]
   · refine sum_congr rfl fun l _ => ?_
     rw [Fintype.sum_eq_single (fun j => x (.inr (.inr (.inr j)))) fun m hm => ?_]
     · simp only [Fintype.prod_sum_type, fullBoxFactor, embedAuxFiber, full_box_point_eq_indicator, box_coord_of_active t (first_endpoint_active_iff.2 (mem_univ _)),
@@ -113,6 +113,6 @@ theorem single_eq (x : ∀ p, sumFamily X t.auxFibers p) : t.embedBranch T x = a
   · obtain ⟨v, hWitness⟩ := Function.ne_iff.1 hξ
     exact sum_eq_zero fun _ _ => mul_eq_zero_of_right _ (prod_eq_zero (mem_univ (Sum.inl v)) (boolIndicator_of_false hWitness.symm))
 
-theorem aux_tensor_restrict_full_box : RatRestricts (t.embedBranch T) (act2 t T) := RatRestricts.sub' (embedAuxFiber t) (single_eq t T)
+theorem aux_tensor_restrict_full_box : RatRestricts (t.weightedLabelSum T) (act2 t T) := RatRestricts.sub' (embedAuxFiber t) (weighted_label_sum_eq_reindexed_tensor t T)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

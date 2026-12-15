@@ -30,7 +30,7 @@ theorem inr_transpose_mul_inr [DecidableEq κ] : (inclRight ι κ).transpose * i
   ext k k'
   simp [Matrix.mul_apply, inclRight, Matrix.one_apply, eq_comm]
 
-theorem kernel_fst_eq_bot_sum_flat (S : A.M.Sub (ι ⊕ κ)) : nsmul_eq_zero_of_mem_kernel (projLeft ι κ) S = commutant_bound_of_pow_sub (inclRight ι κ) (flat S) := by
+theorem reindex_eq_commutant (S : A.M.Sub (ι ⊕ κ)) : nsmul_eq_zero_of_mem_kernel (projLeft ι κ) S = commutant_bound_of_pow_sub (inclRight ι κ) (flat S) := by
   refine sub_ext fun x => ?_
   simp only [mem_inf2, mem_comap2, mem_bot2, mem_map2, arithmeticAction_fstProjection, arithmeticAction_sndInclusion]
   constructor
@@ -54,7 +54,7 @@ theorem dim_eq_projection_add_flat (S : A.M.Sub (ι ⊕ κ)) : FiniteRankModel.s
   have hs : intMatrixCast ℚ (inclRight ι κ).transpose * intMatrixCast ℚ (inclRight ι κ) = 1 := by
     rw [← castMatrix_mul, inr_transpose_mul_inr, castMatrix_one]
   rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (projLeft ι κ)) S, ← dim_map_eq_of_left_inv hs (flat S)]
-  exact congrArg (_ + FiniteRankModel.size2 ·) (kernel_fst_eq_bot_sum_flat S)
+  exact congrArg (_ + FiniteRankModel.size2 ·) (reindex_eq_commutant S)
 
 theorem kernel_map_eq_map_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S) = commutant_bound_of_pow_sub t (nsmul_eq_zero_of_mem_kernel (s * t) S) := by
@@ -78,7 +78,7 @@ include h₂
 
 theorem flat_map_eq_map_flat : flat (commutant_bound_of_pow_sub p S) = commutant_bound_of_pow_sub q (flat S) := by
   apply map_inr_injective (ι := ι)
-  rw [← kernel_fst_eq_bot_sum_flat, kernel_map_eq_map_kernel_mul, h₁, kernel_fst_eq_bot_sum_flat, intMap_intMap, intMap_intMap, h₂]
+  rw [← reindex_eq_commutant, kernel_map_eq_map_kernel_mul, h₁, reindex_eq_commutant, intMap_intMap, intMap_intMap, h₂]
 
 theorem dim_drop_eq_flat_dim_drop :
     FiniteRankModel.size2 S - FiniteRankModel.size2 (commutant_bound_of_pow_sub p S) = FiniteRankModel.size2 (flat S) - FiniteRankModel.size2 (commutant_bound_of_pow_sub q (flat S)) := by
@@ -88,7 +88,7 @@ theorem dim_drop_eq_flat_dim_drop :
 theorem local_defect_block_le (ℓ : Nat.Primes) :
     A.localMapDefect ℓ (projLeft ι κ) S + A.localMapDefect ℓ q (flat S) ≤ A.localMapDefect ℓ (projLeft ι κ') (commutant_bound_of_pow_sub p S) + A.localMapDefect ℓ p S := by
   classical
-  rw [← extendedLocalDefect_mul_add_rel, h₁, kernel_fst_eq_bot_sum_flat, kernel_fst_eq_bot_sum_flat, flat_map_eq_map_flat h₁ h₂, lift_map_of_left_inverse ℓ inr_transpose_mul_inr,
+  rw [← extendedLocalDefect_mul_add_rel, h₁, reindex_eq_commutant, reindex_eq_commutant, flat_map_eq_map_flat h₁ h₂, lift_map_of_left_inverse ℓ inr_transpose_mul_inr,
     lift_map_of_left_inverse ℓ inr_transpose_mul_inr, map_map2, h₂, ← map_map2]
   exact add_le_add_right (rel_le_rel_map_of_left_inv _ inr_transpose_mul_inr _ _) _
 
@@ -155,7 +155,7 @@ theorem of_flat_and_projection {T : A.M.Sub κ} {a' : κ → ℝ} {c' : κ → �
     have h₂ := block_elimination_mul_inr (ι := ι) e v
     obtain ⟨X₁, hX, hApplication⟩ := ih (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S) (flat_map_eq_map_flat h₁ h₂ S).symm
       (by rwa [projection_map_eq h₁])
-    have hStep17 := Elimination2.step (optionSumEquiv2 ι e) (Sum.elim 0 v) S (Sum.elim a a') (Sum.elim c c') X₁ (y + y')
+    have hStep := Elimination2.step (optionSumEquiv2 ι e) (Sum.elim 0 v) S (Sum.elim a a') (Sum.elim c c') X₁ (y + y')
       (by rintro (i | k) hj
           · exact absurd rfl hj
           · exact hWitness k hj)
@@ -167,8 +167,8 @@ theorem of_flat_and_projection {T : A.M.Sub κ} {a' : κ → ℝ} {c' : κ → �
         _ = A.globalMapDefect (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S +
             (X' + A.globalMapDefect (projLeft ι κ') (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S) + X) := by ring
         _ ≤ _ := add_le_add_right hX _
-    · rw [dim_drop_eq_flat_dim_drop h₁ h₂] at hStep17
-      convert hStep17 using 1
+    · rw [dim_drop_eq_flat_dim_drop h₁ h₂] at hStep
+      convert hStep using 1
       simp only [optionSumEquiv2, Equiv.coe_fn_mk, Option.elim_none, Sum.elim_inr]
       ring
 

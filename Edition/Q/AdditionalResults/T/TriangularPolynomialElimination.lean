@@ -122,16 +122,16 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
   refine ⟨Polynomial.resultant F G F.natDegree G.natDegree, (F.natDegree + G.natDegree) * N,
     ∑ i ∈ Finset.range (F.natDegree + G.natDegree), (s - i * w y), ?_, ?_, ?_, hsum.1, hsum.2, ?_⟩
   ·
-    have hrel : IsRelPrime (Elimination.secondStandardForm (k := k) y P) (Elimination.secondStandardForm y Q) := by
+    have hrel : IsRelPrime (Elimination.splitVariableEquiv (k := k) y P) (Elimination.splitVariableEquiv y Q) := by
       intro d h1 h2
-      have hu := hPQ (by simpa using map_dvd (Elimination.secondStandardForm y).symm h1)
-        (by simpa using map_dvd (Elimination.secondStandardForm y).symm h2)
-      simpa using hu.map (Elimination.secondStandardForm y)
-    have hP' : Elimination.secondStandardForm (k := k) y P ≠ 0 :=
-      fun h => hP ((Elimination.secondStandardForm y).injective (h.trans (map_zero _).symm))
+      have hu := hPQ (by simpa using map_dvd (Elimination.splitVariableEquiv y).symm h1)
+        (by simpa using map_dvd (Elimination.splitVariableEquiv y).symm h2)
+      simpa using hu.map (Elimination.splitVariableEquiv y)
+    have hP' : Elimination.splitVariableEquiv (k := k) y P ≠ 0 :=
+      fun h => hP ((Elimination.splitVariableEquiv y).injective (h.trans (map_zero _).symm))
     have hNonzero := Elimination.resultant_ne_zero_of_isRelPrime hP' hrel
     have hBezout2 : Polynomial.resultant F G F.natDegree G.natDegree =
-        rename (Subtype.val : {u // u ≠ y} → σ) (Polynomial.resultant (Elimination.secondStandardForm y P) (Elimination.secondStandardForm y Q)) := by
+        rename (Subtype.val : {u // u ≠ y} → σ) (Polynomial.resultant (Elimination.splitVariableEquiv y P) (Elimination.splitVariableEquiv y Q)) := by
       rw [hF, hG, Elimination.natDegree_polyInVar, Elimination.natDegree_polyInVar, Elimination.polyInVar_eq_map, Elimination.polyInVar_eq_map,
         Polynomial.resultant_map_map]
       rfl
@@ -140,7 +140,7 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
     apply hNonzero
     exact rename_injective _ Subtype.val_injective (h0.trans (map_zero _).symm)
   ·
-    exact Elimination.balanced_restrict (supported k {v | rk v < l}).toSubring
+    exact Elimination.resultant_mem_subring (supported k {v | rk v < l}).toSubring
       (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hPl i) (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hQl i) _ _
   ·
     exact Elimination.resultant_weighted_degree_le (fun i => (Elimination.polyInVar_coeff_degree_bound hPN i).mono (Nat.sub_le _ _))

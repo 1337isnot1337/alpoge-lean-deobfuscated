@@ -117,11 +117,11 @@ theorem model_integral_pos [Infinite K] {z : ProjectiveLineIndex p → M.F} {R :
   have key := sum_intersection_defects_le (fun l => transformedStepSubmodule (lineChartMatrix K l) (z l) R n) incidentLine incident_line_injective
     (fun x => monomialJetMatrix (eventual_base_mem K x) q n) S hS (fun x t => transformedChartSubmodule (chartMatrix (embed2 p t)) (z (incidentLine x t)) R q)
     fun x t => map_monomialJetMatrix_le_jet_blocks (by rw [det_chartMatrix]; exact one_ne_zero) (incident_line_chart_row x t).choose_spec _ R q n
-  have line : ∀ l, codimProfile (transformedStepSubmodule (lineChartMatrix K l) (z l) R n) = (n + 1) * linearMomentDeficit (z l) R - quadraticMomentDeficit (z l) R := fun l =>
+  have line : ∀ l, codim2 (transformedStepSubmodule (lineChartMatrix K l) (z l) R n) = (n + 1) * linearMomentDeficit (z l) R - quadraticMomentDeficit (z l) R := fun l =>
     codim_symPow_integer_steps (line_chart_det_ne_zero l) (hz l) (by omega)
   rw [Finset.sum_congr rfl fun x _ => prime_field_chart_codim_defect (fun t => hz (incidentLine x t)) le_rfl, Finset.sum_sub_distrib,
     sum_incident_lines fun l => quadraticMomentDeficit (z l) R, Finset.sum_congr rfl fun l _ => line l, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, codimProfile, dim_top, card_multiIndex_eq_choose] at key
+    ← Finset.mul_sum, codim2, dim_top, card_multiIndex_eq_choose] at key
   linarith
 
 end ProjectivePlane

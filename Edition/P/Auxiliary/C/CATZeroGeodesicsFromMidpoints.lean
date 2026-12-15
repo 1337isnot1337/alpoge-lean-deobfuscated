@@ -35,7 +35,7 @@ def IsGeodesicPoint (x y : X) (t : ℝ) (p : X) : Prop :=
 
 variable {x y p q : X} {s t : ℝ}
 
-theorem IsGeodesicPoint.left_le_merge_shift (h : IsGeodesicPoint x y t p) (ht : t ∈ Icc (0:ℝ) 1) : dist x p ≤ t * dist x y := by
+theorem IsGeodesicPoint.dist_left_le (h : IsGeodesicPoint x y t p) (ht : t ∈ Icc (0:ℝ) 1) : dist x p ≤ t * dist x y := by
   refine le_of_sq_le_sq ?_ (mul_nonneg ht.1 dist_nonneg)
   have := h x
   rw [dist_self] at this
@@ -48,10 +48,10 @@ theorem IsGeodesicPoint.dist_right_le (h : IsGeodesicPoint x y t p) (ht : t ∈ 
   linarith
 
 theorem IsGeodesicPoint.left (h : IsGeodesicPoint x y t p) (ht : t ∈ Icc (0:ℝ) 1) : dist x p = t * dist x y := by
-  linarith [h.left_le_merge_shift ht, h.dist_right_le ht, dist_triangle x p y]
+  linarith [h.dist_left_le ht, h.dist_right_le ht, dist_triangle x p y]
 
 theorem IsGeodesicPoint.right (h : IsGeodesicPoint x y t p) (ht : t ∈ Icc (0:ℝ) 1) : dist p y = (1 - t) * dist x y := by
-  linarith [h.left_le_merge_shift ht, h.dist_right_le ht, dist_triangle x p y]
+  linarith [h.dist_left_le ht, h.dist_right_le ht, dist_triangle x p y]
 
 theorem IsGeodesicPoint.dist_eq2 (hp : IsGeodesicPoint x y s p) (hq : IsGeodesicPoint x y t q) (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) :
     dist p q = |s - t| * dist x y := by

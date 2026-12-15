@@ -18,9 +18,9 @@ variable {p : ℕ} [Fact p.Prime]
 
 private theorem eval_scaled_mul_inv_pow {A S σ : Type} [CommRing A] [CommRing S] (g : A →+* S)
     (Δ : A) (u : S) (hu : u * g Δ = 1) (e : ℕ) (P : MvPolynomial σ A) (hP : P.totalDegree ≤ e)
-    (Y : σ → S) : u ^ e * eval₂ g Y (homogenizeWith Δ e P) = eval₂ g (fun l => u * Y l) P := by
+    (Y : σ → S) : u ^ e * eval₂ g Y (homogenizeAt Δ e P) = eval₂ g (fun l => u * Y l) P := by
   conv_rhs => rw [P.as_sum]
-  rw [homogenizeWith, eval₂_sum, eval₂_sum, Finset.mul_sum]
+  rw [homogenizeAt, eval₂_sum, eval₂_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le ((le_totalDegree hm).trans hP)
   have hUnitPow : u ^ r * g Δ ^ r = 1 := by rw [← mul_pow, hu, one_pow]
@@ -33,7 +33,7 @@ private theorem eval_eq_coordinate_sum {A S ι : Type} [CommRing A] [CommRing S]
     (Δ : ℤ) (ρ' : Fin d → MvPolynomial (ι × Fin d) ℤ) (P : MvPolynomial ι A) (g : A →+* S)
     (U : ι × Fin d → S) (u : S) (hu : u * (Δ : S) = 1) (hP : P.totalDegree ≤ k)
     (hrel : ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom A) (ρ' b) =
-      aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (homogenizeWith (Δ : A) (k + 1) P)) :
+      aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (homogenizeAt (Δ : A) (k + 1) P)) :
     eval₂ g (fun l => u * ∑ a : Fin d, g (θ ^ (a : ℕ)) * U (l, a)) P =
       u ^ (k + 1) * ∑ b : Fin d, g (θ ^ (b : ℕ)) * aeval U (ρ' b) := by
   rw [← eval_scaled_mul_inv_pow g (Δ : A) u (by rwa [map_intCast]) (k + 1) P (hP.trans k.le_succ)]
@@ -84,7 +84,7 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
     (hdeg : ∀ i, (ρ i).totalDegree ≤ k)
     (hrel : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
-        (homogenizeWith (Δ : 𝓞 F) (k + 1) (ρ i)))
+        (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
     (i : κ) (q : Fin d) (j : ℕ) (hj : j < n) :
     (WittVector.map (wittMatrixSubst p (PrimeCoordinates.PrimeFieldClosure p) ι d n
         (fun q a => Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * σ q (θ ^ (a : ℕ)))).toRingHom

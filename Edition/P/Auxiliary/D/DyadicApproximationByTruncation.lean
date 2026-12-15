@@ -41,7 +41,7 @@ private theorem abs_weighted_sum_le {ι : Type} [Fintype ι] (s : Finset ι) (w 
         rw [← mul_sum]
         exact mul_le_mul_of_nonneg_left (by exact_mod_cast hB) hc
 
-private theorem decompose_sum2 (h : Fin J → ℕ) (t : Fin J → ℤ) (lo hi : ℕ) :
+private theorem pow_mul_sum_div_pow_eq_split (h : Fin J → ℕ) (t : Fin J → ℤ) (lo hi : ℕ) :
     (2 : ℝ) ^ hi * ∑ j, (t j : ℝ) / 2 ^ h j =
       ∑ j with 0 < h j ∧ h j ≤ hi + lo, (2 : ℝ) ^ ((hi : ℤ) - h j) * t j + 2 ^ hi * ∑ j with h j = 0, (t j : ℝ) +
         ∑ j with hi + lo < h j, (2 : ℝ) ^ ((hi : ℤ) - h j) * t j := by
@@ -63,7 +63,7 @@ private theorem truncation_error_and_integer_bound {a Z : ℤ} {t : Fin J → �
   set M := ∑ j with 0 < h j ∧ h j ≤ hi + lo, (2 : ℝ) ^ ((hi : ℤ) - h j) * t j with hM
   set S := ∑ j with hi + lo < h j, (2 : ℝ) ^ ((hi : ℤ) - h j) * t j with hS
   set W := Z + ∑ j with h j = 0, t j with hW
-  have hSizeBound : |M| ≤ 2 ^ hi * 2 ^ b := abs_weighted_sum_le _ _ t (by positivity) (fun j _ => by
+  have hAbsMBound : |M| ≤ 2 ^ hi * 2 ^ b := abs_weighted_sum_le _ _ t (by positivity) (fun j _ => by
     rw [abs_of_pos (by positivity), ← zpow_natCast]
     exact zpow_le_zpow_right₀ one_le_two (by omega)) ht'
   have hSumBound : |S| ≤ 1 / 2 ^ (acc + 1 + b) * 2 ^ b := abs_weighted_sum_le _ _ t (by positivity) (fun j hj => by
@@ -72,7 +72,7 @@ private theorem truncation_error_and_integer_bound {a Z : ℤ} {t : Fin J → �
     exact zpow_le_zpow_right₀ one_le_two (by omega)) ht'
   have e : (a : ℝ) - M - 2 ^ hi * W =
       2 ^ hi * ((1 / 2 ^ hi : ℝ) * a - ∑ j, (t j : ℝ) / 2 ^ h j - Z) + S := by
-    rw [mul_sub, mul_sub, decompose_sum2 h t lo hi, ← hM, ← hS, hW]
+    rw [mul_sub, mul_sub, pow_mul_sum_div_pow_eq_split h t lo hi, ← hM, ← hS, hW]
     push_cast
     field_simp
     ring
@@ -107,7 +107,7 @@ theorem has_dyadic_approx_of_scaled_error {X : Type} {a : X → ℤ} {Good : (X 
   set s : Finset (Fin J) := {j | 0 < h j ∧ h j ≤ hi + lo} with hs
   set W : X → ℤ := fun x => Z x + ∑ j with h j = 0, t j x with hW
   set E : X → ℤ := fun x => 2 ^ lo * (a x - 2 ^ hi * W x) - ∑ j ∈ s, 2 ^ (hi + lo - h j) * t j x with hE
-  have hExpandEq : ∀ x, (E x : ℚ) / 2 ^ lo = a x - ∑ j ∈ s, (2 : ℚ) ^ ((hi : ℤ) - h j) * t j x - 2 ^ hi * W x := fun x => by
+  have hScaledErrorEq : ∀ x, (E x : ℚ) / 2 ^ lo = a x - ∑ j ∈ s, (2 : ℚ) ^ ((hi : ℤ) - h j) * t j x - 2 ^ hi * W x := fun x => by
     have : ∑ j ∈ s, (2 : ℚ) ^ (hi + lo - h j) * t j x = 2 ^ lo * ∑ j ∈ s, (2 : ℚ) ^ ((hi : ℤ) - h j) * t j x := by
       rw [mul_sum]
       refine sum_congr rfl fun j hj => ?_
@@ -124,13 +124,13 @@ theorem has_dyadic_approx_of_scaled_error {X : Type} {a : X → ℤ} {Good : (X 
   · have := (mem_filter.1 hj).2
     exact ⟨ht j, by omega, by omega⟩
   · obtain ⟨h1, h2⟩ := truncation_error_and_integer_bound (hb x).1 (hb x).2 hlo hz (H x)
-    rw [hExpandEq]
+    rw [hScaledErrorEq]
     refine ⟨by ring, ?_, h2⟩
     rw [← Rat.cast_le (K := ℝ)]
     push_cast at h1 ⊢
     simpa only [hW, Int.cast_add, Int.cast_sum] using h1
 
-theorem HasDyadicApproximation.intRestricts_bigTensor_pow_pair {X : Type} {a : X → ℤ} {Good IsAdmissible2 : (X → ℤ) → Prop} {J lo hi acc z : ℕ}
+theorem HasDyadicApproximation.of_sum_closed {X : Type} {a : X → ℤ} {Good IsAdmissible2 : (X → ℤ) → Prop} {J lo hi acc z : ℕ}
     (hsum : ∀ (t : Fin J → X → ℤ) (s : Finset (Fin J)), (∀ j, Good (t j)) → IsAdmissible2 (∑ j ∈ s, t j))
     (h : HasDyadicApproximation a Good J lo hi acc z) : HasDyadicApproximation a IsAdmissible2 (lo + hi) lo hi acc z := by
   obtain ⟨t, h, E, Z, ht, H⟩ := h

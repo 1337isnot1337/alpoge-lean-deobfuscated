@@ -111,8 +111,8 @@ theorem exists_ext_compat_pair (S : admissibleDefect K G) (b b' : S.src.M.F) (h 
     rw [E.dimension_map_lim (hFiltrationAux x), E.target_embedding_eq_lim_const]
     exact congrArg _ (funext fun n => (hc n).map_pushforward_eq_of_cancels n.succ_ne_zero S.d.toDimensionPreservingMap h hip hx)
 
-theorem exists_fixed_asymptotic_ext (O : LabeledGradedFamily K G) (V : O.M.F) (hV : ∀ g, O.a.toFiltration3 g V = V) :
-    ∃ (O' : LabeledGradedFamily K G) (c : EquivariantDimensionMap O.a O'.a) (V' : O'.M.F),
+theorem exists_fixed_asymptotic_ext (O : AdmissibleData K G) (V : O.M.F) (hV : ∀ g, O.a.toFiltration3 g V = V) :
+    ∃ (O' : AdmissibleData K G) (c : EquivariantDimensionMap O.a O'.a) (V' : O'.M.F),
       FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap V V' ∧ ∀ g, O'.a.toFiltration3 g V' = V' := by
   obtain ⟨N, d, V', a', inducedMap, hEquivariant, fix, -⟩ := O.M.exists_equivariant_compatible_map V ⟨O.a.toGroupAction2, O.a.size2⟩ hV
   exact ⟨⟨N, ⟨a'.toGroupAction2, a'.size2⟩, d.mass2.trans O.one⟩, ⟨d, hEquivariant⟩, V', inducedMap, fix⟩

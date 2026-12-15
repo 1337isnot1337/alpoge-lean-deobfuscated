@@ -97,14 +97,14 @@ theorem BranchWeights.indicator_energy_mul (hb : BranchWeights p η l wtTop wtBo
     rw [Set.indicator_of_mem (hA ((h.energy_bound_and_pos_iff μ).2.1 pos)), ← add_mul, ← NNReal.coe_add, ← tsub_add_cancel_of_le le, v]
 
 variable [W.IsDense] (D : WeightedSupportSystem W)
-theorem BranchWeights.weightedSupport (hb : BranchWeights p η l wtTop wtBot) (hS : MeasurableSet S) {e e' : SampleDomain → ZMod p} (he : Uniform2 (pair2 e e')) :
-    fibreInterp p (zeroTwoThreePoints p) (fun v => D.weightedSupport (S.indicator fun _ => l.toNNReal) (projectiveForm e e' v)) (6 : ZMod p) =
-      D.weightedSupport (S.indicator wtTop) (fun ω => 1 * e ω + 6 * e' ω) ⊞₂ D.weightedSupport (S.indicator wtBot) fun ω => 1 * e ω + 2 * e' ω := by
+theorem BranchWeights.fibre_interp_indicator_eq_box_add (hb : BranchWeights p η l wtTop wtBot) (hS : MeasurableSet S) {e e' : SampleDomain → ZMod p} (he : Uniform2 (pair2 e e')) :
+    fibreInterp p (zeroTwoThreePoints p) (fun v => D.fibre_interp_indicator_eq_box_add (S.indicator fun _ => l.toNNReal) (projectiveForm e e' v)) (6 : ZMod p) =
+      D.fibre_interp_indicator_eq_box_add (S.indicator wtTop) (fun ω => 1 * e ω + 6 * e' ω) ⊞₂ D.fibre_interp_indicator_eq_box_add (S.indicator wtBot) fun ω => 1 * e ω + 2 * e' ω := by
   obtain ⟨Z, -, i⟩ := exists_nondegenerate_indep Unit (nondegenerate_fin_two he).1
   obtain ⟨B, hB, -⟩ := (nondegenerate_fin_two he).exists_representative_of_blocks i.symm
   obtain ⟨B', -, link, -⟩ := D.exists_model_for_coordinate_family (nondegenerate_fin_two he) hB
   have line : ∀ γ, isAdmissibleWeight p γ → ∀ v,
-      B'.F γ (pencilLine p (Finsupp.single 0 1) (Finsupp.single 1 1) v) = D.weightedSupport γ (projectiveForm e e' v) := fun γ hγ v => by
+      B'.F γ (pencilLine p (Finsupp.single 0 1) (Finsupp.single 1 1) v) = D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v) := fun γ hγ v => by
     cases v with
     | infty =>
       refine (link γ (Finsupp.single 1 1) hγ (by simp) (Finsupp.support_single_subset.trans (by simp))).trans ?_
@@ -164,7 +164,7 @@ theorem BranchWeights.dual_core_variant (hb : BranchWeights p η l wtTop wtBot) 
     (weighted_digit_sum_linear_and_gram hω hω c u).2.1, (weighted_digit_sum_linear_and_gram hω hω c u').2.1, ← smul_box, ← V,
     weightedDigitSum_single D j.succ_pos _ u, weightedDigitSum_single D j.succ_pos _ u', weightedDigitSum_single D j.lt_succ_self _ u,
     weightedDigitSum_single D j.lt_succ_self _ u', projectiveEndpointSupport, (indicator_mul_window _ _).1, (indicator_mul_window _ _).2,
-    hb.weightedSupport D (hS.diff hw) (nondegenerate_slot_pair hE j.succ_pos), hb.weightedSupport D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self),
+    hb.fibre_interp_indicator_eq_box_add D (hS.diff hw) (nondegenerate_slot_pair hE j.succ_pos), hb.fibre_interp_indicator_eq_box_add D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self),
     slot_digitLinearCombo _ _ _ _ j.succ_pos, slot_digitLinearCombo _ _ _ _ j.succ_pos, slot_digitLinearCombo _ _ _ _ j.lt_succ_self, slot_digitLinearCombo _ _ _ _ j.lt_succ_self]
   rfl
 

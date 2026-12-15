@@ -160,7 +160,7 @@ theorem eventually_le_inv_sq_of_sum_log (f : ℕ → ℕ → ℝ) (h0 : ∀ i P,
   filter_upwards [hFew, R.eventually_mem_primeWindow] with p hp hJoin
   exact not_lt.1 fun hlt => hp (Finset.mem_filter.2 ⟨hJoin, hlt⟩)
 
-theorem eventually_not_dvd_of_exp_bound (u : IntegerSequence) (hu : R.batchedBoxRep u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
+theorem eventually_not_dvd_of_exp_bound (u : IntegerSequence) (hu : R.ExpBounded u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
     ∀ᶠ p in R.primeDensityFilter, ¬ (p.2 : ℤ) ∣ u p.1 := by
   obtain ⟨C, hC⟩ := hu
   have hFew := R.eventually_not_mem_of_card_le_pow (fun i => (u i).natAbs.primeFactors) (C := 2 * |C|) (by positivity) (by
@@ -190,7 +190,7 @@ theorem eventually_primes_le_inv_sq (f : ℕ → Nat.Primes → ℝ) (h0 : ∀�
   simp only [g, dite_eq_left hP]
   exact le_max_left _ _
 
-theorem eventually_primes_not_dvd (u : IntegerSequence) (hu : R.batchedBoxRep u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
+theorem eventually_primes_not_dvd (u : IntegerSequence) (hu : R.ExpBounded u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
     ∀ᶠ p in R.indexedPrimeFilter, ¬ ((p.2 : ℕ) : ℤ) ∣ u p.1 :=
   R.eventually_primesFilter_iff.2 ((R.eventually_not_dvd_of_exp_bound u hu h0).mono fun _ hp _ => hp)
 
@@ -227,7 +227,7 @@ private theorem eventually_mul_linear_le_pow (m : ℕ) (w : ℝ) :
     _ ≤ R.J i ^ 9 / 200 := by gcongr; norm_num
 
 theorem exists_disjoint_prime_products (𝒢 : ℕ → Finset ℕ) (h𝒢 : ∀ i, 𝒢 i ⊆ R.joinShiftedUnit i) (hm : {p : ℕ × ℕ | p.2 ∈ 𝒢 p.1} ∈ R.primeDensityFilter)
-    (N : ℕ → ℕ) (hN : R.batchedBoxRep (constantLift N)) (h0 : ∀ i, 0 < N i) (m : ℕ) {w : ℝ} (hw : 0 < w) :
+    (N : ℕ → ℕ) (hN : R.ExpBounded (constantLift N)) (h0 : ∀ i, 0 < N i) (m : ℕ) {w : ℝ} (hw : 0 < w) :
     ∃ Ps : Fin m → ℕ → Finset ℕ, (∀ b i, Ps b i ⊆ 𝒢 i) ∧ (∀ i, Pairwise fun b b' => Disjoint (Ps b i) (Ps b' i)) ∧
       (∀ b i, ∀ P ∈ Ps b i, ¬ P ∣ N i) ∧ ∀ b, Tendsto (fun i => Real.log (∏ P ∈ Ps b i, P : ℕ) / R.J i)
         (R.U : Filter ℕ) (𝓝 w) := by

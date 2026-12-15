@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PrimeCoordinates.ResidualDecomposition
 open MetricCone CompleteCATZeroSpace
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {ε : ℝ} (Φ : StepFiber X ε)
+variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {ε : ℝ} (Φ : EquivariantFamilyData X ε)
 variable {a' : GroupAction2 (finitaryGL p) N} (c : EquivariantDimensionMap (a.comp (reindexHom p succEmbedding)) a') (b' : N.F)
 
 def Place2 (v : CoordSpace p) : N.F := c.toDimensionPreservingMap.toFiltration3 (Φ.H v) ⊞₂ b'
@@ -58,8 +58,8 @@ theorem firstMoment_residual_e_zero : (Place2 Φ c b' (e p 0)).mean2 = 0 := by
 theorem gram_residual_eventually_fixed_nonpos (hb' : ∀ g, a'.toFiltration3 g b' = b') {ξ : N.F} (hξ : ∀ᶠ n in atTop, a'.toFiltration3 (swapCoords p 0 n) ξ = ξ) :
     pairing2 (Place2 Φ c b' (e p 0)) ξ ≤ 0 := by
   obtain ⟨m, hm⟩ := eventually_atTop.1 hξ
-  obtain ⟨ex, htBound5⟩ := Φ.swapSupport.subsequence_symmetric_same_limit (addRightEmbedding m)
-  have hc' : FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap (vertexProduct ((fun n => Φ.H (e p n)) ∘ addRightEmbedding m)) b' := by rwa [htBound5]
+  obtain ⟨ex, hEmbeddingSpec⟩ := Φ.pairwise_H_basis.subsequence_symmetric_same_limit (addRightEmbedding m)
+  have hc' : FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap (vertexProduct ((fun n => Φ.H (e p n)) ∘ addRightEmbedding m)) b' := by rwa [hEmbeddingSpec]
   have bound := fun n => (ex.centered_filtration_sum_norm_sq_le hc' n).trans_eq (mul_comm _ _)
   refine inner_lower_bound_nonpos_of_growth (ξ := ξ) bound fun i => ?_
   rw [← gram_action2 a' (swapCoords p 0 (i + m)), hm _ (Nat.le_add_left m i), action_residual Φ hb' _ (e_ne_zero2 0), swapCoords_e,
@@ -78,24 +78,24 @@ theorem cancelsOnSteps_and_gram_residual {x x' : M.F} (ho : Filtration2.IsOpposi
   rw [inner_comm, gram_map_residual Φ hc, inner_comm, inner_comm x]
   exact congrArg (· - _) e
 
-theorem shifted_jet_line_norm_le [IsAlgClosed K] (hM : M.mass2 = 1) (hl : X.cancelsAt 0 Φ.H₀) (t : ℝ≥0) :
+theorem sq_projective_bound_le_residual_add [IsAlgClosed K] (hM : M.mass2 = 1) (hl : X.cancelsAt 0 Φ.H₀) (t : ℝ≥0) :
     projectiveStarNorm (fun s => Φ.H (projectiveVector s) ⊞₂ t • X.h 0) ^ 2 ≤ projectiveStarNorm (fun s => Place2 Φ c b' (projectiveVector s)) ^ 2 +
       (p + 1) ^ 2 * (norm2 Φ.b ^ 2 + t ^ 2 * norm2 (X.f 0) ^ 2 - 2 * t * pairing2 Φ.b (X.f 0)) := by
   have l := (isOpposite_f_h X 0).symm
   have lb := (cancelsAt_zero_base Φ hl).symm
-  have hNe3 := fun s : OnePoint (ZMod p) => (cancelsAt_zero_H Φ hl (projectiveVector_ne_zero s)).symm
-  obtain ⟨o, hFirstCoord2, kb'⟩ := opposite_cancels_map hc l lb
-  have hCompat8 := fun s => cancelsOnSteps_and_gram_residual Φ hc l lb (hNe3 s)
-  have hSmul3 := o.smul t
+  have hPointSymm := fun s : OnePoint (ZMod p) => (cancelsAt_zero_H Φ hl (projectiveVector_ne_zero s)).symm
+  obtain ⟨o, hOppositeSpec, kb'⟩ := opposite_cancels_map hc l lb
+  have hPointAux := fun s => cancelsOnSteps_and_gram_residual Φ hc l lb (hPointSymm s)
+  have hSmulOpposite := o.smul t
   have label : ∀ s, c.toDimensionPreservingMap.toFiltration3 (Φ.H (projectiveVector s) ⊞₂ t • X.h 0) =
       Place2 Φ c b' (projectiveVector s) ⊞₂ (c.toDimensionPreservingMap.toFiltration3 Φ.b ⊞₂ t • c.toDimensionPreservingMap.toFiltration3 (X.h 0)) := fun s => by
-    rw [← hSmul3.box_assoc_of_compatible (o.compatible_smul_pair (hCompat8 s).1 t) (o.compatible_smul_pair hFirstCoord2 t), residual_box_base Φ hc, toFiltration_box_of_gram_le,
+    rw [← hSmulOpposite.box_assoc_of_compatible (o.compatible_smul_pair (hPointAux s).1 t) (o.compatible_smul_pair hOppositeSpec t), residual_box_base Φ hc, toFiltration_box_of_gram_le,
       toFiltration_smul]
-    rw [toFiltration_smul, inner_smul_right2, inner_smul_right2, (map_cancellation_and_gram c.toDimensionPreservingMap o (hNe3 s)).2.1]
-  have trace_zero_on_real_span : ∀ s, pairing2 (Place2 Φ c b' (projectiveVector s)) (c.toDimensionPreservingMap.toFiltration3 Φ.b ⊞₂ t • c.toDimensionPreservingMap.toFiltration3 (X.h 0)) = 0 := fun s => by
+    rw [toFiltration_smul, inner_smul_right2, inner_smul_right2, (map_cancellation_and_gram c.toDimensionPreservingMap o (hPointSymm s)).2.1]
+  have hPairingZero : ∀ s, pairing2 (Place2 Φ c b' (projectiveVector s)) (c.toDimensionPreservingMap.toFiltration3 Φ.b ⊞₂ t • c.toDimensionPreservingMap.toFiltration3 (X.h 0)) = 0 := fun s => by
     have h₁ : pairing2 Φ.H₀ (X.h 0) = pairing2 Φ.b (X.h 0) := by
       rw [l.symm.inner_opposite_eq_neg hl, l.symm.inner_opposite_eq_neg lb.symm, gram_base_f_zero_eq Φ hl]
-    rw [o.inner_box_smul_of_cancels hFirstCoord2 (hCompat8 s).1 t, gram_residual_base_eq_zero Φ hc (projectiveVector_ne_zero s), (hCompat8 s).2,
+    rw [o.inner_box_smul_of_cancels hOppositeSpec (hPointAux s).1 t, gram_residual_base_eq_zero Φ hc (projectiveVector_ne_zero s), (hPointAux s).2,
       gram_H_of_reindexSucc_fixed Φ (action_reindexSucc_h_zero X) (projectiveVector_ne_zero s), h₁, sub_self, mul_zero, add_zero]
   have level : norm2 (c.toDimensionPreservingMap.toFiltration3 Φ.b ⊞₂ t • c.toDimensionPreservingMap.toFiltration3 (X.h 0)) ^ 2 =
       norm2 Φ.b ^ 2 + t ^ 2 * norm2 (X.f 0) ^ 2 - 2 * t * pairing2 Φ.b (X.f 0) := by
@@ -103,9 +103,9 @@ theorem shifted_jet_line_norm_le [IsAlgClosed K] (hM : M.mass2 = 1) (hl : X.canc
       (map_cancellation_and_gram c.toDimensionPreservingMap o lb).2.1, l.symm.inner_opposite_eq_neg lb.symm]
     ring
   have split := projectiveStarNorm_box_const_sq ((mass_eq_of_dimensionMap c.toDimensionPreservingMap).trans hM) (fun s => Place2 Φ c b' (projectiveVector s))
-    (hSmul3.box hc.of_equiv2 (o.compatible_smul_pair hFirstCoord2 t) (o.compatible_smul_pair kb' t))
-    (fun s => hSmul3.cancels_on_steps_box hc.of_equiv2 (o.compatible_smul_pair hFirstCoord2 t) (o.compatible_smul_pair kb' t) (o.compatible_smul_pair (hCompat8 s).1 t)
-      (cancelsOnSteps_base_residual Φ hc _)) (Finset.sum_eq_zero fun s _ => trace_zero_on_real_span s)
+    (hSmulOpposite.box hc.of_equiv2 (o.compatible_smul_pair hOppositeSpec t) (o.compatible_smul_pair kb' t))
+    (fun s => hSmulOpposite.cancels_on_steps_box hc.of_equiv2 (o.compatible_smul_pair hOppositeSpec t) (o.compatible_smul_pair kb' t) (o.compatible_smul_pair (hPointAux s).1 t)
+      (cancelsOnSteps_base_residual Φ hc _)) (Finset.sum_eq_zero fun s _ => hPairingZero s)
   have up := projectiveStarNorm_le_map hM c.toDimensionPreservingMap fun s => Φ.H (projectiveVector s) ⊞₂ t • X.h 0
   rw [← level]
   refine (pow_le_pow_left₀ (normOf_nonneg _) up 2).trans_eq (Eq.trans ?_ split)

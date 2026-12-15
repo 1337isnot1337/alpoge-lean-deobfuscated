@@ -43,7 +43,7 @@ theorem SharpApproxMaximizer.dist_le_of_equal_value (h : SharpApproxMaximizer �
   linarith [Real.le_sqrt_of_sq_le this]
 
 theorem SharpApproxMaximizer.dist_le2 (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (h' : SharpApproxMaximizer 𝓕 π Λ ε auxMap y') (hΛ : 0 < Λ) (hε : 0 ≤ ε)
-    (ha : 0 ≤ a) (profile_le_add_abs : (Ψ y - auxMap y) - (Ψ y' - auxMap y') ≤ a * dist (π y) (π y')) :
+    (ha : 0 ≤ a) (distBound2 : (Ψ y - auxMap y) - (Ψ y' - auxMap y') ≤ a * dist (π y) (π y')) :
     dist (π y) (π y') ≤ 2 * a / Λ + 4 * √(ε / Λ) := by
   have s₁ := h.sharp_inequalities_and_all_degrees y' h'.mem
   have s₂ := h'.sharp_inequalities_and_all_degrees y h.mem
@@ -102,7 +102,7 @@ theorem exists_near_maximizer_near_fixedPoint {β : Type} [Fintype β] [Decidabl
     {Λ ε a : ℝ} (hΛ : 0 < Λ) (hε : 0 < ε) (ha : 0 ≤ a) {Ψ : Finset β → X → ℝ}
     (hInterp : ∀ s, MidpointBound 𝓕 π Λ ε (Ψ s))
     (inv : ∀ s, ∀ g ∈ diagonal_equalizer_stable (agreeOn (s.biUnion I)), ∀ y ∈ 𝓕, Ψ s (g • y) = Ψ s y)
-    (profile_le_add_abs : ∀ i, ∀ y ∈ 𝓕, ∀ z ∈ 𝓕, (Ψ .univ y - Ψ (Finset.univ.erase i) y) -
+    (distBound2 : ∀ i, ∀ y ∈ 𝓕, ∀ z ∈ 𝓕, (Ψ .univ y - Ψ (Finset.univ.erase i) y) -
       (Ψ .univ z - Ψ (Finset.univ.erase i) z) ≤ a * dist (π y) (π z)) :
     ∃ y ∈ 𝓕, (∀ z ∈ 𝓕, Ψ .univ z ≤ Ψ .univ y + ε) ∧ ∃ q ∈ MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X,
       dist (π y) q ^ 2 ≤ Fintype.card β * (2 * a / Λ + 8 * √(ε / Λ)) ^ 2 := by
@@ -115,7 +115,7 @@ theorem exists_near_maximizer_near_fixedPoint {β : Type} [Fintype β] [Decidabl
     renamingFixedPoints_agreeOn_empty (X := X) ▸ proj_fixedPoints_mem fix _ _, ?_⟩
   rw [← inf_biUnion_erase_eq_empty hI, ← Finset.card_univ, ← nsmul_eq_mul, ← Finset.sum_const]
   refine (dist_sq_proj_agreeOn_inf_le_sum fix _ _ _).trans (Finset.sum_le_sum fun i _ => pow_le_pow_left₀ dist_nonneg ?_ 2)
-  have controlled_approx_of_same_point := (hy .univ).dist_le2 (hy (Finset.univ.erase i)) hΛ hε.le ha (profile_le_add_abs i _ (hy _).mem _ (hy _).mem)
+  have controlled_approx_of_same_point := (hy .univ).dist_le2 (hy (Finset.univ.erase i)) hΛ hε.le ha (distBound2 i _ (hy _).mem _ (hy _).mem)
   linarith [dist_proj_fixedPoints_le_add fix (agreeOn ((Finset.univ.erase i).biUnion I)) (π (y .univ))
     (π (y (Finset.univ.erase i))), orbit (Finset.univ.erase i)]
 

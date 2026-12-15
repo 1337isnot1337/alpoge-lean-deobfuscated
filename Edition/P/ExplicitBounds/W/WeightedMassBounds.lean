@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithBounds.InfiniteDepthScaling
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
-private theorem total_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
+private theorem mass_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
     0 ≤ EffectiveMixedShimuraModelForm.mass2 n κ a :=
   Finset.sum_nonneg fun j _ => mul_nonneg (by positivity) hκ
 
@@ -30,7 +30,7 @@ private theorem weightedMass_bounds {σ : Type} [Fintype σ] (z : σ → ℝ) (a
     {B : ℝ} (hz : ∀ α, 0 ≤ z α ∧ z α ≤ B) :
     0 ≤ K.weightedMass z a ∧ K.weightedMass z a ≤ B * (n * K.level.κ) * ∑ x, (a x : ℝ) := by
   have hκ := K.level.hKappaNonneg
-  refine ⟨Finset.sum_nonneg fun α _ => mul_nonneg (total_nonneg hκ _) (hz α).1, ?_⟩
+  refine ⟨Finset.sum_nonneg fun α _ => mul_nonneg (mass_nonneg hκ _) (hz α).1, ?_⟩
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_le_sum fun α _ => ?_
   have hs : 0 ≤ ∑ j, (a (α, j) : ℝ) := Finset.sum_nonneg fun j _ => (a (α, j)).2

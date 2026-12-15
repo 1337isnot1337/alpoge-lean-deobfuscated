@@ -41,13 +41,13 @@ theorem determined_of_mem_subFamily {g : LinearGroup p j} {a b : ℕ} {x : Level
   rw [evenLinearForm, linear_form_add, linear_form_smul, linear_form_smul]
   exact determined_comp (pair2 (evenLinearForm (survives g a)) (evenLinearForm (survives g b))) fun y => c * y.1 + c' * y.2
 
-abbrev intCast_mulVec_eq (j : ℕ) (s : ZMod p) : ZMod (p ^ (j + 1)) := (s.val : ℕ)
+abbrev liftDigit (j : ℕ) (s : ZMod p) : ZMod (p ^ (j + 1)) := (s.val : ℕ)
 def pencilMatrix (p j : ℕ) [Fact p.Prime] : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1))) :=
-  !![1, intCast_mulVec_eq j (6 : ZMod p); 1, intCast_mulVec_eq j (2 : ZMod p)]
-theorem isUnit_six_sub_two (h : Orthogonal2 p η l) : IsUnit (intCast_mulVec_eq j (6 : ZMod p) - intCast_mulVec_eq j (2 : ZMod p)) := by
+  !![1, liftDigit j (6 : ZMod p); 1, liftDigit j (2 : ZMod p)]
+theorem isUnit_six_sub_two (h : Orthogonal2 p η l) : IsUnit (liftDigit j (6 : ZMod p) - liftDigit j (2 : ZMod p)) := by
   rw [isUnit_iff_digit_zero_ne_zero]
   intro e
-  have := digit_zero_add (intCast_mulVec_eq j (6 : ZMod p) - intCast_mulVec_eq j (2 : ZMod p)) (intCast_mulVec_eq j (2 : ZMod p))
+  have := digit_zero_add (liftDigit j (6 : ZMod p) - liftDigit j (2 : ZMod p)) (liftDigit j (2 : ZMod p))
   rw [e, sub_add_cancel, digit_zero_cast_val, digit_zero_cast_val] at this
   exact four_ne_zero2 h (by linear_combination this)
 theorem isUnit_pencilMatrix (h : Orthogonal2 p η l) : IsUnit (pencilMatrix p j) := by
@@ -55,13 +55,13 @@ theorem isUnit_pencilMatrix (h : Orthogonal2 p η l) : IsUnit (pencilMatrix p j)
   simpa using (isUnit_six_sub_two h).neg
 
 structure Base (g : LinearGroup p j) : Prop where
-  ratio_height_double : survives g 0 + intCast_mulVec_eq j (6 : ZMod p) • survives g 1 = basisVector 0
-  two : survives g 0 + intCast_mulVec_eq j (2 : ZMod p) • survives g 1 = basisVector 1
+  ratio_height_double : survives g 0 + liftDigit j (6 : ZMod p) • survives g 1 = basisVector 0
+  two : survives g 0 + liftDigit j (2 : ZMod p) • survives g 1 = basisVector 1
   sp : SubFamily g {0, 1} = SubFamily 1 {0, 1}
 
 theorem exists_base (h : Orthogonal2 p η l) : ∃ g : LinearGroup p j, Base g := by
   obtain ⟨k, hk⟩ := exists_partition_chain_coordinates (p := p) (n := j)
-    ![basisVector 0 + intCast_mulVec_eq j (6 : ZMod p) • basisVector 1, basisVector 0 + intCast_mulVec_eq j (2 : ZMod p) • basisVector 1] (by
+    ![basisVector 0 + liftDigit j (6 : ZMod p) • basisVector 1, basisVector 0 + liftDigit j (2 : ZMod p) • basisVector 1] (by
       have : LinearIndependent (ZMod p) ![(Finsupp.single 0 1 : CoordSpace p) + (6 : ZMod p) • Finsupp.single 1 1,
           Finsupp.single 0 1 + (2 : ZMod p) • Finsupp.single 1 1] := by
         rw [LinearIndependent.pair_iff]
@@ -74,10 +74,10 @@ theorem exists_base (h : Orthogonal2 p η l) : ∃ g : LinearGroup p j, Base g :
       funext i
       fin_cases i <;> simp only [reduce_coeffs_add, reduce_coeffs_smul, reduce_coeffs_basis, digit_zero_cast_val, Fin.zero_eta, Fin.mk_one,
         Matrix.cons_val_zero, Matrix.cons_val_one]) Fin.valEmbedding
-  have ratio_height_double : survives k⁻¹ 0 + intCast_mulVec_eq j (6 : ZMod p) • survives k⁻¹ 1 = basisVector 0 := by
+  have ratio_height_double : survives k⁻¹ 0 + liftDigit j (6 : ZMod p) • survives k⁻¹ 1 = basisVector 0 := by
     rw [← _root_.map_smul, ← map_add]
     exact k.1.symm_apply_eq.2 (hk 0).symm
-  have two : survives k⁻¹ 0 + intCast_mulVec_eq j (2 : ZMod p) • survives k⁻¹ 1 = basisVector 1 := by
+  have two : survives k⁻¹ 0 + liftDigit j (2 : ZMod p) • survives k⁻¹ 1 = basisVector 1 := by
     rw [← _root_.map_smul, ← map_add]
     exact k.1.symm_apply_eq.2 (hk 1).symm
   refine ⟨k⁻¹, ratio_height_double, two, subFamily_eq_of_mutual_mem ?_ ?_⟩
@@ -96,15 +96,15 @@ theorem exists_base (h : Orthogonal2 p η l) : ∃ g : LinearGroup p j, Base g :
 namespace Base
 variable {g : LinearGroup p j} (hg : Base g)
 include hg
-theorem input_zero_eq_six_combo : inputCoord p j 0 = fun ω => evenLinearForm (survives g 0) ω + intCast_mulVec_eq j (6 : ZMod p) * evenLinearForm (survives g 1) ω := by
+theorem input_zero_eq_six_combo : inputCoord p j 0 = fun ω => evenLinearForm (survives g 0) ω + liftDigit j (6 : ZMod p) * evenLinearForm (survives g 1) ω := by
   rw [inputCoord, ← hg.ratio_height_double, evenLinearForm, linear_form_add, linear_form_smul]
-theorem input_one_eq_two_combo : inputCoord p j 1 = fun ω => evenLinearForm (survives g 0) ω + intCast_mulVec_eq j (2 : ZMod p) * evenLinearForm (survives g 1) ω := by
+theorem input_one_eq_two_combo : inputCoord p j 1 = fun ω => evenLinearForm (survives g 0) ω + liftDigit j (2 : ZMod p) * evenLinearForm (survives g 1) ω := by
   rw [inputCoord, ← hg.two, evenLinearForm, linear_form_add, linear_form_smul]
 theorem stepIntegral_eq_zero : ratio_scalar_descends (pencilMatrix p j 0) ![evenLinearForm (survives g 0), evenLinearForm (survives g 1)] = inputCoord p j 0 := by
   rw [hg.input_zero_eq_six_combo]; funext ω; simp [ratio_scalar_descends, pencilMatrix]
 theorem ratio_pencilMatrix_one : ratio_scalar_descends (pencilMatrix p j 1) ![evenLinearForm (survives g 0), evenLinearForm (survives g 1)] = inputCoord p j 1 := by
   rw [hg.input_one_eq_two_combo]; funext ω; simp [ratio_scalar_descends, pencilMatrix]
-theorem of_determined : determinedBy (pair2 (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1))) (inputVar p j 0 1) := fun a b e =>
+theorem of_determined : determinedBy (pair2 (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1))) (digitCoordPair p j 0 1) := fun a b e =>
   Prod.ext (determined_of_mem_subFamily (g := 1) (hg.sp ▸ survives_mem_subFamily g (by simp)) a b e) (determined_of_mem_subFamily (g := 1) (hg.sp ▸ survives_mem_subFamily g (by simp)) a b e)
 theorem pencilLine_six_eq_single_zero : pencilLine p (reduceCoeffs (survives g 0)) (reduceCoeffs (survives g 1)) (6 : ZMod p) = Finsupp.single 0 1 := by
   rw [← reduce_coeffs_basis (j := j), ← hg.ratio_height_double, reduce_coeffs_add, reduce_coeffs_smul, digit_zero_cast_val]; rfl
@@ -124,15 +124,15 @@ theorem box_shift_absorb [W.IsDense] [AddCommGroup Γ] {x : (SampleDomain → Γ
     (y ⊞₂ x fun ω => L ω + A ω) ⊞₂ ϱ • partitionValue W A = (y ⊞₂ x L) ⊞₂ ϱ • partitionValue W A := by
   obtain ⟨-, u, i⟩ := nondegenerate_pair_iff.1 (nondegenerate_reassociate h)
   obtain ⟨hLAux, hFixed8, -⟩ := nondegenerate_pair_iff.1 u
-  have hFixPair : Invariant2 (pair2 L A) (ϱ • partitionValue W A) := ((stabilizer_fixed_closed_subcone A).1.smul ϱ _ (partitionElement_fixedByStabilizer hFixed8.1)).mono (snd_factors_through_pair L A)
+  have hScaledPair : Invariant2 (pair2 L A) (ϱ • partitionValue W A) := ((stabilizer_fixed_closed_subcone A).1.smul ϱ _ (partitionElement_fixedByStabilizer hFixed8.1)).mono (snd_factors_through_pair L A)
   rw [← (dist_box_and_assoc_of_indep i hN hy ((hx.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_pair_add_left u)).1).mono
-      (determined_comp (pair2 L A) fun x => x.1 + x.2)) hFixPair).2,
-    ← (dist_box_and_assoc_of_indep i hN hy ((hx.perm_apply_eq_of_fixes_torsion hLAux).mono (fst_factors_through_pair L A)) hFixPair).2, hle L A u]
+      (determined_comp (pair2 L A) fun x => x.1 + x.2)) hScaledPair).2,
+    ← (dist_box_and_assoc_of_indep i hN hy ((hx.perm_apply_eq_of_fixes_torsion hLAux).mono (fst_factors_through_pair L A)) hScaledPair).2, hle L A u]
 end Shift
 
 variable {D : WeightedSupportSystem W} {G : LevelFunction W j}
 structure SaturatedFiltration (O : GrowthActionCompatibility D η l G) (c : ℝ≥0) (a a' : ℝ → ℝ≥0) (u : W.M.F) : Prop where
-  fix : Invariant2 (inputVar p j 0 1) u
+  fix : Invariant2 (digitCoordPair p j 0 1) u
   single_coordinate_condition : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} c) u
   inducedMap : O.inducedMap u = c • (O.G' (basisVector 0) ⊞₂ O.G' (basisVector 1)) ⊞₂ (O.Z.F a (Finsupp.single 0 1) ⊞₂ O.Z.F a' (Finsupp.single 1 1))
   controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u (degree4 D η l j c a (inputCoord p j 0) ⊞₂ degree4 D η l j c a' (inputCoord p j 1))
@@ -140,7 +140,7 @@ structure SaturatedFiltration (O : GrowthActionCompatibility D η l G) (c : ℝ�
     rename2 τ (inputCoord p j 1) = (fun ω => inputCoord p j 1 ω + inputCoord p j 2 ω) ∧ rename2 τ (inputCoord p j 2) = inputCoord p j 2 ∧
     τ • (c • partitionValue W (inputCoord p j 2) ⊞₂ u) = c • partitionValue W (inputCoord p j 2) ⊞₂ u
 
-theorem nondegenerate_input_and_two : Uniform2 (pair2 (inputVar p j 0 1) (inputCoord p j 2)) :=
+theorem nondegenerate_input_and_two : Uniform2 (pair2 (digitCoordPair p j 0 1) (inputCoord p j 2)) :=
   ((generalPosition_pair zero_ne_one).pair2 (generalPosition_inputCoord 2) (by simp [pairIndexSet, evenPairIndex_inj])).exists_uniform_multiplier_of_lifts
 
 variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
@@ -169,7 +169,7 @@ theorem saturated_of_lift_base {wtTop wtBot : ℝ → ℝ≥0} (hb : BranchWeigh
       generator_pair_eq_graph O h hG g zero_ne_one, generatorSum_eq_of_span_eq h hG g 1 _ _ hg.sp, ← generator_pair_eq_graph O h hG 1 zero_ne_one]
     rfl
   · have n₁ := (hx.controlledApprox_fibreInterp h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThree h)).1
-    have n₂ := chart_transition_relations D (by linarith [h.hLarge]) hE (isUnit_pencilMatrix h)
+    have n₂ := controlled_approx_prefix_sum_of_unit D (by linarith [h.hLarge]) hE (isUnit_pencilMatrix h)
       (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l) (hb.hp.indicator3 hS))
       (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l) (hb.hm.indicator3 hS))
     have e := (digitSum_change_basis_and_expand (W := W) (nondegenerate_fin_two hE) _ (isUnit_pencilMatrix h)).1
@@ -183,27 +183,27 @@ theorem saturated_of_lift_base {wtTop wtBot : ℝ → ℝ≥0} (hb : BranchWeigh
   · obtain ⟨-, hFixed8, iA⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
     have i := iA.mono hg.of_determined fun _ _ e => e
     have u₃ := nondegenerate_pair_iff.2 ⟨hE, hFixed8, i⟩
-    obtain ⟨hNondegX, -, iX⟩ := nondegenerate_pair_iff.1 (u₃.comp (uniform_fibers_equiv (Equiv.prodAssoc _ _ _)) :
+    obtain ⟨hPairNondegenerate2, -, iX⟩ := nondegenerate_pair_iff.1 (u₃.comp (uniform_fibers_equiv (Equiv.prodAssoc _ _ _)) :
       Uniform2 (pair2 (evenLinearForm (survives g 0)) (pair2 (evenLinearForm (survives g 1)) (inputCoord p j 2))))
-    obtain ⟨τ, t₁, t₂⟩ := exists_renaming_conditional_perm hNondegX iX fun z => Equiv.addRight z.2
+    obtain ⟨τ, t₁, t₂⟩ := exists_renaming_conditional_perm hPairNondegenerate2 iX fun z => Equiv.addRight z.2
     have tX : ∀ ω, evenLinearForm (survives g 0) (τ.1.symm ω) = evenLinearForm (survives g 0) ω + inputCoord p j 2 ω := congrFun t₁
-    have hTauInv : ∀ ω, evenLinearForm (survives g 1) (τ.1.symm ω) = evenLinearForm (survives g 1) ω := fun ω => congrArg Prod.fst (congrFun t₂ ω)
-    have hTauFixTwo : rename2 τ (inputCoord p j 2) = inputCoord p j 2 := funext fun ω => congrArg Prod.snd (congrFun t₂ ω)
-    refine ⟨τ, ?_, ?_, hTauFixTwo, ?_⟩
-    · rw [hg.input_zero_eq_six_combo]; funext ω; simp only [Function.comp_apply, tX, hTauInv]; ring
-    · rw [hg.input_one_eq_two_combo]; funext ω; simp only [Function.comp_apply, tX, hTauInv]; ring
+    have hEvenFormInvariant : ∀ ω, evenLinearForm (survives g 1) (τ.1.symm ω) = evenLinearForm (survives g 1) ω := fun ω => congrArg Prod.fst (congrFun t₂ ω)
+    have hInputCoordFixed : rename2 τ (inputCoord p j 2) = inputCoord p j 2 := funext fun ω => congrArg Prod.snd (congrFun t₂ ω)
+    refine ⟨τ, ?_, ?_, hInputCoordFixed, ?_⟩
+    · rw [hg.input_zero_eq_six_combo]; funext ω; simp only [Function.comp_apply, tX, hEvenFormInvariant]; ring
+    · rw [hg.input_one_eq_two_combo]; funext ω; simp only [Function.comp_apply, tX, hEvenFormInvariant]; ring
     rw [box_comm, residue_zero_iff_exists_nsmul, ← projective_op_box_indep_partition hFixed8 i.symm _ _ fun v _ => fix v]
-    refine (fixed_set_closed_projective_op {τ}).fib _ _ _ (fun v hWitness _ e => ?_) τ rfl
-    obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hWitness
+    refine (fixed_set_closed_projective_op {τ}).fib _ _ _ (fun v hFiberMem _ e => ?_) τ rfl
+    obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hFiberMem
     obtain ⟨hLAux, fL, -⟩ := nondegenerate_shear hE (s : OnePoint (ZMod p))
-    obtain ⟨hEqvFst, hEqvSnd, -⟩ := nondegenerate_pair_iff.1 hLAux
-    have hAtomTight : rename2 τ (projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) =
+    obtain ⟨hPairNondegenerate, hLeftNondegenerate, -⟩ := nondegenerate_pair_iff.1 hLAux
+    have hRenameProjectiveForm : rename2 τ (projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) =
         fun ω => projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p)) ω + inputCoord p j 2 ω := by
-      funext ω; simp only [projectiveForm, Function.comp_apply, tX, hTauInv]; ring
-    rw [e, Function.Embedding.coeFn_mk, component2, smul_box2, smul_box2, hx.symmetric2.eqv τ _ hEqvFst, ny.eqv τ _ hEqvSnd, smul_comm, smul_partitionElement τ hFixed8.1,
-      hTauFixTwo, hAtomTight, show rename2 τ (projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) = _ from funext hTauInv,
+      funext ω; simp only [projectiveForm, Function.comp_apply, tX, hEvenFormInvariant]; ring
+    rw [e, Function.Embedding.coeFn_mk, component2, smul_box2, smul_box2, hx.symmetric2.eqv τ _ hPairNondegenerate, ny.eqv τ _ hLeftNondegenerate, smul_comm, smul_partitionElement τ hFixed8.1,
+      hInputCoordFixed, hRenameProjectiveForm, show rename2 τ (projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) = _ from funext hEvenFormInvariant,
       box_comm (x _), box_comm (x _)]
-    exact box_shift_absorb hx.symmetric2.eqv hx.le (nondegenerate_pair_iff.2 ⟨hLAux, hFixed8, i.mono fL fun _ _ e => e⟩) (ny.outputNode _ hEqvSnd)
-      (ny.eqv.perm_apply_eq_of_fixes_torsion hEqvSnd)
+    exact box_shift_absorb hx.symmetric2.eqv hx.le (nondegenerate_pair_iff.2 ⟨hLAux, hFixed8, i.mono fL fun _ _ e => e⟩) (ny.outputNode _ hLeftNondegenerate)
+      (ny.eqv.perm_apply_eq_of_fixes_torsion hLeftNondegenerate)
 
 end AuxiliaryTheory.PrimeCoordinates.DigitPartitions

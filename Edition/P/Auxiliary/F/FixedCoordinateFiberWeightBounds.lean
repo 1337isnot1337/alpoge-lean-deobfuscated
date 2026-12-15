@@ -19,13 +19,13 @@ noncomputable section
 variable [Val]
 
 variable {x w : ℕ} {γ : ℝ} {J CodeBit T T' : Type} [Fintype J] [Fintype CodeBit] [Fintype T] [Fintype T']
-  {A : FourVertexGadgets x w} (paddedTensor : SlotFactorFamily J CodeBit T x w) (intervalProjection2 : CodeBit ↪ T) (em : CombinedMaskIndex x ↪ Fin w) (e : (Option (degree2 x) ⊕ squareCoords x) ⊕ T ↪ T')
+  {A : FourVertexGadgets x w} (paddedTensor : SlotFactorFamily J CodeBit T x w) (intervalProjection2 : CodeBit ↪ T) (em : CombinedMaskIndex x ↪ Fin w) (e : (Option (MaskIndex x) ⊕ squareCoords x) ⊕ T ↪ T')
 
 def HasFixedFalseBits : Prop := ∀ (κ : Fin (x + 2)) (c : J × (Bool ⊕ CodeBit) → F), hasOppositePairs (fun j k => c (j, k)) →
   ∃ ρ : J × Bool × Bool → F, ∀ z y, paddedTensor κ (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y ≠ 0 →
     ∀ r : J × Bool × Bool, y ((r.1, .inl r.2), .inl (.inl false)) = ρ r
 
-def packFirstAux (m : J → CombinedMaskIndex x → F) (θ : J → degree2 x × Fin w → F) (σ : J × TaggedSlotIndex x w → F) (f : Bool × TriBits J x → F) : FirstAuxIndex J x w → F :=
+def packFirstAux (m : J → CombinedMaskIndex x → F) (θ : J → MaskIndex x × Fin w → F) (σ : J × TaggedSlotIndex x w → F) (f : Bool × TriBits J x → F) : FirstAuxIndex J x w → F :=
   Sum.elim (fun q => Sum.elim (Sum.elim (m q.1) (θ q.1)) (fun k => σ (q.1, k)) q.2) f
 def packSecondAux (Y : squareCoords x → MaskPayloadIndex J T x w → F) (f : Bool × TriBits J x → F) : SecondAuxIndex J T x w → F := Sum.elim (fun q => Y q.1 q.2) f
 
@@ -39,12 +39,12 @@ lemma sum_second_aux_eq (G : (SecondAuxIndex J T x w → F) → LaurentPoly) : �
   rw [sum_sum_elim]
   exact sum_uncurry fun Y : squareCoords x → MaskPayloadIndex J T x w → F => ∑ f, G (packSecondAux Y f)
 
-lemma combined_consistency_factorization (h1 : PartitionPathRenaming A) (z : CombinedInputIndex J CodeBit T x w → F) : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z) =
+lemma combined_consistency_factorization (h1 : HasSparseSupport A) (z : CombinedInputIndex J CodeBit T x w → F) : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z) =
     indicator2 ((fun q => z (.inr (.inr q))) = secondWeightFlags fun κ k => z (.inr (.inl (κ, k)))) *
     (firstFlagIndicator (fun k => z (.inl (.inl k))) (fun k => z (.inl (.inr k))) *
     (indicator2 (hasOppositePairs (fun j k => z (.inl (.inl (.inl (j, .inl k))))) ∧ ∀ j, (fun k => z (.inl (.inr (.inl (j, .inl k))))) =
         fun k => z (.inl (.inr (.inl (partner2 (fun j k => z (.inl (.inl (.inl (j, .inl k))))) j, .inl k))))) *
-      constrainedValue A (fun j k => z (.inl (.inl (.inl (j, .inl k))))) (fun j k => z (.inl (.inl (.inl (j, .inr k)))))
+      localFactorProduct A (fun j k => z (.inl (.inl (.inl (j, .inl k))))) (fun j k => z (.inl (.inl (.inl (j, .inr k)))))
         (fun j q => z (.inl (.inl (.inr (q.1, j, q.2))))) (fun j k => z (.inl (.inr (.inl (j, .inl k)))))
         (fun j k => z (.inl (.inr (.inl (j, .inr k))))) *
       ∏ κ, translateWitt paddedTensor (fun j k => z (.inl (.inl (.inl (j, .inl k))))) (fun j k => z (.inl (.inr (.inl (j, .inl (.inl k))))))
@@ -52,7 +52,7 @@ lemma combined_consistency_factorization (h1 : PartitionPathRenaming A) (z : Com
         pairConsistencyIndicator fun k => z (.inr (.inl (κ, k))))) := by
   rw [combinedStageValue, tagged_pair_consistency_eq, mul_assoc, mul_assoc, labeled_tensor_consistency_factor paddedTensor intervalProjection2 em h1]
 
-structure WeightClassCompression (c : J → Bool ⊕ CodeBit → F) (m : J → CombinedMaskIndex x → F) (Y : squareCoords x → MaskPayloadIndex J T x w → F) (f₁ f₂ : Bool × TriBits J x → F) :
+structure IsValidTaggedAssignment (c : J → Bool ⊕ CodeBit → F) (m : J → CombinedMaskIndex x → F) (Y : squareCoords x → MaskPayloadIndex J T x w → F) (f₁ f₂ : Bool × TriBits J x → F) :
     Prop where
   hOpp3 : hasOppositePairs c
   ok : ∀ j, AdmissibleMask (c j (.inl true)) (m j)
@@ -61,16 +61,16 @@ structure WeightClassCompression (c : J → Bool ⊕ CodeBit → F) (m : J → C
   two : f₂ = secondWeightFlags Y
   tr : ∃ σ, ∀ κ, translateWitt paddedTensor c m σ κ (Y κ) * pairConsistencyIndicator (Y κ) ≠ 0
 
-lemma constraints_of_combined_ne_zero (h1 : PartitionPathRenaming A) {z : CombinedInputIndex J CodeBit T x w → F} (h : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z) ≠ 0) :
-    WeightClassCompression paddedTensor (fun j k => z (.inl (.inl (.inl (j, .inl k))))) (fun j k => z (.inl (.inr (.inl (j, .inl (.inl k))))))
+lemma constraints_of_combined_ne_zero (h1 : HasSparseSupport A) {z : CombinedInputIndex J CodeBit T x w → F} (h : combinedStageValue A paddedTensor z * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z) ≠ 0) :
+    IsValidTaggedAssignment paddedTensor (fun j k => z (.inl (.inl (.inl (j, .inl k))))) (fun j k => z (.inl (.inr (.inl (j, .inl (.inl k))))))
       (fun κ k => z (.inr (.inl (κ, k)))) (fun q => z (.inl (.inr (.inr q)))) fun q => z (.inr (.inr q)) := by
   simp only [combined_consistency_factorization paddedTensor intervalProjection2 em e h1, mul_ne_zero_iff] at h
   obtain ⟨a, b, ⟨c, d⟩, f⟩ := h
   exact ⟨(of_indicator_ne_zero c).1, fun j => (constraints_of_product_ne_zero h1 d j).1, fun j => funext fun k => congrFun ((of_indicator_ne_zero c).2 j) (.inl k),
     of_indicator_ne_zero b, of_indicator_ne_zero a, _, fun κ => prod_ne_zero_iff.1 f κ (mem_univ _)⟩
 
-lemma WeightClassCompression.second_flags_eq_of_true_bits_eq (h4 : HasFixedFalseBits paddedTensor) {c : J → Bool ⊕ CodeBit → F} {m : J → CombinedMaskIndex x → F} {Y Y' : squareCoords x → MaskPayloadIndex J T x w → F}
-    {f₁ f₂} (h : WeightClassCompression paddedTensor c m Y f₁ f₂) {σ} (h' : ∀ κ, TaggedPairConsistency.translateWitt paddedTensor c m σ κ (Y' κ) * pairConsistencyIndicator (Y' κ) ≠ 0)
+lemma IsValidTaggedAssignment.second_flags_eq_of_true_bits_eq (h4 : HasFixedFalseBits paddedTensor) {c : J → Bool ⊕ CodeBit → F} {m : J → CombinedMaskIndex x → F} {Y Y' : squareCoords x → MaskPayloadIndex J T x w → F}
+    {f₁ f₂} (h : IsValidTaggedAssignment paddedTensor c m Y f₁ f₂) {σ} (h' : ∀ κ, TaggedPairConsistency.translateWitt paddedTensor c m σ κ (Y' κ) * pairConsistencyIndicator (Y' κ) ≠ 0)
     (a : ∀ κ j, Y' κ (j, .inl (.inl true)) = Y κ (j, .inl (.inl true))) : f₂ = secondWeightFlags Y' := by
   obtain ⟨σ₀, h₀⟩ := h.tr
   rw [h.two]
@@ -79,7 +79,7 @@ lemma WeightClassCompression.second_flags_eq_of_true_bits_eq (h4 : HasFixedFalse
   obtain ⟨ρ, hρ⟩ := h4 κ.2 _ (slot_mask_pairing_consistency (L := Unit) (chosen_pairing_is_involution c h.hOpp3) h.ok h.eq κ).1
   exact congrArg₂ (· * ·) (a ..).symm ((hρ _ _ (h₀ κ) (j, s, b)).trans (hρ _ _ (h' κ) (j, s, b)).symm)
 
-lemma supported_fiber_sum_eq_core (h1 : PartitionPathRenaming A) (h4 : HasFixedFalseBits paddedTensor) {z₀ : CombinedInputIndex J CodeBit T x w → F} (h : combinedStageValue A paddedTensor z₀ * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z₀) ≠ 0)
+lemma supported_fiber_sum_eq_core (h1 : HasSparseSupport A) (h4 : HasFixedFalseBits paddedTensor) {z₀ : CombinedInputIndex J CodeBit T x w → F} (h : combinedStageValue A paddedTensor z₀ * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z₀) ≠ 0)
     (z : BaseInputIndex J CodeBit x w → F) :
     ∑ a₁, ∑ a₂, indicator2 ((fun q => Sum.elim (Sum.elim z a₁) a₂ (selectedCoordinate q)) = fun q => z₀ (selectedCoordinate q)) *
       (combinedStageValue A paddedTensor (Sum.elim (Sum.elim z a₁) a₂) * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e (Sum.elim (Sum.elim z a₁) a₂))) =
@@ -113,16 +113,16 @@ lemma supported_fiber_sum_eq_core (h1 : PartitionPathRenaming A) (h4 : HasFixedF
   refine sum_congr rfl fun θ _ => sum_congr rfl fun Y _ => ?_
   have e1 : (∀ j, Sum.elim (m j) (θ j) = Sum.elim (m (partner2 c j)) (θ (partner2 c j))) ↔ ∀ j, θ j = θ (partner2 c j) :=
     forall_congr' fun j => Sum.elim_eq_iff.trans (and_iff_right (L.eq j))
-  rw [prod_mul_distrib (f := fun _ => indicator2 _), prod_boolIndicator, boolIndicator_of_true L.one, boolIndicator_of_true L.hOpp3, boolIndicator_congr e1]
+  rw [prod_mul_distrib (f := fun _ => indicator2 _), prod_boolIndicator, bool_indicator_of_true L.one, bool_indicator_of_true L.hOpp3, bool_indicator_congr e1]
   by_cases a : ∀ κ j, Y κ (j, .inl (.inl true)) = z₀ (.inr (.inl (κ, j, .inl (.inl true))))
   swap
-  · simp only [boolIndicator_of_false a, zero_mul, mul_zero]
+  · simp only [bool_indicator_of_false a, zero_mul, mul_zero]
   by_cases n : ∏ κ, translateWitt paddedTensor c m (fun j k => σ (j, k)) κ (Y κ) * pairConsistencyIndicator (Y κ) = 0
   · simp only [n, mul_zero]
-  rw [boolIndicator_of_true (L.second_flags_eq_of_true_bits_eq paddedTensor h4 (fun κ => prod_ne_zero_iff.1 n κ (mem_univ _)) a)]
+  rw [bool_indicator_of_true (L.second_flags_eq_of_true_bits_eq paddedTensor h4 (fun κ => prod_ne_zero_iff.1 n κ (mem_univ _)) a)]
   ring
 
-lemma cut_out_coordinate_fiber_sum (h0 : TrueBranchIndependent A) (h1 : PartitionPathRenaming A) (h2 : HasPairedWeightBound A) (h3 : HasTranslatedWeightBound paddedTensor γ) (h4 : HasFixedFalseBits paddedTensor) (ν : IsPlaneNorm J CodeBit x → F)
+lemma cut_out_coordinate_fiber_sum (h0 : TrueBranchIndependent A) (h1 : HasSparseSupport A) (h2 : HasPairedWeightBound A) (h3 : HasTranslatedWeightBound paddedTensor γ) (h4 : HasFixedFalseBits paddedTensor) (ν : IsPlaneNorm J CodeBit x → F)
     (h : Bool) : CutOutInWeight2 (Sum.elim (fun _ => false) fun q : Bool × J × BlockCoordinate x w => q.1 == h)
       (card J * (x * w) + 3 * card J * w + (x + 2) * γ + ∑ κ, auxiliary_structure_of_components x w fun j => ν (.inr (.inl ((h, κ), j))))
       fun z : BaseInputIndex J CodeBit x w → F => ∑ a₁, ∑ a₂, indicator2 ((fun q => Sum.elim (Sum.elim z a₁) a₂ (selectedCoordinate q)) = ν) *

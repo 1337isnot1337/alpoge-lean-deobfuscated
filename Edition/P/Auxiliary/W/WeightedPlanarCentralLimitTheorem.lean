@@ -57,20 +57,20 @@ private theorem integral_dual_eq_zero (h2 : MemLp id 2 μ) (h0 : ∫ z, z ∂μ 
 private theorem integral_dual_sq_weighted_sum (h2 : MemLp id 2 μ) (h0 : ∫ z, z ∂μ = 0) (L : StrongDual ℝ (ℝ × ℝ)) :
     ∫ z, L z ^ 2 ∂W.extendedGroupLaw μ = ∫ z, L z ^ 2 ∂μ := by
   have hL (c : W.s) : MemLp (fun z => W.w c * L z) 2 μ := (memLp_two_dual h2 L).const_mul _
-  have hIntegralZero : ∫ ω, ∑ c : W.s, W.w c * L (ω c) ∂Measure.pi (fun _ : W.s => μ) = 0 := by
+  have hWeightedMeanZero : ∫ ω, ∑ c : W.s, W.w c * L (ω c) ∂Measure.pi (fun _ : W.s => μ) = 0 := by
     have hint (c : W.s) : Integrable (fun ω : W.s → ℝ × ℝ => W.w c * L (ω c)) (Measure.pi fun _ : W.s => μ) :=
       ((hL c).comp_measurePreserving (measurePreserving_eval (fun _ : W.s => μ) c)).integrable one_le_two
     rw [integral_finsetSum _ fun c _ => hint c]
     refine Finset.sum_eq_zero fun c _ => ?_
     rw [integral_const_mul, integral_comp_eval (μ := fun _ : W.s => μ) (f := L) (by fun_prop),
       integral_dual_eq_zero h2 h0, mul_zero]
-  have hMap : Var[fun ω => ∑ c : W.s, W.w c * L (ω c); Measure.pi fun _ : W.s => μ] =
+  have hWeightedVariance : Var[fun ω => ∑ c : W.s, W.w c * L (ω c); Measure.pi fun _ : W.s => μ] =
       ∑ c : W.s, W.w c ^ 2 * Var[L; μ] := by
     simpa only [Finset.sum_fn, variance_const_mul] using variance_sum_pi hL
-  rw [variance_of_integral_eq_zero (Measurable.aemeasurable (by fun_prop)) hIntegralZero, ← Finset.sum_mul,
+  rw [variance_of_integral_eq_zero (Measurable.aemeasurable (by fun_prop)) hWeightedMeanZero, ← Finset.sum_mul,
     Finset.sum_coe_sort W.s (fun c => W.w c ^ 2), W.sq, one_mul,
-    variance_of_integral_eq_zero (by fun_prop) (integral_dual_eq_zero h2 h0 L)] at hMap
-  rw [SystemTransform.extendedGroupLaw, integral_map (measurable_weighted_sum W).aemeasurable (by fun_prop), ← hMap]
+    variance_of_integral_eq_zero (by fun_prop) (integral_dual_eq_zero h2 h0 L)] at hWeightedVariance
+  rw [SystemTransform.extendedGroupLaw, integral_map (measurable_weighted_sum W).aemeasurable (by fun_prop), ← hWeightedVariance]
   simp
 
 private theorem tendsto_char_fun_dual_weighted_sum {W : ℕ → SystemTransform} (hW : SystemTransform.VanishingWeights W) (h2 : MemLp id 2 μ)
@@ -78,9 +78,9 @@ private theorem tendsto_char_fun_dual_weighted_sum {W : ℕ → SystemTransform}
     Tendsto (fun i => charFunDual ((W i).extendedGroupLaw μ) L) atTop (𝓝 (Complex.exp (-((∫ z, L z ^ 2 ∂μ : ℝ) / 2)))) := by
   have hL : AEMeasurable L μ := L.continuous.aemeasurable
   have hL2 : MemLp id 2 (μ.map L) := (memLp_map_measure_iff aestronglyMeasurable_id hL).2 (memLp_two_dual h2 L)
-  have hLBound : ∫ x, x ∂μ.map L = 0 := by
+  have hMapMeanZero : ∫ x, x ∂μ.map L = 0 := by
     rw [integral_map hL (by fun_prop), integral_dual_eq_zero h2 h0]
-  have ho := charFun_sub_gaussian_isLittleO (μ.map L) hL2 hLBound
+  have ho := charFun_sub_gaussian_isLittleO (μ.map L) hL2 hMapMeanZero
   rw [integral_map hL (by fun_prop)] at ho
   have hw : ∀ ε > 0, ∀ᶠ i in atTop, ∀ c ∈ (W i).s, |(W i).w c| ≤ ε := fun ε hε =>
     (hW ε hε).mono fun i hi c hc => (abs_of_pos ((W i).pos c hc)).trans_le (hi c hc)

@@ -46,28 +46,28 @@ private theorem tendsto_log_mul_prod_div {u : ℕ → ℕ} {p q : ℕ → ℝ} {
 private theorem eventually_lam_sq_mul_J_nonneg : ∀ᶠ i in (R.U : Filter ℕ), 0 ≤ (S.lam i : ℝ) ^ 2 * R.J i :=
   S.eventually_one_le_lam_and_J.mono fun _ h => mul_nonneg (sq_nonneg _) (zero_le_one.trans h.2)
 
-private theorem exists_tendsto_dom_sub_finitePair {v : ℕ → ℕ} (hWitness : R.batchedBoxRep (constantLift v)) {x z x' z' : S.X} {y w y' w'}
+private theorem exists_tendsto_dom_sub_finitePair {v : ℕ → ℕ} (hWitness : R.ExpBounded (constantLift v)) {x z x' z' : S.X} {y w y' w'}
     (hy : S.DegreeCompatible y x.1) (hw : S.DegreeCompatible w z.1) (hy' : S.DegreeCompatible y' x'.1) (hw' : S.DegreeCompatible w' z'.1) :
     ∃ f : ℕ → ℝ, Tendsto f (R.U : Filter ℕ) (𝓝 ((Place2.fin v).depth R * (dist x x' * norm2 z + norm2 x' * dist z z'))) ∧
       ∀ᶠ i in (R.U : Filter ℕ), S.A.auxiliary_structure_of_components (v i) (y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i) -
         S.A.auxiliary_structure_of_components (v i) (y' i) (w' i) / ((S.lam i : ℝ) ^ 2 * R.J i) ≤ f i := by
   rw [mul_add]
-  refine ⟨_, (S.tendsto_log_mul_prod_div hWitness.tendsto_scaled_log_increment.1 (hy.tendsto_dist_div_lam hy') hw.tendsto_norm_div_lam).add
-    (S.tendsto_log_mul_prod_div hWitness.tendsto_scaled_log_increment.1 hy'.tendsto_norm_div_lam (hw.tendsto_dist_div_lam hw')), ?_⟩
+  refine ⟨_, (S.tendsto_log_mul_prod_div hWitness.tendsto_log_div.1 (hy.tendsto_dist_div_lam hy') hw.tendsto_norm_div_lam).add
+    (S.tendsto_log_mul_prod_div hWitness.tendsto_log_div.1 hy'.tendsto_norm_div_lam (hw.tendsto_dist_div_lam hw')), ?_⟩
   filter_upwards [S.eventually_lam_sq_mul_J_nonneg] with i hi
   rw [← sub_div, ← add_div, ← mul_add]
   exact div_le_div_of_nonneg_right (ArithmeticModel.valuation_pairing_sub_le _ _ _ _ _) hi
 
-private theorem exists_tendsto_dom_abs_finitePair {v : ℕ → ℕ} (hWitness : R.batchedBoxRep (constantLift v)) {x z : S.X} {y w}
+private theorem exists_tendsto_dom_abs_finitePair {v : ℕ → ℕ} (hWitness : R.ExpBounded (constantLift v)) {x z : S.X} {y w}
     (hy : S.DegreeCompatible y x.1) (hw : S.DegreeCompatible w z.1) :
     ∃ f : ℕ → ℝ, Tendsto f (R.U : Filter ℕ) (𝓝 ((Place2.fin v).depth R * (norm2 x * norm2 z))) ∧
       ∀ᶠ i in (R.U : Filter ℕ), |S.A.auxiliary_structure_of_components (v i) (y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i)| ≤ f i := by
-  refine ⟨_, S.tendsto_log_mul_prod_div hWitness.tendsto_scaled_log_increment.1 hy.tendsto_norm_div_lam hw.tendsto_norm_div_lam, ?_⟩
+  refine ⟨_, S.tendsto_log_mul_prod_div hWitness.tendsto_log_div.1 hy.tendsto_norm_div_lam hw.tendsto_norm_div_lam, ?_⟩
   filter_upwards [S.eventually_lam_sq_mul_J_nonneg] with i hi
   rw [abs_div, abs_of_nonneg hi]
   exact div_le_div_of_nonneg_right (ArithmeticModel.abs_valuation_pairing_le _ _ _) hi
 
-private theorem tendsto_finitePair_ultralimit {v : ℕ → ℕ} (hWitness : R.batchedBoxRep (constantLift v)) {x z : S.X} {y w}
+private theorem tendsto_finitePair_ultralimit {v : ℕ → ℕ} (hWitness : R.ExpBounded (constantLift v)) {x z : S.X} {y w}
     (hy : S.DegreeCompatible y x.1) (hw : S.DegreeCompatible w z.1) :
     Tendsto (fun i => S.A.auxiliary_structure_of_components (v i) (y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ)
       (𝓝 (exists_ultrafilter_limit R.U fun i => S.A.auxiliary_structure_of_components (v i) (y i) (w i) / ((S.lam i : ℝ) ^ 2 * R.J i))) := by
@@ -75,7 +75,7 @@ private theorem tendsto_finitePair_ultralimit {v : ℕ → ℕ} (hWitness : R.ba
   refine tendsto_ultrafilterLimit_of_bounded R.U (C := (Place2.fin v).depth R * (norm2 x * norm2 z) + 1) ?_
   filter_upwards [le, lim.eventually_lt_const (lt_add_one _)] with i h₁ h₂ using h₁.trans h₂.le
 
-theorem tendsto_finitePair_limit {v : ℕ → ℕ} (hWitness : R.batchedBoxRep (constantLift v)) {x z : S.X} {y y'} (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' z.1) :
+theorem tendsto_finitePair_limit {v : ℕ → ℕ} (hWitness : R.ExpBounded (constantLift v)) {x z : S.X} {y y'} (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' z.1) :
     Tendsto (fun i => S.A.auxiliary_structure_of_components (v i) (y i) (y' i) / ((S.lam i : ℝ) ^ 2 * R.J i)) (R.U : Filter ℕ)
       (𝓝 (S.normalizedPairLimit v x z)) := by
   have lim := S.tendsto_finitePair_ultralimit hWitness h h'
@@ -100,14 +100,14 @@ private theorem finitePair_eq_depth_mul_pairing {u : ℕ → ℕ} (hu : (Place2.
   rw [ArithmeticModel.localValuationPairing, padicValInt.of_nat, Nat.factorization_def _ ℓ.2]
 
 theorem finitePair_mul_pow_eq (v v' u : ℕ → ℕ) (r : ℕ) (y z : S.X) (e : ∀ i, v i = v' i * u i ^ r) (hu : (Place2.fin u).withinBounds R)
-    (hd : (Place2.fin v').depth R = 0) (hWitness : R.batchedBoxRep (constantLift v')) (h0 : ∀ᶠ i in (R.U : Filter ℕ), v' i ≠ 0) :
+    (hd : (Place2.fin v').depth R = 0) (hWitness : R.ExpBounded (constantLift v')) (h0 : ∀ᶠ i in (R.U : Filter ℕ), v' i ≠ 0) :
     S.normalizedPairLimit v y z = (Place2.fin u).depth R * (S.stageFactor _).busemannSlope y ((S.stageFactor (.fin u)).ν ((r : ℝ≥0) • z)) := by
   obtain ⟨w, hw, -, hwSmul, -⟩ := (S.rep_spec2 z).smul (r : ℝ≥0)
   have lim := S.tendsto_finitePair_limit hu.2.1 (z := (r : ℝ≥0) • z) (S.rep_spec2 y) hw
   have small : Tendsto (fun i => dist (w i) ((r : ℝ≥0) • S.rep z i) / S.lam i) (R.U : Filter ℕ) (𝓝 0) :=
     squeeze_zero (fun i => by positivity) (fun i => div_le_div_of_nonneg_right (hwSmul i) (Nat.cast_nonneg _))
       (tendsto_const_nhds.div_atTop S.tendsto_lam_atTop2)
-  have depth : Tendsto (fun i => Real.log (v' i) / R.J i) (R.U : Filter ℕ) (𝓝 0) := hd ▸ hWitness.tendsto_scaled_log_increment.1
+  have depth : Tendsto (fun i => Real.log (v' i) / R.J i) (R.U : Filter ℕ) (𝓝 0) := hd ▸ hWitness.tendsto_log_div.1
   have err := (S.tendsto_log_mul_prod_div depth (S.rep_spec2 y).tendsto_norm_div_lam (S.rep_spec2 z).tendsto_norm_div_lam).add
     (S.tendsto_log_mul_prod_div hu.tendsto_log_div_J (S.rep_spec2 y).tendsto_norm_div_lam small)
   simp only [zero_mul, mul_zero, add_zero] at err
@@ -118,11 +118,11 @@ theorem finitePair_mul_pow_eq (v v' u : ℕ → ℕ) (r : ℕ) (y z : S.X) (e : 
   rw [dist_comm, Real.dist_eq, ← sub_div, ← add_div, abs_div, abs_of_nonneg hi, e, Nat.cast_mul, Nat.cast_pow]
   exact div_le_div_of_nonneg_right
     (ArithmeticModel.valuation_pairing_mul_pow_diff_le (Int.natCast_ne_zero.2 hv') (Int.natCast_ne_zero.2 hu0) r _ _ _) hi
-theorem finitePair_eq_zero_of_depth_zero (v) (y z : S.X) (hd : (Place2.fin v).depth R = 0) (hWitness : R.batchedBoxRep (constantLift v)) : S.normalizedPairLimit v y z = 0 := by
+theorem finitePair_eq_zero_of_depth_zero (v) (y z : S.X) (hd : (Place2.fin v).depth R = 0) (hWitness : R.ExpBounded (constantLift v)) : S.normalizedPairLimit v y z = 0 := by
   obtain ⟨f, lim, le⟩ := S.exists_tendsto_dom_abs_finitePair hWitness (S.rep_spec2 y) (S.rep_spec2 z)
   rw [hd, zero_mul] at lim
   exact ultrafilterLimit_eq_of_tendsto (squeeze_zero_norm' le lim)
-theorem finitePair_sub_le (v) (y z y' z' : S.X) (hWitness : R.batchedBoxRep (constantLift v)) : S.normalizedPairLimit v y z - S.normalizedPairLimit v y' z' ≤
+theorem finitePair_sub_le (v) (y z y' z' : S.X) (hWitness : R.ExpBounded (constantLift v)) : S.normalizedPairLimit v y z - S.normalizedPairLimit v y' z' ≤
     (Place2.fin v).depth R * (dist y y' * norm2 z + norm2 y' * dist z z') := by
   obtain ⟨f, lim, le⟩ := S.exists_tendsto_dom_sub_finitePair hWitness (S.rep_spec2 y) (S.rep_spec2 z) (S.rep_spec2 y') (S.rep_spec2 z')
   exact le_of_tendsto_of_tendsto ((S.tendsto_finitePair_limit hWitness (S.rep_spec2 y) (S.rep_spec2 z)).sub
@@ -143,7 +143,7 @@ theorem inf_u0_withinBounds_and_depth : (Place2.inf (u₀ R)).withinBounds R ∧
   have depth : (Place2.inf (u₀ R)).depth R = 1 := by
     have up : Tendsto (fun i => 1 + 1 / R.J i) (R.U : Filter ℕ) (𝓝 1) := by
       simpa using (tendsto_const_nhds.div_atTop R.tendsto_scale_atTop (a := 1)).const_add 1
-    refine GrowthScale.approximable_and_limit_eq (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds up ?_ ?_)
+    refine GrowthScale.ultralimit_eq_of_tendsto (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds up ?_ ?_)
     · filter_upwards [ev] with i hi using (one_le_div (by linarith)).2 (u0_bounds hi).2.1
     · filter_upwards [ev] with i hi
       obtain ⟨two, -, le⟩ := u0_bounds hi
@@ -154,7 +154,7 @@ theorem inf_u0_withinBounds_and_depth : (Place2.inf (u₀ R)).withinBounds R ∧
   rw [Place2.u, constantLift, Int.cast_natCast, Nat.abs_cast]
   exact (u0_bounds hi).2.2.trans (Real.exp_le_exp.2 (by linarith))
 
-variable {a c : ℕ → ℕ} (hac : ∀ i, 0 < a i ∧ a i ≤ c i) (hc : R.batchedBoxRep (constantLift c))
+variable {a c : ℕ → ℕ} (hac : ∀ i, 0 < a i ∧ a i ≤ c i) (hc : R.ExpBounded (constantLift c))
 include hac hc
 omit hc in
 private theorem one_le_div_rat (i : ℕ) : (1 : ℚ) ≤ c i / a i :=
@@ -172,12 +172,12 @@ private theorem tendsto_log_div_and_budget_nonneg : Tendsto (fun i => Real.log (
   have lim : Tendsto (fun i => Real.log (c i / a i) / R.J i) (R.U : Filter ℕ)
       (𝓝 (R.budget fun i => Real.log (c i / a i))) := by
     refine GrowthScale.tendsto_ultralimit_of_bounded (C := R.budget (fun i => Real.log (c i)) + 1) ?_
-    filter_upwards [ev, hc.tendsto_scaled_log_increment.1.eventually_lt_const (lt_add_one _)] with i hi lt
+    filter_upwards [ev, hc.tendsto_log_div.1.eventually_lt_const (lt_add_one _)] with i hi lt
     rw [abs_of_nonneg hi.1]
     exact hi.2.trans lt.le
   exact ⟨lim, ge_of_tendsto lim (ev.mono fun _ h => h.1)⟩
 
-private theorem tendsto_laurentVolumeCorrection {u : ℕ → ℕ} {ξ : ℝ≥0} (hu : (Place2.inf u).withinBounds R)
+private theorem tendsto_busemannSlope {u : ℕ → ℕ} {ξ : ℝ≥0} (hu : (Place2.inf u).withinBounds R)
     (hξ : R.budget (fun i => Real.log (c i / a i)) = ξ * (Place2.inf u).depth R)
     {x z : S.X} {y y'} {ρ ρ' : ℕ → ℕ} {e : ℝ} (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' z.1)
     (hρ : ∀ᶠ i in (R.U : Filter ℕ), LocalModels.IsIntegerStep (y i) (ρ i) ∧ LocalModels.IsIntegerStep (y' i) (ρ' i) ∧ (ρ i : ℝ) ≤ e * S.lam i ∧
@@ -200,7 +200,7 @@ theorem tendsto_laurent_correction_limit {x z : S.X} {y y'} {ρ ρ' : ℕ → �
       (ρ' i : ℝ) ≤ e * S.lam i) :
     Tendsto (fun i => S.d.laurentVolumeCorrection (y i) (y' i) (ρ i) (ρ' i) (c i / a i) / ((S.lam i : ℝ) ^ 2 * R.J i))
       (R.U : Filter ℕ) (𝓝 (S.logRatioPairing a c x z)) := by
-  have lim := S.tendsto_laurentVolumeCorrection hac hc (ξ := (R.budget fun i => Real.log (c i / a i)).toNNReal) inf_u0_withinBounds_and_depth.1
+  have lim := S.tendsto_busemannSlope hac hc (ξ := (R.budget fun i => Real.log (c i / a i)).toNNReal) inf_u0_withinBounds_and_depth.1
     (by rw [inf_u0_withinBounds_and_depth.2, mul_one, Real.coe_toNNReal _ (tendsto_log_div_and_budget_nonneg hac hc).2]) h h' hρ
   rwa [inf_u0_withinBounds_and_depth.2, one_mul] at lim
 theorem laurent_limit_eq_depth_mul_pairing (u : ℕ → ℕ) (ξ : ℝ≥0) (y z : S.X) (hu : (Place2.inf u).withinBounds R)
@@ -213,7 +213,7 @@ theorem laurent_limit_eq_depth_mul_pairing (u : ℕ → ℕ) (ξ : ℝ≥0) (y z
   have hρ := Eventually.of_forall (f := (R.U : Filter ℕ)) fun i =>
     And.intro (int i) (And.intro (hwCeil i) (And.intro (Nat.cast_mul (α := ℝ) ⌈2 * A⌉₊ (S.lam i)).le
       (Nat.cast_mul (α := ℝ) ⌈2 * A⌉₊ (S.lam i)).le))
-  exact tendsto_nhds_unique (S.tendsto_laurentVolumeCorrection hac hc hu hξ hw hw' hρ) (S.tendsto_laurent_correction_limit hac hc hw hw' hρ)
+  exact tendsto_nhds_unique (S.tendsto_busemannSlope hac hc hu hξ hw hw' hρ) (S.tendsto_laurent_correction_limit hac hc hw hw' hρ)
 end FinitePlace2
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

@@ -18,13 +18,13 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
-private theorem dist_sup_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
+private theorem dist_sup_sup_le_add2 {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
     ValuedLattice.dist2 (a ⊔ a') (b ⊔ b') ≤ ValuedLattice.dist2 a b + ValuedLattice.dist2 a' b' := by
   have right := ValuedLattice.valDist_sup_le a' b' b
   rw [sup_comm a', sup_comm b'] at right
   linarith [ValuedLattice.valDist_triangle (a ⊔ a') (b ⊔ a') (b ⊔ b'), ValuedLattice.valDist_sup_le a b a']
 
-private theorem dist_inf_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
+private theorem dist_inf_inf_le_add2 {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
     ValuedLattice.dist2 (a ⊓ a') (b ⊓ b') ≤ ValuedLattice.dist2 a b + ValuedLattice.dist2 a' b' := by
   have right := ValuedLattice.valDist_inf_le a' b' b
   rw [inf_comm a', inf_comm b'] at right
@@ -69,35 +69,35 @@ private theorem approximatesResidues.sup_and_inf (h : K.NumericalBounds3) {T T' 
   obtain ⟨-, -, -, -, -, -, -, hmono, hand, -, -, -, hsum, -⟩ := height_prime_laws_hold
   obtain ⟨-, -, hI, -, -, -, -, hR, -⟩ := LatticeReductionBounds.lattice_reduction_estimates
   obtain ⟨wLift, hTDep, hMeas4⟩ := hT
-  obtain ⟨hSub2, hSup3, hBoxLe⟩ := hT'
-  obtain ⟨-, hi, hIndep8, hDetNeZero⟩ := hI A d T T' wLift hSub2
+  obtain ⟨hSub, hSup, hBoxLe⟩ := hT'
+  obtain ⟨-, hi, hIndep8, hDetNeZero⟩ := hI A d T T' wLift hSub
   have hD := h.degree_budget_pos
-  have hExpansion : ∀ s : Finset Nat.Primes,
+  have hDefectSumLe : ∀ s : Finset Nat.Primes,
       ∑ P ∈ s, A.localJoinDefect P T T' * Real.log (P : ℕ) ≤ ((c : ℝ) + c') * K.D₀ := by
     intro s
     have le : ∑ P ∈ s, Real.log (P : ℕ) * A.localJoinDefect P T T' ≤
         ∑' P : Nat.Primes, Real.log (P : ℕ) * A.localJoinDefect P T T' :=
-      (AuxiliaryTheory.LocalRelations.summable_log_mul_join_defect d wLift hSub2).sum_le_tsum s
+      (AuxiliaryTheory.LocalRelations.summable_log_mul_join_defect d wLift hSub).sum_le_tsum s
         fun P _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
     unfold LatticeReductionBounds.totalJoinDefect at hi
     simp only [mul_comm (A.localJoinDefect _ T T')]
     linarith
-  have hSupportCond := hsum K.level (fun P => A.localJoinDefect P T T') _ (1 / (K.Q : ℝ) ^ 60)
-    (fun _ => ENNReal.toReal_nonneg) (by have := h.q_pow_pos 60; positivity) hExpansion
-  have hCombined2 := hand K.level _ _ _ _ (hand K.level _ _ _ _ hMeas4 hBoxLe) hSupportCond
-  have hCount : (c : ℝ) * K.μ + c' * K.μ + 2 * (((c : ℝ) + c') * K.D₀) / (1 / (K.Q : ℝ) ^ 60) ≤
+  have hDefectEstimate := hsum K.level (fun P => A.localJoinDefect P T T') _ (1 / (K.Q : ℝ) ^ 60)
+    (fun _ => ENNReal.toReal_nonneg) (by have := h.q_pow_pos 60; positivity) hDefectSumLe
+  have hCombinedBound := hand K.level _ _ _ _ (hand K.level _ _ _ _ hMeas4 hBoxLe) hDefectEstimate
+  have hTotalBound : (c : ℝ) * K.μ + c' * K.μ + 2 * (((c : ℝ) + c') * K.D₀) / (1 / (K.Q : ℝ) ^ 60) ≤
       ((c + c' + 1 : ℕ) : ℝ) * K.μ := by
     push_cast; linarith [combined_degree_error_le_mu h hc]
-  refine ⟨⟨ArithmeticModel.generated_sup wLift hSub2, ?_, hmono K.level _ _ _ _ hCombined2 hCount
+  refine ⟨⟨ArithmeticModel.generated_sup wLift hSub, ?_, hmono K.level _ _ _ _ hCombinedBound hTotalBound
       fun P _ hP => ⟨hP.1.1.1, fun E hE => ?_⟩⟩,
-    ⟨ArithmeticModel.generated_inf wLift hSub2, ?_, hmono K.level _ _ _ _ hCombined2 hCount
+    ⟨ArithmeticModel.generated_inf wLift hSub, ?_, hmono K.level _ _ _ _ hCombinedBound hTotalBound
       fun P _ hP => ⟨hP.1.1.1, fun E hE => ?_⟩⟩⟩
   · push_cast; linarith
-  · linarith [(hR A d P T T' wLift hSub2).1, dist_sup_le_add (A.red P T) (A.red P T') (U P E) (U' P E),
+  · linarith [(hR A d P T T' wLift hSub).1, dist_sup_sup_le_add2 (A.red P T) (A.red P T') (U P E) (U' P E),
       ValuedLattice.valDist_triangle (A.red P (T ⊔ T')) (A.red P T ⊔ A.red P T') (U P E ⊔ U' P E),
       hP.1.1.2 E hE, hP.1.2.2 E hE, hP.2]
   · push_cast; linarith
-  · linarith [(hR A d P T T' wLift hSub2).2, dist_inf_le_add (A.red P T) (A.red P T') (U P E) (U' P E),
+  · linarith [(hR A d P T T' wLift hSub).2, dist_inf_inf_le_add2 (A.red P T) (A.red P T') (U P E) (U' P E),
       ValuedLattice.valDist_triangle (A.red P (T ⊓ T')) (A.red P T ⊓ A.red P T') (U P E ⊓ U' P E),
       hP.1.1.2 E hE, hP.1.2.2 E hE, hP.2]
 
@@ -147,7 +147,7 @@ theorem approximatesResidues.dist_le_of_common_approximation (h : K.NumericalBou
     (hT : a.approximatesResidues T U ϱ c) (hT' : a.approximatesResidues T' U rhoPrime c') (hc : c + c' ≤ K.Q ^ 9) :
     ValuedLattice.dist2 T T' ≤ 2 * (ϱ + rhoPrime + 1 / (K.Q : ℝ) ^ 60) := by
   obtain ⟨⟨-, -, B₁, hB₁, h₁⟩, ⟨-, -, B₂, hB₂, h₂⟩⟩ := hT.sup_and_inf h hT' hc
-  obtain ⟨B₃, hBoundG, h₃⟩ := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
+  obtain ⟨B₃, hThirdSetBound, h₃⟩ := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
     (card_indexTypes_le_pow h hs).2.2).2.1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hmono, -⟩ :=
     coupling_laws_hold
@@ -155,17 +155,17 @@ theorem approximatesResidues.dist_le_of_common_approximation (h : K.NumericalBou
     have := h.hundred_mul_q_pow_le_nat (i := 9) (j := 60) (by norm_num)
     have := h.one_le_q_pow_nat 9
     exact_mod_cast (by omega : (c + c' + 1) * 2 ≤ K.Q ^ 60)
-  obtain ⟨P, hPBound2, hBControl⟩ : ∃ P ∈ K.level.primeDivisors, P ∉ B₁ ∪ B₂ ∪ B₃ := by
+  obtain ⟨P, hPrimeDivisor, hOutsideUnion⟩ : ∃ P ∈ K.level.primeDivisors, P ∉ B₁ ∪ B₂ ∪ B₃ := by
     by_contra! hNonzero
     have hcard : (K.level.primeDivisors.card : ℝ) ≤ B₁.card + B₂.card + B₃.card := by
       have := (Finset.card_le_card fun P hP => hNonzero P hP).trans
         ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
       exact_mod_cast this
     linarith [h.width_params_exist, mul_le_mul_of_nonneg_right h2 h.mu_nonneg]
-  obtain ⟨E, hE⟩ := h₃ P hPBound2 fun hB => hBControl (by simp [hB])
-  have hEPrime := hmono ((P : ℕ) ^ n) a.frame E (10 * K.π) (90 * K.π) hE (by linarith [h.hProb2.1])
-  have hd₁ := (h₁ P hPBound2 fun hB => hBControl (by simp [hB])).2 E hEPrime
-  have hd₂ := (h₂ P hPBound2 fun hB => hBControl (by simp [hB])).2 E hEPrime
+  obtain ⟨E, hE⟩ := h₃ P hPrimeDivisor fun hB => hOutsideUnion (by simp [hB])
+  have hMonoEstimate := hmono ((P : ℕ) ^ n) a.frame E (10 * K.π) (90 * K.π) hE (by linarith [h.hProb2.1])
+  have hd₁ := (h₁ P hPrimeDivisor fun hB => hOutsideUnion (by simp [hB])).2 E hMonoEstimate
+  have hd₂ := (h₂ P hPrimeDivisor fun hB => hOutsideUnion (by simp [hB])).2 E hMonoEstimate
   simp only [sup_idem, inf_idem] at hd₁ hd₂
   have v₁ := ValuedLattice.abs_val_sub_le_valDist (A.red P (T ⊔ T')) (U P E)
   have v₂ := ValuedLattice.abs_val_sub_le_valDist (A.red P (T ⊓ T')) (U P E)
@@ -178,7 +178,7 @@ private theorem StageRepresentatives.renamed_rep_of_frame_agreement (h : K.Numer
     {s t : SignedDigitExpansion dep → ℝ≥0} (hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1)
     (hoff : FamilyDisagreementBound (renameFamily g a.frame) (G.survives dep z a.frame) K.π) :
     K.representsWeights (G.survives dep z a.frame) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) (g • V.rep s t)
-      ((1 : ℕ) * K.heightError 52) 90 1 := by
+      ((1 : ℕ) * K.levelLambdaDivPow 52) 90 1 := by
   have := (((V.rep_spec s t hst).2.1.smul h g a.hCoordFamily.1).change_frame (i := 99) h hoff).mono h
     (h.scaled_lambda_antitone (by norm_num : 52 ≤ 60)) (by norm_num : 90 ≤ 99) le_rfl
   simpa using this
@@ -186,7 +186,7 @@ private theorem StageRepresentatives.renamed_rep_of_frame_agreement (h : K.Numer
 private theorem StageRepresentatives.step_approx_of_renamed_rep (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
     (V : a.StageRepresentatives) {g : finiteRenamingGroup} {z : ι → ℤ} {s t : SignedDigitExpansion dep → ℝ≥0} (l : ℤ) (hw : admissibleWeights s t)
     (hy : K.representsWeights (G.survives dep z a.frame) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) (g • V.rep s t)
-      ((1 : ℕ) * K.heightError 52) 90 1) :
+      ((1 : ℕ) * K.levelLambdaDivPow 52) 90 1) :
     a.approximatesResidues (LocalDegreeBounds.renameSubobject A g ((V.rep s t).step l)) (a.residueStep z s t l) (1 / (K.Q : ℝ)
         ^ 32) 3 :=
   (a.step_approx_target_model h hs 1 1 z s t (g • V.rep s t) l l 0 one_pos hw hy (by simp)).mono h hs
@@ -211,15 +211,15 @@ theorem StageRepresentatives.stage_approximation_bounds (h : K.NumericalBounds3)
         3 := by
   have hoff := a.move_agreeOff_digit_image x.y hx.1
   refine ⟨(V.step_approx_and_zero_shift h hs _ x.y x.s x.t _ hx.2 hoff).1, ?_⟩
-  have hJoin := V.levelBounds x.s x.t x.β
+  have hLevelSpec := V.levelBounds x.s x.t x.β
   have hl : |((V.level x.s x.t x.β : ℤ) : ℝ) / ((1 : ℕ) : ℝ) - x.β * K.levelScale| ≤
-      2 * K.heightError 4 := by
+      2 * K.levelLambdaDivPow 4 := by
     rw [Nat.cast_one, div_one, abs_le]
-    constructor <;> linarith [hJoin.1, hJoin.2]
+    constructor <;> linarith [hLevelSpec.1, hLevelSpec.2]
   have hT := a.step_approx_target_model h hs 1 1 x.y x.s x.t _ _ _ _ one_pos hx.2
     (V.renamed_rep_of_frame_agreement h hx.2.1 hoff) hl
   refine hT.mono h hs ?_ le_rfl
-  have e : 2 * (2 * K.heightError 4) / K.lambdaScale = 4 / (K.Q : ℝ) ^ 4 := by
+  have e : 2 * (2 * K.levelLambdaDivPow 4) / K.lambdaScale = 4 / (K.Q : ℝ) ^ 4 := by
     rw [ScaleParameters.scaled_lambda_eq_div_pow]
     field_simp [h.lambda_pos.ne', (h.q_pow_pos 4).ne']
     ring

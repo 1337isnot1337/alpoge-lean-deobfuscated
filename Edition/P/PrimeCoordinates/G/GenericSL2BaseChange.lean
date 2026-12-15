@@ -197,19 +197,19 @@ theorem exists_graded_extension_with_bounds (F : Type) [Field F] [Algebra K F] :
   have hw : ∀ (t : F) (ht : t ≠ 0), weylElement r.u.scaleParameter r.v.scaleParameter t = r.n₀ (Units.mk0 t ht) := fun t ht =>
     weylElement_eq_weylWord r.u.scaleParameter r.v.scaleParameter (Units.mk0 t ht)
   have hw₁ : weylElement r.u.scaleParameter r.v.scaleParameter (1 : F) = r.n₀ 1 := weylElement_eq_weylWord r.u.scaleParameter r.v.scaleParameter (1 : Fˣ)
-  obtain ⟨ϱ, hu, hWitness⟩ := exists_hom_of_unipotent_relations (F := F) r.u.scaleParameter r.v.scaleParameter r.u.scale_parameter_add r.v.scale_parameter_add
+  obtain ⟨ϱ, hu, hv⟩ := exists_hom_of_unipotent_relations (F := F) r.u.scaleParameter r.v.scaleParameter r.u.scale_parameter_add r.v.scale_parameter_add
     (fun t ht a => by rw [hw t ht, weylUnit_mul_lower]; simp [div_eq_mul_inv])
     (fun t ht b => by rw [hw t ht, weylUnit_mul_upper]; simp)
     (fun s hs t ht => by
       rw [hw s hs, hw t ht, hw _ (mul_ne_zero hs ht), hw₁, Units.mk0_mul]
       exact (r.torusUnit_mul _ _).symm)
-  refine ⟨ϱ, hu, hWitness, fun t => ?_, fun g => ?_⟩
-  · simp only [← weylWord_mul_inv_eq_torus, h₀, n₀, weylWord, map_mul, map_inv, hu, hWitness]
+  refine ⟨ϱ, hu, hv, fun t => ?_, fun g => ?_⟩
+  · simp only [← weylWord_mul_inv_eq_torus, h₀, n₀, weylWord, map_mul, map_inv, hu, hv]
   · have := MonoidHom.eq_of_eqOn_dense (closure_unipotents_eq_top (A := K))
       (f := ϱ.comp (SpecialLinearGroup.map (algebraMap K F))) (g := (const F).comp r.ρ) (by
         rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩)
         · simp only [MonoidHom.comp_apply, map_lowerUnipotent, hu, PolynomialOneParamFamily.scaleParameter_algebraMap, r.hUEq]
-        · simp only [MonoidHom.comp_apply, map_upperUnipotent, hWitness, PolynomialOneParamFamily.scaleParameter_algebraMap, r.hVEq2])
+        · simp only [MonoidHom.comp_apply, map_upperUnipotent, hv, PolynomialOneParamFamily.scaleParameter_algebraMap, r.hVEq2])
     exact DFunLike.congr_fun this g
 end DegreeCompatible
 end AuxiliaryTheory.PrimeCoordinates.GenericSL2Extension

@@ -15,23 +15,23 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime]
 
-private theorem one_lt_prime_cast2 : (1 : ℝ) < p := Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt
+private theorem one_lt_prime : (1 : ℝ) < p := Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt
 
 omit [Fact p.Prime] in
-theorem measurable_normalized_scaling (c : ℝ) : Measurable (liftArgumentPerm p c) := by
+theorem measurable_normalized_scaling (c : ℝ) : Measurable (fractionalScale p c) := by
   have log : Measurable fun μ : ℝ => Real.logb p (c * μ) :=
     (Real.measurable_log.comp (measurable_const_mul c)).div_const _
   exact (measurable_const_mul c).div ((measurable_of_countable fun k : ℤ => (p : ℝ) ^ k).comp log.floor)
 
-theorem normalized_scaling_mem_of_mul_pos {c μ : ℝ} (h : 0 < c * μ) : liftArgumentPerm p c μ ∈ Set.Ico (1 : ℝ) p := by
-  have hp := one_lt_prime_cast2 (p := p)
+theorem normalized_scaling_mem_of_mul_pos {c μ : ℝ} (h : 0 < c * μ) : fractionalScale p c μ ∈ Set.Ico (1 : ℝ) p := by
+  have hp := one_lt_prime (p := p)
   have pos : (0 : ℝ) < p := one_pos.trans hp
-  rw [liftArgumentPerm, Set.mem_Ico, one_le_div (zpow_pos pos _), div_lt_iff₀ (zpow_pos pos _), ← zpow_one_add₀ pos.ne',
+  rw [fractionalScale, Set.mem_Ico, one_le_div (zpow_pos pos _), div_lt_iff₀ (zpow_pos pos _), ← zpow_one_add₀ pos.ne',
     ← Real.rpow_intCast, ← Real.rpow_intCast, ← Real.le_logb_iff_rpow_le hp h, ← Real.logb_lt_iff_lt_rpow hp h]
   exact ⟨Int.floor_le _, by push_cast; linarith [Int.lt_floor_add_one (Real.logb p (c * μ))]⟩
 
-theorem normalized_scaling_prime_pow (n : ℕ) {μ : ℝ} (h : μ ∈ Set.Ico (1 : ℝ) p) : liftArgumentPerm p ((p : ℝ) ^ n) μ = μ := by
-  have hp := one_lt_prime_cast2 (p := p)
+theorem normalized_scaling_prime_pow (n : ℕ) {μ : ℝ} (h : μ ∈ Set.Ico (1 : ℝ) p) : fractionalScale p ((p : ℝ) ^ n) μ = μ := by
+  have hp := one_lt_prime (p := p)
   have pos : (0 : ℝ) < p := one_pos.trans hp
   have hμ : 0 < μ := one_pos.trans_le h.1
   have floor : ⌊Real.logb p ((p : ℝ) ^ n * μ)⌋ = n := by
@@ -39,9 +39,9 @@ theorem normalized_scaling_prime_pow (n : ℕ) {μ : ℝ} (h : μ ∈ Set.Ico (1
       Int.floor_natCast_add, Int.floor_eq_zero_iff.2 ⟨Real.logb_nonneg hp h.1, ?_⟩, add_zero]
     rw [Real.logb_lt_iff_lt_rpow hp hμ, Real.rpow_one]
     exact h.2
-  rw [liftArgumentPerm, floor, zpow_natCast, mul_div_cancel_left₀ _ (pow_pos pos n).ne']
+  rw [fractionalScale, floor, zpow_natCast, mul_div_cancel_left₀ _ (pow_pos pos n).ne']
 
-theorem isAdmissibleWeight.liftArgumentPerm {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) {c : ℝ} (hc : 0 < c) : isAdmissibleWeight p (γ ∘ liftArgumentPerm p c) :=
+theorem isAdmissibleWeight.fractionalScale {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) {c : ℝ} (hc : 0 < c) : isAdmissibleWeight p (γ ∘ fractionalScale p c) :=
   ⟨h.1.comp (measurable_normalized_scaling c), h.2.mono (by
     rintro _ ⟨μ, hμ, rfl⟩
     exact ⟨_, normalized_scaling_mem_of_mul_pos (mul_pos hc (one_pos.trans_le hμ.1)), rfl⟩)⟩

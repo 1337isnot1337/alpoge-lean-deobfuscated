@@ -73,7 +73,7 @@ theorem le_merged (hG : 0 < G) : Le F h s G 1 (Y ⊞ (Y.sub2 J).liftIndex K) (de
     rintro ((a | a) | a) ((b | b) | b) <;> funext k x <;> simp [α, β]
   · rintro ((a | a) | a) ((b | b) | b) k x hx <;> first | exact absurd rfl hx | simp [α, β]
 
-theorem iterateFrobenius2 (hG : 0 < G) : Le F h s G 1 (Y ⊞ (Y.sub2 J).liftIndex K) (Y.liftIndex K ⊞ Y.sub2 J) :=
+theorem sum_lift_sub_le_lift_sum_sub (hG : 0 < G) : Le F h s G 1 (Y ⊞ (Y.sub2 J).liftIndex K) (Y.liftIndex K ⊞ Y.sub2 J) :=
   (le_merged Y J hG).trans_restricts (merged_restricts Y J) zero_le_one hG
 
 end AuxiliaryTheory.PlanarValuation.BlockCalculus.Condition

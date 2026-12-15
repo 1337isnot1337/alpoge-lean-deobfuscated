@@ -20,7 +20,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 def shiftedJetFiltration (z : M.F) (q : ℕ) : Filtration2 (M.Sub (Fin q)) := coordinateFiltration fun i : Fin q => z.translate2 (i : ℕ)
-def jetStepSpace (z : M.F) (R : ℕ) : M.Sub (Fin (2 * R)) := sigmaTensor fun i : Fin (2 * R) => z.step (R - i)
+def jetStepSpace (z : M.F) (R : ℕ) : M.Sub (Fin (2 * R)) := productSub fun i : Fin (2 * R) => z.step (R - i)
 
 namespace SaturatedFamily
 variable (𝔟 : SaturatedFamily M)
@@ -29,7 +29,7 @@ def truncatedLocalPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R : ℕ) : �
 def localPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) : ℝ := limUnder atTop fun q : ℕ =>
   (pairing2 (shiftedJetFiltration z q) (Filtration2.indicator2 (𝔟.jets g q)) - pairing2 (shiftedJetFiltration (0 : M.F) q) (Filtration2.indicator2 (𝔟.jets g q))) / q
 def leadingCoefficientSpace (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R j : ℕ) : M.Sub Unit :=
-  (𝔟.jets g (2 * R + 1) ⊓ sigmaTensor fun i : Fin (2 * R + 1) =>
+  (𝔟.jets g (2 * R + 1) ⊓ productSub fun i : Fin (2 * R + 1) =>
     z.step (R - i + if (i : ℕ) < j then 1 else 0)).map (coord2 K _ j) ⊔ z.step (R - j + 1)
 end SaturatedFamily
 

@@ -102,7 +102,7 @@ theorem finite_range_discretize_truncate (x : Filtration2 L) {δ : ℝ} (hδ : 0
 
 theorem exists_finite_step_approx (x : Filtration2 L) {ε : ℝ} (hε : 0 < ε) : ∃ y : Filtration2 L, (range y.step).Finite ∧
     (∀ a, y.step a = ⊤ ∨ y.step a = ⊥ ∨ ∃ b, y.step a = x.step b) ∧ filtrationDist x y < ε := by
-  obtain ⟨n, hn⟩ := ((tendsto_clippedFloor_sq_error (memLp_two_weighted_sum x)).eventually_lt_const (pow_pos hε 2)).exists
+  obtain ⟨n, hn⟩ := ((tendsto_clippedFloor_sq_error (memLp_two_id2 x)).eventually_lt_const (pow_pos hε 2)).exists
   rw [← NNReal.coe_natCast n, ← dist_sq_discretize_truncate x n (by positivity)] at hn
   refine ⟨_, finite_range_discretize_truncate x _ n, fun a => ?_, lt_of_pow_lt_pow_left₀ 2 hε.le hn⟩
   rw [step_truncate]

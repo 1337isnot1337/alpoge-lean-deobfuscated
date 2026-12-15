@@ -30,7 +30,7 @@ theorem admissible_append_identity [DecidableEq ρ] {s : Scheme2 N ρ κ} (hz : 
   ⟨by rintro (i | j); exacts [hx i, hz], fun j => ⟨.inr j, fun j' => by simp [joinShiftedUnit, one_apply]⟩⟩
 theorem admissible_weighted_pair {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) : (eq_zero_of_zsmul_eq_zero x β x' β').IsStandard Q :=
   ⟨by rintro (_ | _); exacts [hx, hx'], fun _ => ⟨false, fun _ => rfl⟩⟩
-theorem diag_preserves_predicate [DecidableEq ρ] {x : ρ → PartitionPath N} (hx : ∀ j, Q (x j)) (β : ρ → ℝ) : (diagonal2 x β).IsStandard Q :=
+theorem isStandard_diagonal [DecidableEq ρ] {x : ρ → PartitionPath N} (hx : ∀ j, Q (x j)) (β : ρ → ℝ) : (diagonal2 x β).IsStandard Q :=
   ⟨hx, fun j => ⟨j, fun j' => by simp [diagonal2, one_apply]⟩⟩
 theorem IsStandard.sum2 [DecidableEq ρ] [DecidableEq ρ'] {s : Scheme2 N ρ κ} {s' : Scheme2 N ρ' κ'} (h : s.IsStandard Q)
     (h' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
@@ -91,7 +91,7 @@ theorem weighted_pair_comm {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β 
 theorem weighted_pair_self {x : PartitionPath N} (hx : Q x) (β : ℝ) : f (Scheme2.eq_zero_of_zsmul_eq_zero x β x β) = β := by
   have e := h.diag (fun _ : Unit => x) (fun _ => β) fun _ => hx
   rw [Fintype.sum_unique] at e
-  have hd := Scheme2.diag_preserves_predicate (fun _ : Unit => hx) fun _ => β
+  have hd := Scheme2.isStandard_diagonal (fun _ : Unit => hx) fun _ => β
   have ht := Scheme2.admissible_weighted_pair hx hx β β
   refine le_antisymm ?_ ?_
   · exact (h.height_le_of_column_map hd ht (.refl _) (fun _ => ()) (fun _ _ => rfl) (by rintro (_ | _) <;> rfl)
@@ -106,7 +106,7 @@ theorem height_update_le {s : Scheme2 N ρ κ} (hs : s.IsStandard Q) [DecidableE
   have hax : ∀ k, Q (a.x k) := by rintro (k | k); exacts [hs.1 k, hx']
   have ha : a.IsStandard Q := ⟨hax, fun j => (hs.2 j).elim fun k hk => ⟨.inl k, hk⟩⟩
   let d : Scheme2 N Unit Unit := Scheme2.diagonal2 (fun _ => s.x i) fun _ => s.β i
-  have hd : d.IsStandard Q := Scheme2.diag_preserves_predicate (fun _ => hs.1 i) _
+  have hd : d.IsStandard Q := Scheme2.isStandard_diagonal (fun _ => hs.1 i) _
   have ht := Scheme2.admissible_weighted_pair (hs.1 i) hx' (s.β i) β'
   have hb : (d.glue2 (fromCols 0 1) a).IsStandard Q :=
     hd.glue2 hax fun j => (hs.2 j).elim fun k hk => ⟨.inl k, hk, fun _ => rfl⟩

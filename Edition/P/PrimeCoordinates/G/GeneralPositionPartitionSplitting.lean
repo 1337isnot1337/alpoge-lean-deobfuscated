@@ -42,11 +42,11 @@ theorem linear_independent_of_cover (h : GeneralPosition2 I e) (h' : GeneralPosi
 theorem pair2 (h : GeneralPosition2 I e) (h' : GeneralPosition2 J w) (hd : Disjoint I J) : GeneralPosition2 (I ∪ J) (pair2 e w) :=
   ⟨nondegenerate_pair_iff.2 ⟨h.exists_uniform_multiplier_of_lifts, h'.exists_uniform_multiplier_of_lifts, h.linear_independent_of_cover h' hd⟩, by
     rw [SignedDigitExpansion.Is, ker_pair, h.is, h'.is]; exact (agreeOn_union I J).symm⟩
-theorem unimodular_mul_vec_bijective (h : GeneralPosition2 I e) {f : Γ → Δ} (hf : Function.Bijective f) : GeneralPosition2 I (f ∘ e) :=
+theorem comp_bijective2 (h : GeneralPosition2 I e) {f : Γ → Δ} (hf : Function.Bijective f) : GeneralPosition2 I (f ∘ e) :=
   ⟨nondegenerate_comp_bijective h.exists_uniform_multiplier_of_lifts hf, is_comp_injective h.is hf.1⟩
 theorem supported_on_of_depends_on (h : GeneralPosition2 I e) {y : W.M.F} (hy : Invariant2 e y) : SupportedOn I y := hy.supported_on_of_depends_on h.dependsOn
 theorem indexElement_eq_box_union (h' : GeneralPosition2 J w) (hd : Disjoint I J) : indexElement W I = partitionValue W w ⊞₂ indexElement W (I ∪ J) := by
-  have := (expansion_union_split 1 hd).booleanVertices (W := W) |>.2.2
+  have := (expansion_union_split 1 hd).top_and_neg_decomposition (W := W) |>.2.2
   rwa [← SignedDigitExpansion.copySupport, ← SignedDigitExpansion.copySupport, ← SignedDigitExpansion.copySupport, copySupport_neg, copySupport_neg, h'.is.top] at this
 end GeneralPosition2
 
@@ -77,18 +77,18 @@ variable {θ : ℝ≥0} {M P : (SampleDomain → Γ) → W.M.F} {I J J' : Finset
 omit [W.IsDense] in
 theorem exists_expansions_of_joint (he : GeneralPosition2 I e) (hw : GeneralPosition2 J w) (hd : Disjoint I J) :
     (∃ B : SignedDigitExpansion, B.Is e ∧ B.neg2 W = jointPartition W (I ∪ J) e w) ∧ ∃ B : SignedDigitExpansion, B.Is w ∧ B.neg2 W = jointPartition W (I ∪ J) e w := by
-  have g₁ := (he.pair2 hw hd).unimodular_mul_vec_bijective (f := fun x => (x.1, x.1 + x.2))
+  have g₁ := (he.pair2 hw hd).comp_bijective2 (f := fun x => (x.1, x.1 + x.2))
     (Finite.injective_iff_bijective.1 fun x y h => by
       obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 h
       exact Prod.ext h₁ (add_left_cancel (h₂.trans (congrArg (· + y.2) h₁.symm))))
-  have g₂ := (he.pair2 hw hd).unimodular_mul_vec_bijective (f := fun x => (x.2, x.1 + x.2))
+  have g₂ := (he.pair2 hw hd).comp_bijective2 (f := fun x => (x.2, x.1 + x.2))
     (Finite.injective_iff_bijective.1 fun x y h => by
       obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 h
       exact Prod.ext (add_right_cancel (h₂.trans (congrArg _ h₁.symm))) h₁)
   obtain ⟨B₁, B₂, s, b₁, b₂⟩ := SignedDigitExpansion.exists_splitting_of_ker_le_range (E := e) (E' := fun ω => e ω + w ω) g₁.is g₁.exists_uniform_multiplier_of_lifts
   obtain ⟨B₃, B₄, s', b₃, b₄⟩ := SignedDigitExpansion.exists_splitting_of_ker_le_range (E := w) (E' := fun ω => e ω + w ω) g₂.is g₂.exists_uniform_multiplier_of_lifts
-  exact ⟨⟨B₁, b₁, by rw [s.booleanVertices.2.2, b₂.top, copySupport_neg, jointPartition]⟩, B₃, b₃, by
-    rw [s'.booleanVertices.2.2, b₄.top, copySupport_neg, jointPartition]⟩
+  exact ⟨⟨B₁, b₁, by rw [s.top_and_neg_decomposition.2.2, b₂.top, copySupport_neg, jointPartition]⟩, B₃, b₃, by
+    rw [s'.top_and_neg_decomposition.2.2, b₄.top, copySupport_neg, jointPartition]⟩
 
 omit [W.IsDense] in
 theorem supported_on_joint (he : GeneralPosition2 I e) (hw : GeneralPosition2 J w) (hd : Disjoint I J) :
@@ -133,7 +133,7 @@ theorem ThetaSplitting.trace_zero_on_real_span (h : ThetaSplitting θ M P) (he :
   have hDisjointUnion2 : Disjoint (I ∪ J') J := Finset.disjoint_union_left.2 ⟨hd, hIndexJ.symm⟩
   constructor
   · let x : SampleDomain → Γ := fun ω => e ω + w ω + w' ω
-    have g : GeneralPosition2 (I ∪ J ∪ J') (pair2 w (pair2 w' x)) := ((he.pair2 hw hd).pair2 hw' d₃).unimodular_mul_vec_bijective
+    have g : GeneralPosition2 (I ∪ J ∪ J') (pair2 w (pair2 w' x)) := ((he.pair2 hw hd).pair2 hw' d₃).comp_bijective2
       (f := fun y => (y.1.2, y.2, y.1.1 + y.1.2 + y.2)) (Function.bijective_iff_has_inverse.2
         ⟨fun y => ((y.2.2 - y.2.1 - y.1, y.1), y.2.1), fun y => by simp, fun y => by simp⟩)
     obtain ⟨hLeftNondegenerate, hRightNondegenerate, hPairIndep⟩ := nondegenerate_pair_iff.1 g.exists_uniform_multiplier_of_lifts
@@ -154,11 +154,11 @@ theorem ThetaSplitting.trace_zero_on_real_span (h : ThetaSplitting θ M P) (he :
       · exact Prod.ext (add_right_cancel (h₁.trans (congrArg _ h₂.symm))) h₂
       · exact Prod.ext (congrArg₂ (· + ·) h₁ h₂) h₂
     have n₁ : B₁.neg2 W = jointPartition W (I ∪ J) e w := by
-      rw [s.booleanVertices.2.2, b₂.top, copySupport_neg, hDisjointUnionStep hw hw' hd d₃]
+      rw [s.top_and_neg_decomposition.2.2, b₂.top, copySupport_neg, hDisjointUnionStep hw hw' hd d₃]
       congr 1
       exact partitionElement_eq_of_refines (determined_comp _ Prod.swap) (determined_comp _ Prod.swap)
     have n₃ : B₃.neg2 W = jointPartition W (I ∪ J') e w' := by
-      rw [s'.booleanVertices.2.2, b₄.top, s.symm.booleanVertices.2.2, b₁.top,
+      rw [s'.top_and_neg_decomposition.2.2, b₄.top, s.symm.top_and_neg_decomposition.2.2, b₁.top,
         box_partition_pair_of_indep (hPairIndep.symm.mono (snd_factors_through_pair w' x) fun _ _ e => e) (refines_of_determined g.is fx) (refines_of_determined g.is hOuterPair),
         hDisjointUnionStep hw' hw hd' hDisjointUnion2, copySupport_neg, Finset.union_right_comm]
       simp only [x, add_right_comm]

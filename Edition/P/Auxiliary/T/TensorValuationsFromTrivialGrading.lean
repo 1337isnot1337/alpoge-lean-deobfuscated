@@ -39,19 +39,19 @@ theorem val_trivialGrading_tensor {Y : V → Type} [∀ v, Fintype (Y v)] {S : (
     (hT : T ≠ 0) (y : V → P) :
     ψ.val (StructuralData.trivialGrading B (tensor2 S T)) y = ψ.val (StructuralData.trivialGrading B S) y + ψ.val (StructuralData.trivialGrading B T) y := by
   rw [← ψ.mul y (trivialGrading_ne_zero_iff.2 hS) (trivialGrading_ne_zero_iff.2 hT)]
-  exact int_image_eq_map_of_smul ψ (Reaches.reindex_pullback (Equiv.prodPUnit _).symm default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
-    (Reaches.reindex_pullback (Equiv.prodPUnit _) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+    (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
 theorem val_trivialGrading_bigTensor {n : ℕ} {T : Fin n → (∀ v, X v) → ℚ} (h : ∀ i, T i ≠ 0) (y : V → P) :
     ψ.val (StructuralData.trivialGrading B (bigTensor (X := fun _ => X) T)) y = ∑ i, ψ.val (StructuralData.trivialGrading B (T i)) y := by
   rw [← val_gradedBigTensor ψ _ (fun i => trivialGrading_ne_zero_iff.2 (h i))]
-  exact int_image_eq_map_of_smul ψ (Reaches.reindex_pullback (Equiv.ofUnique ..) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
-    (Reaches.reindex_pullback (Equiv.ofUnique ..) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+    (LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
-def sumRow {n : ℕ} (σ : Fin n → Bool) : Fin (n + 1) :=
+def trueCount {n : ℕ} (σ : Fin n → Bool) : Fin (n + 1) :=
   ⟨Fintype.card {i // σ i = true}, Nat.lt_succ_of_le ((Fintype.card_subtype_le _).trans_eq (Fintype.card_fin n))⟩
 
-theorem exists_perm_of_eq_true_count {n : ℕ} {σ τ : Fin n → Bool} (h : sumRow σ = sumRow τ) :
+theorem exists_perm_of_eq_true_count {n : ℕ} {σ τ : Fin n → Bool} (h : trueCount σ = trueCount τ) :
     ∃ e : Fin n ≃ Fin n, ∀ i, σ (e i) = τ i := by
   have h1 : Fintype.card {i // τ i = true} = Fintype.card {i // σ i = true} := (congrArg Fin.val h).symm
   have h2 : Fintype.card {i // τ i = false} = Fintype.card {i // σ i = false} := by
@@ -70,9 +70,9 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
   let t : (Fin n → Bool) → (∀ v, Fin n → X v) → ℚ := fun σ => bigTensor (X := fun _ => X) fun i => cond (σ i) S T
   have hc : ∀ β : Bool, cond β S T ≠ 0 := fun β => by cases β <;> assumption
   have expand : StructuralData.trivialGrading B (bigTensor (X := fun _ => X) fun _ : Fin n => S + T) =
-      ∑ k : Fin (n + 1), StructuralData.trivialGrading B (∑ σ : {σ // sumRow σ = k}, t σ) := by
+      ∑ k : Fin (n + 1), StructuralData.trivialGrading B (∑ σ : {σ // trueCount σ = k}, t σ) := by
     funext z w x
-    simp only [Finset.sum_apply, StructuralData.trivialGrading, Fintype.sum_fiberwise sumRow fun σ => t σ x]
+    simp only [Finset.sum_apply, StructuralData.trivialGrading, Fintype.sum_fiberwise trueCount fun σ => t σ x]
     simp only [t, bigTensor]
     rw [← Fintype.piFinset_univ, ← prod_univ_sum (fun _ => univ) fun i β => cond β S T fun v => x v i]
     simp
@@ -82,21 +82,21 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
   rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at h1
   rw [← h1, one_mul]
   refine (val_sum_le_log_card ψ hG _ y (fun k hk => ?_) h0).trans_eq (by rw [Fintype.card_fin])
-  obtain ⟨σ₀⟩ : Nonempty {σ // sumRow σ = k} := by
+  obtain ⟨σ₀⟩ : Nonempty {σ // trueCount σ = k} := by
     by_contra hNonzero
     rw [not_nonempty_iff] at hNonzero
     exact hk (by rw [sum_of_isEmpty]; rfl)
-  have : Nonempty {σ // sumRow σ = k} := ⟨σ₀⟩
-  have r1 : ∀ σ : {σ // sumRow σ = k}, RatRestricts (t σ) (t σ₀) := fun σ => by
+  have : Nonempty {σ // trueCount σ = k} := ⟨σ₀⟩
+  have r1 : ∀ σ : {σ // trueCount σ = k}, RatRestricts (t σ) (t σ₀) := fun σ => by
     obtain ⟨e, he⟩ := exists_perm_of_eq_true_count (σ.2.trans σ₀.2.symm)
     refine RatRestricts.sub' (fun v a i => a (e i)) fun x => ?_
     simp only [t, bigTensor, ← he]
     exact (e.prod_comp fun i => cond (σ.1 i) S T fun v => x v i).symm
-  have r2 : RatRestricts (diagonalIndicator (A := {σ // sumRow σ = k}) (univ : Finset V)) (scale2 n (diagonalIndicator (A := Bool) univ)) :=
+  have r2 : RatRestricts (diagonalIndicator (A := {σ // trueCount σ = k}) (univ : Finset V)) (scale2 n (diagonalIndicator (A := Bool) univ)) :=
     (diagonal_le_of_card_le _ (Fintype.card_subtype_le _)).upper_companion.trans (tensorPow_diagonal univ n).2.upper_companion
-  refine (val_mono2 ψ (Reaches.trivialGrading_of_ratRestricts (RatRestricts.sum2 r1))).trans ?_
+  refine (val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts (RatRestricts.sum2 r1))).trans ?_
   rw [val_trivialGrading_tensor ψ (diagonal_ne_zero _) (bigTensor_ne_zero fun i => hc _), mul_add, add_comm]
-  refine add_le_add ?_ ((val_mono2 ψ (Reaches.trivialGrading_of_ratRestricts r2)).trans_eq ?_)
+  refine add_le_add ?_ ((val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts r2)).trans_eq ?_)
   · rw [val_trivialGrading_bigTensor ψ fun i => hc _]
     refine (sum_le_card_nsmul _ _ _ fun i _ => ?_).trans_eq (by rw [card_univ, Fintype.card_fin, nsmul_eq_mul])
     cases σ₀.1 i
@@ -106,7 +106,7 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
 theorem exists_tensorValuation_of_point (hG : 0 < G) : ∃ F : TensorValuation P, ψ.ExtendsTensorValuation F id id :=
   ⟨{ val := fun x => ψ.val (StructuralData.trivialGrading B x.T) x.y
      zero := fun y => ψ.zero y
-     mono := fun _ _ _ h _ => val_mono2 ψ (Reaches.trivialGrading_of_ratRestricts h)
+     mono := fun _ _ _ h _ => val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts h)
      mul := fun _ _ y hS hT => val_trivialGrading_tensor ψ hS hT y
      push := fun h _ y h0 => ψ.push h y (trivialGrading_ne_zero_iff.2 h0)
      add := fun _ _ y hS hT h => val_trivialGrading_add_le ψ hG y hS hT h

@@ -85,7 +85,7 @@ theorem prime_power_log_sum_le_height (C : MinimalFlatLiouvilleData) [Nonempty V
   obtain ⟨m, hm⟩ := exists_nat_ge ((|C₀| * Fintype.card V ^ 2 * SigmaTensorApproximation.logStateCount Wi2 Wo + ∑ ℓ ∈ S, b ℓ * Real.log ℓ) /
     ((1 - κ) * ∑ ℓ ∈ S, b ℓ * Real.log ℓ - (h + Real.log R)))
   rw [div_le_iff₀' hγ] at hm
-  obtain ⟨r, hr2, hAdjusted, hcov⟩ := SigmaTensorApproximation.exists_embedInterval_eq h0 y hR hc (isCompact_finite_value_constraints C L δ) (s := C.F.val (mkLabeled T y) - 2 * ε)
+  obtain ⟨r, hr2, hAdjusted, hcov⟩ := SigmaTensorApproximation.exists_finite_cover h0 y hR hc (isCompact_finite_value_constraints C L δ) (s := C.F.val (mkLabeled T y) - 2 * ε)
     (fun G hG => hProd G (by linarith [hiso G hG.1 hG.2])) (fun G hG => by linarith [hiso G hG.1 hG.2]) m
   obtain ⟨ν, hdvd, hν, hr, hNuEstimate⟩ := SigmaTensorApproximation.exists_log_le_linear (Flat.halfSupportIntegral (SigmaTensorApproximation.stackedPositions y m)) hε hAdjusted r
   obtain ⟨a, ha, hCoverAt⟩ := hcov ν hdvd

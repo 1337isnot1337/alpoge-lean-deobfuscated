@@ -62,7 +62,7 @@ theorem exists_polyTensor_degree_bound {e' : ℕ} (y : Fin e' → W) {q : K[X]} 
   rw [polyTensor_arithmeticAction (fun j : Fin e' => (X : K[X]) ^ (j : ℕ)) (multMatrix 1 e' e) (fun _ _ => by simp [multMatrix]) y, polyTensor_apply]
   intro j
   refine (lt_or_ge (j : ℕ) e).imp PolynomialAction.degree_X_pow_lt fun hj => (Module.forall_dual_apply_eq_zero_iff K _).1 fun φ => ?_
-  have hφ := coeff_mem_of_mem_real_span φ h
+  have hφ := co_mem φ h
   rw [map_smul, polyTensor_apply, co_sum_tmul, smul_eq_mul, mul_assoc, mul_comm _⁻¹, ← div_eq_mul_inv] at hφ
   set p := ∑ i : Fin e', φ (y i) • (X ^ (i : ℕ) : K[X]) with hp
   have hc : p.coeff j = φ (y j) := by simp [hp, finsetSum_coeff, coeff_X_pow, Fin.val_inj]
@@ -82,9 +82,9 @@ theorem InGradedFamily.poly_smul_add (h : a.IsShiftStable) {w w'} (hw : InGraded
   obtain ⟨e, y, hy, rfl⟩ := hw
   obtain ⟨e', y', hy', rfl⟩ := hw'
   have he : e + q.natDegree ≤ e + q.natDegree + (e' + q'.natDegree) := by omega
-  have heBound2 : e' + q'.natDegree ≤ e + q.natDegree + (e' + q'.natDegree) := by omega
-  exact ⟨_, _, add_mem (PolynomialAction.map_mul_polynomial_le h he ⟨y, hy, rfl⟩) (PolynomialAction.map_mul_polynomial_le h heBound2 ⟨y', hy', rfl⟩),
-    by rw [map_add, polyTensor_multMatrix he, polyTensor_multMatrix heBound2]⟩
+  have hRightDegreeLeSum : e' + q'.natDegree ≤ e + q.natDegree + (e' + q'.natDegree) := by omega
+  exact ⟨_, _, add_mem (PolynomialAction.map_mul_polynomial_le h he ⟨y, hy, rfl⟩) (PolynomialAction.map_mul_polynomial_le h hRightDegreeLeSum ⟨y', hy', rfl⟩),
+    by rw [map_add, polyTensor_multMatrix he, polyTensor_multMatrix hRightDegreeLeSum]⟩
 
 theorem InGradedFamily.of_xSubC_smul (h : a.IsSaturated2) {c : K} {w} (hw : w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W))
     (h' : InGradedFamily a (wittVariables c • w)) : InGradedFamily a w := by
@@ -135,7 +135,7 @@ def clear (h : a.IsShiftStable) : Submodule (RatFunc K) (RatFunc K ⊗[K] M.W) w
     simp only [smul_smul, map_mul, map_zero, zero_mul, zero_smul, add_zero, ← denom_mul_eq_num r]
     congr 1; ring
 
-theorem exists_copy_index_of_tensor_ne_zero [IsAlgClosed K] {w : RatFunc K ⊗[K] M.W}
+theorem exists_polynomial_of_regular_at_finite [IsAlgClosed K] {w : RatFunc K ⊗[K] M.W}
     (hw : ∀ c : K, w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) : ∃ e y, w = copyIndex K e y := by
   have hs : StructuralData.IsSaturated2 (M := M) fun _ => ⊤ := fun _ _ _ _ => SubmoduleModel.Sub.comap_top2 _
   have : w ∈ clear hs.mul := by
@@ -150,25 +150,25 @@ theorem exists_copy_index_of_tensor_ne_zero [IsAlgClosed K] {w : RatFunc K ⊗[K
   exact ⟨e, y, h⟩
 
 def toSubmodule2 (A : M.Sub Unit) : Submodule K M.W := A.1.comap (LinearMap.pi fun _ => LinearMap.id)
-theorem mem_unit_submodule_iff {A : M.Sub Unit} {x : M.W} : x ∈ toSubmodule2 A ↔ (fun _ => x) ∈ A.1 := Iff.rfl
+theorem mem_to_submodule_iff_const_mem {A : M.Sub Unit} {x : M.W} : x ∈ toSubmodule2 A ↔ (fun _ => x) ∈ A.1 := Iff.rfl
 theorem toSubmodule_mono {A B : M.Sub Unit} (h : A ≤ B) : toSubmodule2 A ≤ toSubmodule2 B := Submodule.comap_mono h
-theorem le_of_toSubmodule_le {A B : M.Sub Unit} (h : ∀ x ∈ toSubmodule2 A, x ∈ toSubmodule2 B) : A ≤ B := fun x hx => h (x ()) hx
+theorem le_of_to_submodule_le {A B : M.Sub Unit} (h : ∀ x ∈ toSubmodule2 A, x ∈ toSubmodule2 B) : A ≤ B := fun x hx => h (x ()) hx
 
-theorem mem_fiber_iff [IsAlgClosed K] (𝔟 : SaturatedFamily M) {s : K} {w} (hw : w ∈ clear 𝔟.sat.mul) {x : M.W} (hx : SpecializesTo s w x) :
+theorem eval_mem_generic_fiber [IsAlgClosed K] (𝔟 : SaturatedFamily M) {s : K} {w} (hw : w ∈ clear 𝔟.sat.mul) {x : M.W} (hx : SpecializesTo s w x) :
     x ∈ toSubmodule2 (𝔟.eval2 (s, 1)) := by
   obtain ⟨q, hq, h⟩ := hw
   obtain ⟨q', e', hq'⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd q hq s
   rw [e', map_mul, mul_smul] at h
-  have hWitness := specializesTo_poly_smul q' hx
+  have hQAux := specializesTo_poly_smul q' hx
   obtain ⟨e, y, hy, he⟩ := h.of_scalar 𝔟.sat (pow_ne_zero _ (X_sub_C_ne_zero s)) fun c hc => by
     obtain rfl : c = s := by
       rw [eval_pow] at hc
       simpa [sub_eq_zero] using pow_eq_zero_iff'.1 hc |>.1
-    exact mem_regularTensor_of_specializesTo hWitness
+    exact mem_regularTensor_of_specializesTo hQAux
   have hy' : act2 M.W (evalRow (s, 1) e) y () ∈ toSubmodule2 (𝔟.eval2 (s, 1)) :=
     toSubmodule_mono (le_iSup (fun e => (𝔟.b e).map (evalRow (s, 1) e)) e) ⟨y, hy, rfl⟩
-  rw [he] at hWitness
-  rw [← hWitness.unique2 (specializesTo_polyTensor_evalRow s e y)] at hy'
+  rw [he] at hQAux
+  rw [← hQAux.unique2 (specializesTo_polyTensor_evalRow s e y)] at hy'
   exact (Submodule.smul_mem_iff _ fun h₀ => hq' (dvd_iff_isRoot.2 h₀)).1 hy'
 
 end AuxiliaryTheory.PrimeCoordinates.RationalSections

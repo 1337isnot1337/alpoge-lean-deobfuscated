@@ -76,7 +76,7 @@ theorem edgeDiagonal_eq_bigTensor {E : Type} [Fintype E] [DecidableEq E] (en : E
   funext z
   simp only [edgeDiagonal, bigTensor, diagonalIndicator_pair, Fintype.prod_boole]
 
-theorem nonpos_of_nat_mul_bddAbove {a c : ℝ} (h : ∀ n : ℕ, n * a ≤ c) : a ≤ 0 := by
+theorem nonpos_of_forall_nat_mul_le {a c : ℝ} (h : ∀ n : ℕ, n * a ≤ c) : a ≤ 0 := by
   by_contra ha
   obtain ⟨n, hn⟩ := exists_nat_gt (c / a)
   exact absurd (h n) (not_le.2 ((div_lt_iff₀ (not_le.1 ha)).1 hn))

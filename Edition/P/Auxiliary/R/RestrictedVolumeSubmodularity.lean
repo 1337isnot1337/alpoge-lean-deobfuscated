@@ -115,7 +115,7 @@ theorem localDefect_submodular [DecidableEq ι] [DecidableEq κ] (ℓ : Nat.Prim
     A.localMapDefect ℓ s X + A.localMapDefect ℓ s X' + A.localMapDefect ℓ (fromCols (1 : Matrix κ κ ℤ) 1) (blockSum2 (commutant_bound_of_pow_sub s X) (commutant_bound_of_pow_sub s X')) ≤
       A.localMapDefect ℓ s (X ⊔ X') + A.localMapDefect ℓ s (X ⊓ X') + A.localMapDefect ℓ (fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 X X') := by
   set T := (A.pl ℓ).T.toMeasuredSystem
-  have val_sup_add_val_inf2 := T.rel_add_rel_eq_rel_sup_add_rel_inf (A.lift_map_eq_saturation ℓ s X) (A.lift_map_eq_saturation ℓ s X')
+  have val_sup_add_val_inf2 := T.rel_add_rel_eq_rel_sup_add_rel_inf (A.map_frobenius_lift2 ℓ s X) (A.map_frobenius_lift2 ℓ s X')
   have meet : T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub s X) ⊓ A.transferMap ℓ (commutant_bound_of_pow_sub s X')) ((A.transferMap ℓ X).map s ⊓ (A.transferMap ℓ X').map s) ≤
       A.localMapDefect ℓ s (X ⊓ X') := by
     rw [← lift_inf2, ← h, localMapDefect, lift_inf2 ℓ X X']
@@ -123,7 +123,7 @@ theorem localDefect_submodular [DecidableEq ι] [DecidableEq κ] (ℓ : Nat.Prim
   have join : T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub s X ⊔ commutant_bound_of_pow_sub s X')) (A.transferMap ℓ (commutant_bound_of_pow_sub s X) ⊔ A.transferMap ℓ (commutant_bound_of_pow_sub s X')) +
       T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub s X) ⊔ A.transferMap ℓ (commutant_bound_of_pow_sub s X')) ((A.transferMap ℓ X).map s ⊔ (A.transferMap ℓ X').map s) ≤
       A.localMapDefect ℓ s (X ⊔ X') + T.rel (A.transferMap ℓ (X ⊔ X')) (A.transferMap ℓ X ⊔ A.transferMap ℓ X') := by
-    rw [← T.rel_add (sup_le_sup (A.lift_map_eq_saturation ℓ s X) (A.lift_map_eq_saturation ℓ s X'))
+    rw [← T.rel_add (sup_le_sup (A.map_frobenius_lift2 ℓ s X) (A.map_frobenius_lift2 ℓ s X'))
       (sup_le ((A.transferMap ℓ).mono le_sup_left) ((A.transferMap ℓ).mono le_sup_right)), ← SubmoduleModel.Sub.map_sup2, ← SubmoduleModel.Sub.map_sup2]
     exact (T.rel_triangle _ ((A.transferMap ℓ (X ⊔ X')).map s) _).trans (add_le_add_right (T.rel_map_le _ _ _) _)
   rw [localTau_add_eq_rel_lift_sup, localTau_add_eq_rel_lift_sup, show A.localMapDefect ℓ s X + A.localMapDefect ℓ s X' = _ from val_sup_add_val_inf2, add_right_comm,

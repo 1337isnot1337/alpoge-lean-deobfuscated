@@ -30,7 +30,7 @@ theorem shift_span_mono (v : Matrix ρ κ R) {U V : κ → M.Sub Unit} (h : ∀ 
 theorem mapVector_le_pow (v : ρ → R) (U : M.Sub Unit) : U.mapVector v ≤ U.pow ρ :=
   (Sub.map_mono2 _ (pow_unit U).ge).trans (map_pow_le _ U)
 
-theorem columnSpan_le_pow (v : Matrix ρ κ R) {U : κ → M.Sub Unit} {V : M.Sub Unit} (h : ∀ i, U i ≤ V) :
+theorem matrix_span_le_pow (v : Matrix ρ κ R) {U : κ → M.Sub Unit} {V : M.Sub Unit} (h : ∀ i, U i ≤ V) :
     span_bounded_elements_eq_top v U ≤ V.pow ρ := Finset.sup_le fun i _ => (vectorImage_mono _ (h i)).trans (mapVector_le_pow _ V)
 
 theorem columnSpan_fromCols_one [DecidableEq ρ] (v : Matrix ρ κ R) {U : κ ⊕ ρ → M.Sub Unit} {V : M.Sub Unit}
@@ -95,7 +95,7 @@ theorem growth_columnSpan_sub_le_sum_sub (v : Matrix ρ κ ℤ) {U V : κ → T.
     (h : ∀ i, V i ≤ U i) :
     T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v U)) - T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v V)) ≤ ∑ i, (T.growthRate (U i) - T.growthRate (V i)) := by
   have o : ∀ {U : κ → T.Sub Unit}, (∀ i, T.isIntegralSaturated (U i)) → span_bounded_elements_eq_top v U ≤ T.o.pow ρ :=
-    fun hU => columnSpan_le_pow v fun i => (hU i).2.1.trans (pow_unit _).le
+    fun hU => matrix_span_le_pow v fun i => (hU i).2.1.trans (pow_unit _).le
   have lim : ∀ {U : κ → T.Sub Unit}, (∀ i, T.isIntegralSaturated (U i)) →
       Tendsto (fun φ => T.shiftOverlap (span_bounded_elements_eq_top v U) φ / φ) atTop (𝓝 (T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v U)))) :=
     fun hU => (Closed2.saturation_and_growth_limit (Closed2.matrixSpan_mem_closed v fun i => (hU i).1) (o hU)).2.2
@@ -111,10 +111,10 @@ theorem growth_columnSpan_sub_le_sum_sub (v : Matrix ρ κ ℤ) {U V : κ → T.
       simp only [Closed2.joinShiftedUnit, Closed2.shift_pow φ hC, pow_unit]
       exact (SubmoduleModel.Sub.map_sup2 _ _ _).trans_le (sup_le_sup (mapVector_le_columnSpan v V i) (mapVector_le_pow _ _))
     · simpa only [inf_eq_right.2 (h i)] using (hU i).rel_le_mul_growth_rate_sub_inf (hV i) hφ.le
-  have degree_blockSum_ge := T.rel_triangle (span_bounded_elements_eq_top v U) (T.joinShiftedUnit φ (span_bounded_elements_eq_top v V)) (T.scale2 φ (T.o.pow ρ))
-  rw [Closed2.joinShiftedUnit, T.rel_sup_left] at degree_blockSum_ge
+  have hSpanBound := T.rel_triangle (span_bounded_elements_eq_top v U) (T.joinShiftedUnit φ (span_bounded_elements_eq_top v V)) (T.scale2 φ (T.o.pow ρ))
+  rw [Closed2.joinShiftedUnit, T.rel_sup_left] at hSpanBound
   have real := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, rel_shifted_base_ne_top (o hV) φ⟩)
-    (degree_blockSum_ge.trans (add_le_add joinShiftedUnit le_rfl))
+    (hSpanBound.trans (add_le_add joinShiftedUnit le_rfl))
   rw [ENNReal.toReal_add ENNReal.ofReal_ne_top (rel_shifted_base_ne_top (o hV) φ),
     ENNReal.toReal_ofReal (Finset.sum_nonneg fun i _ => nonneg i), ← Finset.mul_sum] at real
   rw [← sub_div, div_le_iff₀' hφ, sub_le_iff_le_add]

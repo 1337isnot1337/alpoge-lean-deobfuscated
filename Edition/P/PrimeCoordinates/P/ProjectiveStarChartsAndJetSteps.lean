@@ -63,17 +63,17 @@ theorem shear_block_form (a : K) : IsPermutedBlock (shearMatrix a) 1 (Equiv.swap
 
 theorem inverse_polynomial_action_cancel {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) {n : ℕ} (y : WittMultiIndex n → M.W) :
     act2 M.W (homogeneousSubstitutionMatrix g⁻¹ n) (act2 M.W (homogeneousSubstitutionMatrix g n) y) = y := by
-  rw [arithmeticAction_comp_apply, ← symPow_mul_rev, Matrix.mul_nonsing_inv g hg.isUnit, symPow_one, arithmeticAction_one_apply]
+  rw [arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.mul_nonsing_inv g hg.isUnit, homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
 
 variable (P : planeCurveHeightBound p M) {n : ℕ}
 
 theorem mem_E_iff {x : WittMultiIndex n → M.W} : x ∈ (P.E n).1 ↔ (∀ m : WittMultiIndex n, (fun _ => x m) ∈ (P.c.z.step (P.c.R - m.1 0)).1) ∧
     ∀ j a, x ∈ (transformedStepSubmodule (lineChartMatrix2 p j a) (P.z j a) P.c.R n).1 := by
-  rw [planeCurveHeightBound.E, mem_inf2, transformedStepSubmodule, symPow_one, SubmoduleModel.Sub.map_one2, mem_sigmaTensor_iff]
+  rw [planeCurveHeightBound.E, mem_inf2, transformedStepSubmodule, homogeneous_substitution_matrix_one, SubmoduleModel.Sub.map_one2, mem_sigmaTensor_iff]
   simp only [PolynomialTruncation.mem_iInf_iff]
 
 def chain_of_normal (n i : ℕ) : M.Sub (WittMultiIndex n) :=
-  P.E n ⊓ sigmaTensor fun m : WittMultiIndex n => P.c.z.step (P.c.R - m.1 0 + if m.1 0 < i then 1 else 0)
+  P.E n ⊓ productSub fun m : WittMultiIndex n => P.c.z.step (P.c.R - m.1 0 + if m.1 0 < i then 1 else 0)
 
 theorem planeChart_action_mem_constraint {i : ℕ} {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W}
     (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n i).1) (m : WittMultiIndex n) :
@@ -82,7 +82,7 @@ theorem planeChart_action_mem_constraint {i : ℕ} {j : OnePoint (ZMod p)} {y : 
   have hd : n - m.1 1 ≤ n := Nat.sub_le ..
   obtain ⟨r, hr⟩ := exists_slice_of_third_eq (Equiv.swap 1 2) hd (m := m) (by simp; omega)
   have : y ∘ slice (Equiv.swap 1 2) hd ∈
-      (sigmaTensor fun _ => P.c.z.step (P.c.R - m.1 1 + if m.1 1 < i then 1 else 0)).1 := by
+      (productSub fun _ => P.c.z.step (P.c.R - m.1 1 + if m.1 1 < i then 1 else 0)).1 := by
     refine mem_const_sigmaTensor_of_action_mem (det_symPowMatrix_ne_zero (directionMatrix_det_ne_zero j) _) ?_
     rw [← (planeChart_zero_block_form j).symPow_action_slice hd]
     refine (mem_sigmaTensor_iff _ _).2 fun r => ?_
@@ -110,7 +110,7 @@ theorem infty_chart_action_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex 
     simpa [e] using planeChart_action_mem_constraint P hy' (slice (Equiv.swap 0 1) hd r)
   | coe a =>
     obtain ⟨y', hy', e⟩ := ((mem_E_iff P).1 hy).2 j a
-    rw [planeChart_eq_shear_mul, symPow_mul_rev, arithmeticAction_mul_apply] at e
+    rw [planeChart_eq_shear_mul, homogeneous_substitution_matrix_mul, arithmeticAction_mul_apply] at e
     obtain rfl : act2 M.W (homogeneousSubstitutionMatrix (shearMatrix (algebraMap _ K a)) n) y' = y := by
       rw [← inverse_polynomial_action_cancel (planeChart_det_ne_zero j 0) y, ← e, inverse_polynomial_action_cancel (planeChart_det_ne_zero j 0)]
     rw [(shear_block_form _).symPow_action_slice hd, arithmeticAction_comp_apply, ← symPowMatrix_mul]

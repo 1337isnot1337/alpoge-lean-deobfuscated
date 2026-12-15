@@ -12,16 +12,16 @@ noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
-private theorem retarget_coord_injective {d n : ℕ} (l : Fin d) : Function.Injective (retargetCoord (n := n) l) := by
+private theorem embed_witt_coord_injective {d n : ℕ} (l : Fin d) : Function.Injective (embedWittCoord (n := n) l) := by
   rintro ⟨⟨i, j⟩, hj⟩ ⟨⟨i', j'⟩, hj'⟩ h
-  have hJ3 : j = j' := congrArg (fun v : CoordIndex (constantDepth d n) => v.1.2) h
-  subst hJ3
+  have hjEq : j = j' := congrArg (fun v : CoordIndex (constantDepth d n) => v.1.2) h
+  subst hjEq
   have hii : i = i' := Subsingleton.elim _ _
   subst hii
   rfl
 
 private theorem slot_degree_retarget {d n : ℕ} (p : ℕ) (l l' : Fin d) (J : WittMultiIndex (constantDepth 1 n)) :
-    slotDegree p (mapDomain (retargetCoord l) J) l' = if l' = l then slotDegree p J 0 else 0 := by
+    slotDegree p (mapDomain (embedWittCoord l) J) l' = if l' = l then slotDegree p J 0 else 0 := by
   induction J using Finsupp.induction_linear with
   | zero => simp [slotDegree]
   | add J J' hIndexJ hJ' =>
@@ -33,8 +33,8 @@ private theorem slot_degree_retarget {d n : ℕ} (p : ℕ) (l l' : Fin d) (J : W
     rw [mapDomain_single, slotDegree, slotDegree, Finsupp.weight_single, Finsupp.weight_single]
     have hWitness : v.1.1 = 0 := Subsingleton.elim _ _
     by_cases h : l' = l
-    · simp [retargetCoord, h, hWitness]
-    · simp [retargetCoord, h, Ne.symm h]
+    · simp [embedWittCoord, h, hWitness]
+    · simp [embedWittCoord, h, Ne.symm h]
 
 private theorem slot_degree_zero_of_off_slot {d n : ℕ} (p : ℕ) (l : Fin d) (b : WittMultiIndex (constantDepth d n))
     (hb : ∀ v ∈ b.support, v.1.1 ≠ l) : slotDegree p b l = 0 := by
@@ -47,9 +47,9 @@ private theorem index_weight_eq_sum_slot_degrees {d n : ℕ} (p : ℕ) [Fact p.P
   simp
 
 theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
-  intro hScaledBound g₁ d n M p _ hB K _ _ _ θ Q hθ hQ hInitialBound
+  intro hCoeffExists g₁ d n M p _ hB K _ _ _ θ Q hθ hQ hWeight
   by_contra hQNonneg
-  have hdeg : ∀ (z : Fin d → ℤ) a, a ∈ (translateWitt _ K (integerWittPoint p K z) Q).support → indexWeight p 1 a ≤ M * θ := by
+  have hSupportWeightLe : ∀ (z : Fin d → ℤ) a, a ∈ (translateWitt _ K (integerWittPoint p K z) Q).support → indexWeight p 1 a ≤ M * θ := by
     intro z a ha
     obtain ⟨q, hq, hle, -⟩ := slot_degree_of_mem_translate_support ha
     refine le_trans ?_ (mem_weightAtMost_iff.1 hQ q hq)
@@ -69,50 +69,50 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
       obtain ⟨a, ha⟩ := (MvPolynomial.ne_zero_iff).1 hQNonneg
       exact ⟨a, MvPolynomial.mem_support_iff.2 ha, by simp⟩
     | insert l S hl ih =>
-      obtain ⟨z, hNotMem, hZero, a, ha, haS⟩ := ih
+      obtain ⟨z, hNotMem, hzOff, a, ha, haS⟩ := ih
       have hd : (0 : ℝ) < d := by exact_mod_cast l.pos
       set P := translateWitt _ K (integerWittPoint p K z) Q with hP
       set b : WittMultiIndex (constantDepth d n) := a.filter (fun v => v.1.1 ≠ l) with hb
-      set I : WittMultiIndex (constantDepth 1 n) := a.comapDomain (retargetCoord l) (retarget_coord_injective l).injOn with hI
+      set I : WittMultiIndex (constantDepth 1 n) := a.comapDomain (embedWittCoord l) (embed_witt_coord_injective l).injOn with hI
       have hbl : ∀ v ∈ b.support, v.1.1 ≠ l := fun v hWitness => by
         rw [hb, Finsupp.support_filter] at hWitness
         exact (Finset.mem_filter.1 hWitness).2
-      have hab : a = b + mapDomain (retargetCoord l) I := by
+      have hab : a = b + mapDomain (embedWittCoord l) I := by
         ext v
         by_cases hWitness : v.1.1 = l
-        · obtain ⟨w, rfl⟩ : v ∈ Set.range (retargetCoord l) :=
+        · obtain ⟨w, rfl⟩ : v ∈ Set.range (embedWittCoord l) :=
             ⟨⟨(0, v.1.2), v.2⟩, Subtype.ext (Prod.ext hWitness.symm rfl)⟩
           rw [Finsupp.add_apply, hb, Finsupp.filter_apply_neg (fun v : CoordIndex (constantDepth d n) => v.1.1 ≠ l) a (not_not.2 hWitness),
-            zero_add, mapDomain_apply_of_injective (retarget_coord_injective l), hI, comapDomain_apply]
+            zero_add, mapDomain_apply_of_injective (embed_witt_coord_injective l), hI, comapDomain_apply]
         · rw [Finsupp.add_apply, hb, Finsupp.filter_apply_pos (fun v : CoordIndex (constantDepth d n) => v.1.1 ≠ l) a hWitness,
             mapDomain_of_notMem_range _ _ ?_, add_zero]
           rintro ⟨w, hw⟩
           exact hWitness (congrArg (fun v : CoordIndex (constantDepth d n) => v.1.1) hw).symm
-      obtain ⟨c, hc, hStepError⟩ := hScaledBound p K d n l b hbl
-      have hJLog : ∀ J : WittMultiIndex (constantDepth 1 n), slotDegree p (mapDomain (retargetCoord l) J) l = slotDegree p J 0 := fun J => by
+      obtain ⟨c, hc, hcSpec⟩ := hCoeffExists p K d n l b hbl
+      have hRetargetDegree : ∀ J : WittMultiIndex (constantDepth 1 n), slotDegree p (mapDomain (embedWittCoord l) J) l = slotDegree p J 0 := fun J => by
         rw [slot_degree_retarget]
         simp
-      have hOrderOne : ∀ (J : WittMultiIndex (constantDepth 1 n)) (l' : Fin d), l' ≠ l → slotDegree p (mapDomain (retargetCoord l) J) l' = 0 :=
+      have hOtherDegreeZero : ∀ (J : WittMultiIndex (constantDepth 1 n)) (l' : Fin d), l' ≠ l → slotDegree p (mapDomain (embedWittCoord l) J) l' = 0 :=
         fun J l' h => by
           rw [slot_degree_retarget]
           simp [h]
-      have hGenCond : c P ≠ 0 := by
+      have hcPNeZero : c P ≠ 0 := by
         intro h
         refine (MvPolynomial.mem_support_iff.1 ha) ?_
         rw [hab, ← hc, h]
         simp
       have hcle : c P ∈ weightAtMost p _ K 1 (((d * M : ℕ) : ℝ) * (θ / d)) := by
         refine mem_weightAtMost_iff.2 fun J hIndexJ => ?_
-        have hJ' : b + mapDomain (retargetCoord l) J ∈ P.support := by
+        have hJ' : b + mapDomain (embedWittCoord l) J ∈ P.support := by
           rw [MvPolynomial.mem_support_iff, ← hc]
           exact MvPolynomial.mem_support_iff.1 hIndexJ
-        have h1 := hdeg z _ hJ'
+        have h1 := hSupportWeightLe z _ hJ'
         rw [index_weight_eq_sum_slot_degrees] at h1
         rw [index_weight_eq_sum_slot_degrees, Fin.sum_univ_one]
         have h2 := Finset.single_le_sum
-          (f := fun l' => (slotDegree p (b + mapDomain (retargetCoord l) J) l' : ℝ) * p / (p : ℝ) ^ n)
+          (f := fun l' => (slotDegree p (b + mapDomain (embedWittCoord l) J) l' : ℝ) * p / (p : ℝ) ^ n)
           (fun l' _ => by positivity) (Finset.mem_univ l)
-        rw [hSlotDegreeAdd, slot_degree_zero_of_off_slot p l b hbl, hJLog, zero_add] at h2
+        rw [hSlotDegreeAdd, slot_degree_zero_of_off_slot p l b hbl, hRetargetDegree, zero_add] at h2
         have e : ((d * M : ℕ) : ℝ) * (θ / d) = M * θ := by
           push_cast
           field_simp
@@ -125,20 +125,20 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
           c P ∉ translatedWeightAbove _ K (integerWittPoint p K ω) 1 (θ / d) := by
         by_contra h
         push Not at h
-        exact hGenCond (g₁ n (d * M) p (hB₁ ▸ hB) K (θ / d) (c P) (div_pos hθ hd) hcle h)
-      have hOmega2 : ω = fun _ => ω 0 := funext fun i => by rw [Subsingleton.elim i 0]
-      rw [hOmega2, translatedWeightAbove, Submodule.mem_comap, AlgHom.toLinearMap_apply, mem_weight_gt_iff, ← hStepError] at hnot
+        exact hcPNeZero (g₁ n (d * M) p (hB₁ ▸ hB) K (θ / d) (c P) (div_pos hθ hd) hcle h)
+      have hOmegaConst : ω = fun _ => ω 0 := funext fun i => by rw [Subsingleton.elim i 0]
+      rw [hOmegaConst, translatedWeightAbove, Submodule.mem_comap, AlgHom.toLinearMap_apply, mem_weight_gt_iff, ← hcSpec] at hnot
       push Not at hnot
-      obtain ⟨J, hIndexJ, hJSpec⟩ := hnot
-      refine ⟨z + Pi.single l (ω 0), fun i => ?_, fun i hi => ?_, b + mapDomain (retargetCoord l) J, ?_,
+      obtain ⟨J, hIndexJ, hJSupport⟩ := hnot
+      refine ⟨z + Pi.single l (ω 0), fun i => ?_, fun i hi => ?_, b + mapDomain (embedWittCoord l) J, ?_,
         fun l' hl' => ?_⟩
       · by_cases hIL : i = l
-        · rw [hIL, Pi.add_apply, Pi.single_eq_same, hZero l hl, zero_add, ← hB₁]
+        · rw [hIL, Pi.add_apply, Pi.single_eq_same, hzOff l hl, zero_add, ← hB₁]
           exact hω 0
         · rw [Pi.add_apply, Pi.single_eq_of_ne hIL, add_zero]
           exact hNotMem i
       · rw [Finset.mem_insert, not_or] at hi
-        rw [Pi.add_apply, Pi.single_eq_of_ne hi.1, add_zero, hZero i hi.2]
+        rw [Pi.add_apply, Pi.single_eq_of_ne hi.1, add_zero, hzOff i hi.2]
       · have e : integerWittPoint p K (z + Pi.single l (ω 0)) = integerWittPoint p K (Pi.single l (ω 0)) + integerWittPoint p K z := by
           funext i
           simp [integerWittPoint, add_comm]
@@ -146,16 +146,16 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
         exact MvPolynomial.mem_support_iff.1 hIndexJ
       · rw [hSlotDegreeAdd]
         rcases Finset.mem_insert.1 hl' with h | h
-        · rw [h, slot_degree_zero_of_off_slot p l b hbl, zero_add, hJLog]
-          rw [index_weight_eq_sum_slot_degrees, Fin.sum_univ_one] at hJSpec
-          exact hJSpec
-        · have hNonzero : l' ≠ l := fun e => hl (e ▸ h)
+        · rw [h, slot_degree_zero_of_off_slot p l b hbl, zero_add, hRetargetDegree]
+          rw [index_weight_eq_sum_slot_degrees, Fin.sum_univ_one] at hJSupport
+          exact hJSupport
+        · have hSlotNe : l' ≠ l := fun e => hl (e ▸ h)
           have e := congrArg (fun x => slotDegree p x l') hab
-          simp only [hSlotDegreeAdd, hOrderOne _ l' hNonzero, add_zero] at e
-          rw [hOrderOne _ l' hNonzero, add_zero, ← e]
+          simp only [hSlotDegreeAdd, hOtherDegreeZero _ l' hSlotNe, add_zero] at e
+          rw [hOtherDegreeZero _ l' hSlotNe, add_zero, ← e]
           exact haS l' h
   obtain ⟨z, hNotMem, -, a, ha, haS⟩ := key Finset.univ
-  have h2 : θ < indexWeight p 1 a := mem_weight_gt_iff.1 (hInitialBound z hNotMem) a ha
+  have h2 : θ < indexWeight p 1 a := mem_weight_gt_iff.1 (hWeight z hNotMem) a ha
   rw [index_weight_eq_sum_slot_degrees] at h2
   have h3 : ∑ l, (slotDegree p a l : ℝ) * p / (p : ℝ) ^ n ≤ ∑ _l : Fin d, θ / d :=
     Finset.sum_le_sum fun l _ => haS l (Finset.mem_univ l)

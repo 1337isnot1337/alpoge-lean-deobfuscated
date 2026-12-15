@@ -38,17 +38,17 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
   (V : a.StageRepresentatives)
 
 private theorem pair_bound_error_sum_le (h : K.NumericalBounds3) :
-    4 + 2 * (K.heightError 3 * K.J) + 2 * (K.heightError 10 * K.J) + K.heightError 10 * K.J +
-      K.J * (2 * K.heightError 60 + 1 + 2 * K.heightError 10) + 2 * K.heightError 4 * K.J ≤
-        K.heightError 2 * K.J := by
+    4 + 2 * (K.levelLambdaDivPow 3 * K.J) + 2 * (K.levelLambdaDivPow 10 * K.J) + K.levelLambdaDivPow 10 * K.J +
+      K.J * (2 * K.levelLambdaDivPow 60 + 1 + 2 * K.levelLambdaDivPow 10) + 2 * K.levelLambdaDivPow 4 * K.J ≤
+        K.levelLambdaDivPow 2 * K.J := by
   have hIndexJ := h.eventually_one_le_J
   have hScaleSixty := h.one_le_scaled_lambda (i := 60) le_rfl
   have h₁ := h.hundred_mul_scaled_lambda_le (i := 2) (j := 3) (by norm_num)
   have h₂ := h.hundred_mul_scaled_lambda_le (i := 3) (j := 4) (by norm_num)
   have h₃ := h.hundred_mul_scaled_lambda_le (i := 4) (j := 10) (by norm_num)
   have h₄ := h.hundred_mul_scaled_lambda_le (i := 10) (j := 60) (by norm_num)
-  have hsum : 2 * K.heightError 3 + 2 * K.heightError 4 + 5 * K.heightError 10 + 7 * K.heightError 60 ≤
-      K.heightError 2 := by
+  have hsum : 2 * K.levelLambdaDivPow 3 + 2 * K.levelLambdaDivPow 4 + 5 * K.levelLambdaDivPow 10 + 7 * K.levelLambdaDivPow 60 ≤
+      K.levelLambdaDivPow 2 := by
     linarith [h.scaled_lambda_pos 60]
   nlinarith [mul_le_mul_of_nonneg_right hsum (zero_le_one.trans hIndexJ),
     mul_nonneg (sub_nonneg.2 hScaleSixty) (zero_le_one.trans hIndexJ)]
@@ -63,7 +63,7 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
     LocalDegreeBounds.joinDefectAway A a.q (x.eval V.stageSubobject) (x'.eval V.stageSubobject) ≤
       γ * K.levelScale * K.J * ValuedLattice.rel (x.eval V.stageSubobject) (x'.eval V.stageSubobject) -
         a.adjustedDegree3 z (x.eval V.stageSubobject) - a.adjustedDegree3 0 (x'.eval V.stageSubobject) +
-        K.heightError 2 * K.J := by
+        K.levelLambdaDivPow 2 * K.J := by
   obtain ⟨p, hpValid, hPrime5, hSpec8⟩ := hCountSlice
   set S := x.eval V.stageSubobject
   set T := x'.eval V.stageSubobject
@@ -73,9 +73,9 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
   obtain ⟨y', hyy', hsub⟩ := V.exists_rep_approx_step_zero h hs c hc
   have hrep := (V.rep_spec 0 c fun β => ⟨zero_le, hc β⟩).2.1
   set y := V.rep 0 c
-  have hS : A.Generated S := (V.generated_eval_of_every_atom h hs x hx (le_of_add_le_left hw)).1
-  have hT : A.Generated T := (V.generated_eval_of_every_atom h hs x' hx' (le_of_add_le_right hw)).1
-  have hLow4 : ∀ U, LocalDegreeBounds.adjustedDegree3 d a.q a.Λ U + K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 - K.heightError
+  have hS : A.Generated S := (V.eval_stage_generated_and_bounds h hs x hx (le_of_add_le_left hw)).1
+  have hT : A.Generated T := (V.eval_stage_generated_and_bounds h hs x' hx' (le_of_add_le_right hw)).1
+  have hLow4 : ∀ U, LocalDegreeBounds.adjustedDegree3 d a.q a.Λ U + K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 - K.levelLambdaDivPow
       10 * K.J ≤
       LocalDegreeBounds.adjustedDegree3 d a.q p U := by
     intro U
@@ -88,15 +88,15 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
       (mul_nonneg (h.scaled_lambda_pos 10).le hIndexJ)
     linarith
   have hInd2 : ∀ U, U = S ⊔ T ∨ U = S ⊓ T →
-      LocalDegreeBounds.adjustedDegree3 d a.q p U ≤ K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 + K.heightError 3 * K.J := by
+      LocalDegreeBounds.adjustedDegree3 d a.q p U ≤ K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 + K.levelLambdaDivPow 3 * K.J := by
     rintro U (rfl | rfl)
     · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊔ x') hω hpValid hPrime5 ⟨hx, hx'⟩ hw
     · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊓ x') hω hpValid hPrime5 ⟨hx, hx'⟩ hw
-  have hgy : dist (a.move z • y) y ≤ 2 * K.heightError 60 + 1 := by
+  have hgy : dist (a.move z • y) y ≤ 2 * K.levelLambdaDivPow 60 + 1 := by
     have hMoved := (hrep.smul h (a.move z) a.hCoordFamily.1).change_frame h (a.move_agreeOff_digit_image z hz)
-    have hframe : K.representsWeights a.frame (G.wt dep 0 c) (a.move z • y) (K.heightError 60) 99 1 := by
+    have hframe : K.representsWeights a.frame (G.wt dep 0 c) (a.move z • y) (K.levelLambdaDivPow 60) 99 1 := by
       have := (ScaleParameters.approxFiltration_survives_iff (K := K) a.frame z 0 c 1 (a.move z • y)
-        (K.heightError 60) 99 1 fun β => Or.inl zero_le).1
+        (K.levelLambdaDivPow 60) 99 1 fun β => Or.inl zero_le).1
         (by rwa [one_smul])
       rwa [one_smul] at this
     have hFrameCond := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := a.frame) 1 a.hCoordFamily (fun α => (a.size α).2)
@@ -122,7 +122,7 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
   have hPolyZero : a.adjustedDegree3 z S = LocalDegreeBounds.adjustedDegree3 d a.q (a.move z • a.Λ) S := rfl
   have hComp2 := (V.levelBounds 0 c γ).2
   have hA : K.J * (V.level 0 c γ : ℝ) * ValuedLattice.rel S T ≤
-      γ * K.levelScale * K.J * ValuedLattice.rel S T + 2 * K.heightError 4 * K.J := by
+      γ * K.levelScale * K.J * ValuedLattice.rel S T + 2 * K.levelLambdaDivPow 4 * K.J := by
     have h₁ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hComp2 hIndexJ) hr0
     have h₂ := mul_le_of_le_one_right
       (mul_nonneg (mul_nonneg zero_le_two (h.scaled_lambda_pos 4).le) hIndexJ) hr1

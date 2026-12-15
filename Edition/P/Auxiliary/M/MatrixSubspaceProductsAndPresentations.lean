@@ -22,11 +22,11 @@ section Comparison3
 variable {M : SubmoduleModel.{0} ℚ} {ι ι' κ κ' μ μ' : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
   [Fintype μ] [Fintype μ']
 
-theorem column_le_span (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) (i : ι) : mapVector (fun m => q m i) (U i) ≤ sigmaMatrices q U :=
+theorem map_vector_le_column_span2 (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) (i : ι) : mapVector (fun m => q m i) (U i) ≤ span2 q U :=
   Finset.le_sup (f := fun i => mapVector (fun m => q m i) (U i)) (mem_univ i)
 
 theorem column_sum_le {q : Matrix μ ι ℚ} {U : ι → M.Sub Unit} {B : M.Sub μ}
-    (h : ∀ i, mapVector (fun m => q m i) (U i) ≤ B) : sigmaMatrices q U ≤ B := Finset.sup_le fun i _ => h i
+    (h : ∀ i, mapVector (fun m => q m i) (U i) ≤ B) : span2 q U ≤ B := Finset.sup_le fun i _ => h i
 
 theorem mem_vectorImage {v : μ → ℚ} {U : M.Sub Unit} {x} :
     x ∈ (mapVector v U).1 ↔ ∃ y, (fun _ => y) ∈ U.1 ∧ x = fun m => v m • y := by
@@ -37,10 +37,10 @@ theorem mem_vectorImage {v : μ → ℚ} {U : M.Sub Unit} {x} :
     exact ⟨_, hy, funext fun m => Fintype.sum_unique fun _ : Unit => v m • y⟩
 
 theorem mem_column_sum_iff {q : Matrix μ ι ℚ} {U : ι → M.Sub Unit} {x} :
-    x ∈ (sigmaMatrices q U).1 ↔ ∃ y : ι → M.W, (∀ i, (fun _ => y i) ∈ (U i).1) ∧ x = act2 M.W q y := by
+    x ∈ (span2 q U).1 ↔ ∃ y : ι → M.W, (∀ i, (fun _ => y i) ∈ (U i).1) ∧ x = act2 M.W q y := by
   classical
   constructor
-  · have h : sigmaMatrices q U ≤ (univ.inf fun i => (U i).comap2 (coordinateMatrix ℚ fun _ : Unit => i)).map q := by
+  · have h : span2 q U ≤ (univ.inf fun i => (U i).comap2 (coordinateMatrix ℚ fun _ : Unit => i)).map q := by
       refine column_sum_le fun i x hx => ?_
       obtain ⟨y, hy, rfl⟩ := mem_vectorImage.1 hx
       refine ⟨Pi.single i y, mem_finset_inf.2 fun j _ => ?_, ?_⟩
@@ -58,19 +58,19 @@ theorem mem_column_sum_iff {q : Matrix μ ι ℚ} {U : ι → M.Sub Unit} {x} :
   · rintro ⟨y, hy, rfl⟩
     have : act2 M.W q y = ∑ i, fun m => q m i • y i := by funext m; simp [arithmeticAction_apply]
     rw [this]
-    exact (sigmaMatrices q U).1.sum_mem fun i _ => column_le_span q U i (mem_vectorImage.2 ⟨_, hy i, rfl⟩)
+    exact (span2 q U).1.sum_mem fun i _ => map_vector_le_column_span2 q U i (mem_vectorImage.2 ⟨_, hy i, rfl⟩)
 
-theorem mem_replicate_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
+theorem mem_product_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
     x ∈ (importedIteratedJumpAckermannBound p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
   simp only [importedIteratedJumpAckermannBound, mem_finset_inf, mem_univ, forall_true_left]
   rfl
 
-theorem cutOut_one [DecidableEq μ] (K : M.Sub Unit) : importedIteratedJumpAckermannBound (1 : Matrix μ μ ℚ) (fun _ => K) = pow μ K :=
-  ext2 fun x => by simp only [mem_replicate_iff, arithmeticAction_one_apply, mem_step_iff_fixed]
+theorem row_constraints_one_const2 [DecidableEq μ] (K : M.Sub Unit) : importedIteratedJumpAckermannBound (1 : Matrix μ μ ℚ) (fun _ => K) = pow μ K :=
+  ext2 fun x => by simp only [mem_product_iff, arithmeticAction_one_apply, mem_step_iff_fixed]
 
-theorem span_one [DecidableEq μ] (U : μ → M.Sub Unit) : sigmaMatrices (1 : Matrix μ μ ℚ) U = importedIteratedJumpAckermannBound 1 U :=
+theorem span_one [DecidableEq μ] (U : μ → M.Sub Unit) : span2 (1 : Matrix μ μ ℚ) U = importedIteratedJumpAckermannBound 1 U :=
   ext2 fun x => by
-    simp only [mem_replicate_iff, mem_column_sum_iff, arithmeticAction_one_apply]
+    simp only [mem_product_iff, mem_column_sum_iff, arithmeticAction_one_apply]
     exact ⟨fun ⟨y, hy, e⟩ => e ▸ hy, fun h => ⟨x, h, rfl⟩⟩
 
 theorem pow_top : pow μ (⊤ : M.Sub Unit) = ⊤ := ext2 fun x => by simp only [mem_step_iff_fixed, mem_top2, implies_true]
@@ -78,33 +78,33 @@ theorem pow_top : pow μ (⊤ : M.Sub Unit) = ⊤ := ext2 fun x => by simp only 
 theorem pow_mono {U V : M.Sub Unit} (h : U ≤ V) : pow μ U ≤ pow μ V :=
   fun _ hx => mem_step_iff_fixed.2 fun i => h (mem_step_iff_fixed.1 hx i)
 
-theorem mapVector_le_pow (v : μ → ℚ) (U : M.Sub Unit) : mapVector v U ≤ pow μ U := by
+theorem map_vector_le_pow3 (v : μ → ℚ) (U : M.Sub Unit) : mapVector v U ≤ pow μ U := by
   have h := map_pow_le (fun i (_ : Unit) => v i) U
   rwa [pow_unit] at h
 
-theorem mapVector_sup (v : μ → ℚ) (U V : M.Sub Unit) : mapVector v (U ⊔ V) = mapVector v U ⊔ mapVector v V := SubmoduleModel.Sub.map_sup2 _ U V
+theorem map_vector_sup (v : μ → ℚ) (U V : M.Sub Unit) : mapVector v (U ⊔ V) = mapVector v U ⊔ mapVector v V := SubmoduleModel.Sub.map_sup2 _ U V
 
-theorem sigmaMatrices_le_pow (q : Matrix μ ι ℚ) {U : ι → M.Sub Unit} {A : M.Sub Unit} (h : ∀ i, U i ≤ A) :
-    sigmaMatrices q U ≤ pow μ A := column_sum_le fun i => (mapVector_le_pow _ _).trans (pow_mono (h i))
+theorem column_span_le_pow (q : Matrix μ ι ℚ) {U : ι → M.Sub Unit} {A : M.Sub Unit} (h : ∀ i, U i ≤ A) :
+    span2 q U ≤ pow μ A := column_sum_le fun i => (map_vector_le_pow3 _ _).trans (pow_mono (h i))
 
 theorem span_fromCols (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) (U : ι → M.Sub Unit) (U' : ι' → M.Sub Unit) :
-    sigmaMatrices (Matrix.fromCols q q') (Sum.elim U U') = sigmaMatrices q U ⊔ sigmaMatrices q' U' := by
+    span2 (Matrix.fromCols q q') (Sum.elim U U') = span2 q U ⊔ span2 q' U' := by
   refine le_antisymm (column_sum_le ?_) (sup_le (column_sum_le fun i => ?_) (column_sum_le fun i => ?_))
   · rintro (i | i)
-    exacts [(column_le_span q U i).trans le_sup_left, (column_le_span q' U' i).trans le_sup_right]
-  · exact column_le_span (Matrix.fromCols q q') (Sum.elim U U') (.inl i)
-  · exact column_le_span (Matrix.fromCols q q') (Sum.elim U U') (.inr i)
+    exacts [(map_vector_le_column_span2 q U i).trans le_sup_left, (map_vector_le_column_span2 q' U' i).trans le_sup_right]
+  · exact map_vector_le_column_span2 (Matrix.fromCols q q') (Sum.elim U U') (.inl i)
+  · exact map_vector_le_column_span2 (Matrix.fromCols q q') (Sum.elim U U') (.inr i)
 
 theorem cutOut_fromRows (p : Matrix κ μ ℚ) (p' : Matrix κ' μ ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
     importedIteratedJumpAckermannBound (Matrix.fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓ importedIteratedJumpAckermannBound p' K' :=
-  ext2 fun x => by simp only [mem_replicate_iff, mem_inf2, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
+  ext2 fun x => by simp only [mem_product_iff, mem_inf2, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
 
 theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K = ⊤ :=
-  ext2 fun x => by simp only [mem_replicate_iff, mem_top2, IsEmpty.forall_iff]
+  ext2 fun x => by simp only [mem_product_iff, mem_top2, IsEmpty.forall_iff]
 
 theorem column_sum_le_sup_pow_of_expansion (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) {U : ι → M.Sub Unit} {U' : ι' → M.Sub Unit}
     {K : M.Sub Unit} (h : ∀ i, ∃ (c : ι' → ℚ), (∀ m, q m i = ∑ j, q' m j * c j) ∧ ∀ j, c j ≠ 0 → U i ≤ U' j ⊔ K) :
-    sigmaMatrices q U ≤ sigmaMatrices q' U' ⊔ pow μ K := by
+    span2 q U ≤ span2 q' U' ⊔ pow μ K := by
   classical
   refine column_sum_le fun i x hx => ?_
   obtain ⟨c, hc, hU⟩ := h i
@@ -116,8 +116,8 @@ theorem column_sum_le_sup_pow_of_expansion (q : Matrix μ ι ℚ) (q' : Matrix �
   by_cases hj : c j = 0
   · rw [hj, zero_smul]; exact Submodule.zero_mem _
   refine Submodule.smul_mem _ _ ?_
-  have h₁ : mapVector (fun m => q' m j) (U i) ≤ sigmaMatrices q' U' ⊔ pow μ K :=
-    (map_mono2 _ (hU j hj)).trans ((SubmoduleModel.Sub.map_sup2 _ _ _).le.trans (sup_le_sup (column_le_span q' U' j) (mapVector_le_pow _ K)))
+  have h₁ : mapVector (fun m => q' m j) (U i) ≤ span2 q' U' ⊔ pow μ K :=
+    (map_mono2 _ (hU j hj)).trans ((SubmoduleModel.Sub.map_sup2 _ _ _).le.trans (sup_le_sup (map_vector_le_column_span2 q' U' j) (map_vector_le_pow3 _ K)))
   exact h₁ (mem_vectorImage.2 ⟨y, hy, rfl⟩)
 
 def left (κ : Type) [Fintype κ] (S : M.Sub ι) : M.Sub (ι × κ) :=
@@ -150,14 +150,14 @@ theorem arithmetic_action_one_kronecker [DecidableEq ι] (t : Matrix μ κ ℚ) 
 
 theorem left_row_preimage [DecidableEq μ'] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
     left μ' (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound (p ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun k => K k.1 :=
-  ext2 fun x => by simp only [mem_left_iff, mem_replicate_iff, arithmetic_action_kronecker_one, Prod.forall]; exact forall_comm
+  ext2 fun x => by simp only [mem_left_iff, mem_product_iff, arithmetic_action_kronecker_one, Prod.forall]; exact forall_comm
 
 theorem right_row_preimage [DecidableEq μ] (p : Matrix κ μ' ℚ) (K : κ → M.Sub Unit) :
     right μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound ((1 : Matrix μ μ ℚ) ⊗ₖ p) fun k => K k.2 :=
-  ext2 fun x => by simp only [mem_right_iff, mem_replicate_iff, arithmetic_action_one_kronecker, Prod.forall]
+  ext2 fun x => by simp only [mem_right_iff, mem_product_iff, arithmetic_action_one_kronecker, Prod.forall]
 
 theorem left_column_sum [DecidableEq μ'] (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) :
-    left μ' (sigmaMatrices q U) = sigmaMatrices (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => U i.1 := by
+    left μ' (span2 q U) = span2 (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => U i.1 := by
   refine ext2 fun x => ?_
   simp only [mem_left_iff, mem_column_sum_iff]
   constructor
@@ -168,7 +168,7 @@ theorem left_column_sum [DecidableEq μ'] (q : Matrix μ ι ℚ) (U : ι → M.S
     exact ⟨fun i => y (i, k), fun i => hy (i, k), funext fun i => arithmetic_action_kronecker_one q y (i, k)⟩
 
 theorem right_column_sum [DecidableEq μ] (q : Matrix μ' ι ℚ) (U : ι → M.Sub Unit) :
-    right μ (sigmaMatrices q U) = sigmaMatrices ((1 : Matrix μ μ ℚ) ⊗ₖ q) fun i => U i.2 := by
+    right μ (span2 q U) = span2 ((1 : Matrix μ μ ℚ) ⊗ₖ q) fun i => U i.2 := by
   refine ext2 fun x => ?_
   simp only [mem_right_iff, mem_column_sum_iff]
   constructor
@@ -181,7 +181,7 @@ end Comparison3
 
 theorem basic_generated_sum_or_preimage {M : FiniteRankModel.{0} ℚ} {B : Set (M.Sub Unit)} {ι : Type} [Fintype ι] {S : M.Sub ι}
     (h : BasicGenerated B ι S) : ∃ (κ : Type) (_ : Fintype κ) (U : κ → M.Sub Unit), (∀ k, U k ∈ B ∨ U k = ⊤ ∨ U k = ⊥) ∧
-      ((∃ q, S = sigmaMatrices q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U) := by
+      ((∃ q, S = span2 q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U) := by
   induction h with
   | @sum κ _ _ v U hU =>
     exact ⟨κ, inferInstance, U, fun k => (hU k).imp_right .inl, .inl ⟨v, (Finset.sup_univ_eq_iSup _).symm⟩⟩
@@ -191,12 +191,12 @@ theorem basic_generated_sum_or_preimage {M : FiniteRankModel.{0} ℚ} {B : Set (
       exacts [(hU i).imp_right .inl, .inr (.inr rfl)]
     · rw [cutOut_fromRows, ← span_one]
       congr 1
-      · rw [← Finset.sup_univ_eq_iSup, sigmaMatrices]
+      · rw [← Finset.sup_univ_eq_iSup, span2]
         congr 1
         funext i
         congr 1
         funext m
         simp [Matrix.one_apply, Pi.single_apply]
-      · exact ext2 fun x => by simp only [mem_replicate_iff, mem_comap2, mem_bot2, funext_iff, Pi.zero_apply, forall_const]
+      · exact ext2 fun x => by simp only [mem_product_iff, mem_comap2, mem_bot2, funext_iff, Pi.zero_apply, forall_const]
 
 end AuxiliaryTheory.PlanarValuation.ProductRank

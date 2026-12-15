@@ -21,8 +21,8 @@ theorem gram_and_dist_of_near_multiple {X : Type*} [MetricSpace X] [MetricCone X
   have pos : (0 : ℝ) < k := Nat.cast_pos.2 hk
   have hr : 0 ≤ r := hz ▸ MetricCone.normOf_nonneg z
   constructor
-  · have profile_le_add_abs := MetricCone.inner_sub_le_norm_mul_dist z h u
-    rw [MetricCone.inner_comm z h, MetricCone.inner_comm z u, hz, dist_comm] at profile_le_add_abs
+  · have hConeDist := MetricCone.inner_sub_le_norm_mul_dist z h u
+    rw [MetricCone.inner_comm z h, MetricCone.inner_comm z u, hz, dist_comm] at hConeDist
     linarith [mul_le_mul_of_nonneg_left controlled_approx_of_same_point hr]
   · refine (dist_triangle _ ((k : ℝ≥0)⁻¹ • h) _).trans (add_le_add ?_ (Real.le_sqrt_of_sq_le ?_))
     · rw [MetricCone.dist_smul_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_eq_div]
@@ -77,10 +77,10 @@ end Field
 
 theorem dist_reduced_fiber_eval_sq_le {A : ArithmeticModel} {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) {N : Fin k → ℤ} (hg : ∀ v, E.mappedLift v = branchSpace (N v))
     (P : Nat.Primes) {s₁ s₂ : ℤ} {b : ℝ}
-    (hFiberDistSq : ∀ E', E.IsReduction P E' → E'.IsAdapted (s₁, s₂) → dist (A.restrictValue P (E.eval2 (discriminantSecondFactor (s₁, s₂)))) (E'.eval2 (s₁, s₂)) ^ 2 ≤ b)
+    (hFiberDistSq : ∀ E', E.IsReduction P E' → E'.IsAdapted (s₁, s₂) → dist (A.restrictValue P (E.eval2 (intPairToRat (s₁, s₂)))) (E'.eval2 (s₁, s₂)) ^ 2 ≤ b)
     (hN : Function.Injective fun v => (N v : ZMod P)) (h₂ : (s₂ : ZMod P) ≠ 0)
     (h₁ : ∀ v, ((s₁ - N v * s₂ : ℤ) : ZMod P) ≠ 0) :
-    dist (A.restrictValue P (E.eval2 (discriminantSecondFactor (s₁, s₂)))) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v => residueProjectivePoint (N v : ZMod P))
+    dist (A.restrictValue P (E.eval2 (intPairToRat (s₁, s₂)))) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v => residueProjectivePoint (N v : ZMod P))
       (fun v => A.restrictValue P (E.z v)) (residueProjectivePoint ((s₁ : ZMod P) / s₂))) ^ 2 ≤ b := by
   have up : ∀ {x : ℤ}, (x : ZMod P) ≠ 0 → (x : algClosureZMod P) ≠ 0 := fun hx e =>
     hx ((CharP.intCast_eq_zero_iff _ P _).2 ((CharP.intCast_eq_zero_iff (algClosureZMod P) P _).1 e))

@@ -95,8 +95,8 @@ theorem row_entropy_le_binEntropy_add_log (c : ℕ) (j : ρ) : Real.negMulLog (u
     h.supp j _ (by simpa [hs] using hi)
   have hsum : ∑ i ∈ s, w j (.inr i) = 1 - u j := by
     rw [Finset.sum_subset s.subset_univ hoff, sum_inr_weights h]
-  have hEntryBound := sum_negMulLog_le s (fun i => w j (.inr i)) fun i => h.nonneg j _
-  rw [hsum, Finset.sum_subset s.subset_univ fun i hi hi' => by rw [hoff i hi hi', Real.negMulLog_zero]] at hEntryBound
+  have hWeightSumBound := sum_negMulLog_le s (fun i => w j (.inr i)) fun i => h.nonneg j _
+  rw [hsum, Finset.sum_subset s.subset_univ fun i hi hi' => by rw [hoff i hi hi', Real.negMulLog_zero]] at hWeightSumBound
   have hu : 0 ≤ u j := inl_weight_eq h j ▸ h.nonneg j _
   have hLogCardLe : Real.log s.card ≤ Real.log (c + rowSupportSize v j : ℕ) := by
     rcases Nat.eq_zero_or_pos s.card with h0 | h0
@@ -112,13 +112,13 @@ theorem row_entropy_le_binEntropy_add_log (c : ℕ) (j : ρ) : Real.negMulLog (u
 theorem weighted_log_entries_le {a : ρ → ℝ} {lam : κ → ℝ}
     (hl : ∀ j i, v j i ≠ 0 → Real.log |(v j i : ℝ)| ≤ lam i - a j) :
     ∑ j, ∑ i, w j (.inr i) * Real.log |(v j i : ℝ)| ≤ ∑ i, lam i * sh i - ∑ j, a j * (1 - u j) := by
-  have hPointwise : ∀ j i, w j (.inr i) * Real.log |(v j i : ℝ)| ≤ lam i * w j (.inr i) - a j * w j (.inr i) := by
+  have hWeightedLogLe : ∀ j i, w j (.inr i) * Real.log |(v j i : ℝ)| ≤ lam i * w j (.inr i) - a j * w j (.inr i) := by
     intro j i
     by_cases h0 : v j i = 0
     · simp [h.supp j (.inr i) h0]
     · have := mul_le_mul_of_nonneg_left (hl j i h0) (h.nonneg j (.inr i))
       linarith
-  refine (Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun i _ => hPointwise j i).trans (le_of_eq ?_)
+  refine (Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun i _ => hWeightedLogLe j i).trans (le_of_eq ?_)
   simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, sum_inr_weights h]
   rw [Finset.sum_comm]
   simp only [← Finset.mul_sum, h.col, Sum.elim_inr]

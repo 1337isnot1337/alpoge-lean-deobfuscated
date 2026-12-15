@@ -20,7 +20,7 @@ open SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 variable {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ']
 
-theorem mem_tensor {S : M.Sub ι} {T : M.Sub κ} {x : ι × κ → M.W} :
+theorem mem_vectorTimesRow_iff {S : M.Sub ι} {T : M.Sub κ} {x : ι × κ → M.W} :
     x ∈ (S.vectorTimesRow T).1 ↔ (∀ k, (fun i => x (i, k)) ∈ S.1) ∧ ∀ i, (fun k => x (i, k)) ∈ T.1 := by
   refine and_congr mem_pi2 (mem_comap2.trans (mem_pi2.trans (forall_congr' fun i => Iff.of_eq ?_)))
   congr 1
@@ -28,24 +28,24 @@ theorem mem_tensor {S : M.Sub ι} {T : M.Sub κ} {x : ι × κ → M.W} :
   exact congrFun (arithmeticAction_of_selection_entries Prod.swap _ (by simp) (fun p q h => ite_eq_right fun e => h (by rw [e]; rfl)) x) (k, i)
 
 theorem tensor_mono {S S' : M.Sub ι} {T T' : M.Sub κ} (h : S ≤ S') (h' : T ≤ T') : S.vectorTimesRow T ≤ S'.vectorTimesRow T' :=
-  fun _ hx => mem_tensor.2 ⟨fun k => h ((mem_tensor.1 hx).1 k), fun i => h' ((mem_tensor.1 hx).2 i)⟩
+  fun _ hx => mem_vectorTimesRow_iff.2 ⟨fun k => h ((mem_vectorTimesRow_iff.1 hx).1 k), fun i => h' ((mem_vectorTimesRow_iff.1 hx).2 i)⟩
 
 theorem inf_tensor (S S' : M.Sub ι) (T : M.Sub κ) : (S ⊓ S').vectorTimesRow T = S.vectorTimesRow T ⊓ S'.vectorTimesRow T := ext2 fun x => by
-  simp only [mem_tensor, mem_inf2, forall_and]
+  simp only [mem_vectorTimesRow_iff, mem_inf2, forall_and]
   tauto
 
 theorem bot_tensor (T : M.Sub κ) : (⊥ : M.Sub ι).vectorTimesRow T = ⊥ := bot_unique fun _ hx =>
-  mem_bot2.2 (funext fun p => congrFun (mem_bot2.1 ((mem_tensor.1 hx).1 p.2)) p.1)
+  mem_bot2.2 (funext fun p => congrFun (mem_bot2.1 ((mem_vectorTimesRow_iff.1 hx).1 p.2)) p.1)
 
 theorem tensor_swap_eq_comap2 (S : M.Sub ι) (T : M.Sub κ) : T.vectorTimesRow S = (S.vectorTimesRow T).comap2 (selectionMatrix K (Equiv.prodComm ι κ)) :=
   ext2 fun x => by
-    rw [mem_comap_reindex, mem_tensor, mem_tensor]
+    rw [mem_comap_reindex, mem_vectorTimesRow_iff, mem_vectorTimesRow_iff]
     exact and_comm
 
 theorem tensor_le_comap_swap_iff {S : M.Sub ι} {T : M.Sub κ} {B : M.Sub (ι × κ)} :
     T.vectorTimesRow S ≤ B.comap2 (selectionMatrix K (Equiv.prodComm ι κ)) ↔ S.vectorTimesRow T ≤ B := by
   refine ⟨fun h x hx => ?_, fun h => (tensor_swap_eq_comap2 S T).trans_le (comap_mono2 _ h)⟩
-  exact mem_comap_reindex (x := fun p => x p.swap).1 (h (mem_tensor.2 (mem_tensor.1 hx).symm))
+  exact mem_comap_reindex (x := fun p => x p.swap).1 (h (mem_vectorTimesRow_iff.2 (mem_vectorTimesRow_iff.1 hx).symm))
 
 omit [Fintype ι'] [Fintype κ'] in
 theorem kronecker_action_column (t : Matrix ι' ι K) (t' : Matrix κ' κ K) (x : ι × κ → M.W) (k' : κ') :
@@ -62,8 +62,8 @@ theorem kronecker_action_row (t : Matrix ι' ι K) (t' : Matrix κ' κ K) (x : �
 theorem map_kronecker_le_tensor (S : M.Sub ι) (T : M.Sub κ) (t : Matrix ι' ι K) (t' : Matrix κ' κ K) :
     (S.vectorTimesRow T).map (t ⊗ₖ t') ≤ (S.map t).vectorTimesRow (T.map t') := by
   rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨col, row⟩ := mem_tensor.1 hx
-  refine mem_tensor.2 ⟨fun k' => ?_, fun i' => ?_⟩
+  obtain ⟨col, row⟩ := mem_vectorTimesRow_iff.1 hx
+  refine mem_vectorTimesRow_iff.2 ⟨fun k' => ?_, fun i' => ?_⟩
   · exact ⟨_, S.1.sum_mem fun k _ => S.1.smul_mem _ (col k), (kronecker_action_column t t' x k').symm⟩
   · exact ⟨_, T.1.sum_mem fun i _ => T.1.smul_mem _ (row i), (kronecker_action_row t t' x i').symm⟩
 
@@ -77,7 +77,7 @@ theorem tensor_inf_ker_kronecker_one [DecidableEq κ] (S : M.Sub ι) (T : M.Sub 
       act2 M.W t fun i => x (i, k) := fun x k => by
     simp [kronecker_action_column, Matrix.one_apply]
   refine ext2 fun x => ?_
-  simp only [mem_inf2, mem_tensor, mem_comap2, mem_bot2, forall_and, ← col, funext_iff, Prod.forall, Pi.zero_apply]
+  simp only [mem_inf2, mem_vectorTimesRow_iff, mem_comap2, mem_bot2, forall_and, ← col, funext_iff, Prod.forall, Pi.zero_apply]
   tauto
 
 def TensorDimMultiplicative2 (𝒰 𝒰' : Set (M.Sub Unit)) : Prop :=
@@ -89,7 +89,7 @@ variable {𝒰 𝒰' : Set (M.Sub Unit)} (h : TensorDimMultiplicative2 𝒰 𝒰
 include h
 
 theorem symm : TensorDimMultiplicative2 𝒰' 𝒰 := fun _ _ _ _ T S hT hS => by
-  rw [tensor_swap_eq_comap2, val_comap_permutation, h S T hS hT, mul_comm]
+  rw [tensor_swap_eq_comap2, dim_comap_selection_matrix, h S T hS hT, mul_comm]
 
 theorem map_kronecker_one [DecidableEq κ] {S : M.Sub ι} {T : M.Sub κ} (hS : SubmoduleModel.Generated 𝒰 ι S) (hT : SubmoduleModel.Generated 𝒰' κ T)
     (t : Matrix ι' ι K) : (S.vectorTimesRow T).map (t ⊗ₖ (1 : Matrix κ κ K)) = (S.map t).vectorTimesRow T := by
@@ -103,8 +103,8 @@ theorem map_one_kronecker [DecidableEq ι] {S : M.Sub ι} {T : M.Sub κ} (hS : S
     (t : Matrix κ' κ K) : (S.vectorTimesRow T).map ((1 : Matrix ι ι K) ⊗ₖ t) = S.vectorTimesRow (T.map t) := by
   refine le_antisymm ((map_kronecker_le_tensor S T 1 t).trans_eq (by rw [SubmoduleModel.Sub.map_one2])) fun y hy => ?_
   obtain ⟨x, hx, e⟩ := (h.symm.map_kronecker_one hT hS t).ge
-    (mem_tensor (x := fun p => y p.swap).2 (mem_tensor.1 hy).symm)
-  refine ⟨fun p => x p.swap, mem_tensor.2 (mem_tensor.1 hx).symm, funext fun p => ?_⟩
+    (mem_vectorTimesRow_iff (x := fun p => y p.swap).2 (mem_vectorTimesRow_iff.1 hy).symm)
+  refine ⟨fun p => x p.swap, mem_vectorTimesRow_iff.2 (mem_vectorTimesRow_iff.1 hx).symm, funext fun p => ?_⟩
   refine Eq.trans ?_ (congrFun e p.swap)
   exact Fintype.sum_equiv (Equiv.prodComm ι κ) _ _ fun q => congrArg (· • _) (mul_comm _ _)
 

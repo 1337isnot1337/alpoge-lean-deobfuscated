@@ -28,7 +28,7 @@ def perfectFieldFiltration [Infinite K] (p : ℕ) [Fact p.Prime] [CharP K p] [Pe
     (s : OnePoint K) : M.F :=
   PrimeCoordinates.supportFiberLimit p (Finset.univ.image N) (Function.extend N z 0) s
 def zeroOneInfinity (K : Type) [Field K] : Fin 3 → OnePoint K := ![((0 : K) : OnePoint K), ((1 : K) : OnePoint K), OnePoint.infty]
-def local_rules (ρ : ℕ) (x : M.F) : M.F := (x.discretize 1 0 one_pos).truncate2 ρ
+def adjustFiltration (ρ : ℕ) (x : M.F) : M.F := (x.discretize 1 0 one_pos).truncate2 ρ
 def component2 (W : EquivariantModel K) (l : ℝ≥0) {Γ : Type} (Z : SampleDomain → Γ) : W.M.F := l • W.F (PartitionPath.F (Setoid.ker Z))
 end Bounds6
 

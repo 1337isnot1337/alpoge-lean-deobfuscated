@@ -32,7 +32,7 @@ theorem U_mem_lattice {x : PartitionPath N} (hx : Q x) : R.U x ∈ R.T.L Unit :=
   simpa only [Closed2.shift_zero (R.mem x hx)] using R.gen.1 (⟨x, hx⟩, 0)
 private theorem volume_shift_U {x : PartitionPath N} (hx : Q x) (hf : BoxEstimates Q f) (ϑ : ℝ) :
     R.T.toMeasuredLattice.volume3 (R.T.scale2 (-ϑ) (R.U x)) = ϑ := by
-  have := R.value (Scheme2.diagonal2 (fun _ : Unit => x) fun _ => ϑ) (Scheme2.diag_preserves_predicate (fun _ => hx) _)
+  have := R.value (Scheme2.diagonal2 (fun _ : Unit => x) fun _ => ϑ) (Scheme2.isStandard_diagonal (fun _ => hx) _)
   rw [hf.diag _ _ fun _ => hx, Fintype.sum_unique] at this
   simpa only [Scheme2.diagonal2, SubmoduleModel.Sub.span_one_unit] using this
 private theorem volume_sup_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
@@ -122,8 +122,8 @@ theorem exists_lifted_group_action (hf : BoxEstimates Q f) :
     ⟨(⟨_, hQ.zero⟩, 0), (Closed2.shift_zero (R.mem _ hQ.zero)).trans R.U_zero, fun g => by
       simp only [PartitionPath.move_zero]
       exact (Closed2.shift_zero (R.mem _ hQ.zero)).trans R.U_zero⟩
-    fun t p => ⟨(p.1, t + p.2), Closed2.tensorPow_add _ _ (R.mem _ p.1.2),
-      fun g => Closed2.tensorPow_add _ _ (R.mem _ (hQ.move p.1.2 g.2))⟩
+    fun t p => ⟨(p.1, t + p.2), Closed2.shift_add5 _ _ (R.mem _ p.1.2),
+      fun g => Closed2.shift_add5 _ _ (R.mem _ (hQ.move p.1.2 g.2))⟩
   refine ⟨a, fun g x hx => ?_⟩
   simpa only [Closed2.shift_zero (R.mem _ hx), Closed2.shift_zero (R.mem _ (hQ.move hx g.2))] using ha g (⟨x, hx⟩, 0)
 
@@ -136,7 +136,7 @@ private theorem volume_sup_smul_shift_eq {x x' : PartitionPath N} (hx : Q x) (hx
       R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) := by
   have hs := Scheme2.admissible_weighted_pair hx hx' β β'
   have hs' : ((Scheme2.eq_zero_of_zsmul_eq_zero x β x' β').scaleColumn true q t).IsStandard Q := ⟨hs.1, fun _ => ⟨false, fun _ => rfl⟩⟩
-  rw [R.volume_sup_shift_U hx hx', ← H _ hs hs', ← R.value _ hs', SubmoduleModel.Sub.span_bool_eq_sup, SubmoduleModel.Sub.smul_eq_of_left_inverse_mulVec, ← SubmoduleModel.Sub.mapVector_const_eq_map_smul_one]
+  rw [R.volume_sup_shift_U hx hx', ← H _ hs hs', ← R.value _ hs', SubmoduleModel.Sub.span_bool_eq_sup, SubmoduleModel.Sub.smul_eq_map_smul_one, ← SubmoduleModel.Sub.mapVector_const_eq_map_smul_one]
   simp [Scheme2.scaleColumn, Scheme2.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one]
 include hQ
 private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R.U x) := by
@@ -156,7 +156,7 @@ private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R
       (sup_le_sup_right h₁ _) e.ge).ge
   refine ⟨hC, ?_⟩
   nth_rw 2 [le_antisymm h₂ h₁]
-  rw [Closed2.shift_smul _ _ (R.T.tensorPow_mem _ _ hC), ← Closed2.tensorPow_add _ _ hC, add_neg_cancel, Closed2.shift_zero hC]
+  rw [Closed2.shift_smul _ _ (R.T.tensorPow_mem _ _ hC), ← Closed2.shift_add5 _ _ hC, add_neg_cancel, Closed2.shift_zero hC]
 private theorem smul_eq_shift_of_mem_closed {ι : Type} [Fintype ι] {S : R.T.Sub ι} (hS : S ∈ R.T.C ι) : S.smul q = R.T.scale2 t S :=
   ((R.U_zero ▸ R.is_eigen_U hQ H hQ.zero : R.T.IsEigen q t R.T.o).of_generated_mem_C R.gen
     (fun p => (R.is_eigen_U hQ H p.1.2).scale2 p.2) hS).eq
@@ -167,7 +167,7 @@ theorem Realization.place_tree_compatible {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Re
   Closed2.prime_property (fun _ hS => R.smul_eq_shift_of_mem_closed hQ (fun s => h.transfer_prime_family_laws.prime ℓ hℓ s true) hS) hℓ
 theorem Realization.is_trivial_scaling (R : Realization Q J) (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) : R.T.isTrivialScaling := by
   intro ι _ _ S hS q hq
-  rw [← SubmoduleModel.Sub.smul_eq_of_left_inverse_mulVec, R.smul_eq_shift_of_mem_closed hQ (fun s => h.unit s true q hq) hS, Closed2.shift_zero hS]
+  rw [← SubmoduleModel.Sub.smul_eq_map_smul_one, R.smul_eq_shift_of_mem_closed hQ (fun s => h.unit s true q hq) hS, Closed2.shift_zero hS]
 set_option linter.unusedVariables false in
 theorem NestedPowerBound.scheme_sub_le_sum_pair (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf : NestedPowerBound Q J f) {ρ κ : Type} [Fintype ρ]
     [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ) (x' : κ → PartitionPath N) (hs : s.IsStandard Q) (hx' : ∀ i, Q (x' i)) :

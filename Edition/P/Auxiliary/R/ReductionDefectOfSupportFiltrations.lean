@@ -29,12 +29,12 @@ theorem reduction_unique (h : E.IsReduction P E') (h' : E.IsReduction P E'') : E
 
 theorem reduction_radius_eq (h : E.IsReduction P E') : E'.degree2 = E.degree2 := by rw [Data2.degree2, h.2.2, Data2.degree2]
 
-theorem adapted_of_reduction_adapted (h : E.IsReduction P E') {p : ℤ × ℤ} (hp : E'.IsAdapted (p.1, p.2)) : E.IsAdapted (discriminantSecondFactor p) := by
+theorem adapted_of_reduction_adapted (h : E.IsReduction P E') {p : ℤ × ℤ} (hp : E'.IsAdapted (p.1, p.2)) : E.IsAdapted (intPairToRat p) := by
   refine ⟨fun h₀ => hp.1 ?_, fun v h₀ => hp.2 v ?_⟩
-  · obtain ⟨h₁, h₂⟩ : p.1 = 0 ∧ p.2 = 0 := by simpa [discriminantSecondFactor, Prod.ext_iff] using h₀
+  · obtain ⟨h₁, h₂⟩ : p.1 = 0 ∧ p.2 = 0 := by simpa [intPairToRat, Prod.ext_iff] using h₀
     simp [h₁, h₂]
   · have int : E.mappedLift v 0 0 * p.1 + E.mappedLift v 0 1 * p.2 = 0 := by
-      simp only [Data2.ratio_scalar_descends, E.cast, discriminantSecondFactor, Matrix.map_apply] at h₀
+      simp only [Data2.ratio_scalar_descends, E.cast, intPairToRat, Matrix.map_apply] at h₀
       exact_mod_cast h₀
     simpa [Data2.ratio_scalar_descends, h.1] using congrArg (Int.cast : ℤ → algClosureZMod P) int
 
@@ -74,9 +74,9 @@ theorem norm_sq_eval_reduction (h : E.IsReduction P E') {p : ℚ × ℚ} {p' : a
 
 theorem eval_rel_le_sectionMassDefect (h : E.IsReduction P E') (p : ℤ × ℤ) (e : ℕ) :
     ValuedLattice.rel ((E'.product_le_sections e).map (evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e) : (A.res P).M.Sub Unit)
-      (A.red P ((E.product_le_sections e).map (evalRow (discriminantSecondFactor p) e))) ≤ sectionMassDefect E E' e := by
+      (A.red P ((E.product_le_sections e).map (evalRow (intPairToRat p) e))) ≤ sectionMassDefect E E' e := by
   have low := (A.composed_map_le P (evalRow p e) (E.product_le_sections e)).1
-  rw [show intMatrixCast ℚ (evalRow p e) = evalRow (discriminantSecondFactor p) e from map_evalRow (Int.castRingHom ℚ) p e,
+  rw [show intMatrixCast ℚ (evalRow p e) = evalRow (intPairToRat p) e from map_evalRow (Int.castRingHom ℚ) p e,
     show intMatrixCast (algClosureZMod P) (evalRow p e) = evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e from
       map_evalRow (Int.castRingHom (algClosureZMod P)) p e] at low
   refine (ValuedLattice.rel_anti_right _ low).trans ?_
@@ -92,21 +92,21 @@ theorem eval_step_eq_map_evalRow {K : Type} [Field K] {M : FiniteRankModel.{0} K
   exact congrArg (fun e => (D.product_le_sections e).map (evalRow p e)) idx
 
 theorem dist_sq_reduce_eval_le (h : E.IsReduction P E') {p : ℤ × ℤ} (hp' : E'.IsAdapted (p.1, p.2)) :
-    dist (A.restrictValue P (E.eval2 (discriminantSecondFactor p))) (E'.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * reductionDefect E P := by
+    dist (A.restrictValue P (E.eval2 (intPairToRat p))) (E'.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * reductionDefect E P := by
   have hp := adapted_of_reduction_adapted E h hp'
   have hx : GridBounded (E'.eval2 (p.1, p.2)) 1 E.degree2 :=
     grid_bounded_one_iff_integer_step.2 (reduction_radius_eq E h ▸ E'.supportFiltration_eval_of_adapted hp' ▸ E'.supportFiltration_eval_boundedBy hp'.1)
-  have hy : GridBounded (A.restrictValue P (E.eval2 (discriminantSecondFactor p))) 1 E.degree2 :=
+  have hy : GridBounded (A.restrictValue P (E.eval2 (intPairToRat p))) 1 E.degree2 :=
     gridBounded_reduceFiltration P (grid_bounded_one_iff_integer_step.2 (E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1))
-  have mean : (E'.eval2 (p.1, p.2)).mean2 = (A.restrictValue P (E.eval2 (discriminantSecondFactor p))).mean2 := by
+  have mean : (E'.eval2 (p.1, p.2)).mean2 = (A.restrictValue P (E.eval2 (intPairToRat p))).mean2 := by
     rw [degree_reduce, ← E.supportFiltration_eval_of_adapted hp, ← E'.supportFiltration_eval_of_adapted hp', E.supportFiltration_degree_eq_sum hp.1, E'.supportFiltration_degree_eq_sum hp'.1]
     simp only [h.2.1, degree_reduce]
-  have l1 : ∫ a, ValuedLattice.rel ((E'.eval2 (p.1, p.2)).step a) ((A.restrictValue P (E.eval2 (discriminantSecondFactor p))).step a) ≤ reductionDefect E P := by
+  have l1 : ∫ a, ValuedLattice.rel ((E'.eval2 (p.1, p.2)).step a) ((A.restrictValue P (E.eval2 (intPairToRat p))).step a) ≤ reductionDefect E P := by
     rw [integral_eq_sum_ceil_grid one_pos (r := E.degree2) (fun a => by rw [← hx.1, ← hy.1])
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hy.bounded2.low a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact le_top))
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hx.2.2 a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact bot_le))]
     simp only [one_mul, mul_one]
-    rw [sum_Ioc_eq_sum_fin _ fun a => ValuedLattice.rel ((E'.eval2 (p.1, p.2)).step a) ((A.restrictValue P (E.eval2 (discriminantSecondFactor p))).step a), reductionDefect_eq_sum E h]
+    rw [sum_Ioc_eq_sum_fin _ fun a => ValuedLattice.rel ((E'.eval2 (p.1, p.2)).step a) ((A.restrictValue P (E.eval2 (intPairToRat p))).step a), reductionDefect_eq_sum E h]
     refine Finset.sum_le_sum fun j _ => ?_
     rw [step_reduce, eval_step_eq_map_evalRow E.toData2 hp, ← reduction_radius_eq E h, eval_step_eq_map_evalRow E' hp']
     exact eval_rel_le_sectionMassDefect E h p _

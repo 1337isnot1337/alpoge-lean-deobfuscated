@@ -44,13 +44,13 @@ lemma cycleLabels_spec (ρ : Equiv.Perm X) : (∀ y i, cycleLabels ρ y i < card
       intro y h
       have := ok y
       unfold CycleLabelStep at this
-      obtain ⟨u, u1, hLeMul3, hLeU⟩ := ih (ρ y) (by omega)
-      exact ⟨u, u1, by omega, hLeU.of_apply_right⟩
+      obtain ⟨u, u1, hLeMul3, twoCoordinateWittTriple⟩ := ih (ρ y) (by omega)
+      exact ⟨u, u1, by omega, twoCoordinateWittTriple.of_apply_right⟩
   refine ⟨a1, hCycleIffEq, fun y z h => ?_⟩
-  obtain ⟨u, u1, hLeMul3, hLeU⟩ := start _ y rfl
+  obtain ⟨u, u1, hLeMul3, twoCoordinateWittTriple⟩ := start _ y rfl
   obtain ⟨v, v1, v2, v3⟩ := start _ z rfl
   obtain rfl := a3 u v (by omega) (by omega)
-  exact hLeU.symm.trans v3
+  exact twoCoordinateWittTriple.symm.trans v3
 
 omit [Fintype X] in
 lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (hMuFixedPointFree : ∀ z, μ z ≠ z) (hSigmaAux : ∀ z, σ z ≠ z) (hσ : σ.Involutive)
@@ -96,7 +96,7 @@ lemma label_step_plain_size_bound [Nonempty ι] {w e : ℕ} (he : e < 2 ^ w) {a 
     or_false, funext_iff, Unique.forall_iff, eq_indicator_iff_one_iff, CycleLabelStep]
   eta_reduce
   generalize (binaryEncode fun t => a x (0, t)) = a0, (binaryEncode fun t => a x (1, t)) = a1, (binaryEncode fun t => a x (2, t)) = a2,
-    (binaryEncode fun t => b x (0, t)) = prodB, (binaryEncode fun t => b x (1, t)) = b1, (binaryEncode fun t => b x (2, t)) = b2, (u () = 1) = g
+    (binaryEncode fun t => b x (0, t)) = base_specialization, (binaryEncode fun t => b x (1, t)) = b1, (binaryEncode fun t => b x (2, t)) = b2, (u () = 1) = g
   clear test
   grind
 
@@ -116,8 +116,8 @@ lemma color_verification_size_bound [Fintype CodeBit] [Fintype sets2] {w : ℕ} 
     fun x => σ fun i => x (.inl i)
   have hEndpointAux := indicator_forall fun z => indicator_and (label_step_plain_size_bound ((finiteIndex_lt_card z).trans hX) (u 0 z) (u 2 z))
     (SignedSumProduct.Carry2.binary_lt_with_carry w (fun t => u 0 z (0, t)) (fun t => u 1 z (0, t)) (.const 0) ((ho z).reindex2 Sum.inl))
-  refine (SubmoduleModel.elim ((f1.mono le_rfl (fun _ h => h.1) fun _ _ => .rfl).conj2 ((f2.mono le_rfl (fun _ h => h.1.2)
-    fun _ _ => .rfl).conj2 (SubmoduleModel.of_dist_le2 hEndpointAux fun _ _ => .rfl))) (fun x t => binaryDecode w (cycleLabels (μ x ∘ σ x)
+  refine (SubmoduleModel.elim ((f1.mono le_rfl (fun _ h => h.1) fun _ _ => .rfl).and_intro ((f2.mono le_rfl (fun _ h => h.1.2)
+    fun _ _ => .rfl).and_intro (SubmoduleModel.of_dist_le2 hEndpointAux fun _ _ => .rfl))) (fun x t => binaryDecode w (cycleLabels (μ x ∘ σ x)
       (![t.2.1, μ x t.2.1, μ x (σ x t.2.1)] t.1) t.2.2.1) t.2.2.2) fun x b h => ?_).mono ?_ (fun _ h => h)
     fun _ _ => .rfl
   swap

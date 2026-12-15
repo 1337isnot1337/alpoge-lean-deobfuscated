@@ -22,7 +22,7 @@ structure SteinTest (f f' : ℝ → ℝ) (L : ℝ) : Prop where
   shiftDerivation : ∀ x, HasDerivAt f (f' x) x
   bdd : BoundedMeasurable f
   transferProps : BoundedMeasurable f'
-  profile_le_add_abs : ∀ x y, |f' x - f' y| ≤ L * |x - y|
+  distBound2 : ∀ x y, |f' x - f' y| ≤ L * |x - y|
 
 section Test
 variable {f f' F : ℝ → ℝ} {L : ℝ}
@@ -41,16 +41,16 @@ theorem BoundedMeasurable.integrable2 {Ω : Type*} [MeasurableSpace Ω] {ν : Me
   simpa using h.integrable_mul_comp (integrable_const 1) hV
 
 theorem SteinTest.nonneg2 (h : SteinTest f f' L) : 0 ≤ L := by
-  simpa using (abs_nonneg _).trans (h.profile_le_add_abs 1 0)
+  simpa using (abs_nonneg _).trans (h.distBound2 1 0)
 
 theorem SteinTest.scale_transfer_props (h : SteinTest f f' L) (u : ℝ) :
     SteinTest (fun x => f (u * x)) (fun x => u * f' (u * x)) (u ^ 2 * L) where
   shiftDerivation x := mul_comm (f' (u * x)) u ▸ (h.shiftDerivation (u * x)).comp x (hasDerivAt_const_mul u)
   bdd := by simpa using h.bdd.scale_transfer_props 1 u
   transferProps := h.transferProps.scale_transfer_props u u
-  profile_le_add_abs x y := by
+  distBound2 x y := by
     rw [← mul_sub, abs_mul, ← sq_abs u]
-    refine (mul_le_mul_of_nonneg_left (h.profile_le_add_abs _ _) (abs_nonneg u)).trans_eq ?_
+    refine (mul_le_mul_of_nonneg_left (h.distBound2 _ _) (abs_nonneg u)).trans_eq ?_
     rw [← mul_sub, abs_mul]
     ring
 
@@ -67,7 +67,7 @@ theorem SteinTest.ev_add_taylor (h : SteinTest f f' L) (v x : ℝ) : |f (v + x) 
   have shiftDerivation : ∀ y ∈ uIcc v (v + x), HasDerivWithinAt (fun y => f y - y * f' v) (f' y - f' v) (uIcc v (v + x)) y :=
     fun y _ => ((h.shiftDerivation y).sub (hasDerivAt_mul_const (f' v))).hasDerivWithinAt
   have small : ∀ y ∈ uIcc v (v + x), ‖f' y - f' v‖ ≤ L * |x| := fun y hy =>
-    (h.profile_le_add_abs y v).trans (mul_le_mul_of_nonneg_left (by simpa using abs_sub_left_of_mem_uIcc hy) h.nonneg2)
+    (h.distBound2 y v).trans (mul_le_mul_of_nonneg_left (by simpa using abs_sub_left_of_mem_uIcc hy) h.nonneg2)
   have := (convex_uIcc v (v + x)).norm_image_sub_le_of_norm_hasDerivWithin_le shiftDerivation small left_mem_uIcc right_mem_uIcc
   rw [add_sub_cancel_left, Real.norm_eq_abs, Real.norm_eq_abs, mul_assoc, ← sq, sq_abs] at this
   convert this using 2
@@ -95,10 +95,10 @@ theorem SteinTest.stein_error_single (h : SteinTest f f' L) {X V : Ω → ℝ} (
   rw [split, ← integral_const_mul, ← integral_add (hX.int 3) i₆, ← integral_const_mul, ← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le (((hX.int 3).add i₆).const_mul L) (ae_of_all _ fun ω => ?_)
   have taylor := mul_le_mul_of_nonneg_left (h.ev_add_taylor (V ω) (X ω)) (abs_nonneg (X ω))
-  have profile_le_add_abs := mul_le_mul_of_nonneg_left (h.profile_le_add_abs (V ω) (V ω + X ω)) hc
-  rw [sub_add_cancel_left, abs_neg, ← abs_of_nonneg hc, ← abs_mul, abs_of_nonneg hc, mul_sub] at profile_le_add_abs
+  have distBound2 := mul_le_mul_of_nonneg_left (h.distBound2 (V ω) (V ω + X ω)) hc
+  rw [sub_add_cancel_left, abs_neg, ← abs_of_nonneg hc, ← abs_mul, abs_of_nonneg hc, mul_sub] at distBound2
   rw [← abs_mul, ← sq_abs (X ω)] at taylor
-  refine (norm_add_le _ _).trans ((add_le_add (le_of_eq_of_le ?_ taylor) profile_le_add_abs).trans_eq (by ring))
+  refine (norm_add_le _ _).trans ((add_le_add (le_of_eq_of_le ?_ taylor) distBound2).trans_eq (by ring))
   rw [Real.norm_eq_abs]
   congr 1
   ring

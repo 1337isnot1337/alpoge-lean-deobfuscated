@@ -134,7 +134,7 @@ theorem exists_dim_preserving_hom_of_opposite (hM : M.mass2 = 1) {b b' : TriBits
   let a : GroupAction2 PUnit.{1} M :=
     { hom _ := { app ι _ := BoundedLatticeHom.id _, mapCompat _ _ := rfl, comapComm _ _ := rfl }
       one _ _ _ := rfl, mul _ _ _ _ _ := rfl, size2 _ _ _ _ := rfl }
-  obtain ⟨T, E, c, h₁, h₂, -⟩ := exists_ext_compat_pair (LabeledGradedFamily.scaledGermValuation ⟨M, a, hM⟩) b b' h (fun _ => rfl) fun _ => rfl
+  obtain ⟨T, E, c, h₁, h₂, -⟩ := exists_ext_compat_pair (AdmissibleData.scaledGermValuation ⟨M, a, hM⟩) b b' h (fun _ => rfl) fun _ => rfl
   exact ⟨T.src.M, E.i.hom, E.i.size2 Unit, c.toDimensionPreservingMap, h₁, h₂⟩
 
 theorem fiber_norm_sq_le_add_opposite_family (hM : M.mass2 = 1) {m : ℝ} (hy : EqualNormOppositeFamily N y m) (h2 : 2 ≤ N.card)

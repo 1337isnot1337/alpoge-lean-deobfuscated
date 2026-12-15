@@ -62,13 +62,13 @@ theorem expect_noninjective_indicator_le (hν : HasBoundedFibers ν π) (k : ℕ
       linarith
   refine (expect_le_expect fun σ _ => point σ).trans ?_
   rw [← expect_div, expect_sum_comm]
-  have input_bound_double_exp := sum_le_card_nsmul (univ : Finset (Fin k)).offDiag
+  have hOffDiagSumLe := sum_le_card_nsmul (univ : Finset (Fin k)).offDiag
     (fun p => 𝔼 σ : Fin k → ι, if ν (σ p.1) = ν (σ p.2) then (1 : ℝ) else 0) π
     fun p hp => expect_pair_collision_le hν (mem_offDiag.1 hp).2.2.symm
   have card : (((univ : Finset (Fin k)).offDiag.card : ℕ) : ℝ) ≤ k ^ 2 := by
     rw [offDiag_card, card_fin, sq]
     exact_mod_cast Nat.sub_le _ _
-  rw [nsmul_eq_mul] at input_bound_double_exp
+  rw [nsmul_eq_mul] at hOffDiagSumLe
   have := mul_le_mul_of_nonneg_right card (fiber_bound_nonneg hν)
   linarith
 

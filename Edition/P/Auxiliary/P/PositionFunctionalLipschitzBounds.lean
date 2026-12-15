@@ -53,12 +53,12 @@ private theorem I_le_add_of_subset_union [Nonempty A'] (b : B) (pos' : A' → R)
     simpa using I_mono_range ψ b (by simpa using hp)
   | insert q Z _ ih =>
     intro A _ _ pos hp
-    let posMap : A' ⊕ Z → R := Sum.elim pos' Subtype.val
-    have hr : Set.range posMap = Set.range pos' ∪ Z := by
+    let combinedPos : A' ⊕ Z → R := Sum.elim pos' Subtype.val
+    have hr : Set.range combinedPos = Set.range pos' ∪ Z := by
       rw [Set.Sum.elim_range, Subtype.range_val]
     rw [coe_insert, Set.union_insert] at hp ⊢
-    have h1 := I_insert_le hG h b posMap q (hr ▸ hp)
-    have h2 := ih _ posMap hr.le
+    have h1 := I_insert_le hG h b combinedPos q (hr ▸ hp)
+    have h2 := ih _ combinedPos hr.le
     rw [hr] at h1
     linarith
 

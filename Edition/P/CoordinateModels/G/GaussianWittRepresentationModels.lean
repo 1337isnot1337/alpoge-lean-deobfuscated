@@ -22,7 +22,7 @@ abbrev PrimeFieldClosure2 (p : ℕ) [Fact p.Prime] : Type := AlgebraicClosure (Z
 section OrderedLevels
 variable {B : Type} [Fintype B]
 abbrev logT (B : Type) : Type := B → ℝ × ℝ
-def exists_gl_conj_of_reindex (j : B → ℕ) (κ : ℝ) : Measure (logT B) := Measure.pi fun β =>
+def coordinateFamily (j : B → ℕ) (κ : ℝ) : Measure (logT B) := Measure.pi fun β =>
   (gaussianReal 0 ((j β + 1) * κ).toNNReal).prod (gaussianReal 0 ((j β + 1) * κ).toNNReal)
 def ratio_scalar_descends (s t : B → ℝ≥0) (ω : logT B) : ℝ := ∑ β, (s β * (ω β).1 + t β * (ω β).2)
 def lowerUnit (ω : logT B) (β : B) : ℝ := (ω β).1 + (ω β).2
@@ -48,17 +48,17 @@ def secondCoordSlice (G : Set (B → ℝ)) : Set (logT B) := P.sumStrip ∩ {ω 
 def reflectedCoordSlice (G : Set (B → ℝ)) : Set (logT B) := P.sumStrip ∩ {ω | P.y ω ∈ G}
 structure withinBounds (j : B → ℕ) (κ : ℝ) : Prop where
   ε_pos : 0 < P.ε
-  epsilon_le_one_hundredth : 100 * (Fintype.card B + 1) * P.ε ≤ 1
+  epsilon_le_one_div_hundred : 100 * (Fintype.card B + 1) * P.ε ≤ 1
   deltaEq : P.Δ = P.ε * P.N
   hundred_le_lam : 8 ≤ P.ε * P.Δ
   hAPos2 : 0 < P.A
   hRGe : 5 * P.N ≤ P.R
   r_pos : 0 < P.r
   hBoxMeasLo : ∀ G : Set (B → ℝ), MeasurableSet G → (∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) →
-    |(exists_gl_conj_of_reindex j κ).real (P.secondCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
+    |(coordinateFamily j κ).real (P.secondCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
   hBoxMeasHi : ∀ G : Set (B → ℝ), MeasurableSet G → (∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) →
-    |(exists_gl_conj_of_reindex j κ).real (P.reflectedCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
-  tail : (exists_gl_conj_of_reindex j κ).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
+    |(coordinateFamily j κ).real (P.reflectedCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
+  tail : (coordinateFamily j κ).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
   hSNonneg : 0 ≤ P.s
   importedHeightGapProof : ∀ β, P.s ≤ (P.A + P.Δ) / (j β + 1) - 5 * P.N - 15
   small : Real.exp (-P.s ^ 2 / (4 * κ)) * (3 * P.N) ^ Fintype.card B ≤ P.ε ^ 2 * P.Δ ^ Fintype.card B
@@ -73,7 +73,7 @@ variable {B : Type} [Fintype B] [DecidableEq B] (p : ℕ) [Fact p.Prime]
 
 structure GeometricPoint2 (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (j : B → ℕ) (κ : ℝ) where
   C : MeasureLattice (logT B) (Ω.Sub Unit)
-  law : C.ν = exists_gl_conj_of_reindex j κ
+  law : C.ν = coordinateFamily j κ
   Y : (B → ℤ) → (B → ℝ≥0) → (B → ℝ≥0) → ℝ → Ω.Sub Unit
   zero_eq_cell : ∀ s t c, Y 0 s t c = C.cell {ω | c ≤ ratio_scalar_descends s t ω}
   fix : ∀ z s t c, s ≤ t → Y z s t c = Y 0 s t c
@@ -89,7 +89,7 @@ structure GeometricPoint2 (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (j :
 abbrev slotLengths (j : B → ℕ) : B → ℕ := fun β => j β + 1
 
 variable {p} {j : B → ℕ}
-abbrev curveParamPoint {A : Type} [Ring A] [Algebra (PrimeFieldClosure2 p) A] (T : WittPolynomials.WittMultiIndex (slotLengths j) →₀ A) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : A :=
+abbrev evaluate2 {A : Type} [Ring A] [Algebra (PrimeFieldClosure2 p) A] (T : WittPolynomials.WittMultiIndex (slotLengths j) →₀ A) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : A :=
   WittPolynomials.val T ε
 
 namespace GeometricPoint2
@@ -103,7 +103,7 @@ def relativeMass (P : Orthogonal2) : ℝ := ValuedLattice.rel (X.M P) (X.CoordPo
 def HasGradedPolynomialBlocks (D : ℕ) (F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra) : Prop :=
   ∀ k k' : B → ℤ, ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Ω.toSubmoduleModel.endomorphismAlgebra,
     (∀ I ∈ co.support, ∀ β, (WittPolynomials.slotDegree p I β : ℤ) = (k β - k' β) * p ^ j β) ∧
-    ∀ ξ, X.e (grading_rep (p := p) D k') * F ξ * X.e (grading_rep (p := p) D k) = curveParamPoint co ξ
+    ∀ ξ, X.e (grading_rep (p := p) D k') * F ξ * X.e (grading_rep (p := p) D k) = evaluate2 co ξ
 end GeometricPoint2
 
 structure ApproximateWittAction {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ) (D c : ℕ) where
@@ -124,8 +124,8 @@ structure IntervalDimensionModel (M : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   zero : U 0 = 1
   co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.endomorphismAlgebra
   coeffLift : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.endomorphismAlgebra
-  U_eq : ∀ ξ, (U ξ).1 = curveParamPoint co ξ
-  inv_eq : ∀ ξ, (U ξ)⁻¹.1 = curveParamPoint coeffLift ξ
+  U_eq : ∀ ξ, (U ξ).1 = evaluate2 co ξ
+  inv_eq : ∀ ξ, (U ξ)⁻¹.1 = evaluate2 coeffLift ξ
   hom : ∀ I h h', G.π h' * co I * G.π h ≠ 0 ∨ G.π h' * coeffLift I * G.π h ≠ 0 →
     ∀ β, h' β * p ^ j β = h β * p ^ j β + WittPolynomials.slotDegree p I β
   spliceComm : ∀ ξ ε h h' β, h β + c < h' β → G.π h' * ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)).1 * G.π h = 0
@@ -147,7 +147,7 @@ structure GradedRepresentationLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 
   graded_piece_le_lift : ∀ d, a.G.sub2 {d} ≤ lift (w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β ∧ d β ≤ h β * p ^ j β + s})
   lift_graded_le : ∀ H : Set (B → ℕ),
     lift (w.G.sub2 H) ≤ a.G.sub2 {d | ∃ h ∈ H, ∀ β, h β * p ^ j β ≤ d β ∧ d β ≤ h β * p ^ j β + s}
-  move : ∀ ε d, (a.G.sub2 {d}).mapEnd (curveParamPoint a.T ε) ≤
+  move : ∀ ε d, (a.G.sub2 {d}).mapEnd (evaluate2 a.T ε) ≤
     lift ((w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β + c * p ^ j β}).mapEnd (w.U ε).1)
 
 def relativeDimensionGain (p : ℕ) (j : B → ℕ) (D : ℕ) (d : B → ℕ) (β : B) : ℝ := d β / (p : ℝ) ^ (D + j β)
@@ -167,7 +167,7 @@ structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : 
   lift_cell_le_nearby_grades : ∀ E, MeasurableSet E →
     lift (X.C.cell E) ≤ a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}
   move : ∀ (z : B → ℤ) (T : Finset B) d (c : ℝ), c ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - relativeDimensionGain p j D d β) →
-    (a.G.sub2 {d}).mapEnd (curveParamPoint a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ lift (X.Y z (ratIndicator T) 0 c)
+    (a.G.sub2 {d}).mapEnd (evaluate2 a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ lift (X.Y z (ratIndicator T) 0 c)
 end Geometry
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

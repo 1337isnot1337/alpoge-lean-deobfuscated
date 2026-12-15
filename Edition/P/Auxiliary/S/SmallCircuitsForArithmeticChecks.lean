@@ -70,7 +70,7 @@ lemma circuit_sum_encodings [Nonempty ι] {J : Type} [Fintype J] {w} {a : (ι �
     induction S using Finset.induction_on with
     | empty =>
       exact fun ι _ a o ha ho => (circuit_add_with_carry w ho ho ho (DependsOnOneCoord.const 0)).mono (by simp; omega) fun x =>
-        boolIndicator_congr (by simp)
+        bool_indicator_congr (by simp)
     | insert j S hj ih =>
       intro ι _ a o ha ho
       refine of_size_le (elim_unique_witness (indicator_and (ih (ι ⊕ Fin w) (fun x => a fun i => x (.inl i)) (fun x i => x (.inr i))
@@ -112,7 +112,7 @@ lemma circuit_lookup_eq [Nonempty ι] {J K1 K2 : Type} [Fintype J] [Fintype K1] 
       fun x => indicator2 (∀ j, o x j = g x (a x j)) := by
   refine (consistency_rule ι (J ⊕ (K1 → F)) K1 K2 σ (fun x => Sum.elim (a x) id) (fun x => Sum.elim (o x) (g x))
     (by simpa) (by rintro (j | j) k; exacts [ha _ _, DependsOnOneCoord.const _])
-    (by rintro (j | j) k; exacts [ho _ _, hg _ _])).mono (by simp) fun x => boolIndicator_congr
+    (by rintro (j | j) k; exacts [ho _ _, hg _ _])).mono (by simp) fun x => bool_indicator_congr
     ⟨fun H j => H (.inl j) (.inr _) rfl, fun H => ?_⟩
   rintro (j | j) (j' | j') e <;> simp at e ⊢ <;> simp [H, e]
 
@@ -139,11 +139,11 @@ lemma circuit_four_input_pred {ι : Type} {a b c e : (ι → F) → F} (ha : Dep
       (u (false, false)))
 section
 variable {J : Type} [Fintype J] {S : J → Prop} {v v' : J → F}
-lemma compact_congr (h : ∀ j, S j → v j = v' j) : exists_bounded_two_variety_data S v = exists_bounded_two_variety_data S v' := funext fun i => by
-  unfold exists_bounded_two_variety_data; split_ifs with q
+lemma compact_congr (h : ∀ j, S j → v j = v' j) : valueAtRank S v = valueAtRank S v' := funext fun i => by
+  unfold valueAtRank; split_ifs with q
   exacts [h _ q.choose_spec.1, rfl]
-lemma compact_apply_comm {K : Type} (v : J → K → F) (i k) : exists_bounded_two_variety_data S v i k = exists_bounded_two_variety_data S (v · k) i := by
-  unfold exists_bounded_two_variety_data; split_ifs <;> rfl
+lemma compact_apply_comm {K : Type} (v : J → K → F) (i k) : valueAtRank S v i k = valueAtRank S (v · k) i := by
+  unfold valueAtRank; split_ifs <;> rfl
 lemma indicator_eq_one_iff {p : Prop} : (indicator2 p : F) = 1 ↔ p := by by_cases p <;> simp [*]
 end
 lemma extend_zero_eq_iff {α β : Type} (s : α ↪ β) (f g : α → F) : (∀ b, Function.extend s f 0 b = Function.extend s g 0 b) ↔
@@ -183,7 +183,7 @@ lemma circuit_of_bounded_formula {A : ℕ} {Φ : (ι → F) → LaurentPoly} (h 
 lemma sum_indicator_support_eq_extend {A B : Type} [Fintype A] [Fintype B] (e : A ↪ B) (H : (B → F) → LaurentPoly) :
     ∑ y, indicator2 (∀ p, (¬ ∃ a, e a = p) → y p = 0) * H y = ∑ y, H (Function.extend e y 0) :=
   (Fintype.sum_of_injective _ (Function.extend_injective e.injective 0) _ _ (fun y h => by
-    rw [boolIndicator_of_false fun z => h ⟨y ∘ e, funext fun p => ?_⟩, zero_mul]
+    rw [bool_indicator_of_false fun z => h ⟨y ∘ e, funext fun p => ?_⟩, zero_mul]
     by_cases q : ∃ a, e a = p
     exacts [by obtain ⟨a, rfl⟩ := q; exact e.injective.extend_apply .., (Function.extend_apply' _ _ _ q).trans (z p q).symm])
     fun y => by rw [indicator_eq_one_eq_self, if_pos, one_mul]; exact fun p q => Function.extend_apply' _ _ _ q).symm
@@ -191,7 +191,7 @@ lemma sum_indicator_support_eq_extend {A B : Type} [Fintype A] [Fintype B] (e : 
 def wt {J : Type} [Fintype J] (a : J → F) : ℕ := #{j | a j = 1}
 def size2 (w : ℕ) : ℕ := (Nat.log 2 w + 1) ^ 3
 lemma sum_sum_elim {J J' : Type} [Fintype J] [Fintype J'] (f : (J ⊕ J' → F) → LaurentPoly) :
-    ∑ u, f u = ∑ a, ∑ b, f (Sum.elim a b) := sum_mul_sum_index_functions f
+    ∑ u, f u = ∑ a, ∑ b, f (Sum.elim a b) := sum_sum_type_fun f
 lemma zmod2_eq_zero_or_one (a : F) : a = 0 ∨ a = 1 := by revert a; decide
 
 end

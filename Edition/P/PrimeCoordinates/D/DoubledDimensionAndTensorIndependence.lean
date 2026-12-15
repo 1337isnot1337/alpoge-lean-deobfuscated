@@ -47,7 +47,7 @@ theorem exists_split_matrix_of_invariant {W : Type} [AddCommGroup W] [Module K W
     rw [show act2 W t y = ∑ ρ, fun i => t i ρ • y ρ from funext fun i => by simp [arithmeticAction_apply, Finset.sum_apply]]
     exact T.sum_mem fun ρ _ => (e.symm (Pi.single ρ 1)).2 (y ρ)
 
-theorem mem_tensor {M : SubmoduleModel.{0} K} {S : M.Sub ι} {T : M.Sub μ} {x : ι × μ → M.W} :
+theorem mem_vectorTimesRow_iff {M : SubmoduleModel.{0} K} {S : M.Sub ι} {T : M.Sub μ} {x : ι × μ → M.W} :
     x ∈ (S.vectorTimesRow T).1 ↔ (∀ k, (fun i => x (i, k)) ∈ S.1) ∧ ∀ i, (fun k => x (i, k)) ∈ T.1 := by
   refine and_congr Sub.mem_pi2 (Sub.mem_comap2.trans ?_)
   rw [arithmeticAction_of_selection_entries Prod.swap _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
@@ -79,7 +79,7 @@ theorem flat_tensor_eq_blockDiagonal_map (h : s * t = 1) (A : M.Sub ι) {T : (M.
   have row : ∀ y : μ → κ → M.W, y ∈ T.1 ↔ ∃ z, act2 M.W t z = fun q => y q.1 q.2 := fun y => by
     rw [← flat.symm_apply_apply T, mem_flat_symm, hT]
     exact ⟨fun ⟨z, _, e⟩ => ⟨z, e⟩, fun ⟨z, e⟩ => ⟨z, trivial, e⟩⟩
-  refine Sub.ext fun x => mem_flat.trans (mem_tensor.trans ⟨fun ⟨col, hCol⟩ => ?_, ?_⟩)
+  refine Sub.ext fun x => mem_flat.trans (mem_vectorTimesRow_iff.trans ⟨fun ⟨col, hCol⟩ => ?_, ?_⟩)
   · refine ⟨fun q => act2 M.W s (fun m => x ((q.1, m.1), m.2)) q.2, Sub.mem_pi2.2 fun j => ?_, funext fun q => ?_⟩
     · exact arithmeticAction_mem_of_terms (s j) fun m => mem_replicate_sub.1 (col m.1) m.2
     · obtain ⟨z, hz⟩ := (row _).1 (hCol q.1.1)
@@ -96,14 +96,14 @@ theorem dim_stack_const (ρ : Type) [Fintype ρ] (A : M.Sub ι) :
     size2 (M := M) (Sub.stack fun _ : ρ => A) = Fintype.card ρ * size2 A := by
   simp [dim_prod]
 
-theorem mass_map_of_injective (t : Matrix μ ι K) (h : ∀ x, act2 M.W t x = 0 → x = 0) (A : M.Sub ι) :
+theorem dim_map_of_injective (t : Matrix μ ι K) (h : ∀ x, act2 M.W t x = 0 → x = 0) (A : M.Sub ι) :
     size2 (M := M) (A.map t) = size2 A := by
   have ker : A ⊓ Sub.comap2 t ⊥ = ⊥ := bot_unique fun x hx => h x hx.2
   rw [dim_eq_map_add_ker t A, ker, dim_bot, add_zero]
 
 theorem dim_flat_tensor_of_split_image (h : s * t = 1) (A : M.Sub ι) {T : (M.toSubmoduleModel.power2 κ).Sub μ} (hT : flat T = Sub.map t ⊤) :
     size2 (M := M) (flat ((replicateSub κ A).vectorTimesRow T)) = Fintype.card ρ * size2 A := by
-  rw [flat_tensor_eq_blockDiagonal_map h A hT, mass_map_of_injective, dim_stack_const]
+  rw [flat_tensor_eq_blockDiagonal_map h A hT, dim_map_of_injective, dim_stack_const]
   refine fun z hz => funext fun q => ?_
   have e : act2 M.W t (fun j => z (q.1, j)) = 0 := by rw [← blockDiagonalLift_apply_slice, hz]; rfl
   have := congrArg (act2 M.W s) e
@@ -111,7 +111,7 @@ theorem dim_flat_tensor_of_split_image (h : s * t = 1) (A : M.Sub ι) {T : (M.to
   exact congrFun this q.2
 
 theorem dim_map_top_of_left_inverse (h : s * t = 1) : size2 (M := M) (Sub.map t ⊤) = Fintype.card ρ * M.mass2 := by
-  rw [mass_map_of_injective, dim_top]
+  rw [dim_map_of_injective, dim_top]
   intro x hx
   rw [← arithmeticAction_one_apply (R := K) x, ← h, arithmeticAction_mul_apply, hx, map_zero]
 

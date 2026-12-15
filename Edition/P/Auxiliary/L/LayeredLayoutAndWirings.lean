@@ -41,7 +41,7 @@ abbrev CodeBit := Fin 𝓛.T ⊕ Fin 𝓛.T
 abbrev AuxIndex := Fin 𝓛.inWidth ⊕ Fin 𝓛.firstRadius ⊕ Fin 𝓛.auxWidth
 abbrev PortIndex := 𝓛.BlockIndex × 𝓛.BoxRow ⊕ Fin 𝓛.π ⊕ Fin 𝓛.inWidth ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth
 abbrev GateVarIndex := 𝓛.BlockIndex × 𝓛.BoxOutputIndex ⊕ 𝓛.PortIndex × (Bool ⊕ 𝓛.CodeBit)
-abbrev ApproximableFamily := 𝓛.GateVarIndex ⊕ 𝓛.AuxIndex × BinaryVector (𝓛.l + 1) ⊕ Bool × Fin 𝓛.π × BinaryVector 𝓛.l
+abbrev LayerInputIndex := 𝓛.GateVarIndex ⊕ 𝓛.AuxIndex × BinaryVector (𝓛.l + 1) ⊕ Bool × Fin 𝓛.π × BinaryVector 𝓛.l
 abbrev RestIndex := Fin 𝓛.H × Fin 𝓛.π × BinaryVector 𝓛.l
 abbrev CellAssignment := BinaryVector 𝓛.T → 𝓛.Cell2 × BinaryVector 𝓛.l → F
 abbrev ColumnAssignment := BinaryVector 𝓛.T → Fin 𝓛.π × BinaryVector 𝓛.l → F
@@ -72,10 +72,10 @@ def HasRoutingCircuit (c : ℕ) : Prop := ∀ (Kv : Type) [Fintype Kv],
       Θ x = indicator2 (∀ g p v, x g (.inr (.inr p, v)) = maskedPushforward (fun _ => 1) (𝓛.ψ fun o t => x o.1 (.inl (o.2, t)))
         (fun o => x o.1 (.inr (.inl o.2, v))) (g, p))
 
-def portValue (x : 𝓛.ApproximableFamily → F) (sl : (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F) (i : 𝓛.PortIndex) (j : BinaryVector (𝓛.l + 1)) : F :=
+def portValue (x : 𝓛.LayerInputIndex → F) (sl : (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F) (i : 𝓛.PortIndex) (j : BinaryVector (𝓛.l + 1)) : F :=
   i.elim (fun s => sl (s, j)) (Sum.elim (fun p => x (.inr (.inr (decide (j 0 = 1), p, Fin.tail j))))
     fun u => x (.inr (.inl (u.map id (Sum.map Prod.fst id), j))))
-def leadingCoefficientSpace (Φ : (BinaryVector 𝓛.T → 𝓛.BlockIndex × 𝓛.GateInput → F) → LaurentPoly) (x : BinaryVector 𝓛.T → 𝓛.ApproximableFamily → F) : LaurentPoly :=
+def leadingCoefficientSpace (Φ : (BinaryVector 𝓛.T → 𝓛.BlockIndex × 𝓛.GateInput → F) → LaurentPoly) (x : BinaryVector 𝓛.T → 𝓛.LayerInputIndex → F) : LaurentPoly :=
   ∑ sl : BinaryVector 𝓛.T → (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F,
     indicator2 (∀ g s j, x g (.inl (.inr (.inl s, .inl true))) = 0 → sl g (s, j) = 0) *
     (globalFlaggedConsistency (fun g (p : 𝓛.PortIndex × ((Bool ⊕ 𝓛.CodeBit) ⊕ BinaryVector (𝓛.l + 1))) =>
@@ -119,9 +119,9 @@ def routingConstraint (s : F) (γ : 𝓛.ControlAssignment) (x sg : 𝓛.CellAss
 def outputConstraint (γ : 𝓛.ControlAssignment) (w : BinaryVector 𝓛.T × Fin 𝓛.auxWidth → LatticeExpression (𝓛.l + 1)) : LaurentPoly :=
   indicator2 (∀ g j, (∀ r, p.layerOf (g, .inr (.inl (r, false))) = none → γ g (.inr (.inr (.inl r), j)) = 0) ∧
     ∀ a, γ g (.inr (.inr (.inr a), j)) = w (g, a) j)
-def intCast_mulVec_eq (c : Fin (𝓛.H + 1)) (z : 𝓛.ControlAssignment × 𝓛.ColumnAssignment × 𝓛.ColumnAssignment) (g : BinaryVector 𝓛.T) : 𝓛.ApproximableFamily → F :=
+def layerInput (c : Fin (𝓛.H + 1)) (z : 𝓛.ControlAssignment × 𝓛.ColumnAssignment × 𝓛.ColumnAssignment) (g : BinaryVector 𝓛.T) : 𝓛.LayerInputIndex → F :=
   Sum.elim (p.layerGateVars c g) (Sum.elim (fun k => z.1 g (.inr k)) fun k => cond k.1 z.2.2 z.2.1 g k.2)
-def diagonalPair (g : BinaryVector 𝓛.T) : (Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
+def wiringCode (g : BinaryVector 𝓛.T) : (Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
     (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth) × Option (Fin 𝓛.b) → F :=
   Sum.elim (fun k => k.2.elim (p.gateValues (g, k.1)) fun s => (p.src (g, k.1) s.1).elim 0 fun n => s.2.elim 1 (𝓛.centeredMatrixOfCode n))
     fun k => (p.layerOf (g, k.1)).elim 0 fun c => k.2.elim 1 (binaryDecode 𝓛.b c)
@@ -132,15 +132,15 @@ structure WiringFamily (𝓛 : LayeredLayout) (x : ℕ) where
   exists_routing : (BinaryVector 𝓛.T → Fin 𝓛.k₀ → F) → Wiring 𝓛
   ok : ∀ κ, good κ → (exists_routing κ).withinBounds
   fn : hasGraphSizeBound (x * 2 ^ 𝓛.T) fun (κ : BinaryVector 𝓛.T × Fin 𝓛.k₀ → F) (y : BinaryVector 𝓛.T × Option _) =>
-    indicator2 (good fun g k => κ (g, k)) * y.2.elim 1 ((exists_routing fun g k => κ (g, k)).diagonalPair y.1)
+    indicator2 (good fun g k => κ (g, k)) * y.2.elim 1 ((exists_routing fun g k => κ (g, k)).wiringCode y.1)
 
 def WiringFamily.tripleForm {𝓛 : LayeredLayout} {x : ℕ} (P : WiringFamily 𝓛 x) (w : BinaryVector 𝓛.T × Fin 𝓛.auxWidth → LatticeExpression (𝓛.l + 1))
-    (squareSlot : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.ApproximableFamily → F) → (BinaryVector 𝓛.T → 𝓛.RestIndex → F) → (BinaryVector 𝓛.T → 𝓛.RestIndex → F) → LaurentPoly)
+    (squareSlot : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.LayerInputIndex → F) → (BinaryVector 𝓛.T → 𝓛.RestIndex → F) → (BinaryVector 𝓛.T → 𝓛.RestIndex → F) → LaurentPoly)
     (xl xr : 𝓛.CellAssignment) : LaurentPoly :=
   joinedRays 𝓛.splitCellAssignment (fun (γ : 𝓛.ControlAssignment) x s => indicator2 (P.good fun g k => γ g (.inl k)) *
       ((P.exists_routing fun g k => γ g (.inl k)).outputConstraint γ w * (P.exists_routing fun g k => γ g (.inl k)).routingConstraint 0 γ x s))
     (fun γ x s => (P.exists_routing fun g k => γ g (.inl k)).routingConstraint 1 γ x s)
-    (fun c z => squareSlot c ((P.exists_routing fun g k => z.1 g (.inl k)).intCast_mulVec_eq c z)) xl xr
+    (fun c z => squareSlot c ((P.exists_routing fun g k => z.1 g (.inl k)).layerInput c z)) xl xr
 
 end
 end AuxiliaryTheory.SignedSumProduct

@@ -40,7 +40,7 @@ theorem SubmoduleModel.Sub.map_pow_of_isRightInvertible {M : SubmoduleModel.{u} 
     (pow ι U).map t = pow κ U := by
   classical
   obtain ⟨s, hs⟩ := isRightInvertible_iff_exists_mul.1 h
-  exact monoidal_map_id_pow hs U
+  exact map_pow2 hs U
 
 namespace BlockExpr
 
@@ -144,7 +144,7 @@ theorem MeasuredSystem.rel_map_fromRows_eq_add (M : MeasuredSystem.{u} R) {μ : 
   have hle : V.pow (μ ⊕ κ) ≤ P.map (Matrix.fromRows k p) := (map_pow_of_isRightInvertible h V).symm.trans_le (map_mono2 _ hV)
   have hfst : (P.map (Matrix.fromRows k p)).map (coordinateMatrix R Sum.inl) = P.map k := by
     rw [Sub.map_map2, coordinateMatrix_mul]; rfl
-  have hKer : P.map (Matrix.fromRows k p) ⊓ comap2 (coordinateMatrix R Sum.inl) ⊥ =
+  have hMapInfEq : P.map (Matrix.fromRows k p) ⊓ comap2 (coordinateMatrix R Sum.inl) ⊥ =
       ((P ⊓ comap2 k ⊥).map p).map (Matrix.fromRows 0 1) := by
     rw [← map_inf_comap, Sub.comap_comap2, coordinateMatrix_mul, Sub.map_map2, Matrix.fromRows_mul, Matrix.zero_mul,
       Matrix.one_mul]
@@ -153,7 +153,7 @@ theorem MeasuredSystem.rel_map_fromRows_eq_add (M : MeasuredSystem.{u} R) {μ : 
   have hsplit : Matrix.fromCols (0 : Matrix κ μ R) (1 : Matrix κ κ R) *
       Matrix.fromRows (0 : Matrix μ κ R) (1 : Matrix κ κ R) = 1 := by
     simp [Matrix.fromCols_mul_fromRows]
-  rw [M.rel_eq_rel_map_add_rel_kernel (coordinateMatrix R Sum.inl) hle, hfst, map_pow_of_isRightInvertible (isRightInvertible_of_injective Sum.inl_injective), hKer,
+  rw [M.rel_eq_rel_map_add_rel_kernel (coordinateMatrix R Sum.inl) hle, hfst, map_pow_of_isRightInvertible (isRightInvertible_of_injective Sum.inl_injective), hMapInfEq,
     M.rel_map_eq_rel_comap (Matrix.fromRows 0 1), comap_pow_of_left_inverse hsplit]
 
 end AuxiliaryTheory

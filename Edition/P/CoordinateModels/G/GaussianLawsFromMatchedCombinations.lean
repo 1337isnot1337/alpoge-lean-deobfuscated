@@ -59,7 +59,7 @@ theorem MatchedGenerated.gaussian_moments_and_box {y : Filtration2 L} (h : Match
 section Cells
 variable {Ω : Type} [MeasurableSpace Ω] (C : MeasureLattice Ω L)
 
-private theorem tail_sum_finset_sum {J : Type} (s : Finset J) (g : J → Lp ℝ 2 C.ν) :
+private theorem filtration_sum {J : Type} (s : Finset J) (g : J → Lp ℝ 2 C.ν) :
     C.level2 (∑ j ∈ s, g j) = PrimeCoordinates.coneSum s fun j => C.level2 (g j) := by
   rw [PrimeCoordinates.coneSum, ← Finset.sum_map_toList]
   induction s.toList with
@@ -74,27 +74,27 @@ variable {C} {z : Filtration2 L} {μ : Measure (Ω × ℝ)} [IsFiniteMeasure μ]
   {g : Lp ℝ 2 C.ν} {g' : Ω → ℝ} (hg : Measurable g') (eg : g =ᵐ[C.ν] g')
 include hRect hg eg
 
-private theorem joint_law : Filtration2.jointMeasure (C.level2 g) z = μ.map fun q => (g' q.1, q.2) :=
+private theorem joint_measure_eq_map : Filtration2.jointMeasure (C.level2 g) z = μ.map fun q => (g' q.1, q.2) :=
   Filtration2.jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step g hg eg]
     exact hRect _ _ (hg measurableSet_Ici)
 
-private theorem law_add (b : ℝ≥0) : (b • z ⊞₂ C.level2 g).extendedGroupLaw = μ.map fun q => g' q.1 + b * q.2 := by
+private theorem distribution_smul_add_eq_map (b : ℝ≥0) : (b • z ⊞₂ C.level2 g).extendedGroupLaw = μ.map fun q => g' q.1 + b * q.2 := by
   have scale := Filtration2.jointMeasure_scale 1 b (C.level2 g) z
-  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_law hRect hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
+  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_measure_eq_map hRect hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
   rw [box_comm, Filtration2.distribution_box, scale, Measure.map_map (by fun_prop) (by fun_prop)]
   simp only [Function.comp_def, NNReal.coe_one, one_mul]
 
 end Cells
 
-section Coordinates2
+section RepresentsPoint
 variable {J : Type} [Fintype J] (C : MeasureLattice (J → ℝ) L) {x : J → Filtration2 L} {f : J → Lp ℝ 2 C.ν}
   (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.level2 (f j) = x j)
 include hf hx
 
 private theorem exists_lp_combination (a : J → ℝ≥0) : ∃ g : Lp ℝ 2 C.ν, (g =ᵐ[C.ν] fun q => ∑ j, (a j : ℝ) * q j) ∧
     C.level2 g = PrimeCoordinates.coneSum Finset.univ fun j => a j • x j := by
-  refine ⟨∑ j, (a j : ℝ) • f j, ?_, by simp only [tail_sum_finset_sum, C.filtration_smul, hx]⟩
+  refine ⟨∑ j, (a j : ℝ) • f j, ?_, by simp only [filtration_sum, C.filtration_smul, hx]⟩
   have term : ∀ j, ⇑((a j : ℝ) • f j) =ᵐ[C.ν] fun q => (a j : ℝ) * q j :=
     fun j => (Lp.coeFn_smul _ _).trans ((hf j).const_smul (a j : ℝ))
   filter_upwards [Lp.coeFn_finsetSum Finset.univ fun j => (a j : ℝ) • f j, ae_all_iff.2 term] with q sum hq
@@ -103,10 +103,10 @@ private theorem exists_lp_combination (a : J → ℝ≥0) : ∃ g : Lp ℝ 2 C.�
 
 omit [Fintype J] in
 private theorem integral_mul_eq_gram (j k : J) : ∫ q, q j * q k ∂C.ν = pairing2 (x j) (x k) := by
-  rw [← hx, ← hx, Filtration2.inner_eq_integral_mul, C.joint_law, Measure.map_congr ((hf j).prodMk (hf k)),
+  rw [← hx, ← hx, Filtration2.inner_eq_integral_mul, C.joint_measure_eq_map, Measure.map_congr ((hf j).prodMk (hf k)),
     integral_map (by fun_prop) (by fun_prop)]
 
-end Coordinates2
+end RepresentsPoint
 
 theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → ℝ) L) {x : J → Filtration2 L} {f : J → Lp ℝ 2 C.ν}
     (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.level2 (f j) = x j) {z : Filtration2 L} (hz : ∀ a, C.IsCellSplit (z.step a))
@@ -125,12 +125,12 @@ theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → 
     intro a
     obtain ⟨g, eg, level2⟩ := exists_lp_combination C hf hx fun j => a (some j)
     have normal := h (fun j => a (some j)) (a none)
-    rw [MatchedGenerated, ← level2, law_add hRect (by fun_prop) eg] at normal
+    rw [MatchedGenerated, ← level2, distribution_smul_add_eq_map hRect (by fun_prop) eg] at normal
     exact ⟨_, by simpa only [Fintype.sum_option, X, Option.elim, add_comm] using normal⟩
   have hFirstMomentsGram : ∀ j k, ∫ q, q.1 j * q.1 k ∂μ = pairing2 (x j) (x k) := fun j k => by
     rw [← integral_mul_eq_gram C hf hx, ← fst, integral_map (by fun_prop) (by fun_prop)]
   have xz : ∀ j, ∫ q, q.1 j * q.2 ∂μ = pairing2 (x j) z := fun j => by
-    rw [← hx, Filtration2.inner_eq_integral_mul, joint_law hRect (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
+    rw [← hx, Filtration2.inner_eq_integral_mul, joint_measure_eq_map hRect (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
   have hMixedMomentGram : ∀ j, ∫ q, q.2 * q.1 j ∂μ = pairing2 (x j) z := fun j => by simpa only [mul_comm] using xz j
   have hSecondMomentNormSq : ∫ q, q.2 * q.2 ∂μ = norm2 z ^ 2 := by
     rw [Filtration2.norm_sq_eq_integral_sq, ← snd, integral_map (by fun_prop) (by fun_prop)]
@@ -171,7 +171,7 @@ theorem matched_of_cancel {V V' z : Filtration2 L} (o : Filtration2.IsOpposite V
     filter_upwards [Lp.coeFn_smul (c : ℝ) (-f), Lp.coeFn_neg f, hCoordinate] with q h₁ h₂ h₃
     rw [h₁, Pi.smul_apply, h₂, Pi.neg_apply, h₃]
     simp
-  have box := law_add hRect (by fun_prop) eg 1
+  have box := distribution_smul_add_eq_map hRect (by fun_prop) eg 1
   rw [one_smul, C.filtration_smul, hCoordinateAux] at box
   exact .of_eventually_measure_eq (box.trans (law (fun _ => -c) _))
 

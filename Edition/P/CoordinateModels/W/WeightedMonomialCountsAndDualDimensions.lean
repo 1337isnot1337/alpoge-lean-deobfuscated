@@ -39,10 +39,10 @@ end count
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {K : Type} [Field K]
 
-def reverse2 (v : CoordIndex dep) : CoordIndex dep := ⟨(v.1.1, dep v.1.1 - 1 - v.1.2), by have := v.2; dsimp only; omega⟩
+def reverseCoord (v : CoordIndex dep) : CoordIndex dep := ⟨(v.1.1, dep v.1.1 - 1 - v.1.2), by have := v.2; dsimp only; omega⟩
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem reverse_reverse2 (v : CoordIndex dep) : reverse2 (reverse2 v) = v := by
+theorem reverse_reverse2 (v : CoordIndex dep) : reverseCoord (reverseCoord v) = v := by
   refine Subtype.ext (Prod.ext rfl ?_)
   have := v.2
   show dep v.1.1 - 1 - (dep v.1.1 - 1 - v.1.2) = v.1.2
@@ -53,9 +53,9 @@ private theorem weight_map_domain_eq_sum {σ τ : Type} (w : τ → ℝ) (f : σ
   Finsupp.sum_mapDomain_index (h := fun v (c : ℕ) => c • w v) (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem dual_weight_reverse_eq_index_weight (ω : ι → ℝ) (a : WittMultiIndex dep) : dualIndexWeight p ω (a.mapDomain reverse2) = indexWeight p ω a := by
+theorem dual_weight_reverse_eq_index_weight (ω : ι → ℝ) (a : WittMultiIndex dep) : dualIndexWeight p ω (a.mapDomain reverseCoord) = indexWeight p ω a := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  refine (weight_map_domain_eq_sum _ reverse2 a).trans (Finset.sum_congr rfl fun v _ => congrArg (a v • ·) ?_)
+  refine (weight_map_domain_eq_sum _ reverseCoord a).trans (Finset.sum_congr rfl fun v _ => congrArg (a v • ·) ?_)
   have hDepthDecomp : dep v.1.1 = v.1.2 + 1 + (dep v.1.1 - 1 - v.1.2) := by have := v.2; omega
   show ω v.1.1 / (p : ℝ) ^ (dep v.1.1 - 1 - v.1.2) = ω v.1.1 * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ dep v.1.1)
   conv_rhs => rw [hDepthDecomp, pow_add _ (v.1.2 + 1)]
@@ -64,12 +64,12 @@ theorem dual_weight_reverse_eq_index_weight (ω : ι → ℝ) (a : WittMultiInde
 omit [Fintype ι] [DecidableEq ι] in
 private theorem ncard_weight_pred_eq_dual (ω ω' : ι → ℝ) (P : ℝ → ℝ → Prop) :
     {a : WittMultiIndex dep | P (indexWeight p ω a) (indexWeight p ω' a)}.ncard = {a : WittMultiIndex dep | P (dualIndexWeight p ω a) (dualIndexWeight p ω' a)}.ncard := by
-  have hinv : ∀ a : WittMultiIndex dep, (a.mapDomain reverse2).mapDomain reverse2 = a := fun a => by
-    rw [← Finsupp.mapDomain_comp, show (reverse2 ∘ reverse2 : CoordIndex dep → CoordIndex dep) = id from funext reverse_reverse2, Finsupp.mapDomain_id]
-  refine Set.ncard_congr (fun a _ => a.mapDomain reverse2) (fun a ha => ?_) (fun a b _ _ h => ?_) fun b hb => ?_
+  have hinv : ∀ a : WittMultiIndex dep, (a.mapDomain reverseCoord).mapDomain reverseCoord = a := fun a => by
+    rw [← Finsupp.mapDomain_comp, show (reverseCoord ∘ reverseCoord : CoordIndex dep → CoordIndex dep) = id from funext reverse_reverse2, Finsupp.mapDomain_id]
+  refine Set.ncard_congr (fun a _ => a.mapDomain reverseCoord) (fun a ha => ?_) (fun a b _ _ h => ?_) fun b hb => ?_
   · simpa only [Set.mem_ofPred_eq, dual_weight_reverse_eq_index_weight] using ha
   · rw [← hinv a, h, hinv]
-  · refine ⟨b.mapDomain reverse2, ?_, hinv b⟩
+  · refine ⟨b.mapDomain reverseCoord, ?_, hinv b⟩
     simpa only [Set.mem_ofPred_eq, ← dual_weight_reverse_eq_index_weight, hinv] using hb
 
 private theorem finrank_restrict_support {σ : Type} (s : Set (σ →₀ ℕ)) :
@@ -127,7 +127,7 @@ theorem finrank_weight_lt (N : ℝ) :
     Module.finrank K (weightBelow p dep K 1 N) = {a : WittMultiIndex dep | indexWeight p 1 a < N}.ncard :=
   finrank_restrict_support _
 
-theorem finrank_truncatedDual_eq_card (N : ℝ) :
+theorem finrank_eq_ncard_weight_lt (N : ℝ) :
     Module.finrank K (TruncatedDual p dep K N) = {a : WittMultiIndex dep | dualIndexWeight p 1 a < N}.ncard := by
   rw [Subspace.dual_finrank_eq, finrank_weight_lt]
   exact ncard_weight_pred_eq_dual 1 1 fun x _ => x < N

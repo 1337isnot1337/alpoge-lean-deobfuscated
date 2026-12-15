@@ -130,29 +130,29 @@ variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
 include d
 open ArithmeticModel
 
-private theorem lifted_convolution_is_growth (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (i : ℤ) :
+private theorem lifted_convolution_is_growth (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (i : ℤ) :
     (liftedConvolution ⌊R / δ⌋₊ (fun j => y.step (j * δ)) (fun j => z.step (j * δ)) i).Good :=
-  liftedConvolution_isGrowthFunction d (fun _ => ⟨hFixE.2 _, hFixedPair.2 _⟩) i
+  liftedConvolution_isGrowthFunction d (fun _ => ⟨compatibility_of_successive_data.2 _, hFixedPair.2 _⟩) i
 
-private theorem hasSum_weighted_map_vector (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+private theorem hasSum_weighted_map_vector (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     {w : Nat.Primes → ℝ} {c : ℝ} (hw : ∀ ℓ, |w ℓ| ≤ c * Real.log ℓ) :
     HasSum (fun ℓ => w ℓ * A.mapVector ℓ y z) (δ * ∑ i ∈ Finset.Ioc (-(2 * ⌊R / δ⌋₊ : ℤ)) (2 * ⌊R / δ⌋₊), ∑' ℓ, w ℓ *
       ((liftedConvolution ⌊R / δ⌋₊ (fun j => y.step (j * δ)) (fun j => z.step (j * δ)) i).indicator2 ℓ).toReal) := by
-  refine ((hasSum_sum fun i _ => ((d.lifted_convolution_is_growth hFixE hFixedPair i).fin.summable_weight_mul_toReal hw).hasSum).mul_left δ).congr_fun
+  refine ((hasSum_sum fun i _ => ((d.lifted_convolution_is_growth compatibility_of_successive_data hFixedPair i).fin.summable_weight_mul_toReal hw).hasSum).mul_left δ).congr_fun
     fun ℓ => ?_
   rw [map_vector_eq_lifted_sum ℓ hδ hy hz, mul_left_comm, Finset.mul_sum _ _ (w ℓ)]
 
-theorem grid_convolution_rel_ne_top (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem grid_convolution_rel_ne_top (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (ℓ : Nat.Primes) (i : ℤ) : (A.pl ℓ).T.rel (A.transferMap ℓ ((y ⊞₂ z).step (i * δ)))
       ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
         A.transferMap ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ))) ≠ ∞ :=
-  lifted_indicator_eq_rel ℓ hδ hy hz i ▸ (d.lifted_convolution_is_growth hFixE hFixedPair i).fin.apply_ne_top ℓ
-theorem summable_log_mul_map_vector (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R) :
+  lifted_indicator_eq_rel ℓ hδ hy hz i ▸ (d.lifted_convolution_is_growth compatibility_of_successive_data hFixedPair i).fin.apply_ne_top ℓ
+theorem summable_log_mul_map_vector (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R) :
     Summable fun ℓ : Nat.Primes => Real.log ℓ * A.mapVector ℓ y z :=
-  (d.hasSum_weighted_map_vector hδ hFixE hFixedPair hy hz (c := 1) fun ℓ => by
+  (d.hasSum_weighted_map_vector hδ compatibility_of_successive_data hFixedPair hy hz (c := 1) fun ℓ => by
     rw [one_mul, abs_of_nonneg (Real.log_natCast_nonneg _)]).summable
 
-theorem grid_box_weighted_degree_le (hδ : 0 < δ) (hR : δ ≤ R) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem grid_box_weighted_degree_le (hδ : 0 < δ) (hR : δ ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (χ : A.M.Sub Unit → ℝ) (h₀ : χ ⊥ = 0) (w : Nat.Primes → ℝ) (c : ℝ) (hw : ∀ ℓ, |w ℓ| ≤ c * Real.log ℓ)
     (e : ℝ) (he : 0 ≤ e) (hχ : ∀ S S', A.Generated S → A.Generated S' →
       χ S + χ S' + ∑' ℓ, w ℓ * A.localJoinDefect ℓ S S' - e ≤ χ (S ⊔ S') + χ (S ⊓ S')) :
@@ -162,12 +162,12 @@ theorem grid_box_weighted_degree_le (hδ : 0 < δ) (hR : δ ≤ R) (hFixE : A.is
   obtain ⟨hY, hy'⟩ := hy.sample_bounds_and_top hδ le_rfl
   obtain ⟨hDataZ, hz'⟩ := hz.sample_bounds_and_top hδ le_rfl
   obtain ⟨q, hq, hCount⟩ := exists_dyadic_cover_log_bound ((one_le_div hδ).2 hR)
-  have hConv := weighted_convolution_lower_bound d hY hDataZ hq (hy'.trans hz'.symm) (fun _ => ⟨hFixE.2 _, hFixedPair.2 _⟩) χ h₀ hw hχ
+  have hConv := weighted_convolution_lower_bound d hY hDataZ hq (hy'.trans hz'.symm) (fun _ => ⟨compatibility_of_successive_data.2 _, hFixedPair.2 _⟩) χ h₀ hw hχ
   have hProductBound3 : δ * (2 ^ q * (q + 1) * e) ≤ 24 * R * Real.log (2 * R / δ) * e := by
     calc δ * (2 ^ q * (q + 1) * e) ≤ δ * (24 * (R / δ) * Real.log (2 * (R / δ)) * e) := by gcongr
       _ = _ := by rw [mul_div_assoc 2]; field_simp
   have := mul_le_mul_of_nonneg_left hConv hδ.le
-  simp only [(d.hasSum_weighted_map_vector hδ hFixE hFixedPair hy hz hw).tsum_eq, hy.box_step_eq_iSup_int hδ hz]
+  simp only [(d.hasSum_weighted_map_vector hδ compatibility_of_successive_data hFixedPair hy hz hw).tsum_eq, hy.box_step_eq_iSup_int hδ hz]
   simp only [LatticeConvolution.conv, mul_sub, mul_add] at this
   linarith
 

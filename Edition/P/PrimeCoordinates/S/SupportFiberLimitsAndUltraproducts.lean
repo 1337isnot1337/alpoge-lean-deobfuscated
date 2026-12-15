@@ -32,10 +32,10 @@ theorem graded_filtration_support_fiber_limit (C : M.DescendingFlag)
   simp only [firstMoment_supportFiberLimit, mean, le_refl]
 theorem support_fiber_small_quotient_dist_le {ε : ℝ} (hε : 0 < ε) : ∃ δ > 0, ∀ O : UnitSubobject M, FiniteRankModel.size2 O ≤ δ →
     dist (supportFiberLimit p N (fun v => subquotientFiltration ⊤ O le_top (z v)) s) (subquotientFiltration ⊤ O le_top (supportFiberLimit p N z s)) ≤ ε := by
-  obtain ⟨A, hA⟩ := SupportFiberLimits.exists_truncate_rep_stepsIn N z (show 0 < ε / 4 by positivity)
+  obtain ⟨A, hA⟩ := SupportFiberLimits.exists_truncation_approx N z (show 0 < ε / 4 by positivity)
   obtain ⟨w, hw⟩ : ∃ w : OnePoint K → TriBits M, w = fun v => (z v).truncate2 A := ⟨_, rfl⟩
   obtain ⟨B, hB⟩ : ∃ B : ℝ, B = 2 * (N.card * A) * (2 * ∑ v ∈ N, norm2 (w v)) := ⟨_, rfl⟩
-  have importedConstantZero : 0 ≤ B := hB ▸ mul_nonneg (by positivity) (mul_nonneg two_pos.le (Finset.sum_nonneg fun _ _ => normOf_nonneg _))
+  have hBNonneg : 0 ≤ B := hB ▸ mul_nonneg (by positivity) (mul_nonneg two_pos.le (Finset.sum_nonneg fun _ _ => normOf_nonneg _))
   refine ⟨((ε / 2) ^ 2 / (B + 1)) ^ 2, by positivity, fun O hO => ?_⟩
   have tail : ∑ v ∈ N, dist (z v) (w v) < ε / 4 := hw ▸ hA
   have h₁ := (dist_supportFiberLimit_le p N (fun v => subquotientFiltration ⊤ O le_top (z v)) (fun v => subquotientFiltration ⊤ O le_top (w v)) s).trans
@@ -54,9 +54,9 @@ theorem support_fiber_small_quotient_dist_le {ε : ℝ} (hε : 0 < ε) : ∃ δ 
   linarith
 theorem support_fiber_truncation_error_le (A : ℝ≥0) : dist (supportFiberLimit p N z s) ((supportFiberLimit p N z s).truncate2 (N.card * A)) ≤
     2 * ∑ v ∈ N, dist (z v) ((z v).truncate2 A) := by
-  have bounded2 : (supportFiberLimit p N (fun v => (z v).truncate2 A) s).SupportedIn (N.card * A : ℝ≥0) := by
+  have hTruncBound : (supportFiberLimit p N (fun v => (z v).truncate2 A) s).SupportedIn (N.card * A : ℝ≥0) := by
     simpa using SupportFiberLimits.bounded_supportFiberLimit p N (fun v => (z v).truncate2 A) s fun v _ => Filtration2.truncate_supportedIn (z v) A
-  exact (Filtration2.dist_truncate_le_two_mul bounded2).trans (mul_le_mul_of_nonneg_left (dist_supportFiberLimit_le p N z _ s) two_pos.le)
+  exact (Filtration2.dist_truncate_le_two_mul hTruncBound).trans (mul_le_mul_of_nonneg_left (dist_supportFiberLimit_le p N z _ s) two_pos.le)
 section Ultra
 variable {I : Type} {𝒰 : Ultrafilter I} {M : I → FiniteRankModel.{0} K} {M' : FiniteRankModel.{0} K} (U : FiniteRankModel.UltraLimit 𝒰 M M') {C : ℝ}
   (hC : ∀ i, (M i).mass2 ≤ C) (x : OnePoint K → ∀ i, (M i).F)
@@ -78,20 +78,20 @@ theorem ultraproduct_filtration_support_fiber (hx : ∀ v ∈ N, uniformlyApprox
       simpa using ((continuous_const_mul (2 * N.card : ℝ)).tendsto 0).mono_left nhdsWithin_le_nhds
     exact dist_le_zero.1 (ge_of_tendsto lim (eventually_nhdsWithin_of_forall h)) ▸ hH
   intro ε hε
-  obtain ⟨e, R, w, hw, controlled_approx_of_same_point⟩ := SupportFiberLimits.exists_eventually_reindex_sequence p N hC hx hε
+  obtain ⟨e, R, w, hw, hWProp⟩ := SupportFiberLimits.exists_eventually_reindex_sequence p N hC hx hε
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ≥0, Q = ((p : ℝ≥0) ^ e)⁻¹ := ⟨_, rfl⟩
-  have hQZero2 : Q ≠ 0 := hQ ▸ inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero))
+  have hQNeZero : Q ≠ 0 := hQ ▸ inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero))
   choose W hW using fun v => (uniformly_approximable_of_bounded fun i => SupportFiberLimits.bounded_of_integerStep (hw v i)).exists_ultraproduct_filtration U hC
   have lim := SupportFiberLimits.ultraproduct_scaled_support_fiber p N s (fun v _ => hw v) (fun v _ => hW v) e
-  rw [← hQ] at controlled_approx_of_same_point lim
-  have uniformly_approximable_translates : ∀ v, uniformlyApproximableAlong 𝒰 fun i => Q • w v i := fun v =>
+  rw [← hQ] at hWProp lim
+  have hScaledMem : ∀ v, uniformlyApproximableAlong 𝒰 fun i => Q • w v i := fun v =>
     uniformly_approximable_of_bounded (R := Q * R) fun i => (SupportFiberLimits.bounded_of_integerStep (hw v i)).smul Q
   have h₁ : dist H (supportFiberLimit p N (fun v => Q • W v) s) ≤ N.card * ε :=
-    hH.dist_le2 hC (uniformly_approx_support_fiber_limit p N s hC x hx) (uniformly_approx_support_fiber_limit p N s hC _ fun v _ => uniformly_approximable_translates v) lim <| controlled_approx_of_same_point.mono fun i hi =>
+    hH.dist_le2 hC (uniformly_approx_support_fiber_limit p N s hC x hx) (uniformly_approx_support_fiber_limit p N s hC _ fun v _ => hScaledMem v) lim <| hWProp.mono fun i hi =>
       (dist_supportFiberLimit_le p N _ _ s).trans ((Finset.sum_le_card_nsmul N _ _ hi).trans_eq (nsmul_eq_mul _ _))
   have h₂ : dist (supportFiberLimit p N y s) (supportFiberLimit p N (fun v => Q • W v) s) ≤ N.card * ε :=
     (dist_supportFiberLimit_le p N _ _ s).trans <| (Finset.sum_le_card_nsmul N _ _ fun v hWitness =>
-      (hy v hWitness).dist_le2 hC (hx v hWitness) (uniformly_approximable_translates v) ((hW v).smul hQZero2) (controlled_approx_of_same_point.mono fun i hi => hi v hWitness)).trans_eq
+      (hy v hWitness).dist_le2 hC (hx v hWitness) (hScaledMem v) ((hW v).smul hQNeZero) (hWProp.mono fun i hi => hi v hWitness)).trans_eq
       (nsmul_eq_mul _ _)
   linarith [dist_triangle_right H (supportFiberLimit p N y s) (supportFiberLimit p N (fun v => Q • W v) s)]
 omit hC [Infinite K] in

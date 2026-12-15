@@ -106,10 +106,10 @@ theorem familyScore_supermodular_aux (hx : x.degree4 ≠ ∞) (hy : y.degree4 �
   obtain ⟨δ₁, h₁, sup⟩ := familyScore_upper_semicontinuous N z (x ⊔ y) hε'
   obtain ⟨δ₂, h₂, inf⟩ := familyScore_upper_semicontinuous N z (x ⊓ y) hε'
   have hδ := half_pos (lt_min h₁ h₂)
-  obtain ⟨f, ⟨𝔟, h, controlled_approx_of_same_point, low⟩, other2, h', hApproxBound2, hLowMul⟩ :=
+  obtain ⟨f, ⟨𝔟, h, controlled_approx_of_same_point, low⟩, other, h', hApproxBound, hLower⟩ :=
     ((eventually_gen_close_score_ge N z hx hε' hδ).and (eventually_gen_close_score_ge N z hy hε' hδ)).exists
-  have profile_le_add_abs := dist_sup_inf_le_add (ApproximableFamily.gen Λ f 𝔟 h) x (ApproximableFamily.gen Λ f other2 h') y
-  rw [← ApproximableFamily.gen_sup, ← ApproximableFamily.gen_inf] at profile_le_add_abs
+  have distBound2 := dist_sup_inf_le_add (ApproximableFamily.gen Λ f 𝔟 h) x (ApproximableFamily.gen Λ f other h') y
+  rw [← ApproximableFamily.gen_sup, ← ApproximableFamily.gen_inf] at distBound2
   have := sup _ (degree_gen_ne_top f _ (h.join2 h'))
     (by linarith [min_le_left δ₁ δ₂, valDist_nonneg (ApproximableFamily.gen Λ f _ (h.inf2 h')) (x ⊓ y)])
   have := inf _ (degree_gen_ne_top f _ (h.inf2 h'))
@@ -122,9 +122,9 @@ theorem familyScore_le_pushforward_aux {M' : FiniteRankModel.{0} K} (d : FiniteR
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨δ, hδ, closed2⟩ := familyScore_upper_semicontinuous N (fun v => d.toFiltration3 (z v)) (ApproximableFamily.pushforward2 d x) (half_pos hε)
   obtain ⟨f, 𝔟, h, controlled_approx_of_same_point, low⟩ := (eventually_gen_close_score_ge N z hx (half_pos hε) hδ).exists
-  have profile_le_add_abs := valDist_map_le (ApproximableFamily.pushforward2 (Λ := Λ) d).monotone (ApproximableFamily.val_pushforward d) (ApproximableFamily.gen Λ f 𝔟 h) x
-  rw [ApproximableFamily.pushforward_gen] at profile_le_add_abs
-  linarith [closed2 _ (degree_gen_ne_top f _ _) (profile_le_add_abs.trans controlled_approx_of_same_point), frobeniusFamilyScore_le_pushforward Λ (N := N) d hz f h,
+  have distBound2 := valDist_map_le (ApproximableFamily.pushforward2 (Λ := Λ) d).monotone (ApproximableFamily.val_pushforward d) (ApproximableFamily.gen Λ f 𝔟 h) x
+  rw [ApproximableFamily.pushforward_gen] at distBound2
+  linarith [closed2 _ (degree_gen_ne_top f _ _) (distBound2.trans controlled_approx_of_same_point), frobeniusFamilyScore_le_pushforward Λ (N := N) d hz f h,
     stageScore_le_familyScore_gen (Λ := Λ) N (fun v => d.toFiltration3 (z v)) f (𝔟.pushforward_degree_and_eval_limit d h).1]
 end Bounded
 

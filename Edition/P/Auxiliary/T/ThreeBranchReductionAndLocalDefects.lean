@@ -82,11 +82,11 @@ theorem branch_terms_le_sum_localDefect :
     global_defect_lower_bound d (generated_sections_of_finite_basic h.residue_zero_iff_exists_nsmul.toData2 h.residue_zero_iff_exists_nsmul.fin _) (h.fin v.castSucc) (h.fin 3) h.fourth_boundedBy (threeBranchMatrices_det v)
       (h.threeBranch_sections_le_branch _ v) h.jet_block_map_eq_top hu fun j i => e ▸ pow_dvd_truncSymPow_mul_symPow h.twice_last_radius_le_twice_total _ _ j i
   have h₀ := one 0 h.a_ne_zero2 (by simp [threeBranchMatrices])
-  have h₁ := one 1 h.quadric_aux_ne_zero (by simp [threeBranchMatrices, ← h.add])
+  have h₁ := one 1 h.b_ne_zero (by simp [threeBranchMatrices, ← h.add])
   have h₂ := one 2 h.c_ne_zero (by simp [threeBranchMatrices])
   rw [sum_codimProfile_mul_affine h.fourth_boundedBy (R₀ - Filtration2.mean2 _) 1 fun _ => by rw [one_mul, sub_right_comm]] at h₀ h₁ h₂
   rw [Finset.sum_union (Finset.disjoint_union_left.2 ⟨disjoint_primeDivisors h.a_ne_zero2 h.c_ne_zero h.coprime_a_c,
-    disjoint_primeDivisors h.quadric_aux_ne_zero h.c_ne_zero h.coprime_b_c⟩), Finset.sum_union (disjoint_primeDivisors h.a_ne_zero2 h.quadric_aux_ne_zero h.wittAdditionPullback)]
+    disjoint_primeDivisors h.b_ne_zero h.c_ne_zero h.coprime_b_c⟩), Finset.sum_union (disjoint_primeDivisors h.a_ne_zero2 h.b_ne_zero h.wittAdditionPullback)]
   simp only [Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc] at h₀ h₁ h₂
   linarith
 
@@ -106,10 +106,10 @@ theorem le_ack_five_factorial_add {m : ℝ} (hTower : d.rationalVolume (stepTens
     simpa [threeBranchMatrices, branchSpace_one] using h.threeBranch_sections_le_branch (2 * E.degree2) 0
   obtain ⟨q, hq, real⟩ := exists_augmented_height_bound d h.a_pos (h.add ▸ Nat.le_add_right a b) h.twice_last_radius_le_twice_total hΓ (h.fin 0) (h.int 0)
     (h.fin 3) first jet_block_map_eq_top hTower
-  have hWordEstimate := adjustedDegree_inf_comap_ge d _ ν hΓ (word_of_coordinate_words hS) h.jet_block_map_eq_top (primeDivisors a ∪ primeDivisors b ∪ primeDivisors c)
+  have hWordEstimate := adjustedDegree_inf_comap_ge d _ ν hΓ (generated_sigma_tensor hS) h.jet_block_map_eq_top (primeDivisors a ∪ primeDivisors b ∪ primeDivisors c)
     (by
       simp only [Finset.disjoint_union_left]
-      exact ⟨⟨h.primeFactors_disjoint_support ⟨b * c * (a + c), by ring⟩ h.a_ne_zero2, h.primeFactors_disjoint_support ⟨a * c * (a + c), by ring⟩ h.quadric_aux_ne_zero⟩,
+      exact ⟨⟨h.primeFactors_disjoint_support ⟨b * c * (a + c), by ring⟩ h.a_ne_zero2, h.primeFactors_disjoint_support ⟨a * c * (a + c), by ring⟩ h.b_ne_zero⟩,
         h.primeFactors_disjoint_support ⟨a * b * (a + c), by ring⟩ h.c_ne_zero⟩) hq
   have star : d.adjustedDegree2 ν (LocalModels.jetStepSpace (E.z 3) R₁) = -d.adjustedD ν (E.z 3) := by
     rw [d.adjustedD_eq_neg_sum ν (h.fin 3) h.fourth_boundedBy, neg_neg, sum_Ioc_eq_sum_fin R₁ fun i => d.adjustedDegree2 ν ((E.z 3).step i)]
@@ -117,7 +117,7 @@ theorem le_ack_five_factorial_add {m : ℝ} (hTower : d.rationalVolume (stepTens
   have loc := h.branch_terms_le_sum_localDefect d
   rw [← LocalModels.jetStepSpace, ← h.sections_eq_threeBranch_inf_jet h.twice_last_radius_le_twice_total, star, cast_truncSymPow h.twice_last_radius_le_twice_total, Fintype.card_fin, Fintype.card_fin] at hWordEstimate
   have ha : (0 : ℝ) < a := Nat.cast_pos.2 h.a_pos
-  have hb : (0 : ℝ) < b := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.quadric_aux_ne_zero)
+  have hb : (0 : ℝ) < b := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.b_ne_zero)
   have hc : (0 : ℝ) < c := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.c_ne_zero)
   have low : Real.log b ≤ Real.log c := Real.log_le_log hb (by exact_mod_cast h.add ▸ Nat.le_add_left b a)
   have high : Real.log c ≤ Real.log 2 + Real.log b := by

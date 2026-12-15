@@ -38,7 +38,7 @@ theorem is_compl_supported (s : Set ℕ) : IsCompl (co p m s) (co p m sᶜ) :=
   ⟨Finsupp.disjoint_supported_supported disjoint_compl_right, by
     rw [codisjoint_iff, ← Finsupp.supported_union, Set.union_compl_self, Finsupp.supported_univ]⟩
 
-theorem isCompl_slopeLine_hyp_zero {a : ℕ} {v : LevelVector p m} (h : v a = 1) : IsCompl (Submodule.span _ {v}) (hyp (1 : LinearGroup p m) a) := by
+theorem is_compl_span_hyp_of_apply_eq_one {a : ℕ} {v : LevelVector p m} (h : v a = 1) : IsCompl (Submodule.span _ {v}) (hyp (1 : LinearGroup p m) a) := by
   constructor
   · rw [Submodule.disjoint_def]
     intro w hw hw'
@@ -63,7 +63,7 @@ theorem bool_indicator_apply (k : ℕ →₀ ℤ) {c : ℤ} (hc : c ≠ 0) (l : 
   rw [indicator2, Finsupp.mapRange_apply]
   exact if_congr ⟨And.left, fun h => ⟨h, h ▸ hc⟩⟩ rfl rfl
 
-theorem sum_indicator_eq_mul (k : ℕ →₀ ℤ) {s : Finset ℤ} (hs : k.frange ⊆ s) : ∑ c ∈ s, c • indicator2 k c = k := by
+theorem sum_smul_indicator_eq_self (k : ℕ →₀ ℤ) {s : Finset ℤ} (hs : k.frange ⊆ s) : ∑ c ∈ s, c • indicator2 k c = k := by
   ext l
   rw [Finsupp.finsetSum_apply, Finset.sum_eq_single (k l)]
   · by_cases h : k l = 0 <;> simp [indicator2, h]

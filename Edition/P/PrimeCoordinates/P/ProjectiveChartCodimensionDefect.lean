@@ -22,11 +22,11 @@ abbrev transformedChartSubmodule (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R q :
   blockOfSubmodules q (PolynomialAction.transformedFamily g fun j => z.step (R - j))
 
 theorem codim_eq_sum_mass_sub {e : ℕ} {A : M.Sub (Fin e)} {a : ℕ → ℝ} (h : size2 A = ∑ j ∈ Finset.range e, a j) :
-    codimProfile A = ∑ j ∈ Finset.range e, (M.mass2 - a j) := by
-  simp [codimProfile, h, dim_top]
+    codim2 A = ∑ j ∈ Finset.range e, (M.mass2 - a j) := by
+  simp [codim2, h, dim_top]
 
 theorem codim_transformed_chart_submodule {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) {z : M.F} {R : ℕ} (hz : IsIntegerStep z R) {q : ℕ}
-    (hq : 2 * R ≤ q) : codimProfile (transformedChartSubmodule g z R q) = q * linearMomentDeficit z R - quadraticMomentDeficit z R := by
+    (hq : 2 * R ≤ q) : codim2 (transformedChartSubmodule g z R q) = q * linearMomentDeficit z R - quadraticMomentDeficit z R := by
   rw [jet_blocks_value_eq_sum, ← triangular_step_codim_sum_eq hz hq]
   refine Finset.sum_congr rfl fun d _ => codim_eq_sum_mass_sub ?_
   rw [PolynomialAction.transformedFamily, PolynomialTruncation.dim_map_of_comap_bot (PolynomialTruncation.comap_bot_of_det_ne_zero (det_symPowMatrix_ne_zero hg _)), rank_sigmaTensor,
@@ -35,11 +35,11 @@ theorem codim_transformed_chart_submodule {g : Matrix (Fin 2) (Fin 2) K} (hg : g
 variable [Infinite K]
 
 theorem chart_codim_defect_eq_fiber_difference {k : ℕ} (D : Data2 M k) {s : K × K} (hs : s ≠ 0) {q : ℕ} (hq : 2 * D.degree2 ≤ q) :
-    ∑ v, codimProfile (transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) - codimProfile (⨅ v, transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) =
+    ∑ v, codim2 (transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) - codim2 (⨅ v, transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) =
       quadraticMomentDeficit (D.supportFiltration.eval2 s) D.degree2 - ∑ v, quadraticMomentDeficit (D.z v) (D.R v) := by
   have hR : ∀ v, 2 * D.R v ≤ q := fun v =>
     (Nat.mul_le_mul_left 2 (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v))).trans hq
-  have h₁ : codimProfile (⨅ v, transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) =
+  have h₁ : codim2 (⨅ v, transformedChartSubmodule (D.g v) (D.z v) (D.R v) q) =
       q * linearMomentDeficit (D.supportFiltration.eval2 s) D.degree2 - quadraticMomentDeficit (D.supportFiltration.eval2 s) D.degree2 := by
     rw [iInf_jet_blocks, jet_blocks_value_eq_sum, ← triangular_step_codim_sum_eq (D.supportFiltration_eval_boundedBy hs) hq]
     exact Finset.sum_congr rfl fun d _ => codim_eq_sum_mass_sub (D.dim_product_eq_sum_steps hs (d + 1))
@@ -57,7 +57,7 @@ theorem card_one_point_zmod : Fintype.card (OnePoint (ZMod p)) = p + 1 :=
 
 theorem prime_field_chart_codim_defect {y : OnePoint (ZMod p) → M.F} {R : ℕ} (hy : ∀ t, IsIntegerStep (y t) R) {q : ℕ}
     (hq : 2 * ((p + 1) * R) ≤ q) :
-    ∑ t, codimProfile (transformedChartSubmodule (chartMatrix (embed2 p t)) (y t) R q) - codimProfile (⨅ t, transformedChartSubmodule (chartMatrix (embed2 p t)) (y t) R q) =
+    ∑ t, codim2 (transformedChartSubmodule (chartMatrix (embed2 p t)) (y t) R q) - codim2 (⨅ t, transformedChartSubmodule (chartMatrix (embed2 p t)) (y t) R q) =
       quadraticMomentDeficit (truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R OnePoint.infty) ((p + 1) * R) - ∑ t, quadraticMomentDeficit (y t) R := by
   let e : OnePoint (ZMod p) ≃ Fin (primeFieldProjectivePoints p K).card :=
     (Equiv.ofBijective (fun t => (⟨embed2 p t, Finset.mem_map_of_mem _ (Finset.mem_univ t)⟩ : primeFieldProjectivePoints p K))

@@ -30,7 +30,7 @@ theorem isometry_cone_preserves_ops {E X : Type*} [NormedAddCommGroup E] [InnerP
   have hvw := hC' v hWitness w hw
   have hb : norm2 (f v ⊞₂ f w) ^ 2 = ‖v + w‖ ^ 2 := by
     rw [normOf_box_sq, hn v hWitness, hn w hw, hi v hWitness w hw, norm_add_sq_real]; ring
-  refine ⟨box_of_box (le_of_sq_le_sq (by rw [hb, hn _ hvw]) (normOf_nonneg _)) (le_of_eq ?_), hi v hWitness w hw, fun a => ?_⟩
+  refine ⟨eq_add_of_norm_le (le_of_sq_le_sq (by rw [hb, hn _ hvw]) (normOf_nonneg _)) (le_of_eq ?_), hi v hWitness w hw, fun a => ?_⟩
   · rw [hb, hi _ hvw v hWitness, hi _ hvw w hw, ← inner_add_right, real_inner_self_eq_norm_sq]
   · refine eq_of_dist_eq_zero ((pow_eq_zero_iff two_ne_zero).1 ?_)
     rw [dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, hn _ (hC a v hWitness), hn v hWitness, hi _ (hC a v hWitness) v hWitness, real_inner_smul_left,

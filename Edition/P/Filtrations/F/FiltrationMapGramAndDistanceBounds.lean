@@ -21,23 +21,23 @@ section Independence2
 variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
 
 include hWitness in
-private theorem val_inf_le_val_pointwise_inf (S T : L) : val (S ⊓ T) ≤ val (f S ⊓ f T) :=
+private theorem val_inf_le_map (S T : L) : val (S ⊓ T) ≤ val (f S ⊓ f T) :=
   (hWitness _).ge.trans (val_mono (f.mono.map_inf_le S T))
 
 include hWitness in
-private theorem rayCutFamily_le_top (S : L) (y : Filtration2 L) (b : ℝ) : val (S ⊓ y.step b) - (if b ≤ 0 then val S else 0) ≤
+private theorem step_term_le_map (S : L) (y : Filtration2 L) (b : ℝ) : val (S ⊓ y.step b) - (if b ≤ 0 then val S else 0) ≤
     val (f S ⊓ f (y.step b)) - if b ≤ 0 then val (f S) else 0 := by
   rw [hWitness S]
-  exact sub_le_sub_right (val_inf_le_val_pointwise_inf f hWitness _ _) _
+  exact sub_le_sub_right (val_inf_le_map f hWitness _ _) _
 
-private theorem gram_indicator_le_norm_mul_sqrt (S : L) (y : Filtration2 L) : pairing2 (indicator2 S) y ≤ pairing2 (indicator2 (f S)) (map2 f hWitness ht y) := by
+private theorem gram_boolIndicator_le_map (S : L) (y : Filtration2 L) : pairing2 (indicator2 S) y ≤ pairing2 (indicator2 (f S)) (map2 f hWitness ht y) := by
   rw [inner_indicator_eq_integral, inner_indicator_eq_integral]
-  exact integral_mono (integrable_centered_val_inf_step _ _) (integrable_centered_val_inf_step _ _) (rayCutFamily_le_top f hWitness S y)
+  exact integral_mono (integrable_centered_val_inf_step _ _) (integrable_centered_val_inf_step _ _) (step_term_le_map f hWitness S y)
 
 private theorem centered_step_gram_le_map (x y : Filtration2 L) (a : ℝ) : pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.mean2 else 0) ≤
     pairing2 (indicator2 (f (x.step a))) (map2 f hWitness ht y) - if a ≤ 0 then (map2 f hWitness ht y).mean2 else 0 := by
   rw [degree_map2]
-  exact sub_le_sub_right (gram_indicator_le_norm_mul_sqrt f hWitness ht _ y) _
+  exact sub_le_sub_right (gram_boolIndicator_le_map f hWitness ht _ y) _
 
 theorem inner_le_map_and_norm_map (x y : Filtration2 L) :
     pairing2 x y ≤ pairing2 (map2 f hWitness ht x) (map2 f hWitness ht y) ∧ norm2 (map2 f hWitness ht x) = norm2 x := by
@@ -49,7 +49,7 @@ private theorem val_inf_step_eq_of_map_gram_le {S : L} {y : Filtration2 L} (h : 
     val (S ⊓ y.step b) = val (f S ⊓ f (y.step b)) := by
   rw [inner_indicator_eq_integral, inner_indicator_eq_integral] at h
   have ae := ae_eq_of_ae_le_integral_ge (integrable_centered_val_inf_step S y) (integrable_centered_val_inf_step (f S) (map2 f hWitness ht y))
-    (.of_forall (rayCutFamily_le_top f hWitness S y)) h
+    (.of_forall (step_term_le_map f hWitness S y)) h
   refine eq_of_ae_eq_of_tendsto_left (ae.mono fun c hc => ?_) (tendsto_val_inf_step_left S y b)
     (tendsto_val_inf_step_left (f S) (map2 f hWitness ht y) b)
   simpa only [hWitness S, sub_left_inj] using hc

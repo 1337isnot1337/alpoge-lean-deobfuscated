@@ -111,10 +111,10 @@ private theorem exponential_tail_nonneg (m D i : ℕ) {T : ℝ} (hT : 0 < T) : 0
     (add_nonneg hneg (by positivity))
 
 private theorem scaled_harmonic_balance_of_mean {q p m D i N : ℕ} {T μ : ℝ} (hq : 2 ≤ q) (hT : 0 < T) (hμ0 : 0 ≤ μ)
-    (hμ : (p : ℝ) ^ m * (T * (harmonic m : ℝ) - 2) ≤ μ) (hApply : HarmonicBalance q m D i N T) :
+    (hμ : (p : ℝ) ^ m * (T * (harmonic m : ℝ) - 2) ≤ μ) (hApply : HarmonicDegreeBound q m D i N T) :
     (q : ℝ≥0∞) * (((D + i) * p ^ m : ℕ) + ENNReal.ofReal ((p : ℝ) ^ m * exponentialTail m D i T)) ≤
       ((N * p ^ m : ℕ) : ℝ≥0∞) + ((q - 2 : ℕ) : ℝ≥0∞) * ENNReal.ofReal μ := by
-  unfold HarmonicBalance at hApply
+  unfold HarmonicDegreeBound at hApply
   have hpc := exponential_tail_nonneg m D i hT
   have hNormProd : (q : ℝ) * ((((D + i) * p ^ m : ℕ) : ℝ) + (p : ℝ) ^ m * exponentialTail m D i T) ≤
       ((N * p ^ m : ℕ) : ℝ) + ((q - 2 : ℕ) : ℝ) * μ := by

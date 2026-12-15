@@ -17,7 +17,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open FiniteRankModel SubmoduleModel
 
-private theorem val_inf_le_val_pointwise_inf {L : Type*} [CompleteValuedLattice L] {V V' Y T E Z : L} (hV : IsCompl V V')
+private theorem val_inf_le_val_inf_add {L : Type*} [CompleteValuedLattice L] {V V' Y T E Z : L} (hV : IsCompl V V')
     (hY : Y = Y ⊓ V ⊔ Y ⊓ V') (hE : E ≤ V) (hDataZ : Z ≤ Y ⊔ V' ⊔ T) : val (E ⊓ Z) ≤ val (E ⊓ Y) + val T := by
   have cut : V ⊓ (Y ⊔ V') ≤ Y := by
     have h : Y ⊔ V' ≤ Y ⊓ V ⊔ V' := sup_le (hY.le.trans (sup_le_sup_left inf_le_right _)) le_sup_right
@@ -72,7 +72,7 @@ private theorem ceil_N_lt_add_one : (S.sizeCeiling : ℝ) < S.P.N + 1 := Nat.cei
 
 private theorem eight_le_N : 8 ≤ S.P.N := by
   have h₁ := S.eight_le_delta
-  have h₂ := S.ok.epsilon_le_one_hundredth
+  have h₂ := S.ok.epsilon_le_one_div_hundred
   have h₃ := S.ok.ε_pos
   have h₄ : (0 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε := by positivity
   rw [S.ok.deltaEq] at h₁
@@ -90,7 +90,7 @@ private theorem second_nonneg_lt_y {ω : logT (WittPolynomials.CoordIndex dep)} 
   simp only [lowerUnit] at h₁
   exact ⟨(h.2 β).1, by simp only [Orthogonal2.y]; linarith⟩
 
-private theorem measure_region_y_le_bound : (exists_gl_conj_of_reindex (coordLevel dep) S.κ).real (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ≤
+private theorem measure_region_y_le_bound : (coordinateFamily (coordLevel dep) S.κ).real (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ≤
     2 * (S.P.r * (3 * S.P.N) ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   have hN := S.eight_le_N
   have hParamBound := S.ceil_N_lt_add_one
@@ -103,7 +103,7 @@ private theorem measure_region_y_le_bound : (exists_gl_conj_of_reindex (coordLev
   have flat := S.ok.hBoxMeasLo G measurableSet_Icc fun x hx β => ⟨hx.1 β, by linarith [hx.2 β]⟩
   rw [hVolumeG] at flat
   have pos : 0 ≤ S.P.r * (3 * S.P.N) ^ Fintype.card (WittPolynomials.CoordIndex dep) := by have := S.ok.r_pos; positivity
-  have small : 10 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ≤ 1 := by nlinarith [S.ok.epsilon_le_one_hundredth, S.ok.ε_pos]
+  have small : 10 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ≤ 1 := by nlinarith [S.ok.epsilon_le_one_div_hundred, S.ok.ε_pos]
   refine (measureReal_mono sub).trans ?_
   nlinarith [(abs_le.1 flat).2, mul_le_mul_of_nonneg_right small pos]
 
@@ -129,7 +129,7 @@ private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
     refine (mul_le_mul_of_nonneg_left S.measure_region_y_le_bound (Real.exp_pos _).le).trans ?_
     nlinarith [mul_le_mul_of_nonneg_left S.ok.small S.ok.r_pos.le]
 
-theorem projected_shift_le_scaled_partition (β : WittPolynomials.CoordIndex dep) :
+theorem dim_lift_cell_inf_lift_le (β : WittPolynomials.CoordIndex dep) :
     size2 (S.m.lift (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2})) ⊓
       S.m.lift (S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling))) ≤
       5 * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
@@ -149,7 +149,7 @@ theorem projected_shift_le_scaled_partition (β : WittPolynomials.CoordIndex dep
   have keep : Y = Y ⊓ S.X.C.cell S.P.sumStrip ⊔ Y ⊓ S.X.C.cell S.P.sumStripᶜ :=
     S.X.shifted_step_split_sum_cell β _ {v | ∀ β', S.P.A ≤ v β' ∧ v β' < S.P.A + S.P.Δ} (by measurability)
   have hInfDimLe : size2 (E ⊓ (Y ⊓ S.X.M S.P ⊔ S.X.baseKernel S.P)) ≤ size2 (E ⊓ Y) + val (S.X.C.cell T) :=
-    val_inf_le_val_pointwise_inf (S.X.C.cell_isCompl hV) keep
+    val_inf_le_val_inf_add (S.X.C.cell_isCompl hV) keep
       (S.X.C.cell_mono_ae (S.measurableSet_region_y_le _) hV (LE.le.eventuallySubset fun ω h => h.1.1))
       (by rw [sup_assoc]; exact sup_le_sup inf_le_left hK)
   rw [S.X.C.valCell T hT, S.X.law] at hInfDimLe
@@ -191,9 +191,9 @@ private theorem graded_sub_le_lift_bounded_cell : S.m.a.G.sub2 {d | ∀ β', S.r
 
 private theorem graded_piece_operator_estimate (β : WittPolynomials.CoordIndex dep) {J : S.m.N.toSubmoduleModel.endomorphismAlgebra}
     (hIndexJ : J ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T
-      fun w => w β ≤ 2 * S.p ^ (S.hInvol + β.1.2) ∧ ∀ β' ≠ β, w β' = 0) :
+      fun w => w β ≤ 2 * S.p ^ (S.linearSubstitution + β.1.2) ∧ ∀ β' ≠ β, w β' = 0) :
     (S.m.a.G.sub2 {d | S.relativeDimensionGain d β ≤ S.sizeCeiling}).mapEnd
-      (curveParamPoint S.m.a.T (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2 S.p) (Pi.single β ((S.p : ℤ) ^ β.1.2))) * J) ≤
+      (evaluate2 S.m.a.T (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2 S.p) (Pi.single β ((S.p : ℤ) ^ β.1.2))) * J) ≤
       S.m.lift (S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling)) := by
   have rat_indicator_eq_pencil_box : ratIndicator {β} = Pi.single β 1 := by
     funext β'
@@ -202,9 +202,9 @@ private theorem graded_piece_operator_estimate (β : WittPolynomials.CoordIndex 
   refine (Sub.map_end_mono _ (S.graded_piece_shift_bound hIndexJ _)).trans (S.m.a.G.endoMap_sub_le_sup ?_)
   rintro _ ⟨d, hd, w, hw, rfl⟩
   refine S.m.move _ _ _ _ ?_
-  have hp : (0 : ℝ) < (S.p : ℝ) ^ (S.hInvol + β.1.2) := pow_pos (Nat.cast_pos.2 S.hp.out.pos) _
-  have hw' : (w β : ℝ) / (S.p : ℝ) ^ (S.hInvol + β.1.2) ≤ 2 := (div_le_iff₀ hp).2 (by exact_mod_cast hw.1)
-  have add : S.relativeDimensionGain (d + w) β = S.relativeDimensionGain d β + (w β : ℝ) / (S.p : ℝ) ^ (S.hInvol + β.1.2) := by
+  have hp : (0 : ℝ) < (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) := pow_pos (Nat.cast_pos.2 S.hp.out.pos) _
+  have hw' : (w β : ℝ) / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 := (div_le_iff₀ hp).2 (by exact_mod_cast hw.1)
+  have add : S.relativeDimensionGain (d + w) β = S.relativeDimensionGain d β + (w β : ℝ) / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) := by
     simp only [AuxiliaryEstimate.relativeDimensionGain, Pi.add_apply, Nat.cast_add, add_div]
   rw [Finset.sum_singleton]
   linarith [show S.relativeDimensionGain d β ≤ S.sizeCeiling from hd]
@@ -215,7 +215,7 @@ theorem dim_coord_pow_kernel_inf_graded_le (β : WittPolynomials.CoordIndex dep)
   obtain ⟨J, hIndexJ, f, hf, e⟩ := S.h.lift.top β
   replace e : _ = Polynomial.aeval (S.levelPowerOperator β) f := e
   rw [← dim_aeval_of_nilpotent_on_sub hf inf_le_left]
-  refine (dim_mono (le_inf ?_ ?_)).trans (S.projected_shift_le_scaled_partition β)
+  refine (dim_mono (le_inf ?_ ?_)).trans (S.dim_lift_cell_inf_lift_le β)
   · refine (aeval_image_le_of_pow_image_le f inf_le_left fun i hi => ?_).trans S.graded_sub_le_lift_bounded_cell
     refine (Sub.map_end_mono _ inf_le_right).trans (S.graded_image_coordOperator_pow_le β i fun d hd d' h₁ h₂ β' => ?_)
     rcases eq_or_ne β' β with rfl | hβ

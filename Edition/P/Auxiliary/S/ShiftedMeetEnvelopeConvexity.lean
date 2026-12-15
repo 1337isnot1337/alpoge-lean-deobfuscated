@@ -36,7 +36,7 @@ private theorem tendsto_dist_of_isLUB {S : Set L} (ne : S.Nonempty) {M : L} (hM 
 variable (F G : ImportedChain L) {τ : ℝ} (hτ : τ ∈ Icc (0:ℝ) 1)
 include hτ
 
-private theorem exists_envelope : ∃ M : ImportedChain L, IsLUB (range fun s => (term F G τ s).pt) M.pt := by
+private theorem exists_isLUB4 : ∃ M : ImportedChain L, IsLUB (range fun s => (term F G τ s).pt) M.pt := by
   have upper : (F.sup2 G).pt ∈ upperBounds (range fun s => (term F G τ s).pt) := by
     rintro _ ⟨s, rfl⟩
     rcases le_total s 0 with h | h
@@ -62,7 +62,7 @@ private theorem dist_sq_envelope_le {M : ImportedChain L} (hM : IsLUB (range fun
   have hundred_le_lam : Tendsto (fun n : ℕ => (n:ℝ) + 1) atTop atTop := tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
   have small : Tendsto (fun n : ℕ => 1 / ((n:ℝ) + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   choose a δ k pos clippedFloor start stop sum using fun n : ℕ =>
-    exists_submodule_ge_scaled_integral (continuous_dist_sq_term F G H τ) (continuous_distancePotential F G H τ)
+    exists_step_approx (continuous_dist_sq_term F G H τ) (continuous_distancePotential F G H τ)
       (neg_lt_self (n.cast_add_one_pos (α := ℝ))) hτ (Nat.one_div_pos_of_nat (n := n))
   have lim : Tendsto (fun n => dist2 (toBoundedStep F G τ (a n) (δ n) (k n)).pt M.pt) atTop (𝓝 0) := by
     refine tendsto_dist_of_isLUB (range_nonempty _) hM (fun n => bounded_step_le_exp F G fun j _ => hM.1 (mem_range_self _)) ?_
@@ -82,6 +82,6 @@ private theorem dist_sq_envelope_le {M : ImportedChain L} (hM : IsLUB (range fun
 theorem exists_envelope_dist_sq_le : ∃ M : ImportedChain L,
     IsLUB (range fun s => ShiftValuedLattice.shift (τ * s) F.pt ⊓ ShiftValuedLattice.shift (-(1 - τ) * s) G.pt) M.pt ∧
     ∀ H, dist H M ^ 2 ≤ (1 - τ) * dist H F ^ 2 + τ * dist H G ^ 2 - τ * (1 - τ) * dist F G ^ 2 :=
-  (exists_envelope F G hτ).imp fun _ hM => ⟨hM, dist_sq_envelope_le F G hτ hM⟩
+  (exists_isLUB4 F G hτ).imp fun _ hM => ⟨hM, dist_sq_envelope_le F G hτ hM⟩
 
 end AuxiliaryTheory.ShiftedMeetEnvelope

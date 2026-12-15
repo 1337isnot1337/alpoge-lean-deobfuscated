@@ -58,7 +58,7 @@ theorem column_step_le_shifted_span (v : Matrix ρ κ ℤ) (y : κ → M.F) (β 
     ((y i).step (a - β i)).mapVector (fun j => (v j i : K)) ≤ towerSpan v y β a :=
   mapVector_le_columnSpan (intMatrixCast K v) (fun i => (y i).step (a - β i)) i
 
-theorem lower_tail_factor_le_two_div_pow [DecidableEq ρ] (hm : M.mass2 = 1) {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) {y : κ → M.F}
+theorem shift_bound_of_subgradient [DecidableEq ρ] (hm : M.mass2 = 1) {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) {y : κ → M.F}
     {β sh : κ → ℝ} (hFormula : ∀ β', integratedStepDimension v y β + ∑ i, sh i * (β' i - β i) ≤ integratedStepDimension v y β') (k : κ) {g : ℝ → ℝ}
     (hg : Antitone g) (hStepAux5 : ∀ a, 0 ≤ g a) {c δ : ℝ} (hδ : 0 < δ)
     (h₁ : ∀ a, a ≤ c → ((y k).step (a - δ - β k)).mapVector (fun j => (v j k : K)) ≤ towerSpan v y β a)
@@ -119,12 +119,12 @@ variable [DecidableEq ρ] {n : ℕ} {y : ρ → M.F} {b : ρ → ℝ} {v : Matri
   (h : ColumnChain y b v S) {ξ : ℝ≥0} (hξ : ξ ≠ 0) {ϑ : ℝ} (hComparisonStep : 0 < ϑ)
 include h
 
-theorem succ_le_two_pow (i : Fin n) : S i ≤ S (i + 1) := (h.succ i).symm ▸ le_sup_left
+theorem le_succ2 (i : Fin n) : S i ≤ S (i + 1) := (h.succ i).symm ▸ le_sup_left
 
 theorem mono {i k : ℕ} (hik : i ≤ k) (hk : k ≤ n) : S i ≤ S k := by
   induction k, hik using Nat.le_induction with
   | base => exact le_rfl
-  | succ k _ ih => exact (ih (by omega)).trans (h.succ_le_two_pow ⟨k, hk⟩)
+  | succ k _ ih => exact (ih (by omega)).trans (h.le_succ2 ⟨k, hk⟩)
 
 theorem column_le_succ (i : Fin n) : mapVector (fun j => (v j i : K)) ⊤ ≤ S (i + 1) := (h.succ i).symm ▸ le_sup_right
 
@@ -167,7 +167,7 @@ variable (hm : M.mass2 = 1) {sh : ρ ⊕ Fin n → ℝ}
 include hm hFormula
 
 theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) := by
-  have hC : 0 ≤ FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) := sub_nonneg.2 (FiniteRankModel.dim_mono (h.succ_le_two_pow i))
+  have hC : 0 ≤ FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) := sub_nonneg.2 (FiniteRankModel.dim_mono (h.le_succ2 i))
   set C := FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) with hCEq
   set c : ℝ := -(ϑ * ((i : ℕ) + 1)) with hc
   have hg : Antitone fun a : ℝ => if a ≤ c then C else 0 := fun a a' haLe => by
@@ -176,7 +176,7 @@ theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteR
     · simp only [h', ite_false]
       split_ifs
       exacts [hC, le_rfl]
-  have key := lower_tail_factor_le_two_div_pow hm (fromCols_one_has_basis_columns v) hFormula (.inr i) hg (fun a => by split_ifs; exacts [hC, le_rfl])
+  have key := shift_bound_of_subgradient hm (fromCols_one_has_basis_columns v) hFormula (.inr i) hg (fun a => by split_ifs; exacts [hC, le_rfl])
     (c := c) hComparisonStep (fun a ha => ?_) fun a ha => ?_
   · rwa [ite_eq_left (by linarith)] at key
   · exact (vectorImage_mono _ le_top).trans ((h.column_le_succ i).trans (h.chain_le_shifted_span hξ hComparisonStep i.2 (by push_cast; exact ha)))
@@ -192,7 +192,7 @@ theorem left_subgradient_le_shifted_dim (j : ρ) : sh (.inl j) ≤ FiniteRankMod
   have hXi : (ξ : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hξ
   have hanti : Antitone fun a => (scaledExtendedFiltrations n y ξ (.inl j)).step (a - importedMixedShimuraHeightsProof n b ξ ϑ (.inl j)) :=
     fun _ _ haLe => (scaledExtendedFiltrations n y ξ (.inl j)).anti (sub_le_sub_right haLe _)
-  have key := lower_tail_factor_le_two_div_pow hm (fromCols_one_has_basis_columns v) hFormula (.inl j)
+  have key := shift_bound_of_subgradient hm (fromCols_one_has_basis_columns v) hFormula (.inl j)
     (g := fun a => FiniteRankModel.size2 ((scaledExtendedFiltrations n y ξ (.inl j)).step (a - importedMixedShimuraHeightsProof n b ξ ϑ (.inl j))))
     (fun _ _ haLe => FiniteRankModel.dim_mono (hanti haLe)) (fun _ => FiniteRankModel.dim_nonneg _) (c := -(ϑ * n)) one_pos
     (fun a ha => le_top.trans (h.last ▸ h.chain_le_shifted_span hξ hComparisonStep le_rfl ha))

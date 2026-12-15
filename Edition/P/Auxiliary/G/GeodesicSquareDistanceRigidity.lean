@@ -24,14 +24,14 @@ theorem dist_opposite_interpolants_le (quarterMin : G.d B C ≤ L) (hDA2 : G.d D
   rw [G.d_comm A D] at h
   nlinarith [hx.1, hx.2]
 
-theorem dist_squareInterp_le_l1 (exists_fourth_roots : G.d A B ≤ L) (quarterMin : G.d B C ≤ L) (cd : G.d C D ≤ L) (hDA2 : G.d D A ≤ L)
+theorem dist_squareInterp_le_l1 (selectedCoordinates : G.d A B ≤ L) (quarterMin : G.d B C ≤ L) (cd : G.d C D ≤ L) (hDA2 : G.d D A ≤ L)
     {x y x' y' : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) (hx' : x' ∈ Icc (0 : ℝ) 1)
     (hy' : y' ∈ Icc (0 : ℝ) 1) :
     G.d (squareInterp2 G A B C D x y) (squareInterp2 G A B C D x' y') ≤ |x - x'| * L + |y - y'| * L := by
   refine (G.d_triangle _ (squareInterp2 G A B C D x' y) _).trans (add_le_add ?_ ?_)
   · have h := G.d_geodesic_le_weighted_sum (G.interp A B x) (G.interp D C x) (G.interp A B x') (G.interp D C x') hy
     rw [G.d_geodesic_geodesic A B hx hx', G.d_geodesic_geodesic D C hx hx', G.d_comm D C] at h
-    have h₁ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left exists_fourth_roots (abs_nonneg (x - x'))) (sub_nonneg.2 hy.2)
+    have h₁ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left selectedCoordinates (abs_nonneg (x - x'))) (sub_nonneg.2 hy.2)
     have h₂ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left cd (abs_nonneg (x - x'))) hy.1
     unfold squareInterp2
     linarith
@@ -59,22 +59,22 @@ theorem dist_opposite_interpolants_eq (h : IsMetricSquare G.toTensorValuation L 
     G.d (G.interp A B x) (G.interp D C x) = L := by
   have coeffDerivation : G.d D C = L := G.d_comm C D ▸ h.cd
   refine le_antisymm (dist_opposite_interpolants_le h.quarterMin.le h.hDA2.le hx) (h.side_le_opposite_points_dist hx.2 ?_ ?_ ?_ ?_)
-  exacts [h.exists_fourth_roots ▸ (G.hSegDist A B x hx).1, h.exists_fourth_roots ▸ (G.hSegDist A B x hx).2, coeffDerivation ▸ (G.hSegDist D C x hx).1,
+  exacts [h.selectedCoordinates ▸ (G.hSegDist A B x hx).1, h.selectedCoordinates ▸ (G.hSegDist A B x hx).2, coeffDerivation ▸ (G.hSegDist D C x hx).1,
     coeffDerivation ▸ (G.hSegDist D C x hx).2]
 
 theorem dist_squareInterp_sq_le (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y : ℝ} (hp : ControlledApprox G.toTensorValuation L A B C D p ξ η)
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     G.d (squareInterp2 G A B C D x y) p ^ 2 ≤ L ^ 2 * ((x - ξ) ^ 2 + (y - η) ^ 2) := by
-  have h₁ := dist_geodesic_sq_le_quadratic h.nonneg2 h.exists_fourth_roots.ge hx hp.a hp.b
+  have h₁ := dist_geodesic_sq_le_quadratic h.nonneg2 h.selectedCoordinates.ge hx hp.a hp.b
   have h₂ := dist_geodesic_sq_le_quadratic h.nonneg2 (G.d_comm C D ▸ h.cd.ge) hx hp.d hp.c
   rw [add_comm] at h₁ h₂ ⊢
   exact dist_geodesic_sq_le_quadratic h.nonneg2 (h.dist_opposite_interpolants_eq hx).ge hy h₁ h₂
 
 theorem corner_bounds_a (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D A 0 0 :=
-  ⟨by simp [F.d_self], by simp [F.d_comm B A, h.exists_fourth_roots], by rw [F.d_comm, h.ac]; linarith, by simp [h.hDA2]⟩
+  ⟨by simp [F.d_self], by simp [F.d_comm B A, h.selectedCoordinates], by rw [F.d_comm, h.ac]; linarith, by simp [h.hDA2]⟩
 
 theorem corner_bounds_b (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D B 1 0 :=
-  ⟨by simp [h.exists_fourth_roots], by simp [F.d_self], by simp [F.d_comm C B, h.quarterMin], by rw [F.d_comm, h.rowSchedule]; linarith⟩
+  ⟨by simp [h.selectedCoordinates], by simp [F.d_self], by simp [F.d_comm C B, h.quarterMin], by rw [F.d_comm, h.rowSchedule]; linarith⟩
 
 theorem corner_bounds_c (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D C 1 1 :=
   ⟨by rw [h.ac]; linarith, by simp [h.quarterMin], by simp [F.d_self], by simp [F.d_comm D C, h.cd]⟩
@@ -114,8 +114,8 @@ theorem midline_dist_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C D) {x
   · rw [G.d_comm, ← neg_sub, neg_sq]
     exact this hx' hx (not_le.1 hle).le
   have hm : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  have h₀ := dist_squareInterp_le_l1 h.exists_fourth_roots.le h.quarterMin.le h.cd.le h.hDA2.le (left_mem_Icc.2 zero_le_one) hm hx hm
-  have h₁ := dist_squareInterp_le_l1 h.exists_fourth_roots.le h.quarterMin.le h.cd.le h.hDA2.le hx' hm (right_mem_Icc.2 zero_le_one) hm
+  have h₀ := dist_squareInterp_le_l1 h.selectedCoordinates.le h.quarterMin.le h.cd.le h.hDA2.le (left_mem_Icc.2 zero_le_one) hm hx hm
+  have h₁ := dist_squareInterp_le_l1 h.selectedCoordinates.le h.quarterMin.le h.cd.le h.hDA2.le hx' hm (right_mem_Icc.2 zero_le_one) hm
   rw [sub_self, abs_zero, abs_of_nonpos (by linarith [hx.1])] at h₀
   rw [sub_self, abs_zero, abs_of_nonpos (by linarith [hx'.2])] at h₁
   have t₁ := G.d_triangle (squareInterp2 G A B C D 0 (1 / 2)) (squareInterp2 G A B C D x (1 / 2)) (squareInterp2 G A B C D 1 (1 / 2))

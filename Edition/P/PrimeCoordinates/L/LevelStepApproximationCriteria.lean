@@ -41,7 +41,7 @@ theorem _root_.ArithmeticCore.Scales.level_step_approximable_of_local_bounds (C�
     (∀ p E, PrimePowerApproximation s E L → dist (stabilizerProj L (u p)) ((𝒮 p).T.interpolated j α E) ≤ s.invLambdaPow 1) →
     ς + s.invLambdaPow 1 ≤ ε → e + 4 * s.invLambdaPow 1 ≤ ε → ε ≤ 1 / 2 →
     ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) z ε (D + s.lam ^ C')) := by
-  obtain ⟨C', hConstPos, hProj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hProjConst, hProj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hProj,
     ArithmeticCore.Scales.eventually_approx_bounded_radius (n := n) hA h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
@@ -52,12 +52,12 @@ theorem _root_.ArithmeticCore.Scales.level_step_approximable_of_local_bounds (C�
     ArithmeticCore.Scales.eventually_log_power_absorption n 0 1 (ArithmeticCore.Scales.le_T (n : ℝ)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s hProj hDistBound2 hStepError eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos, anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hwAux7 hD controlled_approx_of_same_point hu hSigmaLe he hε
-  clear hOffNe hConstPos
+  clear hOffNe hProjConst
   have invLambdaPow : s.invLambdaPow (C₁ + 1) ≤ s.invLambdaPow 1 := anti (by omega)
   have hw₀ : 0 ≤ dyadicScale (ArithmeticCore.Scales.etaOfScale s) := by linarith [hw.bot_le2, hw.pos]
-  obtain ⟨w', hRadiusEstimate, -, hReductionBound⟩ := hProj 𝒮 L w _ D u hL.compare_of_coordinate_dependence hwAux7 (pow_le_pow_right₀ hl (by omega)) hD
+  obtain ⟨w', hProjectedBound, -, hProjEstimate⟩ := hProj 𝒮 L w _ D u hL.compare_of_coordinate_dependence hwAux7 (pow_le_pow_right₀ hl (by omega)) hD
   have lift : ArithmeticCore.Scales.GoodApprox 𝒮 (ς + s.invLambdaPow 1) (e + 2 * s.invLambdaPow 1) w' (fun p => (𝒮 p).T.interpolated j α) L :=
-    (controlled_approx_of_same_point.conj2 hReductionBound).mono (by linarith) fun p ⟨h₁, h₂⟩ E hE => by
+    (controlled_approx_of_same_point.conj2 hProjEstimate).mono (by linarith) fun p ⟨h₁, h₂⟩ E hE => by
       have h₃ := hu p E hE
       rw [← (𝒮 p).dist_pushforward] at h₃
       linarith [dist_triangle (A.restrictValue p.1 w') ((𝒮 p).shiftIncrement (stabilizerProj L (u p))) ((𝒮 p).shiftIncrement ((𝒮 p).T.interpolated j α E))]
@@ -68,6 +68,6 @@ theorem _root_.ArithmeticCore.Scales.level_step_approximable_of_local_bounds (C�
     exact Real.sqrt_le_one.2 (by linarith)
   obtain ⟨y, hy, hlift⟩ := hDistBound2 𝒮 _ _ _ _ w' _ L (fun p E hE => ⟨((𝒮 p).T.growth_geodesic_moments_and_bounds j hj α hα E hE).1,
     (norm_levelStep_le _ hj hα hw₀ hE).trans unit, ((levelStep_symmetric _ hj hα).outputNode E hE).mean2⟩) (eventually_sizeParams_of_large_radius z L hz hL) (by linarith)
-    (by linarith [pos 1]) hRadiusEstimate lift
+    (by linarith [pos 1]) hProjectedBound lift
   exact hStepError 𝒮 _ y L z _ _ ε _ (fun p => ⟨(levelStep_symmetric _ hj hα).eqv, levelStep_le_partitionElement _ hj hα⟩) hz hL hy hlift hSigmaLe (by linarith)
 end AuxiliaryTheory.PrimeCoordinates.LevelStepLifting

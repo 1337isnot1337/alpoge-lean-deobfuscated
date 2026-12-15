@@ -70,7 +70,7 @@ variable (T : (∀ v, Wi2 v × Wo v) → ℚ) (ord : V → ℕ)
 open Classical in
 private def mass2 (k : ℕ) (x : ∀ v, Wi2 v × Wo v) : ℝ := ∑ x' with ∀ u, ord u < k → x' u = x u, |(T x' : ℝ)|
 
-private theorem total_nonneg (k : ℕ) (x : ∀ v, Wi2 v × Wo v) : 0 ≤ mass2 T ord k x :=
+private theorem prefix_mass_nonneg (k : ℕ) (x : ∀ v, Wi2 v × Wo v) : 0 ≤ mass2 T ord k x :=
   sum_nonneg fun _ _ => abs_nonneg _
 
 private theorem mass_eq_of_prefix_eq {k k' : ℕ} {x y : ∀ v, Wi2 v × Wo v} (hk : ∀ u, ord u < k ↔ ord u < k')
@@ -108,7 +108,7 @@ theorem sequential_bound_of_fiber_mass (hValEq : Function.Injective ord) (t : V)
   have p0 (v x) : 0 ≤ p v x := by
     simp only [p]
     split_ifs
-    exacts [zero_le_one, div_nonneg (total_nonneg ..) (total_nonneg ..)]
+    exacts [zero_le_one, div_nonneg (prefix_mass_nonneg ..) (prefix_mass_nonneg ..)]
   refine ⟨p, p0, fun v x x' h1 h2 => ?_, fun v x => ?_, fun x => ?_⟩
   · by_cases hWitness : v = t
     · simp only [p, hWitness, ite_true]
@@ -125,7 +125,7 @@ theorem sequential_bound_of_fiber_mass (hValEq : Function.Injective ord) (t : V)
     have e (a : Wi2 v) : mass2 T ord (ord v) (Function.update x v (a, (x v).2)) = mass2 T ord (ord v) x :=
       mass_eq_of_prefix_eq T ord (fun _ => Iff.rfl) fun u hu => Function.update_of_ne (ne_of_apply_ne ord hu.ne) ..
     simp only [p, hWitness, ite_false, e, ← sum_div]
-    exact div_le_one_of_le₀ (sum_updated_mass_le T ord v x) (total_nonneg ..)
+    exact div_le_one_of_le₀ (sum_updated_mass_le T ord v x) (prefix_mass_nonneg ..)
   have hPartialProductBound : ∀ k, ord t + 1 ≤ k → mass2 T ord k x ≤ Real.exp h * ∏ v with ord v < k, p v x := fun k hk => by
     induction k, hk using Nat.le_induction with
     | base =>
@@ -144,7 +144,7 @@ theorem sequential_bound_of_fiber_mass (hValEq : Function.Injective ord) (t : V)
         rw [hs, prod_insert (by simp), mul_left_comm]
         refine le_trans ?_ (mul_le_mul_of_nonneg_left ih (p0 v x))
         simp only [p, hvt, ite_false]
-        rcases (total_nonneg T ord (ord v) x).eq_or_lt with e | e
+        rcases (prefix_mass_nonneg T ord (ord v) x).eq_or_lt with e | e
         · rw [← e, mul_zero]
           exact e ▸ mass_succ_le T ord (ord v) x
         · rw [div_mul_cancel₀ _ e.ne']

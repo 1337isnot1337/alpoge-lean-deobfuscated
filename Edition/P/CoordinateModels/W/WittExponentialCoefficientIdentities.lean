@@ -34,7 +34,7 @@ variable {A : Type} [CommRing A] {T : CoordPolynomial A dep}
 theorem IsWittExponential.deriv_eq_C_coeff_mul (h : IsWittExponential p T) (I : WittMultiIndex dep) : D p A I T = C (T.coeff I) * T := by
   exact GradedSLTwoRepresentation.D_eq_C_mul_of_exponential (h.add _) I
 
-theorem IsWittExponential.mul_mem_endomorphisms (K : Type) [CommRing K] [Algebra K A] (h : IsWittExponential p T) {w w' : ι → ℕ} {x y : A}
+theorem IsWittExponential.mul_mem2 (K : Type) [CommRing K] [Algebra K A] (h : IsWittExponential p T) {w w' : ι → ℕ} {x y : A}
     (hx : x ∈ coeffSpan p K T w) (hy : y ∈ coeffSpan p K T w') : x * y ∈ coeffSpan p K T (w + w') := by
   refine GradedSLTwoRepresentation.mul_mem_of_span_mul ?_ hx hy
   rintro _ ⟨I, rfl, rfl⟩ _ ⟨J, rfl, rfl⟩
@@ -66,7 +66,7 @@ theorem IsWittRepresentation.commute_of_cross_cancellation (h : IsWittRepresenta
   rw [Commute, SemiconjBy, GradedSLTwoRepresentation.mul_eq_sum_proj_mul h, GradedSLTwoRepresentation.mul_eq_sum_proj_mul h]
   exact Finset.sum_congr rfl fun L _ => by rw [GradedSLTwoRepresentation.structConst_comm]
 
-theorem IsWittRepresentation.mul_mem_endomorphisms (h : IsWittRepresentation p K t) {S S' S'' : (ι → ℕ) → Prop} (hS : ∀ w w', S w → S' w' → S'' (w + w'))
+theorem IsWittRepresentation.mul_mem2 (h : IsWittRepresentation p K t) {S S' S'' : (ι → ℕ) → Prop} (hS : ∀ w w', S w → S' w' → S'' (w + w'))
     {x y : E} (hx : x ∈ gradedPiece p K t S) (hy : y ∈ gradedPiece p K t S') : x * y ∈ gradedPiece p K t S'' := by
   refine GradedSLTwoRepresentation.mul_mem_of_span_mul ?_ hx hy
   rintro _ ⟨I, hI, rfl⟩ _ ⟨J, hIndexJ, rfl⟩
@@ -106,9 +106,9 @@ theorem deriv_single_pow_p_eq_next [CharP K p] (l : ι) (i s : ℕ) (hi : i + 1 
   obtain ⟨N, hN⟩ := GradedSLTwoRepresentation.exists_truncatedSpace_mem (p := p) Q
   obtain ⟨A, _, _, f, T, -, hT, hf, -⟩ := (GradedSLTwoRepresentation.reg_isRepresentation (p := p) (dep := dep) (K := K) N).exists_universal_realization
   have hp : (p : A) = 0 := by rw [← map_natCast (algebraMap K A), CharP.cast_eq_zero, map_zero]
-  have hPowBound8 := congrArg f (hT.coeff_single_pow_p_eq_next hp l i s hi)
-  rw [map_pow, hf, hf] at hPowBound8
-  exact (GradedSLTwoRepresentation.reg_pow_apply _ p ⟨Q, hN⟩).symm.trans (by rw [hPowBound8, GradedSLTwoRepresentation.reg_apply])
+  have hMapEq := congrArg f (hT.coeff_single_pow_p_eq_next hp l i s hi)
+  rw [map_pow, hf, hf] at hMapEq
+  exact (GradedSLTwoRepresentation.reg_pow_apply _ p ⟨Q, hN⟩).symm.trans (by rw [hMapEq, GradedSLTwoRepresentation.reg_apply])
 
 theorem deriv_pow_mem_span_scaled (I : WittMultiIndex dep) (k : ℕ) :
     D p K I ^ k ∈ Submodule.span K {x | ∃ J : WittMultiIndex dep, slotDegree p J = k • slotDegree p I ∧ x = D p K J} := by

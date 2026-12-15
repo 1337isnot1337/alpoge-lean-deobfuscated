@@ -22,7 +22,7 @@ def homogeneousSubstitutionMatrix (g : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : Mat
   (∏ r, (∑ i, MvPolynomial.C (g r i) * MvPolynomial.X i) ^ m'.1 r : MvPolynomial (Fin 3) K).coeff
     (Finsupp.equivFunOnFinite.symm m.1)
 def transformedStepSubmodule (g : Matrix (Fin 3) (Fin 3) K) (z : M.F) (R n : ℕ) : M.Sub (WittMultiIndex n) :=
-  (sigmaTensor fun m : WittMultiIndex n => z.step (R - m.1 0)).map (homogeneousSubstitutionMatrix g n)
+  (productSub fun m : WittMultiIndex n => z.step (R - m.1 0)).map (homogeneousSubstitutionMatrix g n)
 def linearMomentDeficit (x : M.F) (c : ℝ) : ℝ := c * M.mass2 - x.mean2
 def quadraticMomentDeficit (x : M.F) (c : ℝ) : ℝ := (norm2 x ^ 2 - (2 * c - 1) * x.mean2 + c * (c - 1) * M.mass2) / 2
 

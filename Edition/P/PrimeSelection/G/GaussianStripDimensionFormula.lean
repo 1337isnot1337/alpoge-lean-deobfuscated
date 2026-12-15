@@ -12,7 +12,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT GeometricPoint2 Orthogonal2 ratio_scalar_descends ratIndicator exists_gl_conj_of_reindex lowerUnit coordLevel four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT GeometricPoint2 Orthogonal2 ratio_scalar_descends ratIndicator coordinateFamily lowerUnit coordLevel four_point_height_bound)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.WeightedRegionComparison (isFixedCell measurable_set_ratio_ge ratio_zero_right_eq_sum
   ratio_zero_single_eq_snd ratio_single_single_eq_lower_unit measure_interval_projection_sub_low sum_indicator_mul_eq)
 
@@ -67,7 +67,7 @@ private theorem exists_translation_order_iso (X : GeometricPoint2 p Ω j κ) (P 
 
 private theorem cell_dim_diff_eq_strip_measure (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E : Set (logT B)}
     (hE : MeasurableSet E) :
-    size2 (X.C.cell E ⊓ X.M P) - size2 (X.C.cell E ⊓ X.baseKernel P) = (exists_gl_conj_of_reindex j κ).real (E ∩ P.boundedStrip) := by
+    size2 (X.C.cell E ⊓ X.M P) - size2 (X.C.cell E ⊓ X.baseKernel P) = (coordinateFamily j κ).real (E ∩ P.boundedStrip) := by
   have hM := P.measurableSet_lower_region (B := B)
   have hK := hM.diff (P.measurableSet_truncated_strip (B := B))
   rw [GeometricPoint2.M, GeometricPoint2.baseKernel, ← X.C.cellInter _ _ hE hM, ← X.C.cellInter _ _ hE hK,
@@ -78,7 +78,7 @@ private theorem cell_dim_diff_eq_strip_measure (X : GeometricPoint2 p Ω j κ) (
 
 private theorem translated_dim_diff_eq_strip_measure (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (z : B → ℤ) (s t : B → ℝ≥0) (c : ℝ) :
     size2 (X.Y z s t c ⊓ X.M P) - size2 (X.Y z s t c ⊓ X.baseKernel P) =
-      (exists_gl_conj_of_reindex j κ).real ({ω | c ≤ ratio_scalar_descends s t ω} ∩ P.boundedStrip) := by
+      (coordinateFamily j κ).real ({ω | c ≤ ratio_scalar_descends s t ω} ∩ P.boundedStrip) := by
   obtain ⟨g, len, hg, hM, hK⟩ := exists_translation_order_iso X P z
   rw [← hg, ← hM, ← hK, ← g.map_inf, ← g.map_inf, len, len, X.zero_eq_cell]
   exact cell_dim_diff_eq_strip_measure X P (measurable_set_ratio_ge s t c)
@@ -107,7 +107,7 @@ theorem liftThresholdBounds : pointBoundReduction := by
   obtain ⟨π, hd⟩ := S.dist
   set f := S.Z.ϱ (S.E z)
   have inj : Function.Injective f.1 :=
-    injective_of_isUnit ((shift p ι dep S.Z.toGradedWittAction).2 _ (hd.constantCoeff_eq_one z))
+    injective_of_isUnit ((shift p ι dep S.Z.toGradedWittAction).2 _ (hd.aeval_sum_eq_zero_iff_coeffs_eq_zero z))
   set U := four_point_height_bound dep T
   have hUne : U.Nonempty := by
     obtain ⟨l, hl⟩ := hT
@@ -167,7 +167,7 @@ theorem liftThresholdBounds : pointBoundReduction := by
     · have hCLeRatio : c ≤ ratio_scalar_descends (ratIndicator U) 0 ω := hω
       rw [hIndicatorRatioEqSum] at hCLeRatio deep
       exact .inr ⟨hCLeRatio, (not_le.1 deep).le⟩
-  have mass := (measureReal_mono (μ := exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)) cover (measure_ne_top _ _)).trans
+  have mass := (measureReal_mono (μ := coordinateFamily (coordLevel dep) (σ ^ 2)) cover (measure_ne_top _ _)).trans
     (measureReal_union_le _ _)
   have hLiftProperty := ValuedLattice.rel_triangle (S.Z.L.lift (S.X.M P ⊓ Y ⊔ S.X.CoordPolynomial P))
     (S.Z.L.lift Y ⊔ S.Z.L.lift (S.X.CoordPolynomial P)) ((S.Z.G.sub2 H).mapEnd f ⊔ S.Z.L.lift (S.X.CoordPolynomial P))

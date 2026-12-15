@@ -61,8 +61,8 @@ theorem exists_model_at_tower_stage (𝓛 : Finset T) (n : ℝ) : ∃ (M : Finit
     ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T), 𝓛.Nonempty → (∀ i, ImportedBelow 𝓛 (l i)) →
       FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top v fun i => U (l i)) = τ.r n v l := by
   obtain ⟨M, U, mono, -, h⟩ := (extendedGradedRank τ 𝓛 n).exists_surjective_strict_of_complete
-  refine ⟨M, fun l => U l, mono.comp WithTop.coe_mono, fun v l hFamilyHyp hl => ?_⟩
-  rw [← rank_eq_original_of_below τ 𝓛 n hFamilyHyp hl v]
+  refine ⟨M, fun l => U l, mono.comp WithTop.coe_mono, fun v l hlMem hl => ?_⟩
+  rw [← rank_eq_original_of_below τ 𝓛 n hlMem hl v]
   refine Eq.trans (congrArg _ (Subtype.ext ?_)) (h (fun i => (l i : WithTop T)) v)
   rw [FiniteRankModel.iSup_val, span_bounded_elements_eq_top, val_finset_sup, Finset.sup_univ_eq_iSup]
 
@@ -73,7 +73,7 @@ theorem exists_model_realizing_rank (𝓛 : Finset T) (n : ℝ) : ∃ (M : Finit
   classical
   obtain ⟨M, U, mono, h⟩ := exists_model_at_tower_stage τ 𝓛 n
   refine ⟨M, U, mono, fun φ hφ ρ κ _ _ v l ho hl => ?_⟩
-  have projectiveGauge : ∀ {κ : Type} [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T), (∀ i, l i ∈ 𝓛) →
+  have hLatticeIneq : ∀ {κ : Type} [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T), (∀ i, l i ∈ 𝓛) →
       FiniteRankModel.size2 (M := M) (span_bounded_elements_eq_top v (fun i => U (l i)) ⊔ (U (τ.sh (-φ) τ.o)).pow ρ) =
         τ.r φ v l + Fintype.card ρ * (n - φ) := fun v l hl => by
     rw [← span_from_cols_one_eq_sup_pow, ← τ.rank_append_shifted_identity φ n hφ, ← h _ _ ⟨_, ho⟩]
@@ -81,9 +81,9 @@ theorem exists_model_realizing_rank (𝓛 : Finset T) (n : ℝ) : ∃ (M : Finit
       ext1 (i | j) <;> rfl
     · rintro (i | j)
       exacts [⟨⟨_, hl i⟩, le_rfl⟩, ⟨⟨_, ho⟩, le_rfl⟩]
-  have empty := projectiveGauge (0 : Matrix ρ Empty ℤ) Empty.elim fun i => i.elim
+  have empty := hLatticeIneq (0 : Matrix ρ Empty ℤ) Empty.elim fun i => i.elim
   rw [span_bounded_elements_eq_top, Finset.univ_eq_empty, Finset.sup_empty, bot_sup_eq, τ.rank_empty_columns, zero_add] at empty
   rw [FiniteRankModel.rel_eq_ofReal, ValuedLattice.rel_eq_val_sup_sub, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim, empty]
-  exact congrArg _ (sub_eq_of_eq_add (projectiveGauge v l hl))
+  exact congrArg _ (sub_eq_of_eq_add (hLatticeIneq v l hl))
 
 end AuxiliaryTheory.GradedRankModels

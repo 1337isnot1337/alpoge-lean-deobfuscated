@@ -23,7 +23,7 @@ theorem path_norm_sq_eq_quantile_inner (I : Finset BinaryIndex) (x : PartitionPa
 
 theorem path_limits_of_one_and_two_formulas (h : IsLimitRelation F r) (hx : IsAdmissible I x)
     (one : ∀ y ≥ (0 : ℝ), r.one2 ⟨PartitionPath.topPath, 0⟩ ⟨shift3 x y, 0⟩ = Real.exp (y ^ 2 * quantileNorm I x ^ 2 / 2))
-    (two : ∀ y ≥ (0 : ℝ), ∀ β, r.sumRow (fun _ : Unit => ⟨PartitionPath.topPath, 0⟩)
+    (two : ∀ y ≥ (0 : ℝ), ∀ β, r.onesRank (fun _ : Unit => ⟨PartitionPath.topPath, 0⟩)
       (fun o : Bool => if o then ⟨shift3 x y, β⟩ else ⟨PartitionPath.topPath, 0⟩) = gaussianExpMax (y * quantileNorm I x) β 0) :
     GaussianMomentLimits F I x where
   one y hy := by

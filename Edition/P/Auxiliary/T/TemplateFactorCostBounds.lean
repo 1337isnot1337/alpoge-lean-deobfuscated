@@ -50,7 +50,7 @@ lemma admissible_flags_cost {c : (ι → F) → Index4 → TriBits ⊕ IsPlaneNo
 lemma slot_extraction_cost {K : Type} [Fintype K] (hK : card K ≤ R) {act : (ι → F) → Index4 → F} {val : (ι → F) → Index4 → K → F}
     {out : (ι → F) → Fin (2 * κ) → K → F} (ha : ∀ j, DependsOnOneCoord (act · j)) (h1 : ∀ j k, DependsOnOneCoord (val · j k))
     (h2 : ∀ j k, DependsOnOneCoord (out · j k)) : hasSizeBound (200000 * scaleParameter (card Index4) R σ) fun x =>
-      indicator2 (∀ i : Fin (2 * κ), out x i = exists_bounded_two_variety_data (act x · = 1) (val x) i) := by
+      indicator2 (∀ i : Fin (2 * κ), out x i = valueAtRank (act x · = 1) (val x) i) := by
   have := hF.slots
   refine of_size_le (compaction_rule ι Index4 K σ (2 * κ) act val out (by have := hF.log; omega) ha h1 h2) ?_
   calc _ ≤ 10 ^ 5 * (2 * card Index4) * (R + σ + 1) * (σ + 1) ^ 2 := by gcongr; omega
@@ -80,7 +80,7 @@ lemma root_factor_cost (e : LayeredLayout κ H Index4 IsPlaneNorm L P) {Θ : (ι
     ((admissible_flags_cost hF (fun _ _ => hΘ _) none).mul (slot_compression_cost hd hF (fun _ _ => hΘ _) fun _ _ => hΘ _))) (by omega)
 
 include hWitness in
-lemma boxTensor_size_bound (e : LayeredLayout κ H Index4 IsPlaneNorm L P) (v : H) {Θ : (ι → F) → P → F} {x : (ι → F) → Index4 → L → F}
+lemma size_bound_branch_space (e : LayeredLayout κ H Index4 IsPlaneNorm L P) (v : H) {Θ : (ι → F) → P → F} {x : (ι → F) → Index4 → L → F}
     {w : (ι → F) → Index4 → (Bool × G) × Y → F} (hΘ : ∀ p, DependsOnOneCoord (Θ · p)) (hx : ∀ b l, DependsOnOneCoord (x · b l))
     (hw : ∀ b l, DependsOnOneCoord (w · b l)) : hasSizeBound (200001 * scaleParameter (card Index4) R σ) fun a => T.branchSpace e v (Θ a) (x a) (w a) := by
   have hb := hF.bits
@@ -99,7 +99,7 @@ lemma matrix_block_sum_cost (fl : G → Equiv.Perm H) {c : (ι → F) → TriBit
   refine sum_aux_vars (B := (H × G) × Y) ((hd.comp
     (g := fun a => Sum.elim (c fun i => a (.inl i)) (x fun i => a (.inl i))) ?_).mul (prod_uniform fun v : H => (hWitness v).comp
       (g := fun a => Sum.elim (c fun i => a (.inl i)) (Sum.elim (fun l => x (fun i => a (.inl i)) (v, l))
-        fun p => a (.inr (shiftIncrement fl v p.1, p.2)))) ?_))
+        fun p => a (.inr (incidentEdge2 fl v p.1, p.2)))) ?_))
   · rintro (k | k); exacts [(hc k).reindex2 Sum.inl, (hx k).reindex2 Sum.inl]
   · rintro (k | k | k); exacts [(hc k).reindex2 Sum.inl, (hx _).reindex2 Sum.inl, DependsOnOneCoord.coord3 _]
 

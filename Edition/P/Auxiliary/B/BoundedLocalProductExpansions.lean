@@ -28,10 +28,10 @@ structure GradedFunctionFamily where
   constantLift : ∀ {i Λ} (c : LaurentPoly), c = 0 ∨ c = 1 → FieldInequalityAt i Λ fun _ => c
   mono : ∀ {i i' Λ f}, i ≤ i' → FieldInequalityAt i Λ f → FieldInequalityAt i' Λ f
   D : ℕ
-  normExponent : ℕ
+  toExponent2 : ℕ
   lw : ℕ
   f670928 : ∀ {i Λ f}, FieldInequalityAt i Λ f → ∀ a, VarsInRange 0 i (f a)
-  norm2 : ∀ {i Λ f}, FieldInequalityAt i Λ f → ∀ a, norm2 D (f a) ≤ 2 ^ normExponent
+  norm2 : ∀ {i Λ f}, FieldInequalityAt i Λ f → ∀ a, norm2 D (f a) ≤ 2 ^ toExponent2
   card : card W ≤ 2 ^ lw
 attribute [instance] GradedFunctionFamily.one_le_I_two GradedFunctionFamily.alpha_add_three_le_two_pow_I_two
 abbrev GradedFunctionFamily.at (𝓕 : GradedFunctionFamily) (i : ℕ) : LocalFunctionFamily := ⟨𝓕.W, 𝓕.FieldInequalityAt i, 𝓕.reindex2, 𝓕.eq, 𝓕.constantLift⟩
@@ -57,7 +57,7 @@ abbrev ExpansionContext.FieldInequalityAt (𝒜 : ExpansionContext) := 𝒜.𝓕
 abbrev ExpansionContext.up (𝒜 : ExpansionContext) (c : ℕ) : ExpansionContext := { 𝒜 with Γ := 𝒜.Γ.up c }
 abbrev ExpansionContext.next (𝒜 : ExpansionContext) (e : ℕ) : ExpansionContext := { 𝒜 with k := 𝒜.k + e }
 def ExpansionContext.withinBounds (𝒜 : ExpansionContext) : Prop := 𝒜.𝓕.D = 𝒜.P.Frame2.D ∧ 𝒜.P.Frame2.Flat 𝒜.P.i₀ (𝒜.P.i₀ + 𝒜.km) 𝒜.P.h ∧
-  𝒜.P.c + 𝒜.P.Q * 𝒜.nb * (𝒜.𝓕.lw + 𝒜.𝓕.normExponent + 𝒜.p.m + 3) + 𝒜.P.Frame2.s ≤ 𝒜.P.h ∧ 𝒜.p.AdmissibleScale 𝒜.P.h (𝒜.P.Q * 𝒜.nb) 𝒜.P.σ
+  𝒜.P.c + 𝒜.P.Q * 𝒜.nb * (𝒜.𝓕.lw + 𝒜.𝓕.toExponent2 + 𝒜.p.m + 3) + 𝒜.P.Frame2.s ≤ 𝒜.P.h ∧ 𝒜.p.AdmissibleScale 𝒜.P.h (𝒜.P.Q * 𝒜.nb) 𝒜.P.σ
 def Good {R : Type} [Fintype R] (σ₁ : ℕ) (component2 : R → Option (ℕ × Bool)) (κ : R → F) : Prop := ∀ j, left_independent_input_proof component2 κ j ≤ σ₁
 
 variable {𝒜 : ExpansionContext} {X X' R R' Λ : Type} [Fintype X] [Fintype X'] [Fintype R] [Fintype R'] [Fintype Λ]
@@ -87,25 +87,25 @@ lemma HasLocalProductExpansion.congr (h : HasLocalProductExpansion 𝒜 c N Tagg
 lemma growth_count_inl_le (component2 : R → Option (ℕ × Bool)) (extendedStep : R' → Option (ℕ × Bool)) (ω : R ⊕ R' → F) (j : ℕ × Bool) :
     left_independent_input_proof component2 (fun r => ω (.inl r)) j ≤ left_independent_input_proof (Sum.elim component2 extendedStep) ω j :=
   card_le_card_of_injOn Sum.inl (fun r hr => by simpa using hr) Sum.inl_injective.injOn
-lemma Good.inl2 {σ₁ : ℕ} {component2 : R → Option (ℕ × Bool)} {extendedStep : R' → Option (ℕ × Bool)} {ω : R ⊕ R' → F}
+lemma Good.restrict_inl {σ₁ : ℕ} {component2 : R → Option (ℕ × Bool)} {extendedStep : R' → Option (ℕ × Bool)} {ω : R ⊕ R' → F}
     (h : Good σ₁ (Sum.elim component2 extendedStep) ω) : Good σ₁ component2 fun r => ω (.inl r) :=
   fun j => (growth_count_inl_le component2 extendedStep ω j).trans (h j)
 lemma Good.topPath (σ₁ : ℕ) (component2 : R → Option (ℕ × Bool)) : Good σ₁ component2 0 := fun j => by simp [left_independent_input_proof]
 
 private lemma norm_indicator_product_le {𝓕 : GradedFunctionFamily} {i : ℕ} {C : Type} [Fintype C] (t : X → Prop) (q : Prop)
     (op : X → C → (Λ → 𝓕.W) → LaurentPoly) (h : ∀ v j, 𝓕.FieldInequalityAt i _ (op v j)) (a : X → Λ → 𝓕.W) :
-    norm2 𝓕.D ((∏ v, indicator2 (t v) * ∏ j, op v j (a v)) * indicator2 q) ≤ 2 ^ (card X * card C * 𝓕.normExponent) := by
-  have node : ∀ v, norm2 𝓕.D (indicator2 (t v) * ∏ j, op v j (a v)) ≤ 2 ^ (card C * 𝓕.normExponent) := fun v =>
+    norm2 𝓕.D ((∏ v, indicator2 (t v) * ∏ j, op v j (a v)) * indicator2 q) ≤ 2 ^ (card X * card C * 𝓕.toExponent2) := by
+  have node : ∀ v, norm2 𝓕.D (indicator2 (t v) * ∏ j, op v j (a v)) ≤ 2 ^ (card C * 𝓕.toExponent2) := fun v =>
     calc _ ≤ norm2 𝓕.D (indicator2 (t v)) * norm2 𝓕.D (∏ j, op v j (a v)) := norm_mul_le2
       _ ≤ 1 * ∏ j, norm2 𝓕.D (op v j (a v)) :=
         mul_le_mul (norm_indicator_le_one _) (norm_prod_le ..) (normOf_nonneg ..) zero_le_one
-      _ ≤ 1 * ∏ _j : C, (2 : ℝ) ^ 𝓕.normExponent :=
+      _ ≤ 1 * ∏ _j : C, (2 : ℝ) ^ 𝓕.toExponent2 :=
         mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun _ _ => normOf_nonneg ..) fun j _ => 𝓕.norm2 (h v j) _) zero_le_one
       _ = _ := by rw [one_mul, prod_const, card_univ, ← pow_mul, mul_comm]
   calc _ ≤ norm2 𝓕.D (∏ v, indicator2 (t v) * ∏ j, op v j (a v)) * norm2 𝓕.D (indicator2 q) := norm_mul_le2
     _ ≤ (∏ v, norm2 𝓕.D (indicator2 (t v) * ∏ j, op v j (a v))) * 1 :=
       mul_le_mul (norm_prod_le ..) (norm_indicator_le_one _) (normOf_nonneg ..) (prod_nonneg fun _ _ => normOf_nonneg ..)
-    _ ≤ (∏ _v : X, (2 : ℝ) ^ (card C * 𝓕.normExponent)) * 1 :=
+    _ ≤ (∏ _v : X, (2 : ℝ) ^ (card C * 𝓕.toExponent2)) * 1 :=
       mul_le_mul_of_nonneg_right (prod_le_prod₀ (fun _ _ => normOf_nonneg ..) fun v _ => node v) zero_le_one
     _ = _ := by rw [mul_one, prod_const, card_univ, ← pow_mul, mul_comm, mul_assoc]
 
@@ -128,32 +128,32 @@ theorem HasLocalProductExpansion.exists_power_series_correction {U B : Type} [Fi
       HasLocalProductExpansion (𝒜.next 1) c N (Good 𝒜.σ₁ (Sum.elim component2 fun r : U × (Bool ⊕ B) =>
         r.2.elim (fun c => some (𝒜.P.i₀ + 𝒜.k, c)) fun _ => none)) V'
         fun ω a => indicator2 (q (fun r => ω (.inl r)) a) * ∏ u, g' (fun r => ω (.inl r)) a u fun b => ω (.inr (u, b)) := by
-  obtain ⟨C, _, st, op, hΛ, hC, one_le_I_one, three_le_two_pow_I_one, hApprox, hN, hConstantBound, hV⟩ := h
-  obtain ⟨hD, hF, hc, hMemAll⟩ := ok
+  obtain ⟨C, _, st, op, hΛ, hC, one_le_I_one, three_le_two_pow_I_one, hSizeBound, hN, hAuxBound2, hV⟩ := h
+  obtain ⟨hD, hF, hc, hAux⟩ := ok
   let M : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → (X → Λ → 𝒜.W) → LaurentPoly := fun κ x a =>
     (∏ v, indicator2 (∀ i, IsSaturated2 x (st v i κ) (a v i)) * ∏ j, op v j κ (a v)) * indicator2 (q κ a)
   have hep : ∀ κ x a, VarsInRange 0 (𝒜.P.i₀ + 𝒜.k) (M κ x a) := fun κ x a =>
-    (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => 𝒜.𝓕.f670928 (hApprox v j κ) _)).mul (IsSign.indicator2 _).f670928
-  have hXLambda : card X * card Λ ≤ 𝒜.nb := (Nat.mul_le_mul_left _ hΛ).trans h2
+    (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => 𝒜.𝓕.f670928 (hSizeBound v j κ) _)).mul (IsSign.indicator2 _).f670928
+  have hCardProdLe : card X * card Λ ≤ 𝒜.nb := (Nat.mul_le_mul_left _ hΛ).trans h2
   have hXC : card X * card C ≤ 𝒜.nb := (Nat.mul_le_mul_left _ hC).trans h2
-  have hNormBound : ∀ x, ∑ κ, ∑ a, norm2 𝒜.P.Frame2.D (M κ x a) ≤ 2 ^ (𝒜.nb * (1 + 𝒜.𝓕.lw + 𝒜.𝓕.normExponent)) := fun x =>
-    calc _ ≤ ∑ _κ : R → F, ∑ _a : X → Λ → 𝒜.W, (2 : ℝ) ^ (card X * card C * 𝒜.𝓕.normExponent) :=
-          sum_le_sum fun κ _ => sum_le_sum fun a _ => hD ▸ norm_indicator_product_le _ _ (op · · κ) (hApprox · · κ) a
-      _ = (card (R → F) * card (X → Λ → 𝒜.W) : ℕ) * 2 ^ (card X * card C * 𝒜.𝓕.normExponent) := by
+  have hSumMUpper : ∀ x, ∑ κ, ∑ a, norm2 𝒜.P.Frame2.D (M κ x a) ≤ 2 ^ (𝒜.nb * (1 + 𝒜.𝓕.lw + 𝒜.𝓕.toExponent2)) := fun x =>
+    calc _ ≤ ∑ _κ : R → F, ∑ _a : X → Λ → 𝒜.W, (2 : ℝ) ^ (card X * card C * 𝒜.𝓕.toExponent2) :=
+          sum_le_sum fun κ _ => sum_le_sum fun a _ => hD ▸ norm_indicator_product_le _ _ (op · · κ) (hSizeBound · · κ) a
+      _ = (card (R → F) * card (X → Λ → 𝒜.W) : ℕ) * 2 ^ (card X * card C * 𝒜.𝓕.toExponent2) := by
           simp only [sum_const, card_univ, nsmul_eq_mul, Nat.cast_mul, mul_assoc]
-      _ ≤ 2 ^ (card R + card X * card Λ * 𝒜.𝓕.lw) * 2 ^ (card X * card C * 𝒜.𝓕.normExponent) :=
+      _ ≤ 2 ^ (card R + card X * card Λ * 𝒜.𝓕.lw) * 2 ^ (card X * card C * 𝒜.𝓕.toExponent2) :=
           mul_le_mul_of_nonneg_right (by exact_mod_cast assignment_card_product_le 𝒜.𝓕) (by positivity)
       _ ≤ _ := by
           rw [← pow_add, mul_add, mul_add, mul_one]
           exact pow_le_pow_right₀ one_le_two
-            (add_le_add (add_le_add h1 (Nat.mul_le_mul_right _ hXLambda)) (Nat.mul_le_mul_right _ hXC))
+            (add_le_add (add_le_add h1 (Nat.mul_le_mul_right _ hCardProdLe)) (Nat.mul_le_mul_right _ hXC))
   have hF' : 𝒜.P.Frame2.Flat 𝒜.P.i₀ (𝒜.P.i₀ + 𝒜.k + 1) 𝒜.P.h := hF.sub2 le_rfl (by omega) (by omega)
   refine ⟨_, hR.exists_power_series_correction hF' M (fun κ _ => I κ) (fun κ _ => g κ) (fun κ _ => g' κ)
-    (fun κ x => by simp only [hV, M, mul_assoc]) hep hNormBound (fun κ _ => hg κ) (fun κ _ => hg' κ) (fun κ _ => hz κ) h3
-    (le_of_eq_of_le (by ring) hc) hMemAll, C, inferInstance, fun v i ω => st v i fun r => ω (.inl r),
+    (fun κ x => by simp only [hV, M, mul_assoc]) hep hSumMUpper (fun κ _ => hg κ) (fun κ _ => hg' κ) (fun κ _ => hz κ) h3
+    (le_of_eq_of_le (by ring) hc) hAux, C, inferInstance, fun v i ω => st v i fun r => ω (.inl r),
     fun v j ω => op v j fun r => ω (.inl r), hΛ, hC, fun v i => CoordPolynomial.comp (one_le_I_one v i) Sum.inl,
-    fun v j => CoordPolynomial.comp (three_le_two_pow_I_one v j) Sum.inl, fun v j ω => 𝒜.𝓕.mono (Nat.le_succ _) (hApprox ..),
-    fun ω hω => hN _ hω.inl2, fun ω => hConstantBound _, fun ω x => ?_⟩
+    fun v j => CoordPolynomial.comp (three_le_two_pow_I_one v j) Sum.inl, fun v j ω => 𝒜.𝓕.mono (Nat.le_succ _) (hSizeBound ..),
+    fun ω hω => hN _ hω.restrict_inl, fun ω => hAuxBound2 _, fun ω x => ?_⟩
   simp only [M, mul_assoc]
 
 lemma count_prod2 {α β : Type} [Fintype α] [Fintype β] (p : α × β → Prop) : o097893 p = ∑ a, o097893 fun b => p (a, b) := by
@@ -249,7 +249,7 @@ lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [F
       (∀ s, L (pl s) = fun ω => (lv s.1.1 s.1.2 ω s.2, op' s.1.1 s.1.2 ω s.2)) ∧
       ∀ y, (¬ ∃ s, pl s = y) → L y = fun _ => (fun _ => False, fun _ => 1) :=
     ⟨Function.extend pl _ _, hi.extend_apply _ _, fun y => Function.extend_apply' _ _ _⟩
-  have hCoordBounds : ∀ y, (∀ u, IsCheapDecodable 𝒜.Γ c₁ fun ω => (L y ω).1 u) ∧ (∀ u, IsCheapDecodable 𝒜.Γ c₁ fun ω => (L y ω).2 u) ∧
+  have hLDecodable : ∀ y, (∀ u, IsCheapDecodable 𝒜.Γ c₁ fun ω => (L y ω).1 u) ∧ (∀ u, IsCheapDecodable 𝒜.Γ c₁ fun ω => (L y ω).2 u) ∧
       ∀ ω u, 𝒜.FieldInequalityAt _ ((L y ω).2 u) := fun y => by
     by_cases e : ∃ s, pl s = y
     · obtain ⟨s, rfl⟩ := e; rw [L1]; exact ⟨one_le_I_one _ _ _, three_le_two_pow_I_one _ _ _, fun ω => (hg ..).1 _⟩
@@ -260,14 +260,14 @@ lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [F
     fun κ hκ => ?_, fun κ o => ?_, fun ω x => ?_⟩
   ·
     rintro v (i | i)
-    exacts [(h3 ..).mono (by omega), (((hCoordBounds _).1 _).map fun p => if p then some none else none).planeOcticPoly.mono (by omega)]
+    exacts [(h3 ..).mono (by omega), (((hLDecodable _).1 _).map fun p => if p then some none else none).of_cheap_decodable.mono (by omega)]
   ·
     rintro v (i | i)
     exacts [IsBudgetDecodable.mono (CoordPolynomial.map (h4 ..) fun f (a : _ ⊕ _ → _) => f fun l => a (.inl l)) (by omega),
-      (((hCoordBounds _).2.1 _).map fun f (a : _ ⊕ _ → _) => f fun l => a (l.map id (i.1, ·))).planeOcticPoly.mono (by omega)]
+      (((hLDecodable _).2.1 _).map fun f (a : _ ⊕ _ → _) => f fun l => a (l.map id (i.1, ·))).of_cheap_decodable.mono (by omega)]
   ·
     rintro v (i | i) κ
-    exacts [LocalFunctionFamily.comp (𝓦 := 𝒜.currentFamily) (h5 ..) _, LocalFunctionFamily.comp (𝓦 := 𝒜.currentFamily) ((hCoordBounds _).2.2 _ _) _]
+    exacts [LocalFunctionFamily.comp (𝓦 := 𝒜.currentFamily) (h5 ..) _, LocalFunctionFamily.comp (𝓦 := 𝒜.currentFamily) ((hLDecodable _).2.2 _ _) _]
   ·
     simp only [count_sum2, count_prod2 (α := Q × vec2), Sum.elim_inl, Sum.elim_inr]
     rw [sum_congr rfl fun v _ => by rw [add_add_add_comm, ← sum_add_distrib], sum_add_distrib]
@@ -305,9 +305,9 @@ lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [F
   refine sum_congr rfl fun y _ => ?_
   have e2 : ∀ v s, (fun l => Sum.elim (a v) (y v) (Sum.map id (s, ·) l)) = Sum.elim (a v) fun u => y v (s, u) :=
     fun v s => by ext (l | l) <;> rfl
-  have e3 : ∀ (p : Prop) w, IsSaturated2 x (if p then some none else none) w ↔ (¬ p → w = 0) := fun p w => by
+  have hOptionIff : ∀ (p : Prop) w, IsSaturated2 x (if p then some none else none) w ↔ (¬ p → w = 0) := fun p w => by
     by_cases p <;> simp [*, IsSaturated2]
-  simp only [Sum.forall, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, e2, e3, ← indicator_mul, prod_mul_distrib,
+  simp only [Sum.forall, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, e2, hOptionIff, ← indicator_mul, prod_mul_distrib,
     Fintype.prod_prod_type (α₁ := Q × vec2), Prod.forall (α := Q × vec2), ← prod_boolIndicator (X := Q × vec2),
     Fintype.prod_prod_type (α₁ := Q) (α₂ := Seed), ← prod_boolIndicator (X := Q), ← prod_boolIndicator (X := Seed), pl]
   rw [prod_congr rfl fun q _ => prod_congr rfl fun o _ => congrArg (fun w => indicator2 (g' q o ω w))

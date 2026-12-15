@@ -35,10 +35,10 @@ theorem val_add_g_diff_le_copy_label (F : Flat) {G I : Type} [Group G] [Fintype 
     F.val (mkLabeled T y) + (F.g (extendLabels b y) - F.g y) * Real.log (Fintype.card I) ≤
       F.val (mkLabeled (copyLabel T u c) (extendLabels b y)) := by
   let pt : ℝ → EuclideanPlane := AffineMap.lineMap (y u) b
-  have hPoint4 : Continuous pt := AffineMap.lineMap_continuous
-  have total := of_step_range_subset (𝔲 := fun t => F.val (mkLabeled (copyLabel T u c) (extendLabels (pt t) y)))
-    (h := fun t => F.g (extendLabels (pt t) y) * Real.log (Fintype.card I)) ((continuous_val_extend_labels F _ y).comp hPoint4)
-    ((((continuous_val_extend_labels F _ y).comp hPoint4).div_const _).mul_const _) fun η r hη hr h1 => by
+  have hPtContinuous : Continuous pt := AffineMap.lineMap_continuous
+  have total := sub_le_sub_of_adjacent_increments (𝔲 := fun t => F.val (mkLabeled (copyLabel T u c) (extendLabels (pt t) y)))
+    (h := fun t => F.g (extendLabels (pt t) y) * Real.log (Fintype.card I)) ((continuous_val_extend_labels F _ y).comp hPtContinuous)
+    ((((continuous_val_extend_labels F _ y).comp hPtContinuous).div_const _).mul_const _) fun η r hη hr h1 => by
       rw [← sub_mul]
       refine exists_power_series_correction F hG h0 (lineMap_mem_segment_of_le _ _ (by linarith) (by linarith) (by linarith))
         (lineMap_mem_segment_of_le _ _ (by linarith) (by linarith) (by linarith)) ?_
@@ -47,7 +47,7 @@ theorem val_add_g_diff_le_copy_label (F : Flat) {G I : Type} [Group G] [Fintype 
   have start : F.g (extendLabels (y u) y) = F.g y := F.g_eq_of_range_eq <| by
     ext q
     simpa [Option.exists] using fun h => ⟨u, h⟩
-  have coordinateSetoid := val_le_copy_label_at_source T u c F.toTensorValuation y
+  have hEndpointBound := val_le_copy_label_at_source T u c F.toTensorValuation y
   simp only [pt, AffineMap.lineMap_apply_zero, AffineMap.lineMap_apply_one, start] at total
   rw [sub_mul]
   linarith

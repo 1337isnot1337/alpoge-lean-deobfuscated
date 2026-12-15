@@ -35,17 +35,17 @@ private theorem sum_map_flatMap {α β : Type} (g : α → List β) (c : β → 
 
 theorem rule_bounds_of_valid : ruleSizeBounds := by
   intro T hT k' hk r hr
-  have hCast : (T.k : ℝ) ≤ k' := by exact_mod_cast hk
+  have hKCastLe : (T.k : ℝ) ≤ k' := by exact_mod_cast hk
   obtain ⟨hS, hK, hg⟩ := hT.rule r hr
   have hsize : atomCount (r.K T.o) ≤ T.k :=
     (List.le_sum_of_mem (List.mem_map_of_mem hr)).trans hT.size
   have hEveryAtom : (r.K T.o).everyAtom (Constraint.withinBounds T.k) := hK.mono fun _ ha => ha.1
   rw [Rule2.K, LatticeExpression.everyAtom_supList] at hEveryAtom
-  obtain ⟨⟨-, -, hGamma, hγ⟩, hListSpec⟩ := hEveryAtom
-  have hDegTau := hsize
-  rw [Rule2.K, atomCount_joinExpressions] at hDegTau
+  obtain ⟨⟨-, -, hAtomSpec, hγ⟩, hListSpec⟩ := hEveryAtom
+  have hSizeBound := hsize
+  rw [Rule2.K, atomCount_joinExpressions] at hSizeBound
   have hθ : r.T.Nonempty ∧ 0 ≤ r.θ ∧ r.θ ≤ (T.k : ℝ) := hS
-  refine ⟨hS.mono (withinBounds_mono hk), hK.mono fun a ha => withinBounds_mono hk a ha.1, hsize, hGamma,
+  refine ⟨hS.mono (withinBounds_mono hk), hK.mono fun a ha => withinBounds_mono hk a ha.1, hsize, hAtomSpec,
     hγ, ?_, fun f hf => ?_⟩
   · have hlen := List.length_le_sum_of_one_le
       ((r.pl.map
@@ -55,32 +55,32 @@ theorem rule_bounds_of_valid : ruleSizeBounds := by
     omega
   · have hmem := List.mem_map_of_mem (f := fun f : ArithmeticCore.RulePiece T.ι T.V =>
       f.P ⊓ LatticeExpression.atom (Constraint.t T.o {f.ϖ} (f.g + r.θ))) hf
-    obtain ⟨hP, -, -, hSizeSpec⟩ := hListSpec _ hmem
-    have hSizeAux2 := List.le_sum_of_mem (List.mem_map_of_mem (f := atomCount) hmem)
-    rw [atomCount_inf] at hSizeAux2
+    obtain ⟨hP, -, -, hMemberBound⟩ := hListSpec _ hmem
+    have hAtomCountLeSum := List.le_sum_of_mem (List.mem_map_of_mem (f := atomCount) hmem)
+    rw [atomCount_inf] at hAtomCountLeSum
     exact ⟨(hg f hf).2, by linarith, hP.mono (withinBounds_mono hk), by omega,
-      ⟨Finset.singleton_nonempty _, hθ.2.1, hθ.2.2.trans hCast⟩⟩
+      ⟨Finset.singleton_nonempty _, hθ.2.1, hθ.2.2.trans hKCastLe⟩⟩
 
 theorem assemble_rule_expression_bounds : certificateListBounds_of_components := by
-  intro hW hInvariant hData hR hQ T s m h
-  have imported_bound_spec : ∀ x ∈ certificateList T s, x.everyAtom (StageAtom.IsBounded2 T m) := by
+  intro hW hPrelim hAtomBound hR hQ T s m h
+  have hPrelimValid : ∀ x ∈ certificateList T s, x.everyAtom (StageAtom.IsBounded2 T m) := by
     intro x hx
     obtain ⟨r, hr, hx⟩ := List.mem_flatMap.1 hx
     have hS : (scaleTagged T s true r.S).everyAtom (StageAtom.IsBounded2 T m) :=
-      (hData T s m h r.z r.T r.θ (h.valid2.rule r hr).1).mono
+      (hAtomBound T s m h r.z r.T r.θ (h.valid2.rule r hr).1).mono
           fun _ ha => ha.1
     simp only [List.mem_cons, List.mem_flatMap, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | ⟨f, hf, rfl | rfl⟩
     · exact hS
-    · exact ⟨hS, (hInvariant T s m h _ (h.valid2.rule r hr).2.1).mono fun _ ha => ha.1⟩
-    · exact ⟨hS, (hInvariant T s m h _ ((hR T h.valid2 r hr).2 f hf).1).mono fun _ ha => ha.1⟩
+    · exact ⟨hS, (hPrelim T s m h _ (h.valid2.rule r hr).2.1).mono fun _ ha => ha.1⟩
+    · exact ⟨hS, (hPrelim T s m h _ ((hR T h.valid2 r hr).2 f hf).1).mono fun _ ha => ha.1⟩
     · have ht := ((hQ T h.valid2 T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.2
-      exact ⟨hS, (hData T s m h r.z {f.ϖ} r.θ ht).mono fun _ ha => ha.1⟩
+      exact ⟨hS, (hAtomBound T s m h r.z {f.ϖ} r.θ ht).mono fun _ ha => ha.1⟩
   set c := 7 * m ^ 2
-  have hInd2 : ∀ b x, atomCount (scaleTagged T s b x) ≤ c * atomCount x := hW T s m h
+  have hAtomCountMulLe : ∀ b x, atomCount (scaleTagged T s b x) ≤ c * atomCount x := hW T s m h
   have hAtomCount : ∀ b a, atomCount (scaleTagged T s b (.atom a)) ≤ c := fun b a => by
-    simpa [atomCount] using hInd2 b (.atom a)
-  have hDegree : ((certificateList T s).map atomCount).sum ≤ 35 * m ^ 3 := calc
+    simpa [atomCount] using hAtomCountMulLe b (.atom a)
+  have hAtomCountSumLe : ((certificateList T s).map atomCount).sum ≤ 35 * m ^ 3 := calc
     ((certificateList T s).map atomCount).sum ≤ (T.rules.map fun r => c * 3 * atomCount (r.K T.o)).sum := by
       rw [certificateList, sum_map_flatMap]
       refine List.sum_le_sum fun r hr => ?_
@@ -88,11 +88,11 @@ theorem assemble_rule_expression_bounds : certificateListBounds_of_components :=
       rw [List.map_cons, List.map_cons, List.sum_cons, List.sum_cons, atomCount_inf, sum_map_flatMap]
       calc _ ≤ c + (c + c * atomCount (r.K T.o) + (r.pl.map
           fun f => 2 * c * (atomCount f.P + 1)).sum) := by
-            refine add_le_add hS (add_le_add (add_le_add hS (hInd2 _ _)) (List.sum_le_sum ?_))
+            refine add_le_add hS (add_le_add (add_le_add hS (hAtomCountMulLe _ _)) (List.sum_le_sum ?_))
             intro f _
             rw [List.map_cons, List.map_cons, List.map_nil, List.sum_cons, List.sum_cons,
               List.sum_nil, atomCount_inf, atomCount_inf]
-            have := hInd2 false f.P
+            have := hAtomCountMulLe false f.P
             have := hAtomCount true (.t r.z {f.ϖ} r.θ)
             have := Nat.mul_le_mul_left c (CoordinateModels.AuxiliaryEstimate.one_le_atomCount f.P)
             linarith
@@ -103,8 +103,8 @@ theorem assemble_rule_expression_bounds : certificateListBounds_of_components :=
     _ ≤ c * 3 * m := Nat.mul_le_mul_left _ (h.valid2.size.trans h.hkLeM2)
     _ = 21 * m ^ 3 := by simp only [c]; ring
     _ ≤ 35 * m ^ 3 := Nat.mul_le_mul_right _ (by norm_num)
-  refine ⟨fun x hx => ⟨imported_bound_spec x hx, (List.le_sum_of_mem (List.mem_map_of_mem hx)).trans hDegree⟩,
-    hDegree, fun r hr => ?_⟩
+  refine ⟨fun x hx => ⟨hPrelimValid x hx, (List.le_sum_of_mem (List.mem_map_of_mem hx)).trans hAtomCountSumLe⟩,
+    hAtomCountSumLe, fun r hr => ?_⟩
   have hmem : ∀ x, x ∈ _ → x ∈ certificateList T s := fun x hx => List.mem_flatMap.2 ⟨r, hr, hx⟩
   refine ⟨hmem _ List.mem_cons_self, hmem _ (List.mem_cons_of_mem _ List.mem_cons_self),
     fun f hf => ⟨hmem _ ?_, hmem _ ?_⟩⟩ <;>

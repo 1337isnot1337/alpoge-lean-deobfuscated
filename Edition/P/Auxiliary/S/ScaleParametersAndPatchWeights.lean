@@ -22,9 +22,9 @@ variable {η x : ℝ}
 
 theorem lo_pos (hη : η < 1 / 4) (hx : 0 < x) : 0 < lo η x := mul_pos hx (by linarith)
 
-theorem lo_le_upper (hη : 0 < η) (hx : 0 < x) : lo η x ≤ hi2 η x := mul_le_mul_of_nonneg_left (by linarith) hx.le
+theorem lo_le_upper (hη : 0 < η) (hx : 0 < x) : lo η x ≤ upperWindow η x := mul_le_mul_of_nonneg_left (by linarith) hx.le
 
-theorem variance_nonneg2 (hη : 0 < η) (hHalf : η < 1 / 4) : 0 ≤ dyadicScale η :=
+theorem log_nonneg2 (hη : 0 < η) (hHalf : η < 1 / 4) : 0 ≤ dyadicScale η :=
   Real.log_nonneg ((one_le_div (by linarith)).2 (by linarith))
 
 theorem exp_variance_le (hη : 0 < η) (hHalf : η < 1 / 4) : Real.exp (dyadicScale η) ≤ 1 + η := by
@@ -35,11 +35,11 @@ theorem variance_le_one (hη : 0 < η) (hHalf : η < 1 / 4) : dyadicScale η ≤
   linarith [Real.add_one_le_exp (dyadicScale η), exp_variance_le hη hHalf]
 
 theorem upper_sub_lo_le (hη : 0 < η) (hHalf : η < 1 / 4) (hx : 0 < x) :
-    hi2 η x - lo η x ≤ (1 + η) * lo η x * dyadicScale η := by
+    upperWindow η x - lo η x ≤ (1 + η) * lo η x * dyadicScale η := by
   have hl := lo_pos hHalf hx
-  have hw := variance_nonneg2 hη hHalf
-  have ratio : hi2 η x = lo η x * Real.exp (dyadicScale η) := by
-    rw [dyadicScale, Real.exp_log (div_pos (by linarith) (by linarith)), lo, hi2, mul_assoc,
+  have hw := log_nonneg2 hη hHalf
+  have ratio : upperWindow η x = lo η x * Real.exp (dyadicScale η) := by
+    rw [dyadicScale, Real.exp_log (div_pos (by linarith) (by linarith)), lo, upperWindow, mul_assoc,
       mul_div_cancel₀ _ (by linarith)]
   have conv : Real.exp (dyadicScale η) - 1 ≤ Real.exp (dyadicScale η) * dyadicScale η := by
     have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-dyadicScale η)) (Real.exp_pos (dyadicScale η)).le
@@ -86,7 +86,7 @@ theorem tail_sum_patch_weights (a : σ × Fin n → ℝ≥0) (α : σ) (l : Λ) 
 theorem coe_to_nnreal_lo (hη : η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x) (l : Λ) : ((lo η l).toNNReal : ℝ) = lo η l :=
   Real.coe_toNNReal _ (lo_pos hη (hl l l.2)).le
 
-theorem sum_patch_weights_le {l : ℝ≥0} (hη : 0 < η) (hl : ∀ x ∈ Λ, 0 < x ∧ hi2 η x ≤ l) (a : σ × Fin n → ℝ≥0) (α : σ)
+theorem sum_patch_weights_le {l : ℝ≥0} (hη : 0 < η) (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ l) (a : σ × Fin n → ℝ≥0) (α : σ)
     (x : Λ) : ∑ j, patchState η Λ a (α, x, j) ≤ l * ∑ j, a (α, j) := by
   have : (lo η x).toNNReal ≤ l := Real.toNNReal_le_iff_le_coe.2 ((lo_le_upper hη (hl x x.2).1).trans (hl x x.2).2)
   simp only [patchState, ← Finset.sum_mul]
@@ -124,7 +124,7 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosur
 theorem tensor_eq_comb_patch [Fintype σ] (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0) :
     schemeTensor 𝒥 E a = 𝒥.comb E (patchState η Λ a) := rfl
 
-theorem scheme_tensor_admissible (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ≥0) (hη : 0 < η ∧ η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x ∧ hi2 η x ≤ l) :
+theorem scheme_tensor_admissible (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ≥0) (hη : 0 < η ∧ η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ l) :
     PrimePowerCombinationLaws (schemeTensor 𝒥) (∑ x ∈ Λ, lo η x ^ 2 * dyadicScale η) (∑ x ∈ Λ, lo η x * dyadicScale η) l where
   add E a b hE := by rw [tensor_eq_comb_patch, patch_weights_add, 𝒥.weightedGeneratorSum_add E _ _ hE]; rfl
   smul E t a hE := by rw [tensor_eq_comb_patch, patch_weights_smul, 𝒥.weighted_sum_smul E _ _ hE]; rfl

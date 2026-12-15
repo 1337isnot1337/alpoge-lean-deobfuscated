@@ -49,10 +49,10 @@ theorem gram_lower_bound_of_dist_le {t u y : X} {δ : ℝ} (h : norm2 t ^ 2 ≤ 
     rcases t0.eq_or_lt with e | pos
     · exact e ▸ u0
     · exact le_of_mul_le_mul_left (by rwa [← pow_two]) pos
-  have degree_blockSum_ge : norm2 y ≤ norm2 t + δ := (dist_triangle_left y 0 t).trans (by rw [add_comm]; exact add_le_add le_rfl controlled_approx_of_same_point)
-  have sq := pow_le_pow_left₀ (normOf_nonneg y) degree_blockSum_ge 2
-  have profile_le_add_abs := (inner_sub_le_norm_mul_dist u t y).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point u0)
-  rw [inner_comm u t] at profile_le_add_abs
+  have hNormLe : norm2 y ≤ norm2 t + δ := (dist_triangle_left y 0 t).trans (by rw [add_comm]; exact add_le_add le_rfl controlled_approx_of_same_point)
+  have sq := pow_le_pow_left₀ (normOf_nonneg y) hNormLe 2
+  have distBound2 := (inner_sub_le_norm_mul_dist u t y).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point u0)
+  rw [inner_comm u t] at distBound2
   nlinarith [mul_le_mul_of_nonneg_right short δ0]
 
 omit [CompleteCATZeroSpace X] in
@@ -84,10 +84,10 @@ theorem norm_threePoint_fiber_le {z : OnePoint K → M.F} (of_equiv2 : Filtratio
     intro v hWitness hv'
     obtain rfl : v = b := by simpa [not_or.1 (show ¬(v = a ∨ v = c) by simpa using hv')] using hWitness
     exact Function.update_self ..
-  have profile_le_add_abs := dist_supportFiberLimit_le p {a, b, c} z (Function.update z b 0) s
+  have distBound2 := dist_supportFiberLimit_le p {a, b, c} z (Function.update z b 0) s
   rw [zero, Finset.sum_insert (by simp [hab, hac]), Finset.sum_pair hbc, Function.update_of_ne hab,
-    Function.update_of_ne hbc.symm, Function.update_self, dist_self, dist_self, zero_add, add_zero] at profile_le_add_abs
-  exact profile_le_add_abs
+    Function.update_of_ne hbc.symm, Function.update_self, dist_self, dist_self, zero_add, add_zero] at distBound2
+  exact distBound2
 
 theorem norm_limit_le {z z' : OnePoint K → M.F} {V V' : M.F} (hV : Filtration2.IsOpposite V V') (of_equiv2 : Filtration2.IsOpposite (z a) (z c))
     (hk : ∀ v ∈ ({a, b, c} : Finset (OnePoint K)), Filtration2.CancelsOnSteps V V' (z v)) (ha : z' a = z a) (hb : z' b = z b)
@@ -106,10 +106,10 @@ theorem norm_limit_le {z z' : OnePoint K → M.F} {V V' : M.F} (hV : Filtration2
   have haAux7 := (hV.compatible_iff_inner_add_eq_zero _).1 (hk a (by simp))
   have hFirstCoord2 := (hV.compatible_iff_inner_add_eq_zero _).1 (hk b (by simp))
   have hcAux7 := (hV.compatible_iff_inner_add_eq_zero _).1 (hk c (by simp))
-  have booleanVertices := of_equiv2.inner_add_inner_nonpos V
+  have hVSpec := of_equiv2.inner_add_inner_nonpos V
   have short := pow_le_pow_left₀ (normOf_nonneg _) (norm_threePoint_fiber_le p hab hac hbc of_equiv2 a) 2
   rw [sum] at pos
-  rw [inner_comm V, inner_comm V] at booleanVertices
+  rw [inner_comm V, inner_comm V] at hVSpec
   refine (sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 ?_
   rw [norm_projective_limit_eq_fiber p _ _ a, keep, normOf_box_sq, normOf_box_sq, inner_comm V]
   linarith
@@ -120,7 +120,7 @@ theorem norm_sq_le_gram_limit_of_add {N : Finset (OnePoint K)} {z r z' : OnePoin
   have H := projective_limit_condition p N z
   refine H.eq.ge.trans (le_trans ?_ ((projective_limit_condition p N z').le _ H.fin))
   refine sub_le_sub_right (Finset.sum_le_sum fun v hWitness => ?_) _
-  have combined_hypotheses : 0 ≤ pairing2 (ProjectiveFiltration.constantLift _ (r v)) (projectiveLimit p N z) :=
+  have hGramNonneg : 0 ≤ pairing2 (ProjectiveFiltration.constantLift _ (r v)) (projectiveLimit p N z) :=
     ge_of_tendsto' (ProjectiveFiltration.tendsto_gram_genericFiber _ _) fun s => by rw [ProjectiveFiltration.genericFiber_constantLift, generic_fiber_projective_limit]; exact pos v hWitness s
   rw [e v hWitness]
   linarith [ProjectiveFiltration.local_pairing_add_limit_le (projectiveLimit p N z) v (z v) (r v)]

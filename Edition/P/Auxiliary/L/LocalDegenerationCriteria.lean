@@ -158,12 +158,12 @@ theorem dist_vertical {s t : ℝ} (h : s ≤ t) : dist (!₂[0, s] : EuclideanPl
   rw [EuclideanSpace.dist_eq]
   simp [Real.dist_eq, Real.sqrt_sq_eq_abs, abs_sub_comm s t, abs_of_nonneg (sub_nonneg.2 h)]
 
-theorem up_zero : (!₂[0, 0] : EuclideanPlane) = 0 := by
+theorem plane_zero_eq_zero2 : (!₂[0, 0] : EuclideanPlane) = 0 := by
   ext i
   fin_cases i <;> rfl
 
 theorem dist_zero_vertical {t : ℝ} (h : 0 ≤ t) : dist (0 : EuclideanPlane) !₂[0, t] = t := by
-  rw [← up_zero, dist_vertical h, sub_zero]
+  rw [← plane_zero_eq_zero2, dist_vertical h, sub_zero]
 
 theorem spread_le_add_pi_mul (y : V → EuclideanPlane) {s R : ℝ} (hs : 0 ≤ s) (hR : 0 ≤ R)
     (h : ∀ v, ‖y v‖ ≤ R ∨ ∃ τ ∈ Set.Icc 0 s, y v = !₂[0, τ]) : halfSupportIntegral y ≤ s + Real.pi * R := by

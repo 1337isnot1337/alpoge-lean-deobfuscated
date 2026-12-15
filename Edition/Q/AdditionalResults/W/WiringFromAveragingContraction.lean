@@ -16,13 +16,13 @@ section
 variable {k : ℕ}
 lemma exists_contracting_translations (a : ℕ) (h : k ≤ a * a) : ∃ g : Fin (2 * 4 ^ a) → BinaryVector k, ∀ f : BinaryVector k → ℝ,
     ∑ v, ((∑ p, f (v + g p)) / (2 * 4 ^ a) - (∑ u, f u) / 2 ^ k) ^ 2 ≤ 9 / 16 * ∑ v, f v ^ 2 := by
-  obtain ⟨g, hg⟩ := coneGenerators a h
+  obtain ⟨g, hg⟩ := exists_walsh_sum_le_half a h
   let q : Fin (2 * 4 ^ a) ≃ Fin (4 ^ a) ⊕ Fin (4 ^ a) := Fintype.equivOfCardEq (by simp [two_mul])
   refine ⟨fun p => (q p).elim g 0, fun f => ?_⟩
   have D_one_pos : (0:ℝ) < 4 ^ a := by positivity
   have par : ∀ c : BinaryVector k → ℝ, ∑ u, (∑ ξ, c ξ * walshMatrix ℝ k ξ u) ^ 2 = 2 ^ k * ∑ ξ, c ξ ^ 2 := fun c => by
     simpa [walshMatrix_comm _ (0 : BinaryVector k), walshMatrix_zero_left, ← sq] using conv c 0
-  obtain ⟨c, c0, hc⟩ := int_dvd_of_zsmul_eq_cast f
+  obtain ⟨c, c0, hc⟩ := exists_walsh_expansion f
   rw [← c0, mul_div_cancel_right₀ _ (by positivity), sum_congr rfl (g := fun v => (∑ ξ, c ξ *
     ((∑ p, walshMatrix ℝ k ξ (g p) + 4 ^ a) / (2 * 4 ^ a) - indicator2 (ξ = 0)) * walshMatrix ℝ k ξ v) ^ 2) fun v _ => ?_, par]
   · simp only [hc, par]
@@ -83,11 +83,11 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
         rintro j ⟨rfl, h⟩; simpa [slot2, Fin.ext_iff] using h
       have := card_le_card_of_injOn (s := {j | loc j = u ∧ slot2 j = some p}) (t := range (γ u / D + 1))
         (fun j => growthRate (fun i => S i ∧ loc i = u) j / D) (fun j hj => by
-          have := rank_lt_card (S := fun i => S i ∧ loc i = u) (k j (by simpa using hj)).1
+          have := growth_rate_lt_card (S := fun i => S i ∧ loc i = u) (k j (by simpa using hj)).1
           simpa [Nat.lt_succ_iff] using Nat.div_le_div_right (this.le.trans_eq (by convert hγ u)))
         fun i hi j hj e => by
           have a := k i (by simpa using hi); have b := k j (by simpa using hj)
-          exact rank_injective (S := fun i => S i ∧ loc i = u) a.1 b.1 (Nat.ext_div_mod e (a.2.trans b.2.symm))
+          exact eq_of_growth_rate_eq (S := fun i => S i ∧ loc i = u) a.1 b.1 (Nat.ext_div_mod e (a.2.trans b.2.symm))
       refine (Nat.cast_le.2 this).trans ?_
       simpa using Nat.cast_div_le
     have b2 : ∀ v, (#{j | S j ∧ shiftedLoc j = v} : ℝ) ≤ (∑ p, (γ (v - g p) : ℝ)) / D + D := fun v => by
@@ -103,8 +103,8 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
       have := card_le_card_of_injOn (s := {j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧
         shiftedLoc j = v}) (t := Ico (⌈μ⌉₊ + D) #{j | S j ∧ shiftedLoc j = v}) (growthRate fun i => S i ∧ shiftedLoc i = v) (fun j hj => by
           obtain ⟨⟨a, b⟩, rfl⟩ := (mem_filter.1 hj).2
-          exact mem_Ico.2 ⟨b, (rank_lt_card (S := fun i => S i ∧ shiftedLoc i = shiftedLoc j) ⟨a, rfl⟩).trans_eq (by congr)⟩)
-        fun i hi j hj => rank_injective ⟨(mem_filter.1 hi).2.1.1, (mem_filter.1 hi).2.2⟩
+          exact mem_Ico.2 ⟨b, (growth_rate_lt_card (S := fun i => S i ∧ shiftedLoc i = shiftedLoc j) ⟨a, rfl⟩).trans_eq (by congr)⟩)
+        fun i hi j hj => eq_of_growth_rate_eq ⟨(mem_filter.1 hi).2.1.1, (mem_filter.1 hi).2.2⟩
           ⟨(mem_filter.1 hj).2.1.1, (mem_filter.1 hj).2.2⟩
       rw [Nat.card_Ico] at this
       generalize #{j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧ shiftedLoc j = v} = t at this
@@ -138,7 +138,7 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
       nlinarith [mul_pos H0 D_one_pos]
     · have := card_le_card_of_injOn (s := {j | S j ∧ shiftedLoc j = v ∧ growthRate (fun i => S i ∧ shiftedLoc i = v) j < ⌈μ⌉₊ + D})
         (t := range (⌈μ⌉₊ + D)) (growthRate fun i => S i ∧ shiftedLoc i = v) (fun j hj => mem_range.2 (mem_filter.1 hj).2.2.2)
-        fun i hi j hj => rank_injective ⟨(mem_filter.1 hi).2.1, (mem_filter.1 hi).2.2.1⟩
+        fun i hi j hj => eq_of_growth_rate_eq ⟨(mem_filter.1 hi).2.1, (mem_filter.1 hi).2.2.1⟩
           ⟨(mem_filter.1 hj).2.1, (mem_filter.1 hj).2.2.1⟩
       have k : #{j | S j ∧ pos m j = v} ≤ ⌈μ⌉₊ + D + #{j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j)
           ∧ pos m j = v} := by
@@ -160,7 +160,7 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
       rw [pow_succ _ m]
       nlinarith
 
-theorem wiring_construction : WiringConstruction := by
+theorem wiring_construction : ExistsBoundedCongestionRouting := by
   intro a k h
   obtain ⟨g, hg⟩ := exists_contracting_translations a h
   obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (by positivity : (0:ℝ) < 1 / 2 ^ k) (by norm_num : (45 / 64 : ℝ) < 1)

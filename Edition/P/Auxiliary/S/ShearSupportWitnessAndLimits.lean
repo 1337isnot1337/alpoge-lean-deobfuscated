@@ -36,20 +36,20 @@ structure ShearSupportWitness {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ 
   z : ∀ i v, (E i).z v = g v i • seq2 i
   range : ∀ i v, (E i).R v = ⌈((2 * a : ℝ≥0) : ℝ) * S.lam i⌉₊
   H : ℕ
-  H_eq_of_admissible : ∀ i, (E i).H = H
+  H_eq_map_weight : ∀ i, (E i).H = H
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ} {α γ : σ} {w : σ × Fin R.n → ℝ≥0}
   {k : ℕ} {N : Fin k → ℤ} {a : ℝ≥0}
 
-private theorem exists_shift_weighted_dist_le (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
+private theorem exists_elementary_shear (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) (u : ℤ) : ∃ g : ProjectiveVarieties2, (u = 0 → g = 1) ∧
       ∀ δ, R.ApproxEqualProcesses (g • Z δ) (Function.update Z α (Z α + (fun _ => u : IntegerSequence) • Z γ) δ) := by
   by_cases hu : u = 0
   · refine ⟨1, fun _ => rfl, fun δ => ?_⟩
-    have target_matches : Z α + (fun _ => u : IntegerSequence) • Z γ = Z α := by
+    have hAddSmulEq : Z α + (fun _ => u : IntegerSequence) • Z γ = Z α := by
       funext i ω
       simp [hu]
-    rw [target_matches, Function.update_eq_self, one_smul]
+    rw [hAddSmulEq, Function.update_eq_self, one_smul]
     exact .refl2 _
   · have small : R.ImportedBelow (fun i ω => u * Z γ i ω) fun i => |(u : ℝ)| * Real.exp (z α i) / R.J i := by
       refine (hDataZ.coordinate2 γ).le_ack_five_factorial_add.mono' (.of_forall fun _ => measureReal_nonneg) ?_
@@ -57,33 +57,33 @@ private theorem exists_shift_weighted_dist_le (hDataZ : R.JointBoxLaw Z z) (hNon
       refine measureReal_mono fun ω (hω : _ < _) => lt_of_le_of_lt (b := Real.exp (z α i) / R.J i) ?_ ?_
       · rwa [le_div_iff₀ hIndexJ, ← Real.exp_log hIndexJ, ← Real.exp_add, Real.exp_le_exp]
       · rwa [Int.cast_mul, abs_mul, mul_div_assoc, mul_lt_mul_iff_right₀ (abs_pos.2 (Int.cast_ne_zero.2 hu))] at hω
-    obtain ⟨hCoordFamily, law⟩ := GrowthScale.box_update_add_small_shift hDataZ α (fun _ x => u * x γ)
+    obtain ⟨scale, law⟩ := GrowthScale.box_update_add_small_shift hDataZ α (fun _ x => u * x γ)
       (fun _ _ _ h => congrArg (u * ·) (h γ hNonzero.symm)) ⟨_, small⟩
-    obtain ⟨g, hg⟩ := GrowthScale.exists_renaming_of_close_laws hDataZ.1 hCoordFamily.1 law
+    obtain ⟨g, hg⟩ := GrowthScale.exists_renaming_of_close_laws hDataZ.1 scale.1 law
     exact ⟨g, fun h => absurd h hu, hg⟩
 
 theorem exists_shearSupportWitness (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) (w) (hN : Function.Injective N) (a) :
     Nonempty (S.ShearSupportWitness Z α γ w k N a) := by
-  choose g hTrivial hShearAct using fun v => exists_shift_weighted_dist_le hDataZ hNonzero hz (N v)
+  choose g hTrivial hShearAct using fun v => exists_elementary_shear hDataZ hNonzero hz (N v)
   obtain ⟨y, rep, least⟩ := S.exists_rep_ht_eq_D (S.K Z w)
-  obtain ⟨seq2, hStep18, height, -, component2⟩ := rep.truncate2 a
+  obtain ⟨seq2, truncation, height, -, hTruncateBound⟩ := rep.truncate2 a
   let D : ℕ → LocalModels.Data2 S.A.M k := fun i =>
     { g := fun v => intMatrixCast ℚ (branchSpace (N v))
       det := fun v => by simp [intMatrixCast, Matrix.det_fin_two]
       pairwise_first_rows_independent := fun v v' h => by simpa [intMatrixCast] using hN.ne h.symm
       z := fun v => g v i • seq2 i
       R := fun _ => ⌈((2 * a : ℝ≥0) : ℝ) * S.lam i⌉₊
-      int := fun v => FiltrationApproximation.isIntegerStep_modularAction (component2 i) (g v i) }
+      int := fun v => FiltrationApproximation.isIntegerStep_modularAction (hTruncateBound i) (g v i) }
   let E : ℕ → ArithmeticModel.IntegralSupportData S.A k := fun i =>
     { D i with
       mappedLift := fun v => branchSpace (N v)
       cast := fun _ => rfl
       one := fun v => by simp [Matrix.det_fin_two]
-      fin := fun v => (hStep18.1.fin i).modularAction (g v i)
+      fin := fun v => (truncation.1.fin i).modularAction (g v i)
       H := Finset.univ.sup fun v => matrixHeight (branchSpace (N v))
       bound := fun v => Finset.le_sup (f := fun v => matrixHeight (branchSpace (N v))) (Finset.mem_univ v) }
-  exact ⟨⟨g, hTrivial, hShearAct, seq2, hStep18, height.trans_eq least, E, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, _,
+  exact ⟨⟨g, hTrivial, hShearAct, seq2, truncation, height.trans_eq least, E, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, _,
     fun _ => rfl⟩⟩
 
 namespace ShearSupportWitness
@@ -93,14 +93,14 @@ private theorem rep_orbit (v : Fin k) : S.DegreeCompatible (fun i => (F.E i).z v
   simp only [F.z]
   exact (F.rep.modularAction (F.g v)).1
 
-private theorem to_classWord : ClassWord S F.E N F.H (k * (2 * a + 1)) where
+private theorem to_classWord : AdmissibleFamily S F.E N F.H (k * (2 * a + 1)) where
   mappedLift := F.mappedLift
   adm v := (F.rep_orbit v).1
   range := (eventually_ceil_mul_lambda_le S (2 * a)).mono fun i hi => by
     simp only [LocalModels.Data2.degree2, F.range, Finset.sum_const, Finset.card_fin, smul_eq_mul, Nat.cast_mul, NNReal.coe_mul,
       NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one, mul_assoc (k : ℝ)] at hi ⊢
     exact mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg k)
-  H_eq_of_admissible := F.H_eq_of_admissible
+  H_eq_map_weight := F.H_eq_map_weight
 
 private theorem models_orbit (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) {E} (hE : R.PrimePowerApproximation Z E) (v : Fin k) :
     S.IntegralChangeOfBasis (F.g v • S.K Z w) (integerShearFrame S E α γ w (N v)) := by
@@ -130,34 +130,34 @@ end ShearSupportWitness
 
 theorem coprime_combination_bound (hn : 0 < R.n) (F : S.ShearSupportWitness Z α γ w k N a)
     (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (hk : 0 < k) (hN : Function.Injective N)
-    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (s₁ s₂ : IntegerSequence) (h₁ : R.batchedBoxRep s₁) (h₂ : R.batchedBoxRep s₂)
+    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (s₁ s₂ : IntegerSequence) (h₁ : R.ExpBounded s₁) (h₂ : R.ExpBounded s₂)
     (hs : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0 ∧ IsCoprime (s₁ i) (s₂ i) ∧ ∀ v, s₁ i ≠ N v * s₂ i)
     (hL : ∃ lowLift, R.BoxLaw (s₂ • Z α + s₁ • Z γ) lowLift) :
     let z₀ := S.K Z w
     let hTLeL := dist z₀ (S.truncate2 a z₀)
     let m := mass2 R.n S.κ (fun j => w (α, j)) - mass2 R.n S.κ fun j => w (γ, j)
     ∃ (x : S.X) (y : ℕ → S.A.M.F), S.DegreeCompatible y x.1 ∧
-      (∀ᶠ i in (R.U : Filter ℕ), y i = (F.E i).eval2 (discriminantSecondFactor (s₁ i, s₂ i)) ∧ LocalModels.IsIntegerStep (y i) (F.E i).degree2) ∧
+      (∀ᶠ i in (R.U : Filter ℕ), y i = (F.E i).eval2 (intPairToRat (s₁ i, s₂ i)) ∧ LocalModels.IsIntegerStep (y i) (F.E i).degree2) ∧
       k * norm2 z₀ ^ 2 - m - k * hTLeL * norm2 z₀ ≤ norm2 x * norm2 z₀ ∧ norm2 x ≤ k * norm2 z₀ ∧
       dist ((k : ℝ≥0)⁻¹ • x) (S.K (Function.update Z α (s₂ • Z α + s₁ • Z γ)) w) ≤ hTLeL + √(2 * m / k) := by
   intro z₀ hTLeL m
   have unit := hs.mono fun _ hi => hi.1
-  have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ
-  obtain ⟨E, hE⟩ := GrowthScale.exists_residue_witness hDataZ.1 weightedColumnBlocks.2
+  have hFibreProperties := HeightModel.StructuralData.of_joint_box_law hDataZ
+  obtain ⟨E, hE⟩ := GrowthScale.exists_residue_witness hDataZ.1 hFibreProperties.2
   obtain ⟨x, y, rep, fibre⟩ := F.to_classWord.exists_point_of_approx h₁ h₂ hs
   have hx := F.to_classWord.reduce2 hN h₁ h₂ (hs.mono fun _ hi => ⟨hi.1, hi.2.2⟩) rep (fibre.mono fun _ hi => hi.1)
-  have hz : S.IntegralChangeOfBasis _ (linearUpdateFrame S E α γ w s₁ s₂) := S.combination_integralChange (weightedColumnBlocks.shearMatrix hNonzero h₂ unit hL).1 (hE.shearMatrix hNonzero h₂ unit) w
+  have hz : S.IntegralChangeOfBasis _ (linearUpdateFrame S E α γ w s₁ s₂) := S.combination_integralChange (hFibreProperties.shearMatrix hNonzero h₂ unit hL).1 (hE.shearMatrix hNonzero h₂ unit) w
   have norm : norm2 (S.K (Function.update Z α (s₂ • Z α + s₁ • Z γ)) w) = norm2 z₀ := by
     rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, GramCone.norm_sq_eq_weighted_step_sum, GramCone.norm_sq_eq_weighted_step_sum]
-    exact (S.exists_geometric_base_change.gram_combination_eq_sum (weightedColumnBlocks.shearMatrix hNonzero h₂ unit hL) w w).trans (S.exists_geometric_base_change.gram_combination_eq_sum weightedColumnBlocks w w).symm
-  have profile_le_add_abs := eventually_eval_dist_and_norm_le S hN (fun v p => S.A.restrictValue p.2 ((F.E p.1).z v)) (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂
-  obtain ⟨lower, controlled_approx_of_same_point⟩ := exists_extension_preserving_asymp hk hx hz (profile_le_add_abs.mono fun _ hp => hp.1) (F.tendsto_sum_dist_reduce hDataZ hNonzero hE)
+    exact (S.exists_geometric_base_change.gram_combination_eq_sum (hFibreProperties.shearMatrix hNonzero h₂ unit hL) w w).trans (S.exists_geometric_base_change.gram_combination_eq_sum hFibreProperties w w).symm
+  have hPairEstimate := eventually_eval_dist_and_norm_le S hN (fun v p => S.A.restrictValue p.2 ((F.E p.1).z v)) (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂
+  obtain ⟨lower, hUpper⟩ := exists_extension_preserving_asymp hk hx hz (hPairEstimate.mono fun _ hp => hp.1) (F.tendsto_sum_dist_reduce hDataZ hNonzero hE)
     (by simpa only [← sub_div] using (tendsto_mass S fun j => w (α, j)).sub (tendsto_mass S fun j => w (γ, j)))
     (eventually_shear_eval_norm_le S w hE hNonzero hN h₂ unit) (eventually_shear_eval_gram_lower S w hn hE hNonzero hN hw h₂ unit)
-  refine ⟨x, y, rep, fibre, ?_, ?_, controlled_approx_of_same_point⟩
+  refine ⟨x, y, rep, fibre, ?_, ?_, hUpper⟩
   · rw [← norm]
     exact lower.trans (le_of_abs_le (GramCone.abs_inner_le_norm_mul_norm _ _))
-  · refine le_trans (le_of_tendsto_of_tendsto hx.tendsto_scaled_norm F.tendsto_sum_norm_reduce (profile_le_add_abs.mono fun p hp => ?_))
+  · refine le_trans (le_of_tendsto_of_tendsto hx.tendsto_scaled_norm F.tendsto_sum_norm_reduce (hPairEstimate.mono fun p hp => ?_))
       (mul_le_mul_of_nonneg_left (S.norm_truncate_le a z₀) (Nat.cast_nonneg k))
     exact div_le_div_of_nonneg_right hp.2 (Nat.cast_nonneg _)
 end FinitePlace2

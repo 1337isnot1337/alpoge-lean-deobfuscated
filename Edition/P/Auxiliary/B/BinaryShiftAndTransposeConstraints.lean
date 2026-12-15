@@ -35,14 +35,14 @@ lemma representable_partial_shift_check {l : ℕ} {Q K : Type} [Fintype Q] [Fint
     simp [partialShift]
   | insert i L hi ih =>
     intro ι s u v hs hu hWitness
-    have tensorPowBinomTerm : hasSizeBound (card (BinaryVector l × Q) * 128) fun x : ι ⊕ BinaryVector l × Q → F => indicator2 (∀ p : BinaryVector l × Q, x (.inr p) =
+    have hIndicatorBound : hasSizeBound (card (BinaryVector l × Q) * 128) fun x : ι ⊕ BinaryVector l × Q → F => indicator2 (∀ p : BinaryVector l × Q, x (.inr p) =
         u (fun j => x (.inl j)) (p.1 + Pi.single i (s (fun j => x (.inl j)) i), p.2)) := by
       refine congr_fun2 (indicator_forall fun p : BinaryVector l × Q => circuit_four_input_pred (.coord3 (.inr p)) ((hs i).reindex2 .inl) ((hu p).reindex2 .inl)
         ((hu (p.1 + Pi.single i 1, p.2)).reindex2 .inl) fun w c a b => w = if c = 1 then b else a) fun x => ?_
       rcases zmod2_eq_zero_or_one (s (fun j => x (.inl j)) i) with c | c <;> simp [c]
-    have combined_hypotheses := ih (ι := ι ⊕ BinaryVector l × Q) (u := fun x p => x (.inr p)) (fun i => (hs i).reindex2 .inl) (fun _ => .coord3 _)
+    have hInductionSum := ih (ι := ι ⊕ BinaryVector l × Q) (u := fun x p => x (.inr p)) (fun i => (hs i).reindex2 .inl) (fun _ => .coord3 _)
       fun k => (hWitness k).reindex2 .inl
-    refine of_size_le (elim_unique_witness (indicator_and tensorPowBinomTerm combined_hypotheses) (fun x p => u x (p.1 + Pi.single i (s x i), p.2)) fun x w => ?_) ?_
+    refine of_size_le (elim_unique_witness (indicator_and hIndicatorBound hInductionSum) (fun x p => u x (p.1 + Pi.single i (s x i), p.2)) fun x w => ?_) ?_
     · simp only [Sum.elim_inl, Sum.elim_inr, ← funext_iff (f := w)]
       refine and_congr_right fun e => ?_
       simp only [e, partialShift, sum_insert hi, add_comm (Pi.single i (s x i) : BinaryVector l), add_assoc]
@@ -85,16 +85,16 @@ theorem translated_transpose_bound {T' l T : ℕ} (ε : BinaryVector T' × Binar
     exact Nat.mul_le_mul_right _ (Fintype.card_subtype_le _)
   refine ⟨Fin l, inferInstance, _, fun _ g => (ε.symm g).2, by simpa using hl,
     translated_mono_congr (translated_shift_check (fun d => ε (0, d)) Q (Q × {j // S j}) fun k => (k.2.1, k.1)) ?_ fun _ => rfl,
-    fun _ x => boolIndicator_congr ?_⟩
+    fun _ x => bool_indicator_congr ?_⟩
   · rw [mul_assoc (1000 * (l + 1)), show 2 ^ l * card Q = card (BinaryVector l × Q) by simp]
     nlinarith [Nat.zero_le (l * card (BinaryVector l × Q))]
   have two : ∀ a b : BinaryVector l, a + (b + a) = b := fun a b => funext fun i => by
     have : ∀ c e : F, c + (e + c) = e := by decide
     exact this _ _
-  have hTwo : ∀ a b : BinaryVector l, b + a + b = a := fun a b => by rw [add_comm, add_comm b a, two]
+  have hAddCancelBoth : ∀ a b : BinaryVector l, b + a + b = a := fun a b => by rw [add_comm, add_comm b a, two]
   rw [ε.surjective.forall]
   simp only [Sum.elim_inl, Sum.elim_inr, forall_eq, Prod.forall, ← map_add, AddEquiv.symm_apply_apply,
-    Prod.mk_add_mk, add_zero, two, hTwo, Subtype.forall]
+    Prod.mk_add_mk, add_zero, two, hAddCancelBoth, Subtype.forall]
 
 end
 end AuxiliaryTheory.SignedSumProduct

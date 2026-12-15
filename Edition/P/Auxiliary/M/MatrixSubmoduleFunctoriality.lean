@@ -17,20 +17,20 @@ open SubmoduleModel SubmoduleModel.Sub
 
 variable {M N : SubmoduleModel.{0} ℚ} {ι ι' κ μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype μ]
 
-theorem span_map_mul (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : (sigmaMatrices q U).map p = sigmaMatrices (p * q) U := by
-  unfold sigmaMatrices
+theorem map_column_span (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : (span2 q U).map p = span2 (p * q) U := by
+  unfold span2
   rw [Finset.apply_sup_eq_sup_comp (Sub.map p) (Sub.map_sup2 p) (Sub.map_bot2 p)]
   refine Finset.sup_congr rfl fun i _ => ?_
   exact Sub.map_map2 p _ (U i)
 
 theorem span_fromCols (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) (U : ι → M.Sub Unit) (U' : ι' → M.Sub Unit) :
-    sigmaMatrices (fromCols q q') (Sum.elim U U') = sigmaMatrices q U ⊔ sigmaMatrices q' U' := by
-  unfold sigmaMatrices
+    span2 (fromCols q q') (Sum.elim U U') = span2 q U ⊔ span2 q' U' := by
+  unfold span2
   rw [← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
 
 theorem span_one [DecidableEq κ] (K : κ → M.Sub Unit) :
-    sigmaMatrices (1 : Matrix κ κ ℚ) K = importedIteratedJumpAckermannBound (1 : Matrix κ κ ℚ) K := by
+    span2 (1 : Matrix κ κ ℚ) K = importedIteratedJumpAckermannBound (1 : Matrix κ κ ℚ) K := by
   refine le_antisymm (Finset.sup_le fun i _ => Finset.le_inf fun k _ => ?_) ?_
   · rintro _ ⟨x, hx, rfl⟩
     change (fun _ => ∑ m, (1 : Matrix κ κ ℚ) k m • ∑ u, (1 : Matrix κ κ ℚ) m i • x u) ∈ (K k).1
@@ -54,12 +54,12 @@ theorem comap_row_preimage (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ) (K : κ
   exact Sub.comap_comap2 _ q (K i)
 
 theorem hom_column_image (φ : M.Hom N) (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) :
-    φ.app μ (sigmaMatrices q U) = sigmaMatrices q (φ.app Unit ∘ U) := by
-  unfold sigmaMatrices
+    φ.app μ (span2 q U) = span2 q (φ.app Unit ∘ U) := by
+  unfold span2
   rw [map_finset_sup]
   exact Finset.sup_congr rfl fun i _ => φ.mapCompat _ _
 
-theorem app_replicate (φ : M.Hom N) (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
+theorem hom_apply_row_constraints (φ : M.Hom N) (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
     φ.app μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound p (φ.app Unit ∘ K) := by
   unfold importedIteratedJumpAckermannBound
   rw [map_finset_inf]

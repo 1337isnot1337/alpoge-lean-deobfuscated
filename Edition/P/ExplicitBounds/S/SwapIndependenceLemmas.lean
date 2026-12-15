@@ -91,7 +91,7 @@ theorem swap_indep_law : SwapIndepLaw := by
       prob (fun ω => E ω = a) * prob (fun ω => E ω = b) := fun a b => by
     have hLoc : Loc (fun ω => rename2 g E ω = a ∧ E ω = b) :=
       ((hind.1.rename2 g).pair2 hind.1).comp fun x => x.1 = a ∧ x.2 = b
-    rw [← Locality.sum_fiber_inter_prob (Locality.loc_restrict I) hLoc (s := Finset.univ)
+    rw [← Locality.sum_prob_eq_and_eq_prob (Locality.loc_restrict I) hLoc (s := Finset.univ)
         fun _ _ => Finset.mem_univ _,
       Finset.sum_congr rfl fun t _ => triple a b t, ← Finset.sum_mul,
       Locality.sum_projections_eq_self (Locality.loc_restrict I) fun _ => Finset.mem_univ _, one_mul]

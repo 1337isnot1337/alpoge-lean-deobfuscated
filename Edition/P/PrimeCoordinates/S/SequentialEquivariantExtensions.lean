@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {G : Type} [Group G]
 theorem ici_mem_nat_hyperfilter (n : ℕ) : Set.Ici n ∈ hyperfilter ℕ := Nat.hyperfilter_le_atTop (mem_atTop n)
 
 section DimensionPreservingMap
-variable {O : ℕ → LabeledGradedFamily K G} (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a)
+variable {O : ℕ → AdmissibleData K G} (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a)
 def ultrafilterProd {n m : ℕ} (h : n ≤ m) : EquivariantDimensionMap (O n).a (O m).a :=
   Nat.leRec (motive := fun m _ => EquivariantDimensionMap (O n).a (O m).a) (EquivariantEmbedding.refl2 _).pushforward2 (fun k _ D => D.trans (d k)) h
 theorem transitionMap_refl_apply (n : ℕ) (x) : (ultrafilterProd d (le_refl n)).toFiltration3 x = x := by
@@ -40,8 +40,8 @@ theorem transitionMap_succ_left_apply {n m : ℕ} (h : n + 1 ≤ m) (x) :
   | succ m h ih => rw [transitionMap_succ_right_apply d h, ← ih, transitionMap_succ_right_apply d (n.le_succ.trans h)]
 end DimensionPreservingMap
 
-theorem exists_maximizing_filtration (O : ℕ → LabeledGradedFamily K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
-    ∃ (Ω : LabeledGradedFamily K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x, (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
+theorem exists_maximizing_filtration (O : ℕ → AdmissibleData K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
+    ∃ (Ω : AdmissibleData K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x, (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
       ∀ (n : ℕ) (x y : ∀ m, (O m).M.F) (t : ℝ),
         (∀ m ≥ n, x (m + 1) = (d m).toFiltration3 (x m) ∧ y (m + 1) = (d m).toFiltration3 (y m) ∧ pairing2 (x m) (y m) = t) →
         pairing2 ((l n).toFiltration3 (x n)) ((l n).toFiltration3 (y n)) = t := by

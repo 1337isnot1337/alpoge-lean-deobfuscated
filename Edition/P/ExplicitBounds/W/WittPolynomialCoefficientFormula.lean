@@ -15,7 +15,7 @@ open Polynomial
 
 variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S]
 
-theorem coeff_iterate_verschiebung_eq_zero (z : WittVector p S) {i j : ℕ} (h : i < j) :
+theorem coeff_verschiebung_iterate (z : WittVector p S) {i j : ℕ} (h : i < j) :
     ((⇑WittVector.verschiebung)^[j] z).coeff i = 0 := by
   induction j generalizing i with
   | zero => omega
@@ -72,7 +72,7 @@ theorem add_iterate_verschiebung_coeff (y e : WittVector p S) (j : ℕ) :
   · simp [initialPart, remainingPart, WittVector.coeff_mk]
   · intro i
     by_cases hi : i < j
-    · exact Or.inr (coeff_iterate_verschiebung_eq_zero _ hi)
+    · exact Or.inr (coeff_verschiebung_iterate _ hi)
     · exact Or.inl (by simp [initialPart, WittVector.coeff_mk, hi])
 
 theorem eval_coeff_zero (g : (WittVector p S)[X]) (x : WittVector p S) :

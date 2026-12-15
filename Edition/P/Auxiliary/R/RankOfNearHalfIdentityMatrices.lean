@@ -20,24 +20,24 @@ def reduce2 (i k : ℕ) : ExponentVector →+ (Fin i → ZMod k) where
   map_zero' := by ext; simp
   map_add' _ _ := by ext; simp
 
-def box (i d : ℕ) : Set ExponentVector := {e | (∀ j ∈ e.support, j < i) ∧ residueCount e ≤ d}
+def box (i d : ℕ) : Set ExponentVector := {e | (∀ j ∈ e.support, j < i) ∧ exponentWeight e ≤ d}
 
-lemma natAbs_le_absExp (e : ExponentVector) (j : ℕ) : (e j).natAbs ≤ residueCount e := by
+lemma nat_abs_apply_le_exponent_weight (e : ExponentVector) (j : ℕ) : (e j).natAbs ≤ exponentWeight e := by
   by_cases hj : j ∈ e.support
   · exact single_le_sum (f := fun k => (e k).natAbs) (fun _ _ => Nat.zero_le _) hj
   · simp [Finsupp.notMem_support_iff.1 hj]
 
 lemma reduceMod_injOn_box (i d : ℕ) : Set.InjOn (reduce2 i (2 * d + 1)) (box i d) := by
-  intro e he e' heBound2 h
+  intro e he e' he2 h
   ext j
   by_cases hj : j < i
   · have hdvd : ((2 * d + 1 : ℕ) : ℤ) ∣ e' j - e j :=
       (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun h ⟨j, hj⟩)
-    have h1 := (natAbs_le_absExp e j).trans he.2
-    have h2 := (natAbs_le_absExp e' j).trans heBound2.2
+    have h1 := (nat_abs_apply_le_exponent_weight e j).trans he.2
+    have h2 := (nat_abs_apply_le_exponent_weight e' j).trans he2.2
     have := Int.eq_zero_of_abs_lt_dvd hdvd (by rw [abs_lt]; omega)
     omega
-  · rw [Finsupp.notMem_support_iff.1 fun k => hj (he.1 j k), Finsupp.notMem_support_iff.1 fun k => hj (heBound2.1 j k)]
+  · rw [Finsupp.notMem_support_iff.1 fun k => hj (he.1 j k), Finsupp.notMem_support_iff.1 fun k => hj (he2.1 j k)]
 
 lemma exists_functional_after_reduction (i d : ℕ) (P : ExponentVector → Prop) :
     ∃ φ : AddMonoidAlgebra ℤ (Fin i → ZMod (2 * d + 1)) →+ ℚ, ∀ w : LaurentPoly, (∀ e ∈ w.coeff.support, e ∈ box i d) →
@@ -100,7 +100,7 @@ lemma card_le_rank_of_mixed_det_ne_zero (A E : Matrix X X ℚ) (S : Finset X) (h
 lemma abs_det_add_le_rank_bound (A E : Matrix X X ℚ) {a ε : ℚ} (hε : 0 < ε) (hEpsMul2 : ε ≤ a) (hA : ∀ x y, |A x y| ≤ a)
     (hE : ∀ x y, |E x y| ≤ ε) :
     |(A + E).det| ≤ 2 ^ card X * ((card X).factorial * (ε ^ card X * (a / ε) ^ A.rank)) := by
-  have hExp : (A + E).det = ∑ S : Finset X, (mixRows S A E).det := by
+  have hDetSum : (A + E).det = ∑ S : Finset X, (mixRows S A E).det := by
     refine ((Matrix.detRowAlternating (n := X) (R := ℚ)).map_add_univ A E).trans (sum_congr rfl fun S _ => ?_)
     refine congrArg Matrix.det (Matrix.ext fun x y => ?_)
     by_cases hx : x ∈ S
@@ -108,7 +108,7 @@ lemma abs_det_add_le_rank_bound (A E : Matrix X X ℚ) {a ε : ℚ} (hε : 0 < �
     · exact (congrFun (S.piecewise_eq_of_notMem A E hx) y).trans (ite_eq_right hx).symm
   have hcard : (2 : ℚ) ^ card X = card (Finset X) := by simp
   have h1 : 1 ≤ a / ε := (one_le_div hε).2 hEpsMul2
-  rw [hExp, hcard, ← nsmul_eq_mul, ← card_univ]
+  rw [hDetSum, hcard, ← nsmul_eq_mul, ← card_univ]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_card_nsmul _ _ _ fun S _ => ?_)
   by_cases h0 : (mixRows S A E).det = 0
   · rw [h0, abs_zero]; positivity
@@ -151,20 +151,20 @@ lemma four_pow_le_two_pow_double (A : Matrix X X ℚ) {h : ℕ} (hN : 0 < card X
     rwa [← eq_intCast (Int.castRingHom ℚ), RingHom.map_det, hM, Matrix.det_smul, abs_mul, abs_pow, abs_two] at h1
   have hle : (1 : ℚ) / (16 * N) ≤ 2 ^ h :=
     (div_le_one (by positivity)).2 (by linarith) |>.trans (one_le_pow₀ one_le_two)
-  have hDetAux4 := abs_det_add_le_rank_bound A E (by positivity) hle hA hE
+  have hDetBound := abs_det_add_le_rank_bound A E (by positivity) hle hA hE
   have hfac : (N.factorial : ℚ) ≤ N ^ N := by exact_mod_cast N.factorial_le_pow
-  rw [div_div_eq_mul_div, div_one] at hDetAux4
-  generalize ((2 : ℚ) ^ h * (16 * N)) ^ A.rank = R at hDetAux4 ⊢
+  rw [div_div_eq_mul_div, div_one] at hDetBound
+  generalize ((2 : ℚ) ^ h * (16 * N)) ^ A.rank = R at hDetBound ⊢
   have hR : 0 ≤ R := by
     by_contra hneg
     have : (2 : ℚ) ^ N * (N.factorial * ((1 / (16 * N)) ^ N * R)) < 0 :=
       mul_neg_of_pos_of_neg (by positivity) (mul_neg_of_pos_of_neg (by positivity)
         (mul_neg_of_pos_of_neg (by positivity) (not_le.1 hneg)))
-    exact (abs_nonneg _).not_gt (hDetAux4.trans_lt this)
+    exact (abs_nonneg _).not_gt (hDetBound.trans_lt this)
   calc (4 : ℚ) ^ N = 4 ^ N * 1 := (mul_one _).symm
     _ ≤ 4 ^ N * (2 ^ N * (2 ^ N * (N ^ N * ((1 / (16 * N)) ^ N * R)))) := by
         refine mul_le_mul_of_nonneg_left (hodd.trans ?_) (by positivity)
-        refine mul_le_mul_of_nonneg_left (hDetAux4.trans ?_) (by positivity)
+        refine mul_le_mul_of_nonneg_left (hDetBound.trans ?_) (by positivity)
         gcongr
     _ = (4 * 2 * 2 * N * (1 / (16 * N))) ^ N * R := by simp only [mul_pow]; ring
     _ = R := by rw [show (4 * 2 * 2 * N * (1 / (16 * N)) : ℚ) = 1 by field_simp; norm_num, one_pow, one_mul]

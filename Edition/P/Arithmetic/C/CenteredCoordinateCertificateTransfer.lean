@@ -37,13 +37,13 @@ theorem sixteen_mul_pow_le_scale {t J : ℝ} {b : ℕ} (ht : 20 ≤ t) (hpb : t 
     _ ≤ J := hpb
 
 theorem quadratic_scale_sum_bounds {t : ℝ} {b : ℕ} {Λ : Finset ℝ} (ht : 0 ≤ t) (hη : 0 < etaOfScale t ∧ etaOfScale t < 1 / 4)
-    (hmem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.hi2 (etaOfScale t) l ≤ t ^ b) (hcard : (Λ.card : ℝ) ≤ 2 * t ^ 2) :
+    (hmem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale t) l ≤ t ^ b) (hcard : (Λ.card : ℝ) ≤ 2 * t ^ 2) :
     0 ≤ ackermannBound2 t Λ ∧ ackermannBound2 t Λ ≤ 2 * t ^ 2 * t ^ (2 * b) := by
   obtain ⟨hEtaLower, hEtaUpper⟩ := hη
   have hlo : ∀ l ∈ Λ, 0 ≤ PrimeCoordinates.lo (etaOfScale t) l ∧ PrimeCoordinates.lo (etaOfScale t) l ≤ t ^ b := by
     intro l hl
     obtain ⟨h0, h1⟩ := hmem l hl
-    unfold PrimeCoordinates.hi2 at h1
+    unfold PrimeCoordinates.upperWindow at h1
     unfold PrimeCoordinates.lo
     refine ⟨mul_nonneg h0.le (by linarith), le_trans ?_ h1⟩
     exact mul_le_mul_of_nonneg_left (by linarith) h0.le
@@ -186,7 +186,7 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ ArithBounds.scalePrimes W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (ArithBounds.scalePrimes W.J)]
-  have hM2 := card_le_twice_fourth_power hJNonneg (large_error_card_mul_le (ArithBounds.scalePrimes W.J) err sl.errNonneg (ε := W.J⁻¹ ^ 2) hsum)
+  have hM2 := card_le_twice_fourth_power hJNonneg (large_error_card_mul_le (ArithBounds.scalePrimes W.J) err sl.low_digit_sum_nonneg (ε := W.J⁻¹ ^ 2) hsum)
   have hB1 : (((ArithBounds.scalePrimes W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).card : ℝ) ≤ badLocus.card := by
     have hsub : ((ArithBounds.scalePrimes W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).map ⟨Subtype.val, Subtype.val_injective⟩ ⊆
         badLocus := by
@@ -225,6 +225,6 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
     have hResultBound := (hPairBound hZero).trans (modular_error_le_inv_fourth hB.hJLarge hB.log_two_le hB.htLarge.2.1 hz h2)
     refine ⟨E, by unfold ArithBounds.NondegenerateModApprox; exact ⟨hENondegenerate, hResultBound⟩, ?_⟩
     exact (sl.red P h1 h2 hnot.1 E hENondegenerate hResultBound).trans
-      (certificate_reduction_error_bound hTwentyLeT hB.hbLarge hB.hPowB (sl.errNonneg P) hnot.2)
+      (certificate_reduction_error_bound hTwentyLeT hB.hbLarge hB.hPowB (sl.low_digit_sum_nonneg P) hnot.2)
 
 end ArithmeticCore.E.ScaleApproximation.Setup2

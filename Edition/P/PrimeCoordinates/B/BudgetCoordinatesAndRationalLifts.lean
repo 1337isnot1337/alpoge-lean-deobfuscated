@@ -29,7 +29,7 @@ theorem scaleEta_pos_le_one : 0 < s.etaOfScale ∧ s.etaOfScale ≤ 1 := ⟨h.er
 theorem upperScaleNN_le_two_mul : (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
   have := h.scaleEta_pos_le_one
   have := h.eventually_lam_pos
-  rw [upperScaleNN, hi2, Real.coe_toNNReal _ (by nlinarith)]
+  rw [upperScaleNN, upperWindow, Real.coe_toNNReal _ (by nlinarith)]
   nlinarith
 theorem variance_le_two : dyadicScale s.etaOfScale ≤ s.etaOfScale := by
   obtain ⟨h₀, h₁⟩ := h.scaleEta_pos_le_one
@@ -41,13 +41,13 @@ end ScaleBounds3
 def Small2 (s : Sc) (q : ℕ) : Prop := 400 * Real.log q ≤ s.t ^ 2
 theorem eventually_small_budget (n : ℕ) (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ k ≤ 2 * n + 51, Small2 s (s.budget n C₀ k) :=
   eventually_log_pow_add_two_bound n (by omega) _
-theorem ex_le (n j : ℕ) : ex n j + 1 ≤ 2 * n + 51 := by unfold ex; omega
+theorem ex_add_one_le (n j : ℕ) : ex n j + 1 ≤ 2 * n + 51 := by unfold ex; omega
 theorem one_le_ex (n j : ℕ) : 1 ≤ ex n j := by unfold ex; omega
 theorem budget_mono2 {s : Sc} (h : 1 ≤ s.base_proof n C₀) {k k' : ℕ} (hk : k ≤ k') : s.budget n C₀ k ≤ s.budget n C₀ k' :=
   Nat.add_le_add_right (Nat.pow_le_pow_right h hk) 2
 theorem eventually_sizeParams_integerLift (n : ℕ) (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ k l, 1 ≤ k →
     SizeParams s n C₀ (lift2 (coord2 (s.budget n C₀ k) l)) := by
-  filter_upwards [eventually_integerLift_sizeParams n (C₀ := C₀) (by omega), eventually_prime_power_scale_bound n (C₀ := C₀) (by omega)] with s hMemAll hb k l hk
+  filter_upwards [eventually_integerLift_sizeParams n (C₀ := C₀) (by omega), eventually_one_le_scale_bound n (C₀ := C₀) (by omega)] with s hMemAll hb k l hk
   refine hMemAll _ _ (le_trans ?_ (budget_mono2 hb hk)) (nondegenerate_coord2 (s.two_le_budget n C₀ k) l)
   simp [Sc.budget]
 theorem eventually_coord_primePowerApprox (n : ℕ) (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ k l, 1 ≤ k → ∀ p : PowerOfTwoConstraints C₀ s.J,
@@ -83,12 +83,12 @@ theorem exists_rat_partition_sum_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc 
   refine ⟨C₁ + C₂ + 2, ?_⟩
   filter_upwards [eventually_scale_bounds, hF, hProduct3, eventually_mul_lambda_pow_le_J 1 (C₁ + 1)] with s hs hF hProduct3 hIndexJ q _ W u R D hW hq hu hR hD
   have hH : 400 * H W ≤ s.t ^ 2 := by rwa [hW.H, ZMod.card]
-  obtain ⟨F, hFSpec2, hEventuallyNe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
-  have hlCast := hFSpec2.smul hA s.lambdaNNReal
-  rw [hs.lambdaNNReal, ← pow_succ'] at hlCast
+  obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
+  have hSmul := hFSpec.smul hA s.lambdaNNReal
+  rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
   have hl := hs.eventually_lam_pos
   have ht := hs.t_pos
-  obtain ⟨v, hWitness, controlled_approx_of_same_point, red⟩ := hProduct3 u _ _ _ _ _ hu hlCast (hR.trans (hs.twice_pow_le (by omega)))
+  obtain ⟨v, hWitness, hNormV, red⟩ := hProduct3 u _ _ _ _ _ hu hSmul (hR.trans (hs.twice_pow_le (by omega)))
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ c + 2 by omega), show 0 < s.lam * s.t ^ 2 by positivity])
     (hD.trans (hs.J_le_cube)) (by linarith [hs.J_le_cube])
   refine ⟨v, hWitness.mono le_rfl ?_, ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun p hp => ?_⟩
@@ -100,10 +100,10 @@ theorem exists_rat_partition_sum_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc 
       gcongr
       linarith [norm_le_norm_add_dist F (partitionValue A.toEquivariantModel W)]
     linarith [norm_le_norm_add_dist v (u ⊞₂ s.lambdaNNReal • F), norm_box_le_add u (s.lambdaNNReal • F), hs.exceptionRate_le_one (c + 2), hs.lam_mul_exceptionRate_one]
-  · have hReductionBound : dist (A.restrictValue p.1 (s.lambdaNNReal • F)) (s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 1 := by
+  · have hReduceDist : dist (A.restrictValue p.1 (s.lambdaNNReal • F)) (s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 1 := by
       rw [ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, hs.lambdaNNReal, ← reduce_partitionElement p.1 hW.1, ← hs.lam_mul_exceptionRate_one]
       gcongr
-      exact (lipschitz_reduce p.1 _ _).trans hEventuallyNe
+      exact (lipschitz_reduce p.1 _ _).trans hEntropyLe
     have := dist_box_eq_of_compatible (A.restrictValue p.1 u) (A.restrictValue p.1 (s.lambdaNNReal • F)) (A.restrictValue p.1 u) (s.lambdaNNReal • partitionValue (A.res p.1) W)
     rw [dist_self] at this
     linarith [dist_triangle (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ A.restrictValue p.1 (s.lambdaNNReal • F))

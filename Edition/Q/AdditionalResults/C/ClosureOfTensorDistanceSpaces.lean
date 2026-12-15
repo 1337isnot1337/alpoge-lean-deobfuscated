@@ -60,7 +60,7 @@ lemma Base.hom_isSaturated {D} (h : D ∈ Base K Y) {ε : ℝ} (ε0 : 0 < ε) : 
   have n0 : (0:ℝ) < n := lt_trans (by positivity) hn
   rw [div_lt_iff₀ ε0] at hn
   let _ : Inhabited (V ⊕ V × V × Fin (n + 1)) := ⟨.inl default⟩
-  obtain ⟨φ', h', -, e, H⟩ := h.mixRows (W := V ⊕ V × V × Fin (n + 1)) .inl (by exact_mod_cast n0)
+  obtain ⟨φ', h', -, e, H⟩ := h.exists_extension_of_left_inverses (W := V ⊕ V × V × Fin (n + 1)) .inl (by exact_mod_cast n0)
     (fun ω => Sum.elim id fun q => if ω < q.2.2 then q.2.1 else q.1) fun _ _ => rfl
   obtain ⟨k, hk⟩ : ∃ k : ℝ → Fin (n + 1), ∀ r, (k r).1 = min ⌊r * n⌋₊ n :=
     ⟨fun r => ⟨_, Nat.lt_succ_of_le (min_le_right ..)⟩, fun _ => rfl⟩
@@ -105,7 +105,7 @@ lemma asymptotic_cost_le {F G : (Y → Y → ℝ) → ℝ} {D} (h : D ∈ closur
     (hG : Continuous G) (H : ∀ D ∈ Base K Y, F D ≤ G D) : F D ≤ G D :=
   closure_minimal H (isClosed_le hF hG) h
 
-macro "extended_group_law_consequences" : tactic => `(tactic| (
+macro "relativeAlgebraicClosure" : tactic => `(tactic| (
   simp only [Set.ofPred_and, Set.ofPred_forall]
   repeat' first
     | exact isClosed_closure.preimage continuous_snd

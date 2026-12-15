@@ -34,16 +34,16 @@ theorem eventually_exists_line_eval_approx (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤
   have k₁ : s.lam ≤ ⌈s.lam⌉₊ := Nat.le_ceil _
   have k₂ : (⌈s.lam⌉₊ : ℝ) ≤ 2 * s.lam := by linarith [Nat.ceil_lt_add_one (show 0 ≤ s.lam by linarith)]
   have k₃ : 3 ≤ ⌈s.lam⌉₊ := by exact_mod_cast hm3.trans k₁
-  have hCeilLe : ⌈s.lam⌉₊ ≤ (p.1 : ℕ) := Nat.ceil_le.2 (le_trans (by nlinarith) (sq_le_good_prime h₀ (by linarith) p))
+  have hCeilLamLeP : ⌈s.lam⌉₊ ≤ (p.1 : ℕ) := Nat.ceil_le.2 (le_trans (by nlinarith) (sq_le_good_prime h₀ (by linarith) p))
   have R₂ : (⌈s.lam * s.t⌉₊ : ℝ) ≤ 2 * (s.lam * s.t) := by
     linarith [Nat.ceil_lt_add_one (show 0 ≤ s.lam * s.t by positivity), show 1 ≤ s.lam * s.t by nlinarith]
   have R₃ : (⌈s.lam * s.t⌉₊ : ℝ) ≤ s.lam ^ 2 := by
     nlinarith [mul_le_mul_of_nonneg_left hl₂ (show 0 ≤ s.lam by linarith)]
   have root : √(dyadicScale s.etaOfScale) ≤ 1 / 10 := Real.sqrt_le_iff.2 ⟨by norm_num, by linarith⟩
-  obtain ⟨χ, range, fin, dg, controlled_approx_of_same_point⟩ := exists_bounded_integer_interpolant L p.1 (by omega) (fin_int_cast_injective_of_le_char _ p.1 hCeilLe) (constrainedValue T j E₁ E₂) ⌈s.lam * s.t⌉₊
+  obtain ⟨χ, range, fin, dg, controlled_approx_of_same_point⟩ := exists_bounded_integer_interpolant L p.1 (by omega) (fin_int_cast_injective_of_le_char _ p.1 hCeilLamLeP) (constrainedValue T j E₁ E₂) ⌈s.lam * s.t⌉₊
     (β := 7 / 10) (fun c => clip p W T j hj _ (Nat.le_ceil _)
       (R₃.trans (pow_le_pow_right₀ (by linarith) (by norm_num))) E₁ E₂ c hE) fun c =>
-    (T.q_row_interpolation_dist_le j hj _ _ c E₁ E₂ k₃ (fin_int_cast_injective_of_le_char _ p.1 hCeilLe) hE).trans <|
+    (T.q_row_interpolation_dist_le j hj _ _ c E₁ E₂ k₃ (fin_int_cast_injective_of_le_char _ p.1 hCeilLamLeP) hE).trans <|
       calc 7 * s.lam * √(dyadicScale s.etaOfScale) ≤ 7 * ⌈s.lam⌉₊ * (1 / 10) := by gcongr
         _ = _ := by ring
   refine ⟨χ, range.mono R₃, fin, dg.trans ?_, fun i => (controlled_approx_of_same_point i).trans (by linarith)⟩
@@ -65,26 +65,26 @@ private theorem eventually_shifted_companion_estimate (n : ℕ) {C₀ : ℕ} (h�
   filter_upwards [eventually_minimizer_transfer, eventually_cast_succ_frequency_bound h₀, eventually_exists_line_eval_approx n h₀, eventually_constrained_trunc_error_le n C₀, eventually_tower_dist_le_one n C₀, eventually_gaussian_trunc_error_le,
     eventually_log_budget_le n h₀ (ex n 0 + 1), eventually_variance_and_scale_le, eventually_exception_rate_bounds, eventually_sqrt_error_le_scaled_bound a, eventually_exception_rate_dominates, eventually_scale_pos, eventually_mul_log_pow_le_lambda 2 2] with s splits patchState saturated_of_lift_base
     pair_step_bound mod le_of_step_bound log ⟨_, hi⟩ ⟨_, third_joint_of_generation_and_bounds, _, hτ, _⟩ intersectionValSum ⟨hComparisonStep, _, _⟩ ⟨ht, hl, _⟩ hl₂ p W _ T L j hj q' X Y E yo δ y ξ
-    h hX hE iX hFixE hy wrap z hz hξ range
+    h hX hE iX compatibility_of_successive_data hy wrap z hz hξ range
   let f : Fin (s.floorJPower C₀ + 1) → ZMod q' × ZMod ((p.1 : ℕ) ^ n) → ℤ := fun i c => ((i : ℕ) + 1 : ℕ) * (c.1.val : ℤ)
-  have hEqvMono : Invariant2 (pair2 Y E) y := hFixE.mono snd_factors_through_pair
-  have hFixedPair : ∀ i, Invariant2 (pair2 X (pair2 Y E)) (z i) := fun i =>
-    fixed_box ((h.eqv.perm_apply_eq_of_fixes_torsion (shift_nondegenerate_indep hX iX (f i)).1).mono (shift_determined_by_pair (f i))) (hEqvMono.mono snd_factors_through_pair)
-  have hs : IsSplitAlong L _ _ _ _ _ _ z _ := splits W L _ _ _ z ξ (patchState p) (fun i => ⟨hFixedPair i, hz i⟩) hξ range
-  have hu := fixed_by_stabilizer_eval_minimizer L hComparisonStep.le hFixedPair hξ 0
+  have hYFixed : Invariant2 (pair2 Y E) y := compatibility_of_successive_data.mono snd_factors_through_pair
+  have hZFixed : ∀ i, Invariant2 (pair2 X (pair2 Y E)) (z i) := fun i =>
+    fixed_box ((h.eqv.perm_apply_eq_of_fixes_torsion (shift_nondegenerate_indep hX iX (f i)).1).mono (shift_determined_by_pair (f i))) (hYFixed.mono snd_factors_through_pair)
+  have hs : IsSplitAlong L _ _ _ _ _ _ z _ := splits W L _ _ _ z ξ (patchState p) (fun i => ⟨hZFixed i, hz i⟩) hξ range
+  have hu := fixed_by_stabilizer_eval_minimizer L hComparisonStep.le hZFixed hξ 0
   have pow : ∀ {b c : ℕ}, b ≤ c → s.lam ^ b ≤ s.lam ^ c := pow_le_pow_right₀ (by linarith)
   have lt : s.lam * s.t ≤ s.lam ^ 2 := by nlinarith
   have hCoeLamMulT : ((s.lam * s.t).toNNReal : ℝ) = s.lam * s.t := Real.coe_toNNReal _ (by nlinarith)
   have hCoeTSq : ((s.t ^ 2).toNNReal : ℝ) = s.t ^ 2 := Real.coe_toNNReal _ (sq_nonneg _)
-  refine ⟨(orbit_extension_eqv_and_base hX (fixed_proj X _)).1, fun X' hX' F hF hInt3 => ?_, fun F F' hF => ?_⟩
+  refine ⟨(orbit_extension_eqv_and_base hX (fixed_proj X _)).1, fun X' hX' F hF hFAux => ?_, fun F F' hF => ?_⟩
   · refine (approx_shift_invariant_of_transfer (ε := Prod.snd) hj h hX iX hE (fun i : Fin (s.floorJPower C₀ + 1) => ((i : ℕ) + 1 : ℕ)) f
       (fun i => (Int.cast_natCast _).symm) hu hs hy (a := (s.lam * s.t).toNNReal)
       (hCoeLamMulT.trans_le (lt.trans (pow (by norm_num))))
       (fun E₁ E₂ c => pair_step_bound p W T j hj _ hCoeLamMulT.ge (hCoeLamMulT.trans_le (lt.trans (pow (by norm_num)))) E₁ E₂ c)
-      (fun E₁ E₂ hE => ?_) (fun i => wrap _ i.2) (mod p W T j hj) X' hX' F hF hInt3).trans (by linarith)
-    obtain ⟨χ, hChiValid, fin, dg, controlled_approx_of_same_point⟩ := saturated_of_lift_base p W T L j hj E₁ E₂ hE
-    exact ⟨χ, hChiValid.mono (pow (by norm_num)), fin, (mul_le_mul_of_nonneg_left dg hComparisonStep.le).trans third_joint_of_generation_and_bounds, controlled_approx_of_same_point⟩
-  · refine (approx_le_partition_of_transfer h hX iX f hEqvMono hu hs (a := (s.t ^ 2).toNNReal) ?_ (by linarith) (fun X' hX' => ?_) F F' hF).trans
+      (fun E₁ E₂ hE => ?_) (fun i => wrap _ i.2) (mod p W T j hj) X' hX' F hF hFAux).trans (by linarith)
+    obtain ⟨χ, hChiSpec, fin, dg, controlled_approx_of_same_point⟩ := saturated_of_lift_base p W T L j hj E₁ E₂ hE
+    exact ⟨χ, hChiSpec.mono (pow (by norm_num)), fin, (mul_le_mul_of_nonneg_left dg hComparisonStep.le).trans third_joint_of_generation_and_bounds, controlled_approx_of_same_point⟩
+  · refine (approx_le_partition_of_transfer h hX iX f hYFixed hu hs (a := (s.t ^ 2).toNNReal) ?_ (by linarith) (fun X' hX' => ?_) F F' hF).trans
       (by linarith)
     · rw [hCoeTSq]
       nlinarith [mul_le_mul_of_nonneg_right hi (sq_nonneg s.t), pow (show 2 ≤ 5 by norm_num)]
@@ -104,10 +104,10 @@ theorem eventually_box_interpolation_bound (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤
       TaggedSlotIndex S.T j (δ + s.invLogPow a * s.lam) (orbitExtension B.X (stabilizerProj B.X u)) ∧
       ∀ σ, Function.Injective (castSuccIndex (AlgebraicClosure (ZMod (p.1 : ℕ))) ∘ σ) →
         dist (genericFiberPoint ambient.mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • anchor) σ 0) (S.shiftIncrement u) ≤ √(err σ) + e + 1 := by
-  filter_upwards [eventually_shifted_companion_estimate n h₀ a, eventually_shifted_lift_approx n h₀, eventually_cast_succ_frequency_bound h₀, eventually_gaussian_trunc_error_le, eventually_variance_and_scale_le, eventually_exception_rate_bounds, eventually_exception_rate_dominates, eventually_scale_pos, eventually_le_log n]
+  filter_upwards [eventually_shifted_companion_estimate n h₀ a, eventually_exists_indep_box_approx n h₀, eventually_cast_succ_frequency_bound h₀, eventually_gaussian_trunc_error_le, eventually_variance_and_scale_le, eventually_exception_rate_bounds, eventually_exception_rate_dominates, eventually_scale_pos, eventually_le_log n]
     with s shadow hat patchState clip ⟨hw, hi⟩ ⟨exceptionRateNNReal, _, hThetaLower, hτ, clippedFloor⟩ ⟨hComparisonStep, _, hπ⟩ ⟨ht, hl, hIndexJ⟩ hn p ambient S j hj B yo δ R e r
     anchor h hR hm hr hr' hz he
-  obtain ⟨E, hE, algE, quadraticStep, wrap⟩ := hat p (ex n j) (by unfold ex; omega) B
+  obtain ⟨E, hE, hEAux, hEBound, wrap⟩ := hat p (ex n j) (by unfold ex; omega) B
   obtain ⟨L⟩ := nonempty_evaluationTransfer S.W.M S.W.mass
   have hX := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget _ _ _) (s.two_le_budget _ _ _))).1
   have hR₀ : 0 ≤ R := (normOf_nonneg _).trans (hR.norm_le_of_boundedBy S.W.mass).1
@@ -115,7 +115,7 @@ theorem eventually_box_interpolation_bound (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤
   rw [exceptionRateNNReal] at hr hr'
   have coe : (s.t.toNNReal : ℝ) = s.t := Real.coe_toNNReal _ (by linarith)
   set y := upperScaleNN s.etaOfScale s.lam • (S.T.G j E).truncate2 s.t.toNNReal
-  have hFixE : Invariant2 E y := fixed_smul (fun g hg => by rw [smul_truncate, (S.T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hE.1 g hg]) _
+  have compatibility_of_successive_data : Invariant2 E y := fixed_smul (fun g hg => by rw [smul_truncate, (S.T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hE.1 g hg]) _
   have ry : IsBoundedBy y (2 * s.lam * s.t) := ((isBoundedBy_truncate _ _).smul _).mono (by rw [coe]; gcongr)
   have hy : dist y (upperScaleNN s.etaOfScale s.lam • S.T.G j E) ≤ s.invLambdaPow 17 := by
     rw [MetricCone.dist_smul_smul, dist_comm]
@@ -123,28 +123,28 @@ theorem eventually_box_interpolation_bound (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤
     have : (j : ℝ) ≤ n := by exact_mod_cast hj.le
     rw [(S.T.G_norm_sq_and_moments j hj.le E hE.1).1, coe]
     nlinarith [mul_le_mul_of_nonneg_left hw (j.cast_nonneg (α := ℝ))]
-  have hBox : IsBoundedBy (yo B.X ⊞₂ y) (R + 2 * s.lam * s.t) := hR.box ry
+  have hBoxBound : IsBoundedBy (yo B.X ⊞₂ y) (R + 2 * s.lam * s.t) := hR.box ry
   have small : R + 2 * s.lam * s.t ≤ s.lam ^ 5 := by
     linarith [pow_le_pow_right₀ (show 1 ≤ s.lam by linarith) (show 4 ≤ 5 by norm_num)]
-  have hControl5 : ∀ i : Fin (s.floorJPower C₀ + 1), IsBoundedBy (B.g (i + 1) • (yo B.X ⊞₂ y)) (R + 2 * s.lam * s.t) := fun i =>
-    (action_preserves_bounds_and_grid (δ := 0) _).1 hBox
-  have to_classWord : (fun i : Fin (s.floorJPower C₀ + 1) => B.g (i + 1) • (yo B.X ⊞₂ y)) =
+  have hSmulBoxBound : ∀ i : Fin (s.floorJPower C₀ + 1), IsBoundedBy (B.g (i + 1) • (yo B.X ⊞₂ y)) (R + 2 * s.lam * s.t) := fun i =>
+    (action_preserves_bounds_and_grid (δ := 0) _).1 hBoxBound
+  have hSmulBoxEq : (fun i : Fin (s.floorJPower C₀ + 1) => B.g (i + 1) • (yo B.X ⊞₂ y)) =
       fun i : Fin (s.floorJPower C₀ + 1) => yo (shift2 B.X fun ω => ((i : ℕ) + 1 : ℕ) * lift2 B.Y ω) ⊞₂ y :=
-    funext fun i => by rw [smul_box2, h.eqv _ _ hX, B.hFixX, hFixE _ (quadraticStep _)]
+    funext fun i => by rw [smul_box2, h.eqv _ _ hX, B.hFixX, compatibility_of_successive_data _ (hEBound _)]
   have hJ₀ : 0 ≤ s.J⁻¹ := inv_nonneg.2 (by linarith)
-  obtain ⟨ξ, hξ, range⟩ := L.exists_constrained_minimizer (patchState p) hComparisonStep (by positivity)
-    (le_trans (by gcongr; linarith [show 0 ≤ s.lam ^ 5 by positivity]) hπ) _ hControl5
+  obtain ⟨ξ, hξ, range⟩ := L.exists_strict_minimizer (patchState p) hComparisonStep (by positivity)
+    (le_trans (by gcongr; linarith [show 0 ≤ s.lam ^ 5 by positivity]) hπ) _ hSmulBoxBound
   obtain ⟨err, e₀, e₁, e₂⟩ := chain_of_normal S L (ϑ := s.exceptionRateNNReal 16) (r := r) (by rw [← NNReal.coe_pos, exceptionRateNNReal]; exact hComparisonStep) (patchState p) hJ₀
-    (clippedFloor r hr').1 (by positivity) (by rw [exceptionRateNNReal]; linarith) (fun i => B.g (i + 1)) hBox hz (exceptionRateNNReal ▸ hξ)
+    (clippedFloor r hr').1 (by positivity) (by rw [exceptionRateNNReal]; linarith) (fun i => B.g (i + 1)) hBoxBound hz (exceptionRateNNReal ▸ hξ)
   refine ⟨L.evalAt 0 ξ, err, e₀, e₁, (L.evalAt_bounded_iff 0).2 range, ?_, fun σ hσ => (e₂ σ hσ).trans ?_⟩
-  · refine shadow p S.W S.T L j hj B.X B.Y E yo δ y ξ h hX hE.1 algE hFixE hy wrap (fun i => ?_) (to_classWord ▸ hξ)
+  · refine shadow p S.W S.T L j hj B.X B.Y E yo δ y ξ h hX hE.1 hEAux compatibility_of_successive_data hy wrap (fun i => ?_) (hSmulBoxEq ▸ hξ)
       (range.mono small)
-    rw [← to_classWord]
-    refine ⟨(hControl5 i).mono small, ?_⟩
+    rw [← hSmulBoxEq]
+    refine ⟨(hSmulBoxBound i).mono small, ?_⟩
     rw [norm2, ← action_zero (B.g (i + 1)), _root_.dist_smul, ← norm2]
     nlinarith [norm_box_le_add (yo B.X) y, (ry.norm_le_of_boundedBy S.W.mass).1]
-  · have hDistBox := dist_box_eq_of_compatible (yo B.X) (upperScaleNN s.etaOfScale s.lam • S.T.G j E) (yo B.X) y
-    rw [dist_self, dist_comm _ y, ← S.dist_pushforward] at hDistBox
+  · have hBoxAux := dist_box_eq_of_compatible (yo B.X) (upperScaleNN s.etaOfScale s.lam • S.T.G j E) (yo B.X) y
+    rw [dist_self, dist_comm _ y, ← S.dist_pushforward] at hBoxAux
     rw [exceptionRateNNReal]
     linarith [dist_triangle anchor (S.shiftIncrement (yo B.X ⊞₂ upperScaleNN s.etaOfScale s.lam • S.T.G j E)) (S.shiftIncrement (yo B.X ⊞₂ y)), he E hE,
       (clippedFloor r hr').2]

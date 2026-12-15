@@ -69,7 +69,7 @@ lemma reduction_of_coordRemap {f : (BinaryVector T → ι → F) → LaurentPoly
   refine (h x).trans ((sum_indicator_eq_mul_right (0 : BinaryVector T → Unit → F) fun u => g fun h => r (Sum.elim (x h) (u h))).symm.trans ?_)
   refine sum_congr rfl fun u _ => ?_
   rw [prod_boolIndicator]
-  exact congrArg (· * _) (boolIndicator_congr (by simp [funext_iff, Unique.forall_iff]))
+  exact congrArg (· * _) (bool_indicator_congr (by simp [funext_iff, Unique.forall_iff]))
 
 variable [Fintype Q] [Fintype J] [Fintype J'] [Fintype CodeBit] [Fintype RightIndex]
 

@@ -23,20 +23,20 @@ def equalFiberWeights (c : S → C) (v : S → LaurentPoly) (n : A → C) (v' : 
 namespace equalFiberWeights
 variable {c : S → C} {v : S → LaurentPoly} {n : A → C} {v' : A → LaurentPoly}
 
-private lemma sum_weights_eq_integral_sub (G : C → LaurentPoly) {T : Finset C} (hT : ∀ s, c s ∈ T) :
+private lemma sum_mul_eq_sum_fibers (G : C → LaurentPoly) {T : Finset C} (hT : ∀ s, c s ∈ T) :
     ∑ s, G (c s) * v s = ∑ k ∈ T, G k * ∑ s, indicator2 (c s = k) * v s := by
   simp only [mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun s _ => ?_
-  rw [sum_eq_single_of_mem (c s) (hT s) fun k _ hk => by rw [boolIndicator_of_false hk.symm, zero_mul, mul_zero], boolIndicator_of_true rfl,
+  rw [sum_eq_single_of_mem (c s) (hT s) fun k _ hk => by rw [bool_indicator_of_false hk.symm, zero_mul, mul_zero], bool_indicator_of_true rfl,
     one_mul]
 
-lemma lossWeight (h : equalFiberWeights c v n v') (G : C → LaurentPoly) : ∑ s, G (c s) * v s = ∑ a, G (n a) * v' a := by
-  rw [sum_weights_eq_integral_sub G (T := univ.image c ∪ univ.image n) (by simp),
-    sum_weights_eq_integral_sub G (T := univ.image c ∪ univ.image n) (by simp)]
+lemma sum_mul_eq (h : equalFiberWeights c v n v') (G : C → LaurentPoly) : ∑ s, G (c s) * v s = ∑ a, G (n a) * v' a := by
+  rw [sum_mul_eq_sum_fibers G (T := univ.image c ∪ univ.image n) (by simp),
+    sum_mul_eq_sum_fibers G (T := univ.image c ∪ univ.image n) (by simp)]
   exact sum_congr rfl fun k _ => by rw [h k]
 
-lemma stack {S : J → Type} [∀ j, Fintype (S j)] {c : ∀ j, S j → C} {v : ∀ j, S j → LaurentPoly} {n : J → A → C}
+lemma pi_product {S : J → Type} [∀ j, Fintype (S j)] {c : ∀ j, S j → C} {v : ∀ j, S j → LaurentPoly} {n : J → A → C}
     {v' : J → A → LaurentPoly} (h : ∀ j, equalFiberWeights (c j) (v j) (n j) (v' j)) :
     equalFiberWeights (fun (s : ∀ j, S j) j => c j (s j)) (fun s => ∏ j, v j (s j)) (fun (a : J → A) j => n j (a j))
       fun a => ∏ j, v' j (a j) := by
@@ -96,11 +96,11 @@ lemma tensorPow_regroup (h : hasCountedExpansion D i p U m w w' n) (U' : Type) [
   refine ⟨Y, iY, L, fun y => Sum.elim (I y) fun _ => True, fun y => Sum.elim (g y) fun _ s => indicator2 (s = none), hL, hn,
     ?_, ?_, fun G => ?_⟩
   · rintro y (v | v)
-    exacts [hg y v, IsSplitGadget.nodeEntropy p]
+    exacts [hg y v, IsSplitGadget.trivial_extension p]
   · simpa [Fintype.prod_sum_type] using hw
   · rw [← hG]
     refine sum_congr rfl fun y _ => congrArg _ ?_
-    rw [sum_mul_sum_index_functions]
+    rw [sum_sum_type_fun]
     refine sum_congr rfl fun st _ => ?_
     simp only [Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, prod_boolIndicator, ← funext_iff, ← mul_assoc,
       mul_comm _ (indicator2 _)]
@@ -124,12 +124,12 @@ lemma abelianProd {w : J → LaurentPoly} {w' : J → A → LaurentPoly} {n : J 
   · have hFactor j : equalFiberWeights (fun t : Y j × (U → TriState) => branchCounts t.2) (fun t => L j t.1 * ∏ v, g j t.1 v (t.2 v))
         (n j) (w' j) :=
       fun k => (weighted_branch_sum_eq_sum_pairs (L j) (g j) fun c => indicator2 (c = k)).symm.trans (hG j fun c => indicator2 (c = k))
-    rw [← (equalFiberWeights.stack hFactor).lossWeight fun k => G (∑ j, k j), weighted_branch_sum_eq_sum_pairs]
+    rw [← (equalFiberWeights.pi_product hFactor).sum_mul_eq fun k => G (∑ j, k j), weighted_branch_sum_eq_sum_pairs]
     refine Fintype.sum_equiv ⟨fun t j => (t.1 j, fun v => t.2 (j, v)),
       fun t => (fun j => (t j).1, fun v => (t v.1).2 v.2), fun _ => rfl, fun _ => rfl⟩ _ _ fun t => ?_
     simp only [Equiv.coe_fn_mk, branch_counts_prod_type t.2, Fintype.prod_prod_type, prod_mul_distrib]
 
-lemma nestedBound_self {w : B → LaurentPoly} {w' : B → A → LaurentPoly} {n : B → A → Bool → ℕ} (h : ∀ b, hasCountedExpansion D i p U m (w b) (w' b) (n b))
+lemma weighted_sum2 {w : B → LaurentPoly} {w' : B → A → LaurentPoly} {n : B → A → Bool → ℕ} (h : ∀ b, hasCountedExpansion D i p U m (w b) (w' b) (n b))
     (M : B → LaurentPoly) (he : ∀ b, VarsInRange 0 i (M b)) (hM : ∑ b, norm2 D (M b) ≤ 2 ^ m') :
     hasCountedExpansion D i p U (m' + m) (∑ b, M b * w b) (fun a : B × A => M a.1 * w' a.1 a.2) fun a => n a.1 a.2 := by
   choose Y iY L I g hL hn hg hw hG using h

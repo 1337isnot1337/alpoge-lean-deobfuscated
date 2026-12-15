@@ -26,8 +26,8 @@ private theorem exists_weighted_pow_split {S T C V : CoordPolynomial K dep} (hS 
       β ∈ weightAtMost p dep K 1 (2 * ((a : ℝ) + G)) ∧
       (S * T + C * V) ^ (a + G) = T ^ a * α + V ^ G * β := by
   have hST : S * T ∈ weightAtMost p dep K 1 2 := mem_weightAtMost_of_le (mul_mem_weightAtMost hS hT) (by norm_num)
-  have hRestrict : C * V ∈ weightAtMost p dep K 1 2 := mem_weightAtMost_of_le (mul_mem_weightAtMost hC hV) (by norm_num)
-  have hx := Submodule.add_mem _ hST hRestrict
+  have hCVMem : C * V ∈ weightAtMost p dep K 1 2 := mem_weightAtMost_of_le (mul_mem_weightAtMost hC hV) (by norm_num)
+  have hx := Submodule.add_mem _ hST hCVMem
   induction a generalizing G with
   | zero =>
     exact ⟨_, 0, mem_weightAtMost_of_le (pow_mem_weight_le hx G) (by push_cast; linarith), zero_mem _, by simp⟩
@@ -41,7 +41,7 @@ private theorem exists_weighted_pow_split {S T C V : CoordPolynomial K dep} (hS 
       obtain ⟨α₂, β₂, hα₂, hBetaTwo, e₂⟩ := hInd
       refine ⟨S * α₁ + C * V * α₂, S * T * β₁ + C * β₂,
         Submodule.add_mem _ (mem_weightAtMost_of_le (mul_mem_weightAtMost hS hα₁) ?_)
-          (mem_weightAtMost_of_le (mul_mem_weightAtMost hRestrict hα₂) ?_),
+          (mem_weightAtMost_of_le (mul_mem_weightAtMost hCVMem hα₂) ?_),
         Submodule.add_mem _ (mem_weightAtMost_of_le (mul_mem_weightAtMost hST hβ₁) ?_)
           (mem_weightAtMost_of_le (mul_mem_weightAtMost hC hBetaTwo) ?_),
         ?_⟩
@@ -133,15 +133,15 @@ theorem extended_relation_coeff_power_bound (hn : 0 < n) (hk : 1 ≤ k) (τ : ι
       ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u) :=
           by
   let v : CoordIndex fun _ : LiftedEqIdx κ φ s => n := ⟨(i, 0), hn⟩
-  have hdeg := zeroCoord_pow_indexWeight (p := p) hn v rfl
+  have hVSpec := zeroCoord_pow_indexWeight (p := p) hn v rfl
   have hsupp := support_X_frobenius_pow (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) v
   have hk' : (1 : ℝ) ≤ sizeBound k := by
     unfold sizeBound
     exact_mod_cast Nat.mul_pos (by norm_num) (pow_pos hk 8)
   refine Submodule.mem_map.2 ⟨X v ^ p ^ (n - 1), Submodule.mem_inf.2 ⟨(mem_weightedDegGeOne (p := p)).2 ?_,
     (mem_weightAtMost_iff (p := p)).2 ?_⟩, ?_⟩
-  · simp [hsupp, hdeg]
-  · simpa [hsupp, hdeg] using hk'
+  · simp [hsupp, hVSpec]
+  · simpa [hsupp, hVSpec] using hk'
   · simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]
     rfl
 

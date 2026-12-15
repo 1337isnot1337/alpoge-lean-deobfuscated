@@ -166,9 +166,9 @@ theorem of_binomial_eigen (p : ℕ) [Fact p.Prime] [CharP K p] {N : GradingRep M
     have hi' : (i : ℝ) ≤ (p : ℝ) ^ k := by exact_mod_cast hi.le
     rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul, pow_add, mul_comm]
     gcongr
-  · obtain ⟨co, hSelection⟩ := periodic_eq_sum_binomialSequence p k hg
+  · obtain ⟨co, hExpansion⟩ := periodic_eq_sum_binomialSequence p k hg
     have e : g ∘ scaledFloor p (D + k) = ∑ i ∈ Finset.range (p ^ k), co i • binomialSequence K (-1) (-1) i ∘ scaledFloor p (D + k) :=
-      funext fun a => by simp [hSelection]
+      funext fun a => by simp [hExpansion]
     rw [e]
     exact Submodule.sum_mem _ fun i hi =>
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, Finset.mem_range.1 hi, rfl⟩)
@@ -183,7 +183,7 @@ theorem box (h : PrimeEventualFamily N p y) (h' : PrimeEventualFamily N p y') : 
   obtain ⟨c, hc⟩ := h
   obtain ⟨c', hc'⟩ := h'
   exact ⟨c + c', (hc.and hc').mono fun _ hD i => (hD.1 i).box (hD.2 i)⟩
-theorem of_packed_stages (h : PrimeEventualFamily N p y) (h' : PackedStages p y y') : PrimeEventualFamily N p y' := by
+theorem of_packed_stages (h : PrimeEventualFamily N p y) (h' : UniformGeometricApprox p y y') : PrimeEventualFamily N p y' := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨c', hc'⟩ := h'
   exact ⟨c + 2 * c', (hc.and hc').mono fun _ hD i => (hD.1 i).controlled_approx_of_same_point (hD.2 i)⟩
@@ -192,7 +192,7 @@ theorem scaleParameter (h : PrimeEventualFamily N p y) {u : ℕ → ι → (Comp
   h.imp fun _ hc => hc.mono fun D hD i => (hD i).scaleParameter (hu D i)
 theorem comp (h : PrimeEventualFamily N p y) (f : ℕ → ι' → ι) : PrimeEventualFamily N p fun D i => y D (f D i) :=
   h.imp fun _ hc => hc.mono fun D hD i => hD (f D i)
-theorem of_predicate_reindex {J : Type} [Finite J] (f : ι → J) (h : ∀ j, PrimeEventualFamily N p fun D (i : {i // f i = j}) => y D i) :
+theorem of_finite_fibers2 {J : Type} [Finite J] (f : ι → J) (h : ∀ j, PrimeEventualFamily N p fun D (i : {i // f i = j}) => y D i) :
     PrimeEventualFamily N p y := by
   choose c hc using h
   obtain ⟨b, hb⟩ := (Set.finite_range c).bddAbove

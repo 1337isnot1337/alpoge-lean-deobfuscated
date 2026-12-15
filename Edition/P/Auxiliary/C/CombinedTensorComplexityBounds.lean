@@ -19,7 +19,7 @@ noncomputable section
 variable [Val]
 
 variable {x w D i s s' : ℕ} {J CodeBit T T' ι : Type} [Fintype J] [Fintype CodeBit] [Fintype T] [Fintype T']
-  {A : FourVertexGadgets x w} {paddedTensor : SlotFactorFamily J CodeBit T x w} (intervalProjection2 : CodeBit ↪ T) (em : CombinedMaskIndex x ↪ Fin w) (e : (Option (degree2 x) ⊕ squareCoords x) ⊕ T ↪ T')
+  {A : FourVertexGadgets x w} {paddedTensor : SlotFactorFamily J CodeBit T x w} (intervalProjection2 : CodeBit ↪ T) (em : CombinedMaskIndex x ↪ Fin w) (e : (Option (MaskIndex x) ⊕ squareCoords x) ⊕ T ↪ T')
 
 lemma auxiliary_space_block_equality (r : Bool × BlockCoordinate x w → ι) : hasSizeBound (x * w) fun z : ι → F => equalHalvesIndicator fun q => z (r q) := by
   simpa [equalHalvesIndicator] using indicator_forall fun k : BlockCoordinate x w => atom_relation (.coord3 (r (false, k))) (.coord3 (r (true, k))) (.coord3 (r (true, k)))
@@ -40,7 +40,7 @@ lemma auxiliary_space_product_flags {Q : Type} [Fintype Q] (f : Q → ι) {g : (
     (h : ∀ q, (∀ z, g z q = 0) ∨ ∃ a b, ∀ z, g z q = z a * z b) :
     hasSizeBound (card Q) fun z => indicator2 ((fun q => z (f q)) = g z) := by
   refine (indicator_forall (s := 1) (p := fun q z => z (f q) = g z q) fun q => ?_).mono (by simp)
-    fun z => boolIndicator_congr funext_iff.symm
+    fun z => bool_indicator_congr funext_iff.symm
   rcases h q with h | ⟨a, b, h⟩ <;> simp only [h]
   exacts [atom_relation (.coord3 (f q)) (.coord3 (f q)) (.coord3 (f q)) fun a _ _ => a = 0,
     atom_relation (.coord3 (f q)) (.coord3 a) (.coord3 b) fun a b c => a = b * c]

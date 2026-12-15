@@ -50,12 +50,12 @@ theorem growthRate_le_card (ho : S ≤ T.o.pow ρ) : T.growthRate S ≤ Fintype.
 variable {v : Matrix ρ κ ℤ} {U : κ → T.Sub Unit} (hU : ∀ i, T.isIntegralSaturated (U i))
 include hU
 
-theorem span_le_origin_pow : span_bounded_elements_eq_top v U ≤ T.o.pow ρ := SchemeComparison.columnSpan_le_pow v fun i => (hU i).2.1.trans (SubmoduleModel.Sub.pow_unit _).le
+theorem span_le_origin_pow : span_bounded_elements_eq_top v U ≤ T.o.pow ρ := SchemeComparison.matrix_span_le_pow v fun i => (hU i).2.1.trans (SubmoduleModel.Sub.pow_unit _).le
 
 theorem growthRate_saturate_span_le_sum : T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v U)) ≤ ∑ i, T.growthRate (U i) := by
   have h := SchemeComparison.growth_columnSpan_sub_le_sum_sub v hU (fun _ => saturated_bot_growth_rate.1) fun _ => bot_le
   have e : span_bounded_elements_eq_top v (fun _ => (⊥ : T.Sub Unit)) = ⊥ :=
-    le_bot_iff.1 ((SchemeComparison.columnSpan_le_pow v fun _ => le_rfl).trans SubmoduleModel.Sub.pow_bot.le)
+    le_bot_iff.1 ((SchemeComparison.matrix_span_le_pow v fun _ => le_rfl).trans SubmoduleModel.Sub.pow_bot.le)
   simpa only [e, saturate_eq_self saturated_bot_growth_rate.1, saturated_bot_growth_rate.2, sub_zero] using h
 
 theorem sum_growthRate_le_shiftOverlap [DecidableEq ρ] {c : ρ → κ} (hc : ∀ j j', v j' (c j) = if j' = j then 1 else 0) {φ : ℝ}

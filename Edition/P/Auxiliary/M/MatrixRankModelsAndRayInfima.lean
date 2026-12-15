@@ -78,7 +78,7 @@ namespace RankRealization
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} (ρ : RankRealization r)
   {ι κ μ ν kappa : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν] [Fintype kappa]
 
-theorem rel_high_low_eq_ofReal (a : ι → C) (b : κ → R) : ρ.M.rel (ρ.high a) (ρ.low b) = ENNReal.ofReal (r.sumRow b a) :=
+theorem rel_high_low_eq_ofReal (a : ι → C) (b : κ → R) : ρ.M.rel (ρ.high a) (ρ.low b) = ENNReal.ofReal (r.onesRank b a) :=
   (NormRealization.rel_high_low_eq_ofReal ρ a b).trans ENNReal.ofReal_coe_nnreal.symm
 theorem rel_U_K_eq_one (a : C) (b : R) : ρ.M.rel (ρ.U a) (ρ.K b) = ENNReal.ofReal (r.one2 b a) :=
   (NormRealization.rel_U_K_eq_one ρ a b).trans ENNReal.ofReal_coe_nnreal.symm

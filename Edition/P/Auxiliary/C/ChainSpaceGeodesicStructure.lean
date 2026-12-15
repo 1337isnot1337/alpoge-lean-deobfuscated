@@ -21,7 +21,7 @@ universe u
 namespace ImportedChain
 variable {L : Type*} [Lattice L] [ShiftValuedLattice L]
 theorem filtration_box_structure : CompleteCATZeroSpace (ImportedChain L) where
-  toCompleteSpace := ShiftedMeetEnvelope.submoduleCompleteSpace
+  toCompleteSpace := ShiftedMeetEnvelope.completeSpace
   exists_midpoint F G := by
     obtain ⟨M, -, cn⟩ := ShiftedMeetEnvelope.exists_envelope_dist_sq_le F G (τ := 1 / 2) ⟨by norm_num, by norm_num⟩
     exact ⟨M, fun H => by linarith [cn H]⟩

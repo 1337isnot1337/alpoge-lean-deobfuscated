@@ -87,7 +87,7 @@ theorem star_eq_rounding_error_coordinate (γ : BoundedProfile) (s) :
   have le : ∀ {c} {δ δ' : BoundedProfile (p := p)}, (∀ μ ∈ Set.Ico (1 : ℝ) p, δ.1 μ ≤ c * δ'.1 μ) →
       Le (B.weight3 δ) (c • B.weight3 δ') := fun h => (B.realize_le_of_le_on_interval (γ' := .smul _ _) h).congr (eqv_refl _) (smul _ _)
   have hW := B.add (γ.smul (p + 1)) (γ.roundingExcess.smul 2) (.add _ _) fun _ => rfl
-  have hW' : SumCertificate (B.weight3 (γ.roundedProfile.smul 2)) (B.weight3 (γ.roundingDeficit.smul 2)) _ :=
+  have hW' : IsCompatibleDecomposition (B.weight3 (γ.roundedProfile.smul 2)) (B.weight3 (γ.roundingDeficit.smul 2)) _ :=
     B.realize_add_on_interval (gammaSum := (γ.smul (p + 1)).add (γ.roundingExcess.smul 2)) fun _ => γ.rounding_balance_identity
   have hOrthogonal : pairing4 (B.weight3 (γ.roundingDeficit.smul 2)) (B.weight3 (γ.roundingExcess.smul 2)) = 0 := by
     rw [B.inner_eq_integral_mul]
@@ -99,7 +99,7 @@ theorem star_eq_rounding_error_coordinate (γ : BoundedProfile) (s) :
     (sum_certificate_congr_eqv hW (smul _ _) (eqv_refl _) (eqv_refl _)) (sum_certificate_congr_eqv hW' (smul _ _) (eqv_refl _) (eqv_refl _))]
   exact ((B.add _ _ _ fun μ => (mul_add _ _ _).trans (add_comm _ _)).coordinateSetoid s).symm
 theorem S_sq_eq_rounding_error_integral (γ : BoundedProfile) : (B.weight3 γ).S ^ 2 = γ.roundingErrorIntegral B.m := by
-  rw [← EquivariantFiltrationPair.one_smul3 (B.weight3 γ), ← norm_star_eq_S_smul hM _ 1 (embed2 p OnePoint.infty), B.star_eq_rounding_error_coordinate hM, coordinate_norm_sq_of_orthogonal,
+  rw [← EquivariantFiltrationPair.one_smul3 (B.weight3 γ), ← norm_star_eq_S_smul hM _ 1 (embed2 p OnePoint.infty), B.star_eq_rounding_error_coordinate hM, norm_coordinate_sq_eq_half,
     ← pairing_self, B.inner_eq_integral_mul, ← integral_div]
   refine B.integral_congr_on_interval fun μ hμ => ?_
   rw [← γ.rounding_excess_add_deficit_sq hμ]

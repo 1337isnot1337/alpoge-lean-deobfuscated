@@ -32,31 +32,31 @@ private theorem polynomial_level_equiv_X_mul (f : (ZMod (p ^ (m + 1)))[X]) :
   | monomial l c =>
     simp only [← smul_X_eq_monomial, mul_smul_comm, ← pow_succ', _root_.map_smul, polynomial_level_equiv_X_pow, reindex_basisVector]
 
-private def defectIdeal (p m : ℕ) : Ideal (ZMod (p ^ (m + 1)))[X] :=
+private def augmentationModPrimeIdeal (p m : ℕ) : Ideal (ZMod (p ^ (m + 1)))[X] :=
   Ideal.span {Polynomial.X - 1, (p : (ZMod (p ^ (m + 1)))[X])}
 
 omit [Fact p.Prime] in
-private theorem X_sub_one_mem_E : Polynomial.X - 1 ∈ defectIdeal p m := Ideal.subset_span (by simp)
+private theorem X_sub_one_mem_E : Polynomial.X - 1 ∈ augmentationModPrimeIdeal p m := Ideal.subset_span (by simp)
 
 omit [Fact p.Prime] in
-private theorem p_mem_E : (p : (ZMod (p ^ (m + 1)))[X]) ∈ defectIdeal p m := Ideal.subset_span (by simp)
+private theorem prime_mem_augmentation_mod_prime_ideal : (p : (ZMod (p ^ (m + 1)))[X]) ∈ augmentationModPrimeIdeal p m := Ideal.subset_span (by simp)
 
 omit [Fact p.Prime] in
-private theorem X_pow_prime_power_sub_one_mem_E_pow : Polynomial.X ^ p ^ m - 1 ∈ defectIdeal p m ^ (m + 1) := by
-  simpa using SModEq.sub_mem.1 (SModEq.pow_pow_add_one p_mem_E (SModEq.sub_mem.2 X_sub_one_mem_E) m)
+private theorem X_pow_prime_power_sub_one_mem_E_pow : Polynomial.X ^ p ^ m - 1 ∈ augmentationModPrimeIdeal p m ^ (m + 1) := by
+  simpa using SModEq.sub_mem.1 (SModEq.pow_pow_add_one prime_mem_augmentation_mod_prime_ideal (SModEq.sub_mem.2 X_sub_one_mem_E) m)
 
 omit [Fact p.Prime] in
-private theorem eval_one_eq_zero_of_mem_E_pow {f : (ZMod (p ^ (m + 1)))[X]} (h : f ∈ defectIdeal p m ^ (m + 1)) : f.eval 1 = 0 := by
-  have le : (defectIdeal p m).map (evalRingHom 1) ≤ Ideal.span {(p : ZMod (p ^ (m + 1)))} := by
-    rw [defectIdeal, Ideal.map_span, Ideal.span_le]
+private theorem eval_one_eq_zero_of_mem_E_pow {f : (ZMod (p ^ (m + 1)))[X]} (h : f ∈ augmentationModPrimeIdeal p m ^ (m + 1)) : f.eval 1 = 0 := by
+  have le : (augmentationModPrimeIdeal p m).map (evalRingHom 1) ≤ Ideal.span {(p : ZMod (p ^ (m + 1)))} := by
+    rw [augmentationModPrimeIdeal, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, rfl | rfl, rfl⟩ <;> simp
   have hm := Ideal.mem_map_of_mem (evalRingHom 1) h
   rw [Ideal.map_pow] at hm
   have h0 := Ideal.pow_right_mono le (m + 1) hm
   rwa [Ideal.span_singleton_pow, ← Nat.cast_pow, ZMod.natCast_self, Ideal.span_singleton_zero, Ideal.mem_bot] at h0
 
-private theorem exists_lattice_expr_in_ideal_power (n : ℕ) {f : (ZMod (p ^ (m + 1)))[X]} (hf : f ∈ defectIdeal p m ^ n) :
-    ∃ G : Condition p m, X.LatticeExpr Nat.cast G ∧ polynomialLevelEquiv p m f ∈ G ∧ ∀ v ∈ G, (polynomialLevelEquiv p m).symm v ∈ defectIdeal p m ^ n := by
+private theorem exists_lattice_expr_in_ideal_power (n : ℕ) {f : (ZMod (p ^ (m + 1)))[X]} (hf : f ∈ augmentationModPrimeIdeal p m ^ n) :
+    ∃ G : Condition p m, X.LatticeExpr Nat.cast G ∧ polynomialLevelEquiv p m f ∈ G ∧ ∀ v ∈ G, (polynomialLevelEquiv p m).symm v ∈ augmentationModPrimeIdeal p m ^ n := by
   induction n generalizing f with
   | zero =>
     exact ⟨_, .supported_finset (polynomialLevelEquiv p m f).support, (Finsupp.mem_supported _ _).2 subset_rfl, fun _ _ => by simp⟩
@@ -67,24 +67,24 @@ private theorem exists_lattice_expr_in_ideal_power (n : ℕ) {f : (ZMod (p ^ (m 
     have hp : ∀ g, ((p : ZMod (p ^ (m + 1))) • LinearMap.id (R := ZMod (p ^ (m + 1)))) (polynomialLevelEquiv p m g) =
         polynomialLevelEquiv p m (p * g) := fun g => by
       rw [← nsmul_eq_mul, map_nsmul, LinearMap.smul_apply, LinearMap.id_apply, Nat.cast_smul_eq_nsmul]
-    rw [pow_succ' (defectIdeal p m)] at hf
-    conv at hf => enter [1, 1]; rw [defectIdeal, Ideal.span_insert]
+    rw [pow_succ' (augmentationModPrimeIdeal p m)] at hf
+    conv at hf => enter [1, 1]; rw [augmentationModPrimeIdeal, Ideal.span_insert]
     rw [Ideal.sup_mul] at hf
     obtain ⟨_, h₁, _, h₂, rfl⟩ := Submodule.mem_sup.1 hf
     obtain ⟨y, hy, rfl⟩ := Ideal.mem_span_singleton_mul.1 h₁
     obtain ⟨z, hz, rfl⟩ := Ideal.mem_span_singleton_mul.1 h₂
-    obtain ⟨G, hG, hyLift, hImageMem4⟩ := ih hy
+    obtain ⟨G, hG, hEvalZeroY, hInductionBoundY⟩ := ih hy
     obtain ⟨G', hG', hEvalGZero, hInductionBound⟩ := ih hz
-    have sub : ∀ v ∈ G ⊔ G', (polynomialLevelEquiv p m).symm v ∈ defectIdeal p m ^ n := fun v hWitness => by
+    have sub : ∀ v ∈ G ⊔ G', (polynomialLevelEquiv p m).symm v ∈ augmentationModPrimeIdeal p m ^ n := fun v hWitness => by
       obtain ⟨u, hu, u', hu', rfl⟩ := Submodule.mem_sup.1 hWitness
-      exact map_add (polynomialLevelEquiv p m).symm u u' ▸ add_mem (hImageMem4 u hu) (hInductionBound u' hu')
+      exact map_add (polynomialLevelEquiv p m).symm u u' ▸ add_mem (hInductionBoundY u hu) (hInductionBound u' hu')
     refine ⟨_, (hG.sup2 hG').exists_power_series_correction, ?_, fun v hWitness => ?_⟩
     · rw [map_add, ← hX, ← hp]
-      exact Submodule.add_mem_sup ⟨_, Submodule.mem_sup_left hyLift, rfl⟩ ⟨_, Submodule.mem_sup_right hEvalGZero, rfl⟩
+      exact Submodule.add_mem_sup ⟨_, Submodule.mem_sup_left hEvalZeroY, rfl⟩ ⟨_, Submodule.mem_sup_right hEvalGZero, rfl⟩
     · obtain ⟨_, ⟨u, hu, rfl⟩, _, ⟨u', hu', rfl⟩, rfl⟩ := Submodule.mem_sup.1 hWitness
       rw [← (polynomialLevelEquiv p m).apply_symm_apply u, ← (polynomialLevelEquiv p m).apply_symm_apply u', hX, hp, ← map_add,
-        LinearEquiv.symm_apply_apply, pow_succ' (defectIdeal p m)]
-      exact add_mem (Ideal.mul_mem_mul X_sub_one_mem_E (sub u hu)) (Ideal.mul_mem_mul p_mem_E (sub u' hu'))
+        LinearEquiv.symm_apply_apply, pow_succ' (augmentationModPrimeIdeal p m)]
+      exact add_mem (Ideal.mul_mem_mul X_sub_one_mem_E (sub u hu)) (Ideal.mul_mem_mul prime_mem_augmentation_mod_prime_ideal (sub u' hu'))
 
 private theorem lattice_expr_prime_power_difference : X.LatticeExpr Nat.cast (toFamily2 (basisVector (p ^ m) - basisVector 0)) := by
   have hq : p ^ m ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero

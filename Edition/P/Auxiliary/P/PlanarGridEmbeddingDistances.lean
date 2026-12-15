@@ -92,21 +92,21 @@ theorem mid_sub_coarse_mem_Icc (n : Fin (2 * m * h)) :
   rw [div_le_div_iff₀ (by positivity) hm]
   nlinarith
 
-def selectedShiftedBase (i : Fin 2) (x r : Fin g) : ImportedHeightTransferSite g := fun j => if j = i then x else r
+def axisPoint (i : Fin 2) (x r : Fin g) : ImportedHeightTransferSite g := fun j => if j = i then x else r
 
-@[simp] theorem selectedShiftedBase_self (i : Fin 2) (x r : Fin g) : selectedShiftedBase i x r i = x := ite_eq_left rfl
+@[simp] theorem selectedShiftedBase_self (i : Fin 2) (x r : Fin g) : axisPoint i x r i = x := ite_eq_left rfl
 
-@[simp] theorem selectedShiftedBase_rev (i : Fin 2) (x r : Fin g) : selectedShiftedBase i x r i.rev = r := by
+@[simp] theorem selectedShiftedBase_rev (i : Fin 2) (x r : Fin g) : axisPoint i x r i.rev = r := by
   fin_cases i <;> rfl
 
-theorem coarsen_selectedShiftedBase {a : ℕ} (i : Fin 2) (x r : Fin (a * h)) : leadingCoefficientSpace (selectedShiftedBase i x r) = selectedShiftedBase i x.divNat r.divNat := by
+theorem coarsen_selectedShiftedBase {a : ℕ} (i : Fin 2) (x r : Fin (a * h)) : leadingCoefficientSpace (axisPoint i x r) = axisPoint i x.divNat r.divNat := by
   funext j
-  simp only [leadingCoefficientSpace, selectedShiftedBase]
+  simp only [leadingCoefficientSpace, axisPoint]
   split_ifs <;> rfl
 
-theorem sum_eq_sum_selectedShiftedBase (i : Fin 2) (f : ImportedHeightTransferSite g → ℝ) : ∑ s, f s = ∑ r, ∑ x, f (selectedShiftedBase i x r) := by
+theorem sum_eq_sum_selectedShiftedBase (i : Fin 2) (f : ImportedHeightTransferSite g → ℝ) : ∑ s, f s = ∑ r, ∑ x, f (axisPoint i x r) := by
   rw [← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv ⟨fun s => (s i.rev, s i), fun p => selectedShiftedBase i p.2 p.1, fun s => ?_, fun p => ?_⟩ _ _
+  refine Fintype.sum_equiv ⟨fun s => (s i.rev, s i), fun p => axisPoint i p.2 p.1, fun s => ?_, fun p => ?_⟩ _ _
     fun s => congrArg f ?_
   · funext j; fin_cases i <;> fin_cases j <;> rfl
   · simp
@@ -183,13 +183,13 @@ theorem abs_dist_cellCenter_target_sub_one_le2 (s : ImportedHeightTransferSite (
 
 theorem signed_dist_drop_ge (hm : 2 ≤ m) (i : Fin 2) (b : Bool) (a : Fin (2 * m)) (r : Fin (2 * m * h)) :
     1 / m - 1 / m ^ 2 ≤ (if b then 1 else -1 : ℝ) *
-      (dist (point2 i (gridNode2 (2 * m * h) (a * h)) (mid (2 * m * h) r)) (extendedGridEmbedding (target (selectedShiftedBase i a r.divNat) (i, b))) -
+      (dist (point2 i (gridNode2 (2 * m * h) (a * h)) (mid (2 * m * h) r)) (extendedGridEmbedding (target (axisPoint i a r.divNat) (i, b))) -
         dist (point2 i (gridNode2 (2 * m * h) ((a + 1) * h)) (mid (2 * m * h) r))
-          (extendedGridEmbedding (target (selectedShiftedBase i a r.divNat) (i, b)))) := by
+          (extendedGridEmbedding (target (axisPoint i a r.divNat) (i, b)))) := by
   have hh : 0 < h := Nat.pos_of_mul_pos_left r.pos
   have hWitness := mid_sub_coarse_mem_Icc r
   have hm0 : (0 : ℝ) ≤ 1 / m := by positivity
-  have hHalfBound : (1 : ℝ) / m ≤ 1 / 2 := one_div_le_one_div_of_le two_pos (by exact_mod_cast hm)
+  have hInvMLeHalf : (1 : ℝ) / m ≤ 1 / 2 := one_div_le_one_div_of_le two_pos (by exact_mod_cast hm)
   rw [embed_target, gridNode_mul hh, gridNode_mul hh, selectedShiftedBase_self, selectedShiftedBase_rev, Nat.cast_succ, add_div, ← one_div_pow]
   generalize mid _ r = y at *
   generalize ((r.divNat : ℕ) : ℝ) / m - 1 = β at *

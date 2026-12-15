@@ -24,7 +24,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 section Defs
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (m : ℕ)
-def shifted_path_model_condition (B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K (constantDepth 2 (m + 1)) :=
+def wittMatrixSubstitution (B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K (constantDepth 2 (m + 1)) :=
   ev K _ (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K))
 def chart2 (e : ℕ) : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K (constantDepth 2 (m + 1)) :=
   ev K _ ![WittVector.teichmuller p ((wittVariables p (constantDepth 2 (m + 1)) K 0).coeff 0) *
@@ -39,7 +39,7 @@ def logWeight (p m : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))) : ℕ :
   Finsupp.weight (fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1.2 * p ^ v.1.2) a
 
 def frameSubstPreservesDegree : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (B' : Matrix (Fin 2) (Fin 2) (WittVector p K))
-  (a : WittMultiIndex (constantDepth 2 (m + 1))), ∀ b ∈ (shifted_path_model_condition p K m B' (monomial a 1)).support,
+  (a : WittMultiIndex (constantDepth 2 (m + 1))), ∀ b ∈ (wittMatrixSubstitution p K m B' (monomial a 1)).support,
     slotDegree p b 0 + slotDegree p b 1 = slotDegree p a 0 + slotDegree p a 1 ∧ logWeight p m b ≤ logWeight p m a
 
 def chartPreservesDegree : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (e : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))),
@@ -47,9 +47,9 @@ def chartPreservesDegree : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fiel
     logWeight p m b ≤ logWeight p m a) ∧ chartOrderBound p K m 1 0 (monomial a 1)
 
 def existsVanishingPolynomial : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (q D i N : ℕ) (T : ℝ)
-  (B' : Fin q → Matrix (Fin 2) (Fin 2) (WittVector p K)), 2 ≤ q → 0 < T → 1 ≤ m → 1 ≤ i → HarmonicBalance q m D i N T →
-  ∃ P : CoordPolynomial K (constantDepth 2 (m + 1)), P ≠ 0 ∧ P ∈ exactWeight p _ K 1 N ∧ ∀ v, shifted_path_model_condition p K m (B' v) P ∈ weightAtLeast p _ K (indicatorWeight2 {0}) (D + i) ∧
-    ∀ e, 1 ≤ e → chartOrderBound p K m e ((e - 1) * (D * p ^ m)) (shifted_path_model_condition p K m (B' v) P)
+  (B' : Fin q → Matrix (Fin 2) (Fin 2) (WittVector p K)), 2 ≤ q → 0 < T → 1 ≤ m → 1 ≤ i → HarmonicDegreeBound q m D i N T →
+  ∃ P : CoordPolynomial K (constantDepth 2 (m + 1)), P ≠ 0 ∧ P ∈ exactWeight p _ K 1 N ∧ ∀ v, wittMatrixSubstitution p K m (B' v) P ∈ weightAtLeast p _ K (indicatorWeight2 {0}) (D + i) ∧
+    ∀ e, 1 ≤ e → chartOrderBound p K m e ((e - 1) * (D * p ^ m)) (wittMatrixSubstitution p K m (B' v) P)
 
 def chartOrderDivisibility : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (e g : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))),
   ¬ p ∣ e → chartOrderBound p K m e g Q → X (parameterCoord m) ^ g ∣ ev K _ (wittSubstFamily p K m e) Q
@@ -60,7 +60,7 @@ def derivativeDivisibility : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
   X (parameterCoord m) ^ g ∣ X (parameterCoord m) ^ ((e + m) * (slotDegree p I 0 + slotDegree p I 1)) * ev K _ (WittAuxiliary.act2 B' (wittSubstFamily p K m e)) (D p K I P)
 
 def AuxiliaryPolynomialExistence : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (D i N : ℕ) (T : ℝ), 0 < T → 1 ≤ m →
-  1 ≤ i → HarmonicBalance 3 m D i N T → ∃ P : CoordPolynomial K (constantDepth 2 (m + 1)), P ≠ 0 ∧ P ∈ exactWeight p _ K 1 N ∧
+  1 ≤ i → HarmonicDegreeBound 3 m D i N T → ∃ P : CoordPolynomial K (constantDepth 2 (m + 1)), P ≠ 0 ∧ P ∈ exactWeight p _ K 1 N ∧
     (∀ j : Fin 2, P ∈ weightAtMost p _ K (indicatorWeight2 {j}) (N - D - i)) ∧
     ∀ (v : Fin 3) (e : ℕ), ¬ p ∣ e → P ∈ vanishingConditions p K m v e ((e - 1) * D)
 

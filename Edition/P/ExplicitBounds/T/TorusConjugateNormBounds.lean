@@ -29,27 +29,27 @@ private theorem level_budget_ineq {d T s w y S a N : ℝ} (hd : 1 ≤ d) (hT : 1
         0 ≤ 40 * (s + 1) * w + 2 * s * (22 * w)),
       mul_le_mul_of_nonneg_right hS (by positivity : 0 ≤ 3 * s + 1),
       mul_le_mul_of_nonneg_left hwy hs, mul_nonneg hs hy, le_mul_of_one_le_right hs hw]
-  have hCardLe : 1 ≤ d * T := one_le_mul_of_one_le_of_one_le hd hT
+  have hOneLeDMulT : 1 ≤ d * T := one_le_mul_of_one_le_of_one_le hd hT
   nlinarith [mul_le_mul_of_nonneg_left hN (mul_nonneg (by linarith : 0 ≤ T) hL),
-    le_mul_of_one_le_left (by positivity : 0 ≤ 22 * w * y) hCardLe,
+    le_mul_of_one_le_left (by positivity : 0 ≤ 22 * w * y) hOneLeDMulT,
     mul_le_mul_of_nonneg_left key (by linarith : 0 ≤ d * T)]
 
 private theorem degree_budget_ineq {d κ G S h o μ c m N : ℝ} (hd : 1 ≤ d) (hκ : 0 ≤ κ)
     (hG : 8 * d * (κ + 1) ≤ G) (hS : 7 * d * S ≤ G) (hS0 : 0 ≤ S) (ho : 0 ≤ o)
     (hh : 8 * d * o ≤ h) (hμ : μ ≤ h + o) (hc : c ≤ h + o) (hm : m ≤ o) (hN : d * (h - o) ≤ N) :
     d * κ * μ + ((d - 1) * c + m) * (S + G) + h ≤ G * N := by
-  have hDistO : o ≤ d * o := le_mul_of_one_le_left ho hd
+  have hoLeDMulO : o ≤ d * o := le_mul_of_one_le_left ho hd
   have h0 : 0 ≤ h := by nlinarith
-  have hGEight : 8 ≤ G := by nlinarith
+  have hEightLeG : 8 ≤ G := by nlinarith
   have hE : (d - 1) * c + m ≤ d * h - 7 / 8 * h := by
     nlinarith [mul_le_mul_of_nonneg_left hc (by linarith : 0 ≤ d - 1)]
   have hN' : d * h - h / 8 ≤ N := by nlinarith
   have hμ' : μ ≤ 9 / 8 * h := by nlinarith
-  have hDerivZero : 8 * (d * κ) ≤ G := by nlinarith
+  have hEightDMulKappaLeG : 8 * (d * κ) ≤ G := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_right hE (by linarith : 0 ≤ S + G),
     mul_le_mul_of_nonneg_left hS h0, mul_le_mul_of_nonneg_left hN' (by linarith : 0 ≤ G),
     mul_le_mul_of_nonneg_left hμ' (by positivity : 0 ≤ d * κ),
-    mul_le_mul_of_nonneg_left hDerivZero h0, mul_le_mul_of_nonneg_left hGEight h0, mul_nonneg h0 hS0]
+    mul_le_mul_of_nonneg_left hEightDMulKappaLeG h0, mul_le_mul_of_nonneg_left hEightLeG h0, mul_nonneg h0 hS0]
 
 theorem torus_conjugate_div (d r s l m κ : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) {J : ℝ} (hIndexJ : 0 < J)
     (j : ℕ) : ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ (fun x => τ x / J) j = ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ j / J := by
@@ -97,22 +97,22 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
     obtain ⟨w, hw⟩ : ∃ w : ℝ, w = (t + 2) * 2 ^ (d + 2) := ⟨_, rfl⟩
     have hw1 : 1 ≤ w := hw ▸ one_le_mul_of_one_le_of_one_le
       (by linarith [t.cast_nonneg (α := ℝ)]) (one_le_pow₀ one_le_two)
-    have invLogPow : (ArithmeticCore.HeightElimination.exponentR d t : ℝ) = 22 * w := by rw [hw, ArithmeticCore.HeightElimination.exponentR]; push_cast; ring
+    have hDegParamEq : (ArithmeticCore.HeightElimination.exponentR d t : ℝ) = 22 * w := by rw [hw, ArithmeticCore.HeightElimination.exponentR]; push_cast; ring
     have el : (ArithmeticCore.HeightElimination.lambdaNNReal s d t : ℝ) = 40 * (s + 1) * w := by
       rw [hw, ArithmeticCore.HeightElimination.lambdaNNReal]; push_cast; ring
     obtain ⟨y, hy⟩ : ∃ y : ℝ, y = h / (22 * w) := ⟨_, rfl⟩
-    have hyBound : o ≤ y := by rwa [hy, le_div_iff₀ (by positivity), mul_comm, ← invLogPow]
-    have hy0 : 0 ≤ y := ho.trans hyBound
+    have hoLeY : o ≤ y := by rwa [hy, le_div_iff₀ (by positivity), mul_comm, ← hDegParamEq]
+    have hy0 : 0 ≤ y := ho.trans hoLeY
     have hwy : y ≤ w * y := le_mul_of_one_le_left hy0 hw1
-    have hEq8 : h = 22 * w * y := by rw [hy]; field_simp
+    have hhEqProduct : h = 22 * w * y := by rw [hy]; field_simp
     have h1 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.prodA (by simp)
     have h2 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.prodB (by simp)
     obtain ⟨h3, h4⟩ := fd.unit
     have h5 := fd.lo
-    rw [invLogPow, ← hy] at h3 h4
-    have hSix2 : h * (1 / (t + 2) / 2 ^ (d + 2) - 6 / (22 * w)) = 16 * y := by
+    rw [hDegParamEq, ← hy] at h3 h4
+    have hhMulDiffEq : h * (1 / (t + 2) / 2 ^ (d + 2) - 6 / (22 * w)) = 16 * y := by
       rw [hy, hw]; field_simp; ring
-    rw [invLogPow, hSix2] at h5
+    rw [hDegParamEq, hhMulDiffEq] at h5
     have hT : (1 : ℝ) ≤ ArithmeticCore.HeightElimination.baseMultiplicity m :=
       Nat.one_le_cast.2 (Nat.succ_le_of_lt (by unfold ArithmeticCore.HeightElimination.baseMultiplicity; positivity))
     have := level_budget_ineq (S := ArithmeticCore.HeightElimination.logHouse (z .prodA) + ArithmeticCore.HeightElimination.logHouse (z .prodB))
@@ -120,13 +120,13 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
       (N := ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z .energy))) hd' hT (Nat.cast_nonneg s) hw1 hy0
       (by linarith) (by linarith)
       ((mul_le_mul_of_nonneg_left (by linarith) (by linarith)).trans h5)
-    have hCoeffEq7 : ((ArithmeticCore.HeightElimination.baseMultiplicity m * (ArithmeticCore.HeightElimination.lambdaNNReal s d t - (2 * s + 1)) : ℕ) : ℝ) =
+    have hCastProductEq : ((ArithmeticCore.HeightElimination.baseMultiplicity m * (ArithmeticCore.HeightElimination.lambdaNNReal s d t - (2 * s + 1)) : ℕ) : ℝ) =
         ArithmeticCore.HeightElimination.baseMultiplicity m * (40 * (s + 1) * w - (2 * s + 1)) := by
       rw [Nat.cast_mul, Nat.cast_sub (two_mul_add_one_le_level_param s d t), el]
       push_cast
       ring
     dsimp only [ArithmeticCore.HeightElimination.indicatorWeight, ArithmeticCore.HeightElimination.vanishingOrders, ArithmeticCore.HeightElimination.sum_product_of_injective_placement]
-    rw [hCoeffEq7, invLogPow, el]
+    rw [hCastProductEq, hDegParamEq, el]
     linarith
   | succ j =>
     have h1 := fd.hundred_le_lam ArithmeticCore.HeightElimination.AuxVar2.a (by simp)

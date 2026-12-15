@@ -34,7 +34,7 @@ def sourceRankCode (cd : ℕ → CodeBit → F) (S : J → Prop) (j : J) : Bool 
   Sum.elim (fun b => cond b (indicator2 (S j)) 0) (cd (growthRate S j))
 def targetRankCode (cd : ℕ → CodeBit → F) (S : J → Prop) (j : J') : Bool ⊕ CodeBit → F :=
   Sum.elim (fun b => cond b (indicator2 (slotNumber j < dist_sq_le_of_segment S)) 1) (cd (slotNumber j))
-def TagCodeIndex (cd : ℕ → CodeBit → F) (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) : Prop :=
+def IsIntervalEncoding (cd : ℕ → CodeBit → F) (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) : Prop :=
   c = sourceRankCode cd (fun j => c j (.inl true) = 1) ∧ c' = targetRankCode cd fun j => c j (.inl true) = 1
 def RankMatching (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) (v : J → Y) (v' : J' → Y) : Prop :=
   TaggedPairing (fun i => Sum.elim c c' i (.inl true) = 1) (fun i => Sum.elim c c' i (.inl false))
@@ -43,13 +43,13 @@ def RankMatching (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBi
 variable {cd : ℕ → CodeBit → F} {S : J → Prop}
 
 lemma valid_codes_and_selection_iff (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) :
-    TagCodeIndex cd c c' ∧ (∀ j, c j (.inl true) = 1 ↔ S j) ↔ c = sourceRankCode cd S ∧ c' = targetRankCode cd S := by
+    IsIntervalEncoding cd c c' ∧ (∀ j, c j (.inl true) = 1 ↔ S j) ↔ c = sourceRankCode cd S ∧ c' = targetRankCode cd S := by
   constructor
   · rintro ⟨h, e⟩
-    rwa [TagCodeIndex, funext fun j => propext (e j)] at h
+    rwa [IsIntervalEncoding, funext fun j => propext (e j)] at h
   · rintro ⟨rfl, rfl⟩
     have e : ∀ j, sourceRankCode cd S j (.inl true) = 1 ↔ S j := fun j => indicator_eq_one_iff
-    exact ⟨by rw [TagCodeIndex, funext fun j => propext (e j)]; exact ⟨rfl, rfl⟩, e⟩
+    exact ⟨by rw [IsIntervalEncoding, funext fun j => propext (e j)]; exact ⟨rfl, rfl⟩, e⟩
 
 lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b) (v : J → Y)
     (v' : J' → Y) : RankMatching (sourceRankCode cd S) (targetRankCode cd S) v v' ↔ ∀ j j', S j → growthRate S j = slotNumber j' → v j = v' j' := by
@@ -82,7 +82,7 @@ lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : dist_sq_le_of_segment 
     rcases e : selectByRank S (slotNumber j') with _ | j
     · have h := select_by_rank_eq_none_iff.1 e
       have : ∀ v, ∀ j, S j → growthRate S j = slotNumber j' → p j = v := fun v j a b => absurd (rank_lt_card a) (b ▸ h.not_gt)
-      simpa [boolIndicator_of_true (this _), h.not_gt] using sum_indicator_eq_mul_right (K := LaurentPoly) (0 : Y) fun _ => 1
+      simpa [bool_indicator_of_true (this _), h.not_gt] using sum_indicator_eq_mul_right (K := LaurentPoly) (0 : Y) fun _ => 1
     · obtain ⟨a, b⟩ := select_by_rank_eq_some_iff.1 e
       have : ∀ v, (∀ i, S i → growthRate S i = slotNumber j' → p i = v) ↔ p j = v := fun v =>
         ⟨fun h => h j a b, fun h i a' b' => by rwa [rank_injective a' a (b'.trans b.symm)]⟩
@@ -91,7 +91,7 @@ lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : dist_sq_le_of_segment 
   rw [← prod_option_elim_of_unique_fibers (fun j' : J' => selectByRank S (slotNumber j')) _ fun j h => ?_]
   · simp only [← one, ← sum_prod_pi]
     refine sum_congr rfl fun y _ => ?_
-    rw [prod_mul_distrib, prod_boolIndicator, boolIndicator_congr forall_comm]
+    rw [prod_mul_distrib, prod_boolIndicator, bool_indicator_congr forall_comm]
   · have a : S j := by_contra fun a => h (by simp [a])
     obtain ⟨j', e⟩ := exists_slotNumber_eq ((rank_lt_card a).trans_le hS)
     exact ⟨j', select_by_rank_eq_some_iff.2 ⟨a, e.symm⟩, fun i q => eq_of_slotNumber_eq ((select_by_rank_eq_some_iff.1 q).2.symm.trans e.symm)⟩
@@ -116,7 +116,7 @@ lemma sum_selectedFactor_mul (polyMap : (P ⊕ W₀ → F) → LaurentPoly) {E :
 
 def combinedTensor (cd : ℕ → CodeBit → F) (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) (S : J → Prop) (p : J → P → F)
     (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) (y : J' → P → F) (w : J → W₀ → F) (w' : J' → W₁ → F) : LaurentPoly :=
-  indicator2 (TagCodeIndex cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔ S j) * unselectedFactor R₀ (c j (.inl true)) (p j) (w j)) *
+  indicator2 (IsIntervalEncoding cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔ S j) * unselectedFactor R₀ (c j (.inl true)) (p j) (w j)) *
     ∏ j', selectedFactor R₁ (c' j' (.inl true)) (y j') (w' j'))
 
 theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b)
@@ -130,7 +130,7 @@ theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J')
       indicator2 (c = sourceRankCode cd S) * (indicator2 (c' = targetRankCode cd S) * (indicator2 (RankMatching c c' (fun j => portValue (p j)) fun j => portValue (y j)) *
         ((∏ j, unselectedFactor R₀ (c j (.inl true)) (p j) (w j) * E₀ (w j)) *
           ∏ j, selectedFactor R₁ (c' j (.inl true)) (y j) (w' j) * E₁ (w' j)))) := fun c c' y w w' => by
-    rw [← mul_assoc (indicator2 (c = _)), indicator_mul, ← boolIndicator_congr (valid_codes_and_selection_iff c c'), ← indicator_mul]
+    rw [← mul_assoc (indicator2 (c = _)), indicator_mul, ← bool_indicator_congr (valid_codes_and_selection_iff c c'), ← indicator_mul]
     simp only [combinedTensor, prod_mul_distrib, prod_boolIndicator]
     ring
   simp only [split, ← mul_sum, ← sum_mul, sum_indicator_eq_mul_right]

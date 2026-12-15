@@ -55,8 +55,8 @@ theorem iterMean_mem_convex {x : ℕ → M.F} {y : ℕ → N.F} (h : ∀ i, (x i
 theorem mem_of_tendsto_halfMeans {x : ℕ → M.F} {y : ℕ → N.F} (h : ∀ i, (x i, y i) ∈ 𝒦) {u : M.F} {v : N.F}
     (hx : Tendsto (runningMean x) atTop (𝓝 ((1 / 2 : ℝ≥0) • u)))
     (hy : Tendsto (runningMean y) atTop (𝓝 ((1 / 2 : ℝ≥0) • v))) : (u, v) ∈ 𝒦 := by
-  have cellsFromWires := hKValid.closed.mem_of_tendsto (hx.prodMk_nhds hy) (Eventually.of_forall (hKValid.iterMean_mem_convex h))
-  simpa [← mul_smul] using hKValid.smul 2 _ cellsFromWires
+  have hLimitMem := hKValid.closed.mem_of_tendsto (hx.prodMk_nhds hy) (Eventually.of_forall (hKValid.iterMean_mem_convex h))
+  simpa [← mul_smul] using hKValid.smul 2 _ hLimitMem
 
 variable {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
 theorem act2 (g g' : finitaryGL p) : IsPairCone p {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g' x.2) ∈ 𝒦} :=
@@ -65,7 +65,7 @@ theorem act2 (g g' : finitaryGL p) : IsPairCone p {x : M.F × N.F | (a.toFiltrat
 variable [IsAlgClosed K] (hM : M.mass2 = 1) (hN : N.mass2 = 1) {X : EquivariantFiltrationPair a} {X' : EquivariantFiltrationPair b}
   (B : ProfileRealization X) (B' : ProfileRealization X')
 include hM hN
-theorem sumFamily (g : finitaryGL p) (hF : ∀ s, (X.F (g.1 (projectiveVector s)), X'.F (g.1 (projectiveVector s))) ∈ 𝒦)
+theorem filtration_pair_mem_of_generators (g : finitaryGL p) (hF : ∀ s, (X.F (g.1 (projectiveVector s)), X'.F (g.1 (projectiveVector s))) ∈ 𝒦)
     (hH : ∀ s, (X.H (dualAction g (projectiveForm2 s)), X'.H (dualAction g (projectiveForm2 s))) ∈ 𝒦) (γ s) :
     (a.toFiltration3 g ((B.weight3 γ).coordinateSetoid s), b.toFiltration3 g ((B'.weight3 γ).coordinateSetoid s)) ∈ 𝒦 := by
   have h := hKValid.act2 (a := a) (b := b) g g
@@ -85,7 +85,7 @@ theorem eventual_base_mem (g : finitaryGL p) (n : ℕ)
   have coordinateSetoid : ∀ s l, (a.toFiltration3 (swapCoords p 1 (l + n + 1)) ((B.weight3 γ).coordinateSetoid s), b.toFiltration3 (swapCoords p 1 (l + n + 1))
       ((B'.weight3 γ).coordinateSetoid s)) ∈ {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g x.2) ∈ 𝒦} := fun s l => by
     simpa only [Set.mem_ofPred_eq, ← GroupAction2.act_mul] using
-      hKValid.sumFamily hM hN B B' _ (hF (l + n + 1) (by omega)) (hH (l + n + 1) (by omega)) γ s
+      hKValid.filtration_pair_mem_of_generators hM hN B B' _ (hF (l + n + 1) (by omega)) (hH (l + n + 1) (by omega)) γ s
   constructor
   · simpa only [Set.mem_ofPred_eq, EquivariantFiltrationPair.actionEqLeft _ g _ (e_ne_zero2 0)] using
       h.mem_of_tendsto_halfMeans (coordinateSetoid _) ((B.weight3 γ).tendsto_swap_midpoint_averages n).1 ((B'.weight3 γ).tendsto_swap_midpoint_averages n).1
@@ -190,10 +190,10 @@ private theorem F_split_next {a : GroupAction2 (finitaryGL p) M} (X : Equivarian
   have hd : coordForm2 p i d = 0 := by
     by_contra h
     simpa using hi (Finsupp.mem_support_iff.2 h)
-  have hNonzero : coordForm2 p i (e p i) ≠ 0 := by simp
-  have of_equiv2 := X.opposite_box_map_eq_zero (admissible_coordForm i) hNonzero
+  have hCoordNeZero : coordForm2 p i (e p i) ≠ 0 := by simp
+  have hOppositeMapZero := X.filtration_compatible (admissible_coordForm i) hCoordNeZero
   rw [X.F_add_box_indep (linearIndependent_basis_extend h₀ hi)]
-  exact (Orthogonal2.field_point_ext_of_base_change of_equiv2 ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancelsOnSteps_F (admissible_coordForm i) hNonzero h₀ (.inl hd)))).symm
+  exact (Orthogonal2.field_point_ext_of_base_change hOppositeMapZero ((hOppositeMapZero.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancelsOnSteps_F (admissible_coordForm i) hCoordNeZero h₀ (.inl hd)))).symm
 
 namespace IsPairCone
 variable {𝒦 : Set (M.F × N.F)} (hKValid : IsPairCone p 𝒦) {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
@@ -240,8 +240,8 @@ theorem all (hF : ∀ d : CoordSpace p, ¬ d.support ⊆ Finset.range i → (X.F
     exact ⟨out _ m (by omega) (by simp [basis_apply2]), fun s => out _ l hl (by simpa [basis_apply2, hm.ne] using h)⟩
   refine ⟨fun d hd => ?_, fun φ hφ hi => ?_⟩
   · by_cases hi : d.support ⊆ Finset.range i
-    · refine hKValid.joinedRays hM hN B B' hH hd hi (fun c v hWitness hv' => ?_) γ
-      obtain ⟨l, hl⟩ := Finsupp.support_nonempty_iff.2 hWitness
+    · refine hKValid.joinedRays hM hN B B' hH hd hi (fun c v hv2 hv' => ?_) γ
+      obtain ⟨l, hl⟩ := Finsupp.support_nonempty_iff.2 hv2
       have hdl : d l = 0 := by
         by_contra h
         exact (Finset.mem_range.1 (hi (Finsupp.mem_support_iff.2 h))).not_ge (hv' l hl)

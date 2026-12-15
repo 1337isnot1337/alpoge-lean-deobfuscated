@@ -86,11 +86,11 @@ theorem IsLimitRelation.schemeTensor (hF : F.PositivelyHomogeneous) {ρ κ : Typ
       fun i => (hon i).shift3 _).congr fun j => (SchemeMatrixComparison.matrix_ex_eq_unit_scale I j F hL hF fun i => (hon i).1.1).symm
   have hR : Tendsto (fun j => (∑ e ∈ E, e) * dyadicScale j) hyperUltrafilter (𝓝 0) := by
     simpa using (Transfer2.tendsto_variance_zero.const_mul (∑ e ∈ E, e)).mono_left Nat.hyperfilter_le_atTop
-  have hInd2 := hP.mul ((hR.mul_const (7 * (Real.log (Fintype.card κ) + Real.log (Fintype.card ρ)) +
+  have hProd := hP.mul ((hR.mul_const (7 * (Real.log (Fintype.card κ) + Real.log (Fintype.card ρ)) +
     Real.pi * Real.log (Fintype.card κ))).div_const L).rexp
-  rw [zero_mul, zero_div, Real.exp_zero, mul_one] at hInd2
+  rw [zero_mul, zero_div, Real.exp_zero, mul_one] at hProd
   have hW : Tendsto (fun j => (SchemeMatrixComparison.schemeExpression s I E j L).ex F L) hyperUltrafilter (𝓝 (schemeValue r s (1 / L))) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le hP hInd2 (fun j => SchemeMatrixComparison.matrix_ex_le_scheme_ex I j F hL fun i => (hs.1 i).2.2)
+    tendsto_of_tendsto_of_tendsto_of_le_of_le hP hProd (fun j => SchemeMatrixComparison.matrix_ex_le_scheme_ex I j F hL fun i => (hs.1 i).2.2)
       fun j => SchemeMatrixComparison.scheme_ex_le_matrix_ex_mul_exp I j F hL (fun i => (hon i).1.1) hE
         (mul_nonneg (sum_nonneg fun e he => (hE e he).le) (Transfer2.variance_pos j).le) fun e he =>
         mul_le_mul_of_nonneg_right (single_le_sum (fun e he => (hE e he).le) he) (Transfer2.variance_pos j).le

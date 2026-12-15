@@ -20,7 +20,7 @@ variable {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype
 theorem val_min_weight_slice_le (φ : ∀ v, X v → ℕ) (e : ℕ) (T : (∀ v, X v) → ℚ) (h : ∀ x, T x ≠ 0 → e ≤ ∑ v, φ v (x v))
     (y : V → P) : F.val (mkLabeled (fun x => if ∑ v, φ v (x v) = e then T x else 0) y) ≤ F.val (mkLabeled T y) := by
   classical
-  refine F.pushforward2 (A := fun v a b => if b = a then Polynomial.X ^ φ v a else 0) (e := e) (fun x i hi => ?_) y
+  refine F.val_le_of_degenerates_with (A := fun v a b => if b = a then Polynomial.X ^ φ v a else 0) (e := e) (fun x i hi => ?_) y
   rw [sum_eq_single x]
   · simp only [ite_true, prod_pow_eq_pow_sum, Polynomial.coeff_mul_C, Polynomial.coeff_X_pow]
     by_cases hx : T x = 0

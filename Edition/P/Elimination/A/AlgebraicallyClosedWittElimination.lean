@@ -19,7 +19,7 @@ private theorem card_constant_depth_witt_coords (r n : ℕ) : Fintype.card (Coor
       right_inv := fun _ => rfl }
   rw [Fintype.card_congr e, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
-private theorem weight_eq_pow_mul_index_weight (p : ℕ) [Fact p.Prime] {r m : ℕ} (a : WittMultiIndex (constantDepth r (m + 1))) :
+private theorem weight_eq_index_weight_mul_pow (p : ℕ) [Fact p.Prime] {r m : ℕ} (a : WittMultiIndex (constantDepth r (m + 1))) :
     (weight (fun v : CoordIndex (constantDepth r (m + 1)) => p ^ v.1.2) a : ℝ) = indexWeight p 1 a * (p : ℝ) ^ m := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, Finset.sum_mul, smul_eq_mul,
@@ -46,7 +46,7 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
   have hRScaled : HasWeightBound w R (c * ρ) := by
     intro a ha
     have h1 := mem_weightAtMost_iff.1 hRScale a ha
-    have h2 := weight_eq_pow_mul_index_weight p a
+    have h2 := weight_eq_index_weight_mul_pow p a
     have h3 : (weight w a : ℝ) ≤ ((c * ρ : ℕ) : ℝ) := by
       rw [h2, hc]
       push_cast at h1 ⊢
@@ -57,7 +57,7 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
     intro a ha
     have h1 : (weight w a : ℝ) ≤ (((Fintype.card (CoordIndex (constantDepth r (m + 1))) + 2) * c : ℕ) : ℝ) :=
       Nat.cast_le.2 (hEvalZero a ha)
-    rw [weight_eq_pow_mul_index_weight p a, card_constant_depth_witt_coords, hc] at h1
+    rw [weight_eq_index_weight_mul_pow p a, card_constant_depth_witt_coords, hc] at h1
     unfold certificateDegreeBound
     push_cast at h1 ⊢
     have h2 : indexWeight p 1 a * (p : ℝ) ^ m ≤

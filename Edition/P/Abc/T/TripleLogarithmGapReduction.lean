@@ -11,13 +11,13 @@ private lemma tower_le_log_of_triple_log (n c : ℕ) (hc : 4 ≤ c)
     (hx : (n : ℝ) + 1 ≤ Real.logb 2 (Real.logb 2 (Real.logb 2 c))) :
     (StatementData.expTower 2 n : ℝ) ≤ Real.log c := by
   have hc0 : (0 : ℝ) < c := by exact_mod_cast (show 0 < c by omega)
-  have hLBound2 : (2 : ℝ) ≤ Real.logb 2 c := by
+  have hTwoLeLogBaseTwo : (2 : ℝ) ≤ Real.logb 2 c := by
     rw [Real.le_logb_iff_rpow_le one_lt_two hc0]
     norm_num
     exact_mod_cast hc
-  have hLogLogPos : 0 < Real.logb 2 (Real.logb 2 c) := Real.logb_pos one_lt_two (by linarith)
+  have hIteratedLogPos : 0 < Real.logb 2 (Real.logb 2 c) := Real.logb_pos one_lt_two (by linarith)
   have h2 : (2 : ℝ) ^ (((n + 1 : ℕ) : ℝ)) ≤ Real.logb 2 (Real.logb 2 c) := by
-    rw [← Real.le_logb_iff_rpow_le one_lt_two hLogLogPos]
+    rw [← Real.le_logb_iff_rpow_le one_lt_two hIteratedLogPos]
     push_cast
     exact hx
   rw [Real.rpow_natCast] at h2
@@ -32,55 +32,55 @@ private lemma tower_le_log_of_triple_log (n c : ℕ) (hc : 4 ≤ c)
   have hM2 : (2 : ℝ) ≤ (2 : ℝ) ^ 2 ^ n := by
     calc (2 : ℝ) = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ 2 ^ n := pow_le_pow_right₀ (by norm_num) (Nat.one_le_two_pow)
-  have hlog : Real.log c = Real.log 2 * Real.logb 2 c := by
+  have hLogChangeBase : Real.log c = Real.log 2 * Real.logb 2 c := by
     rw [← Real.log_div_log]
     field_simp
-  have hLogTwo3 : (1 / 2 : ℝ) < Real.log 2 := by
+  have hHalfLtLogTwo : (1 / 2 : ℝ) < Real.log 2 := by
     have := Real.log_two_gt_d9
     linarith
-  rw [hM, hlog]
+  rw [hM, hLogChangeBase]
   push_cast
   rw [hsq] at h3
-  nlinarith [mul_le_mul_of_nonneg_left h3 (le_of_lt (lt_trans (by norm_num) hLogTwo3))]
+  nlinarith [mul_le_mul_of_nonneg_left h3 (le_of_lt (lt_trans (by norm_num) hHalfLtLogTwo))]
 
 theorem logGap_of_bounded_cutoffs : LogGapReduction := by
-  intro A C hA hMemRadical a b c ha hb hab habc hc hx
+  intro A C hA hC a b c ha hb hab habc hc hx
   have hc1 : (1 : ℝ) < c := by exact_mod_cast (show 1 < c by omega)
-  have hLogCard : 0 < Real.log c := Real.log_pos hc1
-  have hRadNonneg : 0 ≤ Real.log (StatementData.abcRadical (a * b * c)) := Real.log_natCast_nonneg _
+  have hLogCPos : 0 < Real.log c := Real.log_pos hc1
+  have hLogRadicalNonneg : 0 ≤ Real.log (StatementData.abcRadical (a * b * c)) := Real.log_natCast_nonneg _
   have hA' : (0 : ℝ) < A := by exact_mod_cast hA
   set x := Real.logb 2 (Real.logb 2 (Real.logb 2 (c : ℝ))) with hxDef
   have hd : 0 < x - ((A + C + 1 : ℕ) : ℝ) := by linarith
   rw [le_div_iff₀ hd]
   set j := ⌊(x - C - 1) / A⌋₊ with hjInvDef
-  have hAux : x - ((A + C + 1 : ℕ) : ℝ) < A * j := by
+  have hSubLtMulJ : x - ((A + C + 1 : ℕ) : ℝ) < A * j := by
     have := (div_lt_iff₀ hA').1 (Nat.lt_floor_add_one ((x - C - 1) / A))
     push_cast
     linarith
   rcases lt_or_ge j 2 with hj | hj
   · have hj1 : (j : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.mp hj
     have hxA : x - ((A + C + 1 : ℕ) : ℝ) ≤ A := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left hxA hLogCard.le,
+    nlinarith [mul_le_mul_of_nonneg_left hxA hLogCPos.le,
       mul_le_mul_of_nonneg_right (show Real.log c - Real.log
           (StatementData.abcRadical (a * b * c)) ≤ Real.log c by linarith)
         hd.le]
-  · obtain ⟨B, hB, hR⟩ := hMemRadical j hj
+  · obtain ⟨B, hB, hR⟩ := hC j hj
     have hfl : (j : ℝ) ≤ (x - C - 1) / A := Nat.floor_le
         (div_nonneg (by push_cast at hx; linarith) hA'.le)
     have hn : ((A * j + C : ℕ) : ℝ) + 1 ≤ x := by
       have := (le_div_iff₀ hA').1 hfl
       push_cast
       linarith
-    have hLogY : (B : ℝ) ≤ Real.log c :=
+    have hBLeLogC : (B : ℝ) ≤ Real.log c :=
       le_trans (by exact_mod_cast hB) (tower_le_log_of_triple_log (A * j + C) c hc hn)
-    have hR' := hR a b c ha hb hab habc hLogY
-    have hjNonneg : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
+    have hR' := hR a b c ha hb hab habc hBLeLogC
+    have hJPos : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
     have e : (1 - 1 / (j : ℝ)) * Real.log c * j = Real.log c * j - Real.log c := by
       field_simp
-    have hDiffAux2 : (Real.log c - Real.log (StatementData.abcRadical (a * b * c))) * j < Real.log c := by
-      nlinarith [mul_lt_mul_of_pos_right hR' hjNonneg]
+    have hLogGapMulJLtLogC : (Real.log c - Real.log (StatementData.abcRadical (a * b * c))) * j < Real.log c := by
+      nlinarith [mul_lt_mul_of_pos_right hR' hJPos]
     rcases le_or_gt (Real.log c - Real.log (StatementData.abcRadical (a * b * c))) 0 with hD | hD
     · nlinarith [mul_nonpos_of_nonpos_of_nonneg hD hd.le]
-    · nlinarith [mul_le_mul_of_nonneg_left hAux.le hD.le, mul_le_mul_of_nonneg_left hDiffAux2.le hA'.le]
+    · nlinarith [mul_le_mul_of_nonneg_left hSubLtMulJ.le hD.le, mul_le_mul_of_nonneg_left hLogGapMulJLtLogC.le hA'.le]
 
 end ArithBounds.Abc.TwoStageMethod

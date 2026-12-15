@@ -43,12 +43,12 @@ theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
       exact pow_le_pow_right₀ one_le_two hp.1
   have hYAll : ∀ y, IsDyadicMultiple h (trueTail y) := fun y => isDyadicMultiple_sum fun st _ => by
     by_cases hst : #{u | st u = some false} ≤ σ ∧ σ < #{u | st u = some true}
-    · rw [boolIndicator_of_true hst, one_mul]
+    · rw [bool_indicator_of_true hst, one_mul]
       refine isDyadicMultiple_of_le (isDyadicMultiple_prod_of_many_true (g y) (fun u => (hg y u).1 ▸ isDyadicMultiple_boolIndicator _) (fun u => (hg y u).2.2.1)
         (fun u => (hg y u).2.2.2) st hst.2) ?_
       have : (h : ℤ) + p.b * card U ≤ p.ζ * σ := by exact_mod_cast hp.2
       linarith
-    · rw [boolIndicator_of_false hst, zero_mul]
+    · rw [bool_indicator_of_false hst, zero_mul]
       exact isDyadicMultiple_zero
   obtain ⟨z, hz⟩ : IsDyadicMultiple 0 (∑ y, ℓ y * trueTail y) :=
     isDyadicMultiple_sum fun y _ => isDyadicMultiple_of_le (isDyadicMultiple_mul (hUpperEstimate y) (hYAll y)) (by omega)
@@ -82,25 +82,25 @@ theorem filtered_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
     (g : Y → U → TriState → LaurentPoly) (hi : 1 ≤ i) (h0 : H (i - 1) ≤ h) (h1 : h ≤ H i) (hL : ∀ y, VarsInRange 0 i (L y))
     (hn : ∑ y, norm2 D (L y) ≤ 2 ^ c) (hg : ∀ y u, IsSplitGadget D i p (I y u) (g y u)) (hU : card U ≤ u)
     (hc : c + u * (p.m + 2) + s ≤ h) (hp : p.AdmissibleScale h u σ) :
-    IsNearInteger (2 / 2 ^ s) (admissibleMultiplicityFamilies H i (∑ y, L y * ∏ u, indicator2 (I y u)))
-      (admissibleMultiplicityFamilies H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
+    IsNearInteger (2 / 2 ^ s) (frameEval H i (∑ y, L y * ∏ u, indicator2 (I y u)))
+      (frameEval H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
   have hSumEq : ∀ b : Y → LaurentPoly, (∀ y, VarsInRange i (i + 1) (b y)) →
-      admissibleMultiplicityFamilies H i (∑ y, L y * b y) = ∑ y, admissibleMultiplicityFamilies H i (L y) * ev (b y) := fun b hb =>
+      frameEval H i (∑ y, L y * b y) = ∑ y, frameEval H i (L y) * ev (b y) := fun b hb =>
     (weightedEval_sum _ _).trans (sum_congr rfl fun y _ => weightedEval_mul_of_supported (prefixOk_add_single_iff le_rfl) (hb y))
   have hep : ∀ y, VarsInRange i (i + 1) (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)) := fun y =>
     VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun v _ => (hg y v).f670928 _)
   have hEvalSum : ∀ y, ev (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)) =
       ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, ev (g y u (st u)) := fun y =>
     (weightedEval_sum _ _).trans (sum_congr rfl fun st _ => by rw [← ev, ev_mul, ev_boolIndicator, ev_prod])
-  have hℓ : ∑ y, |admissibleMultiplicityFamilies H i (L y)| ≤ 2 ^ c := by
-    have : ∑ y, (|admissibleMultiplicityFamilies H i (L y)| : ℝ) ≤ 2 ^ c := (sum_le_sum fun y _ => abs_truncEval_le_norm hi (hL y)).trans hn
+  have hℓ : ∑ y, |frameEval H i (L y)| ≤ 2 ^ c := by
+    have : ∑ y, (|frameEval H i (L y)| : ℝ) ≤ 2 ^ c := (sum_le_sum fun y _ => abs_truncEval_le_norm hi (hL y)).trans hn
     exact_mod_cast this
-  have hA := weighted_truncation_mod_one (s := s) p (fun y => admissibleMultiplicityFamilies H i (L y)) I (fun y v t => ev (g y v t)) hℓ
+  have hA := weighted_truncation_mod_one (s := s) p (fun y => frameEval H i (L y)) I (fun y v t => ev (g y v t)) hℓ
     (fun y => isDyadicMultiple_of_le (truncEval_dyadic hi (hL y)) (neg_le_neg (Int.ofNat_le.2 h0)))
     (fun y v => ⟨(hg y v).sum, (hg y v).small, (hg y v).pole, (hg y v).div⟩) (by omega)
     ⟨by have := hp.1; omega, (Nat.add_le_add_left (Nat.mul_le_mul_left _ hU) _).trans hp.2⟩
-  have hT : IsNearInteger (1 / 2 ^ s) (admissibleMultiplicityFamilies H i (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)))
-      (admissibleMultiplicityFamilies H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
+  have hT : IsNearInteger (1 / 2 ^ s) (frameEval H i (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)))
+      (frameEval H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
     refine trunc (D := D) (c := c + u * (p.m + 2))
       (VarsInRange.sum2 fun y _ => ((hL y).mono le_rfl i.le_succ).mul ((hep y).mono i.zero_le le_rfl)) ?_ (hc.trans h1)
     calc _ ≤ ∑ y, norm2 D (L y) * 2 ^ (u * (p.m + 2)) :=
@@ -113,7 +113,7 @@ theorem filtered_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
   simp only [ev_prod, ev_boolIndicator]
   exact (hA.trans hT).mono (le_of_eq (by ring))
 
-lemma IsSplitGadget.nodeEntropy (p : GadgetParams) : IsSplitGadget D i p True fun s => indicator2 (s = none) where
+lemma IsSplitGadget.trivial_extension (p : GadgetParams) : IsSplitGadget D i p True fun s => indicator2 (s = none) where
   f670928 _ := (IsSign.indicator2 _).f670928
   sum := by simp [ev_boolIndicator]
   small := by rw [ev_boolIndicator]; simp
@@ -131,7 +131,7 @@ lemma IsSplitGadget.mono {p p' : GadgetParams} {I : Prop} {g : TriState → Laur
   norm s := (h.norm s).trans (pow_le_pow_right₀ one_le_two h4)
 
 theorem rank_filtered_matrix_le {X Y : Type} [Fintype X] [Fintype Y] {n : ℝ} {d : ℕ} (P : ExponentVector → Prop) (T : X → Y → LaurentPoly)
-    (hT : HasRankAtMost n T) (he : ∀ x y, VarsInRange 0 i (T x y)) (hd : ∀ x y, ∀ e ∈ (T x y).coeff.support, residueCount e ≤ d) :
+    (hT : HasRankAtMost n T) (he : ∀ x y, VarsInRange 0 i (T x y)) (hd : ∀ x y, ∀ e ∈ (T x y).coeff.support, exponentWeight e ≤ d) :
     ((Matrix.of fun x y => evalOn P (T x y)).rank : ℝ) ≤ (2 * d + 1) ^ i * n := by
   obtain ⟨M, iM, A, B, hM, hT⟩ := hT
   have h := rank_le_of_factorization (i := i) (d := d) P T A B hT fun x y e h => ⟨fun j hj => (he x y e h j hj).2, hd x y e h⟩
@@ -230,7 +230,7 @@ lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → B
   rintro (j | j)
   · cases hj : sd j <;> simp [hj]
   · cases hj : p j <;> simp [hj, e]
-lemma canonicalLift (i j : Λ) : CutOutInWeight2 sd (if sd i = sd j then 0 else 1) fun x => indicator2 (x i = x j) := by
+lemma coord_eq_indicator (i j : Λ) : CutOutInWeight2 sd (if sd i = sd j then 0 else 1) fun x => indicator2 (x i = x j) := by
   split_ifs with hij
   · exact compare_of_coordinate_dependence (sd i) fun x y e => by rw [e i rfl, e j hij.symm]
   · have h : HasRankAtMost (2 ^ (1 : ℝ)) fun a c : F => (indicator2 (a = c) : LaurentPoly) := (HasRankAtMost.triv _).mono (by simp)

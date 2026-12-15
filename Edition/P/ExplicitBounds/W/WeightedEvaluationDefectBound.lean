@@ -45,7 +45,7 @@ private theorem weighted_step_defect_le (E : IntegralSupportData A k) (h₀ : E.
     simp only [mul_comm _ (Real.log _)]
     exact (summable_log_mul_localDefect (d.summable _ _ (word (e + 1)))).sum_le_tsum s fun ℓ _ =>
       mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
-  have hq : discriminantSecondFactor (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [discriminantSecondFactor]
+  have hq : intPairToRat (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [intPairToRat]
   have im : commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1)) =
       (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e) := by
     simpa [hq] using IntegralEvaluation.eval_image_eq_step (p := (0, 1)) E (by rw [hq]; exact h₀) e
@@ -60,7 +60,7 @@ theorem weighted_evaluation_defects_le (E : IntegralSupportData A k) (h₀ : E.I
     (s : Finset Nat.Primes) :
     ∑ ℓ ∈ s, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ ≤ supportDefectBound d E := by
   have word := generated_sections_of_finite_basic E.toData2 E.fin
-  have hq : discriminantSecondFactor (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [discriminantSecondFactor]
+  have hq : intPairToRat (0, 1) = ((0 : ℚ), (1 : ℚ)) := by simp [intPairToRat]
   have hFiberBound : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 := by
     simpa [hq] using IntegralEvaluation.supportFiltration_eval_boundedBy (p := (0, 1)) E (by rw [hq]; exact h₀)
   have hD := d.adjustedD_eq_neg_sum (LocalPointData.triv A) (finite_basic_data_fiber E.toData2 E.fin (0, 1)) hFiberBound

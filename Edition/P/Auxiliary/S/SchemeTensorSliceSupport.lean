@@ -108,9 +108,9 @@ theorem AdmissibleIndexWords.mapVector (h : AdmissibleIndexWords s τ r i) : lef
   exact count_eq_of_iff fun _ => Sum.inl_injective.eq_iff.symm
 
 omit [Fintype ρ] [Fintype κ] in
-theorem AdmissibleIndexWords.row (h : AdmissibleIndexWords s τ r i) : left_independent_input_proof (fun a => a) r = rowSupportCount τ := by
+theorem AdmissibleIndexWords.row (h : AdmissibleIndexWords s τ r i) : left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ := by
   funext c
-  rw [rowSupportCount, ← h.type]
+  rw [trueRowMultiplicity, ← h.type]
   exact count_eq_of_iff fun _ => Sum.inr_injective.eq_iff.symm
 
 end AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates

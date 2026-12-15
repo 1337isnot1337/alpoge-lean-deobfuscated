@@ -31,30 +31,30 @@ def HasSignedProductExpansion (P : ProductExpansionParams) (k σ₁ nR : ℕ) (w
       ∀ κ, hundred_le_lam = true ∨ Good σ₁ component2 κ → ∀ x,
         V κ x = ∑ w, polyMap (Sum.elim (Sum.elim κ x) w) * ∏ j, E fun i => w (j, i)
 
-theorem signed_expansion_of_tagged_network {P : ProductExpansionParams} {k σ₁ nR hu4 G q₀ u l Λ : ℕ} {classIndex : Bool → ℕ} {X BoxInputIndex BoxOutputIndex BoxRow : Type} [Fintype X] [Fintype BoxInputIndex]
+theorem signed_expansion_of_tagged_network {P : ProductExpansionParams} {k σ₁ nR hu4 G q₀ u l Λ : ℕ} {sideBound : Bool → ℕ} {X BoxInputIndex BoxOutputIndex BoxRow : Type} [Fintype X] [Fintype BoxInputIndex]
     [Fintype BoxOutputIndex] [Fintype BoxRow] (e : X ≃ BoxInputIndex × BinaryVector l) {E : (BoxOutputIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly} {f : (X → F) → LaurentPoly}
-    (h : IsSplitAlong P k σ₁ nR hu4 G q₀ u classIndex E fun w => f fun i => w (e i).1 (e i).2)
-    (h1 : ∀ b, 2 * (classIndex b * (u + card (BoxOutputIndex ⊕ BoxRow × BinaryVector l)) + card X + 1) ≤ 2 ^ Λ) (h2 : nR < 2 ^ Λ) (h3 : q₀ ≤ 2 ^ Λ) :
-    HasSignedProductExpansion P k σ₁ nR classIndex (fun b => 2 * classIndex b * u * (q₀ + 3 * Λ) ^ 1020 + nR +
-      10 ^ 6 * (classIndex b * card (BoxOutputIndex ⊕ BoxRow × BinaryVector l) + card X + 1) * (Λ + l + 1) ^ 3) E f := by
-  obtain ⟨R, BoxTagIndex, _, _, component2, V, hCoeffMem2, hR, hDegreeEstimate, H⟩ := h
+    (h : HasTaggedProductExpansion P k σ₁ nR hu4 G q₀ u sideBound E fun w => f fun i => w (e i).1 (e i).2)
+    (h1 : ∀ b, 2 * (sideBound b * (u + card (BoxOutputIndex ⊕ BoxRow × BinaryVector l)) + card X + 1) ≤ 2 ^ Λ) (h2 : nR < 2 ^ Λ) (h3 : q₀ ≤ 2 ^ Λ) :
+    HasSignedProductExpansion P k σ₁ nR sideBound (fun b => 2 * sideBound b * u * (q₀ + 3 * Λ) ^ 1020 + nR +
+      10 ^ 6 * (sideBound b * card (BoxOutputIndex ⊕ BoxRow × BinaryVector l) + card X + 1) * (Λ + l + 1) ^ 3) E f := by
+  obtain ⟨R, boxTagIndex, _, _, component2, V, hCoeffMem, hR, hDegreeEstimate, H⟩ := h
   have hX : card X = card (BoxInputIndex × BinaryVector l) := Fintype.card_congr e
   let ε : (X → F) ≃ (BoxInputIndex → LatticeExpression l) := (e.arrowCongr (.refl F)).trans (Equiv.curry ..)
   refine ⟨R, ‹_›, component2, fun κ x => V κ (ε x), ?_, hR, fun hundred_le_lam => ?_⟩
-  · simpa [ε] using hCoeffMem2.equiv_reindex ε
+  · simpa [ε] using hCoeffMem.reindex5 ε
   have h1 := h1 hundred_le_lam
-  rw [mul_add (classIndex hundred_le_lam)] at h1
-  have hLocalBound : card BoxInputIndex ≤ card X := by
+  rw [mul_add (sideBound hundred_le_lam)] at h1
+  have hInputCardLe : card BoxInputIndex ≤ card X := by
     rw [hX, Fintype.card_prod]
     exact Nat.le_mul_of_pos_right _ Fintype.card_pos
-  obtain ⟨c1_2, h0⟩ := exists_option_embedding_none_zero (A := BoxInputIndex) (K := Fin Λ) (by rw [Fintype.card_fin]; omega)
-  obtain ⟨netParams, hAtZero⟩ := exists_option_embedding_none_zero (A := BoxTagIndex) (K := Fin Λ) (by rw [Fintype.card_fin]; omega)
-  obtain ⟨gateValues, tg, hF, -, hWithin2⟩ := H hundred_le_lam (Fin (classIndex hundred_le_lam)) (Fin Λ) (Fin Λ) c1_2 netParams (classIndex hundred_le_lam * u) (q₀ + 3 * Λ) Λ h0 hAtZero
+  obtain ⟨inputEmbedding, h0⟩ := exists_option_embedding_none_zero (A := BoxInputIndex) (K := Fin Λ) (by rw [Fintype.card_fin]; omega)
+  obtain ⟨tagEmbedding, hTagNoneZero⟩ := exists_option_embedding_none_zero (A := boxTagIndex) (K := Fin Λ) (by rw [Fintype.card_fin]; omega)
+  obtain ⟨family, tg, hF, -, hFamilyBound⟩ := H hundred_le_lam (Fin (sideBound hundred_le_lam)) (Fin Λ) (Fin Λ) inputEmbedding tagEmbedding (sideBound hundred_le_lam * u) (q₀ + 3 * Λ) Λ h0 hTagNoneZero
     (by simp) (by simp) (by simp only [Fintype.card_fin]; omega) (by omega) h3
-  have hΛ := TagConsistency.consistency_index_card_le (BoxInputIndex := BoxInputIndex) (GateIndex := Fin (classIndex hundred_le_lam)) (BoxOutputIndex := BoxOutputIndex) (BoxRow := BoxRow) (l := l)
-  have hConv := TagConsistency.combinedTensor e h0 hAtZero hF (hΛ.trans (by rw [Fintype.card_fin]; omega))
-  rw [Fintype.card_fin, ← hX] at hConv
-  refine ⟨_, @of_size_le .empty2 _ _ _ _ hConv ?_, fun _ => IsSign.indicator2 _, fun κ hκ x => TagConsistency.eq_sum_valid_assignments (hWithin2 κ hκ) (ε x)⟩
+  have hΛ := TagConsistency.consistency_index_card_le (BoxInputIndex := BoxInputIndex) (GateIndex := Fin (sideBound hundred_le_lam)) (BoxOutputIndex := BoxOutputIndex) (BoxRow := BoxRow) (l := l)
+  have hEmbeddingEstimate := TagConsistency.combinedTensor e h0 hTagNoneZero hF (hΛ.trans (by rw [Fintype.card_fin]; omega))
+  rw [Fintype.card_fin, ← hX] at hEmbeddingEstimate
+  refine ⟨_, @of_size_le .empty2 _ _ _ _ hEmbeddingEstimate ?_, fun _ => IsSign.indicator2 _, fun κ hκ x => TagConsistency.eq_sum_valid_assignments (hFamilyBound κ hκ) (ε x)⟩
   simp only [mul_assoc]
   omega
 

@@ -18,9 +18,9 @@ namespace AuxiliaryTheory.PrimeCoordinates.ProfileRealizations
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair ResidualDecomposition
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {Y G W Y₁ Y₂ : EquivariantFiltrationPair a} {Φ : StepFiber Y 0}
+variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {Y G W Y₁ Y₂ : EquivariantFiltrationPair a} {Φ : EquivariantFamilyData Y 0}
 
-theorem stepFiber_transport_of_eq {ε : ℝ} (h : Y₁ = Y₂) (Φ : StepFiber Y₁ ε) : ∃ Ψ : StepFiber Y₂ ε, Ψ.sig = Φ.sig ∧ Ψ.shiftedVertexProduct = Φ.shiftedVertexProduct := by
+theorem stepFiber_transport_of_eq {ε : ℝ} (h : Y₁ = Y₂) (Φ : EquivariantFamilyData Y₁ ε) : ∃ Ψ : EquivariantFamilyData Y₂ ε, Ψ.sig = Φ.sig ∧ Ψ.shiftedVertexProduct = Φ.shiftedVertexProduct := by
   subst h
   exact ⟨Φ, rfl, rfl⟩
 theorem cancels_on_steps_H0_of_opposite {n n' : M.F} (h : Filtration2.IsOpposite n n') (hn : Y.cancelsAt 0 n) (hn' : Y.cancelsAt 0 n')
@@ -33,7 +33,7 @@ theorem cancels_at_two_H0_of_compatible (hc : Compatible3 G Y) (h₁ : Φ.SlotIn
   cancels_on_steps_H0_of_opposite (isOpposite_f_h G 2) (cancelsAt_f_of_compatible2 hc 0 2) (cancelsAt_h_of_compatible2 hc 0 2)
     (fun s => hc.symm.cancelsOnSteps_F (admissible_coordForm 2) (by simp) (projectiveVector_ne_zero s) (.inl (by
       induction s using OnePoint.rec <;> simp [projectiveVector]))) h₁ h₂
-theorem cancels_and_gram_split_of_levels (hc : Compatible3 G Y) (h₁ : Φ.SlotIndex 0 G.V) (h₂ : Φ.SlotIndex 0 G.V') : Filtration2.CancelsOnSteps G.V G.V' Φ.H₀ :=
+theorem cancels_on_steps_H_zero (hc : Compatible3 G Y) (h₁ : Φ.SlotIndex 0 G.V) (h₂ : Φ.SlotIndex 0 G.V') : Filtration2.CancelsOnSteps G.V G.V' Φ.H₀ :=
   cancels_on_steps_H0_of_opposite G.opposite_V ((isOpposite_f_h Y 0).compatible_box (cancelsAt_f_of_compatible2 hc 0 0) (cancelsAt_f_of_compatible2 hc 0 1))
     ((isOpposite_f_h Y 0).compatible_box (cancelsAt_h_of_compatible2 hc 0 0) (cancelsAt_h_of_compatible2 hc 0 1)) (fun s => (hc.symm.cancels_plane_projective_values s).2.1) h₁ h₂
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
@@ -48,14 +48,14 @@ omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem defect_nonpos_of_cancels_at {i : ℕ} {z : M.F} (h : G.cancelsAt i z) : sectionMassDefect (G.f i) (G.h i) z ≤ 0 :=
   (neg_eq_zero.2 ((isOpposite_f_h G i).admissible_of_choice h)).le
 
-theorem sum_certificate_energy_bound [IsAlgClosed K] (hM : M.mass2 = 1) (h₁ : SumCertificate Y W Y₁) (h₂ : SumCertificate W Y₂ Y)
+theorem sum_certificate_energy_bound [IsAlgClosed K] (hM : M.mass2 = 1) (h₁ : IsCompatibleDecomposition Y W Y₁) (h₂ : IsCompatibleDecomposition W Y₂ Y)
     (v₁ : Φ.CoordIndex 0 Y₁) (v₂ : Φ.CoordIndex 0 Y₂) : Y₁.S ^ 2 + Y₂.S ^ 2 - 2 * Y.S ^ 2 ≤
       -(2 * (p + 1)) * sectionMassDefect (W.f 0) (W.h 0) Φ.H₀ + 4 * ((p + 1) * norm2 (W.f 0)) ^ 2 := by
   have o := isOpposite_f_h Y 0
-  have hEq7 := h₁.1.symm
-  have e₂ : Y₂.f 0 ⊞₂ Y.h 0 = W.h 0 := by rw [h₂.cancel_left2.1, box_comm (Y.f 0), o.box_opposite_cancel (cancelsAt_h_of_compatible2 hEq7 0 0)]
-  have w₁ := v₁ (cancelsAt_f_of_compatible2 (h₁.realizations_compatible Y.compatible_refl hEq7) 0 0)
-  have w₂ := v₂ (cancelsAt_f_of_compatible2 (h₂.compatible_right_of_sum hEq7 Y.compatible_refl) 0 0)
+  have hFirstEq := h₁.1.symm
+  have e₂ : Y₂.f 0 ⊞₂ Y.h 0 = W.h 0 := by rw [h₂.cancel_left2.1, box_comm (Y.f 0), o.box_opposite_cancel (cancelsAt_h_of_compatible2 hFirstEq 0 0)]
+  have w₁ := v₁ (cancelsAt_f_of_compatible2 (h₁.realizations_compatible Y.compatible_refl hFirstEq) 0 0)
+  have w₂ := v₂ (cancelsAt_f_of_compatible2 (h₂.compatible_right_of_sum hFirstEq Y.compatible_refl) 0 0)
   have n₁ : norm2 (Y₁.f 0) ^ 2 = _ := h₁.2.1 ▸ normOf_box_sq (Y.f 0) (W.f 0)
   have n₂ : norm2 (Y₂.f 0) ^ 2 = _ := h₂.cancel_left2.1 ▸ normOf_box_sq (Y.f 0) (W.h 0)
   rw [(isOpposite_f_h W 0).inner_opposite_eq_neg (cancelsAt_f_of_compatible2 h₁.1 0 0), (isOpposite_f_h W 0).norm_eq2] at n₂

@@ -55,9 +55,9 @@ variable {I : Finset BinaryIndex} {E : Finset ℝ} {f : Functional BinaryIndex} 
 include h hs
 
 theorem val_sum_le_log_card {c : ρ → κ} (hc : ∀ j j', s.v j' (c j) = if j' = j then 1 else 0) : ∑ j, s.β (c j) ≤ f s := by
-  have segmentPoint : UsesStepsOf (Scheme2.diagonal2 (fun j => s.x (c j)) fun j => s.β (c j)) s (Equiv.refl ρ) c :=
+  have hEquivProp : PreservesSchemeData (Scheme2.diagonal2 (fun j => s.x (c j)) fun j => s.β (c j)) s (Equiv.refl ρ) c :=
     ⟨fun j i => (Matrix.one_apply (α := ℤ)).trans (hc i j).symm, fun _ => rfl, fun _ => rfl⟩
-  exact (h.2.2 _ _ fun j => hs.1 (c j)).ge.trans (segmentPoint.le h.1.mono (diag_preserves_predicate (fun _ => hs.1 _) _) hs)
+  exact (h.2.2 _ _ fun j => hs.1 (c j)).ge.trans (hEquivProp.le h.1.mono (is_standard_diagonal (fun _ => hs.1 _) _) hs)
 
 theorem field_point_ext_of_base_change {t : Scheme2 BinaryIndex ρ' κ'} (ht : t.IsStandard (Local2 I E)) {c : ℝ} (e : f (t.sum2 s) = f (s.sum2 s) + c) :
     f t = f s + c := by
@@ -100,14 +100,14 @@ theorem ultralimit_boxEstimates : BoxEstimates PartitionPath.ImportedChain (ultr
     exact (ha.2.1 s s' hWitness hv').symm
   diag x β hx := by
     refine ultrafilterLimit_eq_of_tendsto (tendsto_const_nhds.congr' ?_)
-    filter_upwards [h, ex.valid (diag_preserves_predicate hx β)] with a ha hWitness
+    filter_upwards [h, ex.valid (is_standard_diagonal hx β)] with a ha hWitness
     exact (ha.2.2 x β hWitness.1).symm
   mono s s' p p' q hs hs' e e' hWitness hq := by
     refine ultralimit_mono_of_eventually h (ex.valid hs') (ex.valid hs) ?_
     filter_upwards [h, ex.valid hs, ex.valid hs'] with a ha h₁ h₂
     exact ha.1.mono s s' p p' q h₁ h₂ e e' hWitness hq
   degree_blockSum_ge s u s' hs hs' hu := by
-    refine ultralimit_mono_of_eventually h (ex.valid (sum_preserves_predicate hs hs')) (ex.valid hu) ?_
+    refine ultralimit_mono_of_eventually h (ex.valid (is_standard_sum4 hs hs')) (ex.valid hu) ?_
     filter_upwards [h, ex.valid hs, ex.valid hs', ex.valid hu] with a ha h₁ h₂ h₃
     exact ha.1.degree_blockSum_ge s u s' h₁ h₂ h₃
   move s g hs hg := by
@@ -152,12 +152,12 @@ theorem ultralimit_primeDefects {P : ι → Finset ℕ} (primeDivisors : ∀ ℓ
         tendsto_finsetSum _ fun ℓ hℓ => ((tendsto_ultralimitFunctional (h (hP ℓ hℓ)) (ex.valid hs)).const_sub _).const_mul _
       have sub : ∀ᶠ a in (U : Filter ι), ∀ ℓ ∈ P₀, ℓ ∈ P a :=
         (eventually_all_finset P₀).2 fun ℓ hℓ => primeDivisors ℓ (hP ℓ hℓ)
-      obtain ⟨a, controlled_approx_of_same_point, hWitness, hsub⟩ :=
+      obtain ⟨a, hLt, hWitness, hsub⟩ :=
         ((lim.eventually (lt_mem_nhds (sub_lt_self _ (half_pos hε)))).and ((ex.valid hs).and sub)).exists
-      obtain ⟨sh, w, share, exists_routing, endpointCutWeight⟩ := star a s hWitness (ε / 2) (half_pos hε)
+      obtain ⟨sh, w, share, hStarBound, hStarProp⟩ := star a s hWitness (ε / 2) (half_pos hε)
       have more : ∑ ℓ ∈ P₀, Real.log ℓ * (J s - Δ a ℓ s) ≤ ∑ ℓ ∈ P a, Real.log ℓ * (J s - Δ a ℓ s) :=
         sum_le_sum_of_subset_of_nonneg hsub fun ℓ hℓ _ =>
           mul_nonneg (Real.log_natCast_nonneg ℓ) (sub_nonneg.2 ((scaledGermValuation a ℓ hℓ).1.le s hWitness))
-      exact ⟨sh, w, share, exists_routing, by linarith⟩ }
+      exact ⟨sh, w, share, hStarBound, by linarith⟩ }
 
 end AuxiliaryTheory.PlanarValuation.FunctionalUltralimits

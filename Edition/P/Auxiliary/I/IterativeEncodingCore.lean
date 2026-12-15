@@ -61,59 +61,59 @@ private lemma productExpansion_extend_of_flat {p : ProductExpansionParams} {k : 
   induction k' with
   | zero => exact H
   | succ n ih =>
-    exact (ih ⟨hF.1, hF.2.1, fun j h1 h2 => hF.2.2 j h1 (by omega)⟩).nodeEntropy hF fun κ x => (he κ x).mono le_rfl (by omega)
+    exact (ih ⟨hF.1, hF.2.1, fun j h1 h2 => hF.2.2 j h1 (by omega)⟩).trivial_extension hF fun κ x => (he κ x).mono le_rfl (by omega)
 
-private lemma encoding_of_state {l D₀ normExponent z k k' km σ₁ sigmaTwo nR N K hSymm s B B' a I n : ℕ} [Fact (2 ≤ z)] {𝓜 : BaseFamily l} {relationArity : Val}
+private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaTwo nR N K hSymm s B B' a I n : ℕ} [Fact (2 ≤ z)] {𝓜 : BaseFamily l} {relationArity : Val}
     {h : ContainsRelationProducts 𝓜 relationArity} {BoxInputIndex D : Type} [Fintype BoxInputIndex] [Fintype D] {Γ : ValueContext (Fin z) z} {P : ProductExpansionParams} {p : GadgetParams}
     {f : (BoxInputIndex → LatticeExpression l) → LaurentPoly}
-    (H : HasPermutationExpansion ⟨boundedGeneratorFamily h D₀ normExponent, BoxInputIndex, z, Γ, P, p, k, km, σ₁, sigmaTwo, f⟩ 0 D nR N K hSymm s (B / 2 ^ I) ((B' / 2 ^ I) ^ 2))
+    (H : HasPermutationExpansion ⟨boundedGeneratorFamily h D₀ toExponent2, BoxInputIndex, z, Γ, P, p, k, km, σ₁, sigmaTwo, f⟩ 0 D nR N K hSymm s (B / 2 ^ I) ((B' / 2 ^ I) ^ 2))
     (hF : P.Frame2.Flat P.i₀ (P.i₀ + (k + k')) P.h) (h1 : nR ≤ 2 ^ (a * I) * n) (h2 : card D * (B * z) ≤ 2 ^ (a * I) * n)
     (h3 : B ≤ a * n) (h4 : Γ.S + 1 + card D * (2 * z) + z ^ 2 ≤ 2 ^ (a * I)) (h5 : N + 4 * B' ≤ a * I * n)
     (h6 : 2 * B' ≤ a * n) : hasBoundedEncoding 𝓜 P (k + k') σ₁ a I n f := by
-  obtain ⟨X, _, _, π, Ψ, a1, -, ⟨R, Λ, _, _, cl, m, component2, V, a2, hR, ⟨C, _, st, op, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, first_size_le_two_pow_T, hFirstBound, hSecondBound, hBBound3⟩,
+  obtain ⟨X, _, _, π, Ψ, a1, -, ⟨R, Λ, _, _, cl, m, component2, V, a2, hR, ⟨C, _, st, op, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, hFirstSize, hFirstBound, hSecondBound, hBBound⟩,
     a3, -, hMulLeftLe⟩, hMulRightLe⟩ := H
   dsimp only at *
   have c0 : Γ.budget 0 = Γ.S + 1 := by simp [ValueContext.budget]
-  have finiteness_branch_of_auxiliary_results : Γ.budget 0 ≤ 2 ^ (a * I) := by omega
-  have slotLabels : z ^ (0 + 2) ≤ 2 ^ (a * I) := le_of_add_le_right h4
+  have hGamma0Le : Γ.budget 0 ≤ 2 ^ (a * I) := by omega
+  have hZPowLe : z ^ (0 + 2) ≤ 2 ^ (a * I) := le_of_add_le_right h4
   have c1 : 2 ^ I * card X ≤ B := by
     rw [le_div_iff₀' (by positivity)] at a1
     exact_mod_cast a1
   have c2 : ∀ κ, Good σ₁ component2 κ → 2 ^ I * ∑ k, ∑ o, m k o κ ≤ B' := fun κ hκ =>
     scaled_sum_le_of_sum_sq_le (hMulLeftLe κ hκ) (by exact_mod_cast hMulRightLe)
-  have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => hBBound3 κ x ▸ VarsInRange.sum2 fun a _ =>
-    (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => (first_size_le_two_pow_T v j κ).2.1 _)).mul (IsSign.indicator2 _).f670928
+  have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => hBBound κ x ▸ VarsInRange.sum2 fun a _ =>
+    (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => (hFirstSize v j κ).2.1 _)).mul (IsSign.indicator2 _).f670928
   refine ⟨R, X, Λ ⊕ D × Bool × Fin z, C ⊕ D × Bool × Fin z, D × X × Fin z, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, fun v i κ => PermutationEdgeExpansion.extendedSlotState π (m · · κ) (st · · κ) v i,
     fun v j κ => PermutationEdgeExpansion.extendedLocalFactor π cl (m · · κ) (op · · κ) v j, component2, V, productExpansion_extend_of_flat hR he k' hF, a2.trans h1, le_trans ?_ h2,
     c1.trans h3, by simp; omega, by simp; omega, ?_, ?_, ?_, fun κ hκ => ⟨?_, ?_⟩,
-    fun κ o => PermutationEdgeExpansion.original_slot_unique _ _ _ (hSecondBound κ o), fun κ t => PermutationEdgeExpansion.edge_unique_endpoints_or_absent .., fun κ x => (hBBound3 κ x).trans ?_⟩
+    fun κ o => PermutationEdgeExpansion.original_slot_unique _ _ _ (hSecondBound κ o), fun κ t => PermutationEdgeExpansion.edge_unique_endpoints_or_absent .., fun κ x => (hBBound κ x).trans ?_⟩
   · simp only [Fintype.card_prod, Fintype.card_fin]
     gcongr
     exact (Nat.le_mul_of_pos_left _ (by positivity)).trans c1
   · rintro v (i | i)
-    exacts [(CoordPolynomial.map (first_index_card_le_two_pow_T v i) (Option.map (·.map Sum.inl))).of_power_of_two_bounds finiteness_branch_of_auxiliary_results finiteness_branch_of_auxiliary_results,
-      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeSlotState π BoxInputIndex v i)).of_power_of_two_bounds slotLabels finiteness_branch_of_auxiliary_results]
+    exacts [(CoordPolynomial.map (first_index_card_le_two_pow_T v i) (Option.map (·.map Sum.inl))).of_power_of_two_bounds hGamma0Le hGamma0Le,
+      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeSlotState π BoxInputIndex v i)).of_power_of_two_bounds hZPowLe hGamma0Le]
   · rintro v (i | i)
-    exacts [(CoordPolynomial.map (first_construction_cost_le_size v i) fun f (w : _ ⊕ _ → _) => f fun i => w (.inl i)).of_power_of_two_bounds finiteness_branch_of_auxiliary_results finiteness_branch_of_auxiliary_results,
-      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeEqualityFactor cl (LatticeExpression l) i)).of_power_of_two_bounds slotLabels finiteness_branch_of_auxiliary_results]
+    exacts [(CoordPolynomial.map (first_construction_cost_le_size v i) fun f (w : _ ⊕ _ → _) => f fun i => w (.inl i)).of_power_of_two_bounds hGamma0Le hGamma0Le,
+      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeEqualityFactor cl (LatticeExpression l) i)).of_power_of_two_bounds hZPowLe hGamma0Le]
   · rintro v (i | i) κ
-    · exact ((first_size_le_two_pow_T v i κ).reindex2 fun j => some (Sum.inl j)).1
+    · exact ((hFirstSize v i κ).reindex2 fun j => some (Sum.inl j)).1
     · simp only [PermutationEdgeExpansion.extendedLocalFactor, PermutationEdgeExpansion.edgeEqualityFactor, Sum.elim_inr]
       split_ifs
-      exacts [(IsBoundedGenerator.eq (D := D₀) (normExponent := normExponent) (i := 0) h ..).1, .inl rfl]
-  · have k1_2 := (Nat.le_mul_of_pos_left _ (by positivity)).trans (c2 κ hκ)
-    have k2 := PermutationEdgeExpansion.extended_state_factor_count_le π cl (m · · κ) (st · · κ) (op · · κ)
-    have hLower8 := hFirstBound κ hκ
+      exacts [(IsBoundedGenerator.eq (D := D₀) (toExponent2 := toExponent2) (i := 0) h ..).1, .inl rfl]
+  · have hLeMul := (Nat.le_mul_of_pos_left _ (by positivity)).trans (c2 κ hκ)
+    have hAction := PermutationEdgeExpansion.extended_state_factor_count_le π cl (m · · κ) (st · · κ) (op · · κ)
+    have hFirstBoundK := hFirstBound κ hκ
     rw [← count_eq_card_filter, ← count_eq_card_filter]
-    exact k2.trans (by omega)
+    exact hAction.trans (by omega)
   · rw [← count_eq_card_filter]
     refine (Nat.mul_le_mul_left _ (PermutationEdgeExpansion.edge_slot_count_le π (m · · κ) (st · · κ))).trans ?_
     rw [mul_left_comm]
     exact (Nat.mul_le_mul_left 2 (c2 κ hκ)).trans h6
   · exact PermutationEdgeExpansion.value2 π cl (m · · κ) (st · · κ) (op · · κ) x
 
-private lemma gradedRepresentative {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop} {D : Type} [Fintype D] {c f e a : ℕ} (hD : 4 ≤ card D)
+private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop} {D : Type} [Fintype D] {c f e a : ℕ} (hD : 4 ≤ card D)
     (h : IteratedContraction hyp D c f e) (a1 : (c + 3) * (2 * c + 2 * card D + 20) ≤ a) (a2 : (5 * c + 1) * (card D * 2) ≤ a)
     (a3 : c + f ≤ a) {l s I : ℕ} {𝓜 : BaseFamily l} {relationArity : Val} (hM : ContainsRelationProducts 𝓜 relationArity) {p : GadgetParams} {P : ProductExpansionParams}
     (hV : relationArity.withinBounds P.Frame2.D 0 P.i₀) (hs : 2 ^ l ≤ s) (hI : 1 ≤ I) (hα : relationArity.a + 3 ≤ 2 ^ I)
@@ -130,22 +130,22 @@ private lemma gradedRepresentative {hyp : GradedFunctionFamily → GadgetParams 
   obtain ⟨B, hB⟩ : ∃ B, B = card D * (2 * n) := ⟨_, rfl⟩
   have scale : ∀ {t u}, t ≤ 2 ^ (a * I) → u = t * n → u ≤ 2 ^ (a * I) * n := fun h e =>
     e.trans_le (Nat.mul_le_mul_right _ h)
-  have prodB : 0 + c * I * B * z ≤ 2 ^ (a * I) * n := scale S.index (by rw [hB]; ring)
+  have hScaleBound : 0 + c * I * B * z ≤ 2 ^ (a * I) * n := scale S.index (by rw [hB]; ring)
   have b1 : c ^ (I + 1) * B * (z + z ^ c) ≤ 2 ^ (a * I) * n := scale S.cells (by rw [hB]; ring)
   have b2 : c * 2 ^ I * (z * σ₁) ≤ B :=
     calc c * 2 ^ I * (z * σ₁) = c * 2 ^ I * z * σ₁ := by ring
       _ ≤ n := (Nat.mul_le_mul_right _ S.activeBoolBitCount).trans hσ
       _ ≤ B := by rw [hB]; nlinarith
   have first_index_card_le_two_pow_T : card D * (B * z) ≤ 2 ^ (a * I) * n := scale S.tags (by rw [hB]; ring)
-  have hRewrite7 : (e + 1) * I = 0 + e * I + I := by ring
+  have hIEq : (e + 1) * I = 0 + e * I + I := by ring
   obtain ⟨Γ, hΓ, H⟩ := h I (initialAssembly hM P.Frame2.D (2 * s) z P p ((e + 1) * I) σ₁ (2 ^ (a * I) * n) _) _ _ _ _ s' B
-    ⟨rfl, hF, hc, hp⟩ hg (hRewrite7.ge.trans' (Nat.le_add_right ..)) (S.load _ hα) hs' prodB b1 b2
+    ⟨rfl, hF, hc, hp⟩ hg (hIEq.ge.trans' (Nat.le_add_right ..)) (S.load _ hα) hs' hScaleBound b1 b2
     (initial_state hM (Nat.mul_le_mul_left 2 hs) (hα.trans S.arity) hV hD ε hy hP hφ (hn ▸ hB))
   have first_construction_cost_le_size : Γ.S + 1 + card D * (2 * z) + z ^ 2 ≤ 2 ^ (a * I) := le_trans (by gcongr) S.last
   rw [← Nat.cast_mul] at H
-  rw [hRewrite7] at hF ⊢
+  rw [hIEq] at hF ⊢
   have hB' : B = card D * 2 * n := by rw [hB]; ring
-  refine encoding_of_state (h := hM) H hF prodB first_index_card_le_two_pow_T ?_ first_construction_cost_le_size ?_ ?_
+  refine encoding_of_state (h := hM) H hF hScaleBound first_index_card_le_two_pow_T ?_ first_construction_cost_le_size ?_ ?_
   all_goals
     rw [hB']
     generalize card D * 2 = d at a2
@@ -160,22 +160,22 @@ theorem normalize_with_positions (hR : PermutationContractionExistence) (C : ℕ
     (β ld : ℕ), 0 < card G → card G ^ n ≤ 2 ^ k → 0 < β → (ld + 1) * card G ≤ C * β →
     ∃ a e, 1 ≤ a ∧ 1 ≤ e ∧ Core a e fl β ld := by
   obtain ⟨n, k₀, h⟩ := hR C
-  refine ⟨n, k₀, fun k hk G _ fl β ld g1 g2 hComp10 hComp11 => ?_⟩
-  obtain ⟨D, _, c, f, e, hD, h⟩ := h k hk G fl β ld g1 g2 hComp10 hComp11
+  refine ⟨n, k₀, fun k hk G _ fl β ld g1 g2 hFirstCond hSecondCond => ?_⟩
+  obtain ⟨D, _, c, f, e, hD, h⟩ := h k hk G fl β ld g1 g2 hFirstCond hSecondCond
   obtain ⟨a, a1, a2, a3, hMulLeftLe, hMulRightLe⟩ : ∃ a, (c + 3) * (2 * c + 2 * card D + 20) ≤ a ∧ (5 * c + 1) * (card D * 2) ≤ a ∧
       c + f + 1 ≤ a ∧ (e + 1) * (16 + 3 * card (BinaryVector k) ^ 2) ≤ a ∧
       16 + (2 * β + 2 * card G * (ld + 1 + 2 * β * card (BinaryVector k))) ≤ a := by
     have key : ∀ t₁ t₂ t₃ t₄ t₅ : ℕ, ∃ a, t₁ ≤ a ∧ t₂ ≤ a ∧ t₃ ≤ a ∧ t₄ ≤ a ∧ t₅ ≤ a := fun t₁ t₂ t₃ t₄ t₅ =>
       ⟨t₁ + t₂ + t₃ + t₄ + t₅, by omega⟩
     exact key ..
-  refine ⟨a, e + 1, by omega, by omega, fun relationArity V D₀ i₀ l s I p hDAux hle hV hs hI hα hg => ?_⟩
-  obtain ⟨𝓜, hM, m1, rho_inv_mul_rho, hBound2_2, hMul2⟩ := exists_combined_monomial_table fl β ld hDAux hle hs hg
-  refine ⟨𝓜, m1.trans (Nat.add_le_add_left ?_ _), fun k => (rho_inv_mul_rho k).trans (Nat.add_le_add_left hMulRightLe _), hBound2_2, ?_⟩
+  refine ⟨a, e + 1, by omega, by omega, fun relationArity V D₀ i₀ l s I p hPBound hle hV hs hI hα hg => ?_⟩
+  obtain ⟨𝓜, hM, m1, hRhoInvMul, hBound2, hMul⟩ := exists_combined_monomial_table fl β ld hPBound hle hs hg
+  refine ⟨𝓜, m1.trans (Nat.add_le_add_left ?_ _), fun k => (hRhoInvMul k).trans (Nat.add_le_add_left hMulRightLe _), hBound2, ?_⟩
   · rw [mul_right_comm]
     exact Nat.mul_le_mul_right _ hMulLeftLe
-  rintro T' T y n σ₁ ε Pl _ P hy hP hn hT hσ hDBound3 rfl hF hc hp φ hφ
-  exact gradedRepresentative hD h a1 a2 (by omega) hM
-    (fun t => ⟨(hV t).1, (hV t).2.1, fun v => ((hV t).2.2 v).trans (Nat.cast_le.2 hDBound3)⟩) hs hI hα (hMul2 _ hDBound3) ε hy hP
+  rintro T' T y n σ₁ ε Pl _ P hy hP hn hT hσ hSigma rfl hF hc hp φ hφ
+  exact expansion_of_translation_invariant_size hD h a1 a2 (by omega) hM
+    (fun t => ⟨(hV t).1, (hV t).2.1, fun v => ((hV t).2.2 v).trans (Nat.cast_le.2 hSigma)⟩) hs hI hα (hMul _ hSigma) ε hy hP
     hn hT hσ hF hc hp hφ
 
 end

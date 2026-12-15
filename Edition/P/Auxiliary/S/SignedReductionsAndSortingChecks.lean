@@ -20,7 +20,7 @@ set_option linter.unusedVariables false
 noncomputable section
 variable [Val]
 variable {ι κ J CodeBit Kv : Type} [Fintype ι] [Fintype κ] [Fintype J] [Fintype CodeBit] [Fintype Kv] {s s' : ℕ}
-def signMatrix (u f : F) : LaurentPoly := if u = 1 then indicator2 (f = 1) else if f = 1 then -1 else 1
+def signedBitFactor (u f : F) : LaurentPoly := if u = 1 then indicator2 (f = 1) else if f = 1 then -1 else 1
 lemma involution_pair_cancel {α : Type} {P : α → Prop} {f : α → α} {W : α → LaurentPoly} (e : ∀ a, f (f a) = a) (h : ∀ a, P a → P (f a))
     (w : ∀ a, P a → W (f a) = -W a) (a) : W a * indicator2 (P a) + W (f a) * indicator2 (P (f a)) = 0 := by
   rw [propext (⟨fun o => e a ▸ h _ o, h a⟩ : P (f a) ↔ P a)]
@@ -37,21 +37,21 @@ lemma exists_signed_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k)
     exact ⟨⟨fun j => Fin.cons 0 (e j), (Fin.cons_right_injective _).comp e.injective⟩, fun _ => rfl⟩
   refine ⟨J × (Kv ⊕ Bool × Fin (k + 1)), inferInstance, _, fun y => y.2.elim (fun t => .inl (y.1, .inl (t.map (fun _ => true) id)))
     fun t => .inr (y.1, t), by simp [mul_add, add_assoc], of_size_le (hasSizeBound.mul (prod_uniform fun j => hasSizeBound.val (.coord3 (.inr (j, .inr (false, 0))))
-      (.coord3 (.inr (j, .inr (true, 0)))) (.coord3 (.inr (j, .inr (true, 0)))) fun u v _ => signMatrix 0 (u + v)) (indicator_forall fun j => indicator_and (indicator_forall fun t => atom_relation (.coord3 (.inr (j, .inl t)))
+      (.coord3 (.inr (j, .inr (true, 0)))) (.coord3 (.inr (j, .inr (true, 0)))) fun u v _ => signedBitFactor 0 (u + v)) (indicator_forall fun j => indicator_and (indicator_forall fun t => atom_relation (.coord3 (.inr (j, .inl t)))
       (.coord3 (.inl (j, .inl (.inl true)))) (.coord3 (.inl (j, .inr t))) fun u a v => u = a * v) (indicator_forall fun t : Bool × _ =>
       atom_relation (.coord3 (.inr (j, .inr t))) (.coord3 (.inl (j, .inl (.inl true)))) (.coord3 (.inl (j, .inl (.inl false)))) fun u a r =>
       (a = 0 → u = 0) ∧ (a = 1 → decide (r = 1) = t.1 → u = e j t.2)))) (by simp; linarith),
-    fun _ => (IsSign.abelianProd fun _ => by unfold signMatrix; witt_simp).mul (IsSign.indicator2 _), fun x => ?_⟩
+    fun _ => (IsSign.abelianProd fun _ => by unfold signedBitFactor; witt_simp).mul (IsSign.indicator2 _), fun x => ?_⟩
   simp only [Sum.elim_inl, Sum.elim_inr, Deduction2, mul_assoc, indicator_mul, pairConsistencyIndicator, Sum.forall, Sum.map_inl, Sum.map_inr, id, forall_const, Prod.forall]
   generalize hc : (fun j k => x (j, .inl k)) = c
   simp only [congrFun₂ hc]
-  have isAscending : ∀ i j, decide (c i (.inl false) = 1) = decide (c j (.inl false) = 1) ↔ c i (.inl false) = c j (.inl false) :=
+  have hDecideEqIff : ∀ i j, decide (c i (.inl false) = 1) = decide (c j (.inl false) = 1) ↔ c i (.inl false) = c j (.inl false) :=
     fun i j => by generalize c i _ = p, c j _ = q; revert p q; decide
   have ac := fun j => zmod2_eq_zero_or_one (c j (.inl true))
   by_cases q : ∀ i, c i (.inl true) = 1 → ∃ j, sameActiveKey c i j ∧ c i (.inl false) ≠ c j (.inl false)
   · choose! μ hμ using q
     refine (weighted_sum_single_witness (fun y => c y.1 (.inl true) * y.2.elim (fun t => x (y.1, .inr t)) fun t =>
-      e (if decide (c y.1 (.inl false) = 1) = t.1 then y.1 else μ y.1) t.2) (by simp [e0, signMatrix]) fun a => ⟨?_, ?_⟩).symm
+      e (if decide (c y.1 (.inl false) = 1) = t.1 then y.1 else μ y.1) t.2) (by simp [e0, signedBitFactor]) fun a => ⟨?_, ?_⟩).symm
     · rintro ⟨h1, h2⟩
       have m := fun i j (m : sameActiveKey c i j) => h2 i j ⟨m.1.trans m.2.1.symm, m.2.2⟩
       have u : ∀ i j, sameActiveKey c i j → c i (.inl false) = c j (.inl false) → i = j := fun i j o r => e.injective (funext fun t =>
@@ -65,43 +65,43 @@ lemma exists_signed_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k)
         · simp [o, ((h1 j).2 b t).1 o]
         simp only [o, one_mul, Sum.elim_inr]; split_ifs with r
         · exact ((h1 j).2 b t).2 o r
-        · exact ((m _ _ (hμ j o).1).2 b t).trans (((h1 _).2 b t).2 (hμ j o).1.2.1 (by have := mt (isAscending _ _).1 (hμ j o).2; grind))
-      · have := mt (isAscending _ _).1 (hμ i o).2; have := mt (isAscending _ _).1 (mt (u i j p) (Ne.symm n))
-        exact (isAscending _ _).1 (by grind)
+        · exact ((m _ _ (hμ j o).1).2 b t).trans (((h1 _).2 b t).2 (hμ j o).1.2.1 (by have := mt (hDecideEqIff _ _).1 (hμ j o).2; grind))
+      · have := mt (hDecideEqIff _ _).1 (hμ i o).2; have := mt (hDecideEqIff _ _).1 (mt (u i j p) (Ne.symm n))
+        exact (hDecideEqIff _ _).1 (by grind)
     · rintro ⟨rfl, h1, h2⟩
       refine ⟨fun j => ⟨fun _ => rfl, fun b t => ⟨fun o => by simp [o], fun o r => by simp [o, r]⟩⟩, fun i j o => ?_⟩
       rcases ac i with r | r
       · simp [← o.1, r]
       have m : sameActiveKey c i j := ⟨r, o.1 ▸ r, o.2⟩
       refine ⟨fun t => by simp [o.1, h2 i j m], fun b t => ?_⟩
-      obtain ⟨l, l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := h1 i r
-      rcases routing_index_count_le_two_pow_T j m with rfl | rfl
+      obtain ⟨l, l1, hLSpec, hTwoCases⟩ := h1 i r
+      rcases hTwoCases j m with rfl | rfl
       · rfl
-      have a1 := (routing_index_count_le_two_pow_T _ (hμ i r).1).resolve_left fun p => (hμ i r).2 (by rw [p])
-      have a2 := (routing_index_count_le_two_pow_T (μ j) ⟨r, (hμ j m.2.1).1.2.1, fun t => (o.2 t).trans ((hμ j m.2.1).1.2.2 t)⟩).resolve_right
+      have a1 := (hTwoCases _ (hμ i r).1).resolve_left fun p => (hμ i r).2 (by rw [p])
+      have a2 := (hTwoCases (μ j) ⟨r, (hμ j m.2.1).1.2.1, fun t => (o.2 t).trans ((hμ j m.2.1).1.2.2 t)⟩).resolve_right
         fun p => (hμ j m.2.1).2 (by rw [p])
-      have := mt (isAscending _ _).1 routing_lower_bound
+      have := mt (hDecideEqIff _ _).1 hLSpec
       simp only [o.1, a1, a2, Sum.elim_inr]; congr 2; grind
-  rw [boolIndicator_of_false fun o => q fun i r => (o.1 i r).imp fun _ o => ⟨o.1, o.2.1⟩]
+  rw [bool_indicator_of_false fun o => q fun i r => (o.1 i r).imp fun _ o => ⟨o.1, o.2.1⟩]
   push Not at q
-  obtain ⟨i, one_le_I_two, alpha_add_three_le_two_pow_I_two⟩ := q
+  obtain ⟨i, hIndexSpec, hIndexAux⟩ := q
   let δ : J × (Kv ⊕ Bool × Fin (k + 1)) → F := fun y => indicator2 (sameActiveKey c i y.1 ∧ y.2 = .inr (!decide (c i (.inl false) = 1), 0))
-  have hInvol : ∀ a, a + δ + δ = a := fun a => by ext; simp [add_assoc, CharTwo.add_self_eq_zero]
-  refine (sum_ninvolution (· + δ) (involution_pair_cancel hInvol ?_ fun a ⟨h1, h2⟩ => ?_) (fun a _ o => by
-    simpa [δ, sameActiveKey, one_le_I_two] using congrFun o (i, .inr (!decide (c i (.inl false) = 1), 0))) (fun _ => mem_univ _) hInvol).symm
+  have hAddDeltaTwice : ∀ a, a + δ + δ = a := fun a => by ext; simp [add_assoc, CharTwo.add_self_eq_zero]
+  refine (sum_ninvolution (· + δ) (involution_pair_cancel hAddDeltaTwice ?_ fun a ⟨h1, h2⟩ => ?_) (fun a _ o => by
+    simpa [δ, sameActiveKey, hIndexSpec] using congrFun o (i, .inr (!decide (c i (.inl false) = 1), 0))) (fun _ => mem_univ _) hAddDeltaTwice).symm
   swap
   · have u : ∀ j, sameActiveKey c i j ↔ j = i := fun j => ⟨fun o => e.injective (funext fun t => (((h1 j).2 _ t).2 o.2.1
-      (by rw [alpha_add_three_le_two_pow_I_two j o])).symm.trans (((h2 i j ⟨o.1.trans o.2.1.symm, o.2.2⟩).2 _ t).symm.trans (((h1 i).2 _ t).2 o.1 rfl))),
-      by rintro rfl; exact ⟨one_le_I_two, one_le_I_two, fun _ => rfl⟩⟩
+      (by rw [hIndexAux j o])).symm.trans (((h2 i j ⟨o.1.trans o.2.1.symm, o.2.2⟩).2 _ t).symm.trans (((h1 i).2 _ t).2 o.1 rfl))),
+      by rintro rfl; exact ⟨hIndexSpec, hIndexSpec, fun _ => rfl⟩⟩
     rw [← mul_prod_erase _ _ (mem_univ i), ← mul_prod_erase _ _ (mem_univ i), ← neg_mul]
     refine congrArg₂ _ ?_ (prod_congr rfl fun j hj => by simp [δ, u, (mem_erase.1 hj).1])
     simp only [Pi.add_apply, δ, u]
     cases decide (c i (.inl false) = 1) <;> rcases zmod2_eq_zero_or_one (a (i, .inr (false, 0))) with p | p <;>
-      rcases zmod2_eq_zero_or_one (a (i, .inr (true, 0))) with q | q <;> simp [p, q, signMatrix, CharTwo.add_self_eq_zero]
+      rcases zmod2_eq_zero_or_one (a (i, .inr (true, 0))) with q | q <;> simp [p, q, signedBitFactor, CharTwo.add_self_eq_zero]
   refine fun a ⟨h1, h2⟩ => ⟨fun j => ⟨fun t => by simp [δ, (h1 j).1], fun b t => ⟨fun o => ?_, fun o r => ?_⟩⟩, fun j l o => ?_⟩
   · simp [δ, sameActiveKey, o, ((h1 j).2 b t).1 o]
   · rw [Pi.add_apply, ((h1 j).2 b t).2 o r, add_eq_left]
-    exact boolIndicator_of_false fun p => by have := (isAscending _ _).2 (alpha_add_three_le_two_pow_I_two j p.1); grind
+    exact bool_indicator_of_false fun p => by have := (hDecideEqIff _ _).2 (hIndexAux j p.1); grind
   · simp only [Pi.add_apply, δ, sameActiveKey, o.1, o.2, (h2 j l o).1, (h2 j l o).2, implies_true, and_self]
 lemma exists_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k) : ∃ (A : Type) (_ : Fintype A) (L : (_ ⊕ A → F) → LaurentPoly)
     (r : J × ((Unit ⊕ CodeBit) ⊕ Kv ⊕ Bool × Fin (k + 1)) → _ ⊕ A), card A ≤ card J * (card Kv + 2 * k + 2) ∧
@@ -134,9 +134,9 @@ lemma exists_signed_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n +
     (fun b => .coord3 (.inl (true, p.castSucc, equivC b))) (fun b => .coord3 (.inl (true, p.succ, equivC b)))
     (fun b => .coord3 (.inr (p.castSucc, b))) fun b => .coord3 (.inr (p.succ, b))) (by simp), fun _ => IsSign.indicator2 _, fun z => ?_⟩
   · rintro ⟨⟨_ | _, p⟩, (_ | _) | _⟩ <;> first | exact .coord3 _ | exact .const _
-  have hEncodeDecode : ∀ p : Fin (n + 1), binaryEncode (binaryDecode τ p) = p := fun p => binaryEncode_binaryDecode (p.2.trans_le hn)
-  have hDecodeInj : ∀ p q : Fin (n + 1), (∀ t, binaryDecode τ p t = binaryDecode τ q t) ↔ p = q := fun p q =>
-    ⟨fun e => Fin.ext (by rw [← hEncodeDecode, funext e, hEncodeDecode]), fun e _ => e ▸ rfl⟩
+  have hDecodeInverse : ∀ p : Fin (n + 1), binaryEncode (binaryDecode τ p) = p := fun p => binaryEncode_binaryDecode (p.2.trans_le hn)
+  have hDecodeEqIff : ∀ p q : Fin (n + 1), (∀ t, binaryDecode τ p t = binaryDecode τ q t) ↔ p = q := fun p q =>
+    ⟨fun e => Fin.ext (by rw [← hDecodeInverse, funext e, hDecodeInverse]), fun e _ => e ▸ rfl⟩
   have lex : ∀ (f : Fin (n + 1) → ℕ) (σ : Equiv.Perm (Fin (n + 1))), σ = Tuple.sort f ↔ ∀ p : Fin n,
       f (σ p.castSucc) * 2 ^ τ + σ p.castSucc < f (σ p.succ) * 2 ^ τ + σ p.succ := fun f σ => by
     rw [Tuple.eq_sort_iff', Fin.strictMono_iff_lt_succ]
@@ -156,15 +156,15 @@ lemma exists_signed_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n +
       exacts [⟨q, one_le_I_one, fun p' e => by simpa using one_le_Co (true, p') e⟩, absurd rfl three_le_two_pow_I_one]
     have e := fun p => h3 (true, p) (false, σ p) (s1 p)
     rw [← (lex _ (.ofBijective σ (Finite.injective_iff_bijective.1 fun p q o => s2 q p fun t => by rw [s1, s1, o]))).2
-      (by simpa only [s1, e, hEncodeDecode, Equiv.ofBijective_apply] using h1)]
+      (by simpa only [s1, e, hDecodeInverse, Equiv.ofBijective_apply] using h1)]
     exact ⟨funext fun y => s1 _ _, e⟩
   · generalize hσ : Tuple.sort (α := ℕ) _ = σ at h1 h2
     subst h1
-    refine ⟨by simpa only [h2, hEncodeDecode] using (lex _ σ).1 hσ.symm, ?_, ?_⟩
+    refine ⟨by simpa only [h2, hDecodeInverse] using (lex _ σ).1 hσ.symm, ?_, ?_⟩
     · rintro ⟨_ | _, p⟩
-      · exact ⟨(true, σ.symm p), by simp, by simp, by rintro ⟨_ | _, q⟩ <;> simp +contextual [hDecodeInj, eq_comm (a := p), σ.eq_symm_apply]⟩
-      · exact ⟨(false, σ p), by simp, by simp, by rintro ⟨_ | _, q⟩ <;> simp +contextual [hDecodeInj, eq_comm (a := q)]⟩
-    · rintro ⟨_ | _, p⟩ ⟨_ | _, q⟩ <;> simp +contextual [hDecodeInj, h2]
+      · exact ⟨(true, σ.symm p), by simp, by simp, by rintro ⟨_ | _, q⟩ <;> simp +contextual [hDecodeEqIff, eq_comm (a := p), σ.eq_symm_apply]⟩
+      · exact ⟨(false, σ p), by simp, by simp, by rintro ⟨_ | _, q⟩ <;> simp +contextual [hDecodeEqIff, eq_comm (a := q)]⟩
+    · rintro ⟨_ | _, p⟩ ⟨_ | _, q⟩ <;> simp +contextual [hDecodeEqIff, h2]
 lemma exists_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n + 1 ≤ 2 ^ τ) [Nonempty Kv] : ∃ (L : (_ ⊕ Fin (n + 1) × Fin τ → F) → LaurentPoly)
     (r : (_ ⊕ Fin (n + 1) × Fin τ → F) → (Bool × Fin (n + 1)) × ((Bool ⊕ Fin τ) ⊕ Kv) → F), (∀ i, DependsOnOneCoord (r · i)) ∧
     hasSizeBound (n * (5 * (h + τ) + 3)) L ∧ ∀ z, sortedRowsIndicator (n := n + 1) equivC z = ∑ a, L (Sum.elim z a) * pairConsistencyIndicator (r (Sum.elim z a)) :=

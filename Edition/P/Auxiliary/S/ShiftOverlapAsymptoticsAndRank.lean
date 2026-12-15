@@ -21,7 +21,7 @@ variable {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype κ] {S S' B : T.Sub 
 
 theorem shift_unit_mem (φ : ℝ) : T.scale2 φ (T.o.pow ι) ∈ T.C ι := T.tensorPow_mem φ _ base_pow_mem_closed
 
-theorem shift_shift_unit (s t : ℝ) : T.scale2 s (T.scale2 t (T.o.pow ι)) = T.scale2 (s + t) (T.o.pow ι) := (tensorPow_add s t base_pow_mem_closed).symm
+theorem shift_shift_unit (s t : ℝ) : T.scale2 s (T.scale2 t (T.o.pow ι)) = T.scale2 (s + t) (T.o.pow ι) := (shift_add5 s t base_pow_mem_closed).symm
 
 theorem rel_unit_shift_unit {φ : ℝ} (h : 0 ≤ φ) :
     T.rel (T.o.pow ι) (T.scale2 φ (T.o.pow ι)) = ENNReal.ofReal (φ * Fintype.card ι) := by
@@ -73,12 +73,12 @@ theorem shiftOverlap_sub_eq_increment (ho : S ≤ T.o.pow ι) {φ ϑ : ℝ} (hφ
 theorem shiftIncrement_le_translate (hS : S ∈ T.C ι) (φ ϑ : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) : shiftIncrement S φ ϑ ≤ shiftIncrement S (δ + φ) ϑ := by
   rw [shiftIncrement, shiftIncrement, ← rel_tensor_self δ ((T.C ι).inf_mem hS (shift_unit_mem φ)) (shift_unit_mem _), shift_inf δ hS (shift_unit_mem φ),
     shift_shift_unit, shift_shift_unit, add_assoc]
-  exact T.rel_mono_left (inf_le_inf_right _ (T.tensorPow_le δ hδ S hS)) _
+  exact T.rel_mono_left (inf_le_inf_right _ (T.pow_le_pow_of_le δ hδ S hS)) _
 
 theorem shiftIncrement_eq_rel_neg_shift (hS : S ∈ T.C ι) (φ ϑ : ℝ) :
     shiftIncrement S φ ϑ = T.rel (T.o.pow ι ⊓ T.scale2 (-φ) S) (T.scale2 ϑ (T.o.pow ι)) := by
   have hφ := T.tensorPow_mem (-φ) S hS
-  rw [← rel_tensor_self φ ((T.C ι).inf_mem base_pow_mem_closed hφ) (shift_unit_mem _), shift_inf φ base_pow_mem_closed hφ, ← tensorPow_add _ _ hS,
+  rw [← rel_tensor_self φ ((T.C ι).inf_mem base_pow_mem_closed hφ) (shift_unit_mem _), shift_inf φ base_pow_mem_closed hφ, ← shift_add5 _ _ hS,
     add_neg_cancel, shift_zero hS, shift_shift_unit, inf_comm, shiftIncrement]
 
 theorem continuousOn_shiftOverlap (ho : S ≤ T.o.pow ι) : ContinuousOn (T.shiftOverlap S) (Set.Ici 0) := by
@@ -107,7 +107,7 @@ theorem tendsto_shiftIncrement (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) {t : 
     Tendsto (fun φ => shiftIncrement S φ t) atTop (𝓝 (T.rel S (T.scale2 t S))) := by
   have lim := (tendsto_rel_joinShiftedUnit hS (T.tensorPow_mem t S hS)).comp (tendsto_atTop_add_const_right atTop t tendsto_id)
   refine lim.congr' ((eventually_ge_atTop 0).mono fun φ hφ => ?_)
-  have e := rel_shift_unit_split (T.tensorPow_le t ht S hS) (φ + t)
+  have e := rel_shift_unit_split (T.pow_le_pow_of_le t ht S hS) (φ + t)
   rw [rel_shift_add_eq_add_increment S φ ht, add_comm φ t, ← shift_shift_unit, rel_tensor_self t hS (shift_unit_mem φ), add_comm] at e
   change T.rel (T.joinShiftedUnit (φ + t) S) (T.joinShiftedUnit (φ + t) (T.scale2 t S)) = shiftIncrement S φ t
   rw [(ENNReal.add_left_inj (rel_tensor_pow_ne_top ho hφ)).1 e, add_comm φ t, joinShiftedUnit, sup_comm, joinShiftedUnit,
@@ -128,7 +128,7 @@ theorem rel_self_shift_eq_mul_rho (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) {t
     (fun _ _ => ENNReal.toReal_nonneg) ht
   · rw [rho2, ← lin, ENNReal.ofReal_toReal (rel_self_shift_ne_top hS ho ht)]
   · rw [← ENNReal.toReal_add (rel_self_shift_ne_top hS ho ha) (rel_self_shift_ne_top hS ho hb),
-      T.rel_add (shift_antitone (le_add_of_nonneg_right hb) hS) (T.tensorPow_le a ha S hS), tensorPow_add a b hS,
+      T.rel_add (shift_antitone (le_add_of_nonneg_right hb) hS) (T.pow_le_pow_of_le a ha S hS), shift_add5 a b hS,
       rel_tensor_self a hS (T.tensorPow_mem b S hS)]
 
 theorem tendsto_shiftOverlap_diff (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) {t : ℝ} (ht : 0 ≤ t) :
@@ -151,7 +151,7 @@ theorem rho_mono (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (ho : S' ≤ T.o.pow 
 
 theorem rho_sup_add_rho_inf (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) (hS' : S' ∈ T.C ι) (ho' : S' ≤ T.o.pow ι) :
     rho2 T (S ⊔ S') + rho2 T (S ⊓ S') = rho2 T S + rho2 T S' := by
-  have e := T.rel_add_rel_eq_rel_sup_add_rel_inf (T.tensorPow_le 1 zero_le_one S hS) (T.tensorPow_le 1 zero_le_one S' hS')
+  have e := T.rel_add_rel_eq_rel_sup_add_rel_inf (T.pow_le_pow_of_le 1 zero_le_one S hS) (T.pow_le_pow_of_le 1 zero_le_one S' hS')
   rw [← shift_sup 1 hS hS', ← shift_inf 1 hS hS'] at e
   rw [rho2, rho2, rho2, rho2, ← ENNReal.toReal_add (rel_self_shift_ne_top hS ho zero_le_one)
     (rel_self_shift_ne_top hS' ho' zero_le_one), e, ENNReal.toReal_add
@@ -170,7 +170,7 @@ theorem rho_eq_map_add_inf_ker (g : Matrix κ ι ℤ) (hS : S ∈ T.C ι) (ho : 
       T.rel (S ⊓ SubmoduleModel.Sub.comap2 g ⊥) (T.scale2 1 (S ⊓ SubmoduleModel.Sub.comap2 g ⊥)) := by
     rw [shift_inf_comap 1 g hS (T.bot_mem' κ), shift_bot]
     exact T.rel_eq_of_inf_eq (by rw [inf_comm (T.scale2 1 S), ← inf_assoc, inf_right_idem])
-  rw [rho2, T.rel_eq_rel_map_add_rel_kernel g (T.tensorPow_le 1 zero_le_one S hS), e, ← shift_map 1 g hS, ENNReal.toReal_add
+  rw [rho2, T.rel_eq_rel_map_add_rel_kernel g (T.pow_le_pow_of_le 1 zero_le_one S hS), e, ← shift_map 1 g hS, ENNReal.toReal_add
     (rel_self_shift_ne_top (T.mapMem g S hS) (map_le_pow_of_le g ho) zero_le_one)
     (rel_self_shift_ne_top (inf_ker_mem g hS) (inf_le_left.trans ho) zero_le_one), rho2, rho2]
 

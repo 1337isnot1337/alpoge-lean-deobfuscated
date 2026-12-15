@@ -54,7 +54,7 @@ theorem Full2.nonempty_cone_input (Z : Full2) : Nonempty ArithmeticModel := by
     pure2 := fun ℓ => (D ℓ).placeEmbedding.pure
     blockSum3 := fun ℓ => (D ℓ).placeEmbedding.blockSum
     frobeniusLift_comap := fun ℓ => (D ℓ).placeEmbedding.comap
-    lift_map_eq_saturation := fun ℓ => (D ℓ).placeEmbedding.map
+    map_frobenius_lift2 := fun ℓ => (D ℓ).placeEmbedding.map
     localAction := fun ℓ => (D ℓ).act
     actionCompat := fun ℓ g _ _ S => (D ℓ).act_frobeniusLift_comm ℓ.2 g S
     baseData := Z.exists_transport_entropy_bound D
@@ -62,7 +62,7 @@ theorem Full2.nonempty_cone_input (Z : Full2) : Nonempty ArithmeticModel := by
     red := fun P => (r P).red
     dim_red := fun P => (r P).dim_red
     redStep := fun P => (r P).redStep
-    red_act := fun P => (r P).red_act
+    map_renaming_eq_action := fun P => (r P).map_renaming_eq_action
     composed_sum := fun P => (r P).composed_sum
     composed_map_le := fun P => (r P).composed_map_le }⟩
 

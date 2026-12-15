@@ -29,7 +29,7 @@ theorem joint_measure_pow_filtration (x y : M.F) : Filtration2.jointMeasure (pow
 theorem law_pow_filtration (x : M.F) : (powFiltration ι x).extendedGroupLaw = (Fintype.card ι : ℝ≥0) • x.extendedGroupLaw := by
   rw [Filtration2.extendedGroupLaw, joint_measure_pow_filtration, Measure.map_smul _ (by fun_prop), Filtration2.extendedGroupLaw]
 
-theorem pow_filtration_box (x y : M.F) : powFiltration ι (x ⊞₂ y) = powFiltration ι x ⊞₂ powFiltration ι y := by
+theorem powFiltration_add (x y : M.F) : powFiltration ι (x ⊞₂ y) = powFiltration ι x ⊞₂ powFiltration ι y := by
   have law : (powFiltration ι (x ⊞₂ y)).extendedGroupLaw = (powFiltration ι x ⊞₂ powFiltration ι y).extendedGroupLaw := by
     rw [law_pow_filtration, Filtration2.distribution_box, Filtration2.distribution_box, joint_measure_pow_filtration, Measure.map_smul _ (by fun_prop)]
   ext1
@@ -47,7 +47,7 @@ theorem pow_filtration_zero : powFiltration ι (0 : M.F) = 0 := by
   exacts [pow_top, pow_bot]
 
 theorem pow_filtration_is_opposite {x x' : M.F} (h : Filtration2.IsOpposite x x') : Filtration2.IsOpposite (powFiltration ι x) (powFiltration ι x') := by
-  rw [Filtration2.IsOpposite, ← pow_filtration_box, h, pow_filtration_zero]
+  rw [Filtration2.IsOpposite, ← powFiltration_add, h, pow_filtration_zero]
 
 theorem filtration_pow_unit (x : M.F) : powFiltration Unit x = x := Filtration2.ext (funext fun a => pow_unit (x.step a))
 

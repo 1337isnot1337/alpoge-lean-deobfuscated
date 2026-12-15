@@ -135,22 +135,22 @@ end Cells
 theorem exists_cellDecomposition {J : Type} {x x' : J → Filtration2 L} (h : Filtration2.CompatibleOppositePairs x x') :
     ∃ C : MeasureLattice (J → ℝ) L, (∀ j a, C.cell {p | a ≤ p j} = (x j).step a ∧ C.cell {p | a ≤ -p j} = (x' j).step a) ∧
       ∀ S, (∀ j, Filtration2.IsCellSplit (x j) (x' j) S) → C.IsCellSplit S := by
-  have localShiftPoint := fun j => (h.of_equiv2 j).compatible_elements_closed
+  have hCellSpec := fun j => (h.of_equiv2 j).compatible_elements_closed
   let K : Sublattice L :=
     { carrier := {S | ∀ j, Filtration2.IsCellSplit (x j) (x' j) S}
-      supClosed' := fun _ hS _ hT j => (localShiftPoint j).2.2.1 (hS j) (hT j)
-      infClosed' := fun _ hS _ hT j => (localShiftPoint j).2.2.2.1 (hS j) (hT j) }
+      supClosed' := fun _ hS _ hT j => (hCellSpec j).2.2.1 (hS j) (hT j)
+      infClosed' := fun _ hS _ hT j => (hCellSpec j).2.2.2.1 (hS j) (hT j) }
   have closed : ValuedLattice.valClosure (K : Set L) ⊆ K := fun S hS j =>
-    (localShiftPoint j).2.2.2.2 fun ε hε => (hS ε hε).imp fun _ hT => ⟨hT.1 j, hT.2⟩
+    (hCellSpec j).2.2.2.2 fun ε hε => (hS ε hε).imp fun _ hT => ⟨hT.1 j, hT.2⟩
   have mem : ∀ j a, (x j).step a ∈ K := fun j a i => (h.eval_pairing_cancels i j).1 a
   have mem' : ∀ j a, (x' j).step a ∈ K := fun j a i => (h.eval_pairing_cancels i j).2 a
-  obtain ⟨Ω, _, C, cells, cut⟩ := sublattice_complete (K := K) (fun j => (localShiftPoint j).1) (fun j => (localShiftPoint j).2.1) closed
+  obtain ⟨Ω, _, C, cells, cut⟩ := sublattice_complete (K := K) (fun j => (hCellSpec j).1) (fun j => (hCellSpec j).2.1) closed
   have step := fun j a => cells _ (step_mem_center_of_opposite closed (h.of_equiv2 j) (mem j) (mem' j) (fun _ hS => hS j) a)
-  have opposite_step_neg_eq := fun j a =>
+  have hCellMem := fun j a =>
     cells _ (step_mem_center_of_opposite closed (h.of_equiv2 j).symm (mem' j) (mem j) (fun _ hS => (hS j).symm) a)
   choose f measurable_coe_real cell using fun j => exists_model_at_tower_stage C (x j) (step j)
   exact ⟨C.comap2 (fun ω j => f j ω) (Measurable.of_eval measurable_coe_real),
-    fun j a => ⟨cell j a, cell_neg_level_set_of_opposite C (h.of_equiv2 j) (opposite_step_neg_eq j) (measurable_coe_real j) (cell j) a⟩,
+    fun j a => ⟨cell j a, cell_neg_level_set_of_opposite C (h.of_equiv2 j) (hCellMem j) (measurable_coe_real j) (cell j) a⟩,
     fun S hS E hE => cut S hS _ (Measurable.of_eval measurable_coe_real hE)⟩
 
 end AuxiliaryTheory.MeasureLatticeRepresentation

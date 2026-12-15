@@ -38,7 +38,7 @@ theorem squarefree_prod_primes {s : Finset ℕ} (h : ∀ P ∈ s, P.Prime) : Squ
 
 variable {R : GrowthScale} (S : FinitePlace2 R)
 
-abbrev scaledLocalProj (u : ℕ → ℕ) (y : ℕ → S.A.M.F) : S.AffineChartFieldMaps :=
+abbrev scaledLocalProj (u : ℕ → ℕ) (y : ℕ → S.A.M.F) : S.LocalSequence :=
   fun i ℓ => (S.A.pl ℓ).nu2 (((u i).factorization ℓ : ℝ≥0) • y i)
 
 theorem tendsto_weightedDist {u : ℕ → ℕ} (h : (Place2.fin u).withinBounds R) {x z : S.X} {y y'} (hy : S.DegreeCompatible y x.1)

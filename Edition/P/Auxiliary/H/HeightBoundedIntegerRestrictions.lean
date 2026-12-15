@@ -94,14 +94,14 @@ theorem HeightRestricts.power_le_power [Nonempty V] (hT : Integral T) (h0 : T �
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
   obtain ⟨y, hy⟩ := Function.ne_iff.1 h0
   obtain ⟨t, ht⟩ := hT y
-  have hPos12 : t ≠ 0 := by
+  have hTNeZero : t ≠ 0 := by
     rintro rfl
     exact hy (by simpa using ht)
-  have htBound2 : (t.natAbs : ℝ) ≤ H := by simpa [ht] using hH y
+  have hNatAbsTLeH : (t.natAbs : ℝ) ≤ H := by simpa [ht] using hH y
   rw [Nat.add_sub_cancel_left]
-  refine ⟨t.natAbs ^ k, pow_pos (Int.natAbs_pos.2 hPos12) k, ?_, ?_⟩
+  refine ⟨t.natAbs ^ k, pow_pos (Int.natAbs_pos.2 hTNeZero) k, ?_, ?_⟩
   · push_cast
-    exact pow_le_pow_left₀ (by positivity) htBound2 k
+    exact pow_le_pow_left₀ (by positivity) hNatAbsTLeH k
   · have h1 : IntRestricts ((t : ℚ) ^ k • scale2 m T) (tensor2 (scale2 m T) (scale2 k T)) :=
       IntRestricts.sub' (fun v x => (x, fun _ => y v)) fun x => by simp [tensor2, scale2, ht, mul_comm]
     have h2 := ((IntRestricts.intSmul_self (t.sign ^ k) _).trans h1).trans (tensorPow_add T m k).2

@@ -139,7 +139,7 @@ theorem grouped_refinement_factor_bounds (hQ : Fintype.card Q = 2 ^ u) (hL : ∀
   have h2 := (IntRestricts.sum2 h1).trans (IntRestricts.tensor2 edgeDimensionBound_diagonalIndicator (IntRestricts.refl2 _))
   exact EdgeDimensionBound.mono (h2.trans (EdgeDimensionBound.tensor2 (IntRestricts.refl2 _) (IntRestricts.refl2 _))) fun e => by simp
 
-theorem factor_log_sum_le {m : ℕ} (hIndexJ : 0 < J) (hm : m ≤ k) (P : ℕ) :
+theorem sum_log_le {m : ℕ} (hIndexJ : 0 < J) (hm : m ≤ k) (P : ℕ) :
     ∑ e : Fin 4, Real.log (((J + 1) ^ k) ^ ![1, 1, 1, 0] e * 2 ^ (![min P (u * m), min P (u * m), u * m - P,
       u * m - P] e + u * (k - m) * ![1, 1, 2, 0] e) : ℕ) ≤
       (2 * u * k + 2 * u * (k - m) + 3 * k) * Real.log 2 + 3 * k * Real.log J := by

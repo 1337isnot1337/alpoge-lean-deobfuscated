@@ -138,7 +138,7 @@ theorem stepScale_mul_gramNorm_chainWeight_le (h : K.NumericalBounds3) (hs : Dep
         K.lambdaScale * K.J / 2 := by
   have hc : (Fintype.card (SignedDigitExpansion dep) : ℝ) ≤ K.Q := by exact_mod_cast hs.cardLe
   have hM := pow_thirteen_add_linear_le h
-  have hqLower : (K.Q : ℝ) ^ 13 + 1 ≤ 2 * (K.Q : ℝ) ^ 13 := by linarith [h.one_le_q_pow_real 13]
+  have hPowThirteenAddOneLe : (K.Q : ℝ) ^ 13 + 1 ≤ 2 * (K.Q : ℝ) ^ 13 := by linarith [h.one_le_q_pow_real 13]
   have hgd : TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0 ≤ (K.Q : ℝ) ^ 21 * K.lambdaScale
       / 2 := by
     refine gramDist_le_of_fiber_l1_bound K.level _ _
@@ -160,7 +160,7 @@ theorem stepScale_mul_gramNorm_chainWeight_le (h : K.NumericalBounds3) (hs : Dep
           Fintype.card (SignedDigitExpansion dep) * ((K.Q : ℝ) ^ 13 + 1) * ((K.Q : ℝ) ^ 13 + K.Q + 1) ^ 2 := by
         simp [Fintype.sum_sum_type, Fintype.card_prod]
       rw [hsum]
-      have hPowFortyOne : 0 ≤ (K.Q : ℝ) ^ 41 * K.lambdaScale ^ 2 := by positivity
+      have hPowFortyOneMulSqNonneg : 0 ≤ (K.Q : ℝ) ^ 41 * K.lambdaScale ^ 2 := by positivity
       calc n * K.level.κ * (Fintype.card (SignedDigitExpansion dep) * ((K.Q : ℝ) ^ 13 + 1) *
             ((K.Q : ℝ) ^ 13 + K.Q + 1) ^ 2)
           ≤ (2 / 5 * K.Q * K.lambdaScale ^ 2) *
@@ -168,7 +168,7 @@ theorem stepScale_mul_gramNorm_chainWeight_le (h : K.NumericalBounds3) (hs : Dep
             refine mul_le_mul h.n_mul_kappa_le ?_ (by positivity) (by positivity)
             gcongr
         _ ≤ ((K.Q : ℝ) ^ 21 * K.lambdaScale / 2) ^ 2 := by
-            nlinarith [mul_nonneg (sub_nonneg.2 h.hundred_le_q_real) hPowFortyOne]
+            nlinarith [mul_nonneg (sub_nonneg.2 h.hundred_le_q_real) hPowFortyOneMulSqNonneg]
   calc K.chainSpacing * TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0
       ≤ K.chainSpacing * ((K.Q : ℝ) ^ 21 * K.lambdaScale / 2) := by
         gcongr; exact h.chain_spacing_pos.le
@@ -195,12 +195,12 @@ theorem gramNorm_targetWeight_le (h : K.NumericalBounds3) (hs : DepthWeightBound
         _ ≤ (chainLength2 K τ (G.SignedDigitExpansion.slot β) : ℝ) + n := sum_stepProfile_le_add_dim _ _
         _ ≤ _ := by simp only [↓reduceIte]; linarith [h.n_le_q_real]
   · rw [sum_bool_ite_sq]
-    have hPowLePow : 0 ≤ (K.Q : ℝ) ^ 28 * K.lambdaScale ^ 2 := by positivity
+    have hPowTwentyEightMulSqNonneg : 0 ≤ (K.Q : ℝ) ^ 28 * K.lambdaScale ^ 2 := by positivity
     calc n * K.level.κ * (Fintype.card (SignedDigitExpansion dep) * ((K.Q : ℝ) ^ 13 + K.Q + 1) ^ 2)
         ≤ (2 / 5 * K.Q * K.lambdaScale ^ 2) * (K.Q * (11 / 10 * (K.Q : ℝ) ^ 13) ^ 2) := by
           refine mul_le_mul h.n_mul_kappa_le ?_ (by positivity) (by positivity)
           gcongr
-      _ ≤ (7 / 10 * (K.Q : ℝ) ^ 14 * K.lambdaScale) ^ 2 := by nlinarith [hPowLePow]
+      _ ≤ (7 / 10 * (K.Q : ℝ) ^ 14 * K.lambdaScale) ^ 2 := by nlinarith [hPowTwentyEightMulSqNonneg]
 
 theorem gramDist_targetWeight_scaledWt_le (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (ω : ι → ℝ≥0)
     (hω : ∀ l, ω l = τ l ∨ ω l = 0) :

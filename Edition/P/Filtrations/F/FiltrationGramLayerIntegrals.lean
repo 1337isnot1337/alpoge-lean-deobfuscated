@@ -17,66 +17,66 @@ namespace AuxiliaryTheory.Filtration2.FiltrationGeometry
 open MetricCone
 variable {L : Type*} [CompleteValuedLattice L]
 
-private def cut2 (s a : ℝ) : ℝ := (if a ≤ s then 1 else 0) - if a ≤ 0 then 1 else 0
+private def signedStep2 (s a : ℝ) : ℝ := (if a ≤ s then 1 else 0) - if a ≤ 0 then 1 else 0
 
-private theorem signed_tail_eq_indicator_sub (s : ℝ) : cut2 s = fun a => (Ioc 0 s).indicator 1 a - (Ioc s 0).indicator 1 a := by
+private theorem signedStep_eq_indicator_sub2 (s : ℝ) : signedStep2 s = fun a => (Ioc 0 s).indicator 1 a - (Ioc s 0).indicator 1 a := by
   funext a
-  simp only [cut2, indicator, mem_Ioc, Pi.one_apply]
+  simp only [signedStep2, indicator, mem_Ioc, Pi.one_apply]
   by_cases h₁ : a ≤ s <;> by_cases h₂ : a ≤ 0 <;> simp [h₁, h₂, not_le.1, not_lt.2]
 
-private theorem abs_signed_tail_eq_indicator_add (s a : ℝ) : |cut2 s a| = (Ioc 0 s).indicator 1 a + (Ioc s 0).indicator 1 a := by
-  simp only [cut2, indicator, mem_Ioc, Pi.one_apply]
+private theorem abs_signedStep2 (s a : ℝ) : |signedStep2 s a| = (Ioc 0 s).indicator 1 a + (Ioc s 0).indicator 1 a := by
+  simp only [signedStep2, indicator, mem_Ioc, Pi.one_apply]
   by_cases h₁ : a ≤ s <;> by_cases h₂ : a ≤ 0 <;> simp [h₁, h₂, not_le.1, not_lt.2]
 
-private theorem integrable_indicator_one_Ioc (a b : ℝ) : Integrable ((Ioc a b).indicator (1 : ℝ → ℝ)) :=
+private theorem integrable_indicator_Ioc (a b : ℝ) : Integrable ((Ioc a b).indicator (1 : ℝ → ℝ)) :=
   (integrableOn_const measure_Ioc_lt_top.ne).integrable_indicator measurableSet_Ioc
 
-private theorem integral_indicator_one_Ioc (a b : ℝ) : ∫ t, (Ioc a b).indicator (1 : ℝ → ℝ) t = max (b - a) 0 := by
+private theorem integral_indicator_Ioc (a b : ℝ) : ∫ t, (Ioc a b).indicator (1 : ℝ → ℝ) t = max (b - a) 0 := by
   rw [integral_indicator_one measurableSet_Ioc, Real.volume_real_Ioc]
 
-private theorem integrable_signed_indicator (s : ℝ) : Integrable (cut2 s) := by
-  rw [signed_tail_eq_indicator_sub]; exact (integrable_indicator_one_Ioc _ _).sub (integrable_indicator_one_Ioc _ _)
+private theorem integrable_signedStep (s : ℝ) : Integrable (signedStep2 s) := by
+  rw [signedStep_eq_indicator_sub2]; exact (integrable_indicator_Ioc _ _).sub (integrable_indicator_Ioc _ _)
 
-private theorem integral_pos_part_Ioi_zero (s : ℝ) : ∫ a, cut2 s a = s := by
-  rw [signed_tail_eq_indicator_sub, integral_sub (integrable_indicator_one_Ioc _ _) (integrable_indicator_one_Ioc _ _), integral_indicator_one_Ioc, integral_indicator_one_Ioc, sub_zero, zero_sub,
+private theorem integral_signedStep2 (s : ℝ) : ∫ a, signedStep2 s a = s := by
+  rw [signedStep_eq_indicator_sub2, integral_sub (integrable_indicator_Ioc _ _) (integrable_indicator_Ioc _ _), integral_indicator_Ioc, integral_indicator_Ioc, sub_zero, zero_sub,
     max_zero_sub_max_neg_zero_eq_self]
 
-private theorem integral_abs_signed_tail (s : ℝ) : ∫ a, |cut2 s a| = |s| := by
-  simp only [abs_signed_tail_eq_indicator_add]
-  rw [integral_add (integrable_indicator_one_Ioc _ _) (integrable_indicator_one_Ioc _ _), integral_indicator_one_Ioc, integral_indicator_one_Ioc, sub_zero, zero_sub,
+private theorem integral_abs_signedStep2 (s : ℝ) : ∫ a, |signedStep2 s a| = |s| := by
+  simp only [abs_signedStep2]
+  rw [integral_add (integrable_indicator_Ioc _ _) (integrable_indicator_Ioc _ _), integral_indicator_Ioc, integral_indicator_Ioc, sub_zero, zero_sub,
     max_zero_add_max_neg_zero_eq_abs_self]
 
-private theorem integrable_weighted_signed_indicator (x y : Filtration2 L) :
-    Integrable (fun q : (ℝ × ℝ) × ℝ => cut2 q.1.1 q.2 * q.1.2) ((jointMeasure x y).prod volume) := by
-  have hMeasurable : Measurable fun q : (ℝ × ℝ) × ℝ => cut2 q.1.1 q.2 * q.1.2 := by
+private theorem integrable_signedStep_mul (x y : Filtration2 L) :
+    Integrable (fun q : (ℝ × ℝ) × ℝ => signedStep2 q.1.1 q.2 * q.1.2) ((jointMeasure x y).prod volume) := by
+  have hMeasurable : Measurable fun q : (ℝ × ℝ) × ℝ => signedStep2 q.1.1 q.2 * q.1.2 := by
     refine Measurable.mul (Measurable.sub ?_ ?_) (by fun_prop)
     · exact Measurable.ite (measurableSet_le measurable_snd (by fun_prop)) measurable_const measurable_const
     · exact Measurable.ite (measurableSet_le measurable_snd measurable_const) measurable_const measurable_const
-  refine (integrable_prod_iff hMeasurable.aestronglyMeasurable).2 ⟨.of_forall fun p => (integrable_signed_indicator p.1).mul_const p.2, ?_⟩
-  simp only [Real.norm_eq_abs, abs_mul, integral_mul_const, integral_abs_signed_tail]
+  refine (integrable_prod_iff hMeasurable.aestronglyMeasurable).2 ⟨.of_forall fun p => (integrable_signedStep p.1).mul_const p.2, ?_⟩
+  simp only [Real.norm_eq_abs, abs_mul, integral_mul_const, integral_abs_signedStep2]
   simpa only [abs_mul] using (integrable_fst_mul_snd x y).abs
 
-private theorem inner_step_sub_eq_joint_integral (x y : Filtration2 L) (a : ℝ) :
-    pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.mean2 else 0) = ∫ p, cut2 p.1 a * p.2 ∂jointMeasure x y := by
+private theorem gram_boolIndicator_eq_integral (x y : Filtration2 L) (a : ℝ) :
+    pairing2 (indicator2 (x.step a)) y - (if a ≤ 0 then y.mean2 else 0) = ∫ p, signedStep2 p.1 a * p.2 ∂jointMeasure x y := by
   have int : Integrable (fun p : ℝ × ℝ => if a ≤ p.1 then p.2 else 0) (jointMeasure x y) :=
     ((integrable_snd x y).indicator (measurableSet_le (f := fun _ => a) measurable_const measurable_fst)).congr
       (.of_forall fun p => by simp [indicator])
   rw [inner_indicator_step_eq_integral, degree_eq_integral_snd x y]
   split_ifs with h
   · rw [← integral_sub int (integrable_snd x y)]
-    exact integral_congr_ae (.of_forall fun p => by simp [cut2, h, sub_mul])
+    exact integral_congr_ae (.of_forall fun p => by simp [signedStep2, h, sub_mul])
   · rw [sub_zero]
-    exact integral_congr_ae (.of_forall fun p => by simp [cut2, h])
+    exact integral_congr_ae (.of_forall fun p => by simp [signedStep2, h])
 
 theorem integrable_centered_inner_step (x y : Filtration2 L) :
     Integrable fun a => pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.mean2 else 0 := by
-  simp only [inner_step_sub_eq_joint_integral]
-  exact (integrable_weighted_signed_indicator x y).integral_prod_right
+  simp only [gram_boolIndicator_eq_integral]
+  exact (integrable_signedStep_mul x y).integral_prod_right
 
 theorem inner_eq_integral_centered_step (x y : Filtration2 L) : pairing2 x y = ∫ a, (pairing2 (indicator2 (x.step a)) y - if a ≤ 0 then y.mean2 else 0) := by
-  simp only [inner_step_sub_eq_joint_integral]
-  rw [← integral_integral_swap (integrable_weighted_signed_indicator x y), inner_eq_integral_mul]
-  simp only [integral_mul_const, integral_pos_part_Ioi_zero]
+  simp only [gram_boolIndicator_eq_integral]
+  rw [← integral_integral_swap (integrable_signedStep_mul x y), inner_eq_integral_mul]
+  simp only [integral_mul_const, integral_signedStep2]
 
 theorem integrable_centered_val_inf_step (S : L) (x : Filtration2 L) :
     Integrable fun a => val (S ⊓ x.step a) - if a ≤ 0 then val S else 0 := by

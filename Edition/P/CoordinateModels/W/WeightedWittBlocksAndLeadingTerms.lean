@@ -50,7 +50,7 @@ theorem AsympMonotone.cut2 {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fac
 
 namespace AffineWeightedSystem
 variable (S : AffineWeightedSystem dep)
-abbrev relativeDimensionGain (d : WittPolynomials.CoordIndex dep → ℕ) (β : WittPolynomials.CoordIndex dep) : ℝ := AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.hInvol d β
+abbrev relativeDimensionGain (d : WittPolynomials.CoordIndex dep → ℕ) (β : WittPolynomials.CoordIndex dep) : ℝ := AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β
 
 private theorem epsilon_le_one_hundredth : S.P.ε ≤ 1 / 100 := by
   have h : (0 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε := mul_nonneg (Nat.cast_nonneg _) S.ok.ε_pos.le
@@ -85,7 +85,7 @@ private theorem region_diff_eq_simplex_slice : S.P.admissibleRegion \ S.P.except
     rintro ⟨-, ⟨β, h⟩ | h⟩
     · exact (hWitness β).2.not_ge h
     · exact hN.not_ge h
-theorem relativeMass_eq_simplex_measure : S.X.relativeMass S.P = (exists_gl_conj_of_reindex (coordLevel dep) S.κ).real (S.P.secondCoordSlice (simplex (WittPolynomials.CoordIndex dep) S.P.N)) := by
+theorem relativeMass_eq_simplex_measure : S.X.relativeMass S.P = (coordinateFamily (coordLevel dep) S.κ).real (S.P.secondCoordSlice (simplex (WittPolynomials.CoordIndex dep) S.P.N)) := by
   rw [← S.region_diff_eq_simplex_slice, measureReal_sdiff (s₂ := S.P.exceptionalRegion) Set.inter_subset_left S.P.measurableSet_boundary_region, GeometricPoint2.relativeMass, ValuedLattice.rel,
     inf_eq_right.2 S.exceptional_le_main, GeometricPoint2.M, GeometricPoint2.CoordPolynomial, S.X.C.valCell _ S.P.measurableSet_lower_region,
     S.X.C.valCell _ S.P.measurableSet_boundary_region, S.X.law]
@@ -113,14 +113,14 @@ theorem box_mass_le_twice_relativeMass : S.P.r * S.P.Δ ^ Fintype.card (WittPoly
 theorem mem_degreeBlock_iff_scaledDegree {t d : WittPolynomials.CoordIndex dep → ℕ} : d ∈ S.degreeBlock t ↔
     ∀ β, t β / (S.p : ℝ) ^ β.1.2 ≤ S.relativeDimensionGain d β ∧ S.relativeDimensionGain d β < (t β + 1) / (S.p : ℝ) ^ β.1.2 := by
   refine forall_congr' fun β => ?_
-  have hD : (0 : ℝ) < S.p ^ S.hInvol := pow_pos S.prime_cast_pos _
+  have hD : (0 : ℝ) < S.p ^ S.linearSubstitution := pow_pos S.prime_cast_pos _
   have hj : (0 : ℝ) < S.p ^ β.1.2 := pow_pos S.prime_cast_pos _
-  have e : S.relativeDimensionGain d β = d β / S.p ^ S.hInvol / S.p ^ β.1.2 := by rw [div_div, ← pow_add]; rfl
+  have e : S.relativeDimensionGain d β = d β / S.p ^ S.linearSubstitution / S.p ^ β.1.2 := by rw [div_div, ← pow_add]; rfl
   rw [e, div_le_div_iff_of_pos_right hj, div_lt_div_iff_of_pos_right hj, le_div_iff₀ hD, div_lt_iff₀ hD]
   norm_cast
   rw [← Nat.le_div_iff_mul_le (pow_pos S.hp.out.pos _), ← Nat.div_lt_iff_lt_mul (pow_pos S.hp.out.pos _)]
   omega
-theorem add_scaled_mem_degreeBlock_iff {t d : WittPolynomials.CoordIndex dep → ℕ} (s : WittPolynomials.CoordIndex dep → ℕ) : d + S.p ^ S.hInvol • s ∈ S.degreeBlock (t + s) ↔ d ∈ S.degreeBlock t := by
+theorem add_scaled_mem_degreeBlock_iff {t d : WittPolynomials.CoordIndex dep → ℕ} (s : WittPolynomials.CoordIndex dep → ℕ) : d + S.p ^ S.linearSubstitution • s ∈ S.degreeBlock (t + s) ↔ d ∈ S.degreeBlock t := by
   refine forall_congr' fun β => ?_
   rw [Pi.add_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Nat.add_mul_div_left _ _ (pow_pos S.hp.out.pos _),
     Nat.add_right_cancel_iff]
@@ -162,12 +162,12 @@ theorem HasLabelSymmetry.mul {s s' : WittPolynomials.CoordIndex dep → ℕ} {f 
 theorem HasLabelSymmetry.leadingCoefficientSpace {s : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.HasLabelSymmetry s f) (t : WittPolynomials.CoordIndex dep → ℕ) :
     (S.leadingCoefficientSpace t).mapEnd f ≤ S.leadingCoefficientSpace (t + s) :=
   CommutingPolynomialEvaluation.map_sub_le_of_maps_to _ h fun _ hd => (S.add_scaled_mem_degreeBlock_iff s).2 hd
-theorem shift_of_mem_coefficient_space {s : WittPolynomials.WittMultiIndex dep} {f} (h : f ∈ WittPolynomials.scaledGradedPiece S.p (PrimeFieldClosure2 S.p) S.hInvol S.m.a.T s) : S.HasLabelSymmetry s f := by
+theorem shift_of_mem_coefficient_space {s : WittPolynomials.WittMultiIndex dep} {f} (h : f ∈ WittPolynomials.scaledGradedPiece S.p (PrimeFieldClosure2 S.p) S.linearSubstitution S.m.a.T s) : S.HasLabelSymmetry s f := by
   intro d
   induction h using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨I, hI, rfl⟩ := hx
-    rw [← show WittPolynomials.slotDegree S.p I = S.p ^ S.hInvol • (s : WittPolynomials.CoordIndex dep → ℕ) from funext hI]
+    rw [← show WittPolynomials.slotDegree S.p I = S.p ^ S.linearSubstitution • (s : WittPolynomials.CoordIndex dep → ℕ) from funext hI]
     exact S.m.a.shiftDegree I d
   | zero => rw [zero_mul, mul_zero]
   | add x y _ _ hx hy => rw [add_mul, mul_add, hx, hy]
@@ -226,7 +226,7 @@ theorem rho_block_zero_of_ne_height_le {a a' : WittPolynomials.WittMultiIndex de
     (S.lead a' fun s _ hs => one s fun e => (h.trans_lt hs).ne (by rw [e]))
 
 private def top : WittPolynomials.WittMultiIndex dep := Finsupp.equivFunOnFinite.symm fun β => S.p ^ β.1.2 * S.sizeCeiling
-private theorem int_kernel_eq_inf_ker_of_smul : S.nsmul_eq_zero_of_mem_kernel = Sub.comapEnd (S.h.μ (MvPolynomial.monomial S.top 1)) ⊥ := by
+private theorem kernel_eq_comap_top_monomial : S.nsmul_eq_zero_of_mem_kernel = Sub.comapEnd (S.h.μ (MvPolynomial.monomial S.top 1)) ⊥ := by
   rw [MvPolynomial.monomial_eq, map_one, one_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
   rfl
 theorem mu_monomial_kernel_le_top_kernel {a : WittPolynomials.WittMultiIndex dep} (h : ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling) :
@@ -234,9 +234,9 @@ theorem mu_monomial_kernel_le_top_kernel {a : WittPolynomials.WittMultiIndex dep
   have e : (MvPolynomial.monomial S.top 1 : WittPolynomials.CoordPolynomial (PrimeFieldClosure2 S.p) dep) =
       MvPolynomial.monomial (S.top - a) 1 * MvPolynomial.monomial a 1 := by
     rw [MvPolynomial.monomial_mul_monomial, one_mul, tsub_add_cancel_of_le (show a ≤ S.top from h)]
-  rw [S.int_kernel_eq_inf_ker_of_smul, e, map_mul, ← (Sub.gc_mapEnd_comapEnd _).le_iff_le, Sub.mapEnd_mul,
+  rw [S.kernel_eq_comap_top_monomial, e, map_mul, ← (Sub.gc_mapEnd_comapEnd _).le_iff_le, Sub.mapEnd_mul,
     le_bot_iff.1 ((Sub.gc_mapEnd_comapEnd _).l_u_le ⊥), Sub.endoMap_bot]
-theorem kernel_graded_of_intertwining : S.m.a.G.weightedCoeffBound S.nsmul_eq_zero_of_mem_kernel := S.int_kernel_eq_inf_ker_of_smul ▸ S.m.a.G.kernel_graded_of_intertwining (S.mu_monomial_has_shift S.top)
+theorem kernel_graded_of_intertwining : S.m.a.G.weightedCoeffBound S.nsmul_eq_zero_of_mem_kernel := S.kernel_eq_comap_top_monomial ▸ S.m.a.G.kernel_graded_of_intertwining (S.mu_monomial_has_shift S.top)
 end AffineWeightedSystem
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

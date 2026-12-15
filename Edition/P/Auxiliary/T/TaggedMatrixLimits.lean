@@ -133,10 +133,10 @@ theorem HasTaggedMatrixLimit.shift (hs : 0 < s) (c d : ℝ) (h : HasTaggedMatrix
   simp only [scaledGermValuation, Compatibility.up, Function.comp, Tag.up, mul_add, neg_add, add_assoc]
 
 open Classical in
-private def selectionMatrix (f : ι → ι') : Matrix ι ι' ℚ := fun i i' => if f i = i' then 1 else 0
+private def functionMatrix (f : ι → ι') : Matrix ι ι' ℚ := fun i i' => if f i = i' then 1 else 0
 
 omit [Fintype ι] [Fintype ι'] in
-private theorem eq_of_selection_matrix_ne_zero {f : ι → ι'} {i i'} (h : selectionMatrix f i i' ≠ 0) : f i = i' := not_not.1 fun e => h (ite_eq_right e)
+private theorem eq_of_selection_matrix_ne_zero {f : ι → ι'} {i i'} (h : functionMatrix f i i' ≠ 0) : f i = i' := not_not.1 fun e => h (ite_eq_right e)
 
 theorem exists_eigen_of_tagged_limits (hs : 0 < s) (hu : VanishingRadius 𝒰 u) (ht : VanishingRadius 𝒰 t)
     (N : ∀ {ι κ : Type} [Fintype ι] [Fintype κ], (κ → Tag R) → (ι → Tag C) → Matrix κ ι ℚ → ℝ≥0)
@@ -144,16 +144,16 @@ theorem exists_eigen_of_tagged_limits (hs : 0 < s) (hu : VanishingRadius 𝒰 u)
       HasTaggedMatrixLimit F 𝒰 s u t b a m (N b a m)) : ∃ r : TaggedMatrixRank C R, ConvergesToForm F 𝒰 s u t r ∧ r.IsEigen := by
   have sub {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ'] (b : κ' → Tag R) (a : ι' → Tag C)
       (m : Matrix κ' ι' ℚ) (f : κ → κ') (e : ι → ι') : (N (b ∘ f) (a ∘ e) (m.submatrix f e) : ℝ) ≤ N b a m := by
-    have h : m.submatrix f e = selectionMatrix f * m * (selectionMatrix e).transpose := by
+    have h : m.submatrix f e = functionMatrix f * m * (functionMatrix e).transpose := by
       classical
       ext k i
-      simp [Matrix.mul_apply, selectionMatrix]
+      simp [Matrix.mul_apply, functionMatrix]
     rw [h]
     exact (HasTaggedMatrixLimit.mapVector hs hu (fun _ _ h => (congrArg a (eq_of_selection_matrix_ne_zero h)).le) (hN ..) (hN ..)).trans
       (HasTaggedMatrixLimit.row hs ht (fun _ _ h => (congrArg b (eq_of_selection_matrix_ne_zero h)).ge) (hN ..) (hN ..))
   have ext {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ'] (b : κ' → Tag R) (a : ι' → Tag C)
       (m : Matrix κ ι ℚ) (f : κ → κ') (e : ι → ι') :
-      (N b a ((selectionMatrix f).transpose * m * selectionMatrix e) : ℝ) ≤ N (b ∘ f) (a ∘ e) m :=
+      (N b a ((functionMatrix f).transpose * m * functionMatrix e) : ℝ) ≤ N (b ∘ f) (a ∘ e) m :=
     (HasTaggedMatrixLimit.mapVector hs hu (fun _ _ h => (congrArg a (eq_of_selection_matrix_ne_zero h)).ge) (hN ..) (hN ..)).trans
       (HasTaggedMatrixLimit.row hs ht (fun _ _ h => (congrArg b (eq_of_selection_matrix_ne_zero h)).le) (hN ..) (hN ..))
   refine ⟨⟨N, fun b a => ?_, fun b a a' m q h => HasTaggedMatrixLimit.mapVector hs hu h (hN ..) (hN ..),
@@ -170,10 +170,10 @@ theorem exists_eigen_of_tagged_limits (hs : 0 < s) (hu : VanishingRadius 𝒰 u)
       · rintro (k | k) (i | i) <;> simp
     have upper : (N (Sum.elim b b') (Sum.elim a a') (Matrix.fromBlocks m 0 0 m') : ℝ) ≤ N b a m + N b' a' m' := by
       have e : Matrix.fromBlocks m 0 0 m' =
-          (selectionMatrix (ι' := κ ⊕ κ') Sum.inl).transpose * m * selectionMatrix (ι' := ι ⊕ ι') Sum.inl +
-          (selectionMatrix (ι' := κ ⊕ κ') Sum.inr).transpose * m' * selectionMatrix (ι' := ι ⊕ ι') Sum.inr := by
+          (functionMatrix (ι' := κ ⊕ κ') Sum.inl).transpose * m * functionMatrix (ι' := ι ⊕ ι') Sum.inl +
+          (functionMatrix (ι' := κ ⊕ κ') Sum.inr).transpose * m' * functionMatrix (ι' := ι ⊕ ι') Sum.inr := by
         classical
-        ext (k | k) (i | i) <;> simp [Matrix.mul_apply, selectionMatrix]
+        ext (k | k) (i | i) <;> simp [Matrix.mul_apply, functionMatrix]
       rw [e]
       exact (HasTaggedMatrixLimit.add hs hu ht (hN ..) (hN ..) (hN ..)).trans (add_le_add (ext ..) (ext ..))
     refine ⟨NNReal.coe_injective (le_antisymm upper lower), lower.trans (HasTaggedMatrixLimit.min_weight_part_le hs

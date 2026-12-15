@@ -91,7 +91,7 @@ theorem exists_enclosing_polygon (y : V → EuclideanPlane) {ε : ℝ} (hε : 0 
 
 private theorem exists_midpoint_realizing_width (y : V → EuclideanPlane) (θ : ℝ) : ∃ q : V × V,
     supportFunction (Set.range y) θ + supportFunction (Set.range y) (θ + π) = 2 * directionalProjection θ (midpoint ℝ (y q.1) (-y q.2)) := by
-  obtain ⟨P, hP, -⟩ := exists_doubling_element y
+  obtain ⟨P, hP, -⟩ := exists_periodic_path y
   obtain ⟨u, hu⟩ := (hP θ).1
   obtain ⟨v, hVAtPiShift⟩ := (hP (θ + π)).1
   refine ⟨(u, v), ?_⟩

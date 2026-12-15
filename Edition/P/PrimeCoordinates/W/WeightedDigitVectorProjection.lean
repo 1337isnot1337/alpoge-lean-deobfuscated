@@ -25,7 +25,7 @@ variable [W.IsDense] (D : WeightedSupportSystem W) {γ γ' : ℕ → ℝ → ℝ
   {E E' : SampleDomain → Fin n → ZMod p}
 omit [W.IsDense] in
 theorem weightedDigitVector_eq_box_sum {E : SampleDomain → Fin n → ZMod p} {u : ℕ → W.M.F}
-    (h : ∀ i : Fin n, D.weightedSupport (γ i) (fun ω => E ω i) = u i) : weightedDigitVector D γ E = coneSum (Finset.range n) u :=
+    (h : ∀ i : Fin n, D.fibre_interp_indicator_eq_box_add (γ i) (fun ω => E ω i) = u i) : weightedDigitVector D γ E = coneSum (Finset.range n) u :=
   finsetBoxSum_congr fun i hi => (congrArg _ (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E ω))).trans
     (h ⟨i, Finset.mem_range.1 hi⟩)
 theorem weightedDigitVector_one (hE : Uniform2 E) : weightedDigitVector D (fun _ => 1) E = partitionValue W E :=
@@ -35,7 +35,7 @@ theorem exists_flatSubcone_weightedDigits (hE : Uniform2 E) : ∃ 𝒦 : Set W.M
     ∀ γ : ℕ → ℝ → ℝ≥0, (∀ i, isAdmissibleWeight p (γ i)) → weightedDigitVector D γ E ∈ 𝒦 := by
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (E := fun α ω => E ω α) hE
   refine ⟨𝒦, flat, fun γ hγ => (subcone_of_flatSubcone flat).coneSum fun i hi => ?_⟩
-  exact (congrArg (D.weightedSupport (γ i)) (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E ω))).symm ▸
+  exact (congrArg (D.fibre_interp_indicator_eq_box_add (γ i)) (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E ω))).symm ▸
     mem (γ i) ⟨i, Finset.mem_range.1 hi⟩ (hγ i)
 include hγ
 theorem weightedDigitVector_symmetric : EquivariantPolarFamily (weightedDigitVector (n := n) D γ) :=
@@ -49,13 +49,13 @@ include hγ'
 theorem weightedDigitVector_add_weights (hE : Uniform2 E) : weightedDigitVector D (γ + γ') E = weightedDigitVector D γ E ⊞₂ weightedDigitVector D γ' E :=
   (weighted_digit_sum_linear_and_gram hγ hγ' 1 (nondegenerate_comp_equiv hE _)).1
 theorem weightedDigitVector_box_eq_sum (hE : Uniform2 (pair2 E E')) : weightedDigitVector D γ E ⊞₂ weightedDigitVector D γ' E' = coneSum (Finset.range n) fun i =>
-    D.weightedSupport (γ i) (slotCompression p i ∘ (digitsEquiv2 p n).symm ∘ E) ⊞₂ D.weightedSupport (γ' i) (slotCompression p i ∘ (digitsEquiv2 p n).symm ∘ E') := by
+    D.fibre_interp_indicator_eq_box_add (γ i) (slotCompression p i ∘ (digitsEquiv2 p n).symm ∘ E) ⊞₂ D.fibre_interp_indicator_eq_box_add (γ' i) (slotCompression p i ∘ (digitsEquiv2 p n).symm ∘ E') := by
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (E := fun (α : Fin n ⊕ Fin n) ω => Sum.elim (E ω) (E' ω) α)
     (nondegenerate_comp_equiv hE (Equiv.sumArrowEquivProdArrow _ _ _).symm)
   refine finsetBoxSum_box flat (fun i hi => ?_) fun i hi => ?_
-  · exact (congrArg (D.weightedSupport (γ i)) (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E ω))).symm ▸
+  · exact (congrArg (D.fibre_interp_indicator_eq_box_add (γ i)) (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E ω))).symm ▸
       mem (γ i) (.inl ⟨i, Finset.mem_range.1 hi⟩) (hγ i)
-  · exact (congrArg (D.weightedSupport (γ' i)) (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E' ω))).symm ▸
+  · exact (congrArg (D.fibre_interp_indicator_eq_box_add (γ' i)) (funext fun ω => digit_digitsEquiv_symm (Finset.mem_range.1 hi) (E' ω))).symm ▸
       mem (γ' i) (.inr ⟨i, Finset.mem_range.1 hi⟩) (hγ' i)
 theorem weightedDigitVector_le_of_weights_le (h : ∀ i μ, γ i μ ≤ γ' i μ) : Le (weightedDigitVector (n := n) D γ) (weightedDigitVector D γ') := fun E E' hE => by
   rw [weightedDigitVector_box_eq_sum D hγ hγ' hE, weightedDigitVector_box_eq_sum D hγ hγ' (nondegenerate_pair_swap (nondegenerate_pair_snd_add hE))]

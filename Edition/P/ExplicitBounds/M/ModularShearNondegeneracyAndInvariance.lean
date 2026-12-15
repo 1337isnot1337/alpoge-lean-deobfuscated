@@ -27,7 +27,7 @@ private theorem rename_conj_rename {Γ : Type} (g h : finiteRenamingGroup) (X : 
   rw [Equiv.symm_apply_eq, Equiv.symm_apply_eq]
   simp [Equiv.Perm.mul_apply, Equiv.Perm.inv_def]
 
-section Estimates5
+section PointDifferenceCriterion
 variable {ι : Type} {dep : ι → ℕ} {N q : ℕ}
 
 private def scaledShearHom (u c : ι → ZMod N) : (IsPlaneNorm dep → ZMod N) →+ (IsPlaneNorm dep → ZMod N) where
@@ -56,7 +56,7 @@ private theorem scaledShiftMod_eq_scaledShearHom (weights5 : ι → ℕ) (z : ι
       scaledShearHom (fun l => (q : ZMod N) ^ weights5 l) (fun l => (z l : ZMod N)) (E · ω) := by
   funext ⟨β, b⟩; cases b <;> rfl
 
-end Estimates5
+end PointDifferenceCriterion
 
 theorem approx_inv_action_of_shift_close {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι]
     [DecidableEq ι] (S : PrimeFrameData d n) {dep : ι → ℕ} {F : IsPlaneNorm dep → IntRandomVariable} {z : ι → ℤ}

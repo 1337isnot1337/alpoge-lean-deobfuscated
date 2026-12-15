@@ -60,34 +60,34 @@ private theorem exists_bounded_vanishing_polynomial (l M : ℕ) {σ α k : Type}
     simp at this
     omega
   | succ l ih =>
-    obtain ⟨H, U, P₁, r, hH, hEigen, hU4, hHeightLe, hmul⟩ := split w hP hN hs hM
-    have hd : P₁ ∣ P := ⟨U, by rw [hU4, mul_comm]⟩
-    have hP₁ : P₁ ≠ 0 := by rintro rfl; exact hP (by simpa using hU4)
+    obtain ⟨H, U, P₁, r, hH, hEigen, hSplitU, hSplitP, hmul⟩ := split w hP hN hs hM
+    have hd : P₁ ∣ P := ⟨U, by rw [hSplitU, mul_comm]⟩
+    have hP₁ : P₁ ≠ 0 := by rintro rfl; exact hP (by simpa using hSplitU)
     have hN₁ := hN.of_dvd3 hP hd
     have hl₁ := supported_of_dvd hl hP hd
-    obtain ⟨Q, hPQ, hNUpper, hQl, hQ⟩ := paddingConfig (t := (s - 1) / 2) hT hP₁ hN₁ hl₁
+    obtain ⟨Q, hPQ, hQN, hQl, hQ⟩ := exists_rel_prime_companion (t := (s - 1) / 2) hT hP₁ hN₁ hl₁
       (fun F a hF hFa => by have := hmul F a hF hFa; omega)
     have hM' : N ≤ 2 * M * (s - (s - 1) / 2) :=
       calc N ≤ M * s := hM
         _ ≤ M * (2 * (s - (s - 1) / 2)) := Nat.mul_le_mul_left _ (by omega)
         _ = _ := by ring
-    obtain ⟨R, N', s', hR, hRadius2, hRatio, hs'', hMCast, hDet2⟩ :=
-      elim hT.hPos6 hT.rank_injective hP₁ hPQ hl₁ hQl hN₁ hNUpper (by omega) hM'
-    obtain ⟨H', hHReal, hMulVec, hRest2⟩ := ih _ R N' s' hR hRadius2 hRatio hs'' hMCast
-    refine ⟨H * H', mul_ne_zero hH hHReal, hEigen.mul hMulVec, fun τ ht hc h => ?_⟩
+    obtain ⟨R, N', s', hR, hRadius, hRatio, hs'', hMCast, hDet3⟩ :=
+      elim hT.hPos6 hT.rank_injective hP₁ hPQ hl₁ hQl hN₁ hQN (by omega) hM'
+    obtain ⟨H', hReducedH, hReducedEigen, hReducedDet⟩ := ih _ R N' s' hR hRadius hRatio hs'' hMCast
+    refine ⟨H * H', mul_ne_zero hH hReducedH, hEigen.mul hReducedEigen, fun τ ht hc h => ?_⟩
     rw [map_mul, map_mul]
     by_cases hU : constantCoeff (τ U) = 0
-    · obtain ⟨G, hG⟩ := hHeightLe
+    · obtain ⟨G, hG⟩ := hSplitP
       have : constantCoeff (τ H) ^ r = 0 := by
         rw [← map_pow, ← map_pow, hG, map_mul, map_mul, hU, zero_mul]
       rw [eq_zero_of_pow_eq_zero this, zero_mul]
-    · rw [hU4, map_mul] at h
+    · rw [hSplitU, map_mul] at h
       have h₁ := h.of_const_mul_error hU
-      rw [hRest2 τ ht hc (hDet2 τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
+      rw [hReducedDet τ ht hc (hDet3 τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
 
 end Span
 
-private theorem eq_zero_of_vanish_on_lifts (d n M p : ℕ) [Fact p.Prime] (hp : ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M < p)
+private theorem eq_zero_of_vanish (d n M p : ℕ) [Fact p.Prime] (hp : ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M < p)
     (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (N θ : ℝ) (Q : CoordPolynomial K fun _ : Fin d => n)
     (hθ : 0 < θ) (hN : N ≤ M * θ) (hQ : Q ∈ weightAtMost p _ K 1 N)
     (hω : ∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M) →
@@ -101,21 +101,21 @@ private theorem eq_zero_of_vanish_on_lifts (d n M p : ℕ) [Fact p.Prime] (hp : 
       _ ≤ _ := by
         push_cast
         exact mul_le_mul_of_nonneg_left (Nat.lt_floor_add_one _).le (Nat.cast_nonneg M)
-  obtain ⟨H, hH, hEigen, hHTau⟩ := exists_bounded_vanishing_polynomial (n * d) M (WittAuxiliary.shift_isEigen (p := p) (n := d)
+  obtain ⟨H, hH, hEigen, hDet⟩ := exists_bounded_vanishing_polynomial (n * d) M (WittAuxiliary.shift_isEigen (p := p) (n := d)
     (k := K)) (rename FiltrationTransfer.evalCoeffs Q) _ _
     (fun h => hQNonneg (rename_injective FiltrationTransfer.evalCoeffs FiltrationTransfer.coordEmbed_injective (by simpa using h)))
     (FiltrationTransfer.rename_supported_low Q) (FiltrationTransfer.weightAtMost_rename_degeneration hQ) (Nat.succ_pos _) hFloorNLeMulFloorSucc
   obtain ⟨H₀, rfl, hdeg⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hp hEigen
   refine hH ?_
-  rw [FiltrationTransfer.eq_zero_of_vanish_on_lifts hp hdeg fun ω h => ?_, map_zero]
-  have h2 := hHTau (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _) (WittAuxiliary.trans_compatible_shift _) (by
+  rw [FiltrationTransfer.eq_zero_of_vanish hp hdeg fun ω h => ?_, map_zero]
+  have h2 := hDet (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _) (WittAuxiliary.trans_compatible_shift _) (by
     rw [FiltrationTransfer.translate_rename_comm]
     exact FiltrationTransfer.weightAbove_rename hθ (hω ω h))
   rw [WittAuxiliary.constantCoeff_trans, WittAuxiliary.ev, aeval_rename] at h2
   simpa [Function.comp_def, integerWittPoint_coeff_zero, aeval_eq_eval] using h2
 
 theorem polynomial_evaluation_grid_extension : FiltrationTransfer := by
-  intro d n M p _ hp K _ _ _ ι _ _ dep Ξ e₀ T N θ θ' Q hn hXiSpec hθ hN hQ hω z
+  intro d n M p _ hp K _ _ _ ι _ _ dep Ξ e₀ T N θ θ' Q hn hM2 hθ hN hQ hω z
   refine mem_vanishing_iff_ev_diff_eq_zero.2 fun I hI => ?_
   have hdeg : D p K I Q ∈ weightAtMost p dep K 1 N := mem_weightAtMost_iff.2 fun a ha =>
     (mem_weightAtMost_iff.1 (deriv_mem_weightedDegLe I hQ) a ha).trans (sub_le_self _ (indexWeight_nonneg (fun _ => zero_le_one) I))
@@ -125,7 +125,7 @@ theorem polynomial_evaluation_grid_extension : FiltrationTransfer := by
     have h2 : indexWeight p (indicatorWeight2 T) a ≤ indexWeight p 1 a :=
       indexWeight_mono (fun l => by unfold indicatorWeight2; split_ifs <;> simp) a
     linarith
-  have h0 := eq_zero_of_vanish_on_lifts d n M p hp K _ θ _ hθ hN (FiltrationTransfer.substitution_weightAtMost hn hXiSpec hdeg)
+  have h0 := eq_zero_of_vanish d n M p hp K _ θ _ hθ hN (FiltrationTransfer.substitution_weightAtMost hn hM2 hdeg)
     fun ω h => FiltrationTransfer.substitution_translatedWeightAbove hn ω (hind ω h)
   rw [← FiltrationTransfer.ev_substitution_integer hn z, h0, map_zero]
 

@@ -47,7 +47,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ScaleParamete
 
 def lambdaScale : ℝ := K.level.lam
 
-def heightError (i : ℕ) : ℝ := K.level.lam / (K.Q : ℝ) ^ i
+def levelLambdaDivPow (i : ℕ) : ℝ := K.level.lam / (K.Q : ℝ) ^ i
 
 def chainSpacing : ℝ := K.J / (K.Q : ℝ) ^ 13
 
@@ -71,12 +71,12 @@ def weightedMass {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → 
 structure NumericalBounds3 : Prop where
   qLarge : 100 ≤ K.Q
   hNPos5 : 0 < n
-  n_le_M_succ : n ≤ K.Q
+  scaled_linear_term_le_fourth_pow : n ≤ K.Q
   ten_le_J : (K.Q : ℝ) ^ 60 ≤ K.J
   hQPowLower : (K.Q : ℝ) ^ 60 ≤ K.lambdaScale
   hKBound6 : K.lambdaScale ^ 2 / 3 ≤ K.level.κ ∧ K.level.κ ≤ K.level.κ' ∧
     K.level.κ' ≤ 2 / 5 * K.lambdaScale ^ 2
-  levelBounds2 : 0 ≤ K.level.frameApproximationError ∧ K.level.frameApproximationError * (K.Q : ℝ) ^ 2 ≤ K.heightError 60
+  levelBounds2 : 0 ≤ K.level.frameApproximationError ∧ K.level.frameApproximationError * (K.Q : ℝ) ^ 2 ≤ K.levelLambdaDivPow 60
   trace : K.level.stepApproximationError ≤ 1 / (K.Q : ℝ) ^ 60 ∧ K.level.η ≤ 1 / (K.Q : ℝ) ^ 60
   exponent_le_vanishing_bound : 2 * K.level.scaleParameter2 * (K.level.absSum : ℝ) ^ 2 ≤ K.J / (K.Q : ℝ) ^ 60
   low : K.Q ^ 60 * K.ρ ≤ K.level.absSum ∧ (K.Q : ℝ) ^ 60 * K.ρ * K.D₀ ≤ K.level.cutoffAt ∧
@@ -91,15 +91,15 @@ structure NumericalBounds3 : Prop where
     K.J / (K.Q : ℝ) ^ 12 + 2 * K.xScale ≤ K.errorTerm ∧ K.errorTerm ≤ 2 * (K.J / (K.Q : ℝ) ^ 12)
   chain_scales_mem : K.xScale ∈ K.level.sizes ∧
     ∀ i : ℕ, i ≤ K.Q ^ 13 + 1 → K.errorTerm + i * K.chainSpacing ∈ K.level.sizes
-  projectiveGauge : ∀ P ∈ K.level.primeDivisors, K.lambdaScale ^ 3 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * K.J ^ 10
+  parameter_bounds : ∀ P ∈ K.level.primeDivisors, K.lambdaScale ^ 3 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * K.J ^ 10
   nodes : 2 ≤ K.k ∧ K.k * K.ρ₀ ≤ K.ρ ∧ K.k * K.D₁ ≤ K.D₀
 
 def hasSmallRepresentatives : Prop :=
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0),
     (∀ α, z α ∈ K.level.sizes ∧ ApproxUniform (Z α) (z α) 0) → Fintype.card σ ≤ K.Q ^ 15 →
     ∑ x, (a x : ℝ) ≤ (K.Q : ℝ) ^ 28 →
-    ∃ y, K.smallFiltration y ∧ K.representsWeights Z a y (K.heightError 60) 100 1 ∧
-      d.D y ≤ K.weightedMass z a + K.heightError 60 * K.lambdaScale * K.J
+    ∃ y, K.smallFiltration y ∧ K.representsWeights Z a y (K.levelLambdaDivPow 60) 100 1 ∧
+      d.D y ≤ K.weightedMass z a + K.levelLambdaDivPow 60 * K.lambdaScale * K.J
 
 structure ShearConditions {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable) (z : σ → ℝ)
     (α γ : σ) (a : σ × Fin n → ℝ≥0) (y : A.M.F) : Prop where
@@ -109,7 +109,7 @@ structure ShearConditions {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → 
   ne : α ≠ γ
   importedHeightGapProof : z γ + K.xScale ≤ z α
   rank_bound_fin : K.smallFiltration y
-  rep : K.representsWeights Z a y (K.heightError 60) 100 1
+  rep : K.representsWeights Z a y (K.levelLambdaDivPow 60) 100 1
   compat7 : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)
   sum_le : ∑ x, (a x : ℝ) ≤ (K.Q : ℝ) ^ 28
 
@@ -117,17 +117,17 @@ def hasPositiveShearFamily : Prop :=
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable) (z : σ → ℝ) (α γ : σ)
     (a : σ × Fin n → ℝ≥0) (y : A.M.F), K.ShearConditions Z z α γ a y → ∃ h : ℕ → A.M.F,
     (∀ u : ℕ, (u : ℝ) ≤ Real.exp K.J →
-      K.representsWeights (updateLinearCombination Z α γ 1 u) ((K.k : ℝ≥0) • a) (h u) (K.k * (2 * K.heightError 60)) 98 2)
+      K.representsWeights (updateLinearCombination Z α γ 1 u) ((K.k : ℝ≥0) • a) (h u) (K.k * (2 * K.levelLambdaDivPow 60)) 98 2)
           ∧
     K.level.PrimeBlockPartition K.μ fun q => ∀ m : ℕ, dist ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0))
-      ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h ((q : ℕ) ^ m))) ≤ m * K.heightError 60
+      ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h ((q : ℕ) ^ m))) ≤ m * K.levelLambdaDivPow 60
 
 def hasNegativeShearFamily : Prop :=
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable) (z : σ → ℝ) (α γ : σ)
     (a : σ × Fin n → ℝ≥0) (y : A.M.F), K.ShearConditions Z z α γ a y → ∃ h : ℕ → A.M.F,
     (∀ s : ℕ, (s : ℝ) ≤ Real.exp (3 * K.J) →
       K.representsWeights (updateLinearCombination Z α γ 1 (-(s : ℤ))) ((K.k : ℝ≥0) • a) (h s)
-        (K.k * (2 * K.heightError 60)) 98 2) ∧
+        (K.k * (2 * K.levelLambdaDivPow 60)) 98 2) ∧
     ∀ (s u G L : ℕ) (a₀ : ℤ), 0 < s → u ∣ s → 0 < L → ∃ c : ℤ, a₀ < c ∧ c ≤ a₀ + L ∧
       L * LatticeReductionBounds.shiftedRelation A u G ((h 0).step c) ((h s).step ((c : ℝ) - G * K.k)) ≤
         K.k * d.D y - d.D (h 0) + K.J
@@ -169,7 +169,7 @@ structure CanonicalScaleConditions {A : ArithmeticModel} {d : DegreeTheory A} {n
   hundred_le_lam : LargeScaleConditions n b C S.scaleParameter2 J t
   qLarge : 100 ≤ Q
   hNPos5 : 0 < n
-  n_le_M_succ : n ≤ Q
+  scaled_linear_term_le_fourth_pow : n ≤ Q
   lowerBound2 : (Q : ℝ) ^ 200 ≤ t
   sizes : S.sizes = scaleSizes J t Q
 

@@ -37,8 +37,8 @@ lemma pairing_iff_of_involution (σ : I → I) (p : I → G) (k : I → N) {fa :
     exacts [absurd rfl r, v]
   · intro H g n hn
     obtain ⟨i, hi, rfl, rfl⟩ := (ha _ _).1 hn
-    obtain ⟨s1, s2, hSumEstimate3⟩ := hσ i hi
-    refine ⟨k (σ i), (ha _ _).2 ⟨_, s1, s2, rfl⟩, (ht i _ hi s1 s2.symm).2 (.inr rfl), hSumEstimate3, H i hi, fun n hn e => ?_⟩
+    obtain ⟨s1, s2, hSigmaSpec⟩ := hσ i hi
+    refine ⟨k (σ i), (ha _ _).2 ⟨_, s1, s2, rfl⟩, (ht i _ hi s1 s2.symm).2 (.inr rfl), hSigmaSpec, H i hi, fun n hn e => ?_⟩
     obtain ⟨j, hj, pj, rfl⟩ := (ha _ _).1 hn
     exact ((ht i j hi hj pj.symm).1 e).imp (congrArg k) (congrArg k)
 
@@ -58,8 +58,8 @@ lemma two_sided_pairing_iff (p : I → G) (haAux7 : I → A) (hFirstCoord2 : I �
     · simpa using hb g n
   · rintro (i | i) a <;> simpa using a
   · rintro (i | i) (j | j) a b e <;> simp only [Sum.elim_inl, Sum.elim_inr] at a b e <;>
-      have t := tag i j a b e <;> have invLambdaPow := ht i a <;> have hTagRight := ht j b <;>
-      simp only [← e] at t hTagRight <;> simp [t, invLambdaPow, hTagRight]
+      have t := tag i j a b e <;> have hTagI := ht i a <;> have hTagRight := ht j b <;>
+      simp only [← e] at t hTagRight <;> simp [t, hTagI, hTagRight]
   · simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, Sum.swap_inl, Sum.swap_inr, Sum.map_inl, Sum.map_inr]
     exact ⟨fun h => h.1, fun h => ⟨h, fun i a => (h i a).symm⟩⟩
 end commutant_bound_of_pow_sub
@@ -67,13 +67,13 @@ end commutant_bound_of_pow_sub
 section mv
 variable {I S V : Type} [Zero V] {ac : I → Prop} {ν : I → S} {v : I → V}
 
-def modularAction (ac : I → Prop) (ν : I → S) (v : I → V) (s : S) : V := if h : ∃ i, ac i ∧ ν i = s then v h.choose else 0
+def activeFiberValue (ac : I → Prop) (ν : I → S) (v : I → V) (s : S) : V := if h : ∃ i, ac i ∧ ν i = s then v h.choose else 0
 
-lemma scatter_apply (hν : ∀ i j, ac i → ac j → ν i = ν j → i = j) {i : I} (h : ac i) : modularAction ac ν v (ν i) = v i := by
+lemma scatter_apply (hν : ∀ i j, ac i → ac j → ν i = ν j → i = j) {i : I} (h : ac i) : activeFiberValue ac ν v (ν i) = v i := by
   have e : ∃ j, ac j ∧ ν j = ν i := ⟨i, h, rfl⟩
-  rw [modularAction, dite_eq_left e, hν _ _ e.choose_spec.1 h e.choose_spec.2]
-lemma scatter_eq_zero {s : S} (h : ¬ ∃ i, ac i ∧ ν i = s) : modularAction ac ν v s = 0 := dite_eq_right h
-lemma eq_scatter_iff (hν : ∀ i j, ac i → ac j → ν i = ν j → i = j) {u : S → V} : u = modularAction ac ν v ↔
+  rw [activeFiberValue, dite_eq_left e, hν _ _ e.choose_spec.1 h e.choose_spec.2]
+lemma scatter_eq_zero {s : S} (h : ¬ ∃ i, ac i ∧ ν i = s) : activeFiberValue ac ν v s = 0 := dite_eq_right h
+lemma eq_scatter_iff (hν : ∀ i j, ac i → ac j → ν i = ν j → i = j) {u : S → V} : u = activeFiberValue ac ν v ↔
     (∀ i, ac i → u (ν i) = v i) ∧ ∀ s, (¬ ∃ i, ac i ∧ ν i = s) → u s = 0 := by
   refine ⟨?_, fun h => funext fun s => ?_⟩
   · rintro rfl
@@ -83,8 +83,8 @@ lemma eq_scatter_iff (hν : ∀ i j, ac i → ac j → ν i = ν j → i = j) {u
       rw [scatter_apply hν a, h.1 i a]
     · rw [scatter_eq_zero e, h.2 s e]
 lemma scatter_flag_eq_one_iff {R : Type} {v : I → R → F} {r : R} (hWitness : ∀ i, v i r = 1) (s : S) :
-    modularAction ac ν v s r = 1 ↔ ∃ i, ac i ∧ ν i = s := by
-  unfold modularAction
+    activeFiberValue ac ν v s r = 1 ↔ ∃ i, ac i ∧ ν i = s := by
+  unfold activeFiberValue
   split_ifs with h <;> simp [h, hWitness]
 end mv
 
@@ -142,7 +142,7 @@ lemma pairing_iff_opposite_pairs {V : Type} (w : J → V) : TaggedPairing (Group
 lemma pair_consistency_indicator_eq (x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : pairConsistencyIndicator x = indicator2 (hasOppositePairs (fun j k => x (j, .inl k)) ∧
     ∀ i, GroupAction2 (fun j k => x (j, .inl k)) i →
       (fun k => x (i, .inr k)) = fun k => x (partner (fun j k => x (j, .inl k)) i, .inr k)) :=
-  (pairing_indicator_eq x).trans (boolIndicator_congr (pairing_iff_opposite_pairs (c := fun j k => x (j, .inl k)) fun j k => x (j, .inr k)))
+  (pairing_indicator_eq x).trans (bool_indicator_congr (pairing_iff_opposite_pairs (c := fun j k => x (j, .inl k)) fun j k => x (j, .inr k)))
 
 lemma leader_pairing_iff {G X IsPlaneNorm V : Type} [Zero L] (h : hasOppositePairs c) (p : J → G) (k : J → IsPlaneNorm) (component2 : J → L) {fb : G → F × IsPlaneNorm → F}
     {ta : G → X → L} {tb : G → F × IsPlaneNorm → L} {va : G → X → V} {vb : G → F × IsPlaneNorm → V}

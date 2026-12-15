@@ -27,24 +27,24 @@ structure IsCellProjection (m : ℤ) (π : Module.End K M.W) : Prop where
   keep : ∀ S : M.Sub Unit, Filtration2.IsCellSplit c.z c.z' S → ∀ w, (fun _ => w) ∈ S.1 → (fun _ => π w) ∈ S.1
 
 theorem exists_projection (m : ℤ) : ∃ π, IsCellProjection c m π := by
-  obtain ⟨π, idem, trace_zero_on_real_span, sum, commutant_bound_of_pow_sub, up, -, keep⟩ := c.exists_idempotent_of_opposite
-  have one_sub_projector_idempotent : ∀ i w, (π i).1 ((π i).1 w) = (π i).1 w := fun i w =>
+  obtain ⟨π, idem, hPiOrthogonal, sum, hPiAux, up, -, keep⟩ := c.exists_idempotent_of_opposite
+  have hPiIdempotent : ∀ i w, (π i).1 ((π i).1 w) = (π i).1 w := fun i w =>
     LinearMap.congr_fun (congrArg Subtype.val (idem i)) w
   have hProjOrth : ∀ i i', i ≠ i' → ∀ w, (π i).1 ((π i').1 w) = 0 := fun i i' h w =>
-    LinearMap.congr_fun (congrArg Subtype.val (trace_zero_on_real_span i i' h)) w
-  have mem : ∀ i w, (fun _ => (π i).1 w) ∈ (oppositeCell c i).1 := fun i w => (commutant_bound_of_pow_sub i).le ⟨fun _ => w, trivial, rfl⟩
+    LinearMap.congr_fun (congrArg Subtype.val (hPiOrthogonal i i' h)) w
+  have mem : ∀ i w, (fun _ => (π i).1 w) ∈ (oppositeCell c i).1 := fun i w => (hPiAux i).le ⟨fun _ => w, trivial, rfl⟩
   have kill : ∀ i n : ℤ, i < n → ∀ w, (fun _ => w) ∈ (c.z.step n).1 → (π i).1 w = 0 := fun i n h w hw => by
     have : c.z.step n ≤ mapEnd (1 - π i) ⊤ := (up n).trans_le <| iSup₂_le fun i' hi' => by
       rintro _ ⟨x, -, rfl⟩
       exact ⟨fun u => (π i').1 (x u), trivial, funext fun u => by simp [hProjOrth i i' (by omega)]⟩
     obtain ⟨x, -, e⟩ := this hw
     rw [← congrFun e ()]
-    simp [one_sub_projector_idempotent]
+    simp [hPiIdempotent]
   refine ⟨(π m).1, mem m, fun w hw => ?_, fun w hw => ?_, fun w hw => kill m (m + 1) (by omega) w ?_,
     fun S hS w hw => (keep S).1 hS m ⟨_, hw, rfl⟩⟩
-  · obtain ⟨x, -, e⟩ := (commutant_bound_of_pow_sub m).ge hw
+  · obtain ⟨x, -, e⟩ := (hPiAux m).ge hw
     rw [← congrFun e ()]
-    exact one_sub_projector_idempotent m _
+    exact hPiIdempotent m _
   · have e : (fun _ : Unit => w - (π m).1 w) =
         ∑ i ∈ Finset.Icc (-(c.R : ℤ)) c.R, fun _ : Unit => (π i).1 (w - (π m).1 w) := by
       funext u
@@ -54,7 +54,7 @@ theorem exists_projection (m : ℤ) : ∃ π, IsCellProjection c m π := by
     rcases lt_trichotomy i m with h | rfl | h
     · rw [map_sub, kill i m h w hw, hProjOrth i m h.ne, sub_zero]
       exact Submodule.zero_mem _
-    · rw [map_sub, one_sub_projector_idempotent, sub_self]
+    · rw [map_sub, hPiIdempotent, sub_self]
       exact Submodule.zero_mem _
     · exact c.z.anti (by exact_mod_cast h) (mem i _).1
   · exact_mod_cast hw
@@ -142,7 +142,7 @@ theorem sum_range_partial_sums (f : ℕ → ℝ) (N : ℕ) :
 
 variable {x : M.F} {R : ℕ}
 
-theorem sum_gaps_eq_last (hx : IsIntegerStep x R) {N : ℕ} (hN : 2 * R ≤ N) :
+theorem sum_dim_step (hx : IsIntegerStep x R) {N : ℕ} (hN : 2 * R ≤ N) :
     ∑ i ∈ Finset.range N, size2 (x.step (R - i)) = x.mean2 + (N - R) * M.mass2 ∧
     ∑ i ∈ Finset.range N, (N - i : ℝ) * size2 (x.step (R - i)) =
       (norm2 x ^ 2 + (2 * (N - R) + 1) * x.mean2 + (N - R) * (N - R + 1) * M.mass2) / 2 := by
@@ -171,7 +171,7 @@ theorem sum_gaps_eq_last (hx : IsIntegerStep x R) {N : ℕ} (hN : 2 * R ≤ N) :
 theorem triangular_sum_dim_le_moment_deficits (hx : IsIntegerStep x R) {a : ℝ} {s : ℕ} (ha : a + s = R) {n : ℕ} (hn : 2 * R ≤ n) :
     ∑ d ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (d + 1), size2 (x.step (a - i)) ≤
       ((n + 2).choose 2 : ℕ) * M.mass2 - (n + 1) * PrimeCoordinates.linearMomentDeficit x a + PrimeCoordinates.quadraticMomentDeficit x a := by
-  have h := (sum_gaps_eq_last hx (N := s + (n + 1)) (by omega)).2
+  have h := (sum_dim_step hx (N := s + (n + 1)) (by omega)).2
   have h₀ : 0 ≤ ∑ i ∈ Finset.range s, ((s + (n + 1) : ℕ) - i : ℝ) * size2 (x.step (R - i)) :=
     Finset.sum_nonneg fun i hi => mul_nonneg
       (sub_nonneg.2 (by have := Finset.mem_range.1 hi; exact_mod_cast (by omega))) (dim_nonneg _)

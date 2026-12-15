@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BlockLocalApproximation
 variable {R : GrowthScale}
 
-theorem exists_log_nat_between {ι : Type} [Fintype ι] (B : ι → ℕ) :
+theorem exists_multiset_enumeration {ι : Type} [Fintype ι] (B : ι → ℕ) :
     ∃ (m : ℕ) (c : Fin m → ι), ∀ f : ι → ℝ, ∑ b, f (c b) = ∑ k, B k * f k := by
   let e := Fintype.equivFin (Σ k, Fin (B k))
   refine ⟨_, fun b => (e.symm b).1, fun f => ?_⟩
@@ -33,7 +33,7 @@ theorem exists_nat_mul_lt_le_add {t v : ℝ} (ht : 0 < t) (hWitness : 0 < v) : �
   exact ⟨B, (lt_div_iff₀ hWitness).1 h₁, by linarith⟩
 
 theorem batched_rep_of_log_div_J_tendsto {u : ℕ → ℕ} {w : ℝ}
-    (h : Tendsto (fun i => Real.log (u i) / R.J i) (R.U : Filter ℕ) (𝓝 w)) : R.batchedBoxRep (constantLift u) := by
+    (h : Tendsto (fun i => Real.log (u i) / R.J i) (R.U : Filter ℕ) (𝓝 w)) : R.ExpBounded (constantLift u) := by
   refine ⟨w + 1, ?_⟩
   filter_upwards [h.eventually (gt_mem_nhds (lt_add_one w)), GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hIndexJ
   rw [div_lt_iff₀ hIndexJ] at hi
@@ -63,7 +63,7 @@ theorem compatible_order_of_eventually_dvd {Q Q' : ℕ → ℕ} {Z Z' : IntegerP
   GrowthScale.IsInverseScaleError.mono' h (Eventually.of_forall fun _ => measureReal_nonneg) (hd.mono fun _ hi =>
     measureReal_mono fun _ hω hc => hω (hc.of_dvd (Int.natCast_dvd_natCast.2 hi)))
 
-theorem exists_block_sizes (d : HeightEstimateModel.Datum3 R) {m : ℕ} (c : Fin m → d.ι) {u : Fin m → ℕ → ℕ} (h0 : ∀ b i, 0 < u b i)
+theorem exists_congruence_stabilizers (d : HeightEstimateModel.Datum3 R) {m : ℕ} (c : Fin m → d.ι) {u : Fin m → ℕ → ℕ} (h0 : ∀ b i, 0 < u b i)
     {w : ℝ} (hw : 0 < w) (hu : ∀ b, Tendsto (fun i => Real.log (u b i) / R.J i) (R.U : Filter ℕ) (𝓝 w))
     (hcop : ∀ i, Pairwise fun b b' => Nat.Coprime (u b i) (u b' i)) {r : ℕ} (hr : 0 < r)
     (ht : ∀ k, ∑ b with c b = k, r * w < d.t k) :
@@ -75,9 +75,9 @@ theorem exists_block_sizes (d : HeightEstimateModel.Datum3 R) {m : ℕ} (c : Fin
     exact ⟨fun b => (hi b).trans (Nat.le_self_pow hr.ne' _), fun b b' h => Nat.Coprime.pow r r (hcop i h)⟩
   · exact Finset.prod_pos fun b _ => pow_pos (h0 b i) r
   · have hFiberBound := tendsto_log_prod_pow_div_J (Finset.univ.filter fun b => c b = k) h0 hu r
-    exact ⟨batched_rep_of_log_div_J_tendsto hFiberBound, (GrowthScale.approximable_and_limit_eq hFiberBound).trans_lt (ht k)⟩
+    exact ⟨batched_rep_of_log_div_J_tendsto hFiberBound, (GrowthScale.ultralimit_eq_of_tendsto hFiberBound).trans_lt (ht k)⟩
 
-theorem exists_point_of_bounded (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)} {Ps : ℕ → Finset ℕ} (hJoin : ∀ i, Ps i ⊆ R.joinShiftedUnit i)
+theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)} {Ps : ℕ → Finset ℕ} (hJoin : ∀ i, Ps i ⊆ R.joinShiftedUnit i)
     (hGood : ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → W.Good 𝔖 P)
     (ok : (Place2.fin fun i => ∏ P ∈ Ps i, P).withinBounds R) {σ : Type} [Fintype σ] (hσ : Fintype.card σ ≤ 2)
     {z : σ → ℕ → ℝ} (hz : ∀ α, HeightModel.TowerConstants2 R 𝔖 (z α) ∧ 0 < R.budget (z α)) {Z : σ → IntegerProcess} (h : R.JointBoxLaw Z z)

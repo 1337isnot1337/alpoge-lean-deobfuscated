@@ -41,7 +41,7 @@ variable {r : TaggedMatrixRank C R} {pc : J → ℝ → C} {pr : J → ℝ → R
   {c₀ : C} {r₀ : R} (hc : ∀ j, pc j 0 = c₀) (hr : ∀ j, pr j 0 = r₀) (ρ : RankRealization r)
 include h hc hr
 
-private theorem local_model_log_estimate : ∃ (q : ℕ) (ξ : J → EuclideanSpace ℝ (Fin q)) (r' : TaggedMatrixRank _ _),
+private theorem exists_euclidean_gram_realization : ∃ (q : ℕ) (ξ : J → EuclideanSpace ℝ (Fin q)) (r' : TaggedMatrixRank _ _),
     GaussianRankPaths.GaussianRayAgreement r pc pr c₀ r₀ r' ξ ∧ (∀ j j', inner ℝ (ξ j) (ξ j') = G j j') ∧ (∀ j, ‖ξ j‖ ^ 2 = G j j) ∧
       ∀ j, ‖ξ j‖ = √(G j j) := by
   obtain ⟨q, ξ, r', datum, gram, agree⟩ := h
@@ -52,41 +52,41 @@ private theorem local_model_log_estimate : ∃ (q : ℕ) (ξ : J → EuclideanSp
 
 theorem one_eq_exp (j : J) {y : ℝ} (hy : 0 ≤ y) (c d : ℝ) :
     r.one2 ⟨r₀, d⟩ ⟨pc j y, c⟩ = Real.exp (c - d + y ^ 2 * G j j / 2) := by
-  obtain ⟨q, ξ, r', chart2, -, sq, -⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -, sq, -⟩ := exists_euclidean_gram_realization h hc hr
   rw [← hr j, chart2.one_eq_exp j j hy le_rfl, zero_smul, sub_zero, norm_smul, mul_pow, sq, Real.norm_eq_abs, sq_abs]
 
 theorem rel_cut_eq (j : J) (c b : ℝ) : ρ.M.rel (ρ.cut2 ⟨r₀, 0⟩ (pc j) c b) (ρ.K ⟨r₀, 0⟩) =
     ENNReal.ofReal (Real.exp c * gaussianTail √(G j j) b) := by
-  obtain ⟨q, ξ, r', chart2, -, -, norm⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -, -, norm⟩ := exists_euclidean_gram_realization h hc hr
   rw [chart2.rel_cut_eq, norm]
 
 theorem rel_cut_inf_eq (j j' : J) {p q s : ℝ} (hp : p ^ 2 = G j j) (hq : p * q = G j j') (hs : q ^ 2 + s ^ 2 = G j' j')
     (a b : ℝ) : ρ.M.rel (ρ.cut2 ⟨r₀, 0⟩ (pc j) 0 a ⊓ ρ.cut2 ⟨r₀, 0⟩ (pc j') 0 b) (ρ.K ⟨r₀, 0⟩) =
       ENNReal.ofReal (gaussianQuadrant p q s a b) := by
-  obtain ⟨_, ξ, r', chart2, gram, sq, -⟩ := local_model_log_estimate h hc hr
+  obtain ⟨_, ξ, r', chart2, gram, sq, -⟩ := exists_euclidean_gram_realization h hc hr
   exact chart2.rel_cut_inf_eq ρ j j' (hp.trans (sq j).symm) (hq.trans (gram j j').symm) (hs.trans (sq j').symm) a b
 
 theorem pairEval_col (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
-    r.sumRow (fun _ : Unit => ⟨r₀, 0⟩) (fun o : Bool => if o then ⟨pc j y, β⟩ else ⟨c₀, β'⟩) =
+    r.onesRank (fun _ : Unit => ⟨r₀, 0⟩) (fun o : Bool => if o then ⟨pc j y, β⟩ else ⟨c₀, β'⟩) =
       gaussianExpMax (y * √(G j j)) β β' := by
-  obtain ⟨q, ξ, r', chart2, -, -, norm⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -, -, norm⟩ := exists_euclidean_gram_realization h hc hr
   rw [chart2.pairEval_col j hy, norm_smul, Real.norm_of_nonneg hy, norm]
 
 theorem pairEval_row (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
-    r.sumRow (fun o : Bool => if o then ⟨pr j y, -β⟩ else ⟨r₀, -β'⟩) (fun _ : Unit => ⟨c₀, 0⟩) =
+    r.onesRank (fun o : Bool => if o then ⟨pr j y, -β⟩ else ⟨r₀, -β'⟩) (fun _ : Unit => ⟨c₀, 0⟩) =
       gaussianExpMax (y * √(G j j)) β β' := by
-  obtain ⟨q, ξ, r', chart2, -, -, norm⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -, -, norm⟩ := exists_euclidean_gram_realization h hc hr
   rw [chart2.pairEval_row j hy, norm_smul, Real.norm_of_nonneg hy, norm]
 
 theorem eval_row_base (j : J) {y : ℝ} (hy : 0 ≤ y) (c d : ℝ) :
     r.one2 ⟨pr j y, d⟩ ⟨c₀, c⟩ = Real.exp (c - d + y ^ 2 * G j j / 2) := by
-  obtain ⟨q, ξ, r', chart2, -, sq, -⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -, sq, -⟩ := exists_euclidean_gram_realization h hc hr
   rw [← hc j, chart2.one_eq_exp j j le_rfl hy, zero_smul, zero_sub, norm_neg, norm_smul, mul_pow, sq, Real.norm_eq_abs,
     sq_abs]
 
 theorem exists_finite_cut_cover (j : J) {y : ℝ} (hy : 0 < y) (c : ℝ) {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ B : Finset ℝ,
     ρ.M.rel (ρ.U ⟨pc j y, c⟩) ((B.sup fun b => ρ.cut2 ⟨r₀, 0⟩ (pc j) (c + y * b) b) ⊔ ρ.K ⟨r₀, 0⟩) ≤ ε := by
-  obtain ⟨q, ξ, r', chart2, -⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -⟩ := exists_euclidean_gram_realization h hc hr
   exact chart2.exists_finite_cut_cover ρ j hy c hε
 
 omit h hc hr in
@@ -96,7 +96,7 @@ private theorem base_le_cut (j : J) (c b : ℝ) : ρ.K ⟨r₀, 0⟩ ≤ ρ.cut2
 private theorem U_le_cut (hs : r.IsEigen) (j : J) {b : ℝ} {u : C} (below : r.ColumnDominatedBy u c₀)
     (kill : ∀ y ≥ (0 : ℝ), r.one2 ⟨pr j y, 0⟩ ⟨u, 0⟩ ≤ Real.exp (-(y * b))) (c : ℝ) :
     ρ.U ⟨u, c⟩ ≤ ρ.cut2 ⟨r₀, 0⟩ (pc j) c b := by
-  obtain ⟨q, ξ, r', chart2, -⟩ := local_model_log_estimate h hc hr
+  obtain ⟨q, ξ, r', chart2, -⟩ := exists_euclidean_gram_realization h hc hr
   refine (ρ.isGLB_ray_cut_of_smaller_slopes hs _ _ _ _).2 ?_
   rintro _ ⟨b'', hStrictBetween, rfl⟩
   obtain ⟨b', hb, hb'⟩ := exists_between hStrictBetween

@@ -25,20 +25,20 @@ private theorem limit_gram_and_dist_with_error (hk : 0 < k) (hx : S.IntegralChan
     (norm : ∀ᶠ p in R.indexedPrimeFilter, MetricCone.norm2 (h p) ≤ k * MetricCone.norm2 (w p)) {ε : ℝ}
     (c2 : ∀ᶠ p in R.indexedPrimeFilter, k * MetricCone.norm2 (w p) ^ 2 - μ p - ε * (S.lam p.1 : ℝ) ^ 2 ≤ MetricCone.pairing2 (h p) (w p)) :
     k * norm2 z ^ 2 - (m + ε) - k * hTLeL * norm2 z ≤ pairing2 x z ∧ dist ((k : ℝ≥0)⁻¹ • x) z ≤ hTLeL + √(2 * (m + ε) / k) := by
-  have hSumEstimate4 : ∀ᶠ p in R.indexedPrimeFilter, (0 : ℝ) < S.lam p.1 ∧
+  have hEventuallyBounds : ∀ᶠ p in R.indexedPrimeFilter, (0 : ℝ) < S.lam p.1 ∧
       k * MetricCone.norm2 (w p) ^ 2 - (μ p + ε * (S.lam p.1 : ℝ) ^ 2) - δ p * MetricCone.norm2 (w p) ≤ MetricCone.pairing2 (u p) (w p) ∧
       dist ((k : ℝ≥0)⁻¹ • u p) (w p) ≤ δ p / k + √(2 * (μ p + ε * (S.lam p.1 : ℝ) ^ 2) / k) := by
     filter_upwards [controlled_approx_of_same_point, norm, c2, R.tendsto_fst_primesFilter.eventually (FiltrationApproximation.eventually_one_le_lam S)] with p controlled_approx_of_same_point norm c2 one
     exact ⟨by linarith, gram_and_dist_of_near_multiple hk norm rfl (by rwa [← sub_sub]) controlled_approx_of_same_point⟩
   constructor
   · refine le_of_tendsto_of_tendsto ((((hz.tendsto_scaled_norm.pow 2).const_mul (k : ℝ)).sub (hμ.add_const ε)).sub
-      (hδ.mul hz.tendsto_scaled_norm)) (hx.tendsto_scaled_inner hz) (hSumEstimate4.mono fun p ⟨pos, prod, _⟩ => ?_)
+      (hδ.mul hz.tendsto_scaled_norm)) (hx.tendsto_scaled_inner hz) (hEventuallyBounds.mono fun p ⟨pos, prod, _⟩ => ?_)
     refine le_trans (le_of_eq ?_) (div_le_div_of_nonneg_right prod (sq_nonneg _))
     field_simp
   · have bound := (hδ.div_const k).add (((hμ.add_const ε).const_mul 2).div_const k).sqrt
     rw [mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hk.ne')] at bound
-    refine le_of_tendsto_of_tendsto ((hx.smul _).tendsto_dist_ultraproduct hz) bound (hSumEstimate4.mono fun p ⟨pos, _, importedHeightGapProof⟩ => ?_)
-    refine (div_le_div_of_nonneg_right importedHeightGapProof pos.le).trans (le_of_eq ?_)
+    refine le_of_tendsto_of_tendsto ((hx.smul _).tendsto_dist_ultraproduct hz) bound (hEventuallyBounds.mono fun p ⟨pos, _, hPointwiseBound⟩ => ?_)
+    refine (div_le_div_of_nonneg_right hPointwiseBound pos.le).trans (le_of_eq ?_)
     have root : 2 * (μ p / (S.lam p.1 : ℝ) ^ 2 + ε) / k =
         2 * (μ p + ε * (S.lam p.1 : ℝ) ^ 2) / k / (S.lam p.1 : ℝ) ^ 2 := by field_simp
     simp only [root]

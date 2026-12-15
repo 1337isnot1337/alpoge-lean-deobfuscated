@@ -61,12 +61,12 @@ theorem HasAllExponentialMoments.analytic_bivariate_mgf_along_line {ν : Measure
   have all : integrableExpSet (fun p : ℝ × ℝ => u * p.1 + v * p.2) (ν.tilted f) = univ :=
     eq_univ_of_forall fun τ => (integrable_tilted_iff (h 1 1) _).2 <| by
       simpa only [smul_eq_mul, ← Real.exp_add, sum] using h (1 + τ * u) (1 + τ * v)
-  have hAnalytic2 := analyticOnNhd_mgf (X := fun p : ℝ × ℝ => u * p.1 + v * p.2) (μ := ν.tilted f)
-  rw [all, interior_univ] at hAnalytic2
+  have hMgfAnalytic := analyticOnNhd_mgf (X := fun p : ℝ × ℝ => u * p.1 + v * p.2) (μ := ν.tilted f)
+  rw [all, interior_univ] at hMgfAnalytic
   rcases eq_zero_or_neZero ν with rfl | _
   · simpa [bivariateMgf] using analyticOnNhd_const
   have pos : 0 < ∫ p, Real.exp (f p) ∂ν := integral_exp_pos (h 1 1)
-  convert hAnalytic2.mul (analyticOnNhd_const (v := ∫ p, Real.exp (f p) ∂ν)) using 2 with τ
+  convert hMgfAnalytic.mul (analyticOnNhd_const (v := ∫ p, Real.exp (f p) ∂ν)) using 2 with τ
   rw [mgf, integral_exp_tilted, div_mul_cancel₀ _ pos.ne']
   simp only [bivariateMgf, Pi.add_apply, hf, sum]
 

@@ -216,7 +216,7 @@ theorem exists_projection_hom (i : I) : ∃ φ : (stack N).Hom (N i), ∀ ι [Fi
   · change piComponent (A.comap2 t) i = (piComponent A i).comap2 t
     rw [← piSub_piComponent A, ← piSub_comap, piComponent_piSub, piComponent_piSub]
 end Grading2
-section ReducedFourVertexData
+section SubmoduleSequence
 variable {A B : M.Sub κ} {hBA : B ≤ A}
 def quotientEmbed (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) : M.Sub (ι × κ) := ⟨quotientLift A B S.1, S.2⟩
 def Sub.importedIteratedJumpAckermannBound (ι : Type) [Fintype ι] (A : M.Sub κ) : M.Sub (ι × κ) := (Sub.stack fun _ : ι => A).comap2 (selectionMatrix R Prod.swap)
@@ -286,7 +286,7 @@ theorem GroupAction2.exists_quotient_lift {G : Type} [Group G] (a : GroupAction2
   refine ⟨⟨ψ, fun ι _ S => quotientEmbed_injective ?_, fun g h ι _ S => quotientEmbed_injective ?_⟩, hψ⟩
   · rw [hψ, a.one]
   · rw [hψ, hψ, hψ, a.mul]
-end ReducedFourVertexData
+end SubmoduleSequence
 theorem Hom.exists_pi_hom_map {I : Type} {N N' : I → SubmoduleModel.{u} R} (φ : ∀ i, (N i).Hom (N' i)) :
     ∃ Φ : (stack N).Hom (stack N'), ∀ ι [Fintype ι] S, Φ.app ι (piSub S) = piSub fun i => (φ i).app ι (S i) := by
   choose π hπ using fun i => exists_projection_hom (N := N) i

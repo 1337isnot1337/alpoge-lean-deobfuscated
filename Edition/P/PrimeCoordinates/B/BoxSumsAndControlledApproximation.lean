@@ -31,9 +31,9 @@ theorem finsetBoxSum_split_pair (u : Fin 2 → X) : coneSum Finset.univ u = u 0 
   finsetBoxSum_pair (a := (0 : Fin 2)) (b := 1) (by simp) u
 
 theorem finsetBoxSum_eq_zero {s : Finset σ} {u : σ → X} (h : ∀ i ∈ s, u i = 0) : coneSum s u = 0 :=
-  TangentRealization.coneSum (𝒦 := {0}) ⟨rfl, by simp, by simp⟩ h
+  IsBoxCone.coneSum (𝒦 := {0}) ⟨rfl, by simp, by simp⟩ h
 
-theorem box_sum_eq_single {s : Finset σ} {a : σ} (ha : a ∈ s) {u : σ → X} (hu : ∀ i ∈ s, i ≠ a → u i = 0) :
+theorem finsetBoxSum_eq_single {s : Finset σ} {a : σ} (ha : a ∈ s) {u : σ → X} (hu : ∀ i ∈ s, i ≠ a → u i = 0) :
     coneSum s u = u a := by
   classical
   have flat : FlatSubcone (Set.range fun c : ℝ≥0 => c • u a) := by
@@ -57,7 +57,7 @@ theorem FlatSubcone.box_box_comm {𝒦 : Set X} (h : FlatSubcone 𝒦) {a b c d 
 theorem finsetBoxSum_box {𝒦 : Set X} (h : FlatSubcone 𝒦) {s : Finset σ} {u v : σ → X} (hu : ∀ i ∈ s, u i ∈ 𝒦)
     (hWitness : ∀ i ∈ s, v i ∈ 𝒦) : coneSum s u ⊞₂ coneSum s v = coneSum s fun i => u i ⊞₂ v i := by
   classical
-  have cone : TangentRealization 𝒦 := ⟨h.zero, h.smul, h.box⟩
+  have cone : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
   induction s using Finset.induction_on with
   | empty => simp [coneSum]
   | insert a s ha ih =>
@@ -132,7 +132,7 @@ theorem average_box_norm_bound {ξ : X} {P N : ℕ → X} (of_equiv2 : ∀ i, N 
   rw [mul_div_cancel_left₀ _ pos.ne'] at h₂
   exact ⟨h₁, by rw [dist_sq_eq_norm_sq_sub_inner, inner_comm]; linarith⟩
 
-theorem uniformBarycenter_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u i = v i) : transferMap u N = transferMap v N := by
+theorem prefix_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u i = v i) : transferMap u N = transferMap v N := by
   refine dist_le_zero.1 (((uniform_barycenter_properties u N).2.2.1 v).trans_eq ?_)
   rw [Finset.sum_eq_zero fun i hi => by rw [h i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)), dist_self], zero_div]
 end Cone
@@ -140,13 +140,13 @@ end Cone
 section Ray
 variable {K : Type} [Field K] {M M' : FiniteRankModel.{0} K}
 
-theorem orthogonal_of_cancelsOnSteps {a a' x : M.F} (h : Filtration2.IsOpposite a a') (hx : Filtration2.CancelsOnSteps a a' x) : MetricCone.Orthogonal2 a a' x :=
+theorem orthogonal_of_opposite_cancels_on_steps {a a' x : M.F} (h : Filtration2.IsOpposite a a') (hx : Filtration2.CancelsOnSteps a a' x) : MetricCone.Orthogonal2 a a' x :=
   (h.compatible_iff_inner_add_eq_zero x).1 hx
 theorem is_opposite_symm {a a' : M.F} (h : Filtration2.IsOpposite a a') : Filtration2.IsOpposite a' a := (box_comm a' a).trans h
-theorem flat_cancels_on_steps {a a' : M.F} (h : Filtration2.IsOpposite a a') : TangentRealization {x | Filtration2.CancelsOnSteps a a' x} where
+theorem flat_cancels_on_steps {a a' : M.F} (h : Filtration2.IsOpposite a a') : IsBoxCone {x | Filtration2.CancelsOnSteps a a' x} where
   zero := (h.compatible_iff_inner_add_eq_zero _).2 (compatible_zero a a')
-  smul c _ hx := (h.compatible_iff_inner_add_eq_zero _).2 ((orthogonal_of_cancelsOnSteps h hx).smul c)
-  box _ hx _ hy := (h.compatible_iff_inner_add_eq_zero _).2 (MetricCone.Orthogonal2.box h (orthogonal_of_cancelsOnSteps h hx) (orthogonal_of_cancelsOnSteps h hy))
+  smul c _ hx := (h.compatible_iff_inner_add_eq_zero _).2 ((orthogonal_of_opposite_cancels_on_steps h hx).smul c)
+  box _ hx _ hy := (h.compatible_iff_inner_add_eq_zero _).2 (MetricCone.Orthogonal2.box h (orthogonal_of_opposite_cancels_on_steps h hx) (orthogonal_of_opposite_cancels_on_steps h hy))
 
 theorem controlled_refl (Ξ x : M.F) : ControlledApprox Ξ x x := controlled_approx_of_translate_eq (t := 0) rfl
 theorem controlled_symm {Ξ x y : M.F} (h : ControlledApprox Ξ x y) : ControlledApprox Ξ y x := (asymptotic_dist_comm Ξ y x).trans h
@@ -173,26 +173,26 @@ theorem expansion_union_split (g : RenamingGroup) {I J : Finset CoordSlot} (h : 
 theorem smul_eq_of_on {X : Type} [MulAction RenamingGroup X] {B : SignedDigitExpansion} {y : X} (hy : B.On2 y) {γ : RenamingGroup}
     (h₁ : ∀ ω, B.coord3 (γ.1 ω) ω) (h₂ : ∀ a b, B.cast_val_of_dvd a b → B.cast_val_of_dvd (γ.1 a) (γ.1 b)) : γ • y = y := by
   obtain ⟨J, hIndexJ⟩ := (B.g⁻¹ * γ * B.g).2
-  have reindex2 : Renaming (B.g⁻¹ * γ * B.g).1 (J \ B.I) := by
+  have hConjRenaming : Renaming (B.g⁻¹ * γ * B.g).1 (J \ B.I) := by
     refine ⟨fun ω => funext fun n => ?_, fun ω ω' e => funext fun n => ?_⟩
     · by_cases hn : n.1 ∈ B.I
       · simpa using congrFun (h₁ (B.g.1 ω)) ⟨n.1, hn⟩
       · exact congrFun (hIndexJ.1 ω) ⟨n.1, fun hIndexJ => n.2 (Finset.mem_sdiff.2 ⟨hIndexJ, hn⟩)⟩
-    · obtain ⟨hCtl, hnI⟩ := Finset.mem_sdiff.1 n.2
+    · obtain ⟨hMemJ, hnI⟩ := Finset.mem_sdiff.1 n.2
       let ω₁ : SampleDomain := fun m => if m ∈ B.I then ω' m else ω m
       have e₁ := congrFun (h₂ (B.g.1 ω) (B.g.1 ω₁) (funext fun m => by simp [ω₁, m.2])) ⟨n.1, hnI⟩
       have e₂ := congrFun (hIndexJ.2 ω₁ ω' (funext fun m => by
         by_cases hm : m.1 ∈ B.I
         · simp [ω₁, hm]
-        · simpa [ω₁, hm] using congrFun e ⟨m.1, Finset.mem_sdiff.2 ⟨m.2, hm⟩⟩)) ⟨n.1, hCtl⟩
+        · simpa [ω₁, hm] using congrFun e ⟨m.1, Finset.mem_sdiff.2 ⟨m.2, hm⟩⟩)) ⟨n.1, hMemJ⟩
       exact e₁.trans e₂
-  have := hy _ _ reindex2 Finset.disjoint_sdiff
+  have := hy _ _ hConjRenaming Finset.disjoint_sdiff
   rw [mul_smul, mul_smul, smul_inv_smul] at this
   exact smul_left_cancel _ this
 
 variable [W.IsDense]
 theorem orthogonal_top_neg {B : SignedDigitExpansion} {y : W.M.F} (h : B.On2 y) : MetricCone.Orthogonal2 (B.top W) (B.neg2 W) y :=
-  orthogonal_of_cancelsOnSteps B.of_equiv2 (SignedDigitExpansion.cancelsOnSteps_of_on h)
+  orthogonal_of_opposite_cancels_on_steps B.of_equiv2 (SignedDigitExpansion.cancelsOnSteps_of_on h)
 omit [W.IsDense] in
 theorem neg_box_top2 (B : SignedDigitExpansion) : B.neg2 W ⊞₂ B.top W = 0 := is_opposite_symm B.of_equiv2
 
@@ -206,12 +206,12 @@ theorem asymptoticDist_box_disjoint {I J : Finset CoordSlot} (hd : Disjoint J I)
   refine iInf_congr fun t => ?_
   have on : (SignedDigitExpansion.copySupport J).On2 (t • psi2) := copySupport_on_iff.2 ((supported_on_closed_subcone J).1.smul t _ h₂)
   have off : ∀ {z : W.M.F}, SupportedOn I z → (SignedDigitExpansion.copySupport J).IsAdapted W z := fun hz => copySupport_adapted_iff.2 (hz.agreeOff hd)
-  have hXiAux := (supported_on_closed_subcone I).1.smul t _ hXiSpec
+  have hSmulMem := (supported_on_closed_subcone I).1.smul t _ hXiSpec
   have e : ∀ {z : W.M.F}, SupportedOn I z → z ⊞₂ t • (Ξ ⊞₂ psi2) = t • psi2 ⊞₂ (z ⊞₂ t • Ξ) := fun {z} hz => by
-    rw [box_comm z (t • Ξ), (dist_box_and_assoc_of_adapted (hN.smul t) on (off hXiAux) (off hz)).2, smul_box, box_comm (t • Ξ), box_comm z]
+    rw [box_comm z (t • Ξ), (dist_box_and_assoc_of_adapted (hN.smul t) on (off hSmulMem) (off hz)).2, smul_box, box_comm (t • Ξ), box_comm z]
   rw [e hx, e hy]
-  exact (dist_box_and_assoc_of_adapted (hN.smul t) on (off ((supported_on_closed_subcone I).1.box _ hx _ hXiAux))
-    (off ((supported_on_closed_subcone I).1.box _ hy _ hXiAux))).1
+  exact (dist_box_and_assoc_of_adapted (hN.smul t) on (off ((supported_on_closed_subcone I).1.box _ hx _ hSmulMem))
+    (off ((supported_on_closed_subcone I).1.box _ hy _ hSmulMem))).1
 end Model
 
 end AuxiliaryTheory.PrimeCoordinates.DigitPartitions

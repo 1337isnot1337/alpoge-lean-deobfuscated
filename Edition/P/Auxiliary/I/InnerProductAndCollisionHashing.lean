@@ -52,19 +52,19 @@ lemma count_threshold_circuit (S : Finset J) : ∀ {ι : Type} {a : (ι → F) �
     · rw [h.1, h.2]; simp [q]; congr!
 
 variable [Fintype J] {P : Type} [Fintype P] [DecidableEq P]
-def mapVector (g : J → P) (A : Finset J) : Finset J := {j ∈ A | 2 ≤ #{i ∈ A | g i = g j}}
-lemma vectorImage_mono (g : J → P) {A B} (h : A ⊆ B) : mapVector g A ⊆ mapVector g B := fun j k => by
-  simp only [mapVector, mem_filter] at *; exact ⟨h k.1, k.2.trans (card_le_card (filter_subset_filter _ h))⟩
+def nontrivialFiberMembers (g : J → P) (A : Finset J) : Finset J := {j ∈ A | 2 ≤ #{i ∈ A | g i = g j}}
+lemma nontrivial_fiber_members_mono (g : J → P) {A B} (h : A ⊆ B) : nontrivialFiberMembers g A ⊆ nontrivialFiberMembers g B := fun j k => by
+  simp only [nontrivialFiberMembers, mem_filter] at *; exact ⟨h k.1, k.2.trans (card_le_card (filter_subset_filter _ h))⟩
 lemma card_many_collisions_le (A : Finset J) (u : ℕ) :
-    #{g : J → P | 2 * u ≤ #(mapVector g A) + 1} ≤ 2 ^ #A * (#A ^ u * card P ^ (card J - u)) := by
+    #{g : J → P | 2 * u ≤ #(nontrivialFiberMembers g A) + 1} ≤ 2 ^ #A * (#A ^ u * card P ^ (card J - u)) := by
   refine (card_le_card (t := (A.powersetCard u).biUnion fun B => {g | ∀ b ∈ B, ∃ a ∈ A, a ∉ B ∧ g a = g b}) fun g h => ?_).trans
     ((card_biUnion_le_card_mul _ _ _ fun B h => ?_).trans (Nat.mul_le_mul_right _ (by simpa using Nat.choose_le_two_pow ..)))
-  · obtain ⟨R, r1, r2, hImageREq⟩ := exists_subset_injOn_image_eq_of_surjOn (f := g) (mapVector g A) ((mapVector g A).image g) (by simp [Set.surjOn_image])
-    have := mul_card_image_le_card (f := g) (mapVector g A) 2 fun p q => by
+  · obtain ⟨R, r1, r2, hImageREq⟩ := exists_subset_injOn_image_eq_of_surjOn (f := g) (nontrivialFiberMembers g A) ((nontrivialFiberMembers g A).image g) (by simp [Set.surjOn_image])
+    have := mul_card_image_le_card (f := g) (nontrivialFiberMembers g A) 2 fun p q => by
       obtain ⟨j, o, rfl⟩ := mem_image.1 q
-      exact (mem_filter.1 o).2.trans (card_le_card fun i => by simp +contextual [mapVector, (mem_filter.1 o).2])
+      exact (mem_filter.1 o).2.trans (card_le_card fun i => by simp +contextual [nontrivialFiberMembers, (mem_filter.1 o).2])
     rw [← hImageREq, card_image_of_injOn r2] at this
-    obtain ⟨B, hBSubsetDiff, hCardBEq⟩ := exists_subset_card_eq (s := mapVector g A \ R) (n := u) (by
+    obtain ⟨B, hBSubsetDiff, hCardBEq⟩ := exists_subset_card_eq (s := nontrivialFiberMembers g A \ R) (n := u) (by
       have := (mem_filter.1 h).2; rw [card_sdiff_of_subset (coe_subset.1 r1)]; omega)
     refine mem_biUnion.2 ⟨B, mem_powersetCard.2 ⟨hBSubsetDiff.trans (sdiff_subset.trans (filter_subset ..)), hCardBEq⟩,
       mem_filter.2 ⟨mem_univ _, fun b k => ?_⟩⟩
@@ -82,13 +82,13 @@ lemma card_many_collisions_le (A : Finset J) (u : ℕ) :
     · exact e2 j k
 
 lemma exists_hash_family {i a : ℕ} (a0 : 0 < a) (hIndexJ : card J ≤ 2 ^ i * a) : ∃ g : Fin (i + 4) → J → Fin (256 * a),
-    ∀ A : Finset J, #A ≤ a → ∃ r, 2 * #(mapVector (g r) A) ≤ #A := by
+    ∀ A : Finset J, #A ≤ a → ∃ r, 2 * #(nontrivialFiberMembers (g r) A) ≤ #A := by
   by_contra h
   push Not at h
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = ((256 * a) ^ card J) ^ (i + 4) := ⟨_, rfl⟩
   have M0 : 0 < M := hM ▸ by positivity
   have := (card_le_card (s := univ) (t := (range a).biUnion fun s => (univ.powersetCard (s + 1)).biUnion fun A =>
-    Fintype.piFinset fun _ => {g | 2 * (s / 4 + 1) ≤ #(mapVector g A) + 1}) fun g _ => by
+    Fintype.piFinset fun _ => {g | 2 * (s / 4 + 1) ≤ #(nontrivialFiberMembers g A) + 1}) fun g _ => by
       obtain ⟨A, h1, h2⟩ := h g
       have := (h2 0).trans_le (Nat.mul_le_mul_left _ (card_le_card (filter_subset ..)))
       simp only [mem_biUnion, mem_range, mem_powersetCard, Fintype.mem_piFinset, mem_filter, mem_univ, true_and]
@@ -131,7 +131,7 @@ lemma exists_hash_family {i a : ℕ} (a0 : 0 < a) (hIndexJ : card J ≤ 2 ^ i * 
   refine (mul_le_mul (pow_le_pow_left₀ (b := 1 / 2) (by norm_num) (by norm_num) s) (show 3 / 16 ≤ (1 / 4 : ℝ) by norm_num)
     (by norm_num) (by positivity)).trans (by norm_num)
 
-theorem localPairing : maskedAgreement := by
+theorem localPairing : HasSparseInjectiveRouting := by
   refine ⟨10 ^ 4, fun J Kv _ _ i a k hIndexJ ha => ?_⟩
   rcases isEmpty_or_nonempty J with _ | _
   · exact ⟨Empty, inferInstance, fun _ => isEmptyElim, by simp, fun _ _ j => isEmptyElim j,
@@ -142,7 +142,7 @@ theorem localPairing : maskedAgreement := by
   revert g; rw [hD]; intro g hg
   let G := fun t => g (Fin.ofNat _ t)
   obtain ⟨A, hAZero, As⟩ : ∃ A : (J → F) → ℕ → Finset J, (∀ S, A S 0 = univ.filter (S · = 1)) ∧
-    ∀ S t, A S (t + 1) = mapVector (G t) (A S t) := ⟨fun S t => t.rec {j | S j = 1} fun t B => mapVector (G t) B, fun _ => rfl, fun _ _ => rfl⟩
+    ∀ S t, A S (t + 1) = nontrivialFiberMembers (G t) (A S t) := ⟨fun S t => t.rec {j | S j = 1} fun t B => nontrivialFiberMembers (G t) B, fun _ => rfl, fun _ _ => rfl⟩
   have hAAntitone : ∀ S, Antitone (A S) := fun S => antitone_nat_of_succ_le fun t => As S t ▸ filter_subset ..
   have hFinOfNatMulAdd : ∀ q (r : Fin (D + 1)), Fin.ofNat (D + 1) ((D + 1) * q + r) = r := fun q r => Fin.ext (by
     simp [Nat.mod_eq_of_lt r.2])
@@ -155,7 +155,7 @@ theorem localPairing : maskedAgreement := by
       | succ q ih =>
         obtain ⟨r, e⟩ := hg _ ((Nat.le_mul_of_pos_left _ (by positivity)).trans ih)
         have := card_le_card ((hAAntitone S (show (D + 1) * q + r + 1 ≤ (D + 1) * (q + 1) by have := r.2; linarith)).trans
-          ((As ..).le.trans (vectorImage_mono _ (hAAntitone S (Nat.le_add_right ..)))))
+          ((As ..).le.trans (nontrivial_fiber_members_mono _ (hAAntitone S (Nat.le_add_right ..)))))
         simp only [G, hFinOfNatMulAdd] at this
         exact le_trans (by rw [pow_succ, mul_assoc]; gcongr; omega) ih
     have e : j ∉ A S ((D + 1) * (k + 1)) := fun q => by
@@ -217,7 +217,7 @@ theorem localPairing : maskedAgreement := by
   have hFilterFiberEq : ∀ (t : ℕ) p, ({j ∈ ({j | G t j = p} : Finset J) | j ∈ A S t} : Finset J) = {j ∈ A S t | G t j = p} :=
     fun t p => by ext; simp [and_comm]
   have hSuccIndicator : ∀ t j, (indicator2 (j ∈ A S (t + 1)) : F) = indicator2 (j ∈ A S t) * indicator2 (2 ≤ #{i ∈ A S t | G t i = G t j}) := fun t j => by
-    simp only [indicator_mul, As, mapVector, mem_filter]
+    simp only [indicator_mul, As, nontrivialFiberMembers, mem_filter]
   have hIndicatorSumEq : ∀ j r, ∑ t : Fin T with Fin.ofNat (D + 1) t.1 = r, (indicator2 (j ∈ A S t.1) * (1 + indicator2 (j ∈ A S (t.1 + 1))) : F) =
       indicator2 (S j = 1 ∧ Fin.ofNat _ (τ S j) = r) := fun j r => by
     by_cases q : S j = 1
@@ -225,8 +225,8 @@ theorem localPairing : maskedAgreement := by
       rw [sum_filter, Fintype.sum_eq_single ⟨_, hT ▸ l⟩ fun t n => by
         rcases (Fin.val_ne_iff.2 n).lt_or_gt with o | o <;> simp [m, o.le, o, o.not_ge, Nat.succ_le_iff]; exact fun _ => rfl]
       simp [m, q, indicator_eq_one_eq_self]
-    · rw [boolIndicator_of_false fun o => q o.1]
-      exact sum_eq_zero fun t _ => mul_eq_zero_of_left (boolIndicator_of_false fun o => q (by simpa [hAZero] using hAAntitone S t.1.zero_le o)) _
+    · rw [bool_indicator_of_false fun o => q o.1]
+      exact sum_eq_zero fun t _ => mul_eq_zero_of_left (bool_indicator_of_false fun o => q (by simpa [hAZero] using hAAntitone S t.1.zero_le o)) _
   have hFiberSumEq : ∀ r p c, ∑ j with g r j = p, indicator2 (S j = 1 ∧ Fin.ofNat _ (τ S j) = r) * x (.inr (.inl j, c)) =
       ∑ j, indicator2 (S j = 1 ∧ (Fin.ofNat _ (τ S j), G (τ S j) j) = (r, p)) * x (.inr (.inl j, c)) := fun r p c => by
     rw [sum_filter]

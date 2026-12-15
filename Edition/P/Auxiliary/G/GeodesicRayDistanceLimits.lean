@@ -35,17 +35,17 @@ theorem isRay_const (p : X) : isConstSpeedGeodesic (fun _ => p) 0 := fun _ _ => 
 theorem rayPairing_const (p n : X) : busemannSlope (fun _ => p) n = 0 :=
   rayPairing_eq_of_tendsto ((tendsto_const_div_two_mul (-dist n p ^ 2)).congr fun t => by simp [rayPairingApprox])
 
-theorem isConstSpeedGeodesic.dist_paired_base_eq (h : isConstSpeedGeodesic γ c) (t : ℝ≥0) : dist (γ 0) (γ t) = c * t := by
+theorem isConstSpeedGeodesic.dist_zero_left2 (h : isConstSpeedGeodesic γ c) (t : ℝ≥0) : dist (γ 0) (γ t) = c * t := by
   rw [h, NNReal.coe_zero, zero_sub, abs_neg, abs_of_nonneg t.coe_nonneg]
 
 variable [CompleteCATZeroSpace X]
 
-theorem isConstSpeedGeodesic.scaled_point_eq_geodesic (h : isConstSpeedGeodesic γ c) {s t : ℝ≥0} (hst : s ≤ t) (ht : 0 < t) :
+theorem isConstSpeedGeodesic.eq_geodesic_point_div (h : isConstSpeedGeodesic γ c) {s t : ℝ≥0} (hst : s ≤ t) (ht : 0 < t) :
     γ s = interp (γ 0) (γ t) (s / t) := by
   have ht' : (0 : ℝ) < t := ht
   have hst' : (s : ℝ) ≤ t := hst
   have cn := dist_sq_interp_le (γ 0) (γ t) (γ s) (t := s / t) ⟨by positivity, (div_le_one ht').2 hst'⟩
-  rw [dist_comm (γ s) (γ 0), h.dist_paired_base_eq, h.dist_paired_base_eq, h, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hst')] at cn
+  rw [dist_comm (γ s) (γ 0), h.dist_zero_left2, h.dist_zero_left2, h, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hst')] at cn
   have zero : (1 - (s : ℝ) / t) * (c * s) ^ 2 + s / t * (c * (t - s)) ^ 2 - s / t * (1 - s / t) * (c * t) ^ 2 = 0 := by
     field_simp
     ring
@@ -59,8 +59,8 @@ theorem isConstSpeedGeodesic.antitoneOn_corrected_rayPairingApprox (h : isConstS
   have ht' : (0 : ℝ) < t := ht
   have hst' : (s : ℝ) ≤ t := hst
   have cn := dist_sq_interp_le (γ 0) (γ t) n (t := s / t) ⟨by positivity, (div_le_one ht').2 hst'⟩
-  rw [← h.scaled_point_eq_geodesic hst ht, h.dist_paired_base_eq] at cn
-  simp only [rayPairingApprox, h.dist_paired_base_eq, ← add_div]
+  rw [← h.eq_geodesic_point_div hst ht, h.dist_zero_left2] at cn
+  simp only [rayPairingApprox, h.dist_zero_left2, ← add_div]
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have key : (t : ℝ) * dist n (γ s) ^ 2 ≤
       (t - s) * dist n (γ 0) ^ 2 + s * dist n (γ t) ^ 2 - s * (t - s) * t * c ^ 2 := by
@@ -73,9 +73,9 @@ theorem isConstSpeedGeodesic.corrected_rayPairingApprox_lower_bound (h : isConst
     -(c * dist n (γ 0)) ≤ rayPairingApprox γ n t + dist n (γ 0) ^ 2 / (2 * t) := by
   have ht' : (0 : ℝ) < t := ht
   have degree_blockSum_ge := dist_triangle n (γ 0) (γ t)
-  rw [h.dist_paired_base_eq] at degree_blockSum_ge
+  rw [h.dist_zero_left2] at degree_blockSum_ge
   have sq := pow_le_pow_left₀ dist_nonneg degree_blockSum_ge 2
-  rw [rayPairingApprox, h.dist_paired_base_eq, ← add_div, le_div_iff₀ (by positivity)]
+  rw [rayPairingApprox, h.dist_zero_left2, ← add_div, le_div_iff₀ (by positivity)]
   nlinarith
 
 theorem isConstSpeedGeodesic.tendsto_rayPairingApprox_and_le (h : isConstSpeedGeodesic γ c) (n : X) : Tendsto (rayPairingApprox γ n) atTop (𝓝 (busemannSlope γ n)) ∧
@@ -104,7 +104,7 @@ theorem isConstSpeedGeodesic.tendsto_rayPairingApprox (h : isConstSpeedGeodesic 
 theorem isConstSpeedGeodesic.dist_sq_at_one_le (h : isConstSpeedGeodesic γ c) (n : X) :
     dist n (γ 1) ^ 2 ≤ dist n (γ 0) ^ 2 + c ^ 2 - 2 * busemannSlope γ n := by
   have := (h.tendsto_rayPairingApprox_and_le n).2 1 one_pos
-  rw [rayPairingApprox, h.dist_paired_base_eq, NNReal.coe_one] at this
+  rw [rayPairingApprox, h.dist_zero_left2, NNReal.coe_one] at this
   linarith
 
 theorem isConstSpeedGeodesic.rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ c) (h' : isConstSpeedGeodesic γ' c') {D : ℝ} (hD : ∀ t, dist (γ t) (γ' t) ≤ D * t)
@@ -128,7 +128,7 @@ theorem isConstSpeedGeodesic.abs_rayPairing_sub_sub_le (h : isConstSpeedGeodesic
 
 theorem isConstSpeedGeodesic.abs_rayPairing_sub_le (h : isConstSpeedGeodesic γ c) (n n' : X) : |busemannSlope γ n - busemannSlope γ n'| ≤ c * dist n n' := by
   simpa only [rayPairing_const, sub_zero] using h.abs_rayPairing_sub_sub_le (isRay_const (γ 0))
-    (fun t => by rw [dist_comm, h.dist_paired_base_eq]) n n'
+    (fun t => by rw [dist_comm, h.dist_zero_left2]) n n'
 
 theorem isConstSpeedGeodesic.continuous_rayPairing (h : isConstSpeedGeodesic γ c) : Continuous (busemannSlope γ) :=
   (LipschitzWith.of_dist_le' (K := c) fun n n' => h.abs_rayPairing_sub_le n n').continuous

@@ -104,9 +104,9 @@ def projectiveDenominator (s : OnePoint k) : k := s.elim 0 fun _ => 1
 def val (D : ℕ) (q : k[X]) (s : OnePoint k) : k := tripleForm D q (projectiveNumerator s) (projectiveDenominator s)
 def ratio_scalar_descends (s : OnePoint k) : k[X] := s.elim 1 fun v => X - C v
 
-theorem natDegree_left_le_pairDegree (f g : k[X]) : f.natDegree ≤ pairDegree f g := le_max_left _ _
+theorem nat_degree_left_le_pair_degree (f g : k[X]) : f.natDegree ≤ pairDegree f g := le_max_left _ _
 
-theorem natDegree_right_le_pairDegree (f g : k[X]) : g.natDegree ≤ pairDegree f g := le_max_right _ _
+theorem nat_degree_right_le_pair_degree (f g : k[X]) : g.natDegree ≤ pairDegree f g := le_max_right _ _
 
 theorem val_infty (D : ℕ) (q : k[X]) : val D q OnePoint.infty = q.coeff D := triple_form_one_zero D q
 
@@ -115,7 +115,7 @@ theorem val_coe {D : ℕ} {q : k[X]} (hq : q.natDegree ≤ D) (v : k) : val D q 
 theorem natDegree_linear_le_one (s : OnePoint k) : (ratio_scalar_descends s).natDegree ≤ 1 := by
   cases s <;> simp [ratio_scalar_descends]
 
-theorem perp_pair_ne_zero (s : OnePoint k) : ratio_scalar_descends s ≠ 0 := by
+theorem point_polynomial_ne_zero (s : OnePoint k) : ratio_scalar_descends s ≠ 0 := by
   cases s <;> simp [ratio_scalar_descends, X_sub_C_ne_zero]
 
 theorem val_point_linear_self (s : OnePoint k) : val 1 (ratio_scalar_descends s) s = 0 := by
@@ -149,7 +149,7 @@ theorem projective_pair_eval_eq_ratio (f g : k[X]) (s : OnePoint k) :
     projectivePairEval f g s = ratio_const_of_sq_eq (val (pairDegree f g) f s) (val (pairDegree f g) g s) := by
   cases s with
   | infty => simp [projectivePairEval, val_infty]
-  | coe v => rw [val_coe (natDegree_left_le_pairDegree f g), val_coe (natDegree_right_le_pairDegree f g)]; rfl
+  | coe v => rw [val_coe (nat_degree_left_le_pair_degree f g), val_coe (nat_degree_right_le_pair_degree f g)]; rfl
 
 theorem le_vanishing_order_iff_factorization {b : OnePoint k} {D m : ℕ} {q : k[X]} (hq : q.natDegree ≤ D) (h₀ : q ≠ 0) :
     m ≤ projectiveVanishingOrder b D q ↔ ∃ (E : ℕ) (r : k[X]), D = m + E ∧ r.natDegree ≤ E ∧ q = ratio_scalar_descends b ^ m * r := by
@@ -190,12 +190,12 @@ theorem val_ne_zero_or_of_coprime {f g : k[X]} (h : IsCoprime f g) (s : OnePoint
     push Not at hc
     have key : ∀ {p : k[X]} {D : ℕ}, p.natDegree ≤ D → p.coeff D = 0 → p = 0 ∨ p.natDegree < D :=
       fun {p D} hp h0 => hp.eq_or_lt.imp_left fun e => leadingCoeff_eq_zero.mp (by rw [leadingCoeff, e, h0])
-    have hNonzero := h.ne_zero_or_ne_zero
+    have hNeZeroOrNeZero := h.ne_zero_or_ne_zero
     rcases key (le_max_left _ _) hc.1 with hf | hf <;> rcases key (le_max_right _ _) hc.2 with hg | hg <;>
       simp_all [pairDegree]
     omega
   | coe v =>
-    rw [val_coe (natDegree_left_le_pairDegree f g), val_coe (natDegree_right_le_pairDegree f g)]
+    rw [val_coe (nat_degree_left_le_pair_degree f g), val_coe (nat_degree_right_le_pair_degree f g)]
     exact aeval_ne_zero_of_isCoprime h v
 
 theorem pair_degree_eq_of_val_infty_ne_zero {D : ℕ} {f g : k[X]} (hf : f.natDegree ≤ D) (hg : g.natDegree ≤ D)

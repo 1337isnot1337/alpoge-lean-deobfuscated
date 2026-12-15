@@ -36,8 +36,8 @@ structure BoundedTensorSublattice (T : Closed2) (P : Set (T.Sub Unit)) : Prop wh
   scale2 : ∀ n ∈ P, ∀ ϑ, T.scale2 ϑ n ∈ P
   ne : P.Nonempty
 
-theorem origin_mem_L : T.o ∈ T.L Unit := pow_unit T.o ▸ T.base_mem_closed Unit
-theorem origin_mem_C : T.o ∈ T.C Unit := T.baseLe Unit origin_mem_L
+theorem origin_mem_lattice : T.o ∈ T.L Unit := pow_unit T.o ▸ T.base_mem_closed Unit
+theorem origin_mem_C : T.o ∈ T.C Unit := T.baseLe Unit origin_mem_lattice
 
 theorem Bounded2.mono {n : T.Sub Unit} {φ φ' : ℝ} (h : T.Bounded2 n φ) (le : φ ≤ φ') : T.Bounded2 n φ' :=
   ⟨(shift_antitone le origin_mem_C).trans h.1, h.2.trans (shift_antitone (neg_le_neg le) origin_mem_C)⟩
@@ -100,7 +100,7 @@ theorem geodesic_mem_closure {x x' : T.X} (hx : x.pt.1 ∈ P) (hx' : x'.pt.1 ∈
   have mem : ∀ s : ℝ, (ShiftValuedLattice.shift (τ * s) x.pt ⊓ ShiftValuedLattice.shift (-(1 - τ) * s) x'.pt).1 ∈ P := fun s =>
     h.inf _ (shift_pt (τ * s) x ▸ h.scale2 _ hx _) _ (shift_pt (-(1 - τ) * s) x' ▸ h.scale2 _ hx' _)
   refine h.mem_closure_of_isLUB_below (φ := max φ φ') ?_ ⟨_, mem 0, lub.1 ⟨0, rfl⟩⟩ fun b hb => lub.2 ?_
-  · refine @lub.2 ⟨_, shift_mem_lattice _ origin_mem_L⟩ ?_
+  · refine @lub.2 ⟨_, shift_mem_lattice _ origin_mem_lattice⟩ ?_
     rintro _ ⟨s, rfl⟩
     rcases le_total s 0 with hs | hs
     · have := x.monotone_shift_pt (mul_nonpos_of_nonneg_of_nonpos hτ.1 hs)

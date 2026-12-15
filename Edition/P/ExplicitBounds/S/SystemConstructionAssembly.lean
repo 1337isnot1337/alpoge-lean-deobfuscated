@@ -19,7 +19,7 @@ def ExistsSystemForSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A
   (𝔖 : Finset ℝ), (∀ z ∈ 𝔖, W.logScale ^ 2 ≤ z ∧ z ≤ 2 * W.scale) →
   100 * (n : ℝ) * 𝔖.card ≤ W.logScale ^ 3 →
   ∃ S : PrimeFrameData d n, PrimeFrameScaleBounds S W.exponent3 W.scale W.logScale ∧ S.sizes = 𝔖 ∧
-    S.scaleParameter2 = W.scaleParameter2 ∧ S.towerCombinationSystem = W.towerCombinationSystem ∧ S.frame2 = W.frame2
+    S.scaleParameter2 = W.scaleParameter2 ∧ S.spanningFamily = W.spanningFamily ∧ S.frame2 = W.frame2
 
 def SystemOfIngredients : Prop := PrimeWindowAvoidsSmallSet → ApproxPointExists → GramBoundScale →
   ScaleCombinationLaws → CutoffSumComparison → ExistsSystemForSizes
@@ -101,7 +101,7 @@ theorem system_of_ingredients : SystemOfIngredients := by
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet
     hKappaNonneg := le_trans (by positivity) hK.1
     frameApproximationError := W.frameApproximationError
-    towerCombinationSystem := W.towerCombinationSystem
+    spanningFamily := W.spanningFamily
     frame2 := W.frame2
     hDependent := fun P hP => (hEstimates W P (mem P hP)).1
     hFourth3 := fun P hP => (hEstimates W P (mem P hP)).2.2.2

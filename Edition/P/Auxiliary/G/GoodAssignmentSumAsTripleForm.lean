@@ -28,9 +28,9 @@ theorem sum_good_val_eq_triple_form {𝓛 : LayeredLayout} {x : ℕ} (P : Wiring
   rw [WiringFamily.tripleForm, joinedRays, @sum_assignments_sum_type Val.empty2]
   refine sum_congr rfl fun κ _ => ?_
   by_cases h : P.good κ
-  · rw [← Wiring.sum_aux_states_eq_val (P.ok κ h) (Wiring.valid_routing_of_withinBounds (P.ok κ h) hψ hb) E κ, boolIndicator_of_true h, one_mul]
-    simp only [Sum.elim_inl, boolIndicator_of_true h, one_mul]
-  · simp only [Sum.elim_inl, boolIndicator_of_false h, zero_mul, sum_const_zero]
+  · rw [← Wiring.sum_aux_states_eq_val (P.ok κ h) (Wiring.valid_routing_of_withinBounds (P.ok κ h) hψ hb) E κ, bool_indicator_of_true h, one_mul]
+    simp only [Sum.elim_inl, bool_indicator_of_true h, one_mul]
+  · simp only [Sum.elim_inl, bool_indicator_of_false h, zero_mul, sum_const_zero]
 
 end
 end AuxiliaryTheory.SignedSumProduct

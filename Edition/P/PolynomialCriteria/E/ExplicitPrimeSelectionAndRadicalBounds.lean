@@ -49,7 +49,7 @@ def UniformBound (C : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype �
 def PrimeSelectionOfNullVanishing : Prop := ∀ F, UniformBound coordinateVanishingCriterion F → UniformBound PrimeSelectionBound (squareEnvelope F)
 
 def DyadicBalance : Prop := ∀ h t : ℕ, 1000 ≤ t →
-  AuxiliaryPolynomials.HarmonicBalance 3 (2 ^ h) (10 * t * (2 * h + 5)) (5 * t) (2 * (10 * t * (2 * h + 5)) + 77 * t) (20 * t / Real.log 2)
+  AuxiliaryPolynomials.HarmonicDegreeBound 3 (2 ^ h) (10 * t * (2 * h + 5)) (5 * t) (2 * (10 * t * (2 * h + 5)) + 77 * t) (20 * t / Real.log 2)
 def AdmissibleParameters : Prop := ∀ j : ℕ, 2 ≤ j → DegreeBalance j (rankParameter j) (depth j) (degreeParameter j) (ambientDegree j) ∧ 1000 ≤ scaleParameter j ∧
   3 * rankParameter j + 5 ≤ size j ∧ depth j + 1 ≤ size j
 def RadicalBoundOfUniformSelection : Prop := DyadicBalance → AdmissibleParameters → CertificateFromBalance → LogBoundFromCertificate →

@@ -29,15 +29,15 @@ private theorem jointMeasure_eq_gaussian_map (h : ∀ a b, val (x.step a ⊓ y.s
     rfl
 
 private theorem gram_eq_mul_of_gaussian (h : ∀ a b, val (x.step a ⊓ y.step b) = gaussianQuadrant p q r a b) : pairing2 x y = p * q := by
-  have routing_lower_bound : MemLp (fun t : ℝ => t) 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
-  have int : Integrable (fun t : ℝ => t) (gaussianReal 0 1) := routing_lower_bound.integrable one_le_two
+  have hMemLp : MemLp (fun t : ℝ => t) 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
+  have int : Integrable (fun t : ℝ => t) (gaussianReal 0 1) := hMemLp.integrable one_le_two
   have sq : ∫ t, t ^ 2 ∂gaussianReal 0 1 = 1 := by
     simpa [variance_eq_integral measurable_id.aemeasurable] using variance_id_gaussianReal (μ := 0) (v := 1)
   have e : ∀ z : ℝ × ℝ, p * z.1 * (q * z.1 + r * z.2) = p * q * (z.1 ^ 2 * 1) + p * r * (z.1 * z.2) :=
     fun z => by ring
   rw [Filtration2.inner_eq_integral_mul, jointMeasure_eq_gaussian_map h, integral_map (by fun_prop) (by fun_prop)]
   simp only [e]
-  rw [integral_add ((routing_lower_bound.integrable_sq.mul_prod (integrable_const 1)).const_mul _) ((int.mul_prod int).const_mul _),
+  rw [integral_add ((hMemLp.integrable_sq.mul_prod (integrable_const 1)).const_mul _) ((int.mul_prod int).const_mul _),
     integral_const_mul, integral_const_mul, integral_prod_mul (fun t : ℝ => t ^ 2) (fun _ : ℝ => (1 : ℝ)),
     integral_prod_mul (fun t : ℝ => t) (fun t : ℝ => t), sq]
   simp
@@ -169,7 +169,7 @@ theorem dim_inf_eq_mul_of_supported {I : Finset CoordSlot} {U : W.M.Sub Unit} (h
     rw [← degree_eq_gram_indicator, pairing_centeredIndicator, SubmoduleModel.Sub.pow_unit, dim_inf_eq_mul_of_disjoint h' h hd.symm, sub_self]
   have le : size2 U ≤ 1 := (dim_mono le_top).trans_eq W.mass
   refine sub_eq_zero.1 (abs_nonpos_iff.1 (le_of_forall_pos_le_add fun ε hε => ?_))
-  obtain ⟨T, hT, controlled_approx_of_same_point⟩ := hS (ε / 2) (half_pos hε)
+  obtain ⟨T, hT, hTSpec⟩ := hS (ε / 2) (half_pos hε)
   have h₁ := ValuedLattice.abs_val_inf_sub_le_dist (L := W.M.Sub ι) (U.pow ι) S T
   have h₂ := ValuedLattice.abs_val_sub_le_dist S T
   simp only [val_eq_dim, inf_comm (U.pow ι), word T hT] at h₁ h₂

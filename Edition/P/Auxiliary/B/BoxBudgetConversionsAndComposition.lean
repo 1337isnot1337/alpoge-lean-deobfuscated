@@ -22,14 +22,14 @@ namespace StageRecursion
 
 def scaledBoxBudget (K E Y : ℕ) : BoxBudget := ⟨E, K * Y, K * Y, 0, Y⟩
 
-section mono_of_span_eq
+section forward_step_size_bounds
 variable (p q : BoxBudget)
 @[simp] lemma add_span : (p + q).f670928 = p.f670928 + q.f670928 := rfl
 @[simp] lemma add_cm : (p + q).cm = p.cm + q.cm := rfl
 @[simp] lemma add_s : (p + q).s = p.s + q.s := rfl
 @[simp] lemma add_alpha : (p + q).α = p.α + q.α := rfl
 @[simp] lemma add_aux_size : (p + q).S = p.S + q.S := rfl
-end mono_of_span_eq
+end forward_step_size_bounds
 
 lemma flat_subinterval {Frame2 : Frame} {i₀ i₁ i e h : ℕ} (H : Frame2.Flat i₀ i₁ h) (a : i₀ ≤ i) (b : i + e ≤ i₁) :
     Frame2.Flat i (i + e) h := H.sub2 a ((Nat.le_add_right i e).trans b) b
@@ -37,7 +37,7 @@ lemma flat_subinterval {Frame2 : Frame} {i₀ i₁ i e h : ℕ} (H : Frame2.Flat
 lemma dim_mono {a b : ℕ} (h : a ≤ b) : size2 a ≤ size2 b :=
   Nat.pow_le_pow_left (Nat.succ_le_succ (Nat.log_mono_right h)) 3
 
-lemma one_le_logCube (a : ℕ) : 1 ≤ size2 a := Nat.one_le_pow _ _ (Nat.succ_pos _)
+lemma one_le_dim (a : ℕ) : 1 ≤ size2 a := Nat.one_le_pow _ _ (Nat.succ_pos _)
 
 variable [V : Val] {Frame2 : Frame} {T h i W W' N N' τ τ' v v' b b' k : ℕ} {p q : BoxBudget}
 

@@ -39,23 +39,23 @@ theorem zero_one_ne_zero (K : Type) [Field K] : ((0, 1) : K × K) ≠ 0 := fun h
 variable {A : ArithmeticModel} {Γ : Type} {Z : SampleDomain → Γ} {I : Finset CoordSlot} {l : ℝ≥0} {ρ : ℕ}
 theorem reduceFiltration_rvFiltration (P : Nat.Primes) (h : Loc Z) : A.restrictValue P (component2 A.toEquivariantModel l Z) = component2 (A.res P) l Z := by
   rw [component2, ArithmeticModel.reduce_smul, ArithmeticModel.reduce_F_of_admissible P (PrimeCoordinates.partitionPath_isAdapted h), component2]
-theorem reduceFiltration_discretize (P : Nat.Primes) (y : A.M.F) : A.restrictValue P (local_rules ρ y) = local_rules ρ (A.restrictValue P y) := by
-  rw [local_rules, local_rules, ArithmeticModel.reduce_truncate, ArithmeticModel.reduce_discretize]
+theorem reduceFiltration_discretize (P : Nat.Primes) (y : A.M.F) : A.restrictValue P (adjustFiltration ρ y) = adjustFiltration ρ (A.restrictValue P y) := by
+  rw [adjustFiltration, adjustFiltration, ArithmeticModel.reduce_truncate, ArithmeticModel.reduce_discretize]
 
 theorem discretize_rvFiltration_basic_and_deg {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) (hl : l ≠ 0) (h : DependsOn Z (I : Set CoordSlot)) :
-    A.isFiniteBasic (local_rules ρ (component2 A.toEquivariantModel l Z)) ∧
-    d.D (local_rules ρ (component2 A.toEquivariantModel l Z)) ≤ C * (MetricCone.norm2 (component2 A.toEquivariantModel l Z) + 1) ∧
-    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((local_rules ρ (component2 A.toEquivariantModel l Z)).step a) := by
+    A.isFiniteBasic (adjustFiltration ρ (component2 A.toEquivariantModel l Z)) ∧
+    d.D (adjustFiltration ρ (component2 A.toEquivariantModel l Z)) ≤ C * (MetricCone.norm2 (component2 A.toEquivariantModel l Z) + 1) ∧
+    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((adjustFiltration ρ (component2 A.toEquivariantModel l Z)).step a) := by
   have on := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 h)
   have hScale := on.scale_transfer_props (ξ := l) (by positivity)
   rw [component2, ← A.scale l _ hl ⟨I, on⟩]
-  obtain ⟨h₁, h₂⟩ := hA.eventually_local _ 1 0 one_pos ρ ⟨I, hScale⟩
+  obtain ⟨h₁, h₂⟩ := hA.scaledPartitionFamily _ 1 0 one_pos ρ ⟨I, hScale⟩
   refine ⟨h₁, h₂, fun a => ?_⟩
-  rw [local_rules, Filtration2.step_truncate]
+  rw [adjustFiltration, Filtration2.step_truncate]
   split_ifs
   exacts [SubmoduleModel.Generated.top _, .gen ⟨_, _, ⟨I, hScale⟩, hScale, rfl⟩, .bot _]
 
-theorem isFiniteBasic_discretize_rvFiltration {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) (h : Loc Z) : A.isFiniteBasic (local_rules ρ (component2 A.toEquivariantModel l Z)) := by
+theorem isFiniteBasic_discretize_rvFiltration {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) (h : Loc Z) : A.isFiniteBasic (adjustFiltration ρ (component2 A.toEquivariantModel l Z)) := by
   rcases eq_or_ne l 0 with rfl | hl
   · rw [component2, MetricCone.zero_smul2]
     exact (ArithmeticModel.isFiniteBasic.topPath.discretize 0 one_pos).truncate2 ρ

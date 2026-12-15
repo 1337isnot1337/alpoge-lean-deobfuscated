@@ -39,7 +39,7 @@ end embedBranch
 section compress
 variable {A : Type} {n k : ℕ}
 
-def Comp2 (P : Finset (Fin n)) (h : #P = k) (η : Fin n → Option A) (ξ : Fin k → A) : Prop :=
+def IsPaddedEmbedding (P : Finset (Fin n)) (h : #P = k) (η : Fin n → Option A) (ξ : Fin k → A) : Prop :=
   (∀ i ∉ P, η i = none) ∧ ∀ j, η (P.orderEmbOfFin h j) = some (ξ j)
 
 variable {P : Finset (Fin n)} {h : #P = k} {η η' : Fin n → Option A} {ξ combined : Fin k → A}
@@ -47,28 +47,28 @@ variable {P : Finset (Fin n)} {h : #P = k} {η η' : Fin n → Option A} {ξ com
 theorem exists_orderEmb_eq (h : #P = k) {i : Fin n} (hi : i ∈ P) : ∃ j, P.orderEmbOfFin h j = i :=
   (P.range_orderEmbOfFin h).ge hi
 
-theorem Comp2.ne_none_iff_mem (hc : Comp2 P h η ξ) (i : Fin n) : η i ≠ none ↔ i ∈ P := by
+theorem IsPaddedEmbedding.ne_none_iff_mem (hc : IsPaddedEmbedding P h η ξ) (i : Fin n) : η i ≠ none ↔ i ∈ P := by
   refine ⟨fun hi => by_contra fun hP => hi (hc.1 i hP), fun hi => ?_⟩
   obtain ⟨j, rfl⟩ := exists_orderEmb_eq h hi
   rw [hc.2]
   exact Option.some_ne_none _
 
-theorem Comp2.eq_of_compatible (hc : Comp2 P h η ξ) (hc' : Comp2 P h η' ξ) : η = η' := by
+theorem IsPaddedEmbedding.eq_of_compatible (hc : IsPaddedEmbedding P h η ξ) (hc' : IsPaddedEmbedding P h η' ξ) : η = η' := by
   funext i
   by_cases hi : i ∈ P
   · obtain ⟨j, rfl⟩ := exists_orderEmb_eq h hi
     rw [hc.2, hc'.2]
   · rw [hc.1 i hi, hc'.1 i hi]
 
-theorem Comp2.values_unique (hc : Comp2 P h η ξ) (hc' : Comp2 P h η combined) : ξ = combined :=
+theorem IsPaddedEmbedding.values_unique (hc : IsPaddedEmbedding P h η ξ) (hc' : IsPaddedEmbedding P h η combined) : ξ = combined :=
   funext fun j => Option.some_injective _ ((hc.2 j).symm.trans (hc'.2 j))
 
-theorem exists_compatible_extension (h : #P = k) (ξ : Fin k → A) : ∃ η, Comp2 P h η ξ :=
+theorem exists_compatible_extension (h : #P = k) (ξ : Fin k → A) : ∃ η, IsPaddedEmbedding P h η ξ :=
   ⟨Function.extend (P.orderEmbOfFin h) (fun j => some (ξ j)) fun _ => none,
     fun _ hi => Function.extend_apply' _ _ _ fun ⟨j, hj⟩ => hi (hj ▸ P.orderEmbOfFin_mem h j),
     (P.orderEmbOfFin h).injective.extend_apply _ _⟩
 
-theorem exists_compatible_values (h : #P = k) (hη : ∀ i, η i ≠ none ↔ i ∈ P) : ∃ ξ, Comp2 P h η ξ := by
+theorem exists_compatible_values (h : #P = k) (hη : ∀ i, η i ≠ none ↔ i ∈ P) : ∃ ξ, IsPaddedEmbedding P h η ξ := by
   choose ξ hξ using fun j => Option.ne_none_iff_exists'.1 ((hη _).2 (P.orderEmbOfFin_mem h j))
   exact ⟨ξ, fun i hi => not_not.1 fun h' => hi ((hη i).1 h'), hξ⟩
 
@@ -77,7 +77,7 @@ theorem exists_compatible_values (h : #P = k) (hη : ∀ i, η i ≠ none ↔ i 
   conv_lhs => rw [← P.map_orderEmbOfFin_univ h]
   exact prod_map ..
 
-theorem Comp2.sum_eq_sum_enum (hc : Comp2 P h η ξ) (w : A → ℝ) : ∑ i, (η i).elim 0 w = ∑ j, w (ξ j) := by
+theorem IsPaddedEmbedding.sum_weights_eq (hc : IsPaddedEmbedding P h η ξ) (w : A → ℝ) : ∑ i, (η i).elim 0 w = ∑ j, w (ξ j) := by
   rw [← sum_subset (subset_univ P) fun i _ hi => by rw [hc.1 i hi, Option.elim_none], sum_orderEmb h]
   exact sum_congr rfl fun j _ => by rw [hc.2, Option.elim_some]
 end compress
@@ -92,7 +92,7 @@ theorem mem_fiber_iff {ω : Fin n → M} {m : M} {i : Fin n} : i ∈ eval2 ω m 
 
 variable {ω : Fin n → M} {k : M → ℕ} (h : ∀ m, #(eval2 ω m) = k m)
   {η : ∀ p : Σ m, (Y m).V, Fin n → Option ((Y p.1).X p.2)} {ξ : ∀ p : Σ m, (Y m).V, Fin (k p.1) → (Y p.1).X p.2}
-  (hc : ∀ p, Comp2 (eval2 ω p.1) (h p.1) (η p) (ξ p))
+  (hc : ∀ p, IsPaddedEmbedding (eval2 ω p.1) (h p.1) (η p) (ξ p))
 include hc
 
 theorem prod_single_eq_stack_T : ∏ i, embedBranch (X := fun m => (Y m).X) (ω i) (Y (ω i)).T (fun p => η p i) =
@@ -109,7 +109,7 @@ theorem prod_single_eq_stack_T : ∏ i, embedBranch (X := fun m => (Y m).X) (ω 
 theorem sum_weights_eq_stack_weight : ∑ i, ((Y (ω i)).w0 + ∑ p : Σ m, (Y m).V, (η p i).elim 0 ((Y p.1).wt p.2)) =
     (stack fun m => pow (Y m) (k m)).UpperStack ξ := by
   rw [sum_add_distrib, sum_comm, sum_eq_sum_mul_count (fun m => m) ω fun m => (Y m).w0, add_comm]
-  exact congrArg₂ (· + ·) (sum_congr rfl fun p _ => (hc p).sum_eq_sum_enum _)
+  exact congrArg₂ (· + ·) (sum_congr rfl fun p _ => (hc p).sum_weights_eq _)
     (sum_congr rfl fun m _ => (mul_comm ..).trans (congrArg (fun r : ℕ => r * (Y m).w0) (h m)))
 
 end AuxiliaryTheory.PlanarValuation.StackedPowers

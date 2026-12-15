@@ -31,14 +31,14 @@ theorem tail_sum_finset_sum {ι : Type} (S : Finset ι) (a : ι → Fin n → �
   rw [sum_comm]
   exact sum_congr rfl fun j _ => by split_ifs <;> simp
 
-theorem tail_sum_eq_add_succ (a : Fin n → ℝ≥0) (j : Fin n) : level2 a j = a j + level2 a (j + 1) := by
+theorem tailSum_eq_add (a : Fin n → ℝ≥0) (j : Fin n) : level2 a j = a j + level2 a (j + 1) := by
   have single : a j = ∑ i : Fin n, if i = j then a i else 0 := by simp
   rw [single, level2, level2, ← sum_add_distrib]
   refine sum_congr rfl fun i _ => ?_
   simp only [Fin.ext_iff]
   split_ifs <;> first | omega | simp
 
-theorem tail_sum_eq_zero_of_le (a : Fin n → ℝ≥0) {m : ℕ} (h : n ≤ m) : level2 a m = 0 :=
+theorem eq_zero_of_le_index (a : Fin n → ℝ≥0) {m : ℕ} (h : n ≤ m) : level2 a m = 0 :=
   sum_eq_zero fun j _ => ite_eq_right (by omega)
 
 def slotCompression (n m : ℕ) (j : Fin n) : ℝ≥0 := if (j : ℕ) + 1 = m then 1 else 0
@@ -74,18 +74,18 @@ theorem exists_slot_decomposition_of_interlace {a a' : Fin n → ℝ≥0} (h : I
         simp [slotCompression, Fin.val_ne_of_ne hj.symm]
     rw [single]
     refine add_right_cancel (b := level2 a (i + 1)) ?_
-    rw [← tail_sum_eq_add_succ, add_right_comm, add_comm _ (level2 a (i + 1)), ← hb, ← hc]
+    rw [← tailSum_eq_add, add_right_comm, add_comm _ (level2 a (i + 1)), ← hb, ← hc]
   · have single : ∑ j : Fin n, (level2 a j - level2 a' j) * slotCompression n j i = level2 a (i + 1) - level2 a' (i + 1) := by
       rcases lt_or_ge ((i : ℕ) + 1) n with hi | hi
       · rw [Fintype.sum_eq_single (⟨i + 1, hi⟩ : Fin n)]
         · simp [slotCompression]
         · intro j hj
           simp [slotCompression, Fin.val_ne_of_ne hj.symm]
-      · rw [tail_sum_eq_zero_of_le a hi, zero_tsub]
+      · rw [eq_zero_of_le_index a hi, zero_tsub]
         exact sum_eq_zero fun j _ => by rw [slotCompression, ite_eq_right (by omega), mul_zero]
     rw [single]
     refine add_right_cancel (b := level2 a' (i + 1)) ?_
-    rw [← tail_sum_eq_add_succ, add_assoc, add_comm _ (level2 a' (i + 1)), ← hc, add_comm, ← hb]
+    rw [← tailSum_eq_add, add_assoc, add_comm _ (level2 a' (i + 1)), ← hc, add_comm, ← hb]
 
 theorem mass_sub_of_slot_decomposition {a a' b c : Fin n → ℝ≥0} (h : ∀ i, a i = b i + ∑ j, c j * slotCompression n (j + 1) i)
     (h' : ∀ i, a' i = b i + ∑ j, c j * slotCompression n j i) (κ : ℝ) : mass2 n κ a - mass2 n κ a' = (∑ j, c j : ℝ) * κ := by
@@ -263,15 +263,15 @@ theorem exists_pair_decomposition_of_interlace (hNonzero : α ≠ γ) {a : σ ×
   obtain ⟨b, c, hc, h, h'⟩ := exists_slot_decomposition_of_interlace ha
   refine ⟨fun q => if q.1 = α ∨ q.1 = γ then b q.2 else a q, c, hc, by simp, mass_sub_of_slot_decomposition h h', fun η Λ => ?_⟩
   funext ⟨δ, l, i⟩
-  have projectiveGauge : ∀ d : Fin n → ℝ≥0, ∑ l' : Λ, ∑ j, c j * ((lo η l').toNNReal * if l = l' then d j else 0) =
+  have hSingleIndexSum : ∀ d : Fin n → ℝ≥0, ∑ l' : Λ, ∑ j, c j * ((lo η l').toNNReal * if l = l' then d j else 0) =
       (∑ j, c j * d j) * (lo η l).toNNReal := fun d => by
     rw [Fintype.sum_eq_single l fun _ h => by simp [h.symm], sum_mul]
     exact sum_congr rfl fun j _ => by rw [ite_eq_left rfl]; ring
   simp only [patchState, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type]
   rcases eq_or_ne δ α with rfl | hα
-  · simp only [pair_weight_apply_left hNonzero, projectiveGauge, true_or, ite_true, h, add_mul]
+  · simp only [pair_weight_apply_left hNonzero, hSingleIndexSum, true_or, ite_true, h, add_mul]
   rcases eq_or_ne δ γ with rfl | hγ
-  · simp only [pair_weight_apply_right hNonzero, projectiveGauge, or_true, ite_true, h', add_mul]
+  · simp only [pair_weight_apply_right hNonzero, hSingleIndexSum, or_true, ite_true, h', add_mul]
   · simp [pair_weight_apply_other hα hγ, hα, hγ]
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear

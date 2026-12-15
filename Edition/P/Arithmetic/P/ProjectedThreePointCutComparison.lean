@@ -28,12 +28,12 @@ theorem threePointCut_linePoint_six (θ : ℝ≥0) (y : LevelFunction W (j + 1))
   push_cast
   ring
 
-theorem eqv_up {z : LevelFunction W j} (hz : Eqv z) : Eqv (z.up (j + 1)) := hz.comp (balanced_reduce (Nat.le_succ j))
+theorem eqv_up_succ {z : LevelFunction W j} (hz : Eqv z) : Eqv (z.up (j + 1)) := hz.comp (balanced_reduce (Nat.le_succ j))
 
 theorem line_box_fixedByStabilizer (hy : Eqv y) (hy' : Eqv y') {E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 E₁ E₂)) (v : ℤ) :
     Invariant2 (pair2 E₁ E₂) (y (linearCombo E₁ E₂ v) ⊞₂ y'.up (j + 1) E₂) :=
   fixed_box ((hy.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE v)).1).mono (line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _) v))
-    (((eqv_up hy').perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 hE).2.1).mono (snd_factors_through_pair _ _))
+    (((eqv_up_succ hy').perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 hE).2.1).mono (snd_factors_through_pair _ _))
 
 variable [W.IsDense]
 
@@ -47,9 +47,9 @@ theorem independent_line_boxes_regroup (hd : ThreePointSplit l θ R t x x' q) (h
   refine box_interchange_of_indep iL (indep_line_point_pair hi v) ((hd.symmetric2.1.outputNode _ hLAux).smul _) (fixed_smul (hd.symmetric2.1.eqv.perm_apply_eq_of_fixes_torsion hLAux) _)
     ((hx'.outputNode _ hAFirst).smul _) (fixed_smul (hx'.eqv.perm_apply_eq_of_fixes_torsion hAFirst) _)
     ((hy.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE v)).1).mono (line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _) v))
-    (((eqv_up hy').perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 hE).2.1).mono (snd_factors_through_pair _ _))
+    (((eqv_up_succ hy').perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 hE).2.1).mono (snd_factors_through_pair _ _))
 
-theorem shiftedStep_approx_rename (hp : 7 ≤ p) (hd : ThreePointSplit l θ R t x x' q) (hy : Eqv y) (hy' : Eqv y') (ht : 0 ≤ t)
+theorem projected_cut_dist_le (hp : 7 ≤ p) (hd : ThreePointSplit l θ R t x x' q) (hy : Eqv y) (hy' : Eqv y') (ht : 0 ≤ t)
     (hπ : ∀ E E₂, Uniform2 (pair2 E E₂) → norm2 (fixedProj (shiftedThreePointCut θ y y' E E₂)) ≤ π)
     {A₁ A₂ E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hA : Uniform2 (pair2 A₁ A₂)) (hE : Uniform2 (pair2 E₁ E₂))
     (hi : Indep (pair2 A₁ A₂) (pair2 E₁ E₂)) (σ : RenamingGroup) {δ : ℝ}
@@ -112,7 +112,7 @@ theorem projected_cut_approx_rename (hp : 7 ≤ p) (hd : ThreePointSplit l θ R 
     dist (σ • (q (linearCombo A₁ A₂ 6) ⊞₂ y₄ (linearCombo E₁ E₂ 6))) (q (linearCombo A₁ A₂ 6) ⊞₂ y₄ (linearCombo E₁ E₂ 6)) ≤
       3 * δ + 2 * √(20 * l * t * π) := by
   rw [← stabilizerProj_combined_cut hp hd hy hy' hr hA hE hi]
-  exact (dist_smul_proj_le_of_same_fibers keep hFormPreserved _).trans (shiftedStep_approx_rename hp hd hy hy' ht hπ hA hE hi σ hσ)
+  exact (dist_smul_proj_le_of_same_fibers keep hFormPreserved _).trans (projected_cut_dist_le hp hd hy hy' ht hπ hA hE hi σ hσ)
 
 end ProjectedCutComparison
 
@@ -134,12 +134,12 @@ theorem control_fourth_term : ProjectedCutComparison := by
   have hAFirst := (nondegenerate_pair_iff.1 hA).2.1
   have hE2 := (nondegenerate_pair_iff.1 hE).2.1
   have hLAux : ∀ s, Uniform2 (linearCombo A₁ A₂ s) := fun s => (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hA s)).1
-  have hNondegenerate2 : ∀ s, Uniform2 (linearCombo E₁ E₂ s) := fun s => (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE s)).1
+  have hNondegComboE : ∀ s, Uniform2 (linearCombo E₁ E₂ s) := fun s => (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE s)).1
   have fL : ∀ s, determinedBy (linearCombo A₁ A₂ s) (pair2 A₁ A₂) := line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _)
   have fL' : ∀ s, determinedBy (linearCombo E₁ E₂ s) (pair2 E₁ E₂) := line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _)
-  have hLinePairNondeg : ∀ s, Uniform2 (pair2 (linearCombo A₁ A₂ s) (linearCombo E₁ E₂ s)) := fun s => nondegenerate_pair_linear_forms (hLAux s) (hNondegenerate2 s) (hi.mono (fL s) (fL' s))
-  have hNondeg7 : ∀ s, Uniform2 (pair2 (linearCombo E₁ E₂ s) (linearCombo A₁ A₂ s)) := fun s =>
-    nondegenerate_pair_linear_forms (hNondegenerate2 s) (hLAux s) (hi.symm.mono (fL' s) (fL s))
+  have hLinePairNondeg : ∀ s, Uniform2 (pair2 (linearCombo A₁ A₂ s) (linearCombo E₁ E₂ s)) := fun s => nondegenerate_pair_linear_forms (hLAux s) (hNondegComboE s) (hi.mono (fL s) (fL' s))
+  have hNondegComboPair : ∀ s, Uniform2 (pair2 (linearCombo E₁ E₂ s) (linearCombo A₁ A₂ s)) := fun s =>
+    nondegenerate_pair_linear_forms (hNondegComboE s) (hLAux s) (hi.symm.mono (fL' s) (fL s))
   have secondVolume : Uniform2 (pair2 (reduce2 p j ∘ A₂) (reduce2 p j ∘ E₂)) := RowInterpolation.nondegenerate_pair_reduce (Nat.le_succ j) (Nat.le_succ j)
     (nondegenerate_pair_linear_forms hAFirst hE2 (hi.mono (snd_factors_through_pair _ _) (snd_factors_through_pair _ _)))
   have u₂' : Uniform2 (pair2 (reduce2 p j ∘ E₂) (reduce2 p j ∘ A₂)) := RowInterpolation.nondegenerate_pair_reduce (Nat.le_succ j) (Nat.le_succ j)
@@ -173,11 +173,11 @@ theorem control_fourth_term : ProjectedCutComparison := by
         dist (σ • ((l • x'.up (j + 1) A₂ ⊞₂ y'.up (j + 1) E₂) ⊞₂ (l • x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ y (linearCombo E₁ E₂ (sampleDegrees v)))))
           ((l • x'.up (j + 1) A₂ ⊞₂ y'.up (j + 1) E₂) ⊞₂ (l • x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ y (linearCombo E₁ E₂ (sampleDegrees v)))) ≤ 2 * d := by
       intro v
-      rw [smul_box2, smul_box2, smul_box2, smul_comm σ l, smul_comm σ l, (eqv_up hd.symmetric2.2.1.eqv) σ _ hAFirst, hx.eqv σ _ (hLAux _),
-        sigmaLift, σ₂, (eqv_up hy').perm_apply_eq_of_fixes_torsion hE2 σ hFixE2, hy.perm_apply_eq_of_fixes_torsion (hNondegenerate2 _) σ (hFixLine _), hUpAE]
+      rw [smul_box2, smul_box2, smul_box2, smul_comm σ l, smul_comm σ l, (eqv_up_succ hd.symmetric2.2.1.eqv) σ _ hAFirst, hx.eqv σ _ (hLAux _),
+        sigmaLift, σ₂, (eqv_up_succ hy').perm_apply_eq_of_fixes_torsion hE2 σ hFixE2, hy.perm_apply_eq_of_fixes_torsion (hNondegComboE _) σ (hFixLine _), hUpAE]
       exact (dist_box_eq_of_compatible _ _ _ _).trans ((add_le_add (h₂ _ _ secondVolume) (h₁ _ _ (hLinePairNondeg _))).trans_eq (by ring))
     have main := projected_cut_approx_rename hp hd hy hy' hr ht hπ hA hE hi σ keep hFormPreserved hσ
-    rw [smul_box2, hq.eqv σ _ (hLAux 6), sigmaLift, hr.1.perm_apply_eq_of_fixes_torsion (hNondegenerate2 6) σ (hFixLine 6)] at main
+    rw [smul_box2, hq.eqv σ _ (hLAux 6), sigmaLift, hr.1.perm_apply_eq_of_fixes_torsion (hNondegComboE 6) σ (hFixLine 6)] at main
     exact approx_le_of_one_uniform_pair hq.eqv hr.1 (hLinePairNondeg 6) (main.trans_eq (by ring))
   ·
     obtain ⟨σ, σ₁, σ₂, σA⟩ := exists_rename_add_independent_pair hE hi.symm (fst_factors_through_pair A₁ A₂) (snd_factors_through_pair A₁ A₂)
@@ -203,16 +203,16 @@ theorem control_fourth_term : ProjectedCutComparison := by
         dist (σ • ((l • x'.up (j + 1) A₂ ⊞₂ y'.up (j + 1) E₂) ⊞₂ (l • x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ y (linearCombo E₁ E₂ (sampleDegrees v)))))
           ((l • x'.up (j + 1) A₂ ⊞₂ y'.up (j + 1) E₂) ⊞₂ (l • x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ y (linearCombo E₁ E₂ (sampleDegrees v)))) ≤ 2 * d := by
       intro v
-      rw [smul_box2, smul_box2, smul_box2, smul_comm σ l, smul_comm σ l, (eqv_up hd.symmetric2.2.1.eqv).perm_apply_eq_of_fixes_torsion hAFirst σ hFixA2,
-        hx.eqv.perm_apply_eq_of_fixes_torsion (hLAux _) σ (sigmaLift _), (eqv_up hy') σ _ hE2, hy σ _ (hNondegenerate2 _), σ₂, hFixLine, hUpEA]
+      rw [smul_box2, smul_box2, smul_box2, smul_comm σ l, smul_comm σ l, (eqv_up_succ hd.symmetric2.2.1.eqv).perm_apply_eq_of_fixes_torsion hAFirst σ hFixA2,
+        hx.eqv.perm_apply_eq_of_fixes_torsion (hLAux _) σ (sigmaLift _), (eqv_up_succ hy') σ _ hE2, hy σ _ (hNondegComboE _), σ₂, hFixLine, hUpEA]
       refine (dist_box_eq_of_compatible _ _ _ _).trans ((add_le_add ?_ ?_).trans_eq (two_mul d).symm)
       · rw [box_comm (l • _), box_comm (l • _)]
         exact h₂ _ _ u₂'
       · rw [box_comm (l • _), box_comm (l • _)]
-        exact h₁ _ _ (hNondeg7 _)
+        exact h₁ _ _ (hNondegComboPair _)
     have main := projected_cut_approx_rename hp hd hy hy' hr ht hπ hA hE hi σ keep hFormPreserved hσ
-    rw [smul_box2, hq.eqv.perm_apply_eq_of_fixes_torsion (hLAux 6) σ (sigmaLift 6), hr.1 σ _ (hNondegenerate2 6), hFixLine, box_comm (q _), box_comm (q _)] at main
-    exact approx_le_of_one_uniform_pair hr.1 hq.eqv (hNondeg7 6) (main.trans_eq (by ring))
+    rw [smul_box2, hq.eqv.perm_apply_eq_of_fixes_torsion (hLAux 6) σ (sigmaLift 6), hr.1 σ _ (hNondegComboE 6), hFixLine, box_comm (q _), box_comm (q _)] at main
+    exact approx_le_of_one_uniform_pair hr.1 hq.eqv (hNondegComboPair 6) (main.trans_eq (by ring))
 
 
 end ArithmeticCore.E.PreliminaryApproximation

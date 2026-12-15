@@ -53,7 +53,7 @@ theorem heightAt_localShiftPoint (q j : ℕ) (S : A.M.Sub Unit) :
       A.localHeight ℓ S ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)) + q * ((1 - FiniteRankModel.size2 S) * (R₀ - j - y.mean2)) := by
   have hν := ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)).pt.2
   have e : localShiftPoint ℓ q y R₀ j = (A.pl ℓ).T.scale2 (-(-(q * (R₀ - j - y.mean2)))) ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)).pt.1 := by
-    rw [IndexSet.center_pt, ← tensorPow_add _ _ ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, localShiftPoint]
+    rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, localShiftPoint]
     congr 1
     push_cast
     ring
@@ -83,10 +83,10 @@ theorem scaled_step_le_localShiftPoint (hy : A.isFiniteBasic y) (hu : u ≠ 0) (
   rw [mul_comm, mul_smul]
   refine (map_smul_matrix_le _ _ _).trans (le_trans ?_
     ((shift_le_shift_iff _ ((A.pl ℓ).T.tensorPow_mem _ _ hC) ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2)).2 h₃))
-  rw [← tensorPow_add _ _ hC, A.shiftOverlap ℓ _ hC _ (pow_ne_zero _ hu), val]
+  rw [← shift_add5 _ _ hC, A.shiftOverlap ℓ _ hC _ (pow_ne_zero _ hu), val]
   exact shift_antitone h₂ hC
 
-theorem mem_frobeniusLift_component {ι : Type} [Fintype ι] {U : ι → A.M.Sub Unit} {x} (hx : x ∈ (A.transferMap ℓ (LocalModels.sigmaTensor U)).1) (j : ι) :
+theorem mem_frobeniusLift_component {ι : Type} [Fintype ι] {U : ι → A.M.Sub Unit} {x} (hx : x ∈ (A.transferMap ℓ (LocalModels.productSub U)).1) (j : ι) :
     (fun _ : Unit => x j) ∈ (A.transferMap ℓ (U j)).1 := by
   rw [lift_sigmaTensor] at hx
   exact mem_comap_coordinateMatrix.1 (mem_finset_inf.1 hx j (Finset.mem_univ j))
@@ -109,7 +109,7 @@ theorem local_defect_lower_bound (hΓ : A.Generated Γ) (hy : A.isFiniteBasic y)
         padicValInt ℓ u * ∑ j, codimProfile z R₁ j * (R₀ - j - y.mean2) ≤
       A.localDefect ℓ (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ)) (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) := by
   have fin := extendedLocalDefect_ne_top ℓ (d.summable (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ)) _
-    (generated_direct_sum hΓ (word_of_coordinate_words fun j : Fin (2 * R₁) => hz.2 (R₁ - j))))
+    (generated_direct_sum hΓ (generated_sigma_tensor fun j : Fin (2 * R₁) => hz.2 (R₁ - j))))
   have image : (A.transferMap ℓ Γ).map r ≤ (A.transferMap ℓ (scalar_descends y R₀ e)).map (r * LocalModels.symPowMatrix g e) := by
     rw [← SubmoduleModel.Sub.map_map2, ← frobeniusLift_nodeIndex_eq_map ℓ hg]
     exact map_mono2 r ((A.transferMap ℓ).mono le)

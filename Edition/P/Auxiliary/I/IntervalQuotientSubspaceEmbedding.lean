@@ -25,7 +25,7 @@ def joinAt (h : B ≤ A) (hfin : M.rel A B ≠ ∞) (ι : Type) [Fintype ι] : M
   monotone' _ _ l := StrictMeasuredSystem.project_mono ((up ι).monotone l)
 
 theorem up_embed_eq_lift (T : (M.exists_lattice_matrix_factorization A B h hfin).Sub ι) : up ι (four_point_height_bound T) = StrictMeasuredSystem.lift T := (up ι).apply_symm_apply _
-theorem graded_lift_injective : Function.Injective (four_point_height_bound : (M.exists_lattice_matrix_factorization A B h hfin).Sub ι → M.toSubmoduleModel.Sub ι) :=
+theorem submodule_embedding_injective : Function.Injective (four_point_height_bound : (M.exists_lattice_matrix_factorization A B h hfin).Sub ι → M.toSubmoduleModel.Sub ι) :=
   (up ι).symm.injective.comp StrictMeasuredSystem.lift_injective2
 theorem above_inf (S T : (M.exists_lattice_matrix_factorization A B h hfin).Sub ι) : four_point_height_bound (S ⊓ T) = four_point_height_bound S ⊓ four_point_height_bound T :=
   (congrArg (up ι).symm (StrictMeasuredSystem.lift_inf3 S T)).trans ((up ι).symm.map_inf _ _)
@@ -52,7 +52,7 @@ theorem embed_restrict_of_between {S : M.toSubmoduleModel.Sub ι} (h₁ : B.pow 
   (up ι).symm_apply_eq.2 <| (StrictMeasuredSystem.lift_project _).trans <| by
     rw [← up_pow_eq_replicate, ← up_pow_eq_replicate, ← OrderIso.map_inf, ← OrderIso.map_sup, inf_eq_left.2 h₂, sup_eq_left.2 h₁]
 theorem restrict_embed (T : (M.exists_lattice_matrix_factorization A B h hfin).Sub ι) : joinAt h hfin ι (four_point_height_bound T) = T :=
-  graded_lift_injective (embed_restrict_of_between (lower_pow_le_interval_lift T) (interval_lift_le_upper_pow T))
+  submodule_embedding_injective (embed_restrict_of_between (lower_pow_le_interval_lift T) (interval_lift_le_upper_pow T))
 theorem restrict_eq_of_embed_eq {S : M.toSubmoduleModel.Sub ι} {T : (M.exists_lattice_matrix_factorization A B h hfin).Sub ι} (e : four_point_height_bound T = S) : joinAt h hfin ι S = T :=
   e ▸ restrict_embed T
 

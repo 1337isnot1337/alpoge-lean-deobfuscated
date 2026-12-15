@@ -44,15 +44,15 @@ private theorem iInf_dist_add_smul_le_graded_of_bound {x : M.F} {A : ℝ≥0} (h
   choose g hg using fun j => show ∃ a, C.c j = ⊤ ∨ C.c j = ⊥ ∨ C.c j = V.step a by
     simpa only [exists_or, exists_const] using hC j
   refine (Filtration2.iInf_dist_le_dist_comp_stepSum (Finset.univ.image g) (2 * A) V x y).trans ?_
-  have hDataZ := fun j a => comparable_of_eq_top_or_bot_or_eq (hg j)
+  have hFiltrationBound := fun j a => comparable_of_eq_top_or_bot_or_eq (hg j)
     (Filtration2.step_comparable (Filtration2.admissible_stepSum (Finset.univ.image g) (2 * A)) V (g j) a)
   have hX := fun j a => comparable_of_eq_top_or_bot_or_eq (hg j)
     (Filtration2.step_comparable_box_stepSum _ hx V (Finset.mem_image_of_mem g (Finset.mem_univ j)) a)
-  generalize Filtration2.comp _ (Filtration2.admissible_stepSum (Finset.univ.image g) (2 * A)) V = Z at hDataZ hX ⊢
+  generalize Filtration2.comp _ (Filtration2.admissible_stepSum (Finset.univ.image g) (2 * A)) V = Z at hFiltrationBound hX ⊢
   have iso : dist (C.gradedFiltration (y ⊞₂ Z)) (C.gradedFiltration (x ⊞₂ Z)) = dist (y ⊞₂ Z) (x ⊞₂ Z) :=
     Filtration2.dist_map_eq_of_inner_eq _ _ _ (C.inner_graded_of_comparable _ hX)
   have box : ∀ z, C.gradedFiltration (z ⊞₂ Z) = C.gradedFiltration z ⊞₂ C.gradedFiltration Z := fun z =>
-    C.pushforward2.transfer_add_of_inner_eq (C.inner_graded_of_comparable z hDataZ)
+    C.pushforward2.transfer_add_of_inner_eq (C.inner_graded_of_comparable z hFiltrationBound)
   rw [dist_comm, ← iso, box, box, dist_comm]
   simpa only [dist_self, add_zero] using dist_box_eq_of_compatible _ (C.gradedFiltration Z) _ (C.gradedFiltration Z)
 
@@ -97,14 +97,14 @@ theorem exists_flag_gradedFiltration_eq_coord {W : M.F} (hW : (Set.range W.step)
 
 theorem exists_flag_dist_gradedFiltration_lt (V : M.F) {ε : ℝ} (hε : 0 < ε) : ∃ (C : M.DescendingFlag) (v : Fin C.n → ℝ),
     (∀ j, C.c j = ⊤ ∨ C.c j = ⊥ ∨ ∃ a, C.c j = V.step a) ∧ dist (C.gradedFiltration V) (C.coordinateFiltration2 v) < ε := by
-  obtain ⟨W, fin, steps, controlled_approx_of_same_point⟩ := V.exists_finite_step_approx hε
+  obtain ⟨W, fin, steps, hWApprox⟩ := V.exists_finite_step_approx hε
   obtain ⟨C, v, hC, e⟩ := exists_flag_gradedFiltration_eq_coord fin
   refine ⟨C, v, fun j => ?_, ?_⟩
   · rcases hC j with h | ⟨a, h⟩
     · exact .inr (.inl h)
     · rw [h]; exact steps a
   · rw [← e]
-    exact lt_of_le_of_lt (by simpa [DescendingFlag.induced_eq_graded_filtration] using C.pushforward2.lipschitz_one_transfer.dist_le_mul V W) controlled_approx_of_same_point
+    exact lt_of_le_of_lt (by simpa [DescendingFlag.induced_eq_graded_filtration] using C.pushforward2.lipschitz_one_transfer.dist_le_mul V W) hWApprox
 end FiniteRankModel
 
 end AuxiliaryTheory

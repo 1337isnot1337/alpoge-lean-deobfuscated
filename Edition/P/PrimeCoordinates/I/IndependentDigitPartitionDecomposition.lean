@@ -122,7 +122,7 @@ omit [Fact p.Prime] in
 theorem partition_digits_empty : partitionValue W (digitsEquiv p ∅ E) = 0 := by
   rw [← partitionElement_const (W := W) ()]
   exact partitionElement_eq_of_refines (digits_determinedBy_iff.2 (by simp)) fun _ _ _ => rfl
-theorem partition_digits_mem_subcone (hE : Uniform2 E) {𝒦 : Set W.M.F} (h : TangentRealization 𝒦) (hd : ∀ i < j, partitionValue W (slotCompression p i ∘ E) ∈ 𝒦)
+theorem partition_digits_mem_subcone (hE : Uniform2 E) {𝒦 : Set W.M.F} (h : IsBoxCone 𝒦) (hd : ∀ i < j, partitionValue W (slotCompression p i ∘ E) ∈ 𝒦)
     (hs : s ⊆ Finset.range j) : partitionValue W (digitsEquiv p s E) ∈ 𝒦 := by
   induction s using Finset.induction_on with
   | empty => exact partition_digits_empty (W := W) (E := E) ▸ h.zero
@@ -159,7 +159,7 @@ theorem complementary_digit_opposites (hE : Uniform2 E) {B : SignedDigitExpansio
     n ⊞₂ n' = 0 ∧ (InFixedPolar n ∧ FinitelySupported n) ∧ (InFixedPolar n' ∧ FinitelySupported n') ∧ (∀ i < j, ∀ y, Invariant2 (slotCompression p i ∘ E) y → Orthogonal2 n n' y) ∧
       Orthogonal2 n n' (B.neg2 W) ∧ ∀ y, B.IsAdapted W y → Orthogonal2 n n' y := by
   obtain ⟨B₁, B₂, split, h₁, h₂⟩ := exists_block_split_digits hE hB hs
-  obtain ⟨-, neg, hSplitNeg⟩ := split.booleanVertices (W := W)
+  obtain ⟨-, neg, hSplitNeg⟩ := split.top_and_neg_decomposition (W := W)
   rw [← h₁.top] at hn
   rw [← h₂.top, ← hSplitNeg] at hn'
   subst hn hn'

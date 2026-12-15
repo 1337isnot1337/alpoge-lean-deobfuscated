@@ -88,18 +88,18 @@ theorem arithmeticAction_coordinateRow (j : ι) (x : ι → A.M.W) :
   change ∑ i, (if i = j then (1 : ℚ) else 0) • x i = x j
   simp
 
-theorem sigmaTensor_eq_perm_stack (U : ι → A.M.Sub Unit) : LocalModels.sigmaTensor U = perm_matrix (Equiv.uniqueProd ι Unit) (SubmoduleModel.Sub.stack U) := by
+theorem sigmaTensor_eq_perm_stack (U : ι → A.M.Sub Unit) : LocalModels.productSub U = perm_matrix (Equiv.uniqueProd ι Unit) (SubmoduleModel.Sub.stack U) := by
   refine le_antisymm (fun x hx => ?_) (le_iInf fun j x hx => ?_)
   · rw [mem_reindex, mem_pi2]
     intro j
-    have := (mem_comap2 _ _ _).1 ((iInf_le _ j : LocalModels.sigmaTensor U ≤ _) hx)
+    have := (mem_comap2 _ _ _).1 ((iInf_le _ j : LocalModels.productSub U ≤ _) hx)
     rwa [arithmeticAction_coordinateRow] at this
   · rw [mem_reindex, mem_pi2] at hx
     refine (mem_comap2 _ _ _).2 ?_
     rw [arithmeticAction_coordinateRow]
     exact hx j
 
-theorem mem_sigmaTensor_iff (U : ι → A.M.Sub Unit) (x : ι → A.M.W) : x ∈ (LocalModels.sigmaTensor U).1 ↔ ∀ j, (fun _ => x j) ∈ (U j).1 := by
+theorem mem_sigmaTensor_iff (U : ι → A.M.Sub Unit) (x : ι → A.M.W) : x ∈ (LocalModels.productSub U).1 ↔ ∀ j, (fun _ => x j) ∈ (U j).1 := by
   rw [sigmaTensor_eq_perm_stack, mem_reindex, mem_pi2]
   rfl
 

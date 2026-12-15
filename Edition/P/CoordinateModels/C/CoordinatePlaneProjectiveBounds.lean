@@ -44,8 +44,8 @@ theorem logIndex_slopeBlock_bot (s) : logRelIndex (skewLattice g s) ⊥ = 2 * m 
   ring
 theorem isCompl_slopeLine_hyp_zero (s : ZMod (p ^ (m + 1))) : IsCompl (.span _ {PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1}) (hyp g 0) := by
   obtain ⟨g', e₀, e, -⟩ := exists_shear_diagonal g s
-  have target_matches : hyp g' 0 = hyp g 0 := congrArg (Submodule.span _) (Set.image_congr fun l hl => e l hl)
-  exact e₀ ▸ target_matches ▸ isCompl_span_hyp g' 0
+  have hHypZeroEq : hyp g' 0 = hyp g 0 := congrArg (Submodule.span _) (Set.image_congr fun l hl => e l hl)
+  exact e₀ ▸ hHypZeroEq ▸ isCompl_span_hyp g' 0
 omit [Fact p.Prime] in
 theorem tail_two_le_hyp_zero : eventually_low_gap_top g 2 ≤ hyp g 0 :=
   Submodule.span_mono (Set.image_mono fun l (hl : 2 ≤ l) => show l ≠ 0 by omega)
@@ -67,7 +67,7 @@ theorem secondLine_eq_hyp_box_plane : ζ (.span _ {PrimeCoordinates.survives g 1
   rw [h.zeta_inf_of_codisjoint (.inr (cofinite_hyp g 0)) (.inl (coordinatePlane_fg g)) (codisjoint_hyp_zero_coordinatePlane g), hyp_zero_inf_coordinatePlane]
 theorem opposite_coordinatePlane_tail : Filtration2.IsOpposite (ζ (importedPlaneHeightTheorem g)) (ζ (eventually_low_gap_top g 2)) :=
   h.of_equiv2 (.inl (coordinatePlane_fg g)) (.inr (cofinite_tail g 2)) (isCompl_coordinatePlane_tail g)
-theorem opposite_lift_functional_of_ne_zero (s : ZMod (p ^ (m + 1))) : Filtration2.IsOpposite (ζ (.span _ {PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1})) (ζ (hyp g 0)) :=
+theorem span_add_smul_compatible_hyp (s : ZMod (p ^ (m + 1))) : Filtration2.IsOpposite (ζ (.span _ {PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1})) (ζ (hyp g 0)) :=
   h.of_equiv2 (.inl (Submodule.fg_span_singleton _)) (.inr (cofinite_hyp g 0)) (isCompl_slopeLine_hyp_zero g s)
 theorem cancels_of_le_coordinatePlane {N : Condition p m} (le : N ≤ importedPlaneHeightTheorem g) : Filtration2.CancelsOnSteps (ζ (importedPlaneHeightTheorem g)) (ζ (eventually_low_gap_top g 2)) (ζ N) :=
   h.cancels_of_le_either (coordinatePlane_fg g) (cofinite_tail g 2) (isCompl_coordinatePlane_tail g) (.inl (fg_of_le (coordinatePlane_fg g) le)) (.inl le)
@@ -77,7 +77,7 @@ theorem cancels_hyp_zero : Filtration2.CancelsOnSteps (ζ (importedPlaneHeightTh
 theorem norm_limit_slopeBlock_one_sq_le :
     norm2 (projectiveLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1})))) ^ 2 ≤
       (8 * m + 5) * κ := by
-  have of_equiv2 := opposite_lift_functional_of_ne_zero g h 0
+  have of_equiv2 := span_add_smul_compatible_hyp g h 0
   have eval_pairing_cancels := cancels_of_le_coordinatePlane g h (slopeLine_le_coordinatePlane g 0)
   rw [zero_smul, add_zero] at of_equiv2 eval_pairing_cancels
   rw [secondLine_eq_hyp_box_plane g h, ← norm_plane_box_slopeBlock_sq g h 1]
@@ -87,7 +87,7 @@ theorem norm_limit_slopeBlock_one_sq_le :
 theorem norm_limit_slopeBlock_zero_sq_le :
     norm2 (projectiveLimit p (threePoints p) (threePointFun (ζ (skewLattice g 0)) (ζ (.span _ {PrimeCoordinates.survives g 0 + PrimeCoordinates.survives g 1})) (ζ (.span _ {PrimeCoordinates.survives g 1})))) ^ 2 ≤
       (8 * m + 5) * κ := by
-  have of_equiv2 := opposite_lift_functional_of_ne_zero g h 1
+  have of_equiv2 := span_add_smul_compatible_hyp g h 1
   have eval_pairing_cancels := cancels_of_le_coordinatePlane g h (slopeLine_le_coordinatePlane g 1)
   rw [one_smul] at of_equiv2 eval_pairing_cancels
   rw [secondLine_eq_hyp_box_plane g h, ← norm_plane_box_slopeBlock_sq g h 0]

@@ -73,21 +73,21 @@ theorem tv_mod_le_prob_ne {Z : σ → SampleDomain → ℤ} (l : ∀ α, Loc (Z 
 theorem exists_uniform_coupling {Z : σ → SampleDomain → ℤ} (l : ∀ α, Loc (Z α)) : ∃ E : σ → SampleDomain → ZMod q,
     (Uniform2 fun ω α => E α ω) ∧ (prob fun ω => ∃ α, E α ω ≠ (Z α ω : ZMod q)) ≤
       totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q) := by
-  obtain ⟨E₀, -, -, hEZero, -⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) ∅
-  have hScaled2 : Loc fun ω α => (Z α ω : ZMod q) := (PrimeCoordinates.Loc.stack l).comp fun x α => (x α : ZMod q)
+  obtain ⟨E₀, -, -, hFamilySpec, -⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) ∅
+  have hCastLoc : Loc fun ω α => (Z α ω : ZMod q) := (PrimeCoordinates.Loc.stack l).comp fun x α => (x α : ZMod q)
   have hModLoc : Loc fun ω α => Z α ω % (q : ℤ) := (PrimeCoordinates.Loc.stack l).comp fun x α => x α % (q : ℤ)
-  have lv : Loc fun ω α => ((E₀ ω α).val : ℤ) := hEZero.1.comp fun x α => ((x α).val : ℤ)
-  obtain ⟨I, hI⟩ := hEZero.1
-  obtain ⟨I', hI'⟩ := hScaled2
+  have lv : Loc fun ω α => ((E₀ ω α).val : ℤ) := hFamilySpec.1.comp fun x α => ((x α).val : ℤ)
+  obtain ⟨I, hI⟩ := hFamilySpec.1
+  obtain ⟨I', hI'⟩ := hCastLoc
   obtain ⟨g, -, hg⟩ := PrimeCoordinates.exists_renaming_mismatch_le (I := I ∪ I') (hI.mono (by simp)) (hI'.mono (by simp))
     (ε := totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q)) fun A => by
-      rw [← map_val_eq_uniform hEZero, total_variation_symm]
+      rw [← map_val_eq_uniform hFamilySpec, total_variation_symm]
       have h := (abs_sub_le_iff.1 (abs_sub_le_total_variation (pairConsistencyIndicator.map fun ω α => ((E₀ ω α).val : ℤ))
         (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) {c | (fun α => (c α : ZMod q)) ∈ A})).1
       rw [map_measureReal_apply (measurable_of_local lv) MeasurableSet.of_discrete,
         map_measureReal_apply (measurable_of_local hModLoc) MeasurableSet.of_discrete] at h
       simpa [prob] using h
-  exact ⟨fun α ω => rename2 g E₀ ω α, hEZero.rename2 g, (prob_mono fun ω hω => Function.ne_iff.2 hω).trans hg⟩
+  exact ⟨fun α ω => rename2 g E₀ ω α, hFamilySpec.rename2 g, (prob_mono fun ω hω => Function.ne_iff.2 hω).trans hg⟩
 end Index
 
 section Hom
@@ -133,34 +133,34 @@ theorem eventually_J_mul_pow_le_exp : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 
   filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (tendsto_scale_atTop.eventually_ge_atTop 2), R.tendsto_fst_primeFilter.eventually hlog]
     with p h hIndexJ hl _
   have hP := (R.mem_coefficient_window_iff h (by linarith)).2.2.1
-  have hJNonneg : 0 < R.J p.1 := by linarith
-  have hEleven : (p.2 : ℝ) ≤ R.J p.1 ^ 11 := by
+  have hJPos : 0 < R.J p.1 := by linarith
+  have hSndLeJPow : (p.2 : ℝ) ≤ R.J p.1 ^ 11 := by
     refine hP.trans ?_
     rw [pow_succ' _ 10]
     gcongr
-  have hLowerBound : 0 ≤ Real.log (R.J p.1) := Real.log_nonneg (by linarith)
+  have hLogJNonneg : 0 ≤ Real.log (R.J p.1) := Real.log_nonneg (by linarith)
   calc R.J p.1 * ((p.2 ^ R.n : ℕ) : ℝ) ≤ R.J p.1 * (R.J p.1 ^ 11) ^ R.n := by
         push_cast
         gcongr
     _ = Real.exp (((11 * R.n + 1 : ℕ) : ℝ) * Real.log (R.J p.1)) := by
-        rw [Real.exp_nat_mul, Real.exp_log hJNonneg]
+        rw [Real.exp_nat_mul, Real.exp_log hJPos]
         ring
     _ ≤ Real.exp (R.logSquaredScale p.1) := by
         rw [logSquaredScale, sq]
-        exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hl hLowerBound)
+        exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hl hLogJNonneg)
 
-theorem eventually_J_mul_le_exp {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) {Q : ℕ → ℕ} (h1 : ∀ i, 1 ≤ Q i) (hQ : R.batchedBoxRep (constantLift Q))
+theorem eventually_J_mul_le_exp {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) {Q : ℕ → ℕ} (h1 : ∀ i, 1 ≤ Q i) (hQ : R.ExpBounded (constantLift Q))
     (h : R.budget (fun i => Real.log (Q i)) < R.budget z) : ∀ᶠ i in (R.U : Filter ℕ), R.J i * Q i ≤ Real.exp (z i) := by
   have hlog : Tendsto (fun i => Real.log (R.J i) / R.J i) (R.U : Filter ℕ) (𝓝 0) :=
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_scale_atTop
-  have h₁ := hlog.add hQ.tendsto_scaled_log_increment.1
+  have h₁ := hlog.add hQ.tendsto_log_div.1
   rw [zero_add] at h₁
   filter_upwards [h₁.eventually_lt hz.tendsto_pairing h, eventually_J_pos] with i hi hIndexJ
-  have hQNonneg : (0 : ℝ) < Q i := by exact_mod_cast h1 i
-  rw [← add_div, div_lt_div_iff_of_pos_right hIndexJ, ← Real.log_mul hIndexJ.ne' hQNonneg.ne'] at hi
-  exact ((Real.log_lt_iff_lt_exp (mul_pos hIndexJ hQNonneg)).1 hi).le
+  have hQiPos : (0 : ℝ) < Q i := by exact_mod_cast h1 i
+  rw [← add_div, div_lt_div_iff_of_pos_right hIndexJ, ← Real.log_mul hIndexJ.ne' hQiPos.ne'] at hi
+  exact ((Real.log_lt_iff_lt_exp (mul_pos hIndexJ hQiPos)).1 hi).le
 
-theorem eventually_isUnit_mod {u : IntegerSequence} (hu : R.batchedBoxRep u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
+theorem eventually_isUnit_mod {u : IntegerSequence} (hu : R.ExpBounded u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
     ∀ᶠ p in R.indexedPrimeFilter, IsUnit (u p.1 : ZMod ((p.2 : ℕ) ^ R.n)) := by
   filter_upwards [R.eventually_primes_not_dvd u hu h0] with p hp
   rw [ZMod.coe_int_isUnit_iff_isCoprime]

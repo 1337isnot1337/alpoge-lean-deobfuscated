@@ -38,7 +38,7 @@ theorem exists_encode_finset_prod (s : Finset W) {B : Type} [Fintype B] (h : ∏
 def edgesAt (en : W → Bool → V) (e : V × V) : Finset W :=
   {w | en w false ≠ en w true ∧ (en w false, en w true) = e}
 
-private theorem val_uniform_pair {B : Type} [DecidableEq B] (u v : V) (y : V → B) :
+private theorem pair_indicator_eq {B : Type} [DecidableEq B] (u v : V) (y : V → B) :
     diagonalIndicator {u, v} y = if y u = y v then 1 else 0 := by
   by_cases h : y u = y v <;> simp [diagonalIndicator, h]
 
@@ -59,11 +59,11 @@ theorem intRestricts_edgeDiagonal_bigTensor [∀ w, DecidableEq (A w)] (en : W �
       · exact H ⟨_, (hE w).resolve_left hw⟩ w ⟨hw, rfl⟩
   by_cases hz : ∀ e : E, c e (z e.1.1) = c e (z e.1.2)
   · rw [edgeDiagonal, ite_eq_left (key.2 hz)]
-    exact (prod_eq_one fun k _ => (val_uniform_pair _ _ _).trans (ite_eq_left (congrFun (hz k.1) k.2))).symm
+    exact (prod_eq_one fun k _ => (pair_indicator_eq _ _ _).trans (ite_eq_left (congrFun (hz k.1) k.2))).symm
   · rw [edgeDiagonal, ite_eq_right (mt key.1 hz)]
     simp only [funext_iff, not_forall] at hz
     obtain ⟨e, i, hi⟩ := hz
-    exact (prod_eq_zero (mem_univ (Sigma.mk e i)) ((val_uniform_pair _ _ _).trans (ite_eq_right hi))).symm
+    exact (prod_eq_zero (mem_univ (Sigma.mk e i)) ((pair_indicator_eq _ _ _).trans (ite_eq_right hi))).symm
 
 theorem prod_card_le_ceil_exp_pow [∀ w, Nonempty (A w)] (s : Finset W) {x : ℝ} {m : ℕ}
     (h : ∑ w ∈ s, Real.log (Fintype.card (A w)) ≤ m * x) :

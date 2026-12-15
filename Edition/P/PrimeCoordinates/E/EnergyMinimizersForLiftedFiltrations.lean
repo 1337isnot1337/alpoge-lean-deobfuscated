@@ -65,7 +65,7 @@ theorem totalDegree_smul (c : ℝ≥0) (ξ : Filtration2 L.S) : L.totalDegree2 (
   rcases eq_or_ne c 0 with rfl | hc
   · rw [zero_smul', totalDegree_zero2, ENNReal.coe_zero, zero_mul]
   · have hc' : (c : ℝ)⁻¹ ≠ 0 := inv_ne_zero (NNReal.coe_ne_zero.2 hc)
-    have h := lintegral_map (μ := volume) (L.degree_is_submodular.measurable_localPairing_step ξ) (measurable_mul_const (c : ℝ)⁻¹)
+    have h := lintegral_map (μ := volume) (L.degree_is_submodular.measurable_comp_step ξ) (measurable_mul_const (c : ℝ)⁻¹)
     rw [Real.map_volume_mul_right hc', lintegral_smul_measure, inv_inv, NNReal.abs_eq, ENNReal.ofReal_coe_nnreal,
       smul_eq_mul] at h
     simp only [totalDegree2, Filtration2.smul_step_of_ne_zero hc, div_eq_mul_inv, h]
@@ -162,7 +162,7 @@ private theorem isStrictMinimizer_iff {z : ι → M.F} {ξ : Filtration2 L.S} : 
   rw [penalizedEnergy_eq, penalizedEnergy_eq, dist_sq_eq_norm_sq_sub_inner]
   constructor <;> intro h <;> linarith
 
-private theorem inner_indicator_top {L : Type*} [CompleteValuedLattice L] (x : Filtration2 L) : pairing2 (Filtration2.indicator2 ⊤) x = x.mean2 := by
+private theorem gram_top_eq_first_moment {L : Type*} [CompleteValuedLattice L] (x : Filtration2 L) : pairing2 (Filtration2.indicator2 ⊤) x = x.mean2 := by
   have e : (Filtration2.indicator2 ⊤ : Filtration2 L) = Filtration2.const 1 := by
     ext a
     rw [Filtration2.step_indicator, Filtration2.step_const]
@@ -188,7 +188,7 @@ private theorem penalizedCorrelation_eq_integral (z : ι → M.F) {ξ : Filtrati
   have tensorPowBinomTerm : ∀ i, pairing2 (z i) (L.evalAt (ν i) ξ) =
       -R * pairing2 (z i) (Filtration2.indicator2 ⊤) + ∫ a in -R..R, pairing2 (Filtration2.indicator2 (L.ev (ν i) (ξ.step a))) (z i) := fun i => by
     have hs := (L.evalAt_bounded_iff (ν i)).2 hξ
-    rw [inner_comm, Filtration2.inner_eq_integral_of_step_bounds hR hs.1 hs.2, inner_comm (z i), inner_indicator_top]
+    rw [inner_comm, Filtration2.inner_eq_integral_of_step_bounds hR hs.1 hs.2, inner_comm (z i), gram_top_eq_first_moment]
     rfl
   rw [intervalIntegral.integral_sub (L.intervalIntegrable_shiftedStep z ξ _ _)
     ((integrable_degree_step h).intervalIntegrable.const_mul ϑ), intervalIntegral.integral_const_mul,
@@ -211,12 +211,12 @@ private theorem correlation_le_of_bounded (hComparisonStep : 0 ≤ ϑ) {z : ι �
   refine le_trans ?_ (H _ n (IsBoundedBy.truncate2 n ζ) (ne_top_of_le_ne_top hζ (filtration_degree_truncate_le n ζ)))
   exact sub_le_sub_left (mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hζ (filtration_degree_truncate_le n ζ)) hComparisonStep) _
 
-theorem exists_constrained_minimizer (hν : HasBoundedFibers ν π) (hComparisonStep : 0 < ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (z : ι → M.F)
+theorem exists_strict_minimizer (hν : HasBoundedFibers ν π) (hComparisonStep : 0 < ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (z : ι → M.F)
     (hz : ∀ i, IsBoundedBy (z i) R) : ∃ ξ, L.IsStrictMinimizer ν ϑ z ξ ∧ IsBoundedBy ξ R := by
   obtain ⟨h, hh, hle, heq⟩ := L.exists_supporting_filtration hν hComparisonStep hR hπ hz
   have top : L.component2 ν z ⊤ = h.mean2 := by
     have e := (heq (-R)).2
-    rwa [hh.1, L.degree_is_submodular.top, ENNReal.toReal_zero, mul_zero, sub_zero, inner_indicator_top] at e
+    rwa [hh.1, L.degree_is_submodular.top, ENNReal.toReal_zero, mul_zero, sub_zero, gram_top_eq_first_moment] at e
   have fin : L.totalDegree2 h ≠ ∞ := by
     refine filtration_degree_ne_top hh (fun a => (heq a).1) ?_
     have int := ((L.intervalIntegrable_shiftedStep (ν := ν) z h (-R) R).sub
@@ -255,7 +255,7 @@ theorem IsStrictMinimizer.energy_le_mean_norm_sq (h : L.IsStrictMinimizer ν ϑ 
   rw [penalizedEnergy_eq, h.correlation_eq_norm_sq]
   linarith [sq_nonneg (norm2 ξ)]
 
-theorem IsStrictMinimizer.profile_le_add_abs (h : L.IsStrictMinimizer ν ϑ z ξ) (h' : L.IsStrictMinimizer ν ϑ z' combined) : dist ξ combined ≤ 𝔼 i, dist (z i) (z' i) := by
+theorem IsStrictMinimizer.distBound2 (h : L.IsStrictMinimizer ν ϑ z ξ) (h' : L.IsStrictMinimizer ν ϑ z' combined) : dist ξ combined ≤ 𝔼 i, dist (z i) (z' i) := by
   have hGramAvg : (𝔼 i, (pairing2 (z i) (L.evalAt (ν i) ξ) - pairing2 (z' i) (L.evalAt (ν i) ξ) - pairing2 (z i) (L.evalAt (ν i) combined) +
       pairing2 (z' i) (L.evalAt (ν i) combined))) ≤ 𝔼 i, dist (z i) (z' i) * dist ξ combined :=
     Finset.expect_le_expect fun i _ =>

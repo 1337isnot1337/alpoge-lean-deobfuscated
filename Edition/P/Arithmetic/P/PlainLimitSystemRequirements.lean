@@ -24,11 +24,11 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   hGrowth3 : ArithBounds.LargeScaleConditions n b C c₀ J t
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
-  hValid4 : ScaleHypotheses d b C J t (exists_bounded_tagged_contractions (1 / 2) (etaOfScale t) (t ^ b)) ζ
+  hValid4 : ScaleHypotheses d b C J t (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) ζ
   extendByTensor : ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
-    CoordinateModels.FrameApproximation.FrameApproximationData (etaOfScale t) (exists_bounded_tagged_contractions (1 / 2) (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P)
+    CoordinateModels.FrameApproximation.FrameApproximationData (etaOfScale t) (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P)
 
-def Setup2.Λ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) : Finset ℝ := exists_bounded_tagged_contractions (1 / 2) (etaOfScale W.t) (W.t ^ W.b)
+def Setup2.Λ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) : Finset ℝ := geometricGrid (1 / 2) (etaOfScale W.t) (W.t ^ W.b)
 
 def centeredCoordinateCertificates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (j : Fin n) (z : ℝ),
   W.t ^ 2 ≤ z → z ≤ 2 * W.J → ∃ (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ),
@@ -76,7 +76,7 @@ def primeFrameProperties : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A
 
 def goodSystemExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (𝔖 : Finset ℝ),
   (∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) → 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3 →
-  ∃ S : ArithBounds.PrimeFrameData d n, ArithBounds.PrimeFrameScaleBounds S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.scaleParameter2 = W.c₀ ∧ S.towerCombinationSystem = W.ζ ∧ S.frame2 = W.ζ'
+  ∃ S : ArithBounds.PrimeFrameData d n, ArithBounds.PrimeFrameScaleBounds S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.scaleParameter2 = W.c₀ ∧ S.spanningFamily = W.ζ ∧ S.frame2 = W.ζ'
 
 def goodSystemAssembly : Prop := ArithBounds.PrimeWindowAvoidsSmallSet → centeredCoordinateApproximation → coordinateUpdateBounds → primeFrameProperties → scaleMomentBounds → goodSystemExistence
 

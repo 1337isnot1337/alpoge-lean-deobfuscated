@@ -38,7 +38,7 @@ private theorem integral_step_remove_interval {A : ArithmeticModel} {y : A.M.F} 
   set N := R + L + a.natAbs
   have hN : (N : ℤ) = R + L + |a| := by simp only [N, Nat.cast_add, Int.natCast_natAbs]
   have ha := abs_nonneg a
-  have haLe4 := neg_abs_le a
+  have hNegAbsLe := neg_abs_le a
   have hau := le_abs_self a
   rw [(hy.of_le2 (by omega : R ≤ N)).integral_eq_sum χ h₀ h₁,
     ((EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hy).of_le2 (by omega : R + L ≤ N)).integral_eq_sum χ h₀ h₁, hN]
@@ -73,13 +73,13 @@ private theorem remove_interval_const {A : ArithmeticModel} (a c : ℝ) (k : ℝ
 
 theorem interval_removal_bounds : IntervalRemovalBounds := by
   intro A d q n y R L a hn hfin hPointEq hL
-  have hDegreeSplit := integral_step_remove_interval hPointEq a L d.deg d.deg_bot d.deg_top
-  have hSplit6 := integral_step_remove_interval hPointEq a L (fun S => A.localHeight q S n)
+  have hDegStep := integral_step_remove_interval hPointEq a L d.deg d.deg_bot d.deg_top
+  have hStepAux := integral_step_remove_interval hPointEq a L (fun S => A.localHeight q S n)
     (localHeight_bot q n) (localHeight_top_of_volume_zero q hn)
   set z := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y
   have hz : A.isFiniteBasic z := hfin.of_step_range_subset EffectiveMixedShimuraModelForm.UnitIntervalModel.steps_from_outer
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
-  have projectiveGauge : ∑ i ∈ Finset.Ioc a (a + L), d.deg (y.step (i : ℝ)) ≤ 0 :=
+  have hSumDegNonpos : ∑ i ∈ Finset.Ioc a (a + L), d.deg (y.step (i : ℝ)) ≤ 0 :=
     Finset.sum_nonpos fun i _ => d.nonpos _ (hfin.2 _)
   refine ⟨hz, EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hPointEq, ?_, ?_, fun P => ?_, ?_⟩
   · simp only [DegreeTheory.D]
@@ -99,14 +99,14 @@ theorem interval_removal_bounds : IntervalRemovalBounds := by
     funext c
     rw [ArithmeticModel.step_reduce, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
     split_ifs <;> rfl
-  · obtain ⟨c, hc, hWeighted3⟩ := (Finset.Ioc a (a + L)).exists_max_image
+  · obtain ⟨c, hc, hCMax⟩ := (Finset.Ioc a (a + L)).exists_max_image
       (fun j : ℤ => adjustedDegree3 d q n (y.step (j : ℝ))) ⟨a + L, by simp [hL]⟩
     refine ⟨c, (Finset.mem_Ioc.1 hc).1, (Finset.mem_Ioc.1 hc).2, ?_⟩
-    have total := Finset.sum_le_card_nsmul _ _ _ hWeighted3
+    have total := Finset.sum_le_card_nsmul _ _ _ hCMax
     rw [Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast, nsmul_eq_mul] at total
     simp only [adjustedDegree3, Finset.sum_add_distrib, ← Finset.mul_sum] at total
     simp only [adjustedFiltrationDegree, adjustedDegree3, DegreeTheory.D]
-    rw [b_eq_integral_localHeight q hz.1 hn, b_eq_integral_localHeight q hfin.1 hn, hSplit6, mul_add]
+    rw [b_eq_integral_localHeight q hz.1 hn, b_eq_integral_localHeight q hfin.1 hn, hStepAux, mul_add]
     linarith
 
 end ArithBounds.LocalDegreeBounds

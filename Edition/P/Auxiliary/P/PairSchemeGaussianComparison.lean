@@ -21,18 +21,18 @@ set_option warn.classDefReducibility false
 section AdmissiblePathPair
 variable {N : Type} [SizedIndex N] {Q : PartitionPath N → Prop} {f : Functional N} {x x' : PartitionPath N}
 
-theorem tower_isStandard (hx : Q x) (hx' : Q x') (ϑ : ℝ) : (Scheme2.pair2 x x' ϑ).IsStandard Q :=
+theorem isStandard_pair (hx : Q x) (hx' : Q x') (ϑ : ℝ) : (Scheme2.pair2 x x' ϑ).IsStandard Q :=
   ⟨fun b => by cases b; exacts [hx, hx'], fun _ => ⟨true, fun _ => rfl⟩⟩
 
 theorem pair_swap_neg_shift (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') (ϑ : ℝ) :
     f (Scheme2.pair2 x x' ϑ) = ϑ + f (Scheme2.pair2 x' x (-ϑ)) := by
   have le : ∀ {x x' : PartitionPath N}, Q x → Q x' → ∀ ϑ, f (Scheme2.pair2 x x' ϑ) ≤ ϑ + f (Scheme2.pair2 x' x (-ϑ)) :=
     fun {x x'} hx hx' ϑ => by
-      have hRaise := tower_isStandard hx' hx (-ϑ)
+      have hRaise := isStandard_pair hx' hx (-ϑ)
       have raise := h.raise _ ϑ hRaise
       rw [Fintype.card_unit, Nat.cast_one, one_mul, add_comm] at raise
       rw [← raise]
-      refine h.mono _ _ 1 1 (Matrix.of fun b b' => if b = b' then 0 else 1) ⟨hRaise.1, hRaise.2⟩ (tower_isStandard hx hx' ϑ)
+      refine h.mono _ _ 1 1 (Matrix.of fun b b' => if b = b' then 0 else 1) ⟨hRaise.1, hRaise.2⟩ (isStandard_pair hx hx' ϑ)
         (Matrix.one_mul 1) (Matrix.one_mul 1) ?_ ?_
       · ext _ b
         rw [Matrix.one_mul, Matrix.mul_apply]
@@ -51,7 +51,7 @@ theorem tailDiff_move (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {g : Equiv.
     importedHeightGapProof f (x.move g) (x'.move g) = importedHeightGapProof f x x' := by
   have e : ∀ {x x' : PartitionPath N}, Q x → Q x' → ∀ ϑ, f (Scheme2.pair2 (x.move g) (x'.move g) ϑ) = f (Scheme2.pair2 x x' ϑ) :=
     fun hx hx' ϑ => by
-      rw [← h.move _ g (tower_isStandard hx hx' ϑ) hg]
+      rw [← h.move _ g (isStandard_pair hx hx' ϑ) hg]
       simp only [Scheme2.pair2, Scheme2.mapPaths, apply_ite (PartitionPath.move g)]
   funext ϑ
   rw [importedHeightGapProof, e hx hx', e hx' hx, importedHeightGapProof]
@@ -60,7 +60,7 @@ theorem tail_diff_add (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {I I' : Fin
     {w : PartitionPath N} (hw : Q w) (hw' : w.Adapted2 I') (hd : Disjoint I I') : importedHeightGapProof f (x.add w) (x'.add w) = importedHeightGapProof f x x' := by
   have e : ∀ {x x' : PartitionPath N}, Q x → Q x' → x.Adapted2 I → x'.Adapted2 I → ∀ ϑ,
       f (Scheme2.pair2 (x.add w) (x'.add w) ϑ) = f (Scheme2.pair2 x x' ϑ) := fun hx hx' hI hI' ϑ => by
-    rw [← h.context _ I I' w (tower_isStandard hx hx' ϑ) (fun b => by cases b; exacts [hI, hI']) hw hw' hd]
+    rw [← h.context _ I I' w (isStandard_pair hx hx' ϑ) (fun b => by cases b; exacts [hI, hI']) hw hw' hd]
     simp only [Scheme2.pair2, Scheme2.mapPaths, apply_ite fun y : PartitionPath N => y.add w]
   funext ϑ
   rw [importedHeightGapProof, e hx hx' hI hI', e hx' hx hI' hI, importedHeightGapProof]
@@ -202,7 +202,7 @@ theorem tailDiff_J_sub_two_le_delta (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (�
       have two : (2 : ℝ) ≤ ℓ := by exact_mod_cast hℓ.two_le
       refine le_of_mul_le_mul_left ?_ (Real.log_pos (one_lt_two.trans_le two))
       rw [mul_one]
-      exact (log_mul_J_sub_delta_le_of_entropy Z hℓ (tower_isStandard hx hx' ϑ) fun _ _ => unit_bool_value_le_log_two).trans (Real.log_le_log two_pos two)
+      exact (log_mul_J_sub_delta_le_of_entropy Z hℓ (isStandard_pair hx hx' ϑ) fun _ _ => unit_bool_value_le_log_two).trans (Real.log_le_log two_pos two)
   rw [importedHeightGapProof, importedHeightGapProof]
   linarith [one hx hx', one hx' hx]
 
@@ -249,7 +249,7 @@ theorem integral_tailDiff_J_le_delta {I : Finset CoordSlot} {x : Bool → Partit
 theorem delta_pair_eq_J_of_nonneg (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) {ϑ : ℝ} (hComparisonStep : 0 ≤ ϑ) :
     Z.Δ ℓ (Scheme2.pair2 x x' ϑ) = Z.J (Scheme2.pair2 x x' ϑ) := by
   have le : ∀ {x x' : PartitionPath CoordSlot}, x.IsAdapted2 → x'.IsAdapted2 → ∀ ϑ, Z.Δ ℓ (Scheme2.pair2 x x' ϑ) ≤ Z.J (Scheme2.pair2 x x' ϑ) :=
-    fun hx hx' ϑ => Z.model.transfer_prime_family_laws.le ℓ hℓ _ (tower_isStandard hx hx' ϑ)
+    fun hx hx' ϑ => Z.model.transfer_prime_family_laws.le ℓ hℓ _ (isStandard_pair hx hx' ϑ)
   obtain ⟨I, hI⟩ := PartitionPath.exists_common_support (fun b => bif b then x else x') fun b => by cases b; exacts [hx', hx]
   obtain ⟨n, hn⟩ := exists_delta_tailDiff_realization Z hℓ R
   obtain ⟨int, anti, -⟩ := hn ⟨x, hx⟩ ⟨x', hx'⟩

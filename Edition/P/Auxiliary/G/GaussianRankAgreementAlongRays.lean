@@ -25,7 +25,7 @@ def taggedPathMap (p : J → ℝ → C) : Tag (J × ℝ≥0) →o Tag C :=
 
 theorem tagged_path_map_apply (p : J → ℝ → C) (j : J) (y : ℝ≥0) (c : ℝ) : taggedPathMap p ⟨(j, y), c⟩ = ⟨p j y, c⟩ := rfl
 
-private theorem low_unit_eq_K [Preorder C] [Preorder R] {r : OrderedMatrixRank C R} (ρ : RankRealization r) (k : R) :
+private theorem low_unit_eq [Preorder C] [Preorder R] {r : OrderedMatrixRank C R} (ρ : RankRealization r) (k : R) :
     ρ.low (fun _ : Unit => k) = ρ.K k := by simp [RankRealization.low]
 
 theorem cut_out_in_weight_pull_path {r : TaggedMatrixRank C R} (ρ : RankRealization r) (pc : J → ℝ → C) (pr : J → ℝ → R) (j₀ j : J) (c b : ℝ) :
@@ -69,7 +69,7 @@ theorem one_eq_exp (j j' : J) {y y' : ℝ} (hy : 0 ≤ y) (hy' : 0 ≤ y') (c d 
     (h.datum.one_eq_exp _ _ c d)
 
 theorem pairEval_col (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
-    r.sumRow (fun _ : Unit => ⟨r₀, 0⟩) (fun o : Bool => if o then ⟨pc j y, β⟩ else ⟨c₀, β'⟩) =
+    r.onesRank (fun _ : Unit => ⟨r₀, 0⟩) (fun o : Bool => if o then ⟨pc j y, β⟩ else ⟨c₀, β'⟩) =
       gaussianExpMax ‖y • ξ j‖ β β' := by
   have := h.agree (fun _ : Unit => ⟨(j, 0), 0⟩)
     (fun o : Bool => if o then ⟨(j, .mk y hy), β⟩ else ⟨(j, 0), β'⟩) fun _ _ => 1
@@ -78,7 +78,7 @@ theorem pairEval_col (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
   exact (congrArg NNReal.toReal this).trans (h.datum.pairEval_col _ β β')
 
 theorem pairEval_row (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
-    r.sumRow (fun o : Bool => if o then ⟨pr j y, -β⟩ else ⟨r₀, -β'⟩) (fun _ : Unit => ⟨c₀, 0⟩) =
+    r.onesRank (fun o : Bool => if o then ⟨pr j y, -β⟩ else ⟨r₀, -β'⟩) (fun _ : Unit => ⟨c₀, 0⟩) =
       gaussianExpMax ‖y • ξ j‖ β β' := by
   have := h.agree (fun o : Bool => if o then ⟨(j, .mk y hy), -β⟩ else ⟨(j, 0), -β'⟩)
     (fun _ : Unit => ⟨(j, 0), 0⟩) fun _ _ => 1
@@ -99,7 +99,7 @@ private theorem corresponding_high_inf_low_sup_base {ι κ : Type} [Fintype ι] 
       (ρ'.high (taggedPathMap (linearRay ξ) ∘ a) ⊓ ρ'.low (taggedPathMap (linearRay ξ) ∘ b) ⊔ ρ'.K ⟨0, 0⟩) := by
   have word := LatticeInterpolation.compare_high_inf_low_sup_base (ρ.pull (taggedPathMap pc) (taggedPathMap pr)) (ρ'.pull (taggedPathMap (linearRay ξ)) (taggedPathMap (linearRay ξ)))
     (fun _ : Unit => ⟨(j₀, 0), 0⟩) a b
-  rw [low_unit_eq_K, low_unit_eq_K] at word
+  rw [low_unit_eq, low_unit_eq] at word
   rw [← h.hr j₀, ← zero_smul ℝ (ξ j₀)]
   exact word
 

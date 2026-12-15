@@ -58,12 +58,12 @@ include pairwise_first_rows_independent
 theorem dim_inf_comap_sub_eq (e : ℕ) (T : M.Sub (Σ v, Fin (q v))) :
     size2 (M := M) (𝔟.b (e + ∑ v, q v) ⊓ T.comap2 (stackedTruncMatrix g q _)) - size2 (𝔟.b e) =
       size2 (M := M) ((𝔟.b (e + ∑ v, q v)).map (stackedTruncMatrix g q _) ⊓ T) := by
-  have hPreserved := exactComap_linearFormProduct 𝔟 q hg
-  have hKer : comap2 (stackedTruncMatrix g q (e + ∑ v, q v)) (⊥ : M.Sub _) = _ := (distinct_chart_jet_matrix g hg pairwise_first_rows_independent q e).2
+  have hTruncAux := exactComap_linearFormProduct 𝔟 q hg
+  have hTruncKernel : comap2 (stackedTruncMatrix g q (e + ∑ v, q v)) (⊥ : M.Sub _) = _ := (distinct_chart_jet_matrix g hg pairwise_first_rows_independent q e).2
   have htop : (T.comap2 (stackedTruncMatrix g q (e + ∑ v, q v))).comap2 (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _) = ⊤ :=
-    top_unique (map_le_iff_le_comap2.1 (hKer.ge.trans (comap_mono2 _ bot_le)))
-  rw [dim_eq_map_add_comap_of_exact (comap_multMatrix_bot (linearFormProduct_ne_zero q hg) e _ hPreserved.deg) hKer, map_inf_comap, comap_inf2, htop,
-    inf_top_eq, hPreserved.comap_eq e _ rfl, add_sub_cancel_right]
+    top_unique (map_le_iff_le_comap2.1 (hTruncKernel.ge.trans (comap_mono2 _ bot_le)))
+  rw [dim_eq_map_add_comap_of_exact (comap_multMatrix_bot (linearFormProduct_ne_zero q hg) e _ hTruncAux.deg) hTruncKernel, map_inf_comap, comap_inf2, htop,
+    inf_top_eq, hTruncAux.comap_eq e _ rfl, add_sub_cancel_right]
 
 theorem tendsto_dim_distinct_jet_constraints (Λ : ∀ v, M.Sub (Fin (q v))) :
     Tendsto (fun e => size2 (M := M) (𝔟.b (e + ∑ v, q v) ⊓ ⨅ v, (Λ v).comap2 (truncInvSymPow (g v) (q v) _)) -
@@ -79,10 +79,10 @@ theorem tendsto_dim_distinct_jet_constraints (Λ : ∀ v, M.Sub (Fin (q v))) :
   simp only [← comap_sigmaSub_stacked, dim_inf_comap_sub_eq 𝔟 q hg pairwise_first_rows_independent]
   rw [← dim_sigmaSub, show (sigmaSub q fun v => 𝔟.jets (g v) (q v) ⊓ Λ v) = T ⊓ sigmaSub q Λ from
     (blockProduct_inf_blockProduct _ _ _).symm]
-  have hLow4 : Tendsto (fun e => size2 (M := M) (T ⊓ sigmaSub q Λ) - (size2 T - size2 (I e))) atTop
+  have hDimDiffTendsto : Tendsto (fun e => size2 (M := M) (T ⊓ sigmaSub q Λ) - (size2 T - size2 (I e))) atTop
       (𝓝 (size2 (M := M) (T ⊓ sigmaSub q Λ))) := by
     simpa using (hlim.const_sub (size2 T)).const_sub (size2 (M := M) (T ⊓ sigmaSub q Λ))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hLow4 tendsto_const_nhds (fun e => ?_) fun e =>
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hDimDiffTendsto tendsto_const_nhds (fun e => ?_) fun e =>
     dim_mono (inf_le_inf_right _ (hle e))
   have h := ValuedLattice.val_inf_sub_le_of_le (L := M.Sub _) (sigmaSub q Λ) (hle e)
   rw [inf_comm _ T, inf_comm _ (I e)] at h

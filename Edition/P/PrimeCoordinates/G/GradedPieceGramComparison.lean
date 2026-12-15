@@ -63,7 +63,7 @@ theorem sum_gram_eq_of_graded_perm {ι : Type} [Fintype ι] {e : LocalModels.Cel
   simp only [h _ m hm]
   exact (hσ m).sum_comp fun i => pairing2 (Filtration2.indicator2 ((y i).step t ⊓ gradedPiece e m)) z
 
-private theorem exists_perm_positions {J : ℕ} (hIndexJ : 0 < J) (m : ℤ) : ∃ σ : Fin J → Fin J, Function.Bijective σ ∧
+private theorem exists_fract_bijection {J : ℕ} (hIndexJ : 0 < J) (m : ℤ) : ∃ σ : Fin J → Fin J, Function.Bijective σ ∧
     ∀ i : Fin J, Int.fract ((((i : ℕ) : ℝ) - m) / J) = ((σ i : ℕ) : ℝ) / J := by
   have hJ' : (0 : ℤ) < J := Nat.cast_pos.2 hIndexJ
   have nonneg : ∀ k : ℤ, 0 ≤ k % J := fun k => Int.emod_nonneg k hJ'.ne'
@@ -100,7 +100,7 @@ theorem eventually_gram_chart_compare (hM : M.mass2 = 1) (H : CompatibleOpposite
     have of_equiv2 := e'.of_equiv2
     rw [hSplit5, hImage3] at of_equiv2 ⊢
     exact (map_cancellation_and_gram d of_equiv2 hx).1
-  choose σ hσ fract using exists_perm_positions hIndexJ
+  choose σ hσ fract using exists_fract_bijection hIndexJ
   have perm : ∑ i, pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (c i))) z =
       ∑ i : Fin J, pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.opposite j ((i : ℕ) / J) ϱ))) z := by
     refine sum_gram_eq_of_graded_perm (fun i => down (hcAux7 i)) (fun i => down (haAux7 _)) (heBound2.eval_pairing_cancels hz) hσ fun i m hm t => ?_

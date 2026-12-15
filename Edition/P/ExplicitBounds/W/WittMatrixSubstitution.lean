@@ -34,7 +34,7 @@ private def scaledWeightFiltration (ω : σ → ℝ) (s : ℝ) : WittAuxiliary.F
 
 variable {p}
 
-private theorem X_mem_exactWeight (ω : σ → ℝ) (v : CoordIndex dep) :
+private theorem X_mem_of_coordinate_weight (ω : σ → ℝ) (v : CoordIndex dep) :
     (X v : CoordPolynomial K dep) ∈ exactWeight p dep K ω (ω v.1.1 * coordWeight p v) := by
   simp [mem_exactWeight_iff, support_X, indexWeight, Finsupp.weight_single]
 
@@ -57,24 +57,24 @@ private theorem witt_matrix_subst_X_exact_weight (c : Fin d → Fin d → WittVe
       exactWeight p (fun _ : ι × Fin d => n) K (fun q => ω q.1) (ω v.1.1.1 * coordWeight p v) := by
   let Φ := scaledWeightFiltration p (dep := fun _ : ι × Fin d => n) (K := K) (fun q => ω q.1)
     (ω v.1.1.1 * (p / p ^ n))
-  have hdeg (j : ℕ) : ω v.1.1.1 * (p / p ^ n) * ((1 * (p : ℤ) ^ j : ℤ) : ℝ) =
+  have hScaledPowEq (j : ℕ) : ω v.1.1.1 * (p / p ^ n) * ((1 * (p : ℤ) ^ j : ℤ) : ℝ) =
       ω v.1.1.1 * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
     push_cast
     ring
   have huni (a : Fin d) : WittAuxiliary.HasWittDegreeBound Φ 1 v.1.2 (wittVariables p (fun _ : ι × Fin d => n) K (v.1.1.1, a)) := by
     intro j _
-    rw [mem_scaled_weight_filtration_iff, hdeg]
+    rw [mem_scaled_weight_filtration_iff, hScaledPowEq]
     simp only [wittVariables, WittVector.coeff_mk]
     split_ifs with h
-    · exact X_mem_exactWeight (dep := fun _ : ι × Fin d => n) _ ⟨((v.1.1.1, a), j), h⟩
+    · exact X_mem_of_coordinate_weight (dep := fun _ : ι × Fin d => n) _ ⟨((v.1.1.1, a), j), h⟩
     · exact zero_mem _
   have hC (x : K) : algebraMap K (CoordPolynomial K fun _ : ι × Fin d => n) x ∈ Φ.F 0 := by
     rw [mem_scaled_weight_filtration_iff, Int.cast_zero, mul_zero, algebraMap_eq]
     exact C_mem_exact_weight_zero _ x
-  have hAction4 := WittAuxiliary.HasWittDegreeBound.act2 hC c huni v.1.1.2 v.1.2 le_rfl
-  rw [mem_scaled_weight_filtration_iff, hdeg] at hAction4
+  have hUniformBound := WittAuxiliary.HasWittDegreeBound.act2 hC c huni v.1.1.2 v.1.2 le_rfl
+  rw [mem_scaled_weight_filtration_iff, hScaledPowEq] at hUniformBound
   rw [wittMatrixSubst, ev_X]
-  exact hAction4
+  exact hUniformBound
 
 theorem witt_matrix_subst_monomial_weight (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι : Type)
     (d n : ℕ) (c : Fin d → Fin d → WittVector p K) (ω : ι → ℝ) (a : WittMultiIndex (fun _ : ι × Fin d => n)) :
@@ -94,10 +94,10 @@ theorem eval_comp_witt_matrix_subst (p : ℕ) [Fact p.Prime] (K : Type) [Field K
       ev K (fun _ : ι × Fin d => n)
         (fun q => ∑ a : Fin d, WittVector.map (algebraMap K S) (c q.2 a) * z (q.1, a)) := by
   rw [wittMatrixSubst]
-  have hMapEq12 (Q : CoordPolynomial K (fun _ : ι × Fin d => n)) := ev_map_eq (ev K (fun _ : ι × Fin d => n) z)
+  have hEvalIdentity (Q : CoordPolynomial K (fun _ : ι × Fin d => n)) := ev_map_eq (ev K (fun _ : ι × Fin d => n) z)
     (fun q => ∑ a : Fin d, WittVector.map (C : K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) (c q.2 a) *
       wittVariables p (fun _ : ι × Fin d => n) K (q.1, a)) Q
-  refine (AlgHom.ext hMapEq12).trans (ev_eq_of_truncate_eq fun q => ?_)
+  refine (AlgHom.ext hEvalIdentity).trans (ev_eq_of_truncate_eq fun q => ?_)
   simp only [CoordinateFamily.map, map_sum, map_mul]
   refine Finset.sum_congr rfl fun a _ => congr_arg₂ (· * ·) ?_
     (truncate_map_ev_genericWitt (K := K) (dep := fun _ : ι × Fin d => n) z (q.1, a))
@@ -110,7 +110,7 @@ theorem witt_matrix_subst_frobenius_X (p : ℕ) [Fact p.Prime] (K : Type) [Field
     wittMatrixSubst p K ι d n c (transferMap p (fun _ : ι × Fin d => n) K (X q)) =
       transferMap p (fun _ : ι × Fin d => n) K
         (∑ a : Fin d, C (((c q.2 a).coeff 0) ^ p ^ (n - 1)) * X (q.1, a)) := by
-  have hZeroTerm : wittMatrixSubst p K ι d n c ((wittVariables p (fun _ : ι × Fin d => n) K q).coeff 0) =
+  have hConstCoeffEq : wittMatrixSubst p K ι d n c ((wittVariables p (fun _ : ι × Fin d => n) K q).coeff 0) =
       ∑ a : Fin d, C ((c q.2 a).coeff 0) * (wittVariables p (fun _ : ι × Fin d => n) K (q.1, a)).coeff 0 := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [wittVariables]
@@ -118,7 +118,7 @@ theorem witt_matrix_subst_frobenius_X (p : ℕ) [Fact p.Prime] (K : Type) [Field
       dsimp only [AdditionPullback.mkCoord]
       rw [← WittVector.constantCoeff_apply, map_sum]
       simp only [map_mul, WittVector.constantCoeff_apply, WittVector.map_coeff]
-  simp only [transferMap, aeval_X, map_pow, hZeroTerm, sum_pow_char_pow, map_sum, map_mul, mul_pow, aeval_C,
+  simp only [transferMap, aeval_X, map_pow, hConstCoeffEq, sum_pow_char_pow, map_sum, map_mul, mul_pow, aeval_C,
     algebraMap_eq]
 
 end ArithBounds.IntegralCoordinateTransfer

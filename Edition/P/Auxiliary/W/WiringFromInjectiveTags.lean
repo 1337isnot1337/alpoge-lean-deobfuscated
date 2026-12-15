@@ -24,13 +24,13 @@ namespace WiringConstruction
 variable {𝓛 : LayeredLayout} {BoxInputIndex BoxTagIndex : Type}
 
 abbrev Support2 (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth)
-abbrev SlotIndex (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × Fin 𝓛.firstRadius
+abbrev RadiusVectorIndex (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × Fin 𝓛.firstRadius
 
 structure IsTagAssignment {GateIndex BoxRow I : Type} (tg : GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) (vertexAtPlace : I → Option BoxTagIndex) : Prop where
   inj : ∀ i i' t, vertexAtPlace i = some t → vertexAtPlace i' = some t → i = i'
   used : ∀ t, (∃ i, vertexAtPlace i = some t) ↔ ∃ j s, tg j s = some (.inr (t, true))
 
-variable (ν : BoxInputIndex ≃ Support2 𝓛) (vertexAtPlace : SlotIndex 𝓛 → Option BoxTagIndex)
+variable (ν : BoxInputIndex ≃ Support2 𝓛) (vertexAtPlace : RadiusVectorIndex 𝓛 → Option BoxTagIndex)
 def nodeTag (n : 𝓛.IsPlaneNorm) : Option (BoxInputIndex ⊕ BoxTagIndex × Bool) :=
   n.2.elim (fun q => some (.inl (ν.symm (n.1, .inl q)))) (Sum.elim
     (fun r => (vertexAtPlace (n.1, r.1)).map fun t => .inr (t, r.2)) fun a => some (.inl (ν.symm (n.1, .inr a))))
@@ -170,7 +170,7 @@ lemma buildWiring_val (w : Support2 𝓛 → LatticeExpression (𝓛.l + 1)) : (
   have un : ∀ t, (∀ b j s, tg j s ≠ some (.inr (t, b))) ↔ ∀ i, vertexAtPlace i ≠ some t := fun t =>
     ⟨fun h i e => let ⟨j, s, a⟩ := (exists_slot_iff_exists_tag ho hw t true).1 ⟨i, e⟩; h _ j s a,
       fun h b j s a => let ⟨i, e⟩ := (exists_slot_iff_exists_tag ho hw t b).2 ⟨j, s, a⟩; h i e⟩
-  have cn : ∀ i : SlotIndex 𝓛, (buildWiring ν vertexAtPlace gateValues tg).layerOf (i.1, .inr (.inl (i.2, false))) = none ↔ vertexAtPlace i = none :=
+  have cn : ∀ i : RadiusVectorIndex 𝓛, (buildWiring ν vertexAtPlace gateValues tg).layerOf (i.1, .inr (.inl (i.2, false))) = none ↔ vertexAtPlace i = none :=
     fun i => by simp [layer_eq_none_iff ho hw, nodeTag]
   rw [hw.2.2, Wiring.val]
   simp only [un, cn]

@@ -19,12 +19,12 @@ theorem half_le_log_prime {P : ℕ} (hP : P.Prime) : (1 / 2 : ℝ) ≤ Real.log 
 
 theorem card_large_weights_le (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime) (f : ℕ → ℝ) (h0 : ∀ P ∈ S, 0 ≤ f P) {T ε : ℝ}
     (hε : 0 < ε) (h : ∑ P ∈ S, f P * Real.log P ≤ T) : ((S.filter fun P => ε < f P).card : ℝ) ≤ 2 * T / ε := by
-  have hLow4 : ((S.filter fun P => ε < f P).card : ℝ) * (ε * (1 / 2)) ≤
+  have hFilterCardMulLe : ((S.filter fun P => ε < f P).card : ℝ) * (ε * (1 / 2)) ≤
       ∑ P ∈ S.filter fun P => ε < f P, f P * Real.log P := by
     rw [← nsmul_eq_mul]
     refine card_nsmul_le_sum _ _ _ fun P hP => ?_
-    obtain ⟨hPIn, hf⟩ := mem_filter.1 hP
-    exact mul_le_mul hf.le (half_le_log_prime (hS P hPIn)) (by norm_num) (h0 P hPIn)
+    obtain ⟨hPMemS, hf⟩ := mem_filter.1 hP
+    exact mul_le_mul hf.le (half_le_log_prime (hS P hPMemS)) (by norm_num) (h0 P hPMemS)
   have hsub : ∑ P ∈ S.filter fun P => ε < f P, f P * Real.log P ≤ ∑ P ∈ S, f P * Real.log P :=
     sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun P hP _ =>
       mul_nonneg (h0 P hP) (Real.log_natCast_nonneg P)
@@ -34,20 +34,20 @@ theorem card_large_weights_le (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime) (f : 
 theorem card_primeFactors_le {u : ℤ} (h0 : u ≠ 0) {T : ℝ} (hu : (|u| : ℝ) ≤ Real.exp T) :
     (u.natAbs.primeFactors.card : ℝ) ≤ 2 * T := by
   have hpos : 0 < u.natAbs := Int.natAbs_pos.2 h0
-  have hProdBound : ((∏ P ∈ u.natAbs.primeFactors, P : ℕ) : ℝ) ≤ Real.exp T := by
+  have hPrimeProdLeExp : ((∏ P ∈ u.natAbs.primeFactors, P : ℕ) : ℝ) ≤ Real.exp T := by
     refine le_trans (Nat.cast_le.2 (Nat.le_of_dvd hpos (Nat.prod_primeFactors_dvd _))) ?_
     rwa [Nat.cast_natAbs, Int.cast_abs]
   have hNonzero : ∀ P ∈ u.natAbs.primeFactors, (P : ℝ) ≠ 0 := fun P hP => by
     exact_mod_cast (Nat.prime_of_mem_primeFactors hP).ne_zero
   have hlog : ∑ P ∈ u.natAbs.primeFactors, Real.log P ≤ T := by
     rw [← Real.log_prod hNonzero, Real.log_le_iff_le_exp (lt_of_le_of_ne (by positivity) (prod_ne_zero_iff.2 hNonzero).symm)]
-    rwa [Nat.cast_prod] at hProdBound
+    rwa [Nat.cast_prod] at hPrimeProdLeExp
   have hcard := card_nsmul_le_sum u.natAbs.primeFactors (fun P => Real.log P) (1 / 2)
     fun P hP => half_le_log_prime (Nat.prime_of_mem_primeFactors hP)
   rw [nsmul_eq_mul] at hcard
   linarith
 
-theorem eventually_split_of_not_hardFineApprox {α : Type*} [DecidableEq α] (f : α → ℝ) {T L : ℝ} (hT : 0 ≤ T) (hL : 0 ≤ L) (S : Finset α)
+theorem exists_subset_sum_between {α : Type*} [DecidableEq α] (f : α → ℝ) {T L : ℝ} (hT : 0 ≤ T) (hL : 0 ≤ L) (S : Finset α)
     (hf : ∀ a ∈ S, f a ≤ L) (hS : T ≤ ∑ a ∈ S, f a) : ∃ B ⊆ S, T - L ≤ ∑ a ∈ B, f a ∧ ∑ a ∈ B, f a ≤ T := by
   induction S using Finset.induction_on with
   | empty => exact ⟨∅, Subset.rfl, by simp at hS ⊢; exact ⟨by linarith, hT⟩⟩
@@ -81,15 +81,15 @@ theorem exists_disjoint_prime_blocks (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime
       push_cast
       exact mul_le_mul_of_nonneg_left (Nat.ceil_lt_add_one (by linarith)).le (Nat.cast_nonneg _)
     exact_mod_cast this.trans hcard
-  obtain ⟨Q, hQProp, hdisj, hQ⟩ := exists_disjoint_subsets_card S hk
+  obtain ⟨Q, hQSubset, hdisj, hQ⟩ := exists_disjoint_subsets_card S hk
   have hMass : ∀ b, T ≤ ∑ P ∈ Q b, Real.log P := fun b => by
-    have h1 := card_nsmul_le_sum (Q b) (fun P => Real.log P) (1 / 2) fun P hP => half_le_log_prime (hS P (hQProp b hP))
+    have h1 := card_nsmul_le_sum (Q b) (fun P => Real.log P) (1 / 2) fun P hP => half_le_log_prime (hS P (hQSubset b hP))
     rw [hQ b, nsmul_eq_mul] at h1
     linarith [Nat.le_ceil (2 * T)]
   choose B hBSub hB using fun b =>
-    eventually_split_of_not_hardFineApprox (fun P : ℕ => Real.log P) hT hL (Q b) (fun P hP => hlog P (hQProp b hP)) (hMass b)
-  refine ⟨B, fun b => (hBSub b).trans (hQProp b), fun b b' hNonzero => (hdisj hNonzero).mono (hBSub b) (hBSub b'), fun b => ?_⟩
-  rw [Nat.cast_prod, Real.log_prod fun P hP => by exact_mod_cast (hS P (hQProp b (hBSub b hP))).ne_zero]
+    exists_subset_sum_between (fun P : ℕ => Real.log P) hT hL (Q b) (fun P hP => hlog P (hQSubset b hP)) (hMass b)
+  refine ⟨B, fun b => (hBSub b).trans (hQSubset b), fun b b' hNonzero => (hdisj hNonzero).mono (hBSub b) (hBSub b'), fun b => ?_⟩
+  rw [Nat.cast_prod, Real.log_prod fun P hP => by exact_mod_cast (hS P (hQSubset b (hBSub b hP))).ne_zero]
   exact hB b
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition

@@ -22,13 +22,13 @@ variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ Θ : Type}
 theorem dist_box_le_left (x y y' : W.M.F) : dist (x ⊞₂ y) (x ⊞₂ y') ≤ dist y y' := by simpa using dist_box_eq_of_compatible x y x y'
 theorem dist_box_le_right (x x' y : W.M.F) : dist (x ⊞₂ y) (x' ⊞₂ y) ≤ dist x x' := by simpa using dist_box_eq_of_compatible x y x' y
 theorem norm_box_le_add (x y : W.M.F) : norm2 (x ⊞₂ y) ≤ norm2 x + norm2 y := by simpa [norm2] using dist_box_eq_of_compatible x y 0 0
-theorem subgroup_fixedPoints_closed_convex (Z : SampleDomain → Γ) : CompleteCATZeroSpace.ClosedConvexSet {y : W.M.F | Invariant2 Z y} := (stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2
+theorem fixed_by_stabilizer_set_admissible (Z : SampleDomain → Γ) : CompleteCATZeroSpace.ClosedConvexSet {y : W.M.F | Invariant2 Z y} := (stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2
 theorem dist_proj_le2 (Z : SampleDomain → Γ) (u u' : W.M.F) : dist (stabilizerProj Z u) (stabilizerProj Z u') ≤ dist u u' := by
-  simpa [stabilizerProj] using (CompleteCATZeroSpace.lipschitz_proj (subgroup_fixedPoints_closed_convex Z)).dist_le_mul u u'
-theorem fixed_proj (Z : SampleDomain → Γ) (u : W.M.F) : Invariant2 Z (stabilizerProj Z u) := CompleteCATZeroSpace.proj_mem (subgroup_fixedPoints_closed_convex Z) u
-theorem stabilizer_proj_eq_of_fixed {Z : SampleDomain → Γ} {u : W.M.F} (h : Invariant2 Z u) : stabilizerProj Z u = u := CompleteCATZeroSpace.proj_eq_self (subgroup_fixedPoints_closed_convex Z) h
+  simpa [stabilizerProj] using (CompleteCATZeroSpace.lipschitz_proj (fixed_by_stabilizer_set_admissible Z)).dist_le_mul u u'
+theorem fixed_proj (Z : SampleDomain → Γ) (u : W.M.F) : Invariant2 Z (stabilizerProj Z u) := CompleteCATZeroSpace.proj_mem (fixed_by_stabilizer_set_admissible Z) u
+theorem stabilizer_proj_eq_of_fixed {Z : SampleDomain → Γ} {u : W.M.F} (h : Invariant2 Z u) : stabilizerProj Z u = u := CompleteCATZeroSpace.proj_eq_self (fixed_by_stabilizer_set_admissible Z) h
 theorem dist_stabilizer_proj_le_norm (Z : SampleDomain → Γ) (u : W.M.F) : dist u (stabilizerProj Z u) ≤ norm2 u :=
-  CompleteCATZeroSpace.dist_proj_le (subgroup_fixedPoints_closed_convex Z) u (stabilizer_fixed_closed_subcone Z).1.zero
+  CompleteCATZeroSpace.dist_proj_le (fixed_by_stabilizer_set_admissible Z) u (stabilizer_fixed_closed_subcone Z).1.zero
 theorem norm_global_proj_le_add_dist (u u' : W.M.F) : norm2 (fixedProj u) ≤ norm2 (fixedProj u') + dist u u' := by
   have hFixedProjDistLe : dist (fixedProj u) (fixedProj u') ≤ dist u u' := by
     simpa [fixedProj] using (CompleteCATZeroSpace.lipschitz_proj (globally_fixed_closed_subcone.1.closed_convex_nonempty globally_fixed_closed_subcone.2)).dist_le_mul u u'
@@ -56,14 +56,14 @@ theorem inv_cube_le_half {s : Sc} (hIndexJ : 2 ≤ s.J) : s.J⁻¹ ^ 3 ≤ 1 / 2
 theorem dist_partition_le_of_disagreement {s : Sc} (hIndexJ : 2 ≤ s.J) {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') {N : ℕ}
     (hN : (Set.range Z).ncard ≤ N) (hN' : (Set.range Z').ncard ≤ N) (hl : Real.log N ≤ s.J)
     (hpr : prob (fun ω => Z ω ≠ Z' ω) ≤ s.J⁻¹ ^ 3) : dist (partitionValue W Z) (partitionValue W Z') ≤ 2 * ackermannBound2 s := by
-  have cellsFromWires := inv_cube_le_half hIndexJ
-  have conditionalEntropy_le_error_bound : ∀ τ : ℝ, 0 ≤ τ → τ ≤ s.J⁻¹ ^ 3 → √(Real.binEntropy τ + τ * Real.log N) ≤ ackermannBound2 s := fun τ h0 hτ => by
+  have hBoundAux := inv_cube_le_half hIndexJ
+  have hEntropyBound : ∀ τ : ℝ, 0 ≤ τ → τ ≤ s.J⁻¹ ^ 3 → √(Real.binEntropy τ + τ * Real.log N) ≤ ackermannBound2 s := fun τ h0 hτ => by
     refine Real.sqrt_le_sqrt (add_le_add ?_ (mul_le_mul hτ hl (Real.log_natCast_nonneg N) (h0.trans hτ)))
     exact Real.binEntropy_strictMonoOn.monotoneOn ⟨h0, by linarith⟩ ⟨h0.trans hτ, by linarith⟩ hτ
-  have swap : H (pair2 Z Z') ≤ H (pair2 Z' Z) := entropy_le_of_determined_aux (h'.pair2 h) (pair_determinedBy_restrict_union (snd_factors_through_pair _ _) (fst_factors_through_pair _ _))
-  have e₁ := (Real.sqrt_le_sqrt (entropy_pair_sub_le_fano h h' hN)).trans (conditionalEntropy_le_error_bound _ (prob_nonneg _) hpr)
+  have swap : H (pair2 Z Z') ≤ H (pair2 Z' Z) := entropy_le_of_measurable (h'.pair2 h) (pair_determinedBy_restrict_union (snd_factors_through_pair _ _) (fst_factors_through_pair _ _))
+  have e₁ := (Real.sqrt_le_sqrt (entropy_pair_sub_le_fano h h' hN)).trans (hEntropyBound _ (prob_nonneg _) hpr)
   have e₂ := (Real.sqrt_le_sqrt ((sub_le_sub_right swap _).trans (entropy_pair_sub_le_fano h' h hN'))).trans
-    (conditionalEntropy_le_error_bound _ (prob_nonneg _) (prob_ne_comm Z Z' ▸ hpr))
+    (hEntropyBound _ (prob_nonneg _) (prob_ne_comm Z Z' ▸ hpr))
   linarith [dist_partitionElement_le (W := W) h h']
 
 section Res
@@ -81,12 +81,12 @@ theorem dist_stabilizer_proj_of_approx {E f : SampleDomain → Γ} {V : SampleDo
     (hpr : prob (fun ω => E ω ≠ f ω) ≤ τ) (hτ : τ + τ ≤ s.J⁻¹ ^ 3) :
     dist (x E) (stabilizerProj V (x E)) ≤ 2 * δ + 4 * ϱ * ackermannBound2 s := by
   refine dist_proj_le_of_stabilizer_bound V (x E) fun g hg => ?_
-  have maskedPushforward : prob (fun ω => rename2 g E ω ≠ f ω) ≤ τ := by
+  have hErrorLeTau : prob (fun ω => rename2 g E ω ≠ f ω) ≤ τ := by
     have loc : Loc fun ω => E ω ≠ f ω := (hE.1.pair2 (hV.of_determined hf)).comp fun a => a.1 ≠ a.2
     refine le_trans (le_of_eq ?_) ((prob_rename g loc).trans_le hpr)
     exact prob_congr fun ω => by rw [hf ω (g.1.symm ω) (congrFun hg ω).symm]; rfl
   rw [hx g E hE]
-  refine controlled_approx_of_same_point hIndexJ hl hx h (hE.rename2 g) hE ((event_measure_le_add_of_imp_or maskedPushforward hpr fun ω h₁ h₂ => ?_).trans hτ)
+  refine controlled_approx_of_same_point hIndexJ hl hx h (hE.rename2 g) hE ((event_measure_le_add_of_imp_or hErrorLeTau hpr fun ω h₁ h₂ => ?_).trans hτ)
   exact not_not.2 ((not_not.1 h₁).trans (not_not.1 h₂).symm)
 end Res
 

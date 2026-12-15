@@ -43,12 +43,12 @@ structure ArithmeticModel extends EquivariantModel ℚ where
     transferMap ℓ (S.blockSum S' : M.Sub (ι ⊕ κ)) = (transferMap ℓ S).blockSum (transferMap ℓ S')
   frobeniusLift_comap : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι) (S' : M.Sub κ),
     transferMap ℓ (S ⊓ S'.comap2 (intMatrixCast ℚ t)) = transferMap ℓ S ⊓ (transferMap ℓ S').comap2 t
-  lift_map_eq_saturation : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι),
+  map_frobenius_lift2 : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι),
     (transferMap ℓ S).map t ≤ transferMap ℓ (S.map (intMatrixCast ℚ t))
   localAction : ∀ ℓ, (pl ℓ).T.GroupAction2 (finiteRenamingGroup CoordSlot)
   actionCompat : ∀ ℓ g ι [Fintype ι] (S : M.Sub ι), (localAction ℓ).app g (transferMap ℓ S) = transferMap ℓ ((act.hom g).app ι S)
   baseData : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (n : ℕ) (U : ρ → M.Sub Unit) (v : Matrix ρ (Fin n) ℤ)
-    (S : ℕ → M.Sub ρ), (∀ j, U j ∈ toEquivariantModel.basicSubs) → S 0 = LocalModels.sigmaTensor U →
+    (S : ℕ → M.Sub ρ), (∀ j, U j ∈ toEquivariantModel.basicSubs) → S 0 = LocalModels.productSub U →
     (∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) → S n = ⊤ →
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
         (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i)) w ∧
@@ -59,7 +59,7 @@ structure ArithmeticModel extends EquivariantModel ℚ where
   red : ∀ P {ι : Type} [Fintype ι], M.Sub ι →o (res P).M.Sub ι
   dim_red : ∀ P {ι} [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := (res P).M) (red P S) = FiniteRankModel.size2 S
   redStep : ∀ P (x : PartitionPath CoordSlot) a, x.IsAdapted2 → red P ((F x).step a) = ((res P).F x).step a
-  red_act : ∀ P g ι [Fintype ι] (S : M.Sub ι),
+  map_renaming_eq_action : ∀ P g ι [Fintype ι] (S : M.Sub ι),
     red P ((act.hom g).app ι S) = ((res P).act.hom g).app ι (red P S)
   composed_sum : ∀ P {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
     red P (S.blockSum S' : M.Sub (ι ⊕ κ)) = (red P S).blockSum (red P S')
@@ -88,7 +88,7 @@ theorem place_tree_compatible (ℓ : Nat.Primes) : (A.pl ℓ).T.isPadicScaling �
 theorem truncation_eq_zero_of_invariant (y : A.M.F) (h : ∀ g : finiteRenamingGroup CoordSlot, A.toEquivariantModel.modularAction g y = y) : y.center2 = 0 :=
   A.toEquivariantModel.truncation_eq_zero_of_invariant A.prod (A.dense Unit) y h
 def placeEmbedding (ℓ : Nat.Primes) : PlaceEmbedding A.M (A.pl ℓ).T :=
-  ⟨A.transferMap ℓ, A.pure2 ℓ, A.blockSum3 ℓ, A.frobeniusLift_comap ℓ, A.lift_map_eq_saturation ℓ⟩
+  ⟨A.transferMap ℓ, A.pure2 ℓ, A.blockSum3 ℓ, A.frobeniusLift_comap ℓ, A.map_frobenius_lift2 ℓ⟩
 theorem reduce_embed (P : Nat.Primes) {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : A.restrictValue P (A.F x) = (A.res P).F x :=
   Filtration2.ext (funext fun a => A.redStep P x a h)
 private theorem placeMap_actOn (ℓ) (g : finiteRenamingGroup CoordSlot) {y : A.M.F} (hy : (Set.range y.step).Finite) :

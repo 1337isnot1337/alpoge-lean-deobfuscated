@@ -12,10 +12,10 @@ public import P.Auxiliary.W.WeightedTensorValuationDecompositionBounds
 
 open Finset
 
-namespace AuxiliaryTheory.TensorValuationBounds.FinitePlace2
+namespace AuxiliaryTheory.TensorValuationBounds.ComparisonData
 open TensorValuationExtension
 
-variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Fintype Z] [DecidableEq Z] [Fintype Ω] (D : FinitePlace2 P Z Ω)
+variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Fintype Z] [DecidableEq Z] [Fintype Ω] (D : ComparisonData P Z Ω)
   {X : P → Type} {Y Y' Y'' : P ⊕ Z → Type} [∀ p, Fintype (X p)] [∀ v, Fintype (Y v)] [∀ v, Fintype (Y' v)]
   [∀ v, Fintype (Y'' v)]
 
@@ -62,9 +62,9 @@ theorem upperRate.add (h : D.upperRate U r) (h' : D.upperRate U' r') : D.upperRa
   rcases eq_or_ne U' 0 with rfl | hU'
   · simpa using h.mono (le_add_of_nonneg_right h'.nonneg2)
   obtain ⟨X, _, B, Y₁, _, T, hB, h0, hle, hT⟩ := h
-  obtain ⟨X', _, B', Y₂, _, T', hB', hAtZero, hle', hT'⟩ := h'
-  have hNonzero : T ≠ 0 := fun e => tensor_ne_zero (push_ne_zero h0 _) hU (eq_zero_of_asympRestricts_zero (e ▸ hle))
-  have hne' : T' ≠ 0 := fun e => tensor_ne_zero (push_ne_zero hAtZero _) hU' (eq_zero_of_asympRestricts_zero (e ▸ hle'))
+  obtain ⟨X', _, B', Y₂, _, T', hB', hBSpec, hle', hT'⟩ := h'
+  have hTNeZero : T ≠ 0 := fun e => tensor_ne_zero (push_ne_zero h0 _) hU (eq_zero_of_asympRestricts_zero (e ▸ hle))
+  have hne' : T' ≠ 0 := fun e => tensor_ne_zero (push_ne_zero hBSpec _) hU' (eq_zero_of_asympRestricts_zero (e ▸ hle'))
   have p₁ := hT.tensor2 (hB'.push Sum.inl)
   have p₂ := hT'.tensor2 (hB.push Sum.inl)
   have l₁ : AsympRestricts D.O (tensor2 (push Sum.inl (tensor2 B B')) U) (tensor2 T (push Sum.inl B')) :=
@@ -73,10 +73,10 @@ theorem upperRate.add (h : D.upperRate U r) (h' : D.upperRate U' r') : D.upperRa
   have l₂ : AsympRestricts D.O (tensor2 (push Sum.inl (tensor2 B B')) U') (tensor2 T' (push Sum.inl B)) :=
     (hle'.tensor2 _ (hB.push _)).ratRestricts_trans p₂.curve_coordinates_integral_over_x <| RatRestricts.sub'
       (fun _ a => ((fun p => (a.1 p).2, a.2), fun p => (a.1 p).1)) fun x => by simp only [tensor2, push]; ring
-  obtain ⟨R, hR, hRBound7⟩ := p₁.asymp_restricts_add p₂ (tensor_ne_zero hNonzero (push_ne_zero hAtZero _)) (tensor_ne_zero hne' (push_ne_zero h0 _)) l₁ l₂
-  refine ⟨_, inferInstance, tensor2 B B', _, inferInstance, R, hB.tensor2 hB', tensor_ne_zero h0 hAtZero, ?_, hRBound7.mono (le_of_eq ?_)⟩
+  obtain ⟨R, hR, hRSpec⟩ := p₁.asymp_restricts_add p₂ (tensor_ne_zero hTNeZero (push_ne_zero hBSpec _)) (tensor_ne_zero hne' (push_ne_zero h0 _)) l₁ l₂
+  refine ⟨_, inferInstance, tensor2 B B', _, inferInstance, R, hB.tensor2 hB', tensor_ne_zero h0 hBSpec, ?_, hRSpec.mono (le_of_eq ?_)⟩
   · rwa [show tensor2 (push Sum.inl (tensor2 B B')) (U + U') = _ + _ from funext fun _ => mul_add ..]
-  · rw [D.u_push_inl_eq_phi h0, D.u_push_inl_eq_phi hAtZero, D.phi_tensor h0 hAtZero]
+  · rw [D.u_push_inl_eq_phi h0, D.u_push_inl_eq_phi hBSpec, D.phi_tensor h0 hBSpec]
     ring
 
 theorem upperRate.tensor_left (h : D.upperRate U r) (W : (∀ v, Y' v) → ℚ) : D.upperRate (tensor2 W U) (D.u W * r) := by
@@ -136,11 +136,11 @@ theorem nu_subadditive_mono : TensorRestrictions.AsympRestriction D.ν where
     refine le_nu_of_forall fun r hr => ?_
     rw [sub_le_comm]
     exact le_nu_of_forall fun r' hr' => sub_le_iff_le_add'.2 (nu_le_of_asympRestricts (hr.add hr'))
-  zero X _ := le_antisymm ((nu_le_of_asympRestricts (upperRate.self _)).trans_eq D.eval_zero_eq_one) (le_nu_of_forall fun _ h => h.nonneg2)
+  zero X _ := le_antisymm ((nu_le_of_asympRestricts (upperRate.self _)).trans_eq D.u_zero) (le_nu_of_forall fun _ h => h.nonneg2)
 
 theorem nu_one : D.ν 1 = 1 := by
   refine le_antisymm ((nu_le_of_asympRestricts (upperRate.self _)).trans_eq ?_) (le_nu_of_forall fun _ h => h.one_le_height)
   have h1 : (fun _ : P ⊕ Z → Unit => (1 : ℚ)) ≠ 0 := fun e => one_ne_zero (congrFun e fun _ => ())
   exact (D.u_of_ne_zero h1).trans (by rw [firstMoment_one, zero_div, Real.exp_zero])
 
-end AuxiliaryTheory.TensorValuationBounds.FinitePlace2
+end AuxiliaryTheory.TensorValuationBounds.ComparisonData

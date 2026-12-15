@@ -31,16 +31,16 @@ theorem monomial_mem_truncatedSpace {I : WittMultiIndex dep} (hI : indexWeight p
   (monomial_mem_restrictSupport K).2 (Or.inl hI)
 
 omit [DecidableEq ι] in
-theorem finite_index_weight_lt (N : ℝ) : {I : WittMultiIndex dep | indexWeight p 1 I < N}.Finite :=
+theorem finite_indexWeight_lt (N : ℝ) : {I : WittMultiIndex dep | indexWeight p 1 I < N}.Finite :=
   (finite_index_weight_le (p := p) N).subset fun a (h : indexWeight p 1 a < N) => (h.le : indexWeight p 1 a ≤ N)
 
 omit [DecidableEq ι] in
 theorem dual_eq_sum_coeffFunctional (φ : TruncatedDual p dep K N) :
-    φ = ∑ I ∈ (finite_index_weight_lt (p := p) (dep := dep) N).toFinset.attach,
-      φ ⟨monomial I.1 1, monomial_mem_truncatedSpace ((finite_index_weight_lt N).mem_toFinset.1 I.2)⟩ • conjugationEndomorphism p K N I.1 := by
+    φ = ∑ I ∈ (finite_indexWeight_lt (p := p) (dep := dep) N).toFinset.attach,
+      φ ⟨monomial I.1 1, monomial_mem_truncatedSpace ((finite_indexWeight_lt N).mem_toFinset.1 I.2)⟩ • conjugationEndomorphism p K N I.1 := by
   refine LinearMap.ext fun Q => ?_
-  have hQ : Q = ∑ I ∈ (finite_index_weight_lt (p := p) (dep := dep) N).toFinset.attach,
-      (Q : CoordPolynomial K dep).coeff I.1 • (⟨monomial I.1 1, monomial_mem_truncatedSpace ((finite_index_weight_lt N).mem_toFinset.1 I.2)⟩ :
+  have hQ : Q = ∑ I ∈ (finite_indexWeight_lt (p := p) (dep := dep) N).toFinset.attach,
+      (Q : CoordPolynomial K dep).coeff I.1 • (⟨monomial I.1 1, monomial_mem_truncatedSpace ((finite_indexWeight_lt N).mem_toFinset.1 I.2)⟩ :
         truncatedSpace p dep K N) := by
     apply Subtype.ext
     rw [Submodule.coe_sum]
@@ -100,7 +100,7 @@ theorem annihilator_map_dualMap_eq_comap {u u' : Module.End K (truncatedSpace p 
     · rwa [Submodule.mem_comap, ← hu, h]
     · simp only [LinearMap.dualMap_apply, h']
 
-def reversedSlotDegree (p : ℕ) (a : WittMultiIndex dep) : ι → ℕ := slotDegree p (a.mapDomain reverse2)
+def reversedSlotDegree (p : ℕ) (a : WittMultiIndex dep) : ι → ℕ := slotDegree p (a.mapDomain reverseCoord)
 
 variable (p dep) in
 def slotVectorWeight (ω : ι → ℝ) (w : ι → ℕ) : ℝ := ∑ l, ω l * ((w l : ℝ) * p / (p : ℝ) ^ dep l)
@@ -108,9 +108,9 @@ def slotVectorWeight (ω : ι → ℝ) (w : ι → ℕ) : ℝ := ∑ l, ω l * (
 theorem indexWeight_eq_slotVectorWeight (ω : ι → ℝ) (a : WittMultiIndex dep) : indexWeight p ω a = slotVectorWeight p dep ω (slotDegree p a) := indexWeight_eq_sum ω a
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem mapDomain_reverse_reverse (a : WittMultiIndex dep) : (a.mapDomain (reverse2 (dep := dep))).mapDomain reverse2 = a := by
+theorem mapDomain_reverse_reverse (a : WittMultiIndex dep) : (a.mapDomain (reverseCoord (dep := dep))).mapDomain reverseCoord = a := by
   rw [← Finsupp.mapDomain_comp]
-  have : (reverse2 ∘ reverse2 : CoordIndex dep → CoordIndex dep) = id := funext reverse_reverse2
+  have : (reverseCoord ∘ reverseCoord : CoordIndex dep → CoordIndex dep) = id := funext reverse_reverse2
   rw [this, Finsupp.mapDomain_id]
 
 theorem reversedWeight_eq_slotVectorWeight (ω : ι → ℝ) (a : WittMultiIndex dep) : dualIndexWeight p ω a = slotVectorWeight p dep ω (reversedSlotDegree p a) := by
@@ -140,14 +140,14 @@ theorem reversedSlotDegree_zero : reversedSlotDegree p (0 : WittMultiIndex dep) 
 
 omit [Fact p.Prime] [Fintype ι] in
 theorem reversedSlotDegree_single (v : CoordIndex dep) (s : ℕ) :
-    reversedSlotDegree p (Finsupp.single v s) = Pi.single v.1.1 (p ^ (reverse2 v).1.2 * s) := by
+    reversedSlotDegree p (Finsupp.single v s) = Pi.single v.1.1 (p ^ (reverseCoord v).1.2 * s) := by
   rw [reversedSlotDegree, Finsupp.mapDomain_single, slot_degree_single]
   rfl
 
 omit [DecidableEq ι] in
 theorem finite_reversedWeight_lt (N : ℝ) : {a : WittMultiIndex dep | dualIndexWeight p 1 a < N}.Finite := by
-  refine ((finite_index_weight_lt (p := p) (dep := dep) N).image (Finsupp.mapDomain reverse2)).subset fun a ha => ?_
-  refine ⟨a.mapDomain reverse2, ?_, mapDomain_reverse_reverse a⟩
+  refine ((finite_indexWeight_lt (p := p) (dep := dep) N).image (Finsupp.mapDomain reverseCoord)).subset fun a ha => ?_
+  refine ⟨a.mapDomain reverseCoord, ?_, mapDomain_reverse_reverse a⟩
   rwa [Set.mem_ofPred_eq, ← dual_weight_reverse_eq_index_weight, mapDomain_reverse_reverse]
 
 omit [DecidableEq ι] in
@@ -156,7 +156,7 @@ theorem finite_reversedWeightBelow (N : ℝ) : Module.Finite K (dualWeightLT p d
   Module.Finite.of_basis (basisRestrictSupport K _)
 
 theorem finrank_reversedWeightBelow_eq_dual (N : ℝ) : Module.finrank K (dualWeightLT p dep K 1 N) = Module.finrank K (TruncatedDual p dep K N) := by
-  rw [finrank_truncatedDual_eq_card]
+  rw [finrank_eq_ncard_weight_lt]
   exact Module.finrank_eq_nat_card_basis (basisRestrictSupport K _)
 
 theorem ker_eq_of_map_top_map_bot (π : CoordPolynomial K dep →ₗ[K] TruncatedDual p dep K N) (hlt : (dualWeightLT p dep K 1 N).map π = ⊤)

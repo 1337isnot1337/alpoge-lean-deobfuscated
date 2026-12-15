@@ -63,17 +63,17 @@ theorem foldr_box_eq_of_perm {K : Set X} (h : FlatSubcone K) {l l' : List X} (e 
     rw [← h.box_assoc2 hb ha hr, ← h.box_assoc2 ha hb hr, box_comm a b]
   | trans e₁ _ ih₁ ih₂ => exact (ih₁ hl).trans (ih₂ fun x hx => hl x (e₁.mem_iff.2 hx))
 
-def DisjointSupport (x : ℕ → X) (p : X) : Prop := ∀ N i, ∃ K : Set X, ClosedConvexSet K ∧ (∀ (a : ℝ≥0), ∀ y ∈ K, a • y ∈ K) ∧
+def IsAdmissible4 (x : ℕ → X) (p : X) : Prop := ∀ N i, ∃ K : Set X, ClosedConvexSet K ∧ (∀ (a : ℝ≥0), ∀ y ∈ K, a • y ∈ K) ∧
   (∀ j ≤ N, j ≠ i → x j ∈ K) ∧ proj K (x i) = p
 
 variable {x : ℕ → X} {p : X} {r : ℝ}
 
-theorem DisjointSupport.dist_le2 (h : DisjointSupport x p) (hr : ∀ i, norm2 (x i) ≤ r) (i : ℕ) : dist (x i) p ≤ r := by
+theorem IsAdmissible4.dist_le2 (h : IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) (i : ℕ) : dist (x i) p ≤ r := by
   obtain ⟨K, hK, hs, -, e⟩ := h 0 i
   obtain ⟨y, hy⟩ := hK.ne
   exact e ▸ (dist_proj_le hK (x i) (by simpa using hs 0 y hy)).trans (hr i)
 
-theorem DisjointSupport.mean2 (h : DisjointSupport x p) (hr : ∀ i, norm2 (x i) ≤ r) (n : ℕ) :
+theorem IsAdmissible4.mean2 (h : IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) (n : ℕ) :
     dist (runningMean x n) p ^ 2 ≤ r ^ 2 / (n + 1) := by
   refine dist_iterMean_sq_le_div n (fun i _ => h.dist_le2 hr i) fun i _ => ?_
   obtain ⟨K, hK, -, hx, e⟩ := h i (i + 1)
@@ -84,14 +84,14 @@ theorem DisjointSupport.mean2 (h : DisjointSupport x p) (hr : ∀ i, norm2 (x i)
 
 variable [Nonempty X]
 
-private theorem three_point_weight_identities (N : ℕ) : (∀ i ∈ Finset.range (N + 1), (0 : ℝ) ≤ 1 / (N + 1 : ℝ)) ∧
+private theorem uniform_weights_nonneg_sum_eq_one (N : ℕ) : (∀ i ∈ Finset.range (N + 1), (0 : ℝ) ≤ 1 / (N + 1 : ℝ)) ∧
     ∑ _i ∈ Finset.range (N + 1), 1 / (N + 1 : ℝ) = 1 :=
   ⟨fun _ _ => by positivity, by simp; field_simp⟩
 
-private theorem DisjointSupport.gram_uniform_barycenter_le (h : DisjointSupport x p) (hr : ∀ i, norm2 (x i) ≤ r) (N : ℕ) {i : ℕ} (hi : i ≤ N) :
+private theorem IsAdmissible4.gram_uniform_barycenter_le (h : IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) (N : ℕ) {i : ℕ} (hi : i ≤ N) :
     pairing2 (x i) (weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) x) ≤
       pairing2 p (weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) x) + 2 * r ^ 2 / (N + 1) := by
-  obtain ⟨w₀, w₁⟩ := three_point_weight_identities N
+  obtain ⟨w₀, w₁⟩ := uniform_weights_nonneg_sum_eq_one N
   obtain ⟨K, hK, hs, hx, e⟩ := h N i
   have hp : p ∈ K := e ▸ proj_mem hK _
   set β := weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) x
@@ -118,9 +118,9 @@ private theorem DisjointSupport.gram_uniform_barycenter_le (h : DisjointSupport 
   have : 2 * r ^ 2 / (N + 1) = r * (r / (N + 1)) + r * (r / (N + 1)) := by ring
   linarith
 
-theorem DisjointSupport.dist_uniform_barycenter_sq_le (h : DisjointSupport x p) (hr : ∀ i, norm2 (x i) ≤ r) (N : ℕ) :
+theorem IsAdmissible4.dist_uniform_barycenter_sq_le (h : IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) (N : ℕ) :
     dist (weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) x) p ^ 2 ≤ 2 * r ^ 2 / (N + 1) := by
-  obtain ⟨w₀, w₁⟩ := three_point_weight_identities N
+  obtain ⟨w₀, w₁⟩ := uniform_weights_nonneg_sum_eq_one N
   obtain ⟨low, self⟩ := inner_barycenter_bounds _ _ x w₀ w₁
   have const : ∀ c : ℝ, ∑ _i ∈ Finset.range (N + 1), 1 / (N + 1 : ℝ) * c = c := fun c => by
     rw [← Finset.sum_mul, w₁, one_mul]
@@ -138,7 +138,7 @@ theorem DisjointSupport.dist_uniform_barycenter_sq_le (h : DisjointSupport x p) 
   rw [dist_sq_eq_norm_sq_sub_inner, inner_comm p β] at *
   linarith
 
-theorem DisjointSupport.tendsto_uniform_barycenter (h : DisjointSupport x p) (hr : ∀ i, norm2 (x i) ≤ r) :
+theorem IsAdmissible4.tendsto_uniform_barycenter (h : IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) :
     Tendsto (fun N : ℕ => weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) x) atTop (𝓝 p) := by
   have small : Tendsto (fun N : ℕ => √(2 * r ^ 2 / (N + 1))) atTop (𝓝 0) := by
     have := ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2 * r ^ 2)).sqrt

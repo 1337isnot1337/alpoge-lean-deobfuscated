@@ -36,14 +36,14 @@ theorem exists_complex_curve_evaluation (U' : UltraLimit 𝒰 M' N') (φ : ∀ i
   have hMapLevels : ∀ ι [Fintype ι] S, Φ.app ι (U.weightLevelSet S) = U'.weightLevelSet fun i => (φ i).app ι (S i) :=
     fun ι _ S => (hΦ ι _).trans (hLevelMap ι S)
   refine ⟨Φ, fun ι _ A => ?_, hMapLevels⟩
-  obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective A
+  obtain ⟨S, rfl⟩ := U.quotient_map_surjective A
   rw [hMapLevels, U'.measure_class_eq_ultralimit, U.measure_class_eq_ultralimit]
   exact ultrafilterLimit_congr (h.mono fun i hi => hi ι (S i))
 theorem exists_lifted_group_action {G : I → Type} [∀ i, Group (G i)] (a : ∀ i, GroupAction2 (G i) (M i)) : ∃ b : GroupAction2 (∀ i, G i) N,
     ∀ g ι [Fintype ι] S, (b.hom g).app ι (U.weightLevelSet S) = U.weightLevelSet fun i => ((a i).hom (g i)).app ι (S i) := by
   choose Φ eval_pairing_cancels hΦ using fun g : ∀ i, G i =>
     U.exists_complex_curve_evaluation U (fun i => (a i).hom (g i)) (.of_forall fun i => (a i).hom_preserves_rank (g i))
-  refine ⟨⟨⟨Φ, fun ι _ A => ?_, fun g h ι _ A => ?_⟩, eval_pairing_cancels⟩, hΦ⟩ <;> obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective A
+  refine ⟨⟨⟨Φ, fun ι _ A => ?_, fun g h ι _ A => ?_⟩, eval_pairing_cancels⟩, hΦ⟩ <;> obtain ⟨S, rfl⟩ := U.quotient_map_surjective A
   · simp only [hΦ, Pi.one_apply, SubmoduleModel.GroupAction2.one]
   · simp only [hΦ, Pi.mul_apply, SubmoduleModel.GroupAction2.mul]
 theorem exists_diagonal_groupAction {G : Type} [Group G] (a : ∀ i, GroupAction2 G (M i)) : ∃ b : GroupAction2 G N,
@@ -57,18 +57,18 @@ theorem exists_pushforward (U' : UltraLimit 𝒰 M' N') (d : ∀ i, DimensionPre
       ⟨((d i).inducedMap ι).mono, fun a b _ => by simp only [val_eq_dim, DimensionPreservingMap.rank_split_eq, one_mul, le_refl]⟩)).imp fun _ => And.left
   choose F hF using pass
   refine ⟨⟨F, fun ι _ A => ?_, fun ι _ => ?_, fun t A => ?_, fun t A => ?_, fun A B => ?_⟩, hF⟩
-  · obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective A
+  · obtain ⟨S, rfl⟩ := U.quotient_map_surjective A
     simp only [hF, measure_class_eq_ultralimit, DimensionPreservingMap.rank_split_eq]
   · rw [← U.class_top, hF, ← U'.class_top]
     exact congrArg _ (funext fun i => (d i).split_top ι)
-  · obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective A
+  · obtain ⟨S, rfl⟩ := U.quotient_map_surjective A
     rw [← class_map, hF, hF, ← class_map]
     exact U'.class_monotone fun i => (d i).map_le t (S i)
-  · obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective A
+  · obtain ⟨S, rfl⟩ := U.quotient_map_surjective A
     rw [← class_comap, hF, hF, ← class_comap]
     exact U'.class_monotone fun i => (d i).le_comap t (S i)
-  · obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective A
-    obtain ⟨T, rfl⟩ := U.mkQ_compLeft_surjective B
+  · obtain ⟨S, rfl⟩ := U.quotient_map_surjective A
+    obtain ⟨T, rfl⟩ := U.quotient_map_surjective B
     simp only [← class_block_sum, hF, DimensionPreservingMap.split_sum]
 theorem dim_ultraproduct_image {M₀ : FiniteRankModel.{u} R} (d : ∀ i, DimensionPreservingMap M₀ (M i)) (ι : Type) [Fintype ι] (A : M₀.Sub ι) :
     size2 (U.weightLevelSet fun i => (d i).inducedMap ι A) = size2 A := by simp only [U.measure_class_eq_ultralimit, DimensionPreservingMap.rank_split_eq, ultrafilterLimit_const]

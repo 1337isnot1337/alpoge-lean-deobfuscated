@@ -60,17 +60,17 @@ theorem exists_point_of_nested_bound {p : K × K} (hp : p ≠ 0) : ∃ (s : OneP
   · exact ⟨(a / b : K), b, hb, by simp [point2, mul_div_cancel₀ a hb]⟩
 theorem exists_smul_pointToModel_action [DecidableEq K] (γ : GL (Fin 2) K) (s : OnePoint K) : ∃ c : K, c ≠ 0 ∧
     (γ 0 0 * (point2 s).1 + γ 0 1 * (point2 s).2, γ 1 0 * (point2 s).1 + γ 1 1 * (point2 s).2) = c • point2 (γ • s) := by
-  have hDetAux4 : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 ≠ 0 := by simpa [Matrix.det_fin_two] using γ.det_ne_zero
+  have hDetNeZero : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 ≠ 0 := by simpa [Matrix.det_fin_two] using γ.det_ne_zero
   cases s with
   | infty =>
     rw [OnePoint.smul_infty_eq_ite]
     split_ifs with h
-    · exact ⟨γ 0 0, fun h' => hDetAux4 (by simp [h, h']), by simp [point2, h]⟩
+    · exact ⟨γ 0 0, fun h' => hDetNeZero (by simp [h, h']), by simp [point2, h]⟩
     · exact ⟨γ 1 0, h, by simp [point2, mul_div_cancel₀ _ h]⟩
   | coe a =>
     rw [OnePoint.smul_some_eq_ite]
     split_ifs with h
-    · refine ⟨γ 0 0 * a + γ 0 1, fun h' => hDetAux4 ?_, by simp [point2, h]⟩
+    · refine ⟨γ 0 0 * a + γ 0 1, fun h' => hDetNeZero ?_, by simp [point2, h]⟩
       linear_combination γ 0 0 * h - γ 1 0 * h'
     · exact ⟨γ 1 0 * a + γ 1 1, h, by simp [point2, mul_div_cancel₀ _ h]⟩
 private theorem eq_zero_of_multMatrix_mulVec_eq_zero {q : K[X]} (hq : q ≠ 0) {e m : ℕ} (hm : q.natDegree ≤ m) (x : Fin e → K)
@@ -112,16 +112,16 @@ theorem distinct_chart_jet_matrix {k : ℕ} (g : Fin k → Matrix (Fin 2) (Fin 2
     SubmoduleModel.Sub.map (M := M.toSubmoduleModel) J ⊤ = ⊤ ∧
       SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) J ⊥ = SubmoduleModel.Sub.map (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _) ⊤ := by
   intro J
-  have hIndexJ : ∀ x, J.mulVec x = 0 ↔ ∀ v, (truncInvSymPow (g v) (q v) _).mulVec x = 0 := fun x =>
+  have hMulVecZeroIff : ∀ x, J.mulVec x = 0 ↔ ∀ v, (truncInvSymPow (g v) (q v) _).mulVec x = 0 := fun x =>
     ⟨fun h v => funext fun i => congrFun h ⟨v, i⟩, fun h => funext fun i => congrFun (h i.1) i.2⟩
-  have hKer : ∀ x, J.mulVec x = 0 → ∃ y, (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _).mulVec y = x := fun x hx => by
+  have hKerSubsetRange : ∀ x, J.mulVec x = 0 → ∃ y, (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _).mulVec y = x := fun x hx => by
     obtain ⟨f, hf, rfl⟩ := PolynomialAction2.exists_polynomial_coeffVector x
-    obtain ⟨u, hu, rfl⟩ := PolynomialAction2.factor_prod_of_all_truncations_zero hg q pairwise_first_rows_independent hf ((hIndexJ _).1 hx)
+    obtain ⟨u, hu, rfl⟩ := PolynomialAction2.factor_prod_of_all_truncations_zero hg q pairwise_first_rows_independent hf ((hMulVecZeroIff _).1 hx)
     exact ⟨_, PolynomialAction2.multMatrix_mulVec_coeffVector _ hu _⟩
-  refine ⟨SubmoduleModel.Sub.map_top_of_surjective2 (PolynomialAction2.surjective_of_ker_le_range_of_card hKer (by simp)),
-    SubmoduleModel.Sub.comap_bot_eq_map_top_of_exact ?_ hKer⟩
+  refine ⟨SubmoduleModel.Sub.map_top_of_surjective2 (PolynomialAction2.surjective_of_ker_le_range_of_card hKerSubsetRange (by simp)),
+    SubmoduleModel.Sub.comap_bot_eq_map_top_of_exact ?_ hKerSubsetRange⟩
   ext i j
-  exact congrFun ((hIndexJ _).2 (PolynomialAction2.truncInvSymPow_prod_mul_eq_zero hg q (PolynomialAction2.degree_X_pow_fin_lt j))) i
+  exact congrFun ((hMulVecZeroIff _).2 (PolynomialAction2.truncInvSymPow_prod_mul_eq_zero hg q (PolynomialAction2.degree_X_pow_fin_lt j))) i
 
 namespace FrobeniusData
 variable (Λ : FrobeniusData K)

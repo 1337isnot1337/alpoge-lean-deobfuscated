@@ -227,7 +227,7 @@ private theorem sum_targetWeight_le_three_mul_pow (h : K.NumericalBounds3) (hτ 
         sum_stepProfile_le_three_mul_pow h (stepCount_le_pow_add_one (hτ _))
     · simp [matchedEndpointWeight, hc]
 
-private theorem hundred_card_eps_add_le_one (h : K.NumericalBounds3) {c : ℕ} (hc : c ≤ 2 * K.Q ^ 14) :
+private theorem mul_three_mul_pow_le_pow (h : K.NumericalBounds3) {c : ℕ} (hc : c ≤ 2 * K.Q ^ 14) :
     (c : ℝ) * (3 * (K.Q : ℝ) ^ 13) ≤ (K.Q : ℝ) ^ 28 := by
   have hc' : (c : ℝ) ≤ 2 * (K.Q : ℝ) ^ 14 := by exact_mod_cast hc
   calc (c : ℝ) * (3 * (K.Q : ℝ) ^ 13) ≤ 2 * (K.Q : ℝ) ^ 14 * (3 * (K.Q : ℝ) ^ 13) := by gcongr
@@ -241,10 +241,10 @@ theorem total_weights_le_pow (h : K.NumericalBounds3) (hs : DepthWeightBounds K 
       ∑ x, (stepWeight K dep τ x : ℝ) ≤ (K.Q : ℝ) ^ 28 ∧
       ∀ ω, ∑ x, (matchedEndpointWeight K dep τ ω x : ℝ) ≤ (K.Q : ℝ) ^ 28 := by
   obtain ⟨hI, hY, hN⟩ := card_indexTypes_le_two_mul_pow h hs
-  exact ⟨(sum_prod_le_card_mul _ _ (sum_innerWeight_le_three_mul_pow h)).trans (hundred_card_eps_add_le_one h hY),
-    (sum_prod_le_card_mul _ _ (sum_fullWeight_le_three_mul_pow h)).trans (hundred_card_eps_add_le_one h hI),
+  exact ⟨(sum_prod_le_card_mul _ _ (sum_innerWeight_le_three_mul_pow h)).trans (mul_three_mul_pow_le_pow h hY),
+    (sum_prod_le_card_mul _ _ (sum_fullWeight_le_three_mul_pow h)).trans (mul_three_mul_pow_le_pow h hI),
     fun ω => (sum_prod_le_card_mul _ _ (sum_targetWeight_le_three_mul_pow h hs.tauLeOne ω)).trans
-      (hundred_card_eps_add_le_one h hN)⟩
+      (mul_three_mul_pow_le_pow h hN)⟩
 
 private theorem baseShear_inr_false (y : ι → ℤ) (v : ExtendedFrameIndex K dep → ℤ) (β : SignedDigitExpansion dep) :
     initialShear K dep y v (.inr (β, false)) =
@@ -271,24 +271,24 @@ theorem baseShear_inl (y : ι → ℤ) (v : ExtendedFrameIndex K dep → ℤ) (x
 
 theorem transfer_comp_baseShear_embed (hs : DepthWeightBounds K dep τ) (u : ℤ) (y : ι → ℤ)
     (v : ExtendedFrameIndex K dep → ℤ) :
-    translatedCopiesValue K dep τ u (initialShear K dep y v) ∘ endpointIndex K dep τ =
-      G.survives dep (fun l => y l * u ^ chainLength2 K τ l) (translatedCopiesValue K dep τ u v ∘ endpointIndex K dep τ) := by
+    chainPrefixTransform K dep τ u (initialShear K dep y v) ∘ endpointIndex K dep τ =
+      G.survives dep (fun l => y l * u ^ chainLength2 K τ l) (chainPrefixTransform K dep τ u v ∘ endpointIndex K dep τ) := by
   funext α
   rcases α with ⟨β, _ | _⟩
   · obtain ⟨i, hi, hb⟩ := embed_false_eq_inl (K := K) hs.tauLeOne β
-    simp only [Function.comp_apply, G.survives, smul_eq_mul, hb, embed_true_eq_inr, translatedCopiesValue, hi, le_refl,
+    simp only [Function.comp_apply, G.survives, smul_eq_mul, hb, embed_true_eq_inr, chainPrefixTransform, hi, le_refl,
       ↓reduceIte, Finset.sum_range_succ', chainIndex, baseShear_inl, baseShear_inr_false, Nat.sub_zero]
     ring
-  · simp [translatedCopiesValue, initialShear, coordinateShear, G.survives]
+  · simp [chainPrefixTransform, initialShear, coordinateShear, G.survives]
 
 omit [DecidableEq ι] in
 theorem transfer_embed_false_decomp (hs : DepthWeightBounds K dep τ) (u : ℤ) (β : SignedDigitExpansion dep) :
-    ∃ f : (ChainPosition K dep → ℤ) → ℤ, ∀ v, translatedCopiesValue K dep τ u v (endpointIndex K dep τ (β, false)) =
+    ∃ f : (ChainPosition K dep → ℤ) → ℤ, ∀ v, chainPrefixTransform K dep τ u v (endpointIndex K dep τ (β, false)) =
       f (v ∘ Sum.inl) + u ^ chainLength2 K τ (G.SignedDigitExpansion.slot β) * v (.inr (β, false)) := by
   obtain ⟨i, hi, hb⟩ := embed_false_eq_inl (K := K) hs.tauLeOne β
   refine ⟨fun w => ∑ k ∈ Finset.range ((i : ℕ) + 1),
     u ^ ((i : ℕ) + 1 - (k + 1)) * w (β, Fin.ofNat _ k), fun v => ?_⟩
-  simp only [hb, translatedCopiesValue, hi, le_refl, ↓reduceIte, Finset.sum_range_succ', chainIndex, Nat.sub_zero,
+  simp only [hb, chainPrefixTransform, hi, le_refl, ↓reduceIte, Finset.sum_range_succ', chainIndex, Nat.sub_zero,
     Function.comp_apply]
 
 end ArithBounds.InfiniteDepthScaling

@@ -22,7 +22,7 @@ theorem exists_disjoint_support_renaming (I : Finset CoordSlot) : ∃ (I' : Fins
 
 variable {N : Type} [SizedIndex N] [DecidableEq N] {I : Finset N}
 
-private theorem prob_pred_eq_sum {g : Equiv.Perm (Config N)} (hg : Renaming g I) (p : Config N → Prop) :
+private theorem prob_renaming {g : Equiv.Perm (Config N)} (hg : Renaming g I) (p : Config N → Prop) :
     FiniteEntropy.prob (fun a => p (g (extend2 I a))) = FiniteEntropy.prob fun a => p (extend2 I a) := by
   classical
   let e : ((n : I) → Fin (SizedIndex.size (n : N))) → (n : I) → Fin (SizedIndex.size (n : N)) :=
@@ -65,7 +65,7 @@ theorem exists_renaming_fix_and_move {Y Y' : CoordIndex N} (hY : Y.On2 I) (hY' :
       have hQuotientAux := prob_pair_eq_mul_of_partition_add (I := I) (Quotient.mk Y) (fun ω => Quotient.mk Y' (g.symm ω))
         (by simpa only [Setoid.ker_mk_eq, ker] using h') a b
       rw [show FiniteEntropy.prob (fun c => Quotient.mk Y' (g.symm (extend2 I c)) = b) = _ from
-        prob_pred_eq_sum hg.inv2 fun ω => Quotient.mk Y' ω = b, ← law, FiniteEntropy.prob, FiniteEntropy.prob,
+        prob_renaming hg.inv2 fun ω => Quotient.mk Y' ω = b, ← law, FiniteEntropy.prob, FiniteEntropy.prob,
         div_left_inj' (Nat.cast_ne_zero.2 Fintype.card_ne_zero), Nat.cast_inj] at hQuotientAux
       unfold fiberCount
       convert hQuotientAux.symm

@@ -14,7 +14,7 @@ import P.PrimeCoordinates.G.GaussianMomentsOfWeightedSupportSums
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.SharedIntervalData
+namespace AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility
 open MetricCone EquivariantIndependence
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n : ℕ} {η l : ℝ}
 
@@ -36,8 +36,8 @@ theorem hasGaussianMoments_zero (D : WeightedSupportSystem W) (hp : 3 ≤ p) : H
 
 theorem scaled_shift_norm_sq {x y : LevelFunction W n} (hx : EquivariantPolarFamily x) (hy : Eqv y) {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 (pair2 E₁ E₂))
     (s : ℤ) : norm2 (x (linearCombo E₁ E₂ s) ⊞₂ y E₂) ^ 2 = norm2 (x E₁) ^ 2 + norm2 (y E₂) ^ 2 := by
-  obtain ⟨u₁, secondVolume, ind⟩ := nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE s)
-  rw [normOf_box_sq, gram_eq_zero_of_indep ind (hx.outputNode _ u₁) (hx.eqv.perm_apply_eq_of_fixes_torsion u₁) (hy.perm_apply_eq_of_fixes_torsion secondVolume),
+  obtain ⟨u₁, hUpper, ind⟩ := nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE s)
+  rw [normOf_box_sq, gram_eq_zero_of_indep ind (hx.outputNode _ u₁) (hx.eqv.perm_apply_eq_of_fixes_torsion u₁) (hy.perm_apply_eq_of_fixes_torsion hUpper),
     norm_eq_of_equivariant_nondegenerate hx.eqv u₁ (nondegenerate_pair_iff.1 hE).1, mul_zero, add_zero]
 
 variable (T : IntervalDimensionModel D n η l) {j : ℕ}
@@ -84,16 +84,16 @@ theorem three_sample_row_interpolation (hp : 7 ≤ p) {r : LevelFunction W n} (h
     exacts [T.prepend_box_up_shear_invariant j hj, T.pairProperty j hj]
   have label : ∀ v, component2 (LevelFunction.mul l.toNNReal r) (LevelFunction.mul l.toNNReal (T.G j)) E₁ E₂ (branchSpace p (sampleDegrees v)) = x v := fun v =>
     (shift.smul l.toNNReal).shiftedStep_at_integer_node hE _
-  have ratio_height_double : branchSpace p 6 = (6 : ZMod p) := by simp [branchSpace]
+  have hSixEq : branchSpace p 6 = (6 : ZMod p) := by simp [branchSpace]
   obtain ⟨split, outputNode, cut⟩ := T.endpoint_row_pair_estimate j hj r hr E₁ E₂ hE
   have hu := integer_interp_eq_fibre_interp label 6
   refine ⟨?_, ?_, fun Z y hDataZ hy => ?_⟩
-  · rwa [← sample_nodes_eq_zero_two_three, ← ratio_height_double, ← hu] at outputNode
-  · rwa [← sample_nodes_eq_zero_two_three, ← ratio_height_double, ← hu, PrimeShiftInvariant.shiftedStep_at_integer_node (T.qShift j hj) hE] at cut
+  · rwa [← sample_nodes_eq_zero_two_three, ← hSixEq, ← hu] at outputNode
+  · rwa [← sample_nodes_eq_zero_two_three, ← hSixEq, ← hu, PrimeShiftInvariant.shiftedStep_at_integer_node (T.qShift j hj) hE] at cut
   · have ext := (nodeIndex_cast_injective (sample_degrees_injective_mod_prime hp)).extend_apply y fun _ => 0
     rw [integer_interp_eq_fibre_interp (w := fun v => _ ⊞₂ _) fun v => congrArg₂ (· ⊞₂ ·) (label v) (ext v), integer_interp_eq_fibre_interp ext]
-    refine (split Z _ _ _ hDataZ fun v hWitness => ?_).trans (congrArg (· ⊞₂ _) hu.symm)
-    obtain ⟨i, rfl⟩ : ∃ i, branchSpace p (sampleDegrees i) = v := by simpa [threeBranchMatrices] using hWitness
+    refine (split Z _ _ _ hDataZ fun v hvMem => ?_).trans (congrArg (· ⊞₂ _) hu.symm)
+    obtain ⟨i, rfl⟩ : ∃ i, branchSpace p (sampleDegrees i) = v := by simpa [threeBranchMatrices] using hvMem
     exact (ext i).symm ▸ hy i
 
 variable {k : ℕ} {c : Fin k → ℤ} (hk : 3 ≤ k) (hc : Function.Injective fun i => (c i : ZMod p))
@@ -102,7 +102,7 @@ include hk hc
 theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (hα : 2 * Real.exp (dyadicScale η) / k ≤ α) (hα₁ : α ≤ 1) (s : ℤ) :
     let x := fun v : Fin k =>
       lowerScaleNN η l • (geodesicPoint α (T.G j (linearCombo E₁ E₂ (c v))) (T.G (j + 1) (linearCombo E₁ E₂ (c v))) ⊞₂ T.G j E₂)
-    (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p c x s) ^ 2 ≤ 2 * k * lo η l * (hi2 η l - lo η l)) ∧
+    (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p c x s) ^ 2 ≤ 2 * k * lo η l * (upperWindow η l - lo η l)) ∧
     dist (((k : ℝ≥0) * lowerScaleNN η l)⁻¹ • hDataZ p c x s)
       (geodesicPoint (α - 1 / k) (T.G j (linearCombo E₁ E₂ s)) (T.G (j + 1) (linearCombo E₁ E₂ s)) ⊞₂
         geodesicPoint (1 / k) (T.G j E₂) (T.G (j + 1) E₂)) ≤ η * √(2 * dyadicScale η) / k := by
@@ -110,7 +110,7 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
   have k₃ : (3 : ℝ) ≤ k := by exact_mod_cast hk
   have k₀ : (0 : ℝ) < k := by linarith
   have hLoNonneg2 : 0 ≤ lo η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaLt])
-  have hLoLe : lo η l ≤ hi2 η l := by rw [lo, hi2]; nlinarith [h.hEtaPos, h.routing_lower_bound]
+  have hLoLe : lo η l ≤ upperWindow η l := by rw [lo, upperWindow]; nlinarith [h.hEtaPos, h.routing_lower_bound]
   have inv : 1 / k ≤ α := by
     refine le_trans (div_le_div_of_nonneg_right ?_ k₀.le) hα
     linarith [Real.one_le_exp (show 0 ≤ dyadicScale η by linarith [h.variance_le_two.1, h.hEtaPos])]
@@ -119,7 +119,7 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
   have le : α ≤ 1 := by exact_mod_cast hα₁
   have coe_inv : (1 / k : ℝ) = ((k : ℝ≥0)⁻¹ : ℝ≥0) := by simp
   have inv' : (k : ℝ≥0)⁻¹ ≤ α := by rwa [coe_inv, NNReal.coe_le_coe] at inv
-  obtain ⟨symmetric2, -, -⟩ := T.mix_rows_admissible_and_bounds j hj α le
+  obtain ⟨hTBound, -, -⟩ := T.equivariant_polar_family_of_weights j hj α le
   have low := T.up_symmetric j hj.le
   have label : ∀ t, component2 (mixRows (T.G j) (T.G (j + 1)) α) (T.G j) E₁ E₂ (branchSpace p t) =
       mixRows (T.G j) (T.G (j + 1)) α (linearCombo E₁ E₂ t) ⊞₂ T.G j E₂ := PrimeShiftInvariant.shiftedStep_at_integer_node (T.mix_rows_shift_add j hj α le) hE
@@ -129,14 +129,14 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
     (by rw [card_prime_projective_line hc, mul_comm (k : ℝ)]; exact (div_le_iff₀ k₀).1 hα)
   rw [← integer_interp_eq_fibre_interp (z := x) fun v => by rw [hx, label]; rfl, card_prime_projective_line hc] at norm controlled_approx_of_same_point
   refine ⟨fun v => ?_, ?_⟩
-  · have target_matches : norm2 (x v) ^ 2 = norm2 ((lo η l).toNNReal •
+  · have hSqEq : norm2 (x v) ^ 2 = norm2 ((lo η l).toNNReal •
         component2 (mixRows (T.G j) (T.G (j + 1)) α) (T.G j) E₁ E₂ (branchSpace p s)) ^ 2 := by
-      rw [hx, label, normOf_smul, normOf_smul, mul_pow, mul_pow, scaled_shift_norm_sq symmetric2 low.eqv hE, scaled_shift_norm_sq symmetric2 low.eqv hE, lowerScaleNN]
-    have importedHeightGapProof : 0 ≤ 2 * k * lo η l * (hi2 η l - lo η l) := by have := sub_nonneg.2 hLoLe; positivity
-    rw [mul_pow, target_matches, norm]
-    nlinarith [mul_le_mul_of_nonneg_left hα₁ importedHeightGapProof, pow_le_pow_left₀ hLoNonneg2 hLoLe 2]
-  · obtain ⟨hBelow, -, -⟩ := T.mix_rows_admissible_and_bounds j hj (α - (k : ℝ≥0)⁻¹) (tsub_le_self.trans le)
-    obtain ⟨hAbove, -, above⟩ := T.mix_rows_admissible_and_bounds j hj (k : ℝ≥0)⁻¹ (inv'.trans le)
+      rw [hx, label, normOf_smul, normOf_smul, mul_pow, mul_pow, scaled_shift_norm_sq hTBound low.eqv hE, scaled_shift_norm_sq hTBound low.eqv hE, lowerScaleNN]
+    have hProdNonneg : 0 ≤ 2 * k * lo η l * (upperWindow η l - lo η l) := by have := sub_nonneg.2 hLoLe; positivity
+    rw [mul_pow, hSqEq, norm]
+    nlinarith [mul_le_mul_of_nonneg_left hα₁ hProdNonneg, pow_le_pow_left₀ hLoNonneg2 hLoLe 2]
+  · obtain ⟨hBelow, -, -⟩ := T.equivariant_polar_family_of_weights j hj (α - (k : ℝ≥0)⁻¹) (tsub_le_self.trans le)
+    obtain ⟨hAbove, -, above⟩ := T.equivariant_polar_family_of_weights j hj (k : ℝ≥0)⁻¹ (inv'.trans le)
     have shift := PrimeShiftInvariant.trans (T.mix_rows_shift_add j hj _ (tsub_le_self.trans le)) hBelow.eqv low hAbove.eqv above
     rw [shift.shiftedStep_at_integer_node hE] at controlled_approx_of_same_point
     rwa [coe_inv, ← NNReal.coe_sub inv', geodesicPoint_eq_mixRows _ _ (NNReal.coe_nonneg _), geodesicPoint_eq_mixRows _ _ (NNReal.coe_nonneg _),
@@ -150,4 +150,4 @@ theorem q_row_interpolation_dist_le (s : ℤ) : dist (hDataZ p c (fun v => T.q j
   dsimp only at controlled_approx_of_same_point
   rwa [← integer_interp_eq_fibre_interp fun v => label (c v), card_prime_projective_line hc, label] at controlled_approx_of_same_point
 
-end AuxiliaryTheory.PrimeCoordinates.SharedIntervalData
+end AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility

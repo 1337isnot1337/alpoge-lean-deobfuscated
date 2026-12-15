@@ -29,7 +29,7 @@ def coordinateExpansion (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : Sig
 def signedCoordinateSum (W : ResidueClosureModel p) (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (β : ℕ →₀ ℝ) : W.M.F :=
   coneSum β.support fun l => level2 ((coordinateExpansion ι g l).top W) ((coordinateExpansion ι g l).neg2 W) (β l)
 def transformedGrowthSum (G : LevelFunction W j) (g : LinearGroup p j) (s : Finset ℕ) : W.M.F := coneSum s fun l => G.up (j + 1) (evenLinearForm (survives g l))
-def hasOppositePairs (G : LevelFunction W j) (d : ℕ) : W.M.F := transformedGrowthSum G 1 (Finset.range d)
+def truncatedSum (G : LevelFunction W j) (d : ℕ) : W.M.F := transformedGrowthSum G 1 (Finset.range d)
 def IsEvenOddShear (p j d : ℕ) (σ : RenamingGroup) : Prop :=
   Renaming σ.1 (initialCoordSet (p ^ (j + 1)) evenEmbedding d ∪ initialCoordSet (p ^ (j + 1)) oddEmbedding d) ∧ ∀ l < d,
     rename2 σ (coord2 (p ^ (j + 1)) (evenEmbedding l)) = (fun ω => coord2 (p ^ (j + 1)) (evenEmbedding l) ω + coord2 (p ^ (j + 1)) (oddEmbedding l) ω) ∧
@@ -42,7 +42,7 @@ def IsShearCompatible (d : ℕ) (g : LinearGroup p j) (β : ℕ →₀ ℝ) (u :
   AvoidsOddCoordinates p j u ∧ Filtration2.CancelsOnSteps ((SignedDigitExpansion.copySupport (initialCoordSet (p ^ (j + 1)) evenEmbedding d)).top W) (indexElement W (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) u ∧
     ∀ σ, IsEvenOddShear p j d σ → σ • (u ⊞₂ signedCoordinateSum W oddEmbedding g β) = u ⊞₂ signedCoordinateSum W oddEmbedding g β
 def EventuallyMatchesGrowth (G : LevelFunction W j) (g : LinearGroup p j) (β : ℕ →₀ ℝ) (u : W.M.F) : Prop :=
-  ∀ᶠ d in atTop, IsShearCompatible d g β u ∧ pairing2 (hasOppositePairs G d) u = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β)
+  ∀ᶠ d in atTop, IsShearCompatible d g β u ∧ pairing2 (truncatedSum G d) u = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β)
 def growthMatchingClosure (G : LevelFunction W j) (g : LinearGroup p j) : Set W.M.F := closure {u | ∃ β, EventuallyMatchesGrowth G g β u}
 theorem exists_even_coordinate_action (W : ResidueClosureModel p) (j : ℕ) : ∃ a : GroupAction2 (LinearGroup p j) W.M, ∀ g y, a.toFiltration3 g y = rho2 _ evenEmbedding g • y :=
   ⟨GroupAction2.comp ⟨W.act, W.hActDim⟩ (rho2 _ evenEmbedding), fun _ _ => rfl⟩

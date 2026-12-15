@@ -73,7 +73,7 @@ private theorem degree_matrix_apply (d : B → ℕ) (x : BoundedWittIndex p j b 
     (w.G.prob {h | ∀ β, h β * p ^ j β + b β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
   rw [IntervalDimensionModel.degree4, diagonal_matrix_apply]
 
-private def weightedCopies (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) :
+private def matrixActionAt (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) :
     Matrix (BoundedWittIndex p j b) (BoundedWittIndex p j b) M.toSubmoduleModel.endomorphismAlgebra →ₗ[PrimeFieldClosure2 p] (BoundedWittIndex p j b → M.toSubmoduleModel.W) where
   toFun t := endMatrixAction t x
   map_add' t t' := by
@@ -85,7 +85,7 @@ private def weightedCopies (x : BoundedWittIndex p j b → M.toSubmoduleModel.W)
 
 variable (b) in
 open Classical in
-private def tau2 : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Matrix (BoundedWittIndex p j b) (BoundedWittIndex p j b) M.toSubmoduleModel.endomorphismAlgebra :=
+private def coefficientMatrices : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Matrix (BoundedWittIndex p j b) (BoundedWittIndex p j b) M.toSubmoduleModel.endomorphismAlgebra :=
   Finsupp.onFinset (Finset.univ.biUnion fun I : BoundedWittIndex p j b => (mapVector w I.1).support)
     (fun J => Matrix.of fun I' I => mapVector w I.1 J I'.1) fun J h => by
       by_contra hIndexJ
@@ -95,13 +95,13 @@ private def tau2 : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Matrix 
         exact hIndexJ (Finset.mem_biUnion.2 ⟨I, Finset.mem_univ I, Finsupp.mem_support_iff.2 hNonzero⟩)
       rw [Matrix.of_apply, this]
       rfl
-private theorem tau_entry (J : WittPolynomials.WittMultiIndex (slotLengths j)) (I' I : BoundedWittIndex p j b) : tau2 w b J I' I = mapVector w I.1 J I'.1 := rfl
+private theorem tau_entry (J : WittPolynomials.WittMultiIndex (slotLengths j)) (I' I : BoundedWittIndex p j b) : coefficientMatrices w b J I' I = mapVector w I.1 J I'.1 := rfl
 
-private def encoding_of_combined_input (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : Module.End (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W) := endMatrixAction (evalCoeffs ε (tau2 w b))
+private def translationOperator (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : Module.End (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W) := endMatrixAction (evalCoeffs ε (coefficientMatrices w b))
 
-private theorem translation_eq_sum_tau (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) : encoding_of_combined_input w ε x =
-    (tau2 w b).sum fun J t => WittPolynomials.ev (PrimeFieldClosure2 p) (slotLengths j) ε (MvPolynomial.monomial J 1) • endMatrixAction t x := by
-  change weightedCopies x (evalCoeffs ε (tau2 w b)) = _
+private theorem translation_eq_sum_tau (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) : translationOperator w ε x =
+    (coefficientMatrices w b).sum fun J t => WittPolynomials.ev (PrimeFieldClosure2 p) (slotLengths j) ε (MvPolynomial.monomial J 1) • endMatrixAction t x := by
+  change matrixActionAt x (evalCoeffs ε (coefficientMatrices w b)) = _
   rw [eval_coeffs_eq_sum, map_finsuppSum]
   simp only [map_smul]
   rfl
@@ -109,40 +109,40 @@ private theorem translation_eq_sum_tau (ε : WittPolynomials.CoordinateFamily p 
 private def applyEndomorphism (v : M.toSubmoduleModel.W) : M.toSubmoduleModel.endomorphismAlgebra →ₗ[PrimeFieldClosure2 p] M.toSubmoduleModel.W :=
   LinearMap.applyₗ v ∘ₗ M.toSubmoduleModel.endomorphismAlgebra.val.toLinearMap
 
-private def intervalModel (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.W :=
+private def translatedCoefficients (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.W :=
   ∑ I, Finsupp.mapRange (applyEndomorphism (y I)) (map_zero _) (evalCoeffs ε (mapVector w I.1))
 
 private theorem translated_coeffs_apply (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) (I' : WittPolynomials.WittMultiIndex (slotLengths j)) :
-    intervalModel w ε y I' = ∑ I, (evalCoeffs ε (mapVector w I.1) I').1 (y I) := by
-  rw [intervalModel, Finsupp.finsetSum_apply]
+    translatedCoefficients w ε y I' = ∑ I, (evalCoeffs ε (mapVector w I.1) I').1 (y I) := by
+  rw [translatedCoefficients, Finsupp.finsetSum_apply]
   rfl
 
 private theorem eval_translated_coeffs (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) :
-    evalCoeffs ξ (intervalModel w ε y) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) y) := by
-  simp only [intervalModel, evalBounded, map_sum, ← map_eval_coeffs, eval_eval_shift_coeff_eq, map_smul]
+    evalCoeffs ξ (translatedCoefficients w ε y) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) y) := by
+  simp only [translatedCoefficients, evalBounded, map_sum, ← map_eval_coeffs, eval_eval_shift_coeff_eq, map_smul]
   rfl
 
 private theorem translation_apply_eq_coeff (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) (I' : BoundedWittIndex p j b) :
-    encoding_of_combined_input w ε y I' = intervalModel w ε y I'.1 := by
-  rw [translated_coeffs_apply, encoding_of_combined_input, endMatrixAction_apply]
+    translationOperator w ε y I' = translatedCoefficients w ε y I'.1 := by
+  rw [translated_coeffs_apply, translationOperator, endMatrixAction_apply]
   refine Finset.sum_congr rfl fun I _ => ?_
-  have e : Matrix.entryLinearMap (PrimeFieldClosure2 p) M.toSubmoduleModel.endomorphismAlgebra I' I (evalCoeffs ε (tau2 w b)) =
+  have e : Matrix.entryLinearMap (PrimeFieldClosure2 p) M.toSubmoduleModel.endomorphismAlgebra I' I (evalCoeffs ε (coefficientMatrices w b)) =
       Finsupp.lapply (R := PrimeFieldClosure2 p) I'.1 (evalCoeffs ε (mapVector w I.1)) := by
     rw [map_eval_coeffs, map_eval_coeffs]
     exact congrArg (evalCoeffs ε) (Finsupp.ext fun J => tau_entry w J I' I)
   exact congrArg (fun a : M.toSubmoduleModel.endomorphismAlgebra => a.1 (y I)) e
 
 private theorem translation_eq_of_eval {ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)} {y z : BoundedWittIndex p j b → M.toSubmoduleModel.W}
-    (h : ∀ ξ, evalBounded ξ z = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) y)) : encoding_of_combined_input w ε y = z := by
-  have e : intervalModel w ε y = ext z := ext_of_eval_coeffs_eq (p := p) fun ξ => by rw [eval_translated_coeffs, eval_ext_eq_evalBounded, h]
+    (h : ∀ ξ, evalBounded ξ z = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) y)) : translationOperator w ε y = z := by
+  have e : translatedCoefficients w ε y = ext z := ext_of_eval_coeffs_eq (p := p) fun ξ => by rw [eval_translated_coeffs, eval_ext_eq_evalBounded, h]
   funext I'
   rw [translation_apply_eq_coeff, e, ext_apply_bounded]
 
-private theorem translation_zero (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : encoding_of_combined_input w 0 y = y :=
+private theorem translation_zero (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : translationOperator w 0 y = y :=
   translation_eq_of_eval w fun ξ => by rw [add_zero, inv_mul_cancel]; rfl
 
-private theorem tau_zero_apply (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : endMatrixAction (tau2 w b 0) y = y := by
-  rw [← eval_coeffs_zero (p := p) (K := PrimeFieldClosure2 p) (tau2 w b)]
+private theorem tau_zero_apply (y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : endMatrixAction (coefficientMatrices w b 0) y = y := by
+  rw [← eval_coeffs_zero (p := p) (K := PrimeFieldClosure2 p) (coefficientMatrices w b)]
   exact translation_zero w y
 
 private theorem evalBounded_add (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (x y : BoundedWittIndex p j b → M.toSubmoduleModel.W) : evalBounded ξ (x + y) = evalBounded ξ x + evalBounded ξ y := by
@@ -152,31 +152,31 @@ private theorem evalBounded_smul (ξ : WittPolynomials.CoordinateFamily p B (Pri
   simp only [evalBounded, Pi.smul_apply, Finset.smul_sum, smul_comm r]
 
 variable (b) in
-private def eventually_sizeParams_of_large_radius : Submodule (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W) where
-  carrier := {y | ∀ ξ ε, evalBounded ξ (encoding_of_combined_input w ε y) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) y)}
+private def translationCompatibleSubmodule : Submodule (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W) where
+  carrier := {y | ∀ ξ ε, evalBounded ξ (translationOperator w ε y) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) y)}
   add_mem' hx hy ξ ε := by rw [map_add, evalBounded_add, evalBounded_add, map_add, hx, hy]
   zero_mem' ξ ε := by simp [evalBounded]
   smul_mem' r x hx ξ ε := by rw [map_smul, evalBounded_smul, evalBounded_smul, map_smul, hx]
 
-private theorem translation_comp_of_compatible {y : BoundedWittIndex p j b → M.toSubmoduleModel.W} (hy : y ∈ eventually_sizeParams_of_large_radius w b) (ε ε' : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
-    encoding_of_combined_input w ε' (encoding_of_combined_input w ε y) = encoding_of_combined_input w (ε' + ε) y := by
+private theorem translation_comp_of_compatible {y : BoundedWittIndex p j b → M.toSubmoduleModel.W} (hy : y ∈ translationCompatibleSubmodule w b) (ε ε' : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
+    translationOperator w ε' (translationOperator w ε y) = translationOperator w (ε' + ε) y := by
   refine translation_eq_of_eval w fun ξ => ?_
   rw [hy, hy, add_assoc, ← Module.End.mul_apply, ← MulMemClass.coe_mul, ← Units.val_mul, mul_assoc,
     mul_inv_cancel_left]
 
-private theorem translation_mem_compatible {y : BoundedWittIndex p j b → M.toSubmoduleModel.W} (hy : y ∈ eventually_sizeParams_of_large_radius w b) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
-    encoding_of_combined_input w ε y ∈ eventually_sizeParams_of_large_radius w b := fun ξ ε' => by
+private theorem translation_mem_compatible {y : BoundedWittIndex p j b → M.toSubmoduleModel.W} (hy : y ∈ translationCompatibleSubmodule w b) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
+    translationOperator w ε y ∈ translationCompatibleSubmodule w b := fun ξ ε' => by
   rw [translation_comp_of_compatible w hy, hy, hy, add_assoc, ← Module.End.mul_apply, ← MulMemClass.coe_mul, ← Units.val_mul, mul_assoc,
     mul_inv_cancel_left]
 
 private theorem tau_mem_of_translation_mem {N : Submodule (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W)} {y : BoundedWittIndex p j b → M.toSubmoduleModel.W}
-    (h : ∀ ε, encoding_of_combined_input w ε y ∈ N) (J : WittPolynomials.WittMultiIndex (slotLengths j)) : endMatrixAction (tau2 w b J) y ∈ N := map_coeff_mem_of_eval_mem (p := p) (weightedCopies y) h J
+    (h : ∀ ε, translationOperator w ε y ∈ N) (J : WittPolynomials.WittMultiIndex (slotLengths j)) : endMatrixAction (coefficientMatrices w b J) y ∈ N := map_coeff_mem_of_eval_mem (p := p) (matrixActionAt y) h J
 
 private theorem translation_mem_of_tau_mem {N : Submodule (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W)} {y : BoundedWittIndex p j b → M.toSubmoduleModel.W}
-    (h : ∀ J, endMatrixAction (tau2 w b J) y ∈ N) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : encoding_of_combined_input w ε y ∈ N := map_eval_coeffs_mem (weightedCopies y) h ε
+    (h : ∀ J, endMatrixAction (coefficientMatrices w b J) y ∈ N) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : translationOperator w ε y ∈ N := map_eval_coeffs_mem (matrixActionAt y) h ε
 
 private theorem compatible_of_small_support {s : B → ℕ} (hb : ∀ β, s β + c * p ^ j β ≤ b β) {y : BoundedWittIndex p j b → M.toSubmoduleModel.W}
-    (hy : ∀ I, ¬ (∀ β, WittPolynomials.slotDegree p I.1 β ≤ s β) → y I = 0) : y ∈ eventually_sizeParams_of_large_radius w b := fun ξ ε => by
+    (hy : ∀ I, ¬ (∀ β, WittPolynomials.slotDegree p I.1 β ≤ s β) → y I = 0) : y ∈ translationCompatibleSubmodule w b := fun ξ ε => by
   rw [← eval_translated_coeffs, ← eval_ext_eq_evalBounded]
   congr 1
   ext I'
@@ -195,7 +195,7 @@ private theorem compatible_of_small_support {s : B → ℕ} (hb : ∀ β, s β +
 
 open Classical in
 private theorem degree_projection_tau_apply (J : WittPolynomials.WittMultiIndex (slotLengths j)) (d : B → ℕ) (x : BoundedWittIndex p j b → M.toSubmoduleModel.W) :
-    endMatrixAction (w.degree4 b d) (endMatrixAction (tau2 w b J) x) = endMatrixAction (tau2 w b J) fun I =>
+    endMatrixAction (w.degree4 b d) (endMatrixAction (coefficientMatrices w b J) x) = endMatrixAction (coefficientMatrices w b J) fun I =>
       (w.G.prob {h | ∀ β, h β * p ^ j β + WittPolynomials.slotDegree p J β + b β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
   funext I'
   rw [degree_matrix_apply, endMatrixAction_apply, endMatrixAction_apply, map_sum]
@@ -222,19 +222,19 @@ private theorem mem_small_iff {s : B → ℕ} {x : BoundedWittIndex p j b → M.
     · exact (h I hI).symm
 
 variable (b) in
-private def quartic_symmetries (s : B → ℕ) : M.Sub (BoundedWittIndex p j b) :=
-  (tau2 w b).support.sup fun J => (small M s b).mapEndMatrix (tau2 w b J)
+private def coefficientImageSup (s : B → ℕ) : M.Sub (BoundedWittIndex p j b) :=
+  (coefficientMatrices w b).support.sup fun J => (small M s b).mapEndMatrix (coefficientMatrices w b J)
 
 private theorem tau_apply_mem_generated {s : B → ℕ} {x : BoundedWittIndex p j b → M.toSubmoduleModel.W} (hx : x ∈ (small M s b).1)
-    (J : WittPolynomials.WittMultiIndex (slotLengths j)) : endMatrixAction (tau2 w b J) x ∈ (quartic_symmetries w b s).1 := by
-  by_cases hIndexJ : J ∈ (tau2 w b).support
-  · exact Finset.le_sup (f := fun J => (small M s b).mapEndMatrix (tau2 w b J)) hIndexJ ⟨x, hx, rfl⟩
-  · change weightedCopies x (tau2 w b J) ∈ _
+    (J : WittPolynomials.WittMultiIndex (slotLengths j)) : endMatrixAction (coefficientMatrices w b J) x ∈ (coefficientImageSup w b s).1 := by
+  by_cases hIndexJ : J ∈ (coefficientMatrices w b).support
+  · exact Finset.le_sup (f := fun J => (small M s b).mapEndMatrix (coefficientMatrices w b J)) hIndexJ ⟨x, hx, rfl⟩
+  · change matrixActionAt x (coefficientMatrices w b J) ∈ _
     rw [Finsupp.notMem_support_iff.1 hIndexJ, map_zero]
     exact zero_mem _
 
 private theorem generated_le_of_tau_apply_mem {s : B → ℕ} {N : Submodule (PrimeFieldClosure2 p) (BoundedWittIndex p j b → M.toSubmoduleModel.W)}
-    (h : ∀ x ∈ (small M s b).1, ∀ J, endMatrixAction (tau2 w b J) x ∈ N) : (quartic_symmetries w b s).1 ≤ N := by
+    (h : ∀ x ∈ (small M s b).1, ∀ J, endMatrixAction (coefficientMatrices w b J) x ∈ N) : (coefficientImageSup w b s).1 ≤ N := by
   refine Finset.sup_induction (p := fun A : M.Sub (BoundedWittIndex p j b) => A.1 ≤ N) bot_le
     (fun _ hA _ hA' => sup_le hA hA') fun J _ => ?_
   rintro _ ⟨x, hx, rfl⟩
@@ -242,9 +242,9 @@ private theorem generated_le_of_tau_apply_mem {s : B → ℕ} {N : Submodule (Pr
 end Proof
 
 theorem exists_renaming_of_fiberCount_eq (w : IntervalDimensionModel M j c) (s : B → ℕ) : Nonempty (GradedTranslationSpace w s) := by
-  have hSmallSubset : ∀ x ∈ (small M s fun β => s β + c * p ^ j β).1, x ∈ eventually_sizeParams_of_large_radius w _ := fun x hx =>
+  have hSmallSubset : ∀ x ∈ (small M s fun β => s β + c * p ^ j β).1, x ∈ translationCompatibleSubmodule w _ := fun x hx =>
     compatible_of_small_support w (fun _ => le_rfl) (mem_small_iff.1 hx)
-  refine ⟨⟨quartic_symmetries w _ s, tau2 w _, fun x hx => ?_, fun J => ?_, fun x _ => tau_zero_apply w x, fun x hx ξ ε => ?_,
+  refine ⟨⟨coefficientImageSup w _ s, coefficientMatrices w _, fun x hx => ?_, fun J => ?_, fun x _ => tau_zero_apply w x, fun x hx ξ ε => ?_,
     fun d => ?_, fun x _ J d => ?_⟩⟩
   · rw [← tau_zero_apply w x]
     exact tau_apply_mem_generated w (mem_small_iff.2 hx) 0

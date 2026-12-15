@@ -43,11 +43,11 @@ private theorem integralChange_smul [DecidableEq σ] {Z : σ → IntegerProcess}
 
 theorem exists_point_single_bound {Z : IntegerProcess} {z} (h : R.BoxLaw Z z) (j : Fin R.n) : ∃ x : S.X, S.D x ≤ (j + 1) * S.κ * R.budget z ∧
     ∀ E, R.PrimePowerApproximation (fun _ : Unit => Z) E → S.IntegralChangeOfBasis x fun p => S.ζ p (E p) (Pi.single ((), j) 1) := by
-  obtain ⟨L, y, E₀, hL, adm, height, hat, controlled_approx_of_same_point⟩ := S.lift z (h.2.1 ()) j
-  obtain ⟨x, rep⟩ := exists_point_of_approx adm hat.1 controlled_approx_of_same_point
+  obtain ⟨L, y, E₀, hL, adm, height, hat, hLiftSpec⟩ := S.lift z (h.2.1 ()) j
+  obtain ⟨x, rep⟩ := exists_point_of_approx adm hat.1 hLiftSpec
   obtain ⟨g, hg⟩ := GrowthScale.exists_renaming_of_close_laws hL.1 h.1 (GrowthScale.JointBoxLaw.close_laws hL h)
   refine ⟨g • x, (S.D_act_eq g x).trans_le ((S.D_le_ht rep).trans height), fun E hE => ?_⟩
-  exact (S.integralChange_smul hat ⟨y, rep, controlled_approx_of_same_point⟩ g).congr (S.zeta_controlledApprox_of_tags ((hat.smul hL.1 g).of_small_disagreement hg) hE _)
+  exact (S.integralChange_smul hat ⟨y, rep, hLiftSpec⟩ g).congr (S.zeta_controlledApprox_of_tags ((hat.smul hL.1 g).of_small_disagreement hg) hE _)
 
 private theorem exists_point_combination_bound [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ}
     (h : ∀ α, R.BoxLaw (Z α) (z α)) {E} (hE : R.PrimePowerApproximation Z E) (a : σ × Fin R.n → ℝ≥0) :
@@ -125,7 +125,7 @@ theorem combination_congr_of_equiv (Z Z' : σ → IntegerProcess) (a) (h : ∀ �
   · rw [S.combination_eq_zero_of_not_equidist hi, S.combination_eq_zero_of_not_equidist fun hi' => hi
       (hi'.of_close_laws l (loc_of_exists_level h) (GrowthScale.close_laws_of_small_disagreement (loc_of_exists_level h) l e).symm)]
 theorem combination_update_elementary [DecidableEq σ] (Z : σ → IntegerProcess) (α γ : σ) (β χ : IntegerSequence) (a) (hNonzero : α ≠ γ)
-    (h : ∀ α, ∃ z, R.BoxLaw (Z α) z) (hi : R.UniformPrimePowerResidues Z) (hβ : R.batchedBoxRep β) (hChi : R.batchedBoxRep χ)
+    (h : ∀ α, ∃ z, R.BoxLaw (Z α) z) (hi : R.UniformPrimePowerResidues Z) (hβ : R.ExpBounded β) (hChi : R.ExpBounded χ)
     (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) (hs : ∃ z, R.BoxLaw (β • Z α + χ • Z γ) z)
     (hl : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l) :
     S.K (Function.update Z α (β • Z α + χ • Z γ)) a = S.K Z a := by

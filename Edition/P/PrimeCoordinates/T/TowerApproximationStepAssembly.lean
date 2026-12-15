@@ -33,18 +33,18 @@ theorem norm_level_partition_le {E : SampleDomain → ZMod (p ^ n)} (hE : Unifor
 
 include hj
 omit [W.IsDense] in
-theorem norm_level_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (upperScaleNN s.etaOfScale s.lam • T.G j E) ≤ 2 * s.lam * s.t := by
+theorem norm_scaled_G_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (upperScaleNN s.etaOfScale s.lam • T.G j E) ≤ 2 * s.lam * s.t := by
   rw [normOf_smul]
   refine mul_le_mul h.upper_scale_bounds.2 (abs_le_of_sq_le_sq' ?_ (by linarith [h.lowerBound2])).2 (normOf_nonneg _)
     (by linarith [h.eventually_lam_pos])
   have hjn : (j : ℝ) ≤ n := by exact_mod_cast hj.le
   rw [(T.G_norm_sq_and_moments j hj.le E hE).1]
-  nlinarith [mul_le_of_le_one_right (Nat.cast_nonneg (α := ℝ) j) h.variance_le_two, h.n_le_M_succ, h.lowerBound2]
+  nlinarith [mul_le_of_le_one_right (Nat.cast_nonneg (α := ℝ) j) h.variance_le_two, h.scaled_linear_term_le_fourth_pow, h.lowerBound2]
 
 omit [W.IsDense] in
 theorem norm_tower_q_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (T.q j E) ≤ 2 * s.lam * s.t := by
   refine (T.q_norm_le j hj E hE).trans (mul_le_mul_of_nonneg_left ?_ (by linarith [h.eventually_lam_pos]))
-  exact Real.sqrt_le_iff.2 ⟨by linarith [h.lowerBound2], by nlinarith [h.n_le_M_succ, h.lowerBound2]⟩
+  exact Real.sqrt_le_iff.2 ⟨by linarith [h.lowerBound2], by nlinarith [h.scaled_linear_term_le_fourth_pow, h.lowerBound2]⟩
 
 theorem residue_zero_iff_exists_nsmul {q q' : ℕ} [NeZero q] [NeZero q'] (hq : Real.log (Fintype.card (ZMod q)) ≤ s.J)
     (hPrimeBound : (p : ℝ) ^ n / q ≤ s.J⁻¹ ^ 5) (hq' : 2 * (p : ℝ) ^ (n + 1) ≤ q') {δ ε : ℝ} {ρ : ℝ≥0} (hρ : 1 ≤ ρ)
@@ -86,7 +86,7 @@ theorem residue_zero_iff_exists_nsmul {q q' : ℕ} [NeZero q] [NeZero q'] (hq : 
       refine (norm_box_le_add _ _).trans ?_
       rw [mul_smul, normOf_smul ρ]
       linarith [show norm2 (s.lam.toNNReal • partitionValue W E) ≤ _ from norm_level_partition_le h hE,
-        mul_le_mul_of_nonneg_left (norm_level_le (T := T) h hj hEPrime) ρ.coe_nonneg]) hν
+        mul_le_mul_of_nonneg_left (norm_scaled_G_le (T := T) h hj hEPrime) ρ.coe_nonneg]) hν
   refine ⟨projectedShift s.lambdaNNReal ρ yo, ⟨eqv, fun E E' hE => (up E E' hE).trans (by linarith),
     fun E E' hE => (low E E' hE).trans (by linarith), fun E E' hE => (high E E' hE).trans (by linarith)⟩,
     fun E hE => ?_⟩

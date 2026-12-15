@@ -58,7 +58,7 @@ theorem big_tensor_restricts_slice (w : M → ∀ v, X v → ℝ) {n : ℕ} (ω 
     exact prod_congr rfl fun j _ => by rw [he, e.symm_apply_apply]
   · rw [← e.sum_comp, Fintype.sum_sigma]
     refine sum_congr rfl fun m _ => ?_
-    rw [← (hz v m).sum_eq_sum_enum]
+    rw [← (hz v m).sum_weights_eq]
     exact sum_congr rfl fun j _ => by rw [he, e.symm_apply_apply]
 
 theorem val_indexed_slices_add_weight_le (φ : WeightedValuationBounds V) (hS : S.Nonempty) (hT : T m₀ ≠ 0) (wt : ∀ v, X v × M → ℝ) (c : V → ℝ) {n : ℕ}
@@ -122,12 +122,12 @@ theorem sum_weighted_value_add_log_card_le (y : V → P) (hS : S.Nonempty) (hT :
   choose σ hσ htop using fun m => (ofFlat F y).exists_typeClass_lower_bound (fun _ a => a) (w m) (hT m) (τ m)
   set c : V → ℝ := fun v => ∑ m, ∑ l, w m v l * σ m v l
   have hres (ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m}) := big_tensor_restricts_slice (T := T) w ω.1 ω.2 σ
-  have hNonzero (ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m}) := (hres ω).ne_zero_of_ne_zero (bigTensor_ne_zero hσ)
+  have hRes (ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m}) := (hres ω).ne_zero_of_ne_zero (bigTensor_ne_zero hσ)
   have h1 := F.chain_of_normal (fun ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m} => slice T w c ω.1) y S hS
-    (fun ω => ⟨hNonzero ω, (F.bigTensor _ hσ y).ge.trans (F.upper_companion (hres ω) y)⟩) ⟨pt2, fun _ => rfl⟩
+    (fun ω => ⟨hRes ω, (F.bigTensor _ hσ y).ge.trans (F.upper_companion (hres ω) y)⟩) ⟨pt2, fun _ => rfl⟩
   have h2 := val_indexed_slices_add_weight_le (ofFlat F y) hS (hT m₀) wt c
     (Subtype.val : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m} → _) Subtype.val_injective ⟨pt2, fun _ => rfl⟩
-    (hNonzero _)
+    (hRes _)
   have h3 : ∑ i, (ofFlat F y).weightedValue (T (pt2 i)) (w (pt2 i)) ≤
       ∑ m, (F.val (mkLabeled (coordinateSubmodule (fun _ a => a) (T m) (τ m) (σ m)) y) + frequencyWeight (w m) (σ m) +
         F.g y * (∑ v, (Fintype.card (X v) : ℝ)) * Real.log (n + 1)) := by
@@ -147,7 +147,7 @@ theorem log_sum_exp_le_weighted_val_tagged (y : V → P) (hT : ∀ m, T m ≠ 0)
     (F.g fun v : S => y v) * Real.log (∑ m, Real.exp
       ((ofFlat F y).weightedValue (T m) (fun v a => wt v (a, if v ∈ S then m else m₀)) / F.g fun v : S => y v)) ≤
       (ofFlat F y).weightedValue (subsetTaggedSum S m₀ T) wt := by
-  have hIter := fun n => sum_weighted_value_add_log_card_le (m₀ := m₀) (n := n) F y (nonempty_of_g_pos F y hg) hT wt
+  have hStep := fun n => sum_weighted_value_add_log_card_le (m₀ := m₀) (n := n) F y (nonempty_of_g_pos F y hg) hT wt
   set g := F.g fun v : S => y v
   set γ : M → ℝ := fun m => (ofFlat F y).weightedValue (T m) fun v a => wt v (a, if v ∈ S then m else m₀)
   set Γ := (ofFlat F y).weightedValue (subsetTaggedSum S m₀ T) wt
@@ -159,7 +159,7 @@ theorem log_sum_exp_le_weighted_val_tagged (y : V → P) (hT : ∀ m, T m ≠ 0)
         Nat.cast_pos.2 (card_pos.2 ⟨pt2, mem_filter.2 ⟨mem_univ _, fun _ => rfl⟩⟩)
       rw [← Real.exp_log hpos, ← Real.exp_sum, ← Real.exp_add, Real.exp_le_exp, ← sum_div, le_div_iff₀ hg, add_mul,
         div_mul_cancel₀ _ hg.ne']
-      linarith [hIter n pt2]
+      linarith [hStep n pt2]
   have hsum : 0 < ∑ m, Real.exp (γ m / g) := sum_pos (fun _ _ => Real.exp_pos _) ⟨m₀, mem_univ _⟩
   have h2 := mul_le_mul_of_nonneg_left (Real.log_le_log (pow_pos hsum n) h1) hg.le
   rw [Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_pow, Real.log_pow, Real.log_exp, mul_add,

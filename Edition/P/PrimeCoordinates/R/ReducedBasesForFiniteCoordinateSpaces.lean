@@ -26,14 +26,14 @@ theorem group_reduction_apply (g : LinearGroup p j) (a : LevelVector p j) : (wei
 theorem nonempty_lift_int {h : finitaryLinearGroup (ZMod p)} (hh : finitaryLinearGroup.Support2 h d) : ∃ g : LinearGroup p j, weightLevelSet g = h ∧ finitaryLinearGroup.Support2 g d :=
   (exists_surjective_group_reduction (p := p) (n := j)).choose_spec.2.2 h d hh
 
-theorem digit_natCast (n : ℕ) : slotCompression p 0 (n : ZMod (p ^ (j + 1))) = n := by
+theorem slot_compression_zero_nat_cast2 (n : ℕ) : slotCompression p 0 (n : ZMod (p ^ (j + 1))) = n := by
   rw [slotCompression, pow_zero, Nat.div_one, ZMod.val_natCast]
   exact (ZMod.natCast_eq_natCast_iff _ _ _).2 ((Nat.mod_modEq _ _).of_dvd (dvd_pow_self p j.succ_ne_zero))
 theorem digit_zero_cast_val2 (x : ZMod p) : slotCompression p 0 (x.val : ZMod (p ^ (j + 1))) = x := by
-  rw [digit_natCast, ZMod.natCast_zmod_val]
+  rw [slot_compression_zero_nat_cast2, ZMod.natCast_zmod_val]
 theorem reduce_coeffs_apply (a : LevelVector p j) (l : ℕ) : reduceCoeffs a l = slotCompression p 0 (a l) := rfl
 theorem reduce_coeffs_basis (l : ℕ) : reduceCoeffs (basisVector l : LevelVector p j) = Finsupp.single l 1 := by
-  rw [reduceCoeffs, Finsupp.mapRange_single, ← Nat.cast_one (R := ZMod (p ^ (j + 1))), digit_natCast, Nat.cast_one]
+  rw [reduceCoeffs, Finsupp.mapRange_single, ← Nat.cast_one (R := ZMod (p ^ (j + 1))), slot_compression_zero_nat_cast2, Nat.cast_one]
 theorem reduce_coeffs_add (a b : LevelVector p j) : reduceCoeffs (a + b) = reduceCoeffs a + reduceCoeffs b := Finsupp.ext fun _ => digit_zero_add _ _
 theorem reduce_coeffs_smul (c : ZMod (p ^ (j + 1))) (a : LevelVector p j) : reduceCoeffs (c • a) = slotCompression p 0 c • reduceCoeffs a :=
   Finsupp.ext fun _ => digit_zero_mul _ _
@@ -108,9 +108,9 @@ theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoords
   have line : Submodule.span (ZMod p) {reduceCoeffs a} = Submodule.span (ZMod p) {reduceCoeffs (survives g i)} := by simpa using hs'.2.2
   obtain ⟨v, rfl⟩ := g.1.surjective a
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (line.le (Submodule.mem_span_singleton_self _))
-  have hWitness : reduceCoeffs v = c • Finsupp.single i 1 := (weightLevelSet g).1.injective (by rw [group_reduction_apply, map_smul, group_reduction_basis, hc])
+  have hImageEqSmulSingle : reduceCoeffs v = c • Finsupp.single i 1 := (weightLevelSet g).1.injective (by rw [group_reduction_apply, map_smul, group_reduction_basis, hc])
   have unit : IsUnit (1 + Finsupp.lapply (R := ZMod (p ^ (j + 1))) i (v - basisVector i)) := by
-    have : slotCompression p 0 (v i) = c := by simpa [reduce_coeffs_apply] using congrArg (· i) hWitness
+    have : slotCompression p 0 (v i) = c := by simpa [reduce_coeffs_apply] using congrArg (· i) hImageEqSmulSingle
     rw [isUnit_iff_digit_zero_ne_zero]
     simpa [this] using fun e => ha (by rw [← hc, e, zero_smul])
   have fin : ∀ l, d ≤ l → Finsupp.lapply (R := ZMod (p ^ (j + 1))) i (basisVector l : LevelVector p j) = 0 := fun l hl =>
@@ -168,16 +168,16 @@ theorem exists_sparse_kernel_basis {φ : CoordDual p} (hφ : IsAdmissibleForm p 
   have hψ : ∀ l, ψ (basisVector l) = (c l).val := fun l => by simp [ψ]
   have zero : ∀ l ∉ t, ψ (basisVector l) = 0 := fun l hl => by simp [hψ, c, not_not.1 (mt (ht l).2 hl)]
   have self : ψ (basisVector i) = 0 := by simp [hψ, c]
-  have eventually_low_gap_top : ∀ d, t ⊆ Finset.range d → ∀ l, d ≤ l → ψ (basisVector l) = 0 := fun d hd l hl =>
+  have hPsiZeroBeyond : ∀ d, t ⊆ Finset.range d → ∀ l, d ≤ l → ψ (basisVector l) = 0 := fun d hd l hl =>
     zero l fun h => (Finset.mem_range.1 (hd h)).not_ge hl
-  let g := finitaryDilatransvection ψ (basisVector i) (by simp [self]) (eventually_atTop.2 ⟨_, eventually_low_gap_top _ t.subset_range_sup_succ⟩)
+  let g := finitaryDilatransvection ψ (basisVector i) (by simp [self]) (eventually_atTop.2 ⟨_, hPsiZeroBeyond _ t.subset_range_sup_succ⟩)
   have hg : ∀ l, survives g l = basisVector l + ψ (basisVector l) • basisVector i := fun l => finitaryDilatransvection_apply _ _ _
   have gi : survives g i = basisVector i := by rw [hg, self, zero_smul, add_zero]
   refine ⟨g, i, t, (ht i).2 hi, ht, fun l hl => by rw [hg, zero l hl, zero_smul, add_zero], gi, fun l => ?_,
     fun d hd => ?_⟩
   · rw [hg]
     exact survives_mem_subFamily.1 (add_mem (single_mem_toFamily (by simp)) (Submodule.smul_mem _ _ (single_mem_toFamily (by simp))))
-  have hBounds2 : finitaryLinearGroup.Support2 g d := supportedOn_dilatransvection _ _ (eventually_low_gap_top d hd) (single_mem_toFamily (hd ((ht i).2 hi)))
+  have hGDCondition : finitaryLinearGroup.Support2 g d := supportedOn_dilatransvection _ _ (hPsiZeroBeyond d hd) (single_mem_toFamily (hd ((ht i).2 hi)))
   have val : ∀ x, φ ((weightLevelSet g).1 x) = x i * φ (Finsupp.single i 1) := fun x => by
     refine LinearMap.congr_fun (f := φ ∘ₗ (weightLevelSet g).1.toLinearMap)
       (g := (Finsupp.lapply i).smulRight (φ (Finsupp.single i 1))) (Finsupp.lhom_ext' fun l => LinearMap.ext_ring ?_) x
@@ -186,15 +186,15 @@ theorem exists_sparse_kernel_basis {φ : CoordDual p} (hφ : IsAdmissibleForm p 
     rcases eq_or_ne l i with rfl | hl
     · simp [c]
     · simp [c, hl, hi, Finsupp.single_eq_of_ne hl.symm]
-  refine adapted_basis_iff.2 ⟨hBounds2, Finset.erase_subset _ _, Submodule.ext fun y => ?_⟩
+  refine adapted_basis_iff.2 ⟨hGDCondition, Finset.erase_subset _ _, Submodule.ext fun y => ?_⟩
   obtain ⟨x, rfl⟩ := (weightLevelSet g).1.surjective y
   rw [Submodule.mem_inf, LinearMap.mem_ker, val, mul_eq_zero_iff_right hi]
-  refine ⟨fun ⟨h₁, h₂⟩ => ⟨x, survives_mem_subFamily.2 (Finset.subset_erase.2 ⟨survives_mem_subFamily.1 (mem_of_map_mem_of_supportedOn (group_reduction_supported_on hBounds2) h₂), ?_⟩), rfl⟩,
+  refine ⟨fun ⟨h₁, h₂⟩ => ⟨x, survives_mem_subFamily.2 (Finset.subset_erase.2 ⟨survives_mem_subFamily.1 (mem_of_map_mem_of_supportedOn (group_reduction_supported_on hGDCondition) h₂), ?_⟩), rfl⟩,
     fun ⟨x', hx', e⟩ => ?_⟩
   · exact Finsupp.notMem_support_iff.2 h₁
   · obtain rfl : x' = x := (weightLevelSet g).1.injective e
     have := Finset.subset_erase.1 (survives_mem_subFamily.1 hx')
-    exact ⟨Finsupp.notMem_support_iff.1 this.2, map_mem_of_supportedOn (group_reduction_supported_on hBounds2) (survives_mem_subFamily.2 this.1)⟩
+    exact ⟨Finsupp.notMem_support_iff.1 this.2, map_mem_of_supportedOn (group_reduction_supported_on hGDCondition) (survives_mem_subFamily.2 this.1)⟩
 end MixedLift
 
 end AuxiliaryTheory.PrimeCoordinates

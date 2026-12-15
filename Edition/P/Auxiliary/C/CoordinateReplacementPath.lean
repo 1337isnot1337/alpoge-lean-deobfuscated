@@ -77,7 +77,7 @@ lemma sum_replacement_paths_eq_prod (A B : 𝓛.CellAssignment) (G : Fin (𝓛.H
       indicator2 (sg = 𝓛.chain_of_normal A B) *
         ∏ c : Fin (𝓛.H + 1), G c (𝓛.splitCellAssignment c (sg c.castSucc)).1 (𝓛.splitCellAssignment c (sg c.succ)).1 := fun sg => by
     rw [prod_mul_distrib, prod_boolIndicator, indicator_mul, mul_comm (∏ c, _), ← mul_assoc, indicator_mul,
-      boolIndicator_congr (𝓛.valid_path_iff_replacement_path A B sg)]
+      bool_indicator_congr (𝓛.valid_path_iff_replacement_path A B sg)]
   rw [sum_congr rfl fun sg _ => key sg, sum_indicator_eq_mul_right]
   simp only [replacement_block_before, replacement_block_after]
 end LayeredLayout

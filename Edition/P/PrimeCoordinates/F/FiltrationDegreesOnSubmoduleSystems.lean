@@ -29,7 +29,7 @@ theorem dim_inf_pow_le_ker_add_map (X : M.Sub Unit) (t : Matrix κ ι R) (A : M.
   rw [dim_eq_map_add_ker t, inf_right_comm]
   linarith
 
-theorem dim_comap_of_card_succ (t : Matrix κ ι R) (B : M.Sub κ) :
+theorem dim_add_dim_eq (t : Matrix κ ι R) (B : M.Sub κ) :
     size2 (M := M) (⊤ : M.Sub ι) + size2 (M := M) (B ⊓ map t ⊤) = size2 (M := M) (B.comap2 t) + size2 (M := M) (map t ⊤) := by
   rw [dim_eq_map_add_ker t (B.comap2 t), dim_eq_map_add_ker t ⊤, map_comap_eq2, ← comap_inf2, inf_bot_eq, top_inf_eq, inf_comm B]
   ring
@@ -157,7 +157,7 @@ theorem degree_le_ker_add_map (x : M.F) (t : Matrix κ ι R) (A : M.Sub ι) :
 
 theorem degree_comap_inequality (x : M.F) (t : Matrix κ ι R) (B : M.Sub κ) : degree5 x (⊤ : M.Sub ι) + degree5 x (B ⊓ map t ⊤ : M.Sub κ) ≤
     degree5 x (B.comap2 t : M.Sub ι) + degree5 x (map t ⊤ : M.Sub κ) :=
-  degree_add_le_of_dim_inequality (fun X => dim_inf_pow_comap_inequality X t B) (dim_comap_of_card_succ t B)
+  degree_add_le_of_dim_inequality (fun X => dim_inf_pow_comap_inequality X t B) (dim_add_dim_eq t B)
 
 theorem degree_zero_of_generated {𝒰 : Set (M.Sub Unit)} {x : M.F} (hm : x.mean2 = 0)
     (le : ∀ (ι : Type) [Fintype ι] (S : M.Sub ι), Generated 𝒰 ι S → degree5 x S ≤ 0) (gen : ∀ U ∈ 𝒰, degree5 x U = 0)

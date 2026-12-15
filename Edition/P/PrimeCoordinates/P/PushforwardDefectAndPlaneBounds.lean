@@ -50,7 +50,7 @@ structure InvariantCancellingPair (X : EquivariantFiltrationPair a) (c : CellDec
   inv : ∀ g, a.toFiltration3 (reindexHom p succEmbedding g) c.z = c.z ∧ a.toFiltration3 (reindexHom p succEmbedding g) c.z' = c.z'
   eval_pairing_cancels : ∀ i ≤ 1, Filtration2.CancelsOnSteps c.z c.z' (X.f i) ∧ Filtration2.CancelsOnSteps c.z c.z' (X.h i)
 namespace InvariantCancellingPair
-variable {X : EquivariantFiltrationPair a} {c : CellDecomposition M} (h : InvariantCancellingPair X c) {η : ℝ} (Φ : StepFiber X η)
+variable {X : EquivariantFiltrationPair a} {c : CellDecomposition M} (h : InvariantCancellingPair X c) {η : ℝ} (Φ : EquivariantFamilyData X η)
 include h
 omit [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem action_pushforward_comm (g : finitaryGL p) (y : M.F) :
@@ -74,7 +74,7 @@ theorem vectorJet_gram_sum_error_le : |pairing2 (c.pushforward2.toFiltration3 Φ
     3 * η := by
   obtain ⟨f₀, h₀⟩ := h.eval_pairing_cancels 0 zero_le_one
   obtain ⟨f₁, h₁⟩ := h.eval_pairing_cancels 1 le_rfl
-  have of_equiv2 : Filtration2.IsOpposite (X.f 1) (X.h 1) := X.opposite_box_map_eq_zero (admissible_coordForm 1) (by simp)
+  have of_equiv2 : Filtration2.IsOpposite (X.f 1) (X.h 1) := X.filtration_compatible (admissible_coordForm 1) (by simp)
   obtain ⟨lo, hi⟩ := abs_le.1 Φ.leftEstimate
   rw [abs_le]
   constructor <;> linarith [gram_le_pushforward_gram c f₀ Φ.H₀, gram_le_pushforward_gram c f₁ Φ.H₀, pushforward_gram_le_add_defect c h₀ Φ.H₀ X.of_equiv2,

@@ -12,8 +12,8 @@ namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 theorem split_independent_sum : IndependentSumSplit := by
-  intro p _ _ W _ σ Γ _ _ Z x s i hDataZ hx hi
-  obtain ⟨𝒦, hKValid, hmem, -⟩ := exists_flatSubcone_of_indep hDataZ hx
-  rw [← finset_box_sum_insert_of_flat hKValid (s.notMem_erase i) fun j _ => hmem j, Finset.insert_erase hi]
+  intro p _ _ W _ σ Γ _ _ Z x s i hZ hx hi
+  obtain ⟨𝒦, hFamilySpec, hmem, -⟩ := exists_flatSubcone_of_indep hZ hx
+  rw [← finset_box_sum_insert_of_flat hFamilySpec (s.notMem_erase i) fun j _ => hmem j, Finset.insert_erase hi]
 
 end ArithmeticCore.E.PreliminaryApproximation

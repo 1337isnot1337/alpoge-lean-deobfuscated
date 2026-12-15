@@ -74,7 +74,7 @@ theorem norm_sq_le_of_extremal (hR : R.IsExtremal) (h : Compatible3 X R) : X.S ^
   linarith
 
 section ScaledLevelEstimates
-variable (hc : Compatible3 T T') (hW : SumCertificate (((p : ℝ≥0) + 1) • G) T' W) (hW' : SumCertificate ((2 : ℝ≥0) • L) T W)
+variable (hc : Compatible3 T T') (hW : IsCompatibleDecomposition (((p : ℝ≥0) + 1) • G) T' W) (hW' : IsCompatibleDecomposition ((2 : ℝ≥0) • L) T W)
 include hc hW hW'
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K] hM
 
@@ -93,54 +93,54 @@ theorem pairing_balance_of_sum_certificates {Z : EquivariantFiltrationPair a} (h
 end ScaledLevelEstimates
 
 theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G L) (h₂ : Le L ((p : ℝ≥0) • G)) {c : ℝ≥0} (hT : Le T (c • L))
-    (hT' : Le T' (c • L)) (hc : Compatible3 T T') (h0 : pairing4 T T' = 0) (hW : SumCertificate (((p : ℝ≥0) + 1) • G) T' W)
-    (hW' : SumCertificate ((2 : ℝ≥0) • L) T W) (s) : G.star 1 (embed2 p s) = T.coordinateSetoid s ⊞₂ T'.coordinateSetoid s := by
+    (hT' : Le T' (c • L)) (hc : Compatible3 T T') (h0 : pairing4 T T' = 0) (hW : IsCompatibleDecomposition (((p : ℝ≥0) + 1) • G) T' W)
+    (hW' : IsCompatibleDecomposition ((2 : ℝ≥0) • L) T W) (s) : G.star 1 (embed2 p s) = T.coordinateSetoid s ⊞₂ T'.coordinateSetoid s := by
   have hp : (p : ℝ≥0) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp
-  obtain ⟨hG4, hRight⟩ := compatible_with_both_summands hc hW hW'
-  have hGEstimate := h₁.realizations_compatible
-  have hRpowLe := (compatible_of_le_smul hT).symm
+  obtain ⟨hG2, hRight⟩ := compatible_with_both_summands hc hW hW'
+  have hRealizationsCompatible := h₁.realizations_compatible
+  have hTSymm2 := (compatible_of_le_smul hT).symm
   have hTSymm := (compatible_of_le_smul hT').symm
-  have hGEq := pairing_balance_of_sum_certificates hW hW' G.compatible_refl hGEstimate.symm hG4.symm hRight.symm
-  have eL := pairing_balance_of_sum_certificates hW hW' hGEstimate L.compatible_refl hRpowLe.symm hTSymm.symm
-  have eT := pairing_balance_of_sum_certificates hW hW' hG4 hRpowLe T.compatible_refl hc.symm
-  have hMapEq7 := pairing_balance_of_sum_certificates hW hW' hRight hTSymm hc T'.compatible_refl
+  have hGComparison := pairing_balance_of_sum_certificates hW hW' G.compatible_refl hRealizationsCompatible.symm hG2.symm hRight.symm
+  have eL := pairing_balance_of_sum_certificates hW hW' hRealizationsCompatible L.compatible_refl hTSymm2.symm hTSymm.symm
+  have eT := pairing_balance_of_sum_certificates hW hW' hG2 hTSymm2 T.compatible_refl hc.symm
+  have hTPrimeComparison := pairing_balance_of_sum_certificates hW hW' hRight hTSymm hc T'.compatible_refl
   rw [pairing_comm2 T' T, h0] at eT
-  rw [h0] at hMapEq7
+  rw [h0] at hTPrimeComparison
   obtain ⟨ξ, hξ⟩ := exists_witness_of_norm_ge hL hT
-  have hXi3 : indexWeight G ξ = pairing4 T T / 2 := by
-    rw [hξ.deg G hGEstimate, crossPairing_comm, cross_pairing_eq_of_le h₁ hG4 hRpowLe]
+  have hXiWeightEq : indexWeight G ξ = pairing4 T T / 2 := by
+    rw [hξ.deg G hRealizationsCompatible, crossPairing_comm, cross_pairing_eq_of_le h₁ hG2 hTSymm2]
     linarith
   have hL' : ((p : ℝ≥0)⁻¹ • L).IsExtremal := by simpa only [zpow_neg_one] using hL.smul_zpow_p hM (-1)
   have h₂' : Le ((p : ℝ≥0)⁻¹ • L) G := by simpa only [inv_smul_smul2 hp] using h₂.smul (p : ℝ≥0)⁻¹
-  obtain ⟨combined, hXi⟩ := exists_witness_of_norm_ge (G := T') (c := c * p) hL' (by rwa [← EquivariantFiltrationPair.smul_smul2, smul_inv_smul2 hp])
-  have hCombinedWeight : indexWeight G combined = pairing4 T' T' / 2 := by
-    rw [hXi.deg G h₂'.realizations_compatible.symm, cross_pairing_eq_of_le h₂' (compatible_smul_left hTSymm _) hRight, pairing_smul_left]
+  obtain ⟨combined, hCombined⟩ := exists_witness_of_norm_ge (G := T') (c := c * p) hL' (by rwa [← EquivariantFiltrationPair.smul_smul2, smul_inv_smul2 hp])
+  have hCombinedWeightEq : indexWeight G combined = pairing4 T' T' / 2 := by
+    rw [hCombined.deg G h₂'.realizations_compatible.symm, cross_pairing_eq_of_le h₂' (compatible_smul_left hTSymm _) hRight, pairing_smul_left]
     have : pairing4 T' T' = 2 * pairing4 L T' - (p + 1) * pairing4 G T' := by linarith
     rw [this]
     push_cast
     field_simp
     ring
-  have hdeg : indexWeight G ξ + indexWeight G combined ≤ indexWeight G (ξ ⊞₂ combined) := ProjectiveFiltration.finiteDegree_box_and_score_le _ _ hξ.fin hXi.fin
+  have hdeg : indexWeight G ξ + indexWeight G combined ≤ indexWeight G (ξ ⊞₂ combined) := ProjectiveFiltration.finiteDegree_box_and_score_le _ _ hξ.fin hCombined.fin
   have hip : pairing2 ξ combined ≤ 0 := by
-    simpa only [hξ.fib, hXi.fib, gram_same_coordinate hc, h0, zero_div] using ProjectiveFiltration.gram_le_gram_genericFiber ξ combined (embed2 p s)
-  have hNormBound := normOf_box_sq ξ combined
-  rw [hξ.norm_sq_eq_weighted_step_sum, hXi.norm_sq_eq_weighted_step_sum] at hNormBound
+    simpa only [hξ.fib, hCombined.fib, gram_same_coordinate hc, h0, zero_div] using ProjectiveFiltration.gram_le_gram_genericFiber ξ combined (embed2 p s)
+  have hWeightComparison := normOf_box_sq ξ combined
+  rw [hξ.norm_sq_eq_weighted_step_sum, hCombined.norm_sq_eq_weighted_step_sum] at hWeightComparison
   have hS : G.S ^ 2 ≤ pairing4 T T / 2 + pairing4 T' T' / 2 := by
     have h₃ : G.S ^ 2 ≤ importedHeightGapProof G L ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM G hL) 2
-    rw [scaled_coordinate_dist_sq hGEstimate, ← pairing_self, ← pairing_self] at h₃
-    rw [pairing_comm2 T' G, pairing_comm2 L G, pairing_comm2 T G] at hGEq
+    rw [scaled_coordinate_dist_sq hRealizationsCompatible, ← pairing_self, ← pairing_self] at h₃
+    rw [pairing_comm2 T' G, pairing_comm2 L G, pairing_comm2 T G] at hGComparison
     rw [pairing_comm2 T' L, pairing_comm2 T L] at eL
     nlinarith
-  have hh : ξ ⊞₂ combined = saturated_of_lift_base G := (model_satisfies_limit_condition G).eq_of_le_of_growth_rate_ge (hξ.fin.box hXi.fin) (by
+  have hh : ξ ⊞₂ combined = saturated_of_lift_base G := (model_satisfies_limit_condition G).eq_of_norm_sq_le (hξ.fin.box hCombined.fin) (by
     change _ ≤ 2 * indexWeight G (ξ ⊞₂ combined) - _
     rw [interpolated_shift_norm_sq]
     linarith)
-  have hCoeffBound5 : 0 ≤ pairing2 ξ combined := by
+  have hPairNonneg : 0 ≤ pairing2 ξ combined := by
     rw [hh, index_weight_model_eq_sq] at hdeg
-    rw [hh, interpolated_shift_norm_sq] at hNormBound
+    rw [hh, interpolated_shift_norm_sq] at hWeightComparison
     linarith
-  rw [← model_generic_fiber_eq_star, ← hh, ProjectiveFiltration.genericFiber_box_of_gram_le, hξ.fib, hXi.fib]
-  rwa [hξ.fib, hXi.fib, gram_same_coordinate hc, h0, zero_div]
+  rw [← model_generic_fiber_eq_star, ← hh, ProjectiveFiltration.genericFiber_box_of_gram_le, hξ.fib, hCombined.fib]
+  rwa [hξ.fib, hCombined.fib, gram_same_coordinate hc, h0, zero_div]
 
 end AuxiliaryTheory.PrimeCoordinates.AbcCriteria

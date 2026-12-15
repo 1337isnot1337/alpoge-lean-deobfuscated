@@ -37,7 +37,7 @@ def HasActiveSelectionBound : Prop := ∀ (ι J Kv : Type) [Fintype J] [Fintype 
   (val : (ι → F) → J → Kv → F) (out : (ι → F) → Fin n → Kv → F), card J + n ≤ 2 ^ σ →
   (∀ j, DependsOnOneCoord (act · j)) → (∀ j k, DependsOnOneCoord (val · j k)) → (∀ j k, DependsOnOneCoord (out · j k)) →
   hasSizeBound (10 ^ 5 * (card J + n) * (card Kv + σ + 1) * (σ + 1) ^ 2) fun x =>
-    indicator2 (∀ i : Fin n, out x i = exists_bounded_two_variety_data (act x · = 1) (val x) i)
+    indicator2 (∀ i : Fin n, out x i = valueAtRank (act x · = 1) (val x) i)
 def HasUniversalTranslatedEvaluator : Prop := ∀ (P : Type) [Fintype P] (T s σ : ℕ), s + card P + T < 2 ^ σ → 3 ≤ T →
   ∃ (D : Type) (_ : Fintype D) (Θ : (BinaryVector T → D ⊕ P → F) → LaurentPoly),
     card D ≤ 100 * (s + card P + 1) * (σ + T + 1) ∧ hasTranslationInvariantSize (10 ^ 6 * (s + card P + 1) * (σ + T + 1) ^ 3) Θ ∧

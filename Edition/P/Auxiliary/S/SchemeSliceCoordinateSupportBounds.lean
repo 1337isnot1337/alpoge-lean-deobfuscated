@@ -56,7 +56,7 @@ theorem column_log_support_card_le (hn : 0 < n) (h : typeModel s I E j n τ ≠ 
   · rw [card_univ, Fintype.card_prod, Nat.cast_mul, card_words_eq_exp_mul_log, card_words_eq_exp_mul_log, Real.exp_add, logBalancedWordCount]
 
 private theorem row_log_support_le_of_cover (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) (W : Finset (Fin n → ρ))
-    (hW : ∀ r, left_independent_input_proof (fun a => a) r = rowSupportCount τ → r ∈ W) {c : ℝ} (hc : #W ≤ Real.exp c) :
+    (hW : ∀ r, left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ → r ∈ W) {c : ℝ} (hc : #W ≤ Real.exp c) :
     logFiberCard (typeModel s I E j n τ) (.inl true) ≤ n * logBalancedWordCount I j + c := by
   obtain ⟨-, -, _⟩ := nonempty_of_scheme_slice_ne_zero hn h
   refine log_support_card_le_of_cover h ((univ : Finset (Fin n → CMFieldProperties2 I j)) ×ˢ W)
@@ -67,9 +67,9 @@ private theorem row_log_support_le_of_cover (hn : 0 < n) (h : typeModel s I E j 
     exact mul_le_mul_of_nonneg_left hc (Real.exp_pos _).le
 
 theorem row_log_support_le_entropy (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
-    logFiberCard (typeModel s I E j n τ) (.inl true) ≤ n * logBalancedWordCount I j + n * ∑ r, Real.negMulLog (rowSupportCount τ r / n) := by
+    logFiberCard (typeModel s I E j n τ) (.inl true) ≤ n * logBalancedWordCount I j + n * ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n) := by
   classical
-  exact row_log_support_le_of_cover hn h {r | left_independent_input_proof (fun a => a) r = rowSupportCount τ} (by simp)
+  exact row_log_support_le_of_cover hn h {r | left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ} (by simp)
     (card_type_class_le_exp_entropy hn _ _ fun _ hr => (mem_filter.1 hr).2)
 
 theorem row_log_support_le_log_card (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
@@ -96,29 +96,29 @@ theorem path_log_support_card_le (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0)
   · obtain ⟨r, i, ω, ho, rfl⟩ := exists_admissible_of_apply_ne_zero hx
     refine ⟨⟨i, fun k => (ω k).component2 (s.x (i k) e)⟩, mem_sigma.2 ⟨by simpa [W] using ho.mapVector, ?_⟩, rfl⟩
     exact Fintype.mem_piFinset.2 fun k => mem_image_of_mem _ (mem_univ _)
-  · have hPointEq (c : κ) : (#(component2 c) : ℝ) = Real.exp (logClassWordCount (s.x c e) I j) :=
+  · have hCardEqExp (c : κ) : (#(component2 c) : ℝ) = Real.exp (logClassWordCount (s.x c e) I j) :=
       (Real.exp_log (Nat.cast_pos.2 (card_pos.2 (univ_nonempty.image _)))).symm
-    have hPointwise : ∀ i ∈ W, (#(Fintype.piFinset fun k => component2 (i k)) : ℝ) =
+    have hPiCardEq : ∀ i ∈ W, (#(Fintype.piFinset fun k => component2 (i k)) : ℝ) =
         Real.exp (∑ c, colCount τ c * logClassWordCount (s.x c e) I j) := fun i hi => by
-      rw [Fintype.card_piFinset, Nat.cast_prod, prod_congr rfl fun k _ => hPointEq (i k), ← Real.exp_sum,
+      rw [Fintype.card_piFinset, Nat.cast_prod, prod_congr rfl fun k _ => hCardEqExp (i k), ← Real.exp_sum,
         sum_eq_sum_mul_count (fun a => a) i fun c => logClassWordCount (s.x c e) I j, (mem_filter.1 hi).2]
       simp only [mul_comm]
-    rw [card_sigma, Nat.cast_sum, sum_congr rfl hPointwise, sum_const, nsmul_eq_mul, Real.exp_add, ← card_words_eq_exp_mul_log]
+    rw [card_sigma, Nat.cast_sum, sum_congr rfl hPiCardEq, sum_const, nsmul_eq_mul, Real.exp_add, ← card_words_eq_exp_mul_log]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (card_le_univ _)) (Real.exp_pos _).le
 
-theorem variance_sq (j : ℕ) : dyadicScale j ^ 2 = 2 / 2 ^ j := Real.sq_sqrt (by positivity)
+theorem dyadic_scale_sq (j : ℕ) : dyadicScale j ^ 2 = 2 / 2 ^ j := Real.sq_sqrt (by positivity)
 
 theorem variance_sq_le_two (j : ℕ) : dyadicScale j ^ 2 ≤ 2 := by
-  rw [variance_sq]
+  rw [dyadic_scale_sq]
   exact div_le_self zero_le_two (one_le_pow₀ one_le_two)
 
-theorem variance_le_two (j : ℕ) : dyadicScale j ≤ 2 := by nlinarith [variance_sq_le_two j, variance_pos j]
+theorem variance_le_two (j : ℕ) : dyadicScale j ≤ 2 := by nlinarith [variance_sq_le_two j, dyadic_scale_pos j]
 
 theorem log_balanced_count_mul_variance_sq_le (I : Finset BinaryIndex) (j : ℕ) : logBalancedWordCount I j * dyadicScale j ^ 2 ≤ 2 * Real.log (Fintype.card (BinaryAssignment I)) := by
   have h : logBalancedWordCount I j ≤ 2 ^ j * Real.log (Fintype.card (BinaryAssignment I)) := by
     have := log_natCast_mono (Fintype.card_le_of_injective (fun ω : CMFieldProperties2 I j => ω.1) Subtype.val_injective)
     rwa [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow, Nat.cast_pow, Nat.cast_two] at this
-  rw [variance_sq]
+  rw [dyadic_scale_sq]
   refine (mul_le_mul_of_nonneg_right h (by positivity)).trans_eq ?_
   field_simp
 

@@ -22,7 +22,7 @@ universe u
 
 theorem Full2.exists_transport_entropy_bound (Z : Full2) (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) {ρ : Type} [Fintype ρ] [DecidableEq ρ] (n : ℕ)
     (U : ρ → Z.M.Sub Unit) (v : Matrix ρ (Fin n) ℤ) (S : ℕ → Z.M.Sub ρ)
-    (hU : ∀ j, U j ∈ Z.toEquivariantModel2.basicSubs) (h0 : S 0 = LocalModels.sigmaTensor U)
+    (hU : ∀ j, U j ∈ Z.toEquivariantModel2.basicSubs) (h0 : S 0 = LocalModels.productSub U)
     (hS : ∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) (hn : S n = ⊤) :
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
         (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i)) w ∧

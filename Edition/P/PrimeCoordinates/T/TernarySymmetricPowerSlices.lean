@@ -16,7 +16,7 @@ namespace TernaryPolynomial
 open LocalModels MvPolynomial
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem sum_exponents_eq (m : WittMultiIndex n) : ∑ i, m.1 i = n := (Finset.mem_piAntidiag.1 m.2).1
+theorem sum_exponents_eq_degree (m : WittMultiIndex n) : ∑ i, m.1 i = n := (Finset.mem_piAntidiag.1 m.2).1
 
 def mk (a : Fin 3 → ℕ) (h : ∑ i, a i = n) : WittMultiIndex n := ⟨a, Finset.mem_piAntidiag.2 ⟨h, fun _ _ => Finset.mem_univ _⟩⟩
 
@@ -28,13 +28,13 @@ theorem toFinsupp_injective2 : Function.Injective (to_exp_poly : WittMultiIndex 
   Subtype.ext (Finsupp.equivFunOnFinite.symm.injective h)
 
 theorem toFinsupp_degree (m : WittMultiIndex n) : (to_exp_poly m).degree = n := by
-  rw [Finsupp.degree_eq_sum]; exact sum_exponents_eq m
+  rw [Finsupp.degree_eq_sum]; exact sum_exponents_eq_degree m
 
 theorem sum_permuted_exponents (σ : Equiv.Perm (Fin 3)) (m : WittMultiIndex n) : m.1 (σ 0) + m.1 (σ 1) + m.1 (σ 2) = n := by
-  have := sum_exponents_eq m
+  have := sum_exponents_eq_degree m
   rwa [← Equiv.sum_comp σ, Fin.sum_univ_three] at this
 
-theorem homogeneous_expansion {f : MvPolynomial (Fin 3) K} (hf : f.IsHomogeneous n) :
+theorem eq_sum_monomial_of_homogeneous {f : MvPolynomial (Fin 3) K} (hf : f.IsHomogeneous n) :
     f = ∑ m : WittMultiIndex n, monomial (to_exp_poly m) (f.coeff (to_exp_poly m)) := by
   ext a
   rw [coeff_sum]
@@ -59,7 +59,7 @@ theorem linearForm_homogeneous (g : Matrix (Fin 3) (Fin 3) K) (r : Fin 3) : (rat
 theorem rowFormProduct_homogeneous2 (g : Matrix (Fin 3) (Fin 3) K) (m : WittMultiIndex n) : (mapVector g m.1).IsHomogeneous n := by
   have := IsHomogeneous.prod Finset.univ (fun r => ratio_scalar_descends g r ^ m.1 r) m.1 fun r _ => by
     simpa using (linearForm_homogeneous g r).pow (m.1 r)
-  rwa [sum_exponents_eq] at this
+  rwa [sum_exponents_eq_degree] at this
 
 theorem rowForm_eq_X_of_single {g : Matrix (Fin 3) (Fin 3) K} {r i : Fin 3} (h : g r = Pi.single i 1) : ratio_scalar_descends g r = X i := by
   rw [ratio_scalar_descends, Finset.sum_eq_single i (fun k _ hk => by simp [h, hk]) (by simp)]
@@ -69,7 +69,7 @@ theorem prod_X_pow_eq_monomial3 (m : WittMultiIndex n) : (∏ r, X r ^ m.1 r : M
   rw [monomial_eq, C_1, one_mul, Finsupp.prod_fintype _ _ (by simp)]
   rfl
 
-theorem symPow_one : homogeneousSubstitutionMatrix (1 : Matrix (Fin 3) (Fin 3) K) n = 1 := by
+theorem homogeneous_substitution_matrix_one : homogeneousSubstitutionMatrix (1 : Matrix (Fin 3) (Fin 3) K) n = 1 := by
   ext m m'
   have : ∀ r, ratio_scalar_descends (1 : Matrix (Fin 3) (Fin 3) K) r = X r := fun r =>
     rowForm_eq_X_of_single (funext fun i => by simp [Matrix.one_apply, Pi.single_apply, eq_comm])
@@ -80,16 +80,16 @@ theorem aeval_rowForm_eq_mul (g γ : Matrix (Fin 3) (Fin 3) K) (r : Fin 3) : aev
     algebraMap_eq, mul_assoc]
   exact Finset.sum_comm
 
-theorem symPow_mul_rev (g γ : Matrix (Fin 3) (Fin 3) K) : homogeneousSubstitutionMatrix (g * γ) n = homogeneousSubstitutionMatrix γ n * homogeneousSubstitutionMatrix g n := by
+theorem homogeneous_substitution_matrix_mul (g γ : Matrix (Fin 3) (Fin 3) K) : homogeneousSubstitutionMatrix (g * γ) n = homogeneousSubstitutionMatrix γ n * homogeneousSubstitutionMatrix g n := by
   ext m m'
   have e : mapVector (g * γ) m'.1 = aeval (ratio_scalar_descends γ) (mapVector g m'.1) := by simp only [mapVector, map_prod, map_pow, aeval_rowForm_eq_mul]
-  rw [symPow_apply_eq_coeff, e, homogeneous_expansion (rowFormProduct_homogeneous2 g m'), map_sum, coeff_sum, Matrix.mul_apply]
+  rw [symPow_apply_eq_coeff, e, eq_sum_monomial_of_homogeneous (rowFormProduct_homogeneous2 g m'), map_sum, coeff_sum, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [aeval_monomial, algebraMap_eq, coeff_C_mul, Finsupp.prod_fintype _ _ (by simp), mul_comm]
   rfl
 
 def up (i : Fin 3) (m : WittMultiIndex n) : WittMultiIndex (n + 1) :=
-  mk (m.1 + Pi.single i 1) (by simp [Finset.sum_add_distrib, sum_exponents_eq])
+  mk (m.1 + Pi.single i 1) (by simp [Finset.sum_add_distrib, sum_exponents_eq_degree])
 
 theorem up_apply (i : Fin 3) (m : WittMultiIndex n) (k : Fin 3) : (up i m).1 k = m.1 k + if k = i then 1 else 0 := by
   simp [up, mk, Pi.single_apply]
@@ -98,7 +98,7 @@ theorem up_injective (i : Fin 3) : Function.Injective (up i : WittMultiIndex n �
   Subtype.ext (add_right_cancel (congrArg Subtype.val h))
 
 theorem exists_up_of_ne_zero {i : Fin 3} {m : WittMultiIndex (n + 1)} (h : m.1 i ≠ 0) : ∃ m', up i m' = m := by
-  have hs := sum_exponents_eq m
+  have hs := sum_exponents_eq_degree m
   rw [Fin.sum_univ_three] at hs
   refine ⟨mk (fun k => m.1 k - if k = i then 1 else 0) ?_, Subtype.ext (funext fun k => ?_)⟩
   · rw [Fin.sum_univ_three]
@@ -170,7 +170,7 @@ theorem coeff_dehomogenizePermuted (τ : Equiv.Perm (Fin 3)) {f : MvPolynomial (
       Polynomial.monomial (a.1 (τ 2)) (Polynomial.monomial (a.1 (τ 0)) c) := fun a c => by
     rw [dehomogenizePermuted, aeval_monomial, Finsupp.prod_fintype _ _ (by simp), ← Equiv.prod_comp τ, Fin.prod_univ_three]
     simp [← Polynomial.C_mul_X_pow_eq_monomial, mul_assoc]
-  conv_lhs => rw [homogeneous_expansion hf]
+  conv_lhs => rw [eq_sum_monomial_of_homogeneous hf]
   simp only [map_sum, e, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
   rw [Finset.sum_eq_single m (fun a _ h => ?_) (by simp)]
   · simp

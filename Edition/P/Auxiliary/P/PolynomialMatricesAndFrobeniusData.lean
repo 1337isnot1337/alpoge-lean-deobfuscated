@@ -23,7 +23,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 open Classical in
-def sigmaTensor {J : Type} [Fintype J] (A : J → M.Sub Unit) : M.Sub J :=
+def productSub {J : Type} [Fintype J] (A : J → M.Sub Unit) : M.Sub J :=
   ⨅ j, (A j).comap2 fun (_ : Unit) i => if i = j then 1 else 0
 def IsIntegerStep (z : M.F) (R : ℕ) : Prop :=
   (∀ a, z.step a = z.step (⌈a⌉ : ℤ)) ∧ z.step (-R) = ⊤ ∧ z.step (R + 1) = ⊥
@@ -51,7 +51,7 @@ structure FrobeniusData (K : Type) [Field K] where
   q : ℕ
   q_pos : 0 < q
   φ : K ≃+* K
-  apply_eq_pow : ∀ x, φ x = x ^ q
+  action_eq_iff_eventually : ∀ x, φ x = x ^ q
   poly : ∀ s, (X - C s) ^ q = X ^ q - C (φ s)
 namespace FrobeniusData
 def one2 (K : Type) [Field K] : FrobeniusData K := ⟨1, one_pos, RingEquiv.refl K, by simp, by simp⟩

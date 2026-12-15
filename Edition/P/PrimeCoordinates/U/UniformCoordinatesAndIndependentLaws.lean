@@ -67,7 +67,7 @@ theorem snd_factors_through_pair (Z : SampleDomain → Γ) (Z' : SampleDomain �
 theorem nondegenerate_fst_of_pair [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} {E' : SampleDomain → Δ} (h : Uniform2 (pair2 E E')) : Uniform2 E := by
   refine ⟨h.1.of_determined (fst_factors_through_pair E E'), fun c => ?_⟩
   have hΔ : (Fintype.card Δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fintype.card_pos_iff.2 ⟨E' 0⟩).ne'
-  rw [← sum_fiber_inter_prob (h.1.of_determined (snd_factors_through_pair E E')) (A := fun ω => E ω = c) (h.1.comp (·.1 = c)) (s := Finset.univ)
+  rw [← sum_prob_eq_and_eq_prob (h.1.of_determined (snd_factors_through_pair E E')) (A := fun ω => E ω = c) (h.1.comp (·.1 = c)) (s := Finset.univ)
     fun _ _ => Finset.mem_univ _,
     Finset.sum_congr rfl fun z _ => (prob_congr fun ω => and_comm.trans Prod.ext_iff.symm).trans (h.2 (c, z)),
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_prod, Nat.cast_mul, mul_one_div,
@@ -156,7 +156,7 @@ theorem Indep.shearMatrix [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDoma
   have exists_uniform_multiplier_of_lifts : Uniform2 fun ω => e (Z ω) (E ω) := by
     refine ⟨loc, fun c => ?_⟩
     obtain ⟨s, hs⟩ := Locality.exists_finset_range h.2.1
-    rw [← Locality.sum_fiber_inter_prob h.2.1 (A := fun ω => e (Z ω) (E ω) = c) (loc.comp (· = c)) fun ω _ => hs ω,
+    rw [← Locality.sum_prob_eq_and_eq_prob h.2.1 (A := fun ω => e (Z ω) (E ω) = c) (loc.comp (· = c)) fun ω _ => hs ω,
       Finset.sum_congr rfl fun z _ => (Locality.prob_congr fun ω => and_comm).trans (combinedPresentationMatrix c z),
       ← Finset.mul_sum, Locality.sum_projections_eq_self h.2.1 hs, mul_one]
   exact ⟨exists_uniform_multiplier_of_lifts, loc, h.2.1, fun c z => by rw [combinedPresentationMatrix, exists_uniform_multiplier_of_lifts.2]⟩

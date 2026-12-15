@@ -18,7 +18,7 @@ open FiniteRankModel SubmoduleModel
 
 variable {B : Type} [Fintype B]
 
-instance (j : B → ℕ) (κ : ℝ) : IsProbabilityMeasure (exists_gl_conj_of_reindex j κ) := by unfold exists_gl_conj_of_reindex; infer_instance
+instance (j : B → ℕ) (κ : ℝ) : IsProbabilityMeasure (coordinateFamily j κ) := by unfold coordinateFamily; infer_instance
 theorem measurable_weightedSum (s t : B → ℝ≥0) : Measurable (ratio_scalar_descends s t) := by
   unfold ratio_scalar_descends
   fun_prop
@@ -84,19 +84,19 @@ theorem volume_y_slice (hΔ : 0 ≤ P.Δ) {G : Set (B → ℝ)} (h : MeasurableS
 
 private theorem flat (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
     (hε' : 100 * (Fintype.card B + 1) * P.ε ≤ 1) (hA : 0 ≤ P.A) (hΔ : 0 ≤ P.Δ) (hAN : P.A * P.N = P.ε * κ)
-    (hN : P.N ^ 2 ≤ P.ε ^ 2 * κ) (hr : P.r = (GaussianDensities.directionalLoss j κ fun _ => (P.A, 0)) * P.Δ ^ Fintype.card B)
+    (hN : P.N ^ 2 ≤ P.ε ^ 2 * κ) (hr : P.r = (GaussianDensities.productWeight j κ fun _ => (P.A, 0)) * P.Δ ^ Fintype.card B)
     {G : Set (B → ℝ)} (hG : ∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) {S : Set (logT B)} (hS : MeasurableSet S)
     (hvol : volume S = ENNReal.ofReal (P.Δ ^ Fintype.card B) * volume G)
     (hProduct3 : ∀ ω ∈ S, ∀ β, |(ω β).1 - P.A| ≤ 4 * P.N ∧ |(ω β).2| ≤ 4 * P.N) :
-    |(exists_gl_conj_of_reindex j κ).real S - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G) := by
-  have hFinite2 : volume G ≠ ⊤ :=
+    |(coordinateFamily j κ).real S - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G) := by
+  have hVolumeGNeTop : volume G ≠ ⊤ :=
     ne_top_of_le_ne_top (isCompact_Icc (a := 0) (b := fun _ => 4 * P.N)).measure_ne_top
       (measure_mono fun x hx => ⟨fun β => (hG x hx β).1, fun β => (hG x hx β).2⟩)
-  have hfin : volume S ≠ ⊤ := hvol ▸ ENNReal.mul_ne_top ENNReal.ofReal_ne_top hFinite2
-  have hNormProd : volume.real S = P.Δ ^ Fintype.card B * volume.real G := by
+  have hfin : volume S ≠ ⊤ := hvol ▸ ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVolumeGNeTop
+  have hVolumeScale : volume.real S = P.Δ ^ Fintype.card B * volume.real G := by
     rw [Measure.real, hvol, ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg hΔ _), Measure.real]
   have h := GaussianDensities.measure_real_near_const_density j hκ hS hfin fun ω hω => GaussianDensities.product_density_near_bound j hκ hε hε' hA hAN hN (hProduct3 ω hω)
-  rw [hNormProd] at h
+  rw [hVolumeScale] at h
   simpa only [hr, mul_assoc] using h
 end Orthogonal2
 
@@ -116,9 +116,9 @@ private theorem exists_large_inverse_square_bound (m a : ℝ) {c : ℝ} (hc : 0 
   exact ((eventually_gt_atTop 0).and ((eventually_ge_atTop a).and (h.eventually (eventually_le_nhds hc)))).exists
 
 private theorem gaussian_density_scale_cancel (j : B → ℕ) (A d : ℝ) {σ : ℝ} (hσ : 0 < σ) :
-    (GaussianDensities.directionalLoss j (σ ^ 2) fun _ => (A * σ, 0)) * (d * σ) ^ Fintype.card B * σ ^ Fintype.card B =
-      (GaussianDensities.directionalLoss j 1 fun _ => (A, 0)) * d ^ Fintype.card B := by
-  simp only [GaussianDensities.directionalLoss, GaussianDensities.planar_gaussian_pdf_rescale _ hσ, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, mul_pow]
+    (GaussianDensities.productWeight j (σ ^ 2) fun _ => (A * σ, 0)) * (d * σ) ^ Fintype.card B * σ ^ Fintype.card B =
+      (GaussianDensities.productWeight j 1 fun _ => (A, 0)) * d ^ Fintype.card B := by
+  simp only [GaussianDensities.productWeight, GaussianDensities.planar_gaussian_pdf_rescale _ hσ, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, mul_pow]
   field_simp
   ring
 
@@ -130,43 +130,43 @@ theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε'
   obtain ⟨n, hn, hjn⟩ : ∃ n : ℝ, 0 < n ∧ ∀ β, (j β : ℝ) + 1 ≤ n :=
     ⟨(Finset.univ.sup j : ℕ) + 1, by positivity, fun β =>
       add_le_add_left (Nat.cast_le.2 (Finset.le_sup (Finset.mem_univ β))) 1⟩
-  obtain ⟨A, hA₁, hAn, hUpper⟩ := exists_gaussian_tail_cutoff b hn hε
+  obtain ⟨A, hA₁, hAn, hABound⟩ := exists_gaussian_tail_cutoff b hn hε
   have hA : 0 < A := one_pos.trans_le hA₁
   set ν := ε / A with hν
-  have hAdjusted : 0 < ν := by positivity
-  have hNuLe : ν ≤ ε := div_le_self hε.le hA₁
-  have hMulNu : A * ν = ε := by rw [hν]; field_simp
-  set c := (GaussianDensities.directionalLoss j 1 fun _ => (A, 0)) * (ε * ν) ^ b with hc
+  have hNuPos : 0 < ν := by positivity
+  have hNuLeEps : ν ≤ ε := div_le_self hε.le hA₁
+  have hAMulNu : A * ν = ε := by rw [hν]; field_simp
+  set c := (GaussianDensities.productWeight j 1 fun _ => (A, 0)) * (ε * ν) ^ b with hc
   have hc₀ : 0 < c := mul_pos (Finset.prod_pos fun β _ => GaussianDensities.planar_gaussian_pdf_pos _ one_pos _) (by positivity)
-  obtain ⟨ρ, hρ, hFiveNu, htail⟩ := exists_large_inverse_square_bound (∑ β, ((j β : ℝ) + 1)) (5 * ν)
+  obtain ⟨ρ, hρ, hRhoBound, htail⟩ := exists_large_inverse_square_bound (∑ β, ((j β : ℝ) + 1)) (5 * ν)
     (c := ε ^ 2 * (c * (ε * ν) ^ b)) (by positivity)
   have hv₀ : 0 < (ν / b) ^ b := by
     rcases Nat.eq_zero_or_pos b with h | h
     · simp [h]
     · positivity
-  refine ⟨A, ρ, c * (ν / b) ^ b, max 3 (8 / (ε * (ε * ν))), hA, mul_pos hc₀ hv₀, fun σ hSigmaZero => ?_⟩
-  have hThreeLeSigma : 3 ≤ σ := (le_max_left _ _).trans hSigmaZero
+  refine ⟨A, ρ, c * (ν / b) ^ b, max 3 (8 / (ε * (ε * ν))), hA, mul_pos hc₀ hv₀, fun σ hSigmaLower => ?_⟩
+  have hThreeLeSigma : 3 ≤ σ := (le_max_left _ _).trans hSigmaLower
   have hσ : 0 < σ := by linarith
-  have hPowLe : 8 ≤ σ * (ε * (ε * ν)) := (div_le_iff₀ (by positivity)).1 ((le_max_right _ _).trans hSigmaZero)
+  have hEightLeMul : 8 ≤ σ * (ε * (ε * ν)) := (div_le_iff₀ (by positivity)).1 ((le_max_right _ _).trans hSigmaLower)
   let P : Orthogonal2 :=
     { A := A * σ, N := ν * σ, Δ := ε * (ν * σ), R := ρ * σ, ε := ε, s := A * σ / (2 * n)
-      r := (GaussianDensities.directionalLoss j (σ ^ 2) fun _ => (A * σ, 0)) * (ε * (ν * σ)) ^ b }
+      r := (GaussianDensities.productWeight j (σ ^ 2) fun _ => (A * σ, 0)) * (ε * (ν * σ)) ^ b }
   have hr : P.r * σ ^ b = c := by simpa only [P, hc, hb, mul_assoc] using gaussian_density_scale_cancel j A (ε * ν) hσ
   have hr₀ : 0 < P.r := (mul_pos_iff_of_pos_right (pow_pos hσ b)).1 (hr ▸ hc₀)
-  have hN : 0 < P.N := mul_pos hAdjusted hσ
+  have hN : 0 < P.N := mul_pos hNuPos hσ
   have hΔ : 0 < P.Δ := mul_pos hε hN
-  have hDeltaAux3 : P.Δ ≤ P.N := mul_le_of_le_one_left hN.le hε₁
-  have hFlat3 := @P.flat B _ j (σ ^ 2) (by positivity) hε hε' (mul_pos hA hσ).le hΔ.le
-    (show A * σ * (ν * σ) = ε * σ ^ 2 by rw [← hMulNu]; ring)
+  have hDeltaLeN : P.Δ ≤ P.N := mul_le_of_le_one_left hN.le hε₁
+  have hFlat := @P.flat B _ j (σ ^ 2) (by positivity) hε hε' (mul_pos hA hσ).le hΔ.le
+    (show A * σ * (ν * σ) = ε * σ ^ 2 by rw [← hAMulNu]; ring)
     (show (ν * σ) ^ 2 ≤ ε ^ 2 * σ ^ 2 by rw [mul_pow]; gcongr) rfl
   refine ⟨P, rfl, rfl, rfl, rfl, ?_, ?_⟩
   · refine
-      { ε_pos := hε, epsilon_le_one_hundredth := hε', deltaEq := rfl, hAPos2 := mul_pos hA hσ
+      { ε_pos := hε, epsilon_le_one_div_hundred := hε', deltaEq := rfl, hAPos2 := mul_pos hA hσ
         hundred_le_lam := show 8 ≤ ε * (ε * (ν * σ)) by linarith
         hRGe := show 5 * (ν * σ) ≤ ρ * σ by nlinarith
         r_pos := hr₀
-        hBoxMeasLo := fun G hG hG' => hFlat3 hG' (P.measurableSet_second_slice hG) (P.volume_second_slice hΔ.le hG) ?_
-        hBoxMeasHi := fun G hG hG' => hFlat3 hG' (P.measurableSet_y_slice hG) (P.volume_y_slice hΔ.le hG) ?_
+        hBoxMeasLo := fun G hG hG' => hFlat hG' (P.measurableSet_second_slice hG) (P.volume_second_slice hΔ.le hG) ?_
+        hBoxMeasHi := fun G hG hG' => hFlat hG' (P.measurableSet_y_slice hG) (P.volume_y_slice hΔ.le hG) ?_
         tail := ?_
         hSNonneg := show 0 ≤ A * σ / (2 * n) by positivity
         importedHeightGapProof := fun β => ?_
@@ -194,7 +194,7 @@ theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε'
         nlinarith
       have h₁ : A * σ / n ≤ (P.A + P.Δ) / (j β + 1) :=
         div_le_div₀ (add_pos (mul_pos hA hσ) hΔ).le (le_add_of_nonneg_right hΔ.le) (by positivity) (hjn β)
-      have h₂ : P.N ≤ σ := mul_le_of_le_one_left hσ.le (hNuLe.trans hε₁)
+      have h₂ : P.N ≤ σ := mul_le_of_le_one_left hσ.le (hNuLeEps.trans hε₁)
       have h₃ : A * σ / n = 4 * (A * σ / (4 * n)) := by field_simp
       have h₄ : P.s = 2 * (A * σ / (4 * n)) := by
         simp only [P]
@@ -206,7 +206,7 @@ theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε'
         field_simp
         norm_num
       rw [h₁, show P.Δ = ε * P.N from rfl, mul_pow 3, mul_pow ε, ← mul_assoc, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right hUpper (pow_nonneg hN.le _)
+      exact mul_le_mul_of_nonneg_right hABound (pow_nonneg hN.le _)
   · have h₁ : c * (ν / b) ^ b = P.r * (P.N / b) ^ b := by
       rw [← hr, mul_assoc, ← mul_pow]
       congr 2

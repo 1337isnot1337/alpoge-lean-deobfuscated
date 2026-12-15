@@ -31,15 +31,15 @@ theorem ev_eq_of_truncate_eq {ω ω' : SampleDomain} {a : ℕ →₀ ZMod q} (h 
   Finsupp.sum_congr fun l hl => by simp only [coord2, h l hl]
 
 open Classical in
-def slice2 (ω : SampleDomain) (x : ℕ → ZMod q) : SampleDomain := fun n =>
+def replaceCoordinates (ω : SampleDomain) (x : ℕ → ZMod q) : SampleDomain := fun n =>
   if h : ∃ l, digitIndex q (ι l) = n then Fin.ofNat _ (x h.choose).val else ω n
-theorem slice_apply_off_digits (ω : SampleDomain) (x : ℕ → ZMod q) {n : CoordSlot} (h : ∀ l, digitIndex q (ι l) ≠ n) : slice2 ι ω x n = ω n :=
+theorem slice_apply_off_digits (ω : SampleDomain) (x : ℕ → ZMod q) {n : CoordSlot} (h : ∀ l, digitIndex q (ι l) ≠ n) : replaceCoordinates ι ω x n = ω n :=
   dite_eq_right (not_exists.2 h)
-theorem coord_slice (hq : 2 ≤ q) (ω : SampleDomain) (x : ℕ → ZMod q) (l : ℕ) : coord2 q (ι l) (slice2 ι ω x) = x l := by
+theorem coord_slice (hq : 2 ≤ q) (ω : SampleDomain) (x : ℕ → ZMod q) (l : ℕ) : coord2 q (ι l) (replaceCoordinates ι ω x) = x l := by
   have : NeZero q := ⟨by omega⟩
   have h : ∃ l', digitIndex q (ι l') = digitIndex q (ι l) := ⟨l, rfl⟩
   have size : SizedIndex.size (digitIndex q (ι l)) = q := Nat.sub_add_cancel hq
-  rw [coord2, slice2, dite_eq_left h, ι.injective (digitIndex_injective_iff.1 h.choose_spec), Fin.val_ofNat, size, ZMod.natCast_mod,
+  rw [coord2, replaceCoordinates, dite_eq_left h, ι.injective (digitIndex_injective_iff.1 h.choose_spec), Fin.val_ofNat, size, ZMod.natCast_mod,
     ZMod.natCast_zmod_val]
 theorem point_ext_coords_and_complement (hq : 2 ≤ q) {ω ω' : SampleDomain} (h : ∀ l, coord2 q (ι l) ω = coord2 q (ι l) ω')
     (h' : ∀ n, (∀ l, digitIndex q (ι l) ≠ n) → ω n = ω' n) : ω = ω' := by
@@ -49,7 +49,7 @@ theorem point_ext_coords_and_complement (hq : 2 ≤ q) {ω ω' : SampleDomain} (
     exact (coord_eq_iff hq).1 (h l)
   · exact h' n (not_exists.1 hn)
 
-def pull (f : Module.End (ZMod q) (ℕ →₀ ZMod q)) (ω : SampleDomain) : SampleDomain := slice2 ι ω fun l => ev q ι ω (f (single l 1))
+def pull (f : Module.End (ZMod q) (ℕ →₀ ZMod q)) (ω : SampleDomain) : SampleDomain := replaceCoordinates ι ω fun l => ev q ι ω (f (single l 1))
 theorem ev_pull (hq : 2 ≤ q) (f : Module.End (ZMod q) (ℕ →₀ ZMod q)) (ω : SampleDomain) (a : ℕ →₀ ZMod q) :
     ev q ι (pull ι f ω) a = ev q ι ω (f a) := by
   refine LinearMap.congr_fun (f := ev q ι (pull ι f ω)) (g := ev q ι ω ∘ₗ f) (lhom_ext' fun l => ?_) a

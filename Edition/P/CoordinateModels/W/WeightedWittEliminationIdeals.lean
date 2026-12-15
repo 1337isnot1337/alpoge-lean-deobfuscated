@@ -24,7 +24,7 @@ theorem D_mem_eliminationSpace {c : ℝ} {I : WittMultiIndex dep} (h : indexWeig
   Ideal.subset_span ⟨I, h, rfl⟩
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
-theorem index_weight_zero (ω : ι → ℝ) : indexWeight p ω (0 : WittMultiIndex dep) = 0 := map_zero _
+theorem indexWeight_zero (ω : ι → ℝ) : indexWeight p ω (0 : WittMultiIndex dep) = 0 := map_zero _
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p 1 (Finsupp.single v k) = k * coordWeight p v :=
@@ -32,7 +32,7 @@ theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p 1
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem self_mem_eliminationSpace {c : ℝ} (h : 0 ≤ c) (Q : CoordPolynomial K dep) : Q ∈ derivativeIdeal p c Q := by
-  have h0 : D p K (0 : WittMultiIndex dep) Q ∈ derivativeIdeal p c Q := D_mem_eliminationSpace (by rw [index_weight_zero]; exact h) Q
+  have h0 : D p K (0 : WittMultiIndex dep) Q ∈ derivativeIdeal p c Q := D_mem_eliminationSpace (by rw [indexWeight_zero]; exact h) Q
   rwa [D_zero] at h0
 
 omit [Fintype ι] [DecidableEq ι] in

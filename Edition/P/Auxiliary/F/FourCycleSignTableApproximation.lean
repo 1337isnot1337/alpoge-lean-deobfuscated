@@ -16,13 +16,13 @@ namespace AuxiliaryTheory.FourPointObstruction.FourCycleApproximation
 
 variable {X Y R A B A' B' : Type}
 
-def exists_low_rank_identity_split [DecidableEq X] (x : Fin 4 → X) : ℤ := if x 0 = x 2 ∧ x 1 = x 3 then 1 else 0
+def fourCycleIndicator [DecidableEq X] (x : Fin 4 → X) : ℤ := if x 0 = x 2 ∧ x 1 = x 3 then 1 else 0
 
 def cycleContraction [Fintype A] [Fintype B] (T : Fin 4 → X → A → B → SignType) (x : Fin 4 → X) : ℤ :=
   ∑ hV01, ∑ i₂₃, ∑ hIndexThree, ∑ indexPair, (T 0 (x 0) hV01 hIndexThree : ℤ) * (T 1 (x 1) hV01 indexPair : ℤ) *
     (T 2 (x 2) i₂₃ indexPair : ℤ) * (T 3 (x 3) i₂₃ hIndexThree : ℤ)
 
-theorem wordTerm_eq_sum_extensions {N : ℕ} (t : SignTable N) (x : Fin 4 → Fin (2 ^ N)) :
+theorem eval_eq_table_div_pow {N : ℕ} (t : SignTable N) (x : Fin 4 → Fin (2 ^ N)) :
     t.value2 x = cycleContraction t.table x / 2 ^ t.h := by
   simp [SignTable.value2, cycleContraction]
 
@@ -88,7 +88,7 @@ theorem IsCycleContraction.sub2 {N : ℕ} {f : (Fin 4 → X) → ℤ} (h : IsCyc
 def HasCycleApproximation (X : Type) [DecidableEq X] (N : ℕ) (J θ acc : ℝ) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (f : ι → (Fin 4 → X) → ℤ) (h : ι → ℕ) (Z : (Fin 4 → X) → ℤ),
     (Fintype.card ι : ℝ) ≤ J ∧ (∀ i, IsCycleContraction N (f i)) ∧
-    ∀ x, |θ * exists_low_rank_identity_split x - ∑ i, (f i x : ℝ) / 2 ^ h i - Z x| ≤ acc
+    ∀ x, |θ * fourCycleIndicator x - ∑ i, (f i x : ℝ) / 2 ^ h i - Z x| ≤ acc
 
 variable {N n : ℕ} {J θ acc : ℝ}
 
@@ -99,31 +99,31 @@ theorem HasCycleApproximation.to_sign_table_approximation (h : HasCycleApproxima
   let t : ι → SignTable n := fun i => ⟨p i, hp i, e i, T i⟩
   refine ⟨_, hIndexJ, fun j => t ((Fintype.equivFin ι).symm j), Z, fun x => ?_⟩
   rw [(Fintype.equivFin ι).symm.sum_comp fun i => (t i).value2 x]
-  simpa only [wordTerm_eq_sum_extensions, t, ← hT, diagonalIndicator2, exists_low_rank_identity_split] using h x
+  simpa only [eval_eq_table_div_pow, t, ← hT, diagonalIndicator2, fourCycleIndicator] using h x
 
 private theorem sum_pair_indicators_eq_diagonal [Fintype R] [DecidableEq R] (x : Fin 4 → R) :
-    ∑ a : R × R, ∏ v, (((if x v = ![a.1, a.2, a.1, a.2] v then 1 else 0 : SignType) : ℤ)) = exists_low_rank_identity_split x := by
+    ∑ a : R × R, ∏ v, (((if x v = ![a.1, a.2, a.1, a.2] v then 1 else 0 : SignType) : ℤ)) = fourCycleIndicator x := by
   rw [Fintype.sum_eq_single (x 0, x 1)]
-  · by_cases h0 : x 0 = x 2 <;> by_cases h1 : x 1 = x 3 <;> simp [exists_low_rank_identity_split, Fin.prod_univ_four, h0, h1, eq_comm]
+  · by_cases h0 : x 0 = x 2 <;> by_cases h1 : x 1 = x 3 <;> simp [fourCycleIndicator, Fin.prod_univ_four, h0, h1, eq_comm]
   · rintro ⟨a, b⟩ hab
     by_cases h0 : x 0 = a <;> by_cases h1 : x 1 = b <;> simp_all [Fin.prod_univ_four]
 
-theorem HasCycleApproximation.tensorPow_regroup [DecidableEq X] [DecidableEq Y] [Fintype R] [DecidableEq R] (h : HasCycleApproximation X N J θ acc)
+theorem HasCycleApproximation.of_equiv_prod [DecidableEq X] [DecidableEq Y] [Fintype R] [DecidableEq R] (h : HasCycleApproximation X N J θ acc)
     (e : Y ≃ X × R) : HasCycleApproximation Y N (J * Fintype.card R ^ 2) θ acc := by
   obtain ⟨ι, _, f, d, Z, hIndexJ, hf, h⟩ := h
   refine ⟨ι × R × R, inferInstance, _, fun i => d i.1,
-    fun y => exists_low_rank_identity_split (fun v => (e (y v)).2) * Z fun v => (e (y v)).1, ?_,
+    fun y => fourCycleIndicator (fun v => (e (y v)).2) * Z fun v => (e (y v)).1, ?_,
     fun i => (hf i.1).sub2 (fun v y => if (e y).2 = ![i.2.1, i.2.2, i.2.1, i.2.2] v then 1 else 0) fun y => (e y).1,
     fun y => ?_⟩
   · rw [Fintype.card_prod, Fintype.card_prod, ← sq]
     push_cast
     gcongr
-  · have hc : exists_low_rank_identity_split y = exists_low_rank_identity_split (fun v => (e (y v)).2) * exists_low_rank_identity_split fun v => (e (y v)).1 := by
-      simp only [exists_low_rank_identity_split, ← e.injective.eq_iff (a := y _), Prod.ext_iff, ite_zero_mul_ite_zero, mul_one]
+  · have hc : fourCycleIndicator y = fourCycleIndicator (fun v => (e (y v)).2) * fourCycleIndicator fun v => (e (y v)).1 := by
+      simp only [fourCycleIndicator, ← e.injective.eq_iff (a := y _), Prod.ext_iff, ite_zero_mul_ite_zero, mul_one]
       exact if_congr (by tauto) rfl rfl
     have hs := sum_pair_indicators_eq_diagonal fun v => (e (y v)).2
-    have hle : |(exists_low_rank_identity_split (fun v => (e (y v)).2) : ℝ)| ≤ 1 := by
-      unfold exists_low_rank_identity_split
+    have hle : |(fourCycleIndicator (fun v => (e (y v)).2) : ℝ)| ≤ 1 := by
+      unfold fourCycleIndicator
       split_ifs <;> simp
     have := mul_le_mul hle (h fun v => (e (y v)).1) (abs_nonneg _) zero_le_one
     rw [one_mul, ← abs_mul] at this

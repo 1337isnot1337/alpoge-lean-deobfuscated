@@ -27,7 +27,7 @@ theorem markov_card_gt_le {ι : Type*} (s : Finset ι) (u : ι → ℝ) (hu : �
 
 theorem card_gt_three_mul_avg_le {Θ : Type*} [Fintype Θ] [Nonempty Θ] (u : Θ → ℝ) (hu : ∀ θ, 0 ≤ u θ) {A : ℝ}
     (hA : (𝔼 θ, u θ) ≤ A) : ((univ.filter fun θ => 3 * A < u θ).card : ℝ) ≤ Fintype.card Θ / 3 := by
-  have hNonneg : 0 ≤ A := (expect_nonneg fun θ _ => hu θ).trans hA
+  have hANonneg : 0 ≤ A := (expect_nonneg fun θ _ => hu θ).trans hA
   have hN : (0 : ℝ) < Fintype.card Θ := by exact_mod_cast Fintype.card_pos
   refine markov_card_gt_le _ u (fun θ _ => hu θ) (by positivity) (by positivity) ?_
   rw [Fintype.expect_eq_sum_div_card, div_le_iff₀ hN] at hA

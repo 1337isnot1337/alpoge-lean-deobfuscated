@@ -87,7 +87,7 @@ theorem val_fixedMultiplicityTensor_le {P : Type} (F : TensorValuation P) (L : F
   · rw [Fintype.card_coe, card_powersetCard, card_univ, Fintype.card_fin]
     exact mul_le_mul_of_nonneg_right hg hC
 
-private theorem glued_val_le_of_comparison {P : Type} (G : GeodesicValuation P) {g k : ℕ} (hg : 0 < g) (L : Fin 3 → (CellSide → Q) → ℚ)
+private theorem val_le_entropy_bound {P : Type} (G : GeodesicValuation P) {g k : ℕ} (hg : 0 < g) (L : Fin 3 → (CellSide → Q) → ℚ)
     (τ : CountingAndHeightBounds g k) (μ : ImportedHeightTransferSite g → ℕ) (hμ : ∀ s, μ s ≤ τ s 0) (z : ImportedHeightTransferSite g → P) (Φ : GridEdge g → P)
     (c : ImportedHeightTransferSite g → CellSide → P) (y : Compatibility g → P) {σ ε : ℝ} (hσ : ∀ s, G.val (mkLabeled (L 0) (c s)) ≤ σ)
     (hDist9 : ∀ s l, G.d (z s) (Φ (cellEdge s l)) ≤ 1 / g)
@@ -151,7 +151,7 @@ theorem eventually_val_glued_tensor_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m : �
   have hg : 0 < 2 * m * h := by positivity
   by_cases hdiag : diagonalCost F.d < 8 * √2 - γ
   ·
-    have hGlueF := val_labeled_le_of_near_point F (glue2 L τ) (GridGeometry.centre2 m) (fun e => boundaryTarget (coarsenBoundary e))
+    have hGlueF := val_labeled_le_of_near_point F (glue2 L τ) (GridGeometry.centerPoint m) (fun e => boundaryTarget (coarsenBoundary e))
       fun _ => GridGeometry.center_dist_le_four hm hd _
     rw [log_card_fun_eq_mul] at hGlueF
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool] at hGlueF
@@ -172,7 +172,7 @@ theorem eventually_val_glued_tensor_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m : �
     simp only [diagonalCost, TensorValuation.comap_d, not_lt] at hdiag
     obtain ⟨Φ, hlip, hPhiSpec⟩ := hGammaBound4 G ι (fun p p' hp => by simpa using hd p p' hp) (by linarith)
     obtain ⟨h₁, h₂⟩ := hLip h hh G ι Φ hlip hPhiSpec
-    have hAux := glued_val_le_of_comparison G hg L τ μ hμ (fun s => Φ (cellCenter s)) (fun e => Φ (edgeMidpoint e))
+    have hAux := val_le_entropy_bound G hg L τ μ hμ (fun s => Φ (cellCenter s)) (fun e => Φ (edgeMidpoint e))
       (fun s l => ι (target (leadingCoefficientSpace s) l)) (fun e => ι (boundaryTarget (coarsenBoundary e))) (fun s => hσ (leadingCoefficientSpace s))
       (fun s l => (hlip _ _ (GridGeometry.abs_cellCenter_coord_le s) (GridGeometry.abs_edgePoint_coord_le _)).trans_eq (GridGeometry.cellCenter_edgePoint_l1_dist s l)) h₁ h₂
     have h1 := mul_le_mul_of_nonneg_left (GridGeometry.diagonal_sum_le_eight_mul_sqrt_two hm _ hd)

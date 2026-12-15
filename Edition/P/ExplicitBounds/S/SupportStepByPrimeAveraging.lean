@@ -24,7 +24,7 @@ private theorem sum_shifted_rel_le_eval_defect {A : ArithmeticModel} (d : Degree
   have hI₁ : LocalModels.IsIntegerStep (E.eval2 ((s : ℚ), 1)) E.degree2 := by
     have h := E.toData2.supportFiltration_eval_boundedBy (p := ((s : ℚ), (1 : ℚ))) (by simp)
     rwa [E.toData2.supportFiltration_eval_of_adapted hs'] at h
-  have hGrowth5 : (0 : ℝ) ≤ G * k := by positivity
+  have hGkNonneg : (0 : ℝ) ≤ G * k := by positivity
   set I : Finset ℤ := (Finset.range (2 * E.degree2)).image fun j : ℕ => (E.degree2 : ℤ) - j with hI
   have hout : ∀ a ∉ I, f a = 0 := by
     intro a ha
@@ -44,7 +44,7 @@ private theorem sum_shifted_rel_le_eval_defect {A : ArithmeticModel} (d : Degree
         le_bot_iff.1 (hI₀.2.2 ▸ (E.eval2 (0, 1)).anti hc)
       simp only [hf, LocalRelations.localShiftedRel, e₀, ArithmeticModel.lift_bot]
       rw [(A.pl ℓ).T.rel_eq_zero_of_le bot_le, ENNReal.toReal_zero]
-  have hBounds2 : ∀ j ∈ Finset.range (2 * E.degree2),
+  have hShiftedTermLe : ∀ j ∈ Finset.range (2 * E.degree2),
       f ((E.degree2 : ℤ) - j) ≤ A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
     intro j _
     have h := shifted_rel_le_evaluation_bound E ℓ s u j G hk hs hu h₀ hs'
@@ -61,7 +61,7 @@ private theorem sum_shifted_rel_le_eval_defect {A : ArithmeticModel} (d : Degree
           ENNReal.toReal_nonneg
     _ = ∑ j ∈ Finset.range (2 * E.degree2), f ((E.degree2 : ℤ) - j) :=
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
-    _ ≤ EvaluationDefects.totalLocalDefect E ℓ := Finset.sum_le_sum hBounds2
+    _ ≤ EvaluationDefects.totalLocalDefect E ℓ := Finset.sum_le_sum hShiftedTermLe
 
 theorem support_step_bound : SupportStepBound := by
   intro A d k E s u G L a₀ hk hs hu h₀ hs' hL

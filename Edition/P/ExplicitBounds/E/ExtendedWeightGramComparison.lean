@@ -60,7 +60,7 @@ omit [Fintype ι] [DecidableEq ι] in
 private theorem mul_kappa_mul_scale_le (h : K.NumericalBounds3) {m z : ℝ} (hm : m ≤ K.Q)
     (hZero : 0 ≤ z) (hz : z ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) :
     m * K.level.κ * z ≤ K.lambdaScale ^ 2 * (K.J / (K.Q : ℝ) ^ 11) := by
-  have hKappaPos := K.level.hKappaNonneg
+  have hLevel := K.level.hKappaNonneg
   have hκ : K.level.κ ≤ 2 / 5 * K.lambdaScale ^ 2 := h.hKBound6.2.1.trans h.hKBound6.2.2
   have hQ := h.qpow_pos
   calc m * K.level.κ * z
@@ -78,12 +78,12 @@ private theorem wt_weightedMass_term_le_gram (h : K.NumericalBounds3) (hs : Dept
   set S := ∑ y, blockMinGram (ExtendedFrameIndex K dep) n K.level.κ
     (Prod.map (endpointIndex K dep τ) id ((β, b), j)) y * (baseWeight2 K dep τ y : ℝ)
   have hκ := K.level.hKappaNonneg
-  have hIndexJ := h.j_pos.le
-  have hEstimate2 : ∀ x y, 0 ≤ blockMinGram (ExtendedFrameIndex K dep) n K.level.κ x y := fun x y => by
+  have hLe := h.j_pos.le
+  have hNonneg2 : ∀ x y, 0 ≤ blockMinGram (ExtendedFrameIndex K dep) n K.level.κ x y := fun x y => by
     unfold blockMinGram; split_ifs <;> positivity
-  have hS : 0 ≤ S := Finset.sum_nonneg fun y _ => mul_nonneg (hEstimate2 _ _) (baseWeight2 K dep τ y).2
+  have hS : 0 ≤ S := Finset.sum_nonneg fun y _ => mul_nonneg (hNonneg2 _ _) (baseWeight2 K dep τ y).2
   have hL : K.J / (K.Q : ℝ) ^ 60 ≤ K.chainSpacing :=
-    div_le_div_of_nonneg_left hIndexJ (h.q_pow_pos 13) (h.q_pow_mono (by norm_num))
+    div_le_div_of_nonneg_left hLe (h.q_pow_pos 13) (h.q_pow_mono (by norm_num))
   have hEllNonneg : 0 ≤ ℓ := by linarith
   by_cases hj : (j : ℕ) = G.SignedDigitExpansion.depth3 β
   swap
@@ -92,30 +92,30 @@ private theorem wt_weightedMass_term_le_gram (h : K.NumericalBounds3) (hs : Dept
       ℓ * S + K.lambdaScale ^ 2 * (K.J / (K.Q : ℝ) ^ 11) by
     exact (mul_le_mul_of_nonneg_left key (G.wt dep s t ((β, b), j)).coe_nonneg).trans_eq (by ring)
   have hm : ((j : ℕ) : ℝ) + 1 ≤ K.Q := le_trans (by exact_mod_cast j.isLt) h.n_le_q_real
-  obtain ⟨hXZero, hP0, hSMemP, hWNeZero, hW⟩ := h.nested_growth_le_nine_iterates
+  obtain ⟨hBase, hP0, hGrowth, hIterate, hW⟩ := h.nested_growth_le_nine_iterates
   cases b with
   | true =>
-    have hc := mul_kappa_mul_scale_le h hm hXZero (by linarith)
+    have hc := mul_kappa_mul_scale_le h hm hBase (by linarith)
     exact le_add_of_nonneg_of_le (mul_nonneg hEllNonneg hS) hc
   | false =>
     obtain ⟨-, hr, -⟩ := stepCount_bounds hs (G.SignedDigitExpansion.slot β)
     have hr' : (chainLength2 K τ (G.SignedDigitExpansion.slot β) : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hr
     set r : ℝ := (chainLength2 K τ (G.SignedDigitExpansion.slot β) : ℝ)
     have hr0 : 0 ≤ r := Nat.cast_nonneg _
-    have hPointwise : (((j : ℕ) : ℝ) + 1) * K.level.κ * r ≤ S := by
-      refine le_of_eq_of_le ?_ (Finset.single_le_sum (fun y _ => mul_nonneg (hEstimate2 _ y)
+    have hJKappaLe : (((j : ℕ) : ℝ) + 1) * K.level.κ * r ≤ S := by
+      refine le_of_eq_of_le ?_ (Finset.single_le_sum (fun y _ => mul_nonneg (hNonneg2 _ y)
         (baseWeight2 K dep τ y).2) (Finset.mem_univ (endpointIndex K dep τ (β, false), j)))
       simp [chainWeight_embed_false hs, blockMinGram, depthWeight, hj, r]
     have hz : K.errorTerm + r * (K.J / (K.Q : ℝ) ^ 60) ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
-      have hR5 : r ≤ 2 * (K.Q : ℝ) ^ 13 := by
+      have hRLe : r ≤ 2 * (K.Q : ℝ) ^ 13 := by
         linarith [h.one_le_q_pow_real 13]
-      have hNatBound : r * (K.J / (K.Q : ℝ) ^ 60) ≤ 2 * (K.J / (K.Q : ℝ) ^ 47) := by
+      have hRScaled : r * (K.J / (K.Q : ℝ) ^ 60) ≤ 2 * (K.J / (K.Q : ℝ) ^ 47) := by
         rw [← h.q_pow_mul_div_q_pow K.J (a := 13) (i := 47) (j := 60) rfl, ← mul_assoc]
-        exact mul_le_mul_of_nonneg_right hR5 (div_nonneg hIndexJ (h.q_pow_pos 60).le)
-      linarith [h.hundred_mul_div_q_pow_le hIndexJ (i := 12) (j := 47) (by norm_num)]
-    have hAevalZero2 : 0 ≤ K.errorTerm := by linarith [div_nonneg hIndexJ (h.q_pow_pos 12).le]
+        exact mul_le_mul_of_nonneg_right hRLe (div_nonneg hLe (h.q_pow_pos 60).le)
+      linarith [h.hundred_mul_div_q_pow_le hLe (i := 12) (j := 47) (by norm_num)]
+    have hNonneg : 0 ≤ K.errorTerm := by linarith [div_nonneg hLe (h.q_pow_pos 12).le]
     have hc := mul_kappa_mul_scale_le h hm (by positivity) hz
-    have hEllS := mul_le_mul hℓ hPointwise (by positivity) hEllNonneg
+    have hMulLe := mul_le_mul hℓ hJKappaLe (by positivity) hEllNonneg
     rw [show extendedFrameSize K dep (endpointIndex K dep τ (β, false)) = K.errorTerm + r * K.chainSpacing from
       scaleAt_chainIndex β hr]
     nlinarith
@@ -128,7 +128,7 @@ theorem exists_extended_wt_gram_lower_bound (h : K.NumericalBounds3) (hs : Depth
       (∀ x, x.1 ∉ Set.range (endpointIndex K dep τ) → a x = 0) ∧
       TowerApproximation2.coefficientDistance K.level a 0 ≤ N * (K.Q * K.lambdaScale) ∧
       N * (K.weightedMass (extendedFrameSize K dep ∘ endpointIndex K dep τ) (G.wt dep s t) -
-          2 * K.heightError 10 * K.lambdaScale * K.J) ≤
+          2 * K.levelLambdaDivPow 10 * K.lambdaScale * K.J) ≤
         ℓ * TowerApproximation2.blockGramForm K.level
             (fun x => (a x : ℝ)) fun x => (baseWeight2 K dep τ x : ℝ) := by
   have hf := embed_injective hs
@@ -142,18 +142,18 @@ theorem exists_extended_wt_gram_lower_bound (h : K.NumericalBounds3) (hs : Depth
     nlinarith [mul_pos h.qpow_pos h.lambda_pos]
   · rw [gramForm_extend_left K.level hf, weightedMass_eq_sum_prod]
     have hc : K.lambdaScale ^ 2 * (K.J / (K.Q : ℝ) ^ 11) * (2 * K.Q) =
-        2 * K.heightError 10 * K.lambdaScale * K.J := by
+        2 * K.levelLambdaDivPow 10 * K.lambdaScale * K.J := by
       have := h.qpow_pos.ne'
       rw [K.scaled_lambda_eq_div_pow]
       field_simp
     have hle := Finset.sum_le_sum fun p (_ : p ∈ Finset.univ) => wt_weightedMass_term_le_gram h hs hℓ s t p
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul] at hle
-    have hMass := mul_le_mul_of_nonneg_left hsum (by have := h.j_pos; positivity :
+    have hMulSum := mul_le_mul_of_nonneg_left hsum (by have := h.j_pos; positivity :
       0 ≤ K.lambdaScale ^ 2 * (K.J / (K.Q : ℝ) ^ 11))
     rw [← hc]
     simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_natCast, comp_apply,
       mul_assoc, ← Finset.mul_sum] at hle ⊢
     nlinarith [mul_le_mul_of_nonneg_left hle N.cast_nonneg,
-      mul_le_mul_of_nonneg_left hMass N.cast_nonneg]
+      mul_le_mul_of_nonneg_left hMulSum N.cast_nonneg]
 
 end ArithBounds.InfiniteDepthScaling

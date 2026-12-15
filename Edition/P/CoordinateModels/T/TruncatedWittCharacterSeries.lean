@@ -31,11 +31,11 @@ theorem map_witt_character_series (c : ℕ → ℕ) (n : ℕ) {S S' : Type} [Com
   simp [wittCharacterSeries, WittVector.map_coeff]
 
 theorem exists_witt_character_sequence : ∃ c, IsWittCharacterSequence p c := by
-  obtain ⟨b, hNonneg6, hb1, hb⟩ := LogDerivSeries.exists_integral_artinHasse_coeffs p
-  refine ⟨fun i => (PadicInt.toZMod (b i)).val, by simp [hNonneg6, ZMod.val_one], by simp [hb1, ZMod.val_one], ?_⟩
+  obtain ⟨b, hBZero, hb1, hb⟩ := LogDerivSeries.exists_integral_artinHasse_coeffs p
+  refine ⟨fun i => (PadicInt.toZMod (b i)).val, by simp [hBZero, ZMod.val_one], by simp [hb1, ZMod.val_one], ?_⟩
   intro S _ hS n ν hν ξ η
   let f : ℤ_[p] →+* S := (ZMod.castHom (ringChar.dvd hS) S).comp PadicInt.toZMod
   have hf (i : ℕ) : ((PadicInt.toZMod (b i)).val : S) = f (b i) := ZMod.natCast_val _
-  simpa only [wittCharacterSeries, LogDerivSeries.truncWittExp, hf] using LogDerivSeries.truncWittExp_add_of_nilpotent hNonneg6 (hb n) f hν ξ η
+  simpa only [wittCharacterSeries, LogDerivSeries.truncWittExp, hf] using LogDerivSeries.truncWittExp_add_of_nilpotent hBZero (hb n) f hν ξ η
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials

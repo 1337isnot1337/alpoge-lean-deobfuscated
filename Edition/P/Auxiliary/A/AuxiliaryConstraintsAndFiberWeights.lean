@@ -38,7 +38,7 @@ lemma auxiliary_exists_one_iff [Nonempty ι] {a : (ι → F) → J → F} {o : (
     hasSizeBound (5 * card J + 1) fun x => indicator2 (o x = 1 ↔ ∃ j, a x j = 1) := by
   let e := (Fintype.equivFin J).symm
   refine congr_fun2 (SignedSumProduct.Carry2.binary_lt_with_carry (card J) (a := fun _ => 0) (fun _ => DependsOnOneCoord.const _) (fun i => ha (e i)) (DependsOnOneCoord.const 0) ho)
-    fun x => boolIndicator_congr (iff_congr Iff.rfl ?_)
+    fun x => bool_indicator_congr (iff_congr Iff.rfl ?_)
   have z : binaryEncode (0 : Fin (card J) → F) = 0 := by simp [binaryEncode_eq_sum]
   simp only [zero_ne_one, and_false, or_false, z, pos_iff_ne_zero]
   rw [← z, binaryEncode_injective.ne_iff, Function.ne_iff, e.surjective.exists]
@@ -144,13 +144,13 @@ lemma eq_binary_code_iff_encode_eq (e : CodeBit ≃ Fin w) {n : ℕ} (h : n < 2 
     t = centeredMatrixOfCode e n ↔ binaryEncode (fun i => t (e.symm i)) = n := by
   refine ⟨fun q => by simpa [q, centeredMatrixOfCode] using binaryEncode_binaryDecode h, fun q => funext fun i => ?_⟩
   simpa [centeredMatrixOfCode] using congrFun (eq_binaryDecode_of_encode_eq q) (e i)
-lemma name_code_injective (e : CodeBit ≃ Fin w) {N : ℕ} (h : N ≤ 2 ^ w) : ∀ a < N, ∀ b < N, centeredMatrixOfCode e a = centeredMatrixOfCode e b → a = b :=
+lemma code_injective_of_lt (e : CodeBit ≃ Fin w) {N : ℕ} (h : N ≤ 2 ^ w) : ∀ a < N, ∀ b < N, centeredMatrixOfCode e a = centeredMatrixOfCode e b → a = b :=
   fun a ha b hb q => ((eq_binary_code_iff_encode_eq e (ha.trans_le h) _).1 rfl).symm.trans ((eq_binary_code_iff_encode_eq e (hb.trans_le h) _).1 q)
 
 lemma auxiliary_binary_code_relation [Nonempty ι] [Fintype CodeBit] (e : CodeBit ≃ Fin w) (hIndexJ : card J < 2 ^ w) (hJ' : card J' ≤ 2 ^ w)
     {c : (ι → F) → J → Bool ⊕ CodeBit → F} {c' : (ι → F) → J' → Bool ⊕ CodeBit → F} (hc : ∀ j t, DependsOnOneCoord (c · j t))
     (hc' : ∀ j t, DependsOnOneCoord (c' · j t)) :
-    hasSizeBound (10 * (card J + card J' + 1) * (w + 1)) fun x => indicator2 (TagCodeIndex (centeredMatrixOfCode e) (c x) (c' x)) := by
+    hasSizeBound (10 * (card J + card J' + 1) * (w + 1)) fun x => indicator2 (IsIntervalEncoding (centeredMatrixOfCode e) (c x) (c' x)) := by
   have lt : ∀ (S : J → Prop) t, height_bound_of_offdiag S t < 2 ^ w := fun S t => (card_le_univ _).trans_lt hIndexJ
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ Fin (card J + 1) × Fin w → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
   refine (circuit_substitute_encoded (G := Fin (card J + 1)) (v := fun x g => height_bound_of_offdiag (c x · (.inl true) = 1) g) (fun x g => lt _ _)
@@ -166,15 +166,15 @@ lemma auxiliary_binary_code_relation [Nonempty ι] [Fintype CodeBit] (e : CodeBi
         (indicator_and (atom_relation ((hc' j (.inl false)).reindex2 Sum.inl) (.const 0) (.const 0) fun a _ _ => a = 1)
           (circuit_indicator_eq (fun t => (hc' j (.inr t)).reindex2 Sum.inl) fun t => .const (centeredMatrixOfCode e (slotNumber j) t)))
         (SignedSumProduct.Carry2.binary_lt_with_carry w (fun i => .const (binaryDecode w (slotNumber j) i)) (fun i => v (.last _, i)) (.const 0)
-          ((hc' j (.inl true)).reindex2 Sum.inl)))) fun x => ?_)).mono ?_ fun x => boolIndicator_congr ?_
+          ((hc' j (.inl true)).reindex2 Sum.inl)))) fun x => ?_)).mono ?_ fun x => bool_indicator_congr ?_
   · simp only [binaryEncode_injective.eq_iff, zero_ne_one, and_false, or_false, binaryEncode_binaryDecode ((slotNumber_lt_card _).trans_le hJ')]
   · simp only [Fintype.card_fin, Fintype.card_congr e]
     nlinarith [Nat.zero_le (card J * w), Nat.zero_le (card J' * w)]
   · have e1 : ∀ (S : J → Prop) j, height_bound_of_offdiag S (Fintype.equivFin J j).castSucc = growthRate S j := fun _ _ => rfl
     have e2 : ∀ S : J → Prop, height_bound_of_offdiag S (Fin.last (card J)) = dist_sq_le_of_segment S := prefixCount_card
-    have hSteps : ∀ (S : J → Prop) j, growthRate S j < 2 ^ w := fun S j => lt S (Fintype.equivFin J j)
-    simp only [e1, e2, ← fun S j => eq_binary_code_iff_encode_eq e (hSteps S j) fun t => c x j (.inr t)]
-    simp only [TagCodeIndex, funext_iff, sourceRankCode, targetRankCode, Sum.forall, Bool.forall_bool, Sum.elim_inl, Sum.elim_inr, cond, indicator_eq_one_self,
+    have hCodeLtPow : ∀ (S : J → Prop) j, growthRate S j < 2 ^ w := fun S j => lt S (Fintype.equivFin J j)
+    simp only [e1, e2, ← fun S j => eq_binary_code_iff_encode_eq e (hCodeLtPow S j) fun t => c x j (.inr t)]
+    simp only [IsIntervalEncoding, funext_iff, sourceRankCode, targetRankCode, Sum.forall, Bool.forall_bool, Sum.elim_inl, Sum.elim_inr, cond, indicator_eq_one_self,
       and_true, eq_indicator_iff_one_iff]
     exact and_congr Iff.rfl (forall_congr' fun j => by tauto)
 

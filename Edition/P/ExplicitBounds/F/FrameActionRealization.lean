@@ -23,27 +23,27 @@ private theorem isUnit_prime_zmod_pow {q P : Nat.Primes} (h : P ≠ q) (k : ℕ)
 
 theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
     (R : ChainFrame K dep τ) (q : Nat.Primes) (m : ℕ) (g : finiteRenamingGroup)
-    (hoff : FamilyDisagreementBound (renameFamily g R.Z) (transformFrame (translatedCopiesValue K dep τ (((q : ℕ) : ℤ) ^ m)) R.Z) (K.π
+    (hoff : FamilyDisagreementBound (renameFamily g R.Z) (transformFrame (chainPrefixTransform K dep τ (((q : ℕ) : ℤ) ^ m)) R.Z) (K.π
         / 4)) :
     Symmetrization.IndepApproxExists K.level R.I R.eventual_base_mem g⁻¹ (10 * K.π) 1 := by
   set u : ℤ := ((q : ℕ) : ℤ) ^ m
   set L : IsPlaneNorm dep → IntRandomVariable :=
-      fun β ω => transformFrame (translatedCopiesValue K dep τ u) R.Z (endpointIndex K dep τ β) ω
+      fun β ω => transformFrame (chainPrefixTransform K dep τ u) R.Z (endpointIndex K dep τ β) ω
   have hπ : 0 < K.π := h.hProb2.1
-  obtain ⟨B, hB, imported_bound_spec⟩ := (ScaleParameters.frame_conditions_of_size_bounds h (g := 1) (Z' := R.Z ∘ Sum.inr)
+  obtain ⟨B, hB, hOutsideB⟩ := (ScaleParameters.frame_conditions_of_size_bounds h (g := 1) (Z' := R.Z ∘ Sum.inr)
     (box_law_restrict R.Z (extendedFrameSize K dep) 0 R.hCoordFamily Function.Embedding.inr)
     (fun α => (scaleAt_mem_sizes_and_ge_base h (.inr α)).2) (card_indexTypes_le_pow h hs).2.2).1
-  have hAdaptedQuarter : FamilyDisagreementBound L (renameFamily g R.eventual_base_mem) (K.π / 4) :=
+  have hQuarterPiBound : FamilyDisagreementBound L (renameFamily g R.eventual_base_mem) (K.π / 4) :=
     coupled_symm _ _ _ (coupled_map _ _ _ hoff fun β v => v (endpointIndex K dep τ β))
-  refine ⟨insert q B, ?_, fun P hP hBControl => ?_⟩
+  refine ⟨insert q B, ?_, fun P hP hPNotMemInsert => ?_⟩
   · have : ((insert q B).card : ℝ) ≤ B.card + 1 := by exact_mod_cast Finset.card_insert_le q B
     linarith
-  have hPrimeBound : P ≠ q := fun e => hBControl (e ▸ Finset.mem_insert_self q B)
-  obtain ⟨E₀, hEZero⟩ := imported_bound_spec P hP fun h => hBControl (Finset.mem_insert_of_mem h)
+  have hPNeQ : P ≠ q := fun e => hPNotMemInsert (e ▸ Finset.mem_insert_self q B)
+  obtain ⟨E₀, hEZero⟩ := hOutsideB P hP fun h => hPNotMemInsert (Finset.mem_insert_of_mem h)
   obtain ⟨E, hE, hind⟩ := (Symmetrization.symmetrization_laws_hold coupling_laws_hold height_prime_laws_hold
       TowerApproximation2.general_approximation_statements).2.2.2.2.2.2.1 _
     (R.Z ∘ Sum.inr) R.I R.I' E₀ K.π (fun α => R.compat3 α) R.hDisjoint7 hEZero
-  let U := (isUnit_prime_zmod_pow hPrimeBound n).unit ^ m
+  let U := (isUnit_prime_zmod_pow hPNeQ n).unit ^ m
   let f : SignedDigitExpansion dep → (ChainPosition K dep → ℤ) → ℤ := fun β => (transfer_embed_false_decomp hs u β).choose
   let Y : PrimeCoordinates.Locality.localConfig R.I → ChainPosition K dep → ℤ :=
     fun c x => R.Z (.inl x) (extend2 R.I c)
@@ -70,24 +70,24 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
       ring
     · change s (PrimeCoordinates.restrictTo R.I ω) (β, true) + (w (β, true) : ZMod ((P : ℕ) ^ n)) *
         E (β, true) ω = _
-      simp [s, w, L, hω, transformFrame, endpointIndex, translatedCopiesValue]
-  have hWithin : NondegenerateModApprox ((P : ℕ) ^ n) L E₁ K.π := by
+      simp [s, w, L, hω, transformFrame, endpointIndex, chainPrefixTransform]
+  have hEOneMeasure : NondegenerateModApprox ((P : ℕ) ^ n) L E₁ K.π := by
     refine ⟨hU, le_trans (MeasureTheory.measureReal_mono fun ω hω => ?_) hE.2⟩
     simp only [Set.mem_ofPred_eq] at hω ⊢
     by_contra hc
     push Not at hc
     obtain ⟨α, hα⟩ := hω
     exact hα (key ω hc α)
-  have hEcThree := mod_approx_rename _ (renameFamily g R.eventual_base_mem) E₁ _ (mod_approx_of_coupled _ _ _ E₁ K.π (K.π /
-      4) hWithin hAdaptedQuarter)
+  have hEOneAux := mod_approx_rename _ (renameFamily g R.eventual_base_mem) E₁ _ (mod_approx_of_coupled _ _ _ E₁ K.π (K.π /
+      4) hEOneMeasure hQuarterPiBound)
     (fun β => (R.hCoordFamily.1 (endpointIndex K dep τ β)).rename2 g) g⁻¹
-  have hInvSmul : renameFamily g⁻¹ (renameFamily g R.eventual_base_mem) = R.eventual_base_mem := by
+  have hInvActionCancel : renameFamily g⁻¹ (renameFamily g R.eventual_base_mem) = R.eventual_base_mem := by
     funext β
     change rename2 (g⁻¹ * g) (R.eventual_base_mem β) = R.eventual_base_mem β
     rw [inv_mul_cancel]
     rfl
-  rw [hInvSmul] at hEcThree
-  refine ⟨fun α => rename2 g⁻¹ (E₁ α), mod_approx_mono _ _ _ _ _ hEcThree (by linarith), ?_⟩
+  rw [hInvActionCancel] at hEOneAux
+  refine ⟨fun α => rename2 g⁻¹ (E₁ α), mod_approx_mono _ _ _ _ _ hEOneAux (by linarith), ?_⟩
   have hfix : (fun ω α => rename2 g⁻¹⁻¹ (rename2 g⁻¹ (E₁ α)) ω) = fun ω α => E₁ α ω := by
     funext ω α
     change rename2 (g⁻¹⁻¹ * g⁻¹) (E₁ α) ω = E₁ α ω
@@ -106,7 +106,7 @@ private theorem mul_stepCount_log_prime_bounds (h : K.NumericalBounds3) (hs : De
   have hTauNonneg : (0 : ℝ) ≤ τ l := (τ l).coe_nonneg
   have hr' : (chainLength2 K τ l : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hr
   have hQ := h.hundred_mul_q_pow_le_real (i := 0) (j := 13) (by norm_num)
-  have hIndexJ : (K.Q : ℝ) ^ 13 * K.chainSpacing = K.J := h.q_pow_mul_chain_spacing
+  have hQPowMulEqJ : (K.Q : ℝ) ^ 13 * K.chainSpacing = K.J := h.q_pow_mul_chain_spacing
   have hb : (K.Q : ℝ) ^ 13 * (K.J / (K.Q : ℝ) ^ 60) = K.J / (K.Q : ℝ) ^ 47 :=
     h.q_pow_mul_div_q_pow K.J (by norm_num)
   have hb' : 100 * (K.J / (K.Q : ℝ) ^ 47) ≤ K.chainSpacing :=
@@ -130,7 +130,7 @@ private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : Dep
     scaleAt_chainIndex β (stepCount_bounds hs _).2.1
   have hr : (1 : ℝ) ≤ r := by exact_mod_cast (stepCount_bounds hs _).1
   have hq : (0 : ℝ) < (q : ℕ) := Nat.cast_pos.2 q.2.pos
-  have hPowBound8 : ((q : ℕ) : ℝ) ^ (m * r) ≤ Real.exp (r * K.chainSpacing) := by
+  have hQPowLeExp : ((q : ℕ) : ℝ) ^ (m * r) ≤ Real.exp (r * K.chainSpacing) := by
     rw [← Real.exp_log (pow_pos hq _), Real.log_pow, Real.exp_le_exp, Nat.cast_mul]
     have := mul_le_mul_of_nonneg_left (hg.hi.trans (sub_le_self _ h.nested_growth_le_nine_iterates.1))
       (by positivity : (0 : ℝ) ≤ r)
@@ -143,7 +143,7 @@ private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : Dep
       rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
       linarith [h.nested_growth_le_nine_iterates.2.2.2.1]
 
-theorem exists_action_realizing_frame (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
     (∀ l, τ l * K.J ≤ (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ∧
         (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ≤ 2 * K.J) ∧
       ∃ mv : (ι → ℤ) → finiteRenamingGroup, mv 0 = 1 ∧

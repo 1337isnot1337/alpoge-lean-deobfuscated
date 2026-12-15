@@ -56,7 +56,7 @@ theorem approximate_fibre : fiberApproxOfModelAndAverage := by
   have hl : encoding_of_combined_input s ^ 20 ≤ s.lam := (pow_le_pow_right₀ (by linarith) hW.exponent).trans haLe4
   have hLamBound2 : 1 ≤ s.lam := (one_le_pow₀ (by linarith)).trans hl
   have hL : s.lam / 2 ≤ lo (etaOfScale s) s.lam := half_le_lo (by linarith) (by linarith)
-  have hUpperBound : (2 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by exact_mod_cast (le_self_add : (2 : ℝ≥0) ≤ 2 + exists_balanced_address_split (encoding_of_combined_input s) / 2)
+  have hUpperBound : (2 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by exact_mod_cast (le_self_add : (2 : ℝ≥0) ≤ 2 + ceilSeventhPower (encoding_of_combined_input s) / 2)
   have hLBound : (0 : ℝ) < lo (etaOfScale s) s.lam := by linarith
   have hTLe4 : 1 ≤ (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam := by nlinarith
   have coe : (((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ : ℝ≥0) : ℝ) = ((total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam)⁻¹ := by
@@ -76,7 +76,7 @@ theorem approximate_fibre : fiberApproxOfModelAndAverage := by
       intro h0
       rw [h0, NNReal.coe_zero] at hUpperBound
       linarith
-    set Z := hDataZ p.1 (branchSpace (exists_balanced_address_split (encoding_of_combined_input s) + 2)) (fun v => exists_rounded_average v • U.x p v) Q
+    set Z := hDataZ p.1 (branchSpace (ceilSeventhPower (encoding_of_combined_input s) + 2)) (fun v => exists_rounded_average v • U.x p v) Q
     set b := (𝒮 p).T.interpolated j 1 (linearCombo (U.E₁ p) (U.E₂ p) Q) ⊞₂ (𝒮 p).T.G j (U.E₂ p)
     have e0 : total_layout_size_le (encoding_of_combined_input s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q = (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b := by
       rw [← smul_smul]

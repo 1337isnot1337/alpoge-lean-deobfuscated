@@ -53,7 +53,7 @@ theorem mkExponent_digitRow_eq (b : WittMultiIndex (constantDepth 2 (m + 1))) {c
   subst hc hc'
   exact (eq_mkExponent_digitRow b).symm
 
-theorem weight_eq_sum_fintype {M : Type*} [AddCommMonoid M] (w : CoordIndex (constantDepth 2 (m + 1)) → M)
+theorem weight_eq_sum_coordinates {M : Type*} [AddCommMonoid M] (w : CoordIndex (constantDepth 2 (m + 1)) → M)
     (b : WittMultiIndex (constantDepth 2 (m + 1))) :
     Finsupp.weight w b = ∑ l : Fin 2, ∑ j : Fin (m + 1), digitRow b l j • w (coord2 l j) := by
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), ← Fintype.sum_prod_type']
@@ -65,7 +65,7 @@ theorem weight_eq_sum_fintype {M : Type*} [AddCommMonoid M] (w : CoordIndex (con
 
 theorem slotDegree_eq_sum (p : ℕ) (b : WittMultiIndex (constantDepth 2 (m + 1))) (l : Fin 2) :
     slotDegree p b l = ∑ j : Fin (m + 1), digitRow b l j * p ^ (j : ℕ) := by
-  rw [slotDegree, weight_eq_sum_fintype]
+  rw [slotDegree, weight_eq_sum_coordinates]
   fin_cases l <;> simp [coord2]
 
 theorem slotDegree_eq_head_add (p : ℕ) (b : WittMultiIndex (constantDepth 2 (m + 1))) (l : Fin 2) :
@@ -82,7 +82,7 @@ theorem slotDegree_mkExponent (p : ℕ) (c : ℕ) (α : Fin m → ℕ) (c' : ℕ
 
 theorem logWeight_eq_logFactor (p : ℕ) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
     logWeight p m b = residueRatio p (Fin.tail (digitRow b 0)) + residueRatio p (Fin.tail (digitRow b 1)) := by
-  rw [logWeight, weight_eq_sum_fintype, Fin.sum_univ_two, Fin.sum_univ_succ, Fin.sum_univ_succ]
+  rw [logWeight, weight_eq_sum_coordinates, Fin.sum_univ_two, Fin.sum_univ_succ, Fin.sum_univ_succ]
   simp [residueRatio, Fin.tail, coord2, mul_comm]
 
 theorem logWeight_mkExponent (p : ℕ) (c : ℕ) (α : Fin m → ℕ) (c' : ℕ) (α' : Fin m → ℕ) :
@@ -93,7 +93,7 @@ theorem logWeight_mkExponent (p : ℕ) (c : ℕ) (α : Fin m → ℕ) (c' : ℕ)
 theorem compatible_pairing_sum_formula (p : ℕ) (hp : p ≠ 0) (ω : Fin 2 → ℝ) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
     indexWeight p ω b = (ω 0 * slotDegree p b 0 + ω 1 * slotDegree p b 1) / (p : ℝ) ^ m := by
   have hp' : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hp
-  rw [indexWeight, weight_eq_sum_fintype, slotDegree_eq_sum, slotDegree_eq_sum, Fin.sum_univ_two]
+  rw [indexWeight, weight_eq_sum_coordinates, slotDegree_eq_sum, slotDegree_eq_sum, Fin.sum_univ_two]
   simp only [coordWeight, constantDepth, coord2, nsmul_eq_mul]
   push_cast
   rw [add_div, Finset.mul_sum, Finset.mul_sum, Finset.sum_div, Finset.sum_div]
@@ -136,7 +136,7 @@ private def chartExponent (p D i N : ℕ) (x : (ℕ × ℕ) × (Fin m → ℕ) �
   mkExponent (D * p ^ m + i * p ^ m + x.1.2) x.2.1
     (N * p ^ m - (D * p ^ m + i * p ^ m + x.1.2) - model_integral_le_pow p x.2.2) x.2.2
 
-private def importedProjectiveLevelBound (p m D i : ℕ) {q : ℕ} (c : Fin q × (ActiveKeysBounded p m D i ⊕ ChartExponents p m D i)) : ℕ :=
+private def pairWeightSum (p m D i : ℕ) {q : ℕ} (c : Fin q × (ActiveKeysBounded p m D i ⊕ ChartExponents p m D i)) : ℕ :=
   Sum.elim (fun x => residueRatio p x.1.2.1 + residueRatio p x.1.2.2) (fun x => residueRatio p x.1.2.1 + residueRatio p x.1.2.2)
     c.2
 
@@ -144,17 +144,17 @@ private def constraintCoeff (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (m D i
     (B' : Fin q → Matrix (Fin 2) (Fin 2) (WittVector p K))
     (c : Fin q × (ActiveKeysBounded p m D i ⊕ ChartExponents p m D i)) (a : PointIndex p m N) : K :=
   Sum.elim
-    (fun x => (shifted_path_model_condition p K m (B' c.1) (monomial (isoExponent p N a.1) 1)).coeff (isoExponent p N x.1))
-    (fun x => (chart2 p K m (x.1.1.1 + 2) (shifted_path_model_condition p K m (B' c.1)
+    (fun x => (wittMatrixSubstitution p K m (B' c.1) (monomial (isoExponent p N a.1) 1)).coeff (isoExponent p N x.1))
+    (fun x => (chart2 p K m (x.1.1.1 + 2) (wittMatrixSubstitution p K m (B' c.1)
       (monomial (isoExponent p N a.1) 1))).coeff (chartExponent p D i N x.1)) c.2
 
 private theorem constraint_weight_lt_total (hCount : countingInequality) {p m q D i N : ℕ} {T : ℝ} (hp : 2 ≤ p)
-    (hq : 2 ≤ q) (hT : 0 < T) (hm : 1 ≤ m) (hi : 1 ≤ i) (hApply : HarmonicBalance q m D i N T) :
-    ∑' c : Fin q × (ActiveKeysBounded p m D i ⊕ ChartExponents p m D i), ratio_const_of_sq_eq p m T ^ importedProjectiveLevelBound p m D i c <
+    (hq : 2 ≤ q) (hT : 0 < T) (hm : 1 ≤ m) (hi : 1 ≤ i) (hApply : HarmonicDegreeBound q m D i N T) :
+    ∑' c : Fin q × (ActiveKeysBounded p m D i ⊕ ChartExponents p m D i), ratio_const_of_sq_eq p m T ^ pairWeightSum p m D i c <
       ∑' a : PointIndex p m N, ratio_const_of_sq_eq p m T ^ (residueRatio p a.1.2.1 + residueRatio p a.1.2.2) := by
   refine lt_of_eq_of_lt ?_ (hCount q p m D i N T hq hp hT hm hi hApply)
   rw [ENNReal.tsum_prod', tsum_congr fun _ => Summable.tsum_sum ENNReal.summable ENNReal.summable]
-  simp only [importedProjectiveLevelBound, Sum.elim_inl, Sum.elim_inr, tsum_fintype, Finset.sum_const, Finset.card_univ,
+  simp only [pairWeightSum, Sum.elim_inl, Sum.elim_inr, tsum_fintype, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
 
 private theorem logWeight_le_of_coeff_ne_zero (hframe : frameSubstPreservesDegree) (hRecover : chartPreservesDegree) {p : ℕ}
@@ -162,14 +162,14 @@ private theorem logWeight_le_of_coeff_ne_zero (hframe : frameSubstPreservesDegre
     (B' : Fin q → Matrix (Fin 2) (Fin 2) (WittVector p K))
     (c : Fin q × (ActiveKeysBounded p m D i ⊕ ChartExponents p m D i)) (a : PointIndex p m N)
     (h : constraintCoeff p K m D i N B' c a ≠ 0) :
-    importedProjectiveLevelBound p m D i c ≤ residueRatio p a.1.2.1 + residueRatio p a.1.2.2 := by
+    pairWeightSum p m D i c ≤ residueRatio p a.1.2.1 + residueRatio p a.1.2.2 := by
   obtain ⟨v, x | x⟩ := c
   · have hx := (hframe p K m (B' v) _ _ (mem_support_iff.2 h)).2
-    simpa only [importedProjectiveLevelBound, Sum.elim_inl, isoExponent, logWeight_mkExponent] using hx
+    simpa only [pairWeightSum, Sum.elim_inl, isoExponent, logWeight_mkExponent] using hx
   · obtain ⟨b, hb, hx⟩ :=
       exists_up_of_mem_map_support (chart2 p K m (x.1.1.1 + 2)).toLinearMap _ (mem_support_iff.2 h)
     have hx' := ((hRecover p K m (x.1.1.1 + 2) b).1 _ hx).2.2.trans (hframe p K m (B' v) _ b hb).2
-    simpa only [importedProjectiveLevelBound, Sum.elim_inr, isoExponent, chartExponent, logWeight_mkExponent] using hx'
+    simpa only [pairWeightSum, Sum.elim_inr, isoExponent, chartExponent, logWeight_mkExponent] using hx'
 
 section Poly
 variable {K : Type} [Field K] {p N : ℕ}
@@ -225,14 +225,14 @@ private theorem mem_exactWeight_of_iso [Fact p.Prime]
   rw [compatible_pairing_sum_formula p hp, Pi.one_apply, Pi.one_apply, one_mul, one_mul, h, mul_div_cancel_right₀ _ hp']
 
 private theorem slotDegree_ge_of_coeff_zero (hiso : ∀ b ∈ Q.support, slotDegree p b 0 + slotDegree p b 1 = N * p ^ m)
-    (hLow4 : ∀ x : ActiveKeysBounded p m D i, Q.coeff (isoExponent p N x.1) = 0) :
+    (affine_height_le_projection_add_const : ∀ x : ActiveKeysBounded p m D i, Q.coeff (isoExponent p N x.1) = 0) :
     ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0 := by
   intro b hb
   by_contra hlt
   push Not at hlt
   have hbt := hiso b hb
   rw [slotDegree_eq_head_add] at hlt
-  have h0 := hLow4 ⟨(digitRow b 0 0, Fin.tail (digitRow b 0), Fin.tail (digitRow b 1)), hlt⟩
+  have h0 := affine_height_le_projection_add_const ⟨(digitRow b 0 0, Fin.tail (digitRow b 0), Fin.tail (digitRow b 1)), hlt⟩
   have hc' : N * p ^ m - digitRow b 0 0 - model_integral_le_pow p (Fin.tail (digitRow b 0)) -
       model_integral_le_pow p (Fin.tail (digitRow b 1)) = digitRow b 1 0 := by
     rw [slotDegree_eq_head_add, slotDegree_eq_head_add] at hbt
@@ -241,29 +241,29 @@ private theorem slotDegree_ge_of_coeff_zero (hiso : ∀ b ∈ Q.support, slotDeg
   exact (mem_support_iff.1 hb) h0
 
 private theorem mem_weightAtLeast_of_bound [Fact p.Prime]
-    (hLow4 : ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0) : Q ∈ weightAtLeast p _ K (indicatorWeight2 {0}) (D + i) := by
+    (affine_height_le_projection_add_const : ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0) : Q ∈ weightAtLeast p _ K (indicatorWeight2 {0}) (D + i) := by
   have hp : p.Prime := Fact.out
   refine mem_weightedDegGeOne.2 fun b hb => ?_
   rw [compatible_pairing_sum_formula p hp.ne_zero, le_div_iff₀ (pow_pos (Nat.cast_pos.2 hp.pos) m)]
   simp only [indicatorWeight2, Fin.isValue, Finset.mem_singleton, ↓reduceIte, one_mul, one_ne_zero, zero_mul,
     add_zero]
-  exact_mod_cast hLow4 b hb
+  exact_mod_cast affine_height_le_projection_add_const b hb
 
 private theorem chartOrderBound_of_coeff_zero (hRecover : chartPreservesDegree) [Fact p.Prime] [CharP K p]
     (hiso : ∀ b ∈ Q.support, slotDegree p b 0 + slotDegree p b 1 = N * p ^ m)
-    (hLow4 : ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0)
+    (affine_height_le_projection_add_const : ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0)
     (hUpperEstimate : ∀ x : ChartExponents p m D i, (chart2 p K m (x.1.1.1 + 2) Q).coeff (chartExponent p D i N x.1) = 0)
     {e : ℕ} (he : 1 ≤ e) : chartOrderBound p K m e ((e - 1) * (D * p ^ m)) Q := by
   intro b hb
   obtain ⟨a, ha, hb'⟩ := exists_up_of_mem_map_support (chart2 p K m e).toLinearMap _ hb
   obtain ⟨hc, h1, -⟩ := (hRecover p K m e a).1 b hb'
-  rcases Nat.lt_or_ge e 2 with hESq | hESq
+  rcases Nat.lt_or_ge e 2 with hECase | hECase
   · obtain rfl : e = 1 := by omega
     simpa using (hRecover p K m 1 a).2 b hb'
   · obtain ⟨e0, rfl⟩ : ∃ e0, e = e0 + 2 := ⟨e - 2, by omega⟩
     have hlo : D * p ^ m + i * p ^ m ≤ slotDegree p a 0 := by
       rw [← add_mul]
-      exact hLow4 a ha
+      exact affine_height_le_projection_add_const a ha
     have hia := hiso a ha
     rw [← digitRow_zero_zero] at hc ⊢
     obtain ⟨s, hs⟩ : ∃ s, digitRow b 0 0 = D * p ^ m + i * p ^ m + s :=
@@ -289,23 +289,23 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
   intro hCount hframe hRecover p _ K _ _ m q D i N T B' hq hT hm hi hApply
   have hp : p.Prime := Fact.out
   obtain ⟨u, hu0, hu⟩ := WittAuxiliary.exists_nonzero_solution_of_mass_lt (k := K)
-    (fun a : PointIndex p m N => residueRatio p a.1.2.1 + residueRatio p a.1.2.2) (importedProjectiveLevelBound p m D i)
+    (fun a : PointIndex p m N => residueRatio p a.1.2.1 + residueRatio p a.1.2.2) (pairWeightSum p m D i)
     (ENNReal.ofReal_pos.2 (Real.exp_pos _)) (geometric_ratio_lt_one hp.two_le hT)
     (constraint_weight_lt_total hCount hp.two_le hq hT hm hi hApply) (constraintCoeff p K m D i N B')
     (logWeight_le_of_coeff_ne_zero hframe hRecover B')
-  have hiso : ∀ v, ∀ b ∈ (shifted_path_model_condition p K m (B' v) (combinePoly p N u)).support,
+  have hiso : ∀ v, ∀ b ∈ (wittMatrixSubstitution p K m (B' v) (combinePoly p N u)).support,
       slotDegree p b 0 + slotDegree p b 1 = N * p ^ m := by
     intro v b hb
-    obtain ⟨a, ha, hb⟩ := exists_up_of_mem_map_support (shifted_path_model_condition p K m (B' v)).toLinearMap _ hb
+    obtain ⟨a, ha, hb⟩ := exists_up_of_mem_map_support (wittMatrixSubstitution p K m (B' v)).toLinearMap _ hb
     rw [(hframe p K m (B' v) a b hb).1]
     exact slotDegree_sum_of_mem_support ha
-  have hLow4 v := slotDegree_ge_of_coeff_zero (hiso v) fun x =>
-    (coeff_linear_sum_monomial (shifted_path_model_condition p K m (B' v)).toLinearMap u _ _).trans (hu (v, .inl x))
+  have affine_height_le_projection_add_const v := slotDegree_ge_of_coeff_zero (hiso v) fun x =>
+    (coeff_linear_sum_monomial (wittMatrixSubstitution p K m (B' v)).toLinearMap u _ _).trans (hu (v, .inl x))
   refine ⟨combinePoly p N u, combinePoly_ne_zero hu0,
     mem_exactWeight_of_iso fun b => slotDegree_sum_of_mem_support,
-    fun v => ⟨mem_weightAtLeast_of_bound (hLow4 v), fun e he => ?_⟩⟩
-  refine chartOrderBound_of_coeff_zero hRecover (hiso v) (hLow4 v) (fun x => ?_) he
-  exact (coeff_linear_sum_monomial ((chart2 p K m (x.1.1.1 + 2)).comp (shifted_path_model_condition p K m (B' v))).toLinearMap u _
+    fun v => ⟨mem_weightAtLeast_of_bound (affine_height_le_projection_add_const v), fun e he => ?_⟩⟩
+  refine chartOrderBound_of_coeff_zero hRecover (hiso v) (affine_height_le_projection_add_const v) (fun x => ?_) he
+  exact (coeff_linear_sum_monomial ((chart2 p K m (x.1.1.1 + 2)).comp (wittMatrixSubstitution p K m (B' v))).toLinearMap u _
     _).trans (hu (v, .inr x))
 
 end ArithmeticCore.AuxiliaryPolynomials

@@ -40,7 +40,7 @@ theorem matrix_block_sup (S T : J → M.Sub ι) : matrixBlock S ⊔ matrixBlock 
 
 theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).importedIteratedJumpAckermannBound ι = matrixBlock fun j => (U j).pow ι :=
   Sub.ext fun x => by
-    simp only [mem_replicate_iff, mem_pi2, mem_matrix_block_iff, mem_step_iff_fixed]
+    simp only [mem_product_iff, mem_pi2, mem_matrix_block_iff, mem_step_iff_fixed]
     exact forall_comm
 
 theorem _root_.AuxiliaryTheory.SubmoduleModel.Hom.app_matrix_block {N : SubmoduleModel.{u} R} (φ : M.Hom N) (T : J → M.Sub ι) :

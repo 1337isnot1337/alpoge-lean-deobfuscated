@@ -24,7 +24,7 @@ namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
-variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.ReducedFourVertexData}
+variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.SubmoduleSequence}
 variable {V V' : S.ResidueSubspaceFamily} {w : S.PrimeFiltrationFamily}
 
 private theorem val_red (P : Nat.Primes) (U : S.A.M.Sub Unit) : val (S.A.red P U) = val U := S.A.dim_red P U
@@ -97,17 +97,17 @@ theorem RepresentsReduction.inf2 (h : S.RepresentsReduction T V) (h' : S.Represe
   exact (valDist_triangle _ _ _).trans
     (add_le_add (dist_red_sup_inf_le p.2 (h.tm.word p.1) (h'.tm.word p.1)).2 (dist_inf_le_add _ _ _ _))
 
-private theorem tendsto_val_red (T : S.ReducedFourVertexData) :
+private theorem tendsto_val_red (T : S.SubmoduleSequence) :
     Tendsto (fun p : ℕ × Nat.Primes => val (S.A.red p.2 (T p.1))) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
-  ((S.latticeUltralimit.tendsto_val_of_dist_tendsto_zero T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 _).symm
+  ((S.latticeUltralimit.tendsto_val2 T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 _).symm
 
-private theorem RepresentsReduction.tendsto_val_of_dist_tendsto_zero (h : S.RepresentsReduction T V) : Tendsto (fun p => val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
+private theorem RepresentsReduction.tendsto_val2 (h : S.RepresentsReduction T V) : Tendsto (fun p => val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
   (tendsto_val_red T).congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun _ => abs_val_sub_le_valDist _ _) h.controlled_approx_of_same_point)
 
 theorem RepresentsReduction.tendsto_rel (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') :
     Tendsto (fun p => rel (V p) (V' p)) R.indexedPrimeFilter (𝓝 (rel (S.weightLevelSet T) (S.weightLevelSet T'))) := by
   simp only [rel_eq_val_sup_sub, ← class_sup]
-  exact (h.sup2 h').tendsto_val_of_dist_tendsto_zero.sub h'.tendsto_val_of_dist_tendsto_zero
+  exact (h.sup2 h').tendsto_val2.sub h'.tendsto_val2
 
 private theorem eventually_lam_pos : ∀ᶠ p in R.indexedPrimeFilter, (0 : ℝ) < S.lam p.1 :=
   R.tendsto_fst_primesFilter.eventually ((FiltrationApproximation.tendsto_lambda_atTop S).eventually_gt_atTop 0)
@@ -116,18 +116,18 @@ private theorem tendsto_mul_lam_div_lam (c : ℝ) : Tendsto (fun i => c * S.lam 
   tendsto_const_nhds.congr' (((FiltrationApproximation.tendsto_lambda_atTop S).eventually_gt_atTop 0).mono fun _ pos =>
     (mul_div_cancel_right₀ c pos.ne').symm)
 
-private theorem ControlledApprox.tendsto_rel_step_zero {w' : S.PrimeFiltrationFamily} (e : S.ControlledApprox w w') {a b : ℕ × Nat.Primes → ℝ} {α β : ℝ}
+private theorem ControlledApprox.tendsto_rel_zero {w' : S.PrimeFiltrationFamily} (e : S.ControlledApprox w w') {a b : ℕ × Nat.Primes → ℝ} {α β : ℝ}
     (ha : Tendsto (fun p : ℕ × Nat.Primes => a p / S.lam p.1) R.indexedPrimeFilter (𝓝 α))
     (hb : Tendsto (fun p : ℕ × Nat.Primes => b p / S.lam p.1) R.indexedPrimeFilter (𝓝 β)) (lt : β < α) :
     Tendsto (fun p => rel ((w p).step (a p)) ((w' p).step (b p))) R.indexedPrimeFilter (𝓝 0) := by
-  have importedHeightGapProof := ha.sub hb
-  have lim := (e.tendsto_div_nhds_zero.div importedHeightGapProof (sub_pos.2 lt).ne').pow 2
+  have hSubTendsto := ha.sub hb
+  have lim := (e.tendsto_div_nhds_zero.div hSubTendsto (sub_pos.2 lt).ne').pow 2
   rw [zero_div, zero_pow two_ne_zero] at lim
   refine squeeze_zero' (.of_forall fun _ => rel_nonneg _ _) ?_ lim
-  filter_upwards [importedHeightGapProof.eventually_const_lt (sub_pos.2 lt), eventually_lam_pos (S := S)] with p hp pos
+  filter_upwards [hSubTendsto.eventually_const_lt (sub_pos.2 lt), eventually_lam_pos (S := S)] with p hp pos
   rw [← sub_div, div_pos_iff_of_pos_right pos] at hp
-  have hStep19 := Filtration2.sq_mul_rel_le_dist_sq (w p) (w' p) (a p) hp
-  rw [sub_sub_cancel, ← le_div_iff₀' (by positivity), ← div_pow] at hStep19
+  have hPointwiseEstimate := Filtration2.sq_mul_rel_le_dist_sq (w p) (w' p) (a p) hp
+  rw [sub_sub_cancel, ← le_div_iff₀' (by positivity), ← div_pow] at hPointwiseEstimate
   rwa [Pi.div_apply, ← sub_div, div_div_div_cancel_right₀ pos.ne']
 
 section ExtremalProfileBounds
@@ -140,14 +140,14 @@ private theorem IntegralChangeOfBasis.tendsto_rel_red_step_zero (lt : β < γ) (
   obtain ⟨y, hy, e⟩ := h
   obtain ⟨c, low, high⟩ := exists_between lt
   have first := (S.latticeUltralimit.class_le_iff_tendsto_rel_zero.1 (hT.trans (DegreeCompatible.copy_step_le_of_limit_lt hy (tendsto_mul_lam_div_lam c) high))).comp R.tendsto_fst_primesFilter
-  have second := ControlledApprox.tendsto_rel_step_zero e ((tendsto_mul_lam_div_lam c).comp R.tendsto_fst_primesFilter) hb low
+  have second := ControlledApprox.tendsto_rel_zero e ((tendsto_mul_lam_div_lam c).comp R.tendsto_fst_primesFilter) hb low
   refine squeeze_zero (fun _ => rel_nonneg _ _) (fun p => ?_) (by simpa using first.add second)
   exact (rel_triangle _ _ _).trans (add_le_add (rel_map_le (S.A.red p.2).mono (val_red p.2) _ _) le_rfl)
 
 private theorem IntegralChangeOfBasis.tendsto_rel_step_red_zero (lt : γ < β) (hT : (S.copyIndex x).step γ ≤ S.weightLevelSet T) :
     Tendsto (fun p => rel ((w p).step (b p)) (S.A.red p.2 (T p.1))) R.indexedPrimeFilter (𝓝 0) := by
   obtain ⟨y, hy, e⟩ := h
-  have first := ControlledApprox.tendsto_rel_step_zero (ControlledApprox.symm e) hb ((tendsto_mul_lam_div_lam γ).comp R.tendsto_fst_primesFilter) lt
+  have first := ControlledApprox.tendsto_rel_zero (ControlledApprox.symm e) hb ((tendsto_mul_lam_div_lam γ).comp R.tendsto_fst_primesFilter) lt
   have second := (S.latticeUltralimit.class_le_iff_tendsto_rel_zero.1 ((DegreeCompatible.scaled_step_le_class_of_lt hy (tendsto_mul_lam_div_lam γ) le_rfl).trans hT)).comp R.tendsto_fst_primesFilter
   refine squeeze_zero (fun _ => rel_nonneg _ _) (fun p => ?_) (by simpa using first.add second)
   exact (rel_triangle _ _ _).trans (add_le_add le_rfl (rel_map_le (S.A.red p.2).mono (val_red p.2) _ _))

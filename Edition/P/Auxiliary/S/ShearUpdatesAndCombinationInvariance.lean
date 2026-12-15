@@ -59,11 +59,11 @@ theorem exists_digit_decomp_one (χ : ZMod (p ^ n)) : ∃ χ' : ZMod (p ^ n), χ
 
 theorem is_unit_val_sub_of_ne {s t : ZMod p} (h : s ≠ t) : IsUnit ((t.val : ZMod (p ^ n)) - s.val) := by
   have prime : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 Fact.out
-  have hNotDvdSub : ¬ (p : ℤ) ∣ t.val - s.val := fun d => h (by
+  have hPNotDvdSub : ¬ (p : ℤ) ∣ t.val - s.val := fun d => h (by
     simpa using (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).2 d)
   have := (ZMod.coe_int_isUnit_iff_isCoprime ((t.val : ℤ) - s.val) (p ^ n)).2 (by
     rw [Nat.cast_pow]
-    exact (prime.irreducible.coprime_iff_not_dvd.2 hNotDvdSub).pow_left)
+    exact (prime.irreducible.coprime_iff_not_dvd.2 hPNotDvdSub).pow_left)
   simpa using this
 end Constructions2
 
@@ -72,7 +72,7 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {n : ℕ} {E : σ → SampleDomain 
 def shearValue (E : σ → SampleDomain → ZMod (p ^ n)) (α γ : σ) (s : ZMod p) (ω : SampleDomain) : ZMod (p ^ n) := E α ω + s.val * E γ ω
 def joinedRays (E : σ → SampleDomain → ZMod (p ^ n)) (α γ : σ) (s : ZMod p) : σ → SampleDomain → ZMod (p ^ n) :=
   update E α (shearValue E α γ s)
-def exists_low_rank_identity_split (E : σ → SampleDomain → ZMod (p ^ n)) (α γ : σ) (s t : ZMod p) : σ → SampleDomain → ZMod (p ^ n) :=
+def doubleShear (E : σ → SampleDomain → ZMod (p ^ n)) (α γ : σ) (s t : ZMod p) : σ → SampleDomain → ZMod (p ^ n) :=
   update (joinedRays E α γ s) γ (shearValue E α γ t)
 
 section Algebra
@@ -82,21 +82,21 @@ theorem shear_eq_update_one_mul (s : ZMod p) : joinedRays E α γ s = update E �
   simp only [one_mul]
   rfl
 
-theorem double_shear_eq_update (hNonzero : α ≠ γ) (s t : ZMod p) : exists_low_rank_identity_split E α γ s t = update (joinedRays E α γ s) γ
+theorem double_shear_eq_update (hNonzero : α ≠ γ) (s t : ZMod p) : doubleShear E α γ s t = update (joinedRays E α γ s) γ
     fun ω => ((t.val : ZMod (p ^ n)) - s.val) * joinedRays E α γ s γ ω + 1 * joinedRays E α γ s α ω := by
-  rw [exists_low_rank_identity_split]
+  rw [doubleShear]
   congr 1
   funext ω
   simp only [joinedRays, shearValue, update_self, update_of_ne hNonzero.symm]
   ring
 
-theorem double_shear_swap (hNonzero : α ≠ γ) (s t : ZMod p) : exists_low_rank_identity_split E α γ t s ∘ Equiv.swap α γ = exists_low_rank_identity_split E α γ s t := by
+theorem double_shear_swap (hNonzero : α ≠ γ) (s t : ZMod p) : doubleShear E α γ t s ∘ Equiv.swap α γ = doubleShear E α γ s t := by
   funext δ
   rcases eq_or_ne δ α with rfl | hα
-  · simp [exists_low_rank_identity_split, joinedRays, update_of_ne hNonzero]
+  · simp [doubleShear, joinedRays, update_of_ne hNonzero]
   rcases eq_or_ne δ γ with rfl | hγ
-  · simp [exists_low_rank_identity_split, joinedRays, update_of_ne hNonzero]
-  · simp [exists_low_rank_identity_split, joinedRays, Equiv.swap_apply_of_ne_of_ne hα hγ, update_of_ne hα, update_of_ne hγ]
+  · simp [doubleShear, joinedRays, update_of_ne hNonzero]
+  · simp [doubleShear, joinedRays, Equiv.swap_apply_of_ne_of_ne hα hγ, update_of_ne hα, update_of_ne hγ]
 end Algebra
 
 variable (hE : Uniform2 fun ω δ => E δ ω) (hNonzero : α ≠ γ)
@@ -106,7 +106,7 @@ omit [Fact p.Prime] in
 theorem nondegenerate_shear (s : ZMod p) : Uniform2 fun ω δ => joinedRays E α γ s δ ω :=
   shear_eq_update_one_mul (E := E) s ▸ nondegenerate_update_unimodular hE hNonzero isUnit_one _
 
-theorem nondegenerate_double_shear {s t : ZMod p} (h : s ≠ t) : Uniform2 fun ω δ => exists_low_rank_identity_split E α γ s t δ ω :=
+theorem nondegenerate_double_shear {s t : ZMod p} (h : s ≠ t) : Uniform2 fun ω δ => doubleShear E α γ s t δ ω :=
   double_shear_eq_update (E := E) hNonzero s t ▸ nondegenerate_update_unimodular (nondegenerate_shear hE hNonzero s) hNonzero.symm (is_unit_val_sub_of_ne h) _
 
 variable {W : PrimeCoordinates.ResidueClosureModel p} {η : ℝ} {Λ : Finset ℝ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) {w : σ × Λ × Fin n → ℝ≥0}
@@ -133,12 +133,12 @@ theorem comb_shear_of_tail_le (s : ZMod p) (h : ∀ l m, level2 (fun j => w (α,
 
 theorem comb_shear_eq_double_of_tail_ge {s t : ZMod p} (hst : s ≠ t)
     (h : ∀ l m, level2 (fun j => w (γ, l, j)) m ≤ level2 (fun j => w (α, l, j)) m) :
-    𝒥.comb (joinedRays E α γ s) w = 𝒥.comb (exists_low_rank_identity_split E α γ s t) w := by
+    𝒥.comb (joinedRays E α γ s) w = 𝒥.comb (doubleShear E α γ s t) w := by
   rw [double_shear_eq_update hNonzero, comb_update_of_tail_le (nondegenerate_shear hE hNonzero s) hNonzero.symm 𝒥 (is_unit_val_sub_of_ne hst) _ h]
 
 theorem comb_shear_eq_double_swap {s t : ZMod p} (hst : s ≠ t)
     (h : ∀ l m, level2 (fun j => w (γ, l, j)) m ≤ level2 (fun j => w (α, l, j)) m) :
-    𝒥.comb (joinedRays E α γ t) w = 𝒥.comb (exists_low_rank_identity_split E α γ s t) fun q => w (Equiv.swap α γ q.1, q.2) := by
+    𝒥.comb (joinedRays E α γ t) w = 𝒥.comb (doubleShear E α γ s t) fun q => w (Equiv.swap α γ q.1, q.2) := by
   rw [comb_shear_eq_double_of_tail_ge hE hNonzero 𝒥 hst.symm h, ← double_shear_swap hNonzero s t]
   exact 𝒥.sub _ (Equiv.swap α γ).toEmbedding w (nondegenerate_double_shear hE hNonzero hst.symm) fun q hq =>
     absurd ((Equiv.swap α γ).surjective q.1) hq

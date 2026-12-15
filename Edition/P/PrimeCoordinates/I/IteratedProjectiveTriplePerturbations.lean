@@ -41,7 +41,7 @@ theorem cancelsOnSteps_perturbTriple (h : s ≠ s') (o : Filtration2.IsOpposite 
     (box_opposite_pairs_compatible (smul_box_eq_zero (opposite_centered_lines hM h) c) ((isOpposite_mapFiltration_iff _ _).2 o) (orthogonal_scaled_lines_map hM h c _) (orthogonal_scaled_lines_map hM h c _)).2 _
       (orthogonal_scaled_lines_map hM h c y) ((((isOpposite_mapFiltration_iff _ _).2 o).compatible_iff_inner_add_eq_zero _).1 (mapFiltration_cancelsOnSteps_iff _ _ o k))
 
-theorem law_perturbTriple (hc : c ≠ 0) (s : OnePoint K) : (perturbTriple L c s).extendedGroupLaw = (L s).extendedGroupLaw ∗ roundedChoice (c * (1 / 2)) := by
+theorem law_perturbTriple (hc : c ≠ 0) (s : OnePoint K) : (perturbTriple L c s).extendedGroupLaw = (L s).extendedGroupLaw ∗ symmetricTwoPointMeasure (c * (1 / 2)) := by
   have prod := Filtration2.joint_measure_eq_prod_of_independent (x := mapFiltration (doublingHom M) dim_doublingHom (L s)) (y := c • shiftOverlap M s) fun a b =>
     dim_inf_eq_mul_of_indep (indep_map_centered_line_steps hM) ⟨_, rfl⟩ ⟨s, _, Filtration2.smul_step_of_ne_zero hc _ b⟩
   rw [perturbTriple, Filtration2.distribution_box, prod, mapFiltration, Filtration2.distribution_map,
@@ -111,7 +111,7 @@ def admissibleDefect.topPath (hM : M.mass2 = 1) (hL : IsProjectiveTripleExtensio
   law _ := (Measure.conv_dirac_zero _).symm
 
 def admissibleDefect.succ_of_scale_by_q [SFinite ν] (S : admissibleDefect p L r ν) (i : ℕ) (h : r + (((p : ℝ≥0) ^ i)⁻¹ : ℝ≥0) * (1 / 2) ≤ r') :
-    admissibleDefect p L r' (ν ∗ roundedChoice ((((p : ℝ≥0) ^ i)⁻¹ : ℝ≥0) * (1 / 2))) where
+    admissibleDefect p L r' (ν ∗ symmetricTwoPointMeasure ((((p : ℝ≥0) ^ i)⁻¹ : ℝ≥0) * (1 / 2))) where
   N := importedPlaneHeightTheorem S.N
   mass := mass_doubled S.mass
   φ := (doublingHom S.N).comp S.φ
@@ -127,7 +127,7 @@ def admissibleDefect.succ_of_scale_by_q [SFinite ν] (S : admissibleDefect p L r
     have := (isometry_isoTransfer (doublingHom S.N) dim_doublingHom).dist_eq (S.T s) (mapFiltration S.φ S.hDimRel (L s))
     exact (add_le_add (dist_map_perturbTriple S.mass s).le (this.trans_le (S.dist_le s))).trans (by linarith)
   tail s A := by
-    obtain ⟨y, hy, controlled_approx_of_same_point⟩ := S.tail s A
+    obtain ⟨y, hy, hyTail⟩ := S.tail s A
     refine ⟨mapFiltration (doublingHom S.N) dim_doublingHom y ⊞₂ ((p : ℝ≥0) ^ i)⁻¹ • shiftOverlap S.N s,
       (SupportedIn.box (SupportedIn.map2 _ _ _ hy) ((bounded_centeredIndicator _).smul _)).mono (by linarith), (dist_box_eq_of_compatible ..).trans ?_⟩
     rwa [dist_self, add_zero, (isometry_isoTransfer _ _).dist_eq]
@@ -136,28 +136,28 @@ def admissibleDefect.succ_of_scale_by_q [SFinite ν] (S : admissibleDefect p L r
       Measure.conv_assoc]
 
 variable (p) in
-def binaryValuation (i₀ n : ℕ) : ℝ := (((p : ℝ≥0) ^ (i₀ + n))⁻¹ : ℝ≥0)
+def powerScale (i₀ n : ℕ) : ℝ := (((p : ℝ≥0) ^ (i₀ + n))⁻¹ : ℝ≥0)
 
-theorem inversePowerScale_pos (i₀ n : ℕ) : 0 < binaryValuation p i₀ n := by
+theorem inversePowerScale_pos (i₀ n : ℕ) : 0 < powerScale p i₀ n := by
   have := (Fact.out : p.Prime).pos
-  unfold binaryValuation
+  unfold powerScale
   positivity
 
-theorem twice_inversePowerScale_succ_le (i₀ n : ℕ) : 2 * binaryValuation p i₀ (n + 1) ≤ binaryValuation p i₀ n := by
+theorem twice_inversePowerScale_succ_le (i₀ n : ℕ) : 2 * powerScale p i₀ (n + 1) ≤ powerScale p i₀ n := by
   have two : (2 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
-  have e : binaryValuation p i₀ n = p * binaryValuation p i₀ (n + 1) := by
-    simp only [binaryValuation, ← add_assoc, pow_succ]
+  have e : powerScale p i₀ n = p * powerScale p i₀ (n + 1) := by
+    simp only [powerScale, ← add_assoc, pow_succ]
     push_cast
     field_simp
   rw [e]
   exact mul_le_mul_of_nonneg_right two (inversePowerScale_pos _ _).le
 
 theorem exists_iterated_perturbation (hM : M.mass2 = 1) (hL : IsProjectiveTripleExtension p L) (i₀ n : ℕ) :
-    Nonempty (admissibleDefect p L (binaryValuation p i₀ 0 - binaryValuation p i₀ n) (iteratedSymmetricLaw (binaryValuation p i₀) n)) := by
+    Nonempty (admissibleDefect p L (powerScale p i₀ 0 - powerScale p i₀ n) (iteratedSymmetricLaw (powerScale p i₀) n)) := by
   induction n with
   | zero => rw [sub_self]; exact ⟨admissibleDefect.topPath hM hL⟩
   | succ n ih =>
     refine ⟨ih.some.succ_of_scale_by_q (i₀ + n) ?_⟩
-    change _ + binaryValuation p i₀ n * _ ≤ _
+    change _ + powerScale p i₀ n * _ ≤ _
     linarith [twice_inversePowerScale_succ_le (p := p) i₀ n]
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveTripleExtensions

@@ -100,10 +100,10 @@ lemma ExactReduction.comp (r : (ι → F) → κ → F) (hr : ∀ j, DependsOnOn
 variable [V : Val] [Fintype ι] [Fintype κ] {Frame2 : Frame} {h i i₁ : ℕ} {p q : BoxBudget}
 private lemma Box.mono_of_span_eq (H : Box Frame2 h i p f) (e : p.Le q) (he : q.f670928 = p.f670928) : Box Frame2 h i q f := by
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
-  obtain ⟨-, e1, e2, e3, hEstimate12⟩ := e
+  obtain ⟨-, e1, e2, hAuxBound, hFinalBound⟩ := e
   have := Nat.mul_le_mul_right (2 ^ T) e1
   rw [Box, he]
-  exact ⟨S, _, B, hS.trans hEstimate12, hB.mono e2 e3 fun _ _ => rfl,
+  exact ⟨S, _, B, hS.trans hFinalBound, hB.mono e2 hAuxBound fun _ _ => rfl,
     fun x => ⟨(hn x).1.trans (pow_le_pow_right₀ one_le_two this), (hn x).2⟩, fun c hc => hR c (by omega)⟩
 lemma Box.mono (H : Box Frame2 h i p f) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) : Box Frame2 h i q f := by
   refine Box.mono_of_span_eq (p := { p with f670928 := q.f670928 }) ?_ ⟨le_rfl, e.2⟩ rfl
@@ -111,11 +111,11 @@ lemma Box.mono (H : Box Frame2 h i p f) (e : p.Le q) (hF : Frame2.Flat i (i + q.
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le e.1
   refine ⟨S, _, B, hS, hB, fun x => ⟨(hn x).1, (hn x).2.mono le_rfl (by simp only; omega)⟩, fun c hc => ?_⟩
   simp only [hk]
-  exact (hR c hc).trans (.nodeEntropy (hF.sub2 (by omega) (by omega) (by omega)) fun _ _ _ => (hn _).2)
+  exact (hR c hc).trans (.trivial_extension (hF.sub2 (by omega) (by omega) (by omega)) fun _ _ _ => (hn _).2)
 lemma Box.congr {f'} (H : Box Frame2 h i p f) (e : ∀ x, f' x = f x) : Box Frame2 h i p f' := by rwa [funext e]
 lemma Box.of_dist_le2 (H : @hasSizeWithAdvice Val.empty2 _ _ s α f) (hf : ∀ x, IsSign (f x)) : Box Frame2 h i ⟨0, 0, s, α, 0⟩ f :=
   ⟨Empty, inferInstance, fun x => f fun g j => x g (.inl j), by simp, (hasFamilySizeWithAdvice.of_trivial_valuation H).reindex2 _,
-    fun x => ⟨by simpa using (hf _).norm_le_of_boundedBy, (hf _).f670928⟩, fun c _ =>
+    fun x => ⟨by simpa using (hf _).norm_from_zero_le, (hf _).f670928⟩, fun c _ =>
       (kernelApprox.refl2 _).congr (fun _ _ _ => rfl) fun z a b => by simp [join2, Subsingleton.elim a b]⟩
 
 section
@@ -132,14 +132,14 @@ private lemma join_right_aux_restriction (w : BinaryVector T → κ → F) (z : 
   ext g (j | ⟨_ | _, s⟩) <;> rfl
 end
 
-lemma Box.of_flat_and_projection {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L : (BinaryVector T → (ι ⊕ Bool × S) ⊕ A → F) → LaurentPoly)
+lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L : (BinaryVector T → (ι ⊕ Bool × S) ⊕ A → F) → LaurentPoly)
     (r : ((ι ⊕ Bool × S) ⊕ A → F) → κ → F) (hr : ∀ j, DependsOnOneCoord (r · j)) (hL : hasSizeWithAdvice s α L)
     (hn : ∀ x, norm2 Frame2.D (L x) ≤ 2 ^ (m * 2 ^ T) ∧ VarsInRange 0 (i + e) (L x))
     (H : ∀ c, c + m * 2 ^ T + Frame2.s ≤ h → kernelApprox Frame2 h i e c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a = b))
       fun z a b => ∑ u : BinaryVector T → A → F, L (fun g => Sum.elim (join2 z a b g) (u g)) *
         g fun h => r (Sum.elim (join2 z a b h) (u h))) (H' : Box Frame2 h (i + e) p g) :
     Box Frame2 h i (⟨e, m + card A, s + card A, α, card S⟩ + p) f := by
-  obtain ⟨S', _, B, hS, hB, hB5, hR⟩ := H'
+  obtain ⟨S', _, B, hS, hB, hn2, hR⟩ := H'
   let ρ : (ι ⊕ Bool × S) ⊕ A → (ι ⊕ Bool × (S ⊕ S')) ⊕ A := Sum.map leftAuxInclusion id
   let φ (x : (ι ⊕ Bool × (S ⊕ S')) ⊕ A → F) : κ ⊕ Bool × S' → F :=
     Sum.elim (r (x ∘ ρ)) fun p => x (.inl (.inr (p.1, .inr p.2)))
@@ -158,16 +158,16 @@ lemma Box.of_flat_and_projection {S A : Type} [Fintype S] [Fintype A] {e m : ℕ
     omega
   · refine (norm_sum_le2 _ _).trans ((sum_norm_binary_array_le (m := m + p.cm) fun u => ?_).trans (le_of_eq ?_))
     · rw [add_mul]
-      exact norm_mul_le_pow_add (hn _).1 (hB5 _).1
+      exact norm_mul_le_pow_add (hn _).1 (hn2 _).1
     · rw [add_right_comm]
       rfl
   · change VarsInRange 0 (i + (e + p.f670928)) _
     rw [← add_assoc]
-    exact VarsInRange.sum2 fun u _ => ((hn _).2.mono le_rfl (Nat.le_add_right ..)).mul (hB5 _).2
+    exact VarsInRange.sum2 fun u _ => ((hn _).2.mono le_rfl (Nat.le_add_right ..)).mul (hn2 _).2
   change c + (m + card A + p.cm) * 2 ^ T + Frame2.s ≤ h at hc
   rw [add_mul] at hc
   have first := ((H c (by rw [add_mul] at hc; omega)).tensorPow_regroup (BinaryVector T → S' → F)).reindex_endpoints (splitArrayEquiv _ S S')
-  have second := ((hR (c + (m + card A) * 2 ^ T) (by omega)).nestedBound_self
+  have second := ((hR (c + (m + card A) * 2 ^ T) (by omega)).weighted_sum2
     (fun z (a b : BinaryVector T → S → F) (u : BinaryVector T → A → F) => L fun g => Sum.elim (join2 z a b g) (u g))
     (fun z a b u g => r (Sum.elim (join2 z a b g) (u g))) (fun _ _ _ _ => (hn _).2)
     fun _ _ _ => sum_norm_binary_array_le fun _ => (hn _).1).reindex_endpoints (splitArrayEquiv _ S S')
@@ -181,9 +181,9 @@ lemma Box.use (H : ExactReduction s α a f g) (H' : Box Frame2 h i p g) : Box Fr
   have hBaseChange (z : BinaryVector T → ι → F) (a b : BinaryVector T → Empty → F) (g : BinaryVector T) (u : A → F) :
       Sum.elim (join2 z a b g) u ∘ ρ = Sum.elim (z g) u := by
     ext (j | j) <;> rfl
-  refine (Box.of_flat_and_projection (e := 0) (m := 0) (fun x => L fun g => x g ∘ ρ) (fun x => r (x ∘ ρ))
+  refine (Box.of_auxiliary_sum (e := 0) (m := 0) (fun x => L fun g => x g ∘ ρ) (fun x => r (x ∘ ρ))
     (fun j => (hr j).reindex2 ρ) ((hasFamilySizeWithAdvice.of_trivial_valuation hL).reindex2 ρ)
-    (fun x => ⟨by simpa using (hs _).norm_le_of_boundedBy, (hs _).f670928⟩)
+    (fun x => ⟨by simpa using (hs _).norm_from_zero_le, (hs _).f670928⟩)
     (fun c _ => (kernelApprox.refl2 _).congr (fun _ _ _ => rfl) fun z a b => ?_) H').mono_of_span_eq ?_ (add_comm _ _)
   · simp only [hBaseChange, e z, Subsingleton.elim a b, boolIndicator_true, mul_one]
   · change 0 + p.f670928 ≤ p.f670928 + 0 ∧ 0 + card A + p.cm ≤ p.cm + a ∧ s + card A + p.s ≤ p.s + (s + a) ∧
@@ -197,7 +197,7 @@ lemma Box.both (H : Box Frame2 h i p f) (H' : Box Frame2 h (i + p.f670928) q g) 
   have hBaseChange (z : BinaryVector T → ι ⊕ κ → F) (a b : BinaryVector T → S → F) (u : BinaryVector T → Empty → F) :
       (fun g j => Sum.elim (join2 z a b g) (u g) (ρ j)) = join2 (fun g j => z g (.inl j)) a b := by
     ext g (j | j) <;> rfl
-  refine (Box.of_flat_and_projection (A := Empty) (fun x => B fun g j => x g (ρ j)) (fun x j => x (.inl (.inl (.inr j))))
+  refine (Box.of_auxiliary_sum (A := Empty) (fun x => B fun g j => x g (ρ j)) (fun x j => x (.inl (.inl (.inr j))))
     (fun j => .coord3 _) (hB.reindex2 ρ) (fun x => hn _) (fun c hc => ((hR c hc).reindex_mul_scalar (fun z g j => z g (.inl j))
       fun z => hg fun g j => z g (.inr j)).congr (fun z a b => ?_) fun z a b => ?_) H').mono_of_span_eq ?_ rfl
   · exact mul_right_comm _ _ _
@@ -212,8 +212,8 @@ lemma Box.tensorPow_regroup (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS 
     (∀ x, norm2 Frame2.D (B x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.f670928) (B x)) ∧
     ∀ c, c + p.cm * 2 ^ T + Frame2.s ≤ h →
       kernelApprox Frame2 h i p.f670928 c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a = b)) fun z a b => B (join2 z a b) := by
-  obtain ⟨S₀, _, B, hSZero, hB, hn, hR⟩ := H
-  obtain ⟨emb⟩ : Nonempty (S₀ ↪ S) := Function.Embedding.nonempty_of_card_le (hSZero.trans hS)
+  obtain ⟨S₀, _, B, hCardS, hB, hn, hR⟩ := H
+  obtain ⟨emb⟩ : Nonempty (S₀ ↪ S) := Function.Embedding.nonempty_of_card_le (hCardS.trans hS)
   let R := {s // s ∉ Set.range emb}
   let e : S₀ ⊕ R ≃ S := (Equiv.sumCongr emb.toEquivRange (.refl R)).trans (.sumCompl _)
   let ρ : ι ⊕ Bool × S₀ → ι ⊕ Bool × S := Sum.map id (Prod.map id fun s => e (.inl s))

@@ -51,8 +51,8 @@ variable {M : SubmoduleModel.{u} R} {𝒲 : ∀ (ι : Type) [Fintype ι], Set (M
 include c
 private theorem top (ι : Type) [Fintype ι] : ⊤ ∈ 𝒲 ι := by
   simpa using c.comap (0 : Matrix ι ι R) _ (c.bot ι)
-private theorem stack {ι J : Type} [Fintype ι] [Fintype J] {A : J → M.Sub ι} (h : ∀ j, A j ∈ 𝒲 ι) :
-    SubmoduleModel.Sub.stack A ∈ 𝒲 (ι × J) := by
+private theorem product_mem {ι J : Type} [Fintype ι] [Fintype J] {A : J → M.Sub ι} (h : ∀ j, A j ∈ 𝒲 ι) :
+    SubmoduleModel.Sub.product_mem A ∈ 𝒲 (ι × J) := by
   rw [SubmoduleModel.Sub.pi_eq_finset_inf_comap]
   exact Finset.inf_induction (c.top _) c.inf fun j _ => c.comap _ _ (h j)
 private def unitSublattice : Sublattice (M.Sub Unit) := ⟨𝒲 Unit, fun _ a _ b => c.sup _ a _ b, fun _ a _ b => c.inf _ a _ b⟩
@@ -81,7 +81,7 @@ theorem tensor_unit_eq_comap (S : M.Sub ι) (U : M.Sub Unit) :
     exact mem_tensor.trans (and_congr ⟨fun h => h (), fun h _ => h⟩ (mem_step_iff_fixed (x := fun i => x (i, ()))).symm)
 
 private theorem pi_inf_const (V : κ → M.Sub Unit) (U : M.Sub Unit) :
-    (stack fun i => V i ⊓ U) = stack V ⊓ U.pow (Unit × κ) :=
+    (product_mem fun i => V i ⊓ U) = product_mem V ⊓ U.pow (Unit × κ) :=
   ext2 fun x => by
     simp only [mem_inf2, mem_pi2, mem_step_iff_fixed, forall_and, Prod.forall]
     exact and_congr Iff.rfl ⟨fun h _ => h, fun h => h ()⟩
@@ -91,14 +91,14 @@ namespace FiniteRankModel
 variable {M : FiniteRankModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 private theorem val_comap_permutation (e : κ ≃ ι) (t : Matrix κ ι R) (h₁ : ∀ k, t k (e k) = 1)
     (h₀ : ∀ k i, i ≠ e k → t k i = 0) (X : M.Sub κ) : size2 (M := M) (X.comap2 t) = size2 X := by
-  have jet_block_map_eq_top : (X.comap2 t).map t = X := SubmoduleModel.Sub.ext2 fun y => by
+  have hMapEq : (X.comap2 t).map t = X := SubmoduleModel.Sub.ext2 fun y => by
     simp only [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_of_selection_entries e t h₁ h₀]
     exact ⟨fun ⟨x, hx, h⟩ => h ▸ hx, fun hy => ⟨y ∘ e.symm, by simpa using hy, by simp⟩⟩
   have ker : X.comap2 t ⊓ SubmoduleModel.Sub.comap2 t ⊥ = ⊥ := bot_unique fun x hx => SubmoduleModel.Sub.mem_bot2.2 <| by
     have := SubmoduleModel.Sub.mem_bot2.1 (SubmoduleModel.Sub.mem_comap2.1 hx.2)
     rw [arithmeticAction_of_selection_entries e t h₁ h₀] at this
     exact funext fun i => by simpa using congrFun this (e.symm i)
-  rw [dim_eq_map_add_ker t, jet_block_map_eq_top, ker, dim_bot, add_zero]
+  rw [dim_eq_map_add_ker t, hMapEq, ker, dim_bot, add_zero]
 open Classical in
 private theorem val_tensor_comm (S : M.Sub ι) (T : M.Sub κ) : size2 (M := M) (T.vectorTimesRow S) = size2 (M := M) (S.vectorTimesRow T) := by
   rw [SubmoduleModel.Sub.tensor_swap_eq_comap]
@@ -130,12 +130,12 @@ theorem matrixImage_inf_const (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV :
     (hU : U ∈ secondSubmoduleFamily Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => V i ⊓ U) = SubmoduleModel.Sub.span_bounded_elements_eq_top v V ⊓ U.pow ι := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.pi_inf_const]
   generalize (fun j (p : Unit × κ) => v j p.2 : Matrix ι (Unit × κ) R) = t
-  have hS := c.stack hV
+  have hS := c.product_mem hV
   refine eq_of_le_of_dim_le (le_inf (SubmoduleModel.Sub.map_mono2 t inf_le_left)
     ((SubmoduleModel.Sub.map_mono2 t inf_le_right).trans (SubmoduleModel.Sub.map_pow_le t U))) ?_
-  have h₁ := dim_eq_map_add_ker (M := M) t (SubmoduleModel.Sub.stack V ⊓ U.pow _)
+  have h₁ := dim_eq_map_add_ker (M := M) t (SubmoduleModel.Sub.product_mem V ⊓ U.pow _)
   rw [inf_right_comm, h.val_inf_pow_eq_mul c c' hS hU, h.val_inf_pow_eq_mul c c' (c.inf _ hS _ (c.comap t _ (c.bot ι))) hU,
-    dim_eq_map_add_ker t (SubmoduleModel.Sub.stack V)] at h₁
+    dim_eq_map_add_ker t (SubmoduleModel.Sub.product_mem V)] at h₁
   rw [h.val_inf_pow_eq_mul c c' (c.map t _ hS) hU]
   linarith
 private theorem indep_unitSublattices : IndependentPair (L := M.Sub Unit) c.unitSublattice c'.unitSublattice :=

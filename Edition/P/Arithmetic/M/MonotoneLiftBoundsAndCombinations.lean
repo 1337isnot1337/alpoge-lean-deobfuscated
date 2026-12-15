@@ -52,7 +52,7 @@ def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
     (Q : ∀ (p : Nat.Primes) (n : ℕ) (η : ℝ) (Λ : Finset ℝ), CombinationSystem (p := p) (A.res p) n η Λ → Prop)
     (n C₀ : ℕ) (C₁ : ℝ) (b C : ℕ) (J t : ℝ) : Prop :=
     ∀ Λ : Finset ℝ, (∀ l ∈ Λ, t ^ b / 2 ≤ l ∧ l ≤ t ^ b) →
-    (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → hi2 (t⁻¹ ^ 2) l ≤ lo (t⁻¹ ^ 2) l') →
+    (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow (t⁻¹ ^ 2) l ≤ lo (t⁻¹ ^ 2) l') →
     ∃ 𝒥 : ∀ p : Nat.Primes, J ^ C₀ ≤ (p : ℕ) → (p : ℕ) ≤ 2 * J ^ C₀ →
         CombinationSystem (p := p) (A.res p) n (t⁻¹ ^ 2) Λ,
       (∀ p h h', (𝒥 p h h').SatisfiesFiberIdentity ∧ Q p _ _ _ (𝒥 p h h')) ∧

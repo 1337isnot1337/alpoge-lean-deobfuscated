@@ -37,7 +37,7 @@ theorem localPairing_generatedFiltration (s : OnePoint K) (z : M.F) :
   have top : ApproximableFamily.localPairing s z (⊤ : ApproximableFamily Λ M) = z.mean2 := by rw [← ApproximableFamily.const_top, ApproximableFamily.extension_basic, Filtration2.inner_indicator_top]
   have step : ∀ a, ApproximableFamily.localPairing s z ((c.generatedFiltration Λ f).step a) = (c.step a).normalizedEvalAt Λ f s z := fun a =>
     ApproximableFamily.extension_gen s z f _ (c.deg a)
-  have int := GrowthApproximation.integrable_centered_step c (·.normalizedEvalAt Λ f s z) (by rw [const, ApproximableFamily.extension_basic, Filtration2.indicator_bot, inner_zero_left2])
+  have int := GrowthApproximation.integrable_step_sub c (·.normalizedEvalAt Λ f s z) (by rw [const, ApproximableFamily.extension_basic, Filtration2.indicator_bot, inner_zero_left2])
   rw [const, ApproximableFamily.const_top] at int
   rw [ProjectiveFiltration.localPairing, Filtration2.integratedDegree_eq_integral_of_int (by simpa only [step] using int), SaturatedFiltration.localPairing, ← integral_div]
   refine integral_congr_ae ?_

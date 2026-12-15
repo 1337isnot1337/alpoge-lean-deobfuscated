@@ -40,7 +40,7 @@ variable {A} {ι κ : Type} [Fintype ι] [Fintype κ] {S : A.M.Sub ι} {a : ι �
 
 private theorem eliminationMatrix_split [DecidableEq ι] [DecidableEq κ] (e : Option κ ≃ ι) (v : κ → ℤ) :
     SplitMatrixActions.Split2 (eliminationMatrix e v) (SplitMatrixActions.someInclusionMatrix e) (SplitMatrixActions.extendVectorByOne e v) (SplitMatrixActions.noneProjectionMatrix e) where
-  derivationToDualNumbers := by
+  indexedComponent := by
     ext j j'
     simp [Matrix.mul_apply, SplitMatrixActions.someInclusionMatrix, eliminationMatrix, Matrix.one_apply]
   witness3 := by
@@ -62,10 +62,10 @@ private theorem Elimination2.unfold (h : A.Elimination2 ι S a c X y) :
     obtain ⟨n, w, T, lam, h⟩ := ih
     exact ⟨n + 1, _, _, _, SplitMatrixActions.WeightedChain.prepend e (eliminationMatrix_split e v) hWitness h⟩
 
-theorem Elimination2.val_pi_le {U : ι → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs) (h : A.Elimination2 ι (LocalModels.sigmaTensor U) a c X y) :
+theorem Elimination2.ne_top_and_to_real_add_le {U : ι → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs) (h : A.Elimination2 ι (LocalModels.productSub U) a c X y) :
     X ≠ ∞ ∧ X.toReal + y ≤ A.weightedEntropyBound U a := by
   obtain ⟨n, v, T, lam, h⟩ := h.unfold
-  exact h.val_pi_le hU
+  exact h.ne_top_and_to_real_add_le hU
 
 omit [Fintype ι] in
 private theorem mul_permMatrix_eq_submatrix {R μ : Type} [CommRing R] (t : Matrix μ κ R) (e : ι ≃ κ) :
@@ -96,16 +96,16 @@ theorem Elimination2.perm_matrix (h : A.Elimination2 ι S a c X y) (e : ι ≃ �
     have : IsEmpty κ := e.symm.isEmpty
     exact Elimination2.nil κ _ _ _
   | @step ι ι' _ _ p v S a c X y hWitness h _ =>
-    have hCompat : commutant_bound_of_pow_sub (eliminationMatrix (p.trans e) v) (ArithmeticModel.perm_matrix e S) = commutant_bound_of_pow_sub (eliminationMatrix p v) S := by
+    have hCommutantEq : commutant_bound_of_pow_sub (eliminationMatrix (p.trans e) v) (ArithmeticModel.perm_matrix e S) = commutant_bound_of_pow_sub (eliminationMatrix p v) S := by
       rw [commutant_bound_of_pow_sub, ArithmeticModel.perm_matrix, SplitMatrixActions.map_map2, mul_permMatrix_eq_submatrix]
       congr 1
       ext j k
       simp [eliminationMatrix]
-    have hEq : A.globalMapDefect (eliminationMatrix (p.trans e) v) (ArithmeticModel.perm_matrix e S) = A.globalMapDefect (eliminationMatrix p v) S :=
+    have hDefectEq : A.globalMapDefect (eliminationMatrix (p.trans e) v) (ArithmeticModel.perm_matrix e S) = A.globalMapDefect (eliminationMatrix p v) S :=
       tsum_congr fun ℓ => congrArg _ (extendedLocalDefect_reindex ℓ e (Equiv.refl ι') (eliminationMatrix p v) S)
     have := Elimination2.step (p.trans e) v (ArithmeticModel.perm_matrix e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y
-      (by simpa using hWitness) (by simpa [hCompat] using h)
-    simpa [hCompat, hEq, dim_perm_matrix] using this
+      (by simpa using hWitness) (by simpa [hCommutantEq] using h)
+    simpa [hCommutantEq, hDefectEq, dim_perm_matrix] using this
 
 theorem Elimination2.shift (h : A.Elimination2 ι S a c X y) (α : ℝ) :
     A.Elimination2 ι S (fun j => a j + α) c X (y + α * FiniteRankModel.size2 S) := by

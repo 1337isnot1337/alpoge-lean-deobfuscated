@@ -13,12 +13,12 @@ theorem branchSelector : Primrec Nat.factorial := (Primrec.nat_rec₁ (f := fun 
   | succ n ih => rw [Nat.factorial_succ, ← ih]
 theorem constantLift {C : ℕ → ℕ → ℕ} (auxiliaryOffset : Computable₂ C) {B : ℕ → ℕ} (modelInst : Computable B) : ∃ f : ℕ → ℕ → ℕ, Computable₂ f ∧ ∀ n m, 0 < f n m ∧ ∃ s, n ≤ s ∧ 2 * (C n m + 1) * (n + 3) ≤ s ∧
     (n + 1) * (2 * (C n m + 1) * (n + 3) * (n + 1)) ^ n ≤ s ∧ ∀ l > 0, l ≤ 2 * C n m ∨ l ≤ B s → l ∣ f n m := by
-  have scale2 : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
+  have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have n1 : Primrec fun p : ℕ × ℕ => p.1 + 1 := Primrec.succ.comp Primrec.fst
   have t : Primrec fun p : ℕ × ℕ => 2 * (p.2 + 1) * (p.1 + 3) :=
     Primrec.nat_mul.comp (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.succ.comp Primrec.snd)) (Primrec.nat_add.comp Primrec.fst (Primrec.const 3))
   obtain ⟨S, cS, hS⟩ : ∃ S : ℕ × ℕ → ℕ, Primrec S ∧ ∀ n c, S (n, c) = (n + 1) * (2 * (c + 1) * (n + 3) * (n + 1)) ^ n + 2 * (c + 1) * (n + 3) + n :=
-    ⟨_, Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_mul.comp n1 (scale2.comp (Primrec.nat_mul.comp t n1) Primrec.fst)) t) Primrec.fst, fun _ _ => rfl⟩
+    ⟨_, Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_mul.comp n1 (hPowPrimrec.comp (Primrec.nat_mul.comp t n1) Primrec.fst)) t) Primrec.fst, fun _ _ => rfl⟩
   have c : Computable fun p : ℕ × ℕ => (2 * C p.1 p.2 + B (S (p.1, C p.1 p.2))).factorial := branchSelector.to_comp.comp (Computable₂.comp Primrec.nat_add.to_comp
     (Computable₂.comp Primrec.nat_mul.to_comp (Computable.const 2) auxiliaryOffset) (modelInst.comp (cS.to_comp.comp (Computable.fst.pair auxiliaryOffset))))
   refine ⟨fun n m => (2 * C n m + B (S (n, C n m))).factorial, c, fun n m => ⟨Nat.factorial_pos _, S (n, C n m), ?_, ?_, ?_, fun l relativeMass h => Nat.dvd_factorial relativeMass (by omega)⟩⟩ <;> rw [hS] <;> omega

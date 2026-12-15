@@ -39,7 +39,7 @@ theorem height_mul : HeightMul := by
 
 theorem height_add : HeightAdd := by
   intro Q x y w w' hQ hx hy
-  have hQBound : (2 : ℝ) ≤ Q := hQ.out
+  have hTwoLeQ : (2 : ℝ) ≤ Q := hQ.out
   have hQLower : (1 : ℝ) ≤ Q := by linarith
   have h1 := hx.abs_le.trans (zpow_le_zpow_right₀ hQLower (le_max_left w w'))
   have h2 := hy.abs_le.trans (zpow_le_zpow_right₀ hQLower (le_max_right w w'))

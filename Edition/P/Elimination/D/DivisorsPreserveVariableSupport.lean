@@ -10,8 +10,8 @@ noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 
 theorem divisorPreservesSupport : SupportedDivisor := by
-  intro σ K _ S F R hR hRS hFBound
-  obtain ⟨G, rfl⟩ := hFBound
+  intro σ K _ S F R hR hRS hExistsG
+  obtain ⟨G, rfl⟩ := hExistsG
   have hF : F ≠ 0 := left_ne_zero_of_mul hR
   have hG : G ≠ 0 := right_ne_zero_of_mul hR
   rw [MvPolynomial.mem_supported] at hRS ⊢

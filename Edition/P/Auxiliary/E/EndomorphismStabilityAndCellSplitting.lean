@@ -179,7 +179,7 @@ end CancelsOnSteps
 
 theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankModel.{u} K} {α : K} (h₀ : α ≠ 0) (h₁ : α ≠ 1) {n n' m m' y : M.F}
     (h : Filtration2.IsOpposite n n') (hn : n.mean2 = 0) (hm : Filtration2.IsOpposite m m') (km : Filtration2.CancelsOnSteps n n' m) (hCancelMPrime : Filtration2.CancelsOnSteps n n' m')
-    (equivC : Filtration2.CancelsOnSteps n n' y) : Filtration2.CancelsOnSteps n n' (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := by
+    (eventually_frobenius_lift_bound : Filtration2.CancelsOnSteps n n' y) : Filtration2.CancelsOnSteps n n' (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := by
   obtain ⟨E, idem, hE⟩ := exists_idempotents_cell_split_iff h hn
   refine fun a => (hE _).2 fun e he => ?_
   have hIdem : ∀ w, e.1 (e.1 w) = e.1 w := fun w => LinearMap.congr_fun (congrArg Subtype.val (idem e he)) w
@@ -202,7 +202,7 @@ theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankMo
   refine (bounded_images_form_sublattice _).1 ((fix _).1 (CompleteCATZeroSpace.eq_proj_of_dist_le cc ?_ ?_) a)
   · rwa [Set.mem_ofPred_eq, Orthogonal2, ← hFix m km, ← hFix m' hCancelMPrime, inner_isometry_of_map_zero iso zero, inner_isometry_of_map_zero iso zero, hFix m km,
       hFix m' hCancelMPrime]
-  · nth_rw 1 [← hFix y equivC]
+  · nth_rw 1 [← hFix y eventually_frobenius_lift_bound]
     exact (iso.dist_eq _ _).le
 end FiniteRankModel
 

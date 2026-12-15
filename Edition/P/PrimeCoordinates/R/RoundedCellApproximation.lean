@@ -87,7 +87,7 @@ end IsRoundedCell
 section Tower2
 variable (e : LocalModels.CellDecomposition M) {x : ℤ → M.F} {R : ℕ}
 
-private theorem exists_generic_fiber_hom (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : M.F, IsIntegerStep y R ∧ Filtration2.CancelsOnSteps e.z e.z' y ∧
+private theorem exists_glued_step (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : M.F, IsIntegerStep y R ∧ Filtration2.CancelsOnSteps e.z e.z' y ∧
     ∀ m t, y.step t ⊓ gradedPiece e m = (x m).step t ⊓ gradedPiece e m := by
   have int : ∀ a : ℝ, ((pieceRange e).sup fun m => (x m).step a ⊓ gradedPiece e m) =
       (pieceRange e).sup fun m => (x m).step (⌈a⌉ : ℤ) ⊓ gradedPiece e m := fun a => by simp only [← (hx _).1 a]
@@ -110,8 +110,8 @@ private theorem exists_generic_fiber_hom (hx : ∀ m, IsIntegerStep (x m) R) : �
 
 theorem exists_glued_cell (cs : ℤ → LocalModels.CellDecomposition M) (hR : ∀ m, (cs m).R ≤ R)
     (hk : ∀ m, Filtration2.CancelsOnSteps e.z e.z' (cs m).z ∧ Filtration2.CancelsOnSteps e.z e.z' (cs m).z') : ∃ c, GluedAlongPieces e c cs := by
-  obtain ⟨y, int, equivC, hy⟩ := exists_generic_fiber_hom e fun m => (cs m).int.mono (hR m)
-  obtain ⟨y', -, ky', hy'⟩ := exists_generic_fiber_hom e fun m => (cs m).boundedBy_dual.mono (hR m)
+  obtain ⟨y, int, equivC, hy⟩ := exists_glued_step e fun m => (cs m).int.mono (hR m)
+  obtain ⟨y', -, ky', hy'⟩ := exists_glued_step e fun m => (cs m).boundedBy_dual.mono (hR m)
   refine ⟨⟨y, y', R, Filtration2.opposite_of_disjoint_steps (fun a b hab => ?_) ?_, int⟩, ⟨equivC, ky'⟩, fun m t => ⟨hy m t, hy' m t⟩⟩
   · refine eq_of_pieces_eq (e.of_equiv2.isCellSplit_sup_inf (equivC a) (ky' b)).2 (Filtration2.isCellSplit_bot _ _) fun m _ => ?_
     rw [inf_inf_distrib_right, hy, hy', ← inf_inf_distrib_right, (cs m).of_equiv2.step_inf hab]

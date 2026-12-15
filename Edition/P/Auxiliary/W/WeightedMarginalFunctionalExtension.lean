@@ -21,56 +21,56 @@ structure AdmissibleBounds (φ : FiniteTensor K V → ℝ) (𝒲 : Set (FiniteTe
   one : (1, 1) ∈ 𝒲
   mul : ∀ w ∈ 𝒲, ∀ w' ∈ 𝒲, (w.1 * w'.1, w.2 * w'.2) ∈ 𝒲
   pos : ∀ w ∈ 𝒲, 0 < w.2
-  le : ∀ w ∈ 𝒲, ∀ f, φ (ofFunction (powAct f w.1.f)) ≤ w.2
+  le : ∀ w ∈ 𝒲, ∀ f, φ (ofFunction (contractRight f w.1.f)) ≤ w.2
 
 noncomputable def lift (φ : FiniteTensor K V → ℝ) (𝒲 : Set (FiniteTensor K (V ⊕ J) × ℝ)) (U : FiniteTensor K (V ⊕ J)) : ℝ :=
-  sSup {r | ∃ w ∈ 𝒲, ∃ f, r = φ (ofFunction (powAct f (tensor2 U.f w.1.f))) / w.2}
+  sSup {r | ∃ w ∈ 𝒲, ∃ f, r = φ (ofFunction (contractRight f (tensor2 U.f w.1.f))) / w.2}
 
 variable {φ : FiniteTensor K V → ℝ} {𝒲 : Set (FiniteTensor K (V ⊕ J) × ℝ)}
 
 theorem AdmissibleBounds.small (hw : AdmissibleBounds φ 𝒲) (h : SubFamily φ) (U : FiniteTensor K (V ⊕ J)) (hU : U ≼ 1) {w} (hm : w ∈ 𝒲) (f) :
-    φ (ofFunction (powAct f (tensor2 U.f w.1.f))) ≤ w.2 := by
+    φ (ofFunction (contractRight f (tensor2 U.f w.1.f))) ≤ w.2 := by
   obtain ⟨f', hf⟩ := exists_related_marginal ((hU.mul (RatRestricts.refl2 w.1.f)).trans (RatRestricts.sub' (fun _ s => s.2) fun x => one_mul _)) f
   exact (h.upper_companion hf).trans (hw.le w hm f')
 
 theorem AdmissibleBounds.marginal_le_lift_mul (hw : AdmissibleBounds φ 𝒲) (h : SubFamily φ) (U : FiniteTensor K (V ⊕ J)) {w} (hm : w ∈ 𝒲) (f) :
-    φ (ofFunction (powAct f (tensor2 U.f w.1.f))) ≤ lift φ 𝒲 U * w.2 := by
+    φ (ofFunction (contractRight f (tensor2 U.f w.1.f))) ≤ lift φ 𝒲 U * w.2 := by
   classical
   rw [← div_le_iff₀ (hw.pos w hm)]
   refine le_csSup ⟨Fintype.card (V ⊕ J → U.X), ?_⟩ ⟨w, hm, f, rfl⟩
   rintro _ ⟨w, hm, f, rfl⟩
   rw [div_le_iff₀ (hw.pos w hm)]
-  refine h.val_sum_le_log_card (fun y => powAct f (tensor2 (fun x => if x = y then U.f y else 0) w.1.f)) (fun x => ?_)
+  refine h.val_sum_le_log_card (fun y => contractRight f (tensor2 (fun x => if x = y then U.f y else 0) w.1.f)) (fun x => ?_)
     fun y => hw.small h (ofFunction fun x => if x = y then U.f y else 0) ?_ hm f
-  · simp only [powAct, tensor2]
+  · simp only [contractRight, tensor2]
     rw [sum_comm]
     simp
   · convert point_mass_restricts_of_ne_zero U.f y (1 : FiniteTensor K (V ⊕ J)).f (fun _ => ()) one_ne_zero
 
-theorem AdmissibleBounds.lift_le_lift_iff (hw : AdmissibleBounds φ 𝒲) (U : FiniteTensor K (V ⊕ J)) {b : ℝ}
-    (H : ∀ w ∈ 𝒲, ∀ f, φ (ofFunction (powAct f (tensor2 U.f w.1.f))) ≤ b * w.2) : lift φ 𝒲 U ≤ b := by
+theorem AdmissibleBounds.lift_le_of_contraction_bound (hw : AdmissibleBounds φ 𝒲) (U : FiniteTensor K (V ⊕ J)) {b : ℝ}
+    (H : ∀ w ∈ 𝒲, ∀ f, φ (ofFunction (contractRight f (tensor2 U.f w.1.f))) ≤ b * w.2) : lift φ 𝒲 U ≤ b := by
   refine csSup_le ⟨_, _, hw.one, 0, rfl⟩ ?_
   rintro _ ⟨w, hm, f, rfl⟩
   rw [div_le_iff₀ (hw.pos w hm)]
   exact H w hm f
 
 theorem AdmissibleBounds.weightedEdgeTensor (hw : AdmissibleBounds φ 𝒲) (h : SubFamily φ) : AsympRestriction (lift φ 𝒲) where
-  mono S T H := hw.lift_le_lift_iff _ fun w hm f => by
+  mono S T H := hw.lift_le_of_contraction_bound _ fun w hm f => by
     obtain ⟨f', hf⟩ := exists_related_marginal (H.mul (RatRestricts.refl2 w.1.f)) f
     exact (h.upper_companion hf).trans (hw.marginal_le_lift_mul h T hm f')
-  add X _ F G := hw.lift_le_lift_iff _ fun w hm f => by
-    have : powAct f (tensor2 (F + G) w.1.f) = powAct f (tensor2 F w.1.f) + powAct f (tensor2 G w.1.f) :=
-      funext fun x => by simp [powAct, tensor2, add_mul, mul_add, sum_add_distrib]
+  add X _ F G := hw.lift_le_of_contraction_bound _ fun w hm f => by
+    have : contractRight f (tensor2 (F + G) w.1.f) = contractRight f (tensor2 F w.1.f) + contractRight f (tensor2 G w.1.f) :=
+      funext fun x => by simp [contractRight, tensor2, add_mul, mul_add, sum_add_distrib]
     refine le_trans (le_of_eq (congrArg (fun t => φ (ofFunction t)) this)) ((h.add _ _ _).trans ?_)
     linarith [hw.marginal_le_lift_mul h (ofFunction F) hm f, hw.marginal_le_lift_mul h (ofFunction G) hm f]
   zero X _ := by
-    refine le_antisymm (hw.lift_le_lift_iff _ fun w hm f => ?_) ?_
-    · have : powAct f (tensor2 (0 : (V ⊕ J → X) → K) w.1.f) = 0 := funext fun x => by simp [powAct, tensor2]
+    refine le_antisymm (hw.lift_le_of_contraction_bound _ fun w hm f => ?_) ?_
+    · have : contractRight f (tensor2 (0 : (V ⊕ J → X) → K) w.1.f) = 0 := funext fun x => by simp [contractRight, tensor2]
       exact le_trans (le_of_eq (congrArg (fun t => φ (ofFunction t)) this)) (by simp [h.zero])
     · simpa using (h.nonneg2 _).trans (hw.marginal_le_lift_mul h _ hw.one 0)
 
 theorem AdmissibleBounds.lift_one (hw : AdmissibleBounds φ 𝒲) (h : SubFamily φ) : lift φ 𝒲 1 = 1 := by
-  refine le_antisymm (hw.lift_le_lift_iff _ fun w hm f => by simpa using hw.small h 1 (RatRestricts.refl2 _) hm f) ?_
+  refine le_antisymm (hw.lift_le_of_contraction_bound _ fun w hm f => by simpa using hw.small h 1 (RatRestricts.refl2 _) hm f) ?_
   have := hw.marginal_le_lift_mul h 1 hw.one fun _ _ => 1
   rw [mul_one] at this
   refine (h.one_le_height _ (fun _ => ((), ())) ?_).trans this
@@ -79,7 +79,7 @@ theorem AdmissibleBounds.lift_one (hw : AdmissibleBounds φ 𝒲) (h : SubFamily
 
 theorem AdmissibleBounds.lift_weighted_mul_le (hw : AdmissibleBounds φ 𝒲) (h : SubFamily φ) {w} (hm : w ∈ 𝒲) (U : FiniteTensor K (V ⊕ J)) :
     lift φ 𝒲 (w.1 * U) ≤ w.2 * lift φ 𝒲 (1 * U) := by
-  refine hw.lift_le_lift_iff _ fun w' hm' f => ?_
+  refine hw.lift_le_of_contraction_bound _ fun w' hm' f => ?_
   obtain ⟨f', hf⟩ := exists_related_marginal (S := tensor2 (tensor2 w.1.f U.f) w'.1.f)
     (T := tensor2 (tensor2 (1 : FiniteTensor K (V ⊕ J)).f U.f) (tensor2 w.1.f w'.1.f))
     (RatRestricts.sub' (fun _ s => (((), s.1.2), s.1.1, s.2)) fun x => by
@@ -90,7 +90,7 @@ theorem AdmissibleBounds.lift_weighted_mul_le (hw : AdmissibleBounds φ 𝒲) (h
 
 theorem AdmissibleBounds.lift_ignoreExtra_mul_le (hw : AdmissibleBounds φ 𝒲) (h : SubFamily φ) (T : FiniteTensor K V) (U : FiniteTensor K (V ⊕ J)) :
     lift φ 𝒲 (ofFunction (ignoreExtra J T.f) * U) ≤ φ T * lift φ 𝒲 (1 * U) := by
-  refine hw.lift_le_lift_iff _ fun w hm f => ?_
+  refine hw.lift_le_of_contraction_bound _ fun w hm f => ?_
   obtain ⟨f', hf⟩ := exists_related_marginal (T := tensor2 (ignoreExtra J T.f) (tensor2 (1 * U).f w.1.f)) (S := tensor2 (tensor2 (ignoreExtra J T.f) U.f) w.1.f)
     (RatRestricts.sub' (fun _ s => (s.1.1, ((), s.1.2), s.2)) fun x => by
       show _ * _ * _ = _ * (1 * _ * _)
@@ -109,7 +109,7 @@ theorem AdmissibleBounds.le_lift_ignoreExtra_mul (hw : AdmissibleBounds φ 𝒲)
     exact h0.ne' this
   obtain ⟨t, -⟩ := Function.ne_iff.1 hT
   rw [← le_div_iff₀' h0]
-  refine hw.lift_le_lift_iff _ fun w hm f => ?_
+  refine hw.lift_le_of_contraction_bound _ fun w hm f => ?_
   obtain ⟨f', hf⟩ := exists_related_marginal (S := tensor2 (ignoreExtra J T.f) (tensor2 (1 * U).f w.1.f)) (T := tensor2 (tensor2 (ignoreExtra J T.f) U.f) w.1.f)
     (RatRestricts.sub' (fun _ s => ((s.1, s.2.1.2), s.2.2)) fun x => by
       show _ * (1 * _ * _) = _ * _ * _
@@ -130,7 +130,7 @@ theorem AdmissibleBounds.exists_separating_functional (hw : AdmissibleBounds φ 
   · simpa [h'.one] using H _ (.inr ⟨T, .inr rfl⟩)
   · simpa [h'.one] using H _ (.inr ⟨T, .inl rfl⟩)
 
-theorem ignoreExtra_marginal_restricts {X : Type} [Fintype X] (f : J → X → K) (W : (V ⊕ J → X) → K) : RatRestricts (ignoreExtra J (powAct f W)) W := by
+theorem ignoreExtra_marginal_restricts {X : Type} [Fintype X] (f : J → X → K) (W : (V ⊕ J → X) → K) : RatRestricts (ignoreExtra J (contractRight f W)) W := by
   classical
   refine ⟨fun v a b => v.elim (fun _ => if b = a then 1 else 0) fun j => f j b, fun x => ?_⟩
   rw [← (Equiv.sumArrowEquivProdArrow V J X).symm.sum_comp, Fintype.sum_prod_type,
@@ -141,8 +141,8 @@ theorem ignoreExtra_marginal_restricts {X : Type} [Fintype X] (f : J → X → K
       W (Sum.elim (fun v => x (.inl v)) t)
     simp
   · intro y hy
-    obtain ⟨v, hWitness⟩ := Function.ne_iff.1 hy
+    obtain ⟨v, hValuesNe⟩ := Function.ne_iff.1 hy
     refine sum_eq_zero fun t _ => ?_
-    rw [prod_eq_zero (mem_univ (Sum.inl v)) (ite_eq_right hWitness), zero_mul]
+    rw [prod_eq_zero (mem_univ (Sum.inl v)) (ite_eq_right hValuesNe), zero_mul]
 
 end AuxiliaryTheory.TensorValuationExtension

@@ -31,13 +31,13 @@ private theorem extension_spec (s : OnePoint K) (z : M.F) : LipschitzPairing.IsP
 theorem energy_gen_le (f : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : degree4 (gen Λ f 𝔟 h) ≤ ENNReal.ofReal (𝔟.degree4 / Λ.Q f) :=
   LipschitzPairing.energy_gen_le f 𝔟 h
 theorem energy_basic_eq_zero (S : M.Sub Unit) : degree4 (constantLift Λ S) = 0 := by
-  simpa [LipschitzPairing.const_eq_gen, (SaturatedFamily.const_finiteDegree_and_degree_zero S).2] using energy_gen_le (Λ := Λ) 0 _ (SaturatedFamily.const_finiteDegree_and_degree_zero S).1
+  simpa [LipschitzPairing.eq_gen_const, (SaturatedFamily.const_finiteDegree_and_degree_zero S).2] using energy_gen_le (Λ := Λ) 0 _ (SaturatedFamily.const_finiteDegree_and_degree_zero S).1
 theorem energy_le_of_tendsto (x : ℕ → ApproximableFamily Λ M) (y : ApproximableFamily Λ M) (c : ℝ≥0∞) (h : Tendsto (fun i => ValuedLattice.dist2 (x i) y) atTop (𝓝 0))
     (hc : ∀ i, degree4 (x i) ≤ c) : degree4 y ≤ c := LipschitzPairing.energy_le_of_tendsto x y c h hc
 theorem exists_approx_energy (x : ApproximableFamily Λ M) (h : degree4 x ≠ ∞) {ε : ℝ} (hε : 0 < ε) (f₀ : ℕ) :
     ∃ f ≥ f₀, ∃ 𝔟, ControlledApprox Λ x.1 f 𝔟 ε ∧ 𝔟.degree4 / Λ.Q f ≤ (degree4 x).toReal + ε := by
-  obtain ⟨f, hf, 𝔟, hb, controlled_approx_of_same_point, deg⟩ := ((eventually_ge_atTop f₀).and (LipschitzPairing.exists_approx_energy x h hε)).exists
-  exact ⟨f, hf, 𝔟, (LipschitzPairing.controlledApprox_iff_dist_le hb).2 controlled_approx_of_same_point, deg⟩
+  obtain ⟨f, hf, 𝔟, hb, hDeg, deg⟩ := ((eventually_ge_atTop f₀).and (LipschitzPairing.exists_approx_energy x h hε)).exists
+  exact ⟨f, hf, 𝔟, (LipschitzPairing.controlledApprox_iff_dist_le hb).2 hDeg, deg⟩
 theorem energy_sup_add_inf_le (x y : ApproximableFamily Λ M) : degree4 (x ⊔ y) + degree4 (x ⊓ y) ≤ degree4 x + degree4 y := LipschitzPairing.energy_sup_add_inf_le x y
 theorem drop (x y : ApproximableFamily (FrobeniusData.one2 K) M) (T : Finset (OnePoint K)) :
     degree4 (x ⊔ y) + degree4 (x ⊓ y) + ∑ s ∈ T, ENNReal.ofReal (val (x.1 s ⊓ y.1 s) - val (x ⊓ y)) ≤ degree4 x + degree4 y :=

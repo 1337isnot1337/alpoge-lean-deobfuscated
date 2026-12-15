@@ -58,16 +58,16 @@ private theorem place_dist_le_of_pairing_bound {L : Type} [CompleteValuedLattice
 theorem local_fiber_distance_bounds : localFiberDistanceBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F d n S hy hk hN
   have kpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have adm : ∀ u : ℤ, 0 ≤ u → F.IsBounded2 (u, 1) := fun u hu =>
+  have adm : ∀ u : ℤ, 0 ≤ u → F.IsAdmissiblePair (u, 1) := fun u hu =>
     ⟨isCoprime_one_right, one_ne_zero, fun v h => by have := hN v; rw [mul_one] at h; omega⟩
   have hDiscr2 := adapted_of_admissiblePair F (0, 1) (adm 0 le_rfl)
-  obtain ⟨τ₀, nonneg, sum, law⟩ := S.hA8.localPairScore F.nodeIntegralSupportData (by simpa [discriminantSecondFactor] using hDiscr2)
+  obtain ⟨τ₀, nonneg, sum, law⟩ := S.hA8.localPairScore F.nodeIntegralSupportData (by simpa [intPairToRat] using hDiscr2)
   have hRadius : F.nodeIntegralSupportData.degree2 = k * ρ := by simp [LocalModels.Data2.degree2, F.radius_eq]
   refine ⟨τ₀, nonneg, fun t => (sum t).trans (le_of_eq ?_), fun ℓ u hu => ?_⟩
   · have hD : ∀ v, d.D (F.nodeIntegralSupportData.z v) = d.D y := fun v => by
       rw [F.zEq]; exact d.D_modularAction _ hy
     simp only [hD, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hRadius,
-      F.H_eq_of_admissible, TranslationFamily.degreeBudget3]
+      F.H_eq_map_weight, TranslationFamily.degreeBudget3]
     push_cast
     ring
   dsimp only
@@ -79,17 +79,17 @@ theorem local_fiber_distance_bounds : localFiberDistanceBounds := by
     have h := hApprox13 _ hIntegerStep
     rwa [e, Nat.ceil_natCast] at h
   have G := law (u : ℤ) ℓ z (ρ + 1) (by exact_mod_cast hu.ne')
-    (by simpa [discriminantSecondFactor] using adapted_of_admissiblePair F _ (adm u u.cast_nonneg)) hFixedPair hIntStep
-  have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass F.nodeIntegralSupportData.toData2 hk 1 (by simp) (by simpa [discriminantSecondFactor] using hDiscr2) k (by simp)
+    (by simpa [intPairToRat] using adapted_of_admissiblePair F _ (adm u u.cast_nonneg)) hFixedPair hIntStep
+  have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass F.nodeIntegralSupportData.toData2 hk 1 (by simp) (by simpa [intPairToRat] using hDiscr2) k (by simp)
     (by positivity) z (ρ + 1) hIntStep
   simp only [Matrix.one_apply_eq, ne_eq, zero_ne_one, not_false_eq_true, Matrix.one_apply_ne,
     neg_zero, NNReal.coe_natCast] at height_bound_of_offdiag
   have short := Filtration2.dist_truncation_le (A.pl ℓ).mass_eq_one z ((k : ℝ≥0)⁻¹ • F.fiber2 (0, 1))
   rw [Filtration2.truncation_smul] at short
   have e₀ : F.fiber2 (0, 1) = F.nodeIntegralSupportData.eval2 (0, 1) := by
-    simp only [TranslationFamily.fiber2, discriminantSecondFactor, Int.cast_zero, Int.cast_one]
+    simp only [TranslationFamily.fiber2, intPairToRat, Int.cast_zero, Int.cast_one]
   have e₁ : F.fiber2 ((u : ℤ), 1) = F.nodeIntegralSupportData.eval2 (((u : ℤ) : ℚ), 1) := by
-    simp only [TranslationFamily.fiber2, discriminantSecondFactor, Int.cast_one]
+    simp only [TranslationFamily.fiber2, intPairToRat, Int.cast_one]
   rw [← e₀] at height_bound_of_offdiag
   set X := norm2 (F.fiber2 (0, 1)).center2 with hX
   have hXZero2 : 0 ≤ X := normOf_nonneg _

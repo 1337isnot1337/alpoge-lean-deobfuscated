@@ -43,7 +43,7 @@ theorem map_rescaledSupportFiber_step_le {M' : FiniteRankModel.{0} K} (π : Cont
 theorem lax {M' : FiniteRankModel.{0} K} (π : ContractiveSupHom M M') (z' : OnePoint K → TriBits M')
     (hz : ∀ v ∈ N, ∀ a, π.app Unit ((z v).step a) ≤ (z' v).step a) (a : ℝ) :
     π.app Unit ((supportFiberLimit p N z s).step a) ≤ (supportFiberLimit p N z' s).step a :=
-  Filtration2.map_step_le_of_tendsto (π.app Unit).mono (fun _ _ h => π.profile_le_add_abs h) (tendsto_supportFiberLimit p N z s) (tendsto_supportFiberLimit p N z' s)
+  Filtration2.map_step_le_of_tendsto (π.app Unit).mono (fun _ _ h => π.distBound2 h) (tendsto_supportFiberLimit p N z s) (tendsto_supportFiberLimit p N z' s)
     (map_rescaledSupportFiber_step_le N z s π _ z' hz) a
 
 theorem sum_gram_le_gram_support_fiber (V : TriBits M) : ∑ v ∈ N, pairing2 V (z v) ≤ pairing2 V (supportFiberLimit p N z s) := by
@@ -101,7 +101,7 @@ theorem quotient_support_fiber_dist_sq_le {R : ℝ} (hR : 0 ≤ R) (hz : ∀ v �
   linarith
 
 omit [Infinite K] in
-theorem exists_truncate_rep_stepsIn {ε : ℝ} (hε : 0 < ε) : ∃ A : ℝ≥0, ∑ v ∈ N, dist (z v) ((z v).truncate2 A) < ε := by
+theorem exists_truncation_approx {ε : ℝ} (hε : 0 < ε) : ∃ A : ℝ≥0, ∑ v ∈ N, dist (z v) ((z v).truncate2 A) < ε := by
   have := tendsto_finsetSum N fun v _ => Filtration2.tendsto_dist_truncate (z v)
   rw [Finset.sum_const_zero] at this
   obtain ⟨n, hn⟩ := (this.eventually_lt_const hε).exists

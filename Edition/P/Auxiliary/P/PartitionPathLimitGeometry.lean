@@ -43,7 +43,7 @@ private theorem lifted_tower_excess_mem_Icc {I : Finset CoordSlot} {x x' : Parti
     integratedColumnDimension m.F (Scheme2.pair2 (x.lift ϱ I) (x'.lift ϱ I) ϑ) - ϑ ∈
       Set.Icc 0 (integratedColumnDimension m.F (Scheme2.pair2 (x.lift rho5 I) (x'.lift rho5 I) ϑ) - ϑ) := by
   have low := m.isModelIff.additionLawsExistIff.sum_weights_le_of_identity_columns _ (fun _ => true)
-    (PathLiftLimits.tower_isStandard (h.chain ϱ hRhoBound false) (h.chain ϱ hRhoBound true) ϑ) fun _ _ => rfl
+    (PathLiftLimits.isStandard_pair (h.chain ϱ hRhoBound false) (h.chain ϱ hRhoBound true) ϑ) fun _ _ => rfl
   have hPair := PathLiftLimits.antitoneOn_integratedColumnDimension_up m (s := Scheme2.pair2 x x' ϑ) h (fun _ => ⟨true, fun _ => rfl⟩)
     Set.self_mem_Ici hRhoBound hRhoBound
   simp only [PathLiftLimits.up_pair] at hPair
@@ -56,7 +56,7 @@ include hIndexJ in
 private theorem tendstoFunctional.tendsto_lifted_tower_eval {I : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hx' : x'.Adapted2 I)
     (ϑ : ℝ) : Tendsto (fun ϱ : ℝ => integratedColumnDimension m.F (Scheme2.pair2 (x.lift ϱ I) (x'.lift ϱ I) ϑ)) atTop
       (𝓝 (J (Scheme2.pair2 x x' ϑ))) := by
-  simpa only [PathLiftLimits.up_pair] using hIndexJ _ I (PathLiftLimits.tower_isStandard ⟨I, hx⟩ ⟨I, hx'⟩ ϑ) (PathLiftLimits.on_pair hx hx' ϑ)
+  simpa only [PathLiftLimits.up_pair] using hIndexJ _ I (PathLiftLimits.isStandard_pair ⟨I, hx⟩ ⟨I, hx'⟩ ϑ) (PathLiftLimits.on_pair hx hx' ϑ)
 
 include hIndexJ h r
 theorem tendstoFunctional.tendsto_dist_ultraproduct {I : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hx' : x'.Adapted2 I) :
@@ -138,7 +138,7 @@ theorem tendstoFunctional.lift (ϱ : ℝ≥0) (I : Finset CoordSlot) (x : Partit
     rw [self, normOf_box_sq, normOf_smul, mul_pow, sq top, sq hx, inner_smul_left2, inner_smul_right2, inner_comm _ (F x), hCompatSnd, up_top,
       hCompatFst, expand top, expand hx, PartitionPath.pairing_comm I x (PartitionPath.F _)]
     ring
-  exact box_of_box ((sq_eq_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 box).ge (box.trans self).le
+  exact eq_add_of_norm_le ((sq_eq_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 box).ge (box.trans self).le
 end PointModel
 
 end AuxiliaryTheory

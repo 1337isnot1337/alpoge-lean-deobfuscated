@@ -72,7 +72,7 @@ theorem one_add_nilpotent_inv_sum {A : Type*} [CommRing A] {m : A} {n : ℕ} (hm
       show k + (i + 1) - 1 = k + i by omega, Nat.choose_succ_succ]
     push_cast
     ring
-  have hStep17 (k : ℕ) : (1 + m) * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
+  have hSuccSumIdentity (k : ℕ) : (1 + m) * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
       ∑ i ∈ Finset.range (n + 1), a k i * m ^ i := by
     have hshift : m * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
         ∑ i ∈ Finset.range n, a (k + 1) i * m ^ (i + 1) := by
@@ -83,6 +83,6 @@ theorem one_add_nilpotent_inv_sum {A : Type*} [CommRing A] {m : A} {n : ℕ} (hm
     exact congrArg (· + 1) (Finset.sum_congr rfl fun i _ => by rw [hRecurrence k i, add_mul])
   induction k with
   | zero => rw [pow_zero, one_mul, hsplit]; simp [a]
-  | succ k ih => rw [pow_succ, mul_assoc, hStep17, ih]
+  | succ k ih => rw [pow_succ, mul_assoc, hSuccSumIdentity, ih]
 
 end ArithBounds

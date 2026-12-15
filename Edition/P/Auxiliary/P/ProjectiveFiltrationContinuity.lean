@@ -24,8 +24,8 @@ theorem le_of_le_on_generated_pairs {F G : ProjectiveFiltration Λ M → Project
     (h : ∀ f (c c' : SaturatedFiltration M), F (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) ≤ G (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f)) (ξ η : ProjectiveFiltration Λ M) :
     F ξ η ≤ G ξ η := by
   refine (isClosed_le hF hG).closure_subset (a := (ξ, η)) (Metric.mem_closure_iff.2 fun ε hε => ?_)
-  obtain ⟨f, -, c, c', controlled_approx_of_same_point, hApproxBound2⟩ := ProjectiveFiltration.exists_analytic_tangent_curve ξ η (half_pos hε) 0
-  exact ⟨(c.generatedFiltration Λ f, c'.generatedFiltration Λ f), h f c c', (max_le controlled_approx_of_same_point hApproxBound2).trans_lt (half_lt_self hε)⟩
+  obtain ⟨f, -, c, c', hCurveSpec, hTangentSpec⟩ := ProjectiveFiltration.exists_analytic_tangent_curve ξ η (half_pos hε) 0
+  exact ⟨(c.generatedFiltration Λ f, c'.generatedFiltration Λ f), h f c c', (max_le hCurveSpec hTangentSpec).trans_lt (half_lt_self hε)⟩
 
 theorem le_of_le_on_generated {F G : ProjectiveFiltration Λ M → ℝ} (hF : Continuous F) (hG : Continuous G)
     (h : ∀ f (c : SaturatedFiltration M), F (c.generatedFiltration Λ f) ≤ G (c.generatedFiltration Λ f)) (ξ : ProjectiveFiltration Λ M) : F ξ ≤ G ξ :=

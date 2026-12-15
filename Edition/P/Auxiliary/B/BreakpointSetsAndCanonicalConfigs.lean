@@ -114,7 +114,7 @@ theorem exists_lp_isometry_of_opposite_pairs (hE : ∀ e ∈ E, 0 < e) : ∃ (n 
 
 theorem variance_pos (j : ℕ) : 0 < dyadicScale j := by unfold dyadicScale; positivity
 
-theorem variance_sq (j : ℕ) : dyadicScale j ^ 2 = 2 / 2 ^ j := Real.sq_sqrt (by positivity)
+theorem dyadic_scale_sq2 (j : ℕ) : dyadicScale j ^ 2 = 2 / 2 ^ j := Real.sq_sqrt (by positivity)
 
 theorem tendsto_variance_mul_succ_zero : Tendsto (fun j : ℕ => dyadicScale j * (j + 1)) atTop (𝓝 0) := by
   have h := (tendsto_pow_const_div_const_pow_of_one_lt 2 (one_lt_two (α := ℝ))).comp (tendsto_add_atTop_nat 1)
@@ -122,7 +122,7 @@ theorem tendsto_variance_mul_succ_zero : Tendsto (fun j : ℕ => dyadicScale j *
   rw [mul_zero, Real.sqrt_zero] at h'
   refine h'.congr fun j => ?_
   rw [Real.sqrt_eq_iff_mul_self_eq (by simp only [Function.comp]; positivity) (by have := variance_pos j; positivity),
-    ← sq, mul_pow, variance_sq]
+    ← sq, mul_pow, dyadic_scale_sq2]
   simp only [Function.comp]
   push_cast
   field_simp
@@ -134,7 +134,7 @@ theorem tendsto_variance_zero : Tendsto dyadicScale atTop (𝓝 0) :=
 
 theorem add_path_apply_pos {t : ℝ} (ht : 0 < t) : x.add x' t = x t ⊓ x' t := ite_eq_right ht.not_ge
 
-theorem exists_path_integral_add_error (hd : Disjoint I I') (hx : IsAdmissible I x) (hx' : IsAdmissible I' x') : ∃ C : ℝ, ∀ j, #(I ∪ I') ≤ j →
+theorem scaled_path_log_count_add_error_le (hd : Disjoint I I') (hx : IsAdmissible I x) (hx' : IsAdmissible I' x') : ∃ C : ℝ, ∀ j, #(I ∪ I') ≤ j →
     |scaledPathLogCount (x.add x') (I ∪ I') j - (scaledPathLogCount x I j + scaledPathLogCount x' I' j)| ≤ C * (dyadicScale j * (j + 1)) := by
   obtain ⟨C, hC⟩ := log_image_inf_bounds I I' hd
   have hp := (hx.add hx').1.1

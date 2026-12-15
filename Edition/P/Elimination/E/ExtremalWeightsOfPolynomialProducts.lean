@@ -17,24 +17,24 @@ private theorem coeff_mul_eq_lowest_components (w : σ → ℝ) (F G : MvPolynom
     (F * G).coeff c = (weightedHomogeneousComponent w m F * weightedHomogeneousComponent w n G).coeff c := by
   classical
   rw [coeff_mul, coeff_mul]
-  refine Finset.sum_congr rfl fun hxSpec2 hxy => ?_
-  have hsum : weight w hxSpec2.1 + weight w hxSpec2.2 = m + n := by
+  refine Finset.sum_congr rfl fun exponentPair hxy => ?_
+  have hsum : weight w exponentPair.1 + weight w exponentPair.2 = m + n := by
     rw [← map_add, Finset.HasAntidiagonal.mem_antidiagonal.mp hxy, hc]
   rw [coeff_weightedHomogeneousComponent, coeff_weightedHomogeneousComponent]
-  by_cases hx : F.coeff hxSpec2.1 = 0
+  by_cases hx : F.coeff exponentPair.1 = 0
   · simp [hx]
-  by_cases hy : G.coeff hxSpec2.2 = 0
+  by_cases hy : G.coeff exponentPair.2 = 0
   · simp [hy]
   have h1 := hF _ (MvPolynomial.mem_support_iff.mpr hx)
   have h2 := hG _ (MvPolynomial.mem_support_iff.mpr hy)
-  simp [show weight w hxSpec2.1 = m by linarith, show weight w hxSpec2.2 = n by linarith]
+  simp [show weight w exponentPair.1 = m by linarith, show weight w exponentPair.2 = n by linarith]
 
 private theorem exists_mul_support_weight_le [IsDomain A] (w : σ → ℝ) (F G : MvPolynomial σ A) (a : σ →₀ ℕ)
     (ha : a ∈ F.support) (b : σ →₀ ℕ) (hb : b ∈ G.support) :
     ∃ c ∈ (F * G).support, weight w c ≤ weight w a + weight w b := by
   classical
-  obtain ⟨a₀, ha₀, hMin2⟩ := F.support.exists_min_image (weight w) ⟨a, ha⟩
-  obtain ⟨b₀, hb₀, hMinWeight⟩ := G.support.exists_min_image (weight w) ⟨b, hb⟩
+  obtain ⟨a₀, ha₀, hMinWeightF⟩ := F.support.exists_min_image (weight w) ⟨a, ha⟩
+  obtain ⟨b₀, hb₀, hMinWeightG⟩ := G.support.exists_min_image (weight w) ⟨b, hb⟩
   set F₀ := weightedHomogeneousComponent w (weight w a₀) F
   set G₀ := weightedHomogeneousComponent w (weight w b₀) G
   have hF₀ : F₀ ≠ 0 := fun h => by
@@ -52,10 +52,10 @@ private theorem exists_mul_support_weight_le [IsDomain A] (w : σ → ℝ) (F G 
     ((weightedHomogeneousComponent_isWeightedHomogeneous _ F).mul
       (weightedHomogeneousComponent_isWeightedHomogeneous _ G)) (MvPolynomial.mem_support_iff.mp hc)
   refine ⟨c, ?_, ?_⟩
-  · rw [MvPolynomial.mem_support_iff, coeff_mul_eq_lowest_components w F G _ _ hMin2 hMinWeight c hwc]
+  · rw [MvPolynomial.mem_support_iff, coeff_mul_eq_lowest_components w F G _ _ hMinWeightF hMinWeightG c hwc]
     exact MvPolynomial.mem_support_iff.mp hc
   · rw [hwc]
-    exact add_le_add (hMin2 a ha) (hMinWeight b hb)
+    exact add_le_add (hMinWeightF a ha) (hMinWeightG b hb)
 
 private theorem weight_neg_eq_neg (w : σ → ℝ) (c : σ →₀ ℕ) : weight (-w) c = -weight w c := by
   simp [weight_apply, Finsupp.sum]

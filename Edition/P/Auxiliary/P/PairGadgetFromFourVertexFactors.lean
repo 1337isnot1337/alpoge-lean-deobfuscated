@@ -85,7 +85,7 @@ lemma sum_swap_pairs {A B : Type} [Fintype A] [Fintype B] (H : A → A → B →
   exact Fintype.sum_equiv ⟨fun u => (u.2.2.1, u.2.2.2, u.1, u.2.1), fun u => (u.2.2.1, u.2.2.2, u.1, u.2.1),
     fun _ => rfl, fun _ => rfl⟩ _ _ fun _ => rfl
 
-lemma cut_weight_hat_pair_inputs (P : ControlTemplate x' w) (c : Fin (x' + 1)) : CutOutInWeight2 (fun q : Bool × Bool × BlockCoordinate x' w => q.2.1)
+lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1)) : CutOutInWeight2 (fun q : Bool × Bool × BlockCoordinate x' w => q.2.1)
     (w + 2 * ((x' + 1 - c) * w)) fun y => hat P c (cyclicPairInputs y) := by
   refine ((cut_weight_sum_assignments fun θ => cut_weight_sum_assignments fun t₀ => cut_weight_sum_assignments fun t₁ =>
     (cut_weight_two_inputs_one_side (fun q => (false, false, q)) (fun q => (true, false, q)) false (fun _ => rfl) (fun _ => rfl)

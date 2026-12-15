@@ -46,12 +46,12 @@ theorem update_pair_linear_form (X V : IntegerProcess) (β : IntegerSequence) :
   · simp [add_comm]
   · simp
 
-theorem graded_pair_add_smul {X V : IntegerProcess} (h : StructuralData R ![X, V]) {β : IntegerSequence} (hβ : R.batchedBoxRep β)
+theorem graded_pair_add_smul {X V : IntegerProcess} (h : StructuralData R ![X, V]) {β : IntegerSequence} (hβ : R.ExpBounded β)
     (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) {z} (hs : R.BoxLaw (V + β • X) z) : StructuralData R ![V + β • X, V] := by
   rw [← update_pair_linear_form]
   exact h.shearMatrix zero_ne_one hβ h0 ⟨z, by simpa [add_comm] using hs⟩
 
-theorem zeta_sum_add_smul_eq {X V : IntegerProcess} (h : StructuralData R ![X, V]) {β : IntegerSequence} (hβ : R.batchedBoxRep β)
+theorem zeta_sum_add_smul_eq {X V : IntegerProcess} (h : StructuralData R ![X, V]) {β : IntegerSequence} (hβ : R.ExpBounded β)
     (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) {z} (hs : R.BoxLaw (V + β • X) z) (t : ℝ≥0) :
     (W.ζ t (V + β • X) ⊞ W.ζ t V : W.X) = W.ζ t X ⊞ W.ζ t V := by
   rw [← K_pair_top_eq_zeta_sum W h, ← K_pair_top_eq_zeta_sum W (graded_pair_add_smul h hβ h0 hs), ← update_pair_linear_form]
@@ -71,7 +71,7 @@ structure LinearComparisonData (R : GrowthScale) (𝔭 : Place2) (r : ℕ) (z : 
   xScale : R.BoxLaw X hXAux
   hL5 : R.BoxLaw L lowLift
   hLocPair : ∀ i, Loc (Y i)
-  exp : R.batchedBoxRep β
+  exp : R.ExpBounded β
   ne : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0
   form : R.ApproxEqualProcesses L (β • X + (𝔭.convolveMatrix ^ r) • Y)
   below : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i
@@ -110,23 +110,23 @@ theorem LinearComparisonData.exists_power_series_correction (d : LinearCompariso
       (32 * R.n * r + 64 * R.n ^ 2) * W.topGram + 8 * r * W.lexKey 𝔭 (W.ζ 1 V) (W.ζ r (V + β • X)) := by
   obtain ⟨hW, hi'⟩ := d.box_and_indep_add_smul hV hi
   have hsum := d.box_add_linear_form W hl hV hi
-  have hLocSum : ∀ i, Loc ((V + L) i) := fun i => ((hV.1 () i).pair2 (d.hL5.1 () i)).comp fun c => c.1 + c.2
-  have hVLoc : R.BoxLaw (V + (1 : IntegerSequence) • L) (z 0) := by
+  have hLocAdd : ∀ i, Loc ((V + L) i) := fun i => ((hV.1 () i).pair2 (d.hL5.1 () i)).comp fun c => c.1 + c.2
+  have hAddSmulLaw : R.BoxLaw (V + (1 : IntegerSequence) • L) (z 0) := by
     rw [one_smul]
-    exact box_of_approx_eq hsum hLocSum (d.add_approx_linear_form V).symm
+    exact box_of_approx_eq hsum hLocAdd (d.add_approx_linear_form V).symm
   have h1 : ∀ᶠ i in (R.U : Filter ℕ), (1 : IntegerSequence) i ≠ 0 := Eventually.of_forall fun _ => one_ne_zero
   have hXFamily : StructuralData R ![X, V] := .of_joint_box_law (box_family_pair_swap (box_pair_of_indep_family hV d.compare_of_coordinate_dependence hi 0 d.xScale))
   have fL : StructuralData R ![L, V] := .of_joint_box_law (box_family_pair_swap (box_pair_of_indep_family hV d.compare_of_coordinate_dependence hi 1 d.hL5))
   have h5 := W.dist_map_zeta_indep_perturbation_le hPrime hc hl hW d.hLocPair (linear_form_error_isBigO_inv_J (hW.1 ()) d.compare_of_coordinate_dependence hi' 2) d.below
   have e : W.ζ r (V + β • X + (𝔭.convolveMatrix ^ r) • Y) = W.ζ r (V + (1 : IntegerSequence) • L) := by
     rw [one_smul]
-    exact W.combination_congr_of_equiv _ _ _ (fun _ => ⟨_, hsum⟩) (fun _ => hLocSum) fun _ => (d.add_approx_linear_form V).symm
+    exact W.combination_congr_of_equiv _ _ _ (fun _ => ⟨_, hsum⟩) (fun _ => hLocAdd) fun _ => (d.add_approx_linear_form V).symm
   rw [e] at h5
   have p₁ : pairing2 (W.ζ r (V + β • X)) (W.ζ r V) = 0 := gram_zeta_eq_zero_of_ne W (graded_pair_add_smul hXFamily d.exp d.ne hW) zero_ne_one r r
   have p₂ : pairing2 (W.ζ r (V + (1 : IntegerSequence) • L)) (W.ζ r V) = 0 :=
-    gram_zeta_eq_zero_of_ne W (graded_pair_add_smul fL (exponential_bound_const 1) h1 hVLoc) zero_ne_one r r
+    gram_zeta_eq_zero_of_ne W (graded_pair_add_smul fL (exponential_bound_const 1) h1 hAddSmulLaw) zero_ne_one r r
   have h4 := dist_sq_add_common_le W hPrime (p₁.trans p₂.symm).le h5
-  rw [zeta_sum_add_smul_eq W hXFamily d.exp d.ne hW, zeta_sum_add_smul_eq W fL (β := 1) (exponential_bound_const 1) h1 hVLoc, W.norm_zeta hV] at h4
+  rw [zeta_sum_add_smul_eq W hXFamily d.exp d.ne hW, zeta_sum_add_smul_eq W fL (β := 1) (exponential_bound_const 1) h1 hAddSmulLaw, W.norm_zeta hV] at h4
   refine h4.trans_eq ?_
   have hz : √W.topGram ^ 2 = W.topGram := Real.sq_sqrt (mul_nonneg R.n.cast_nonneg W.growth.le)
   rw [W.zeta_eq_smul_one hV r, lex_key_smul_left W hPrime, NNReal.coe_natCast]
@@ -150,14 +150,14 @@ theorem dist_le_of_auxiliary_sum_bound (hPrime : 𝔭.withinBounds R) (hc : W.De
     fin_cases α
     exacts [hX.1 () i, hL.1 () i, hY i]
   refine W.dist_map_le_of_orthogonal_shifts hPrime _ _ e (t * √W.topGram) fun m => ?_
-  obtain ⟨V, hV, hi, hBaseRelation⟩ := exists_independent_box_extension l (w := fun _ : Fin m => v) fun _ => hWitness
-  have hBase5 : R.JointBoxLaw (Sum.elim (fun _ : Unit => X) V) _ := hBaseRelation (fun _ _ x => x 0) _ hX
-  have c1_2 : R.JointBoxLaw (Sum.elim (fun _ : Unit => L) V) _ := hBaseRelation (fun _ _ x => x 1) _ hL
-  have hXFamily := StructuralData.of_joint_box_law hBase5
-  have fL := StructuralData.of_joint_box_law c1_2
+  obtain ⟨V, hV, hi, hVProp⟩ := exists_independent_box_extension l (w := fun _ : Fin m => v) fun _ => hWitness
+  have hJointBoxXV : R.JointBoxLaw (Sum.elim (fun _ : Unit => X) V) _ := hVProp (fun _ _ x => x 0) _ hX
+  have hJointBoxLV : R.JointBoxLaw (Sum.elim (fun _ : Unit => L) V) _ := hVProp (fun _ _ x => x 1) _ hL
+  have hXFamily := StructuralData.of_joint_box_law hJointBoxXV
+  have fL := StructuralData.of_joint_box_law hJointBoxLV
   refine ⟨Unit ⊕ Fin m, inferInstance, _, _, only R.n t (.inl ()), only R.n t (.inl ()),
     fun l => only R.n t (.inr l), fun l => only R.n t (.inr l), hXFamily, fL,
-    hc _ _ hBase5 (by rintro (_ | _) <;> assumption), hc _ _ c1_2 (by rintro (_ | _) <;> assumption),
+    hc _ _ hJointBoxXV (by rintro (_ | _) <;> assumption), hc _ _ hJointBoxLV (by rintro (_ | _) <;> assumption),
     K_only_eq_zeta W hXFamily t _, K_only_eq_zeta W fL t _, fun k => ?_, fun k => ?_, fun k k' hk => ?_, fun k => ?_⟩
   · rw [K_only_eq_zeta W hXFamily, K_only_eq_zeta W fL]
     rfl

@@ -25,7 +25,7 @@ theorem intMatrixCast_one [DecidableEq ι] : intMatrixCast ℚ (1 : Matrix ι ι
 
 theorem intMatrixCast_zero : intMatrixCast ℚ (0 : Matrix κ ι ℤ) = 0 := Matrix.map_zero _ Int.cast_zero
 
-theorem of_real_int_matrix_mul [Fintype κ] (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) : intMatrixCast ℚ (s * t) = intMatrixCast ℚ s * intMatrixCast ℚ t :=
+theorem intMatrixCast_mul [Fintype κ] (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) : intMatrixCast ℚ (s * t) = intMatrixCast ℚ s * intMatrixCast ℚ t :=
   Matrix.map_mul (f := Int.castRingHom ℚ)
 
 theorem intMatrixCast_sub (s t : Matrix κ ι ℤ) : intMatrixCast ℚ (s - t) = intMatrixCast ℚ s - intMatrixCast ℚ t := Matrix.map_sub _ Int.cast_sub _ _
@@ -118,23 +118,23 @@ theorem int_kernel_eq_inf_ker_of_smul {t : Matrix κ ι ℚ} {u : Matrix κ ι �
     (S : A.M.Sub ι) : nsmul_eq_zero_of_mem_kernel u S = S ⊓ comap2 t ⊥ := by rw [nsmul_eq_zero_of_mem_kernel, h, comap_smul_of_isUnit hq.isUnit]
 
 theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (s * t) S = commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) := by
-  rw [commutant_bound_of_pow_sub, of_real_int_matrix_mul, ← SubmoduleModel.Sub.map_map2]
+  rw [commutant_bound_of_pow_sub, intMatrixCast_mul, ← SubmoduleModel.Sub.map_map2]
 
 theorem image_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    commutant_bound_of_pow_sub t (nsmul_eq_zero_of_mem_kernel (s * t) S) = nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S) := by rw [nsmul_eq_zero_of_mem_kernel, of_real_int_matrix_mul, ← comap_comap2, commutant_bound_of_pow_sub, map_inf_comap]
+    commutant_bound_of_pow_sub t (nsmul_eq_zero_of_mem_kernel (s * t) S) = nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S) := by rw [nsmul_eq_zero_of_mem_kernel, intMatrixCast_mul, ← comap_comap2, commutant_bound_of_pow_sub, map_inf_comap]
 
 theorem kernel_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : nsmul_eq_zero_of_mem_kernel t (nsmul_eq_zero_of_mem_kernel (s * t) S) = nsmul_eq_zero_of_mem_kernel t S := by
-  rw [nsmul_eq_zero_of_mem_kernel, nsmul_eq_zero_of_mem_kernel, of_real_int_matrix_mul, ← comap_comap2, inf_assoc, ← comap_inf2, inf_bot_eq]
+  rw [nsmul_eq_zero_of_mem_kernel, nsmul_eq_zero_of_mem_kernel, intMatrixCast_mul, ← comap_comap2, inf_assoc, ← comap_inf2, inf_bot_eq]
 
 omit [Fintype κ] in
-theorem arithmeticAction_permMatrix (e : ι ≃ κ) (x : ι → A.M.W) : act2 A.M.W (equivMatrix ℚ e) x = fun k => x (e.symm k) :=
+theorem arithmeticAction_equivMatrix (e : ι ≃ κ) (x : ι → A.M.W) : act2 A.M.W (equivMatrix ℚ e) x = fun k => x (e.symm k) :=
   arithmeticAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) (fun k i h => by simp [equivMatrix, ← Equiv.eq_symm_apply, h]) x
 
 theorem mem_reindex {e : ι ≃ κ} {x : κ → A.M.W} : x ∈ (perm_matrix e S).1 ↔ (fun i => x (e i)) ∈ S.1 := by
   constructor
   · rintro ⟨z, hz, rfl⟩
-    simpa [arithmeticAction_permMatrix] using hz
-  · exact fun h => ⟨_, h, by simp [arithmeticAction_permMatrix]⟩
+    simpa [arithmeticAction_equivMatrix] using hz
+  · exact fun h => ⟨_, h, by simp [arithmeticAction_equivMatrix]⟩
 
 theorem arithmeticAction_fstProjection (x : ι ⊕ κ → A.M.W) : act2 A.M.W (intMatrixCast ℚ (projLeft ι κ)) x = fun i => x (.inl i) :=
   arithmeticAction_of_selection_entries Sum.inl _ (fun k => by simp [projLeft]) (fun k i h => by simp [projLeft, h]) x
@@ -168,7 +168,7 @@ theorem map_reindex_submatrix (e : ι ≃ ι') (f : κ ≃ κ') (t : Matrix κ �
   simp only [val_map, ← Submodule.map_comp]
   congr 1
   ext1 x
-  simp [arithmeticAction_permMatrix, arithmeticAction_submatrix, Function.comp_def]
+  simp [arithmeticAction_equivMatrix, arithmeticAction_submatrix, Function.comp_def]
 
 theorem inf_ker_reindex_submatrix (e : ι ≃ ι') (f : κ ≃ κ') (t : Matrix κ ι ℚ) (S : A.M.Sub ι) :
     perm_matrix e S ⊓ comap2 (t.submatrix f.symm e.symm) ⊥ = perm_matrix e (S ⊓ comap2 t ⊥) := ext2 fun x => by
@@ -179,7 +179,7 @@ theorem inf_ker_reindex_submatrix (e : ι ≃ ι') (f : κ ≃ κ') (t : Matrix 
 theorem dim_perm_matrix (e : ι ≃ κ) (S : A.M.Sub ι) : FiniteRankModel.size2 (perm_matrix e S) = FiniteRankModel.size2 S := by
   have : S ⊓ comap2 (equivMatrix ℚ e) ⊥ = ⊥ := le_bot_iff.1 fun x hx => by
     have h := mem_bot2.1 (mem_comap2.1 hx.2)
-    rw [arithmeticAction_permMatrix] at h
+    rw [arithmeticAction_equivMatrix] at h
     exact funext fun i => by simpa using congrFun h (e i)
   rw [FiniteRankModel.dim_eq_map_add_ker (equivMatrix ℚ e) S, this, FiniteRankModel.dim_bot, add_zero]
 
@@ -219,7 +219,7 @@ theorem deg_stack (J : Type) [Fintype J] : ∀ S : J → A.M.Sub ι, (∀ j, A.G
     rw [mem_pi2, mem_prod2, mem_pi2, Option.forall]
     rfl
 
-theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : d.deg (LocalModels.sigmaTensor U) = ∑ j, d.deg (U j) := by
+theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : d.deg (LocalModels.productSub U) = ∑ j, d.deg (U j) := by
   rw [← deg_stack d ι U h]
   refine deg_eq_of_mem_reindex d (Equiv.uniqueProd ι Unit) (generated_finite_product h) fun x => ?_
   rw [LocalModels.mem_sigmaTensor_iff, mem_pi2]
@@ -228,14 +228,14 @@ theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j))
 theorem deg_bot : d.deg (⊥ : A.M.Sub ι) = 0 := by
   have unit : d.deg (⊥ : A.M.Sub Unit) = 0 := le_antisymm (d.nonpos _ generated_bot) (by
     simpa [FiniteRankModel.dim_bot] using d.step ⊥ A.bot_mem_basicSubs)
-  have e : (⊥ : A.M.Sub ι) = LocalModels.sigmaTensor fun _ => ⊥ := ext2 fun x => by
+  have e : (⊥ : A.M.Sub ι) = LocalModels.productSub fun _ => ⊥ := ext2 fun x => by
     simp only [LocalModels.mem_sigmaTensor_iff, mem_bot2, funext_iff, forall_const, Pi.zero_apply]
   rw [e, deg_sigmaTensor d fun _ => generated_bot, unit, Finset.sum_const_zero]
 
 theorem deg_top : d.deg (⊤ : A.M.Sub ι) = 0 := by
   have unit : d.deg (⊤ : A.M.Sub Unit) = 0 := le_antisymm (d.nonpos _ generated_top) (by
     simpa [FiniteRankModel.dim_top, A.mass] using d.step ⊤ A.top_mem_basicSubs)
-  have e : (⊤ : A.M.Sub ι) = LocalModels.sigmaTensor fun _ => ⊤ := ext2 fun x => by
+  have e : (⊤ : A.M.Sub ι) = LocalModels.productSub fun _ => ⊤ := ext2 fun x => by
     simp only [LocalModels.mem_sigmaTensor_iff, mem_top2, implies_true]
   rw [e, deg_sigmaTensor d fun _ => generated_top, unit, Finset.sum_const_zero]
 

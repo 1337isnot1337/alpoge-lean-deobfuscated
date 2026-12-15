@@ -123,7 +123,7 @@ section Model
 variable {K : Type} [Field K] {W : EquivariantModel K}
 theorem gaussian_moments_of_adapted {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : HasGaussianMoments (W.F x) := fun k => by
   have law : (W.F x).extendedGroupLaw = (ProbabilityTheory.gaussianReal 0 1).map fun z => x.norm * z := by
-    refine Filtration2.compatible_group_law_unique _ fun a => ?_
+    refine Filtration2.extendedGroupLaw_eq_of_tail _ fun a => ?_
     rw [FiniteRankModel.val_eq_dim, W.val_step_embed h, scaledGaussianTail, map_measureReal_apply (by fun_prop) measurableSet_Ici]
     rfl
   rw [law, integrable_map_measure (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop),
@@ -145,9 +145,9 @@ theorem IsBoundedBy.stabilizerProj {K : Type} [Field K] {W : EquivariantModel K}
   have cc := (stabilizer_fixed_closed_subcone (X := W.M.F) Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2
   have fix : Invariant2 Z ((PrimeCoordinates.stabilizerProj Z u).truncate2 R) := fun g hg =>
     (smul_truncate g R _).trans (congrArg _ (CompleteCATZeroSpace.proj_mem cc u g hg))
-  have controlled_approx_of_same_point := (Filtration2.lipschitz_truncate R).dist_le_mul u (PrimeCoordinates.stabilizerProj Z u)
-  rw [h.truncate_eq_self, NNReal.coe_one, one_mul] at controlled_approx_of_same_point
-  rw [PrimeCoordinates.stabilizerProj, ← CompleteCATZeroSpace.eq_proj_of_dist_le cc fix controlled_approx_of_same_point]
+  have hDistLeMul := (Filtration2.lipschitz_truncate R).dist_le_mul u (PrimeCoordinates.stabilizerProj Z u)
+  rw [h.truncate_eq_self, NNReal.coe_one, one_mul] at hDistLeMul
+  rw [PrimeCoordinates.stabilizerProj, ← CompleteCATZeroSpace.eq_proj_of_dist_le cc fix hDistLeMul]
   exact isBoundedBy_truncate R _
 theorem map_preserves_bounds_and_grid {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
     {u : Filtration2 L} {δ R : ℝ} : (IsBoundedBy u R → IsBoundedBy (Filtration2.map2 f hWitness ht u) R) ∧

@@ -30,14 +30,14 @@ theorem translation_bound_of_sum_le (hq : IsSchemeMonotone I E q) (hs : s.IsStan
     exact h _ ht
 
 theorem exists_nat_cutoff_of_le_atTop (hs : s.IsStandard (Local2 I E)) : ∃ (x : ρ → PartitionPath BinaryIndex) (β : ρ → ℝ) (hx : ∀ j, Local2 I E (x j)),
-    ∀ q : Functional BinaryIndex, IsSchemeMonotone I E q → IsTranslationBound (classFunctional q) (weightLevelSet (diag_preserves_predicate hx β)) (weightLevelSet hs) 0 := by
+    ∀ q : Functional BinaryIndex, IsSchemeMonotone I E q → IsTranslationBound (classFunctional q) (weightLevelSet (is_standard_diagonal hx β)) (weightLevelSet hs) 0 := by
   choose g hg using hs.2
   refine ⟨fun j => s.x (g j), fun j => s.β (g j), fun j => hs.1 _, fun q hq => translation_bound_of_sum_le hq _ _ fun t ht => ?_⟩
-  have h : UsesStepsOf (Scheme2.diagonal2 (fun j => s.x (g j)) fun j => s.β (g j)) s id g :=
+  have h : PreservesSchemeData (Scheme2.diagonal2 (fun j => s.x (g j)) fun j => s.β (g j)) s id g :=
     ⟨fun j i => (Matrix.one_apply (α := ℤ)).trans (hg i j).symm, fun _ => rfl, fun _ => rfl⟩
   rw [add_zero]
-  exact UsesStepsOf.le hq (sum_preserves_predicate (diag_preserves_predicate (fun j => hs.1 _) _) ht) (sum_preserves_predicate hs ht)
-    (e := (Equiv.refl ρ).sumCongr (.refl _)) (h.sum2 (UsesStepsOf.refl2 t))
+  exact PreservesSchemeData.le hq (is_standard_sum4 (is_standard_diagonal (fun j => hs.1 _) _) ht) (is_standard_sum4 hs ht)
+    (e := (Equiv.refl ρ).sumCongr (.refl _)) (h.sum2 (PreservesSchemeData.refl2 t))
 
 theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E)) {p : Matrix ρ' ρ ℤ}
     {p' : Matrix ρ ρ' ℤ} {m : Matrix κ κ' ℤ} (h₁ : p * p' = 1) (h₂ : p' * p = 1) (hWitness : s'.v = p * s.v * m)
@@ -46,7 +46,7 @@ theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Loca
   refine translation_bound_of_sum_le hq _ _ fun t ht => ?_
   rw [add_zero]
   refine hq (s.sum2 t) (s'.sum2 t) (Matrix.fromBlocks p 0 0 1) (Matrix.fromBlocks p' 0 0 1) (Matrix.fromBlocks m 0 0 1)
-    (sum_preserves_predicate hs ht) (sum_preserves_predicate hs' ht) ?_ ?_ ?_ ?_
+    (is_standard_sum4 hs ht) (is_standard_sum4 hs' ht) ?_ ?_ ?_ ?_
   · simp [Matrix.fromBlocks_multiply, h₁]
   · simp [Matrix.fromBlocks_multiply, h₂]
   · simp [Scheme2.sum2, Scheme2.glue2, Matrix.fromBlocks_multiply, hWitness]
@@ -61,22 +61,22 @@ theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Loca
 
 theorem translation_bound_sum_glue (hq : IsSchemeMonotone I E q) (hTriangle : IsGlueMonotone I E q) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E))
     {u : Matrix ρ κ' ℤ} (hu : (s.glue2 u s').IsStandard (Local2 I E)) :
-    IsTranslationBound (classFunctional q) (weightLevelSet (sum_preserves_predicate hs hs')) (weightLevelSet hu) 0 := by
+    IsTranslationBound (classFunctional q) (weightLevelSet (is_standard_sum4 hs hs')) (weightLevelSet hu) 0 := by
   refine translation_bound_of_sum_le hq _ _ fun {ρ₁ κ₁} _ _ _ t ht => ?_
-  have hiso : UsesStepsOf ((s.glue2 u s').sum2 t) (s.glue2 (Matrix.fromCols u 0) (s'.sum2 t)) (Equiv.sumAssoc _ _ _)
+  have hiso : PreservesSchemeData ((s.glue2 u s').sum2 t) (s.glue2 (Matrix.fromCols u 0) (s'.sum2 t)) (Equiv.sumAssoc _ _ _)
       (Equiv.sumAssoc _ _ _) :=
     ⟨by rintro ((j | j) | j) ((i | i) | i) <;> rfl, by rintro ((i | i) | i) <;> rfl,
       by rintro ((i | i) | i) <;> rfl⟩
   have hWitness : (s.glue2 (Matrix.fromCols u 0) (s'.sum2 t)).IsStandard (Local2 I E) := by
-    refine ⟨(sum_preserves_predicate hs (sum_preserves_predicate hs' ht)).1, fun j => ?_⟩
-    obtain ⟨i, hi⟩ := (sum_preserves_predicate hu ht).2 ((Equiv.sumAssoc _ _ _).symm j)
+    refine ⟨(is_standard_sum4 hs (is_standard_sum4 hs' ht)).1, fun j => ?_⟩
+    obtain ⟨i, hi⟩ := (is_standard_sum4 hu ht).2 ((Equiv.sumAssoc _ _ _).symm j)
     refine ⟨Equiv.sumAssoc _ _ _ i, fun j' => ?_⟩
     obtain ⟨j', rfl⟩ := (Equiv.sumAssoc ρ ρ' ρ₁).surjective j'
     rw [← hiso.v, hi]
     simp only [Equiv.eq_symm_apply]
-  rw [add_zero, (sum_assoc_equiv s s' t).eq hq (sum_preserves_predicate (sum_preserves_predicate hs hs') ht) (sum_preserves_predicate hs (sum_preserves_predicate hs' ht)),
-    EquivariantBasisChanges.eq hq (sum_preserves_predicate hu ht) hWitness ⟨_, _, hiso⟩]
-  exact hTriangle _ _ _ hs (sum_preserves_predicate hs' ht) hWitness
+  rw [add_zero, (sum_assoc_equiv s s' t).eq hq (is_standard_sum4 (is_standard_sum4 hs hs') ht) (is_standard_sum4 hs (is_standard_sum4 hs' ht)),
+    IsSchemeEquiv.eq hq (is_standard_sum4 hu ht) hWitness ⟨_, _, hiso⟩]
+  exact hTriangle _ _ _ hs (is_standard_sum4 hs' ht) hWitness
 
 theorem scale_column_sum_eq [DecidableEq κ] (hprime : IsColumnScaleInvariant I E q ℓ) (hs : s.IsStandard (Local2 I E))
     (hs' : s'.IsStandard (Local2 I E)) {i : κ} (hi : (s.scaleColumn i ℓ 1).IsStandard (Local2 I E)) :
@@ -88,7 +88,7 @@ theorem scale_column_sum_eq [DecidableEq κ] (hprime : IsColumnScaleInvariant I 
     · ext (j | j) (i' | i') <;> simp <;> rfl
     · ext (i' | i') <;> simp
   rw [e]
-  exact hprime _ _ (sum_preserves_predicate hs hs') (e ▸ sum_preserves_predicate hi hs')
+  exact hprime _ _ (is_standard_sum4 hs hs') (e ▸ is_standard_sum4 hi hs')
 
 end rel
 
@@ -96,7 +96,7 @@ variable {Δ : SchemeClass I E →+ ℝ} (hΔ : ∀ a b c, IsTranslationBound (c
 
 theorem scheme_functional_sum_additive (Δ : SchemeClass I E →+ ℝ) : IsSumAdditive I E (schemeFunctional Δ) := fun s s' hs hs' => by
   beta_reduce
-  rw [scheme_functional_apply _ (sum_preserves_predicate hs hs'), scheme_functional_apply _ hs, scheme_functional_apply _ hs', ← class_add_class, map_add]
+  rw [scheme_functional_apply _ (is_standard_sum4 hs hs'), scheme_functional_apply _ hs, scheme_functional_apply _ hs', ← class_add_class, map_add]
 
 include hΔ
 
@@ -133,7 +133,7 @@ theorem scheme_functional_local_prime_axioms (hq : LocalPrimeAxioms I E q J ℓ)
     simpa using hΔ _ _ _ (rel_mono_antitone hq.mono hs hs' h₁ h₂ hWitness hm)
   degree_blockSum_ge s u s' hs hs' hu := by
     beta_reduce
-    rw [scheme_functional_apply _ (sum_preserves_predicate hs hs'), scheme_functional_apply _ hu]
+    rw [scheme_functional_apply _ (is_standard_sum4 hs hs'), scheme_functional_apply _ hu]
     simpa using hΔ _ _ _ (translation_bound_sum_glue hq.mono hq.degree_blockSum_ge hs hs' hu)
   prime s i hs hi := by
     simpa using scheme_functional_eq_of_sum_eq hΔ hq.mono hi hs (c := 0) fun t ht => by rw [scale_column_sum_eq hq.prime hs ht hi, add_zero]

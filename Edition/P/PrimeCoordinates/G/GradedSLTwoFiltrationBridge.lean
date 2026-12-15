@@ -23,7 +23,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {m : ℕ}
 
 theorem stab_iff_unitSubmodule {f : M.toSubmoduleModel.endomorphismAlgebra} {T : M.Sub Unit} : Stab f T ↔ ∀ x ∈ toSubmodule2 T, f.1 x ∈ toSubmodule2 T :=
   ⟨fun h _ hx => h ⟨_, hx, rfl⟩, fun h => by rintro _ ⟨x, hx, rfl⟩; exact h (x ()) hx⟩
-theorem mem_pushforward_toSubmodule {f : M.toSubmoduleModel.endomorphismAlgebra} {T : M.Sub Unit} {y : M.W} :
+theorem mem_to_submodule_map_iff {f : M.toSubmoduleModel.endomorphismAlgebra} {T : M.Sub Unit} {y : M.W} :
     y ∈ toSubmodule2 (T.mapEnd f) ↔ ∃ x ∈ toSubmodule2 T, f.1 x = y :=
   ⟨fun ⟨x, hx, e⟩ => ⟨x (), hx, congrFun e ()⟩, fun ⟨x, hx, e⟩ => ⟨fun _ => x, hx, funext fun _ => e⟩⟩
 
@@ -41,16 +41,16 @@ theorem diagComb_eq_sum_Ico (hG : G.boundedStepSet m) (f : ℤ → K) : G.subst_
 theorem sum_Ico_proj_apply (hG : G.boundedStepSet m) (x : M.W) : ∑ i ∈ Finset.Ico (-(m : ℤ)) m, (G.π i).1 x = x := by
   have h := congrArg (fun f : M.toSubmoduleModel.endomorphismAlgebra => f.1 x) ((diagComb_eq_sum_Ico hG 1).symm.trans G.diagonal_one2)
   simpa [LinearMap.sum_apply] using h
-theorem projection_mem_upperTail (i : ℤ) (x : M.W) : (G.π i).1 x ∈ toSubmodule2 (G.upperTail i) :=
-  toSubmodule_mono (le_iSup₂ (f := fun l (_ : l ≥ i) => endoRange (G.π l)) i le_rfl) (mem_pushforward_toSubmodule.2 ⟨x, trivial, rfl⟩)
+theorem proj_mem_upper_filtration (i : ℤ) (x : M.W) : (G.π i).1 x ∈ toSubmodule2 (G.upperTail i) :=
+  toSubmodule_mono (le_iSup₂ (f := fun l (_ : l ≥ i) => endoRange (G.π l)) i le_rfl) (mem_to_submodule_map_iff.2 ⟨x, trivial, rfl⟩)
 theorem proj_apply_eq_zero_of_mem_upperTail {i j : ℤ} (h : i < j) {x : M.W} (hx : x ∈ toSubmodule2 (G.upperTail j)) : (G.π i).1 x = 0 := by
   have : (G.upperTail j).mapEnd (G.π i) ≤ ⊥ := by
     rw [G.endoMap_upperTail]
-    refine iSup₂_le fun l hl => le_of_toSubmodule_le fun y hy => ?_
-    obtain ⟨y', -, rfl⟩ := mem_pushforward_toSubmodule.1 hy
+    refine iSup₂_le fun l hl => le_of_to_submodule_le fun y hy => ?_
+    obtain ⟨y', -, rfl⟩ := mem_to_submodule_map_iff.1 hy
     rw [G.trace_zero_on_real_span i l (by omega)]
     exact zero_mem _
-  exact congrFun (show (fun _ : Unit => (G.π i).1 x) = 0 from toSubmodule_mono this (mem_pushforward_toSubmodule.2 ⟨x, hx, rfl⟩)) ()
+  exact congrFun (show (fun _ : Unit => (G.π i).1 x) = 0 from toSubmodule_mono this (mem_to_submodule_map_iff.2 ⟨x, hx, rfl⟩)) ()
 theorem two_mul_smul_filtration_step {n : ℕ} (hn : n ≠ 0) (a : ℝ) :
     (((2 * n : ℕ) : ℝ≥0) • G.filtration).step a = G.upperTail ⌈a / (2 * n) - 1 / 2⌉ := by
   rw [Filtration2.smul_step_of_ne_zero (by positivity)]
@@ -59,10 +59,10 @@ theorem two_mul_smul_filtration_step {n : ℕ} (hn : n ≠ 0) (a : ℝ) :
 theorem proj_mem_scaled_filtration_step (n : ℕ) (i : ℤ) (x : M.W) :
     (G.π i).1 x ∈ toSubmodule2 ((((2 * n : ℕ) : ℝ≥0) • G.filtration).step (n * (2 * i + 1))) := by
   rcases eq_or_ne n 0 with rfl | hn
-  · simp [Filtration2.zero_step, mem_unit_submodule_iff]
+  · simp [Filtration2.zero_step, mem_to_submodule_iff_const_mem]
   · have : (n : ℝ) * (2 * i + 1) / (2 * n) - 1 / 2 = i := by field_simp; ring
     rw [two_mul_smul_filtration_step hn, this, Int.ceil_intCast]
-    exact projection_mem_upperTail i x
+    exact proj_mem_upper_filtration i x
 theorem le_of_mem_scaled_filtration_step {n : ℕ} {a : ℝ} {x : M.W} (hx : x ∈ toSubmodule2 ((((2 * n : ℕ) : ℝ≥0) • G.filtration).step a)) {i : ℤ}
     (hi : (G.π i).1 x ≠ 0) : a ≤ n * (2 * i + 1) := by
   by_contra! ha
@@ -79,7 +79,7 @@ end Cells
 section Pre
 variable {S : GradedSL2Data M} (hS : S.toIntegerGrading.boundedStepSet m)
 include hS
-theorem u_eq_v_mul_weyl_mul_v (α : K) : S.u α = ∑ l ∈ Finset.range (2 * m + 1), α ^ l • S.U l := by
+theorem u_eq_sum_pow_smul (α : K) : S.u α = ∑ l ∈ Finset.range (2 * m + 1), α ^ l • S.U l := by
   refine S.toIntegerGrading.ext_mul_proj fun j => S.toIntegerGrading.ext_proj_mul fun i => ?_
   have off (l : ℕ) (h : i + l ≠ j) : S.π i * (α ^ l • S.U l * S.π j) = 0 := by
     rw [smul_mul_assoc, mul_smul_comm, ← mul_assoc, S.pi_mul_U, mul_assoc, S.trace_zero_on_real_span _ _ h, mul_zero, _root_.smul_zero]
@@ -117,7 +117,7 @@ def toGradedSLTwoRep (hS : S.toIntegerGrading.boundedStepSet m) : GradedSLTwoRep
   U l := (S.U l).1
   V l := (S.V l).1
   ρ := (Units.map M.toSubmoduleModel.endomorphismAlgebra.val.toRingHom.toMonoidHom).comp S.ρ
-  rhoUpper α := (congrArg Subtype.val ((S.rhoUpper α).trans (u_eq_v_mul_weyl_mul_v hS α))).trans (by simp)
+  rhoUpper α := (congrArg Subtype.val ((S.rhoUpper α).trans (u_eq_sum_pow_smul hS α))).trans (by simp)
   rhoLower β := (congrArg Subtype.val ((S.rhoLower β).trans (v_eq_sum_V hS β))).trans (by simp)
   rhoDiag t := (congrArg Subtype.val ((S.rhoDiag t).trans (diagComb_eq_sum_Ico hS _))).trans (by simp)
 
@@ -127,7 +127,7 @@ theorem exists_measurable_rep [Infinite K] (hS : S.toIntegerGrading.boundedStepS
     fun i hi => congrArg Subtype.val (proj_eq_zero_of_notMem_Ico hS hi), fun i l => congrArg Subtype.val (S.commute2 i l),
     ϱ, h₁, h₂, h₃, h₄, h₅⟩, rfl⟩
 
-theorem invariant_iff_maps_mem (hS : S.toIntegerGrading.boundedStepSet m) {T : M.Sub Unit} (hT : S.BoundedTensorSublattice T) : (toGradedSLTwoRep S hS).BoundedTensorSublattice (toSubmodule2 T) :=
+theorem stable_to_submodule (hS : S.toIntegerGrading.boundedStepSet m) {T : M.Sub Unit} (hT : S.BoundedTensorSublattice T) : (toGradedSLTwoRep S hS).BoundedTensorSublattice (toSubmodule2 T) :=
   fun l => ⟨stab_iff_unitSubmodule.1 (hT.2 l).1, stab_iff_unitSubmodule.1 (hT.2 l).2⟩
 
 theorem action_proj_mem_box_step (g : SpecialLinearGroup (Fin 2) K) (n : ℕ) {y : M.F} {a : ℝ} (hy : S.BoundedTensorSublattice (y.step a)) (i : ℤ)
@@ -135,12 +135,12 @@ theorem action_proj_mem_box_step (g : SpecialLinearGroup (Fin 2) K) (n : ℕ) {y
       toSubmodule2 ((((2 * n : ℕ) : ℝ≥0) • unitAction (S.ρ g) S.toIntegerGrading.filtration ⊞₂ y).step (n * (2 * i + 1) + a)) := by
   refine toSubmodule_mono (Filtration2.inf_step_le_box_step_add _ _ _ _) ⟨?_, stab_iff_unitSubmodule.1 (S.stab_of_invariant hy g) _ (stab_iff_unitSubmodule.1 (hy.1 i) x hx)⟩
   rw [← unitAction_smul, unitAction_step]
-  exact mem_pushforward_toSubmodule.2 ⟨_, proj_mem_scaled_filtration_step n i x, rfl⟩
+  exact mem_to_submodule_map_iff.2 ⟨_, proj_mem_scaled_filtration_step n i x, rfl⟩
 
 theorem firstMoment_unitAction (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x : M.F) : (unitAction u x).mean2 = x.mean2 := by
   rw [unitAction, FiniteRankModel.mapFiltration, Filtration2.degree_map2]
 theorem firstMoment_pointFiltration (s : OnePoint K) : (S.pointFiltration s).mean2 = 0 := by
-  have h : S.toIntegerGrading.filtration.mean2 + S.toIntegerGrading.w'.mean2 = 0 := by rw [← Filtration2.degree_box, S.toIntegerGrading.isOpposite_filtrations, Filtration2.degree_eq_zero]
+  have h : S.toIntegerGrading.filtration.mean2 + S.toIntegerGrading.w'.mean2 = 0 := by rw [← Filtration2.degree_box, S.toIntegerGrading.isOpposite_filtrations, Filtration2.first_moment_eq_zero2]
   rw [← S.projective_filtration_infty, SL2GradedModel.pointFiltration, firstMoment_unitAction] at h
   rw [SL2GradedModel.pointFiltration, firstMoment_unitAction]
   linarith

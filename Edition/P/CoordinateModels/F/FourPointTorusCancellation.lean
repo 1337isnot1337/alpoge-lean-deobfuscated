@@ -25,7 +25,7 @@ theorem inv_tor_smul_eq_of_cancels {n : GradingRep Ω} {y : Ω.F} (h : n.Cancels
   rw [← map_inv, tor_smul_eq_of_cancels h]
 
 theorem smul_inv_tor_eq_limit_smul (g : LinearGroup p m) (n : GradingRep Ω) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) (y : Ω.F) :
-    X.a g • unitAction2 (n.tor p D t)⁻¹ • y = unitAction2 ((X.limitSmul g n).tor p D t)⁻¹ • X.a g • y := by
+    X.a g • unitAction2 (n.tor p D t)⁻¹ • y = unitAction2 ((X.actGrading g n).tor p D t)⁻¹ • X.a g • y := by
   rw [← map_inv, ← map_inv, smul_smul, X.action_mul_torus, mul_smul]
 
 theorem smul_inv_tor_of_preserves_grading {g : LinearGroup p m} (h : mapsLevels g k k) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) (y : Ω.F) :
@@ -39,7 +39,7 @@ abbrev eq_zero_of_zsmul_eq_zero (a c : ℕ) : ℕ →₀ ℤ := Finsupp.single a
 
 theorem paired_shear_preserves_pair_grading (h : FourPointHypotheses a b c d) : mapsLevels (pairedShear q a b c d) (eq_zero_of_zsmul_eq_zero a c) (eq_zero_of_zsmul_eq_zero a c) :=
   preserves_grading_mul (shear_preserves_grading (by simp [h.ac, h.ac.symm]) q)
-    (shear_preserves_grading (by simp [h.exists_fourth_roots.symm, h.quarterMin, h.ad.symm, h.cd.symm]) q)
+    (shear_preserves_grading (by simp [h.selectedCoordinates.symm, h.quarterMin, h.ad.symm, h.cd.symm]) q)
 
 theorem graded_of_isUnit (h : a ≠ b) (hs : IsUnit s) : X.levelCompatible (Finsupp.single a 1) (twistedBlock i a b s) := by
   obtain ⟨c, d, h⟩ := exists_four_distinct h
@@ -54,10 +54,10 @@ theorem graded_of_isUnit (h : a ≠ b) (hs : IsUnit s) : X.levelCompatible (Fins
 def pairGradingTwist (a c : ℕ) (N : Condition p m) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) : Ω.F := unitAction2 ((X.gradingOf (eq_zero_of_zsmul_eq_zero a c)).tor p D t)⁻¹ • X.ζ N
 
 theorem packed_pair_twist_single_twist (h : FourPointHypotheses a b c d) (hs : IsUnit s) (t : ι → (PrimeFieldClosure p)ˣ) :
-    PackedStages p (fun D x => pairGradingTwist X a c (twistedBlock i a b s) D (t x)) fun D x => X.inverseTorusTranslate i a b s D (t x) := by
+    UniformGeometricApprox p (fun D x => pairGradingTwist X a c (twistedBlock i a b s) D (t x)) fun D x => X.inverseTorusTranslate i a b s D (t x) := by
   have k : (X.gradingOf (Finsupp.single c 1)).CancelsOnSteps (X.ζ (twistedBlock i a b s)) :=
     X.gradingOf_cancels_zeta (.inl (slopeBlock_fg _ _ _ _)) (homogeneous_single_of_le_hyp (slopeBlock_le_hyp h.ac.symm h.quarterMin.symm))
-  have := TorusOrbits.stable_torus_add ((graded_of_isUnit X (i := i) h.exists_fourth_roots hs).weightedColumnBlocks ι) (PrimeEventualFamily.of_cancels fun _ _ => k) fun x => (t x)⁻¹
+  have := TorusOrbits.stable_torus_add ((graded_of_isUnit X (i := i) h.selectedCoordinates hs).weightedColumnBlocks ι) (PrimeEventualFamily.of_cancels fun _ _ => k) fun x => (t x)⁻¹
   simp only [map_mul, mul_smul, tor_smul_eq_of_cancels k] at this
   simp only [map_inv (GradingRep.tor _ _ _)] at this
   exact this
@@ -72,7 +72,7 @@ theorem paired_shear_smul_eq_single (h : FourPointHypotheses a b c d) (t : (Prim
 
 abbrev AdmissiblePathPair (p : ℕ) [Fact p.Prime] : Type := {q : (PrimeFieldClosure p)ˣ × (PrimeFieldClosure p)ˣ // (q.1 : PrimeFieldClosure p) + q.2 = 1}
 
-theorem packed_paired_shear_twists (h : FourPointHypotheses a b c d) : PackedStages p (ι := AdmissiblePathPair p)
+theorem packed_paired_shear_twists (h : FourPointHypotheses a b c d) : UniformGeometricApprox p (ι := AdmissiblePathPair p)
     (fun D x => X.a (transvectionElem a (basisVector b) * transvectionElem c (basisVector d)) • pairGradingTwist X a c (modularAction (pairedShear q a b c d) (twistedBlock 0 c d (-1))) D x.1.1)
     fun D x => pairGradingTwist X a c (modularAction (pairedShear q a b c d) (twistedBlock 0 c d 1)) D x.1.2 := by
   have comm : transvectionElem a (basisVector b) * transvectionElem c (basisVector d) = transvectionElem c (basisVector d) * transvectionElem a (basisVector b : LevelVector p m) := by
@@ -81,7 +81,7 @@ theorem packed_paired_shear_twists (h : FourPointHypotheses a b c d) : PackedSta
       Finsupp.erase_ne h.ac, Finsupp.erase_ne h.ac.symm, Finsupp.single_eq_of_ne h.ad,
       Finsupp.single_eq_of_ne h.quarterMin.symm, smul_eq_mul, mul_zero, add_zero]
     abel
-  have base : PackedStages p (ι := AdmissiblePathPair p)
+  have base : UniformGeometricApprox p (ι := AdmissiblePathPair p)
       (fun D x => X.a (transvectionElem c (basisVector d) * transvectionElem a (basisVector b)) • pairGradingTwist X c a (twistedBlock 0 c d (-1)) D x.1.1)
       fun D x => pairGradingTwist X c a (twistedBlock 0 c d 1) D x.1.2 := by
     refine ((packed_pair_twist_single_twist X h.symm isUnit_one.neg _).smul _).trans ?_
@@ -112,10 +112,10 @@ theorem pair_twist_eq_with_auxiliary_blocks (h : FourPointHypotheses a b c d) (h
 theorem paired_shear_fixes_auxiliary_block (h : FourPointHypotheses a b c d) : X.a (transvectionElem a (basisVector b) * transvectionElem c (basisVector d)) • X.ζ (bracket2 q c d) = X.ζ (bracket2 q c d) := by
   rw [X.action_smul_zeta _ (.inl scaledPlane_fg), actOn_mul, shear_fix_scaledPlane h.cd, shear_fix_of_le_hyp _ (scaledPlane_le_hyp h.ac h.ad)]
 
-theorem packed_shear_with_auxiliary_blocks (h : FourPointHypotheses a b c d) (hi : i ≤ m) : PackedStages p (ι := AdmissiblePathPair p)
+theorem packed_shear_with_auxiliary_blocks (h : FourPointHypotheses a b c d) (hi : i ≤ m) : UniformGeometricApprox p (ι := AdmissiblePathPair p)
     (fun D x => X.a (transvectionElem a (basisVector b)) • X.inverseTorusTranslate i a b (-1) D x.1.1 ⊞₂ X.ζ (bracket2 (p ^ (m + 1 - i)) c d) ⊞₂ X.ζ (bracket2 1 c d))
     fun D x => X.inverseTorusTranslate i a b 1 D x.1.2 ⊞₂ X.ζ (bracket2 (p ^ (m + 1 - i)) c d) ⊞₂ X.ζ (bracket2 1 c d) := by
-  have r := (packed_paired_shear_twists X (q := p ^ i) h).box (PackedStages.refl2 fun _ _ => X.ζ (bracket2 1 c d))
+  have r := (packed_paired_shear_twists X (q := p ^ i) h).box (UniformGeometricApprox.refl2 fun _ _ => X.ζ (bracket2 1 c d))
   conv at r => enter [2, D, x]; rw [← paired_shear_fixes_auxiliary_block X h, ← ValPreservingAut.smul_box]
   simp only [pair_twist_eq_with_auxiliary_blocks X h hi, ValPreservingAut.smul_box, paired_shear_fixes_auxiliary_block X h] at r
   have l := (packed_pair_twist_single_twist X (i := i) h isUnit_one.neg fun x : AdmissiblePathPair p => x.1.1).smul
@@ -134,7 +134,7 @@ theorem single_twist_is_auxiliary (h : FourPointHypotheses a b c d) (t : (PrimeF
     X.coordGrading_up a, X.coordGrading_down a, rfl⟩
 
 theorem sheared_twist_is_auxiliary (h : FourPointHypotheses a b c d) (t : (PrimeFieldClosure p)ˣ) : IsAuxiliaryTwist X a c d (X.a (transvectionElem a (basisVector b)) • X.inverseTorusTranslate i a b s D t) := by
-  refine ⟨modularAction (transvectionElem a (basisVector b)) (toFamily2 (basisVector a)), twistedBlock i a b (s + 1), X.limitSmul (transvectionElem a (basisVector b)) (X.coordGrading a), D, t,
+  refine ⟨modularAction (transvectionElem a (basisVector b)) (toFamily2 (basisVector a)), twistedBlock i a b (s + 1), X.actGrading (transvectionElem a (basisVector b)) (X.coordGrading a), D, t,
     ⟨act_fg_iff.2 (span_singleton_fg _), ?_⟩,
     ⟨slopeBlock_fg _ _ _ _, le_inf (slopeBlock_le_hyp h.ac.symm h.quarterMin.symm) (slopeBlock_le_hyp h.ad.symm h.rowSchedule.symm)⟩, ?_, ?_, ?_⟩
   · rw [modularAction_span_singleton, transvectionElem_apply]
@@ -142,14 +142,14 @@ theorem sheared_twist_is_auxiliary (h : FourPointHypotheses a b c d) (t : (Prime
       (basisLine_le_hyp_of_ne (by simp [h.ad.symm, h.rowSchedule.symm]))
   · rw [← X.action_smul_zeta _ (.inl (span_singleton_fg _)), ← X.coordGrading_up]; rfl
   · rw [← shear_fix_of_le_hyp (basisVector b) (le_refl (hyp 1 a)), ← X.action_smul_zeta _ (.inr (cofinite_hyp _ _)), ← X.coordGrading_down]; rfl
-  · rw [TorusOrbits.inverseTorusTranslate, smul_inv_tor_eq_limit_smul, X.action_smul_zeta _ (.inl (slopeBlock_fg _ _ _ _)), ← shear_slopeBlock h.exists_fourth_roots, one_smul]
+  · rw [TorusOrbits.inverseTorusTranslate, smul_inv_tor_eq_limit_smul, X.action_smul_zeta _ (.inl (slopeBlock_fg _ _ _ _)), ← shear_slopeBlock h.selectedCoordinates, one_smul]
 
 variable {X} {x : Ω.F}
 
 theorem hyp_inf_hyp_admissible : isCofinite (hyp 1 c ⊓ hyp 1 d : Condition p m) := (cofinite_hyp _ _).inf2 (cofinite_hyp _ _)
 
 theorem IsAuxiliaryTwist.eval_pairing_cancels (h : FourPointHypotheses a b c d) (hx : IsAuxiliaryTwist X a c d x) :
-    (X.exists_iterated_contraction scaledPlane_fg hyp_inf_hyp_admissible (isCompl_plane_inf_hyp h.cd)).CancelsOnSteps x := by
+    (X.gradingOfIsCompl scaledPlane_fg hyp_inf_hyp_admissible (isCompl_plane_inf_hyp h.cd)).CancelsOnSteps x := by
   obtain ⟨A, B, n, D, t, hA, hB, up, down2, rfl⟩ := hx
   have le := fun {N} => X.additionLawsExistIff.toIsModularEmbedding.cancels_of_le_either (N := N) scaledPlane_fg hyp_inf_hyp_admissible (isCompl_plane_inf_hyp h.cd)
   refine GradingRep.commutesWithCalc.eval_pairing_cancels (GradingRep.commutesWithCalc.inv2 (GradingRep.commutesWithCalc_of_cancels ?_ ?_ _)) (le (.inl hB.1) (.inr hB.2))
@@ -171,12 +171,12 @@ theorem IsAuxiliaryTwist.over (h : FourPointHypotheses a b c d) (hx : IsAuxiliar
 
 theorem packed_cancel_auxiliary_blocks (h : FourPointHypotheses a b c d) (hi : i ≤ m) {x y : ℕ → ι → Ω.F} (hx : ∀ D l, IsAuxiliaryTwist X a c d (x D l))
     (hy : ∀ D l, IsAuxiliaryTwist X a c d (y D l))
-    (r : PackedStages p (fun D l => x D l ⊞₂ X.ζ (bracket2 (p ^ (m + 1 - i)) c d) ⊞₂ X.ζ (bracket2 1 c d))
-      fun D l => y D l ⊞₂ X.ζ (bracket2 (p ^ (m + 1 - i)) c d) ⊞₂ X.ζ (bracket2 1 c d)) : PackedStages p x y := by
-  let n := X.exists_iterated_contraction scaledPlane_fg hyp_inf_hyp_admissible (isCompl_plane_inf_hyp h.cd)
+    (r : UniformGeometricApprox p (fun D l => x D l ⊞₂ X.ζ (bracket2 (p ^ (m + 1 - i)) c d) ⊞₂ X.ζ (bracket2 1 c d))
+      fun D l => y D l ⊞₂ X.ζ (bracket2 (p ^ (m + 1 - i)) c d) ⊞₂ X.ζ (bracket2 1 c d)) : UniformGeometricApprox p x y := by
+  let n := X.gradingOfIsCompl scaledPlane_fg hyp_inf_hyp_admissible (isCompl_plane_inf_hyp h.cd)
   have z : n.CancelsOnSteps (X.ζ (bracket2 (p ^ (m + 1 - i)) c d)) :=
     X.additionLawsExistIff.toIsModularEmbedding.cancels_of_le_either scaledPlane_fg hyp_inf_hyp_admissible (isCompl_plane_inf_hyp h.cd) (.inl scaledPlane_fg) (.inl scaledPlane_le_plane)
-  obtain ⟨e, he⟩ := PackedStages.field_point_ext_of_base_change n.of_equiv2 (fun D l => n.of_equiv2.compatible_box ((hx D l).eval_pairing_cancels h) z)
+  obtain ⟨e, he⟩ := UniformGeometricApprox.field_point_ext_of_base_change n.of_equiv2 (fun D l => n.of_equiv2.compatible_box ((hx D l).eval_pairing_cancels h) z)
     (fun D l => n.of_equiv2.compatible_box ((hy D l).eval_pairing_cancels h) z) r
   refine ⟨e, he.mono fun D hD l => ?_⟩
   refine TorusOrbits.controlled_approx_cancel_finset_lines 1 {c, d} (j := fun _ => i) (fun _ _ => hi.trans m.le_succ) ((hx D l).over h) ((hy D l).over h) ?_

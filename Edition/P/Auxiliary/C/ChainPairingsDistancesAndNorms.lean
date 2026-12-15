@@ -28,7 +28,7 @@ variable {I I' : Finset N} {x x' y : PartitionPath N}
 theorem Comparable3.symm (h : Comparable3 I x x') : Comparable3 I x' x := comparable_symm h
 theorem Adapted2.compatible_scales (h : x.Adapted2 I) {ξ combined : ℝ} (hξ : 0 < ξ) (hXi : 0 < combined) :
     Comparable3 I (x.scale_transfer_props ξ) (x.scale_transfer_props combined) :=
-  ⟨h.scale_transfer_props hξ, h.scale_transfer_props hXi, fun _ _ => (comparable_self_of_adapted h).2.2 _ _⟩
+  ⟨h.scale_transfer_props hξ, h.scale_transfer_props hXi, fun _ _ => (comparable_self2 h).2.2 _ _⟩
 theorem Adapted2.compatible_zero2 (h : x.Adapted2 I) : Comparable3 I x topPath :=
   ⟨h, supported_zero, fun s t => join_at_top_path (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on x I s) _⟩
 theorem Comparable3.lift' (h : Comparable3 I x x') {ϱ rhoPrime : ℝ} (hRhoBound : 0 ≤ ϱ) (hRho : 0 ≤ rhoPrime) :
@@ -37,7 +37,7 @@ theorem Comparable3.lift' (h : Comparable3 I x x') {ϱ rhoPrime : ℝ} (hRhoBoun
 theorem Adapted2.compatible_lifts_and_steps (h : x.Adapted2 I) {ϱ rhoPrime : ℝ} (hRhoBound : 0 ≤ ϱ) (hRho : 0 ≤ rhoPrime) :
     Comparable3 I (x.lift ϱ I) (x.lift rhoPrime I) ∧ Comparable3 I (x.lift ϱ I) (F (agreeOn I)) ∧
       Comparable3 I x (negStep ⊤ I) :=
-  ⟨(comparable_self_of_adapted h).lift' hRhoBound hRho,
+  ⟨(comparable_self2 h).lift' hRhoBound hRho,
     ⟨h.lift hRhoBound, supported_F le_rfl, fun s t => join_at_agree_on_step (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on _ I s) _⟩,
     ⟨h, supported_negative_step le_top, fun s t => join_at_neg_step_top (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on x I s) _⟩⟩
 theorem Comparable3.lift (h : Comparable3 I x x') {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) :
@@ -65,17 +65,17 @@ theorem pairing_comm (I : Finset N) (x x' : PartitionPath N) : quantileInner I x
   simp only [quantileInner, mul_comm]
 theorem dist_sq_eq_pairings (h : x.Adapted2 I) (h' : x'.Adapted2 I) :
     quantileDist I x x' ^ 2 = quantileInner I x x + quantileInner I x' x' - 2 * quantileInner I x x' := by
-  have := (supportEnvelope h).integral_sub_sq_eq (supportEnvelope h') 1
+  have := (antitone_of_adapted h).integral_sub_sq_eq (antitone_of_adapted h') 1
   simp only [one_mul, one_pow, mul_one] at this
   rw [quantileDist, Real.sq_sqrt (intervalIntegral.integral_nonneg (entropy_nonneg2 _ _) fun _ _ => sq_nonneg _)]
   exact this
 theorem pairing_sq_le_mul_self (h : x.Adapted2 I) (h' : x'.Adapted2 I) :
-    quantileInner I x x' ^ 2 ≤ quantileInner I x x * quantileInner I x' x' := (supportEnvelope h).integral_quantile_mul_sq_le (supportEnvelope h')
+    quantileInner I x x' ^ 2 ≤ quantileInner I x x * quantileInner I x' x' := (antitone_of_adapted h).integral_quantile_mul_sq_le (antitone_of_adapted h')
 set_option linter.unusedVariables false in
 theorem pairing_lift_left (h : x.Adapted2 I) (h' : x'.Adapted2 I) {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) :
     quantileInner I (x.lift ϱ I) x' = ϱ * quantileInner I (F (agreeOn I)) x' + quantileInner I x x' := by
-  have top := ((supportEnvelope (supported_F (I := I) le_rfl)).interval_integrable_quantile_mul (supportEnvelope h')).const_mul ϱ
-  have pair := (supportEnvelope h).interval_integrable_quantile_mul (supportEnvelope h')
+  have top := ((antitone_of_adapted (supported_F (I := I) le_rfl)).interval_integrable_quantile_mul (antitone_of_adapted h')).const_mul ϱ
+  have pair := (antitone_of_adapted h).interval_integrable_quantile_mul (antitone_of_adapted h')
   simp only [← quantile_eq_weight_quantile] at top pair
   rw [quantileInner, quantileInner, quantileInner, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add top pair]
   refine PartitionQuantiles.entropy_integral_congr fun r hr => ?_
@@ -94,7 +94,7 @@ theorem norm_nonneg2 (x : PartitionPath N) : 0 ≤ x.norm := by
   exacts [Real.sqrt_nonneg _, le_rfl]
 theorem Adapted2.norm_sq_eq_pairing (h : x.Adapted2 I) : x.norm ^ 2 = quantileInner I x x := by
   have plus : x.IsAdapted2 := ⟨I, h⟩
-  rw [norm, dite_eq_left plus, pairing_support_independent (comparable_self_of_adapted plus.choose_spec) (comparable_self_of_adapted h), Real.sq_sqrt]
+  rw [norm, dite_eq_left plus, pairing_support_independent (comparable_self2 plus.choose_spec) (comparable_self2 h), Real.sq_sqrt]
   exact intervalIntegral.integral_nonneg (entropy_nonneg2 _ _) fun _ _ => mul_self_nonneg _
 theorem norm_zero2 : (topPath : PartitionPath N).norm = 0 :=
   pow_eq_zero_iff two_ne_zero |>.1 ((supported_zero (I := ∅)).norm_sq_eq_pairing.trans (quantile_inner_top_right _))
@@ -149,7 +149,7 @@ theorem DisjointCopySystem.norm_pow_eq_norm_list_sum {m : ℕ} (c : DisjointCopy
       Disjoint (c.I' j k) (c.I' j' k') := fun _ _ ne => c.hDisjoint3 ne
   have inner : ∀ j, ((Finset.univ : Finset (Fin (c.q j))) : Set _).PairwiseDisjoint (c.I' j) :=
     fun j k _ k' _ ne => pairwise_first_rows_independent k k' fun e => ne (by simpa using e)
-  have copy : ∀ j k, ((x j).move (c.g j k).1).Adapted2 (c.I' j k) := fun j k => (h j).move (c.move_agreeOn j k) (c.move_agree j k)
+  have copy : ∀ j k, ((x j).move (c.g j k).1).Adapted2 (c.I' j k) := fun j k => (h j).move (c.exists_uniform_gram_eq j k) (c.move_agree j k)
   have block : ∀ j, (sum2 Finset.univ fun k => (x j).move (c.g j k).1).Adapted2 (Finset.univ.biUnion (c.I' j)) :=
     fun j => supported_sum_of_pairwise_disjoint _ _ _ (fun k _ => copy j k) (inner j)
   have q_pos : ∀ j, (0 : ℝ) < c.q j := fun j => Nat.cast_pos.2 (c.pos j)

@@ -63,7 +63,7 @@ theorem conductorExponent_eq {M D τ h w : ℕ} (hτ : τ ≤ M) (hh : h ≤ M) 
   rw [hw']
   ring
 
-theorem sum_image_univ_of_injective {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (hQ : τ + Q.natDegree < N) :
+theorem sum_lagrange_coeff_mul_comp {N τ : ℕ} (k a b m : ℕ) (Q : ℚ[X]) (hQ : τ + Q.natDegree < N) :
     ∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff k) * X ^ a * (C (branchSpace ρ ^ τ) * X ^ b * Q.comp (C (branchSpace ρ) * X ^ m)) =
       ∑ w ∈ range (Q.natDegree + 1), if k = τ + w then C (Q.coeff w) * X ^ (a + b + m * w) else 0 := by
   simp only [comp_eq_sum_left, sum_over_range Q (f := fun e a => C a * _ ^ e) (by simp), mul_sum]
@@ -82,7 +82,7 @@ theorem coeff_quadratic_filter {N M D τ h : ℕ} (hτ : τ ≤ M) (hh : h ≤ M
     (∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff (h + D)) * X ^ (M - h) ^ 2 *
         (C (branchSpace ρ ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) * Q.comp (C (branchSpace ρ) * X ^ (2 * (M - τ))))).coeff i =
       if i = 2 * M * D + M ^ 2 then if τ = h then Q.coeff D else 0 else 0 := by
-  rw [sum_image_univ_of_injective _ _ _ _ Q hQ, finsetSum_coeff]
+  rw [sum_lagrange_coeff_mul_comp _ _ _ _ Q hQ, finsetSum_coeff]
   by_cases e : τ = h
   · subst e
     have hE := conductorExponent_eq hτ hτ (rfl : τ + D = τ + D)

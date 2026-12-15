@@ -13,7 +13,7 @@ namespace ArithBounds.TowerApproximation2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
 def filtrationReductionBounds : Prop :=
-  ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (y y' : A.M.F), S.IsFiniteInf y → S.IsFiniteInf y' →
+  ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (y y' : A.M.F), S.IsBoundedFiniteIntegerStep y → S.IsBoundedFiniteIntegerStep y' →
     S.PrimeBlockPartition S.degreeErrorBudget fun P => A.mapVector P y y' ≤ S.η ∧
       dist (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') ≤ S.stepApproximationError ∧
       dist y y' ≤ dist (A.restrictValue P y) (A.restrictValue P y') + S.stepApproximationError ∧

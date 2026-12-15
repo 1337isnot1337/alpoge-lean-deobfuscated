@@ -36,7 +36,7 @@ theorem AsympRestricts.of_ratRestricts (hT : Integral T) (h : RatRestricts S T) 
 protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S T) (h' : AsympRestricts O T U) : AsympRestricts O S U := by
   obtain ⟨r, hr, h'⟩ := h'.approx
   set b : ℝ := (Fintype.card (∀ v, Y v) : ℝ) with hb
-  have hNonneg6 : 0 ≤ b := Nat.cast_nonneg _
+  have hBNonneg : 0 ≤ b := Nat.cast_nonneg _
   refine AsympRestricts.of_exp_approx hU (b + r) fun η hη => ?_
   have hK : 1 ≤ 2 + η + b := by linarith
   refine (GrowthClass.HoldsAbove.scale_same_index (GrowthClass.HoldsAbove.conj2 (h _ (half_pos hη)) (h' _ (half_pos hη))) hK).mono ?_
@@ -44,7 +44,7 @@ protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S
   obtain ⟨J, hIndexJ, A, e, W, h⟩ := h θ
   have hN : (Fintype.card (∀ v, Fin n → Y v) : ℝ) ≤ Real.exp (b * n) := by
     rw [card_pi_fin_arrow, Nat.cast_pow]
-    exact pow_le_exp_mul hNonneg6 n
+    exact pow_le_exp_mul hBNonneg n
   have key := BoundedExpansion.compose_sum (S' := fun j => signedLocalApply (A j) (scale2 n T)) (c := fun j => (2 ^ e j)⁻¹)
     (fun x => by simpa only [div_eq_inv_mul] using h x)
     fun j => (h' _).signedLocalApply (A j) (Real.one_le_exp (by positivity)) hN (Real.exp_pos _).le
@@ -53,7 +53,7 @@ protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S
   have hNLe5 : (n : ℝ) ≤ C * n := le_mul_of_one_le_left n.cast_nonneg hC
   have hHalf : η * n ≤ η * (C * n) := by gcongr
   have hb' : b * n ≤ b * (C * n) := by gcongr
-  have hEta : 0 ≤ η * n := by positivity
+  have hEtaMulNNonneg : 0 ≤ η * n := by positivity
   refine key.mono ?_ ?_ (by rw [← Real.exp_add, add_mul])
   · have h1 : J * (Real.exp (b * n) * Real.exp (-((2 + η + b) * C) * n)) ≤
         Real.exp (-((2 + η + b) * C * n - η / 2 * n - b * n)) := by
@@ -134,8 +134,8 @@ private theorem approx_of_nested_power {l m r : ℕ} {acc J H : ℝ} {T : (∀ v
   · rw [Fintype.sum_eq_single fun v => g₀ v (x v)]
     · simp [ha, hg, mul_assoc]
     · intro x₀ hx
-      obtain ⟨v, hWitness⟩ := Function.ne_iff.1 hx
-      rw [prod_eq_zero (mem_univ v) (by simp [ha, hWitness])]
+      obtain ⟨v, hCoordNe⟩ := Function.ne_iff.1 hx
+      rw [prod_eq_zero (mem_univ v) (by simp [ha, hCoordNe])]
       simp
 
 theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠ 0)
@@ -149,21 +149,21 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
   set c : ℝ := (Fintype.card (∀ v, X v) : ℝ) with hc
   have hc0 : 0 ≤ c := Nat.cast_nonneg _
   set N := (c + 1) ^ m with hN
-  have hNBound : 0 ≤ N := by positivity
+  have hNNonneg : 0 ≤ N := by positivity
   refine ((GrowthClass.HoldsAbove.scale_transfer_props (h _ hHalf) (K := 4 * m) (by linarith)).conj2
     ((O.holdsAbove_const_le N).conj2 (O.holdsAbove_const_le (N / (η / 3))))).mono ?_
-  rintro C hC n ⟨⟨hnLarge, h⟩, hNatCast, hNEtaLower⟩ θ
+  rintro C hC n ⟨⟨hnLarge, h⟩, hNAux, hNSpec⟩ θ
   obtain ⟨l, r, hr, rfl⟩ : ∃ l r, r < m ∧ n = l * m + r :=
     ⟨n / m, n % m, Nat.mod_lt _ hm, (Nat.div_add_mod' n m).symm⟩
   set n := l * m + r with hn
   have hn' : (n : ℝ) = l * m + r := by simp [hn]
   have hr' : (r : ℝ) ≤ m := Nat.cast_le.2 hr.le
   have hr0 : (0 : ℝ) ≤ r := r.cast_nonneg
-  have hMeas : (m : ℝ) ≤ m * C := le_mul_of_one_le_right m.cast_nonneg hC
+  have hMLeMulC : (m : ℝ) ≤ m * C := le_mul_of_one_le_right m.cast_nonneg hC
   have hnl : (n : ℝ) ≤ 2 * (l * m) := by linarith
   have hlm : (l : ℝ) ≤ l * m := le_mul_of_one_le_right l.cast_nonneg hm'
-  have hUpper2 : c ^ r ≤ N := (pow_le_pow_left₀ hc0 (by linarith) r).trans (pow_le_pow_right₀ (by linarith) hr.le)
-  have hUniform2 : ∀ θ, BoundedExpansion θ (Real.exp (-(4 * m * C) * l)) (Real.exp (η / 3 * n) * Real.exp (η / 3 * n))
+  have hPowRLeN : c ^ r ≤ N := (pow_le_pow_left₀ hc0 (by linarith) r).trans (pow_le_pow_right₀ (by linarith) hr.le)
+  have hExpEstimate : ∀ θ, BoundedExpansion θ (Real.exp (-(4 * m * C) * l)) (Real.exp (η / 3 * n) * Real.exp (η / 3 * n))
       (Real.exp (coeffAbsSum2 T * n)) (scale2 l (scale2 m S)) (scale2 n T) := fun θ => by
     obtain ⟨J', hJ', hA⟩ := h l (by linarith) θ
     have h1 : SignedDyadicApprox θ _ J' (scale2 l (scale2 m S)) (tensor2 (diagonalIndicator (A := Fin l → Fin J) univ) (scale2 l (scale2 m T))) :=
@@ -184,14 +184,14 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
       linarith
     · rw [hn', mul_add, Real.exp_add, Nat.cast_mul]
       exact mul_le_mul_of_nonneg_left (pow_le_exp_mul ht r) (Real.exp_pos _).le
-  refine (approx_of_nested_power hUniform2 θ).mono ?_ ?_ le_rfl
-  · refine (mul_le_mul_of_nonneg_right (hUpper2.trans (hNatCast.trans (self_le_exp _))) (Real.exp_pos _).le).trans ?_
+  refine (approx_of_nested_power hExpEstimate θ).mono ?_ ?_ le_rfl
+  · refine (mul_le_mul_of_nonneg_right (hPowRLeN.trans (hNAux.trans (self_le_exp _))) (Real.exp_pos _).le).trans ?_
     have h1 : (n : ℝ) ≤ C * n := le_mul_of_one_le_left n.cast_nonneg hC
     have h2 : C * n ≤ C * (2 * (l * m)) := by gcongr
     rw [← Real.exp_add, Real.exp_le_exp]
     linarith
-  · rw [div_le_iff₀' hHalf] at hNEtaLower
-    refine (mul_le_mul_of_nonneg_right (hUpper2.trans (hNEtaLower.trans (self_le_exp _))) (by positivity)).trans_eq ?_
+  · rw [div_le_iff₀' hHalf] at hNSpec
+    refine (mul_le_mul_of_nonneg_right (hPowRLeN.trans (hNSpec.trans (self_le_exp _))) (by positivity)).trans_eq ?_
     rw [← Real.exp_add, ← Real.exp_add]
     congr 1
     ring

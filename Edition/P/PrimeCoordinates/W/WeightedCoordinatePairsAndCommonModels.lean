@@ -29,21 +29,21 @@ theorem weighted_coord_pairs_mem_cone {M M' : FiniteRankModel.{0} (PrimeFieldClo
 theorem compatible_opposite_weighted_coords {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (B : TransportedFamily p M) {σ : Type} [Fintype σ] [DecidableEq σ] {n : σ → ℕ}
     (hn : Function.Injective n) : Filtration2.CompatibleOppositePairs (fun j : σ × {γ : ℝ → ℝ≥0 // isAdmissibleWeight p γ} => B.F j.2.1 (e p (n j.1)))
       fun j => B.H j.2.1 (coordForm2 p (n j.1)) := by
-  obtain ⟨𝒦, -, mem, eval_pairing_cancels⟩ := B.flat_permuted_directSum (fun α => e p (n α)) (fun α => coordForm2 p (n α))
+  obtain ⟨𝒦, -, mem, eval_pairing_cancels⟩ := B.exists_common_cancellation_set (fun α => e p (n α)) (fun α => coordForm2 p (n α))
     (fun _ => admissible_coordForm _) (by simp [hn.eq_iff])
   exact ⟨fun j => B.of_equiv2 j.2.2 (admissible_coordForm _) (by simp),
     fun i j => ⟨eval_pairing_cancels _ _ i.2.2 _ (mem _ _ j.2.2).1, eval_pairing_cancels _ _ i.2.2 _ (mem _ _ j.2.2).2⟩⟩
 
-theorem exists_disjoint_embeddings (L : Type) [Finite L] : ∃ t : L → ℕ ↪ ℕ, DisjointSupport t := by
+theorem exists_disjoint_embeddings (L : Type) [Finite L] : ∃ t : L → ℕ ↪ ℕ, IsAdmissible4 t := by
   obtain ⟨c, hc⟩ := exists_injective_nat L
   refine ⟨fun l => ⟨Nat.pair (c l), fun _ _ e => (Nat.pair_eq_pair.1 e).2⟩, fun a b ne => Set.disjoint_left.2 ?_⟩
   rintro _ ⟨m, rfl⟩ ⟨m', e⟩
   exact ne (hc (Nat.pair_eq_pair.1 e).1).symm
-theorem DisjointSupport.app_injective2 {L : Type} {t : L → ℕ ↪ ℕ} (h : DisjointSupport t) : Function.Injective fun l => t l 0 :=
+theorem IsAdmissible4.app_injective2 {L : Type} {t : L → ℕ ↪ ℕ} (h : IsAdmissible4 t) : Function.Injective fun l => t l 0 :=
   fun _ _ e => by_contra fun ne => Set.disjoint_left.1 (h ne) ⟨0, rfl⟩ ⟨0, e.symm⟩
 
 variable {W : ResidueClosureModel p} {σ : Type} [Fintype σ] {q : σ → ℕ} (hq : ∀ α, 0 < q α)
-  {s : σ → ℕ ↪ ℕ} (hs : DisjointSupport s) {t : (Σ α, Fin (q α)) → ℕ ↪ ℕ} (ht : DisjointSupport t)
+  {s : σ → ℕ ↪ ℕ} (hs : IsAdmissible4 s) {t : (Σ α, Fin (q α)) → ℕ ↪ ℕ} (ht : IsAdmissible4 t)
 include hq hs ht
 
 theorem exists_common_source_morphisms : ∃ (M₀ : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ ψ : M₀.toSubmoduleModel.Hom W.M.toSubmoduleModel)
@@ -56,7 +56,7 @@ theorem exists_common_source_morphisms : ∃ (M₀ : FiniteRankModel.{0} (PrimeF
       z = (y (s α), (NNReal.sqrt (q α))⁻¹ • coneSum Finset.univ fun l => y (t ⟨α, l⟩))}
     (.of_forall fun _ => .inl rfl) fun v z a hz => by
       obtain ⟨i, hi⟩ := (eventually_all.2 hz).exists
-      have c : ∀ α l, MapsIntegerSteps i (s α) (t ⟨α, l⟩) := fun α l => (MapsIntegerSteps.nonempty_of_card_le2 ..).some
+      have c : ∀ α l, MapsIntegerSteps i (s α) (t ⟨α, l⟩) := fun α l => (MapsIntegerSteps.nonempty2 ..).some
       refine matrixStepDimension_disjoint_copies (I := fun α => initialCoordSet p (s α) i) (fun _ _ ne => disjoint_initialCoordSet_of_avoids (hs ne)) hq
         (fun α l => (c α l).move) (fun _ _ ne => disjoint_initialCoordSet_of_avoids (ht ne)) v z a fun k => (hi k).imp_right ?_
       rintro ⟨α, y, hy, e⟩
@@ -68,14 +68,14 @@ theorem exists_weighted_common_source [DecidableEq σ] (D : WeightedSupportSyste
     (hφ : ∀ S : M₀.Sub Unit, FiniteRankModel.size2 (M := W.M) (φ.app Unit S) = FiniteRankModel.size2 S)
     (hψ : ∀ S : M₀.Sub Unit, FiniteRankModel.size2 (M := W.M) (ψ.app Unit S) = FiniteRankModel.size2 S)
     (x x' : σ × {γ : ℝ → ℝ≥0 // isAdmissibleWeight p γ} → M₀.F), Filtration2.CompatibleOppositePairs x x' ∧ ∀ α γ,
-      FiniteRankModel.mapFiltration φ hφ (x (α, γ)) = D.weightedSupport γ.1 (coord2 p (s α 0)) ∧ FiniteRankModel.mapFiltration ψ hψ (x (α, γ)) =
-        (NNReal.sqrt (q α))⁻¹ • coneSum Finset.univ fun l => D.weightedSupport (γ.1 ∘ liftArgumentPerm p √(q α)) (coord2 p (t ⟨α, l⟩ 0)) := by
+      FiniteRankModel.mapFiltration φ hφ (x (α, γ)) = D.fibre_interp_indicator_eq_box_add γ.1 (coord2 p (s α 0)) ∧ FiniteRankModel.mapFiltration ψ hψ (x (α, γ)) =
+        (NNReal.sqrt (q α))⁻¹ • coneSum Finset.univ fun l => D.fibre_interp_indicator_eq_box_add (γ.1 ∘ fractionalScale p √(q α)) (coord2 p (t ⟨α, l⟩ 0)) := by
   obtain ⟨M₀, φ, ψ, hφ, hψ, h⟩ := exists_common_source_morphisms (W := W) hq hs ht
-  have link : ∀ γ, isAdmissibleWeight p γ → ∀ n, (D.B all).F γ (e p n) = D.weightedSupport γ (coord2 p n) := fun γ hγ n => by
+  have link : ∀ γ, isAdmissibleWeight p γ → ∀ n, (D.B all).F γ (e p n) = D.fibre_interp_indicator_eq_box_add γ (coord2 p n) := fun γ hγ n => by
     rw [D.link all γ _ hγ (e_ne_zero2 n), e, linear_form_single_one]; rfl
   have key : ∀ j : σ × {γ : ℝ → ℝ≥0 // isAdmissibleWeight p γ}, ∃ x x', FiniteRankModel.mapFiltration φ hφ x = (D.B all).F j.2.1 (e p (s j.1 0)) ∧
       FiniteRankModel.mapFiltration φ hφ x' = (D.B all).H j.2.1 (coordForm2 p (s j.1 0)) ∧ FiniteRankModel.mapFiltration ψ hψ x = (NNReal.sqrt (q j.1))⁻¹ •
-        coneSum Finset.univ fun l => D.weightedSupport (j.2.1 ∘ liftArgumentPerm p √(q j.1)) (coord2 p (t ⟨j.1, l⟩ 0)) := by
+        coneSum Finset.univ fun l => D.fibre_interp_indicator_eq_box_add (j.2.1 ∘ fractionalScale p √(q j.1)) (coord2 p (t ⟨j.1, l⟩ 0)) := by
     rintro ⟨α, γ, hγ⟩
     have : Nonempty (Fin (q α)) := ⟨⟨0, hq α⟩⟩
     have pos : 0 < NNReal.sqrt (q α) := by simpa using hq α

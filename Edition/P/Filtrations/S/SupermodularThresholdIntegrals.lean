@@ -89,7 +89,7 @@ theorem integrable_centered_threshold_sum (m f : ι → ℝ) : Integrable (cente
 omit [DecidableEq ι] in
 theorem integral_centered_threshold_sum (m f : ι → ℝ) : ∫ a, centeredThreshold (fun D => ∑ i ∈ D, m i) f a = ∑ i, m i * f i := by
   rw [centered_threshold_sum_eq_signed_tails, integral_finsetSum _ fun i _ => (integrable_pos_part_sub _).const_mul _]
-  simp only [integral_const_mul, integral_pos_part_Ioi_zero]
+  simp only [integral_const_mul, integral_signedStep3]
 
 omit [DecidableEq ι] in
 theorem RepresentsUpperLevels.centered_threshold_eq_weighted {g : Finset ι → ℝ} {f m : ι → ℝ} (h : RepresentsUpperLevels g f Finset.univ m) :

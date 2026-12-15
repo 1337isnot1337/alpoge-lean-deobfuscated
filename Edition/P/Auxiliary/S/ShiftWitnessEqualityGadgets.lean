@@ -17,14 +17,14 @@ set_option linter.unusedSectionVars false
 noncomputable section
 variable {𝓦 : LocalFunctionFamily} {V P S J E H G Λ : Type} [Fintype V] [Fintype S] [Fintype J] [Fintype E] [Fintype H] [Fintype G]
 
-lemma homogeneous_vanish_degenerate (t : Prop) (l : Λ) : 𝓦.FieldInequalityAt Λ fun a => indicator2 (t → a l = 0) := by
+lemma bound_of_zero (t : Prop) (l : Λ) : 𝓦.FieldInequalityAt Λ fun a => indicator2 (t → a l = 0) := by
   by_cases ht : t
   · simpa [ht] using 𝓦.reindex2 (𝓦.eq true false) fun b => cond b (some l) none
   · simpa [ht] using 𝓦.constantLift 1 (.inr rfl)
 
 lemma zero_constraint_realizable (en : P → Bool → V) (T : S → Prop) (v : S → V) (l : S → Λ) :
     HasLocalFactorNetwork (card S) en (fun _ => 0) fun x : V → Λ → 𝓦.W => indicator2 (∀ s, T s → x (v s) (l s) = 0) :=
-  ((HasLocalFactorNetwork.abelianProd (N := fun _ => 1) (n := fun _ _ => 0) fun s => HasLocalFactorNetwork.compare_of_coordinate_dependence (v s) (homogeneous_vanish_degenerate (T s) (l s))).mono
+  ((HasLocalFactorNetwork.abelianProd (N := fun _ => 1) (n := fun _ _ => 0) fun s => HasLocalFactorNetwork.compare_of_coordinate_dependence (v s) (bound_of_zero (T s) (l s))).mono
     (by simp) (by simp)).congr fun x => (prod_boolIndicator _).symm
 
 lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E → H} {mv : ℕ → E → Option G}

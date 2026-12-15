@@ -104,10 +104,10 @@ theorem integratedDegree_eq_sum_of_breakpoints {x : Filtration2 L} {n : ℕ} {β
 
 private theorem lintegral_sq_le_normFromZero_sq (x : Filtration2 L) {f : ℝ → ℝ} (hf : ∀ a, f a ^ (2 : ℝ) ≤ a ^ 2) :
     ∫⁻ a, ENNReal.ofReal (f a ^ (2 : ℝ)) ∂x.extendedGroupLaw ≤ ENNReal.ofReal (norm2 x ^ 2) := by
-  rw [norm_sq_eq_integral_sq, ofReal_integral_eq_lintegral_ofReal (memLp_two_weighted_sum x).integrable_sq (.of_forall fun a => sq_nonneg a)]
+  rw [norm_sq_eq_integral_sq, ofReal_integral_eq_lintegral_ofReal (memLp_two_id2 x).integrable_sq (.of_forall fun a => sq_nonneg a)]
   exact lintegral_mono fun a => ENNReal.ofReal_le_ofReal (hf a)
 
-private theorem upper_tail_factor_le_quarter {μ : Measure ℝ} [IsFiniteMeasure μ] {s : ℝ → Set ℝ} {g : ℝ → ℝ}
+private theorem lintegral_mul_le {μ : Measure ℝ} [IsFiniteMeasure μ] {s : ℝ → Set ℝ} {g : ℝ → ℝ}
     (h : ∀ t > 0, g t = μ.real (s t)) : ∫⁻ t in Ioi 0, ENNReal.ofReal (t * g t) ≤
       ENNReal.ofReal 2 * ∫⁻ t in Ioi 0, μ (s t) * ENNReal.ofReal (t ^ ((2 : ℝ) - 1)) := by
   refine le_trans (le_of_eq ?_) (le_mul_of_one_le_left zero_le (by simp))
@@ -120,7 +120,7 @@ theorem upper_tail_le_normFromZero_sq (x : Filtration2 L) :
   refine le_trans ?_ (lintegral_sq_le_normFromZero_sq x (f := fun a => max a 0) fun a => ?_)
   · rw [lintegral_rpow_eq_lintegral_meas_le_mul _ (f := fun a => max a 0) (ae_of_all _ fun a => le_max_right a 0)
       (by fun_prop) two_pos]
-    refine upper_tail_factor_le_quarter fun t ht => ?_
+    refine lintegral_mul_le fun t ht => ?_
     rw [← distribution_Ici]
     congr 1
     ext a
@@ -132,7 +132,7 @@ theorem lower_tail_le_normFromZero_sq (x : Filtration2 L) :
   refine le_trans ?_ (lintegral_sq_le_normFromZero_sq x (f := fun a => max (-a) 0) fun a => ?_)
   · rw [lintegral_rpow_eq_lintegral_meas_lt_mul _ (f := fun a => max (-a) 0)
       (ae_of_all _ fun a => le_max_right (-a) 0) (by fun_prop) two_pos]
-    refine upper_tail_factor_le_quarter fun t ht => ?_
+    refine lintegral_mul_le fun t ht => ?_
     rw [← distribution_Iio]
     congr 1
     ext a

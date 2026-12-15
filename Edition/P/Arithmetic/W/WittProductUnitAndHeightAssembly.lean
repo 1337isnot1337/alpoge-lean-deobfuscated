@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.HeightElimination
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 
-theorem ev_frobenius_X {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type} {m : ℕ} (ζ : CoordinateFamily p ι K) (x : ι) :
+theorem ev_frobenius_lift_X {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type} {m : ℕ} (ζ : CoordinateFamily p ι K) (x : ι) :
     ev K (fun _ : ι => m + 1) ζ (transferMap p (fun _ : ι => m + 1) K (X x)) = (ζ x).coeff 0 ^ p ^ m := by
   have : (wittVariables p (fun _ : ι => m + 1) K x).coeff 0 = X ⟨(x, 0), Nat.succ_pos m⟩ := by
     simp [wittVariables, WittVector.coeff_mk]
@@ -37,7 +37,7 @@ theorem FactorizationData.importedHeightGapProof {s m κ d t : ℕ} {h o : ℝ} 
   exact ArithBounds.torus_conjugate_add_le hd fd ho hr j
 
 theorem exists_pow_eval_lower_bound : mainHeightStatement := by
-  intro cF hF hA s m κ d t J₀ Q hd hc hO F _ _ hDiff x h0 h1
+  intro cF hF hA s m κ d t J₀ Q hd hc hO F _ _ hField x h0 h1
   by_contra hcon
   have hL := ArithBounds.one_le_lD F
   have hN := logarithmic_radical_nonneg x
@@ -54,8 +54,8 @@ theorem exists_pow_eval_lower_bound : mainHeightStatement := by
   obtain ⟨o, ho⟩ : ∃ o : ℝ, o = cF d (exponentR d t) * lD2 F := ⟨_, rfl⟩
   rw [← ho] at hlt
   have hONonneg : 0 ≤ o := by rw [ho]; positivity
-  have hJBound : (J₀ : ℝ) ≤ J₀ * lD2 F := le_mul_of_one_le_right (Nat.cast_nonneg _) hL
-  have hQEq : (Q : ℝ) ≤ Q * lD2 F := le_mul_of_one_le_right (Nat.cast_nonneg _) hL
+  have hJLeJMulLD : (J₀ : ℝ) ≤ J₀ * lD2 F := le_mul_of_one_le_right (Nat.cast_nonneg _) hL
+  have hQLeQMulLD : (Q : ℝ) ≤ Q * lD2 F := le_mul_of_one_le_right (Nat.cast_nonneg _) hL
   have hJNonneg : (0 : ℝ) ≤ J₀ := Nat.cast_nonneg _
   have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
   have hro : 2 * o ≤ exponentR d t * o := mul_le_mul_of_nonneg_right hr' hONonneg
@@ -64,51 +64,51 @@ theorem exists_pow_eval_lower_bound : mainHeightStatement := by
     have e : (1 - 1 / (t + 2) : ℝ) = (1 + 1 / (t + 1) : ℝ)⁻¹ := by field_simp; ring
     rw [e, le_inv_mul_iff₀ (by positivity)]
     linarith
-  obtain ⟨h, z, hh, fd⟩ := hF F d (exponentR d t) hDiff hr (1 / (t + 2)) x (by positivity)
+  obtain ⟨h, z, hh, fd⟩ := hF F d (exponentR d t) hField hr (1 / (t + 2)) x (by positivity)
     ((div_le_one (by positivity)).2 (by linarith)) h0 h1 hδ (by rw [← ho]; linarith)
   rw [← ho] at fd
-  have hLower : 1 ≤ h := by linarith
-  have hDerivAux : h ≤ d * h := le_mul_of_one_le_left (by linarith) hd'
-  obtain ⟨J, hIndexJ⟩ : ∃ J : ℝ, J = 50 * (d * h) := ⟨_, rfl⟩
-  have hJPrime : 0 < J := by linarith
-  obtain ⟨k1_2, k2, hLower8⟩ := ArithBounds.encode_lower_bounds s (lambdaNNReal s d t) m κ hd hr
-  have hSizeLower2 : (50 * d : ℝ) ≤ requiredDegree d (exponentR d t) s (lambdaNNReal s d t) m κ := by exact_mod_cast k2
-  have hTauNeZero : ∀ y, 0 ≤ logHouse (z y) / J := fun y => div_nonneg (ArithBounds.logHouse_nonneg _) hJPrime.le
-  have hLogNorm3 : ∀ y, integerLogHeight (Algebra.norm ℤ (z y)) ≤ d * logHouse (z y) := fun y => hDiff ▸ ArithBounds.integerLogHeight_norm_le (z y)
-  have hNormHeight2 : integerLogHeight (Algebra.norm ℤ (z AuxVar2.c)) ≤ 2 * (d * h) := by
+  have hOneLeH : 1 ≤ h := by linarith
+  have hHLeDMulH : h ≤ d * h := le_mul_of_one_le_left (by linarith) hd'
+  obtain ⟨J, hJEq⟩ : ∃ J : ℝ, J = 50 * (d * h) := ⟨_, rfl⟩
+  have hJPos : 0 < J := by linarith
+  obtain ⟨boundExponent, hExponentLower, hExponentUpper⟩ := ArithBounds.encode_lower_bounds s (lambdaNNReal s d t) m κ hd hr
+  have hFiftyDLeBound : (50 * d : ℝ) ≤ requiredDegree d (exponentR d t) s (lambdaNNReal s d t) m κ := by exact_mod_cast hExponentLower
+  have hHeightDivJNonneg : ∀ y, 0 ≤ logHouse (z y) / J := fun y => div_nonneg (ArithBounds.logHouse_nonneg _) hJPos.le
+  have hNormHeightBound : ∀ y, integerLogHeight (Algebra.norm ℤ (z y)) ≤ d * logHouse (z y) := fun y => hField ▸ ArithBounds.integerLogHeight_norm_le (z y)
+  have hNormHeightCBound : integerLogHeight (Algebra.norm ℤ (z AuxVar2.c)) ≤ 2 * (d * h) := by
     have := mul_le_mul_of_nonneg_left (show logHouse (z AuxVar2.c) ≤ 2 * h by linarith [fd.hundred_le_lam AuxVar2.c (by simp)])
       (by linarith : (0 : ℝ) ≤ d)
-    linarith [hLogNorm3 AuxVar2.c]
+    linarith [hNormHeightBound AuxVar2.c]
   have nm : integerLogHeight (Algebra.norm ℤ (z AuxVar2.m)) ≤ d * h :=
-    (hLogNorm3 AuxVar2.m).trans (mul_le_mul_of_nonneg_left (by linarith [fd.small]) (by linarith))
-  obtain ⟨p, hp, σ, hpM, hkp, hσ, hVanish2⟩ := hO F hDiff J z
+    (hNormHeightBound AuxVar2.m).trans (mul_le_mul_of_nonneg_left (by linarith [fd.small]) (by linarith))
+  obtain ⟨p, hp, σ, hPNotDvdProduct, hkp, hσ, hSigmaBound⟩ := hO F hField J z
     (fun i => MvPolynomial.map (algebraMap ℤ (𝓞 F)) (rel (exponentR d t) i)) (sum_product_of_injective_placement _) (vanishingOrders d s (lambdaNNReal s d t) m κ)
     (fun y => logHouse (z y) / J) (indicatorWeight d (exponentR d t) s (lambdaNNReal s d t) m κ fun y => logHouse (z y) / J)
     (Algebra.norm ℤ (z AuxVar2.c) * Algebra.norm ℤ (z AuxVar2.m)) (by linarith) (by change Q * lD2 F ≤ J; linarith)
-    (fun y => ⟨(div_mul_cancel₀ _ hJPrime.ne').ge, by
-      rw [div_le_iff₀ hJPrime]
+    (fun y => ⟨(div_mul_cancel₀ _ hJPos.ne').ge, by
+      rw [div_le_iff₀ hJPos]
       linarith [fd.all y]⟩)
-    (fun i => ⟨(Finset.sup_mono (support_map_subset _ _)).trans ((ArithBounds.relation_polynomial_bounds hr i).1.trans k1_2), fun a => by
+    (fun i => ⟨(Finset.sup_mono (support_map_subset _ _)).trans ((ArithBounds.relation_polynomial_bounds hr i).1.trans boundExponent), fun a => by
       have := mul_le_mul_of_nonneg_left (ArithBounds.logHouse_intCast_le_two (F := F) ((ArithBounds.relation_polynomial_bounds hr i).2 a)) hQNonneg
       rw [coeff_map, eq_intCast]
       change Q * logHouse _ ≤ J
       linarith, by rw [eval_map, ← aeval_def]; exact fd.rel i⟩)
-    (fun j hj => ⟨hLower8 j hj, by
+    (fun j hj => ⟨hExponentUpper j hj, by
       cases j with
       | zero => have := fd.hi; simp only [sum_product_of_injective_placement]; linarith
-      | succ j => simp only [sum_product_of_injective_placement]; linarith, ArithBounds.torus_conjugate_nonneg hd _ _ _ _ _ hTauNeZero j, by
+      | succ j => simp only [sum_product_of_injective_placement]; linarith, ArithBounds.torus_conjugate_nonneg hd _ _ _ _ _ hHeightDivJNonneg j, by
       have h2 := fd.importedHeightGapProof (s := s) (m := m) (κ := κ) hd hONonneg (by linarith) j
       have h3 : 1 / (requiredDegree d (exponentR d t) s (lambdaNNReal s d t) m κ : ℝ) ≤ h / J := by
-        rw [div_le_div_iff₀ (by linarith) hJPrime]
+        rw [div_le_div_iff₀ (by linarith) hJPos]
         nlinarith
-      rw [ArithBounds.torus_conjugate_div _ _ _ _ _ _ _ hJPrime, ← mul_div_assoc]
+      rw [ArithBounds.torus_conjugate_div _ _ _ _ _ _ _ hJPos, ← mul_div_assoc]
       refine (add_le_add le_rfl h3).trans ?_
       rw [← add_div]
-      exact div_le_div_of_nonneg_right h2 hJPrime.le⟩)
+      exact div_le_div_of_nonneg_right h2 hJPos.le⟩)
     (mul_ne_zero (Algebra.norm_ne_zero_iff.2 fd.ne.1) (Algebra.norm_ne_zero_iff.2 fd.ne.2))
     ((ArithBounds.integerLogHeight_mul_le _ _).trans (by nlinarith))
-  obtain ⟨e, e', hmem⟩ := hA s (lambdaNNReal s d t) m κ d (exponentR d t) _ hc hd hr (ArithBounds.two_mul_add_one_le_level_param s d t) le_rfl p hkp _ hTauNeZero
-  have hEval5 : ∀ (q : Fin 7 × Fin d) (f : MvPolynomial (AuxVar2 (exponentR d t)) ℤ),
+  obtain ⟨e, e', hmem⟩ := hA s (lambdaNNReal s d t) m κ d (exponentR d t) _ hc hd hr (ArithBounds.two_mul_add_one_le_level_param s d t) le_rfl p hkp _ hHeightDivJNonneg
+  have hPolynomialEval : ∀ (q : Fin 7 × Fin d) (f : MvPolynomial (AuxVar2 (exponentR d t)) ℤ),
       eval₂ ((WittVector.map C).comp (σ q.2))
         (fun y => wittVariables p (fun _ : AuxVar2 (exponentR d t) × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) (y, q.2))
         (MvPolynomial.map (algebraMap ℤ (𝓞 F)) f) =
@@ -116,14 +116,14 @@ theorem exists_pow_eval_lower_bound : mainHeightStatement := by
     rw [eval₂_map, aeval_def]
     congr 1
     exact RingHom.ext_int _ _
-  simp only [hEval5] at hVanish2
-  have hz := hVanish2 _ hmem
-  have hHeight5 := coeff_zero_ne_zero_of_prod_eq_int (hσ (z AuxVar2.c)) fun hdvd => hpM (hdvd.mul_right _)
-  have hCoordNeZero := coeff_zero_ne_zero_of_prod_eq_int (hσ (z AuxVar2.m)) fun hdvd => hpM (hdvd.mul_left _)
-  simp only [map_prod, map_mul, map_pow, ev_frobenius_X] at hz
-  exact Finset.prod_ne_zero_iff.2 (fun i _ => mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ (hHeight5 i)))
-    (pow_ne_zero _ (pow_ne_zero _ (hCoordNeZero i)))) hz
+  simp only [hPolynomialEval] at hSigmaBound
+  have hz := hSigmaBound _ hmem
+  have hSigmaCNeZero := coeff_zero_ne_zero_of_prod_eq_int (hσ (z AuxVar2.c)) fun hdvd => hPNotDvdProduct (hdvd.mul_right _)
+  have hSigmaMNeZero := coeff_zero_ne_zero_of_prod_eq_int (hσ (z AuxVar2.m)) fun hdvd => hPNotDvdProduct (hdvd.mul_left _)
+  simp only [map_prod, map_mul, map_pow, ev_frobenius_lift_X] at hz
+  exact Finset.prod_ne_zero_iff.2 (fun i _ => mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ (hSigmaCNeZero i)))
+    (pow_ne_zero _ (pow_ne_zero _ (hSigmaMNeZero i)))) hz
 
-theorem integerLogHeight_nonneg (x : ℤ) : 0 ≤ integerLogHeight x := Real.log_nonneg (le_max_left _ _)
+theorem integer_log_height_nonneg (x : ℤ) : 0 ≤ integerLogHeight x := Real.log_nonneg (le_max_left _ _)
 
 end ArithmeticCore.HeightElimination

@@ -19,9 +19,9 @@ variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} (P : ℕ → M.Sub U
 
 def nsmul_eq_zero_of_mem_kernel (q : ℕ) : Submodule R M.W := (P q).1.comap (LinearMap.pi fun _ => LinearMap.id)
 
-abbrev TensorDimMultiplicative : Type u := ∀ q, M.W ⧸ nsmul_eq_zero_of_mem_kernel P q
+abbrev QuotientFamily : Type u := ∀ q, M.W ⧸ nsmul_eq_zero_of_mem_kernel P q
 
-def dropUnit (ι : Type) : (ℕ → ι → M.W) →ₗ[R] ι → TensorDimMultiplicative P where
+def dropUnit (ι : Type) : (ℕ → ι → M.W) →ₗ[R] ι → QuotientFamily P where
   toFun y k q := Submodule.Quotient.mk (y q k)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -30,7 +30,7 @@ theorem quotientProjection_surjective : Function.Surjective (dropUnit P ι) := f
   choose y hy using fun q k => Submodule.Quotient.mk_surjective (nsmul_eq_zero_of_mem_kernel P q) (x k q)
   exact ⟨y, funext fun k => funext fun q => hy q k⟩
 
-def towerImage (A : ℕ → M.Sub ι) : Submodule R (ι → TensorDimMultiplicative P) :=
+def towerImage (A : ℕ → M.Sub ι) : Submodule R (ι → QuotientFamily P) :=
   (Submodule.pi Set.univ fun q => (A q).1).map (dropUnit P ι)
 
 theorem quotientProjection_mem_towerImage {A : ℕ → M.Sub ι} {y : ℕ → ι → M.W} (h : ∀ q, y q ∈ (A q).1) : dropUnit P ι y ∈ towerImage P A :=
@@ -40,7 +40,7 @@ variable [Fintype ι] [Fintype κ]
 
 omit [Fintype κ] in
 theorem action_quotientProjection (t : Matrix κ ι R) (y : ℕ → ι → M.W) :
-    act2 (TensorDimMultiplicative P) t (dropUnit P ι y) = dropUnit P κ fun q => act2 M.W t (y q) := by
+    act2 (QuotientFamily P) t (dropUnit P ι y) = dropUnit P κ fun q => act2 M.W t (y q) := by
   funext k q
   simp only [arithmeticAction_apply, Finset.sum_apply, Pi.smul_apply]
   exact (map_sum (nsmul_eq_zero_of_mem_kernel P q).mkQ (fun i => t k i • y q i) Finset.univ).symm
@@ -90,7 +90,7 @@ theorem towerImage_sup (A B : ℕ → M.Sub ι) : towerImage P (fun q => A q ⊔
   exact Submodule.add_mem_sup (quotientProjection_mem_towerImage P ha) (quotientProjection_mem_towerImage P hb)
 
 theorem towerImage_map (t : Matrix κ ι R) (A : ℕ → M.Sub ι) :
-    towerImage P (fun q => (A q).map t) = (towerImage P A).map (act2 (TensorDimMultiplicative P) t) := by
+    towerImage P (fun q => (A q).map t) = (towerImage P A).map (act2 (QuotientFamily P) t) := by
   refine le_antisymm ?_ ?_
   · rintro _ ⟨y, hy, rfl⟩
     choose a ha e using fun q => mem_map2.1 (hy q trivial)
@@ -123,21 +123,21 @@ theorem towerImage_inf (hA : IsTower P A) (hB : IsTower P B) :
   simp only [Submodule.mem_inf, quotientProjection_mem_towerImage_iff, (hA.inf2 hB).sup_pow_eq_self, hA.sup_pow_eq_self, hB.sup_pow_eq_self, mem_inf2, forall_and]
 
 theorem towerImage_comap (t : Matrix κ ι R) (hC : IsTower P C) :
-    towerImage P (fun q => (C q).comap2 t) = (towerImage P C).comap (act2 (TensorDimMultiplicative P) t) := by
+    towerImage P (fun q => (C q).comap2 t) = (towerImage P C).comap (act2 (QuotientFamily P) t) := by
   ext x
   obtain ⟨y, rfl⟩ := quotientProjection_surjective P x
   simp only [Submodule.mem_comap, action_quotientProjection, quotientProjection_mem_towerImage_iff, (hC.comap2 t).sup_pow_eq_self, hC.sup_pow_eq_self, mem_comap2]
 
 variable (P) in
-def towerSubmodules (ι : Type) : Set (Submodule R (ι → TensorDimMultiplicative P)) :=
+def towerSubmodules (ι : Type) : Set (Submodule R (ι → QuotientFamily P)) :=
   {S | ∃ A : ℕ → M.Sub ι, (Antitone fun q => (A q).1) ∧ towerImage P A = S}
 
-theorem exists_tower_of_mem (hP : Antitone P) {S : Submodule R (ι → TensorDimMultiplicative P)} (h : S ∈ towerSubmodules P ι) :
+theorem exists_tower_of_mem (hP : Antitone P) {S : Submodule R (ι → QuotientFamily P)} (h : S ∈ towerSubmodules P ι) :
     ∃ A, IsTower P A ∧ towerImage P A = S := by
   obtain ⟨A, hA, rfl⟩ := h
   exact ⟨_, isTower_sup_pow hP hA, towerImage_sup_pow P A⟩
 
-theorem isSubmoduleSystem (hP : Antitone P) : IsSubmoduleSystem R (TensorDimMultiplicative P) (towerSubmodules P) where
+theorem isSubmoduleSystem (hP : Antitone P) : IsSubmoduleSystem R (QuotientFamily P) (towerSubmodules P) where
   bot_mem _ _ := ⟨fun _ => ⊥, antitone_const, towerImage_bot P⟩
   inf_mem hS hT := by
     obtain ⟨A, hA, rfl⟩ := exists_tower_of_mem hP hS
@@ -153,7 +153,7 @@ theorem isSubmoduleSystem (hP : Antitone P) : IsSubmoduleSystem R (TensorDimMult
     obtain ⟨B, hB, rfl⟩ := exists_tower_of_mem hP hT
     exact ⟨_, (hB.comap2 t).anti, towerImage_comap t hB⟩
 
-abbrev rankStructure (hP : Antitone P) : SubmoduleModel.{u} R := SubmoduleModel.of_dist_le2 (TensorDimMultiplicative P) (towerSubmodules P) (isSubmoduleSystem hP)
+abbrev rankStructure (hP : Antitone P) : SubmoduleModel.{u} R := SubmoduleModel.of_dist_le2 (QuotientFamily P) (towerSubmodules P) (isSubmoduleSystem hP)
 
 variable (hP : Antitone P)
 

@@ -184,7 +184,7 @@ theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → C
   · exact (congrArg g₂.1 (hg₁ i).1).trans (hg₂ i).1
   · rw [dualAction_mul, (hg₁ i).2, (hg₂ i).2]
 
-private theorem exists_truncation_tendsto (φ : CoordDual p) (N : ℕ) : ∃ ψ : CoordDual p, (∀ᶠ n in atTop, ψ (e p n) = 0) ∧
+private theorem exists_finite_support_dual (φ : CoordDual p) (N : ℕ) : ∃ ψ : CoordDual p, (∀ᶠ n in atTop, ψ (e p n) = 0) ∧
     ∀ v : CoordSpace p, (∀ n ≥ N, v n = 0) → ψ v = φ v := by
   refine ⟨Finsupp.linearCombination (ZMod p) fun n => if n < N then φ (e p n) else 0, ?_, fun v hWitness => ?_⟩
   · filter_upwards [eventually_ge_atTop N] with n hn
@@ -198,7 +198,7 @@ theorem exists_admissible_dual_forms {n : ℕ} (v : Fin n → CoordSpace p) (hWi
     ∃ φ : Fin n → CoordDual p, (∀ i, IsAdmissibleForm p (φ i)) ∧ ∀ i j, φ i (v j) = if i = j then 1 else 0 := by
   obtain ⟨φ, hφ⟩ := ProjectiveLineAction.exists_dual_of_linearIndependent v hWitness
   obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_all.2 fun i => eventually_coord_eq_zero (v i))
-  choose ψ hfin hψ using fun i => exists_truncation_tendsto (φ i) N
+  choose ψ hfin hψ using fun i => exists_finite_support_dual (φ i) N
   have hDual : ∀ i j, ψ i (v j) = if i = j then 1 else 0 := fun i j =>
     (hψ i (v j) fun m hm => hN m hm j).trans (hφ i j)
   exact ⟨ψ, fun i => ⟨fun h => by simpa [h] using hDual i i, hfin i⟩, hDual⟩
@@ -280,7 +280,7 @@ private theorem eventually_of_range_and_complement (ι : ℕ ↪ ℕ) {P : ℕ �
   LinearMap.ext fun v => restrictVector_apply ι v n
 @[simp] theorem embedForm_embedVector (ι : ℕ ↪ ℕ) (φ : CoordDual p) (v) : embedForm ι φ (embedVector ι v) = φ v := by
   rw [embedForm_apply, restrictVector_embedVector]
-theorem up_injective (ι : ℕ ↪ ℕ) : Function.Injective (embedVector (p := p) ι) :=
+theorem map_injective2 (ι : ℕ ↪ ℕ) : Function.Injective (embedVector (p := p) ι) :=
   Function.LeftInverse.injective (restrictVector_embedVector ι)
 theorem IsAdmissibleForm.embedForm {φ : CoordDual p} (h : IsAdmissibleForm p φ) (ι : ℕ ↪ ℕ) : IsAdmissibleForm p (embedForm ι φ) := by
   refine ⟨fun h₀ => h.1 (LinearMap.ext fun v => ?_), eventually_of_range_and_complement ι ?_ fun n hn => embedForm_e_of_notMem_range ι φ hn⟩
@@ -351,11 +351,11 @@ theorem exists_reindex_succ_of_fix_first (g : finitaryGL p) (h : g.1 (e p 0) = e
   have hA : ∀ v, embedVector succEmbedding (A v) = g.1 (embedVector succEmbedding v) := hg
   refine ⟨⟨A, ?_⟩, reindexHom_eq_of_basis (fun n => ?_) fun n hn => ?_⟩
   · filter_upwards [(tendsto_add_atTop_nat 1).eventually g.2] with n hn
-    exact up_injective succEmbedding (by rw [hA, embedVector_e, succEmbedding_apply, hn])
+    exact map_injective2 succEmbedding (by rw [hA, embedVector_e, succEmbedding_apply, hn])
   · rw [← embedVector_e, ← hA]
   · rw [notMem_range_succEmbedding.1 hn, h]
 
-private theorem exists_perm_positions (ι : ℕ ↪ ℕ) (n : ℕ) :
+private theorem exists_finite_perm_extension (ι : ℕ ↪ ℕ) (n : ℕ) :
     ∃ σ : Equiv.Perm ℕ, (∀ᶠ m in atTop, σ m = m) ∧ ∀ i < n, σ i = ι i := by
   induction n with
   | zero => exact ⟨1, Eventually.of_forall fun _ => rfl, fun i hi => absurd hi i.not_lt_zero⟩
@@ -390,7 +390,7 @@ theorem exists_eventually_reindex_sequence (ι : ℕ ↪ ℕ) : ∃ c : ℕ → 
     (∀ g, ∀ᶠ n in atTop, c n * g * (c n)⁻¹ = reindexHom p ι g) ∧
     ∀ m ∉ Set.range ι, ∃ f : ℕ → ℕ, Tendsto f atTop atTop ∧
       ∀ n, (c n).1 (e p (f n)) = e p m ∧ dualAction (c n) (coordForm2 p (f n)) = coordForm2 p m := by
-  choose σ hfin hσ using exists_perm_positions ι
+  choose σ hfin hσ using exists_finite_perm_extension ι
   refine ⟨fun n => ofFinitaryPerm (σ n) (hfin n), fun v => ?_, fun φ hφ => ?_, fun g => ?_, fun m hm => ?_⟩
   · filter_upwards [eventually_forall_ge_atTop.2 (eventually_coord_eq_zero v)] with n hn
     exact perm_eq_embedVector_of_support_lt (hfin n) (hσ n) hn
@@ -505,14 +505,14 @@ private theorem vectorToForm_tau_apply (g : finitaryGL p) (v : CoordSpace p) : v
   refine (dualAction_eq_iff.2 fun u => ?_).symm
   rw [vectorToForm_symm, dualAction_eq_iff.1 (dualAction_tau_vectorToForm g u), vectorToForm_symm]
 
-private theorem tau_eq_toReal_extendedTau {g h : finitaryGL p} (H : ∀ n, dualAction g (coordForm2 p n) = vectorToForm (h.1 (e p n))) : tau2 p g = h :=
+private theorem ext_of_basis {g h : finitaryGL p} (H : ∀ n, dualAction g (coordForm2 p n) = vectorToForm (h.1 (e p n))) : tau2 p g = h :=
   finitaryGL.ext_basis2 fun n => vectorToForm_injective (by rw [vectorToForm_tau_apply, vectorToForm_e, H])
 
-theorem tau_tau (g : finitaryGL p) : tau2 p (tau2 p g) = g := tau_eq_toReal_extendedTau fun n => by rw [← vectorToForm_e, dualAction_tau_vectorToForm]
+theorem tau_tau (g : finitaryGL p) : tau2 p (tau2 p g) = g := ext_of_basis fun n => by rw [← vectorToForm_e, dualAction_tau_vectorToForm]
 theorem tau_apply_formToVector (g : finitaryGL p) {φ} (h : IsAdmissibleForm p φ) : (tau2 p g).1 (formToVector φ) = formToVector (dualAction g φ) :=
   vectorToForm_injective (by rw [vectorToForm_tau_apply, vectorToForm_formToVector h, vectorToForm_formToVector (h.dualAction g)])
 theorem tau_reindexHom (ι : ℕ ↪ ℕ) (g : finitaryGL p) : tau2 p (reindexHom p ι g) = reindexHom p ι (tau2 p g) := by
-  refine tau_eq_toReal_extendedTau fun n => ?_
+  refine ext_of_basis fun n => ?_
   by_cases h : n ∈ Set.range ι
   · obtain ⟨m, rfl⟩ := h
     rw [← embedVector_e, reindexHom_embedVector, vectorToForm_embedVector, vectorToForm_tau_apply, vectorToForm_e, ← dualAction_reindexHom_embedForm, embedForm_coordForm]

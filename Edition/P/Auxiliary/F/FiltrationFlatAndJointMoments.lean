@@ -73,7 +73,7 @@ theorem gram_step_eq_zero_of_gram_eq_zero {x y : Filtration2 L} (hx : x.mean2 = 
     (((continuous_inner2.comp (Continuous.prodMk_left x)).tendsto _).comp (tendsto_indicator_step_left y a))
 
 theorem law_smul (c : ℝ≥0) (x : Filtration2 L) : (c • x).extendedGroupLaw = x.extendedGroupLaw.map fun t : ℝ => c * t :=
-  compatible_group_law_unique _ fun a => by
+  extendedGroupLaw_eq_of_tail _ fun a => by
     rw [map_measureReal_apply (by fun_prop) measurableSet_Ici]
     rcases eq_or_ne c 0 with rfl | hc
     · rw [MetricCone.zero_smul2, zero_step]
@@ -112,16 +112,16 @@ structure Flat (L : Type*) [CompleteValuedLattice L] {Ω : Type} [MeasurableSpac
 
 theorem CompatibleOppositePairs.exists_flat_coordinate_representation {J : Type} [Fintype J] {x x' : J → Filtration2 L} (h : CompatibleOppositePairs x x') :
     ∃ (ν : Measure (J → ℝ)) (_ : IsFiniteMeasure ν) (Φ : Flat L ν), ∀ j, Φ.Rep (fun ω => ω j) (x j) := by
-  obtain ⟨ν, fin, level2, iso, add, smul, coord, law, -⟩ := h.exists_lp_isometry_of_opposite_pairs
-  have zero : level2 0 = 0 := by simpa using smul 0 0
-  have inner_filtration : ∀ f g, pairing2 (level2 f) (level2 g) = ∫ ω, f ω * g ω ∂ν := fun f g => by
-    have : pairing2 (level2 f) (level2 g) = inner ℝ g f := by
+  obtain ⟨ν, fin, hMeasure, iso, add, smul, coord, law, -⟩ := h.exists_lp_isometry_of_opposite_pairs
+  have zero : hMeasure 0 = 0 := by simpa using smul 0 0
+  have hGramEq : ∀ f g, pairing2 (hMeasure f) (hMeasure g) = ∫ ω, f ω * g ω ∂ν := fun f g => by
+    have : pairing2 (hMeasure f) (hMeasure g) = inner ℝ g f := by
       rw [pairing2, norm2, norm2, ← zero, iso.dist_eq, iso.dist_eq, iso.dist_eq, dist_zero_right, dist_zero_right,
         dist_eq_norm, norm_sub_sq_real, real_inner_comm]
       ring
     rw [this, L2.inner_def]
     simp only [RCLike.inner_apply, conj_trivial]
-  refine ⟨ν, fin, ⟨fun f y => Measurable f ∧ ∃ F : Lp ℝ 2 ν, F =ᵐ[ν] f ∧ level2 F = y, fun h => h.1, ?_, ?_, ?_, ?_,
+  refine ⟨ν, fin, ⟨fun f y => Measurable f ∧ ∃ F : Lp ℝ 2 ν, F =ᵐ[ν] f ∧ hMeasure F = y, fun h => h.1, ?_, ?_, ?_, ?_,
     ?_, ?_⟩, fun j => ⟨measurable_pi_apply j, (coord j).imp fun F hF => ⟨hF.1, hF.2.1⟩⟩⟩
   · rintro f _ ⟨-, F, e, rfl⟩
     exact (Lp.memLp F).ae_eq e
@@ -131,7 +131,7 @@ theorem CompatibleOppositePairs.exists_flat_coordinate_representation {J : Type}
   · rintro c f _ ⟨hf, F, e, rfl⟩
     exact ⟨hf.const_mul _, (c : ℝ) • F, (Lp.coeFn_smul _ F).trans (e.const_smul (c : ℝ)), smul c F⟩
   · rintro f g _ _ ⟨-, F, e, rfl⟩ ⟨-, G, e', rfl⟩
-    exact (inner_filtration F G).trans (integral_congr_ae (e.mul e'))
+    exact (hGramEq F G).trans (integral_congr_ae (e.mul e'))
   · rintro f _ ⟨-, F, e, rfl⟩
     rw [law, Measure.map_congr e]
 

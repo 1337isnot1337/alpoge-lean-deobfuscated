@@ -29,10 +29,10 @@ theorem CompatibleOppositePairs.exists_lp_isometry_of_opposite_pairs {J : Type} 
       (∀ j, ∃ f : Lp ℝ 2 ν, (f =ᵐ[ν] fun p => p j) ∧ level2 f = x j ∧ level2 (-f) = x' j) ∧
       (∀ f, (level2 f).extendedGroupLaw = ν.map f) ∧
       ∀ S, (∀ j, IsCellSplit (x j) (x' j) S) → ∀ f, IsCellSplit (level2 f) (level2 (-f)) S := by
-  obtain ⟨C, coord, eval_pairing_cancels⟩ := h.exists_cellDecomposition
+  obtain ⟨C, coord, hCoord⟩ := h.exists_cellDecomposition
   exact ⟨C.ν, C.fin, C.level2, C.isometry_filtration, C.filtration_add, C.filtration_smul,
     fun j => MeasureFiltrations.exists_lp_of_opposite_level_sets C (measurable_pi_apply j) (coord j), C.law_eq_map,
-    fun S hS => (C.isCellSplit_iff S).1 (eval_pairing_cancels S hS)⟩
+    fun S hS => (C.isCellSplit_iff S).1 (hCoord S hS)⟩
 theorem exists_lp_coordinate_of_cells {J : Type} {x x' : J → Filtration2 L} (C : MeasureLattice (J → ℝ) L)
     (h : ∀ j a, C.cell {p | a ≤ p j} = (x j).step a ∧ C.cell {p | a ≤ -p j} = (x' j).step a) (j : J) :
     ∃ f : Lp ℝ 2 C.ν, (f =ᵐ[C.ν] fun p => p j) ∧ C.level2 f = x j ∧ C.level2 (-f) = x' j :=

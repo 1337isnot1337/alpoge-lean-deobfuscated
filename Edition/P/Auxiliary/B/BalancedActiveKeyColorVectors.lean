@@ -19,7 +19,7 @@ attribute [local instance] Val.empty2
 
 variable {J CodeBit Kg : Type} [Fintype J] [Fintype CodeBit] [Fintype Kg]
 
-def splitPowerCoordinates {L : Type} (c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) (y : J × L → F) (p : J × ((Bool ⊕ CodeBit) ⊕ Kg ⊕ L)) : F :=
+def appendPayload {L : Type} (c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) (y : J × L → F) (p : J × ((Bool ⊕ CodeBit) ⊕ Kg ⊕ L)) : F :=
   p.2.elim (fun k => c (p.1, .inl k)) (Sum.elim (fun g => c (p.1, .inr g)) fun t => y (p.1, t))
 
 lemma exists_balanced_key_coloring {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) (η : ℕ) : ∃ col : (J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) → J × Fin η → F,
@@ -32,28 +32,28 @@ lemma exists_balanced_key_coloring {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) (η 
   induction η with
   | zero => exact ⟨0, congr_fun2 representable_one fun x => by simp [funext_iff], fun c _ => ⟨by simp, by simp⟩⟩
   | succ η ih =>
-    obtain ⟨col, combinedTensor, hcol⟩ := ih
-    obtain ⟨bit, hRight4, hProbLower⟩ := discretize (CodeBit := CodeBit) (Kg := Kg ⊕ Fin η) hIndexJ
-    refine ⟨fun c p => Fin.cons (α := fun _ => F) (bit (splitPowerCoordinates c (col c)) p.1) (fun t => col c (p.1, t)) p.2, ?_,
+    obtain ⟨col, hColRight, hcol⟩ := ih
+    obtain ⟨bit, hRight4, hProbLower⟩ := exists_balanced_key_labeling (CodeBit := CodeBit) (Kg := Kg ⊕ Fin η) hIndexJ
+    refine ⟨fun c p => Fin.cons (α := fun _ => F) (bit (appendPayload c (col c)) p.1) (fun t => col c (p.1, t)) p.2, ?_,
       fun c hc => ?_⟩
-    · refine congr_fun2 (of_size_le (indicator_and (reindex_vars combinedTensor (Sum.map id fun p => (p.1, p.2.succ))) (reindex_vars hRight4 (Sum.elim
+    · refine congr_fun2 (of_size_le (indicator_and (reindex_vars hColRight (Sum.map id fun p => (p.1, p.2.succ))) (reindex_vars hRight4 (Sum.elim
         (fun p => p.2.elim (fun k => .inl (p.1, .inl k)) (Sum.elim (fun g => .inl (p.1, .inr g))
-          fun t => .inr (p.1, t.succ))) fun j => .inr (j, 0)))) ?_) fun x => boolIndicator_congr ?_
+          fun t => .inr (p.1, t.succ))) fun j => .inr (j, 0)))) ?_) fun x => bool_indicator_congr ?_
       · rw [add_mul η 1, one_mul, Fintype.card_sum, Fintype.card_fin]
         exact Nat.add_le_add (by gcongr; omega) (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 3))
       have e : (fun p : J × ((Bool ⊕ CodeBit) ⊕ Kg ⊕ Fin η) => x (p.2.elim (fun k => .inl (p.1, .inl k))
           (Sum.elim (fun g => .inl (p.1, .inr g)) fun t => .inr (p.1, t.succ)))) =
-          splitPowerCoordinates (fun i => x (.inl i)) fun p => x (.inr (p.1, p.2.succ)) := by
+          appendPayload (fun i => x (.inl i)) fun p => x (.inr (p.1, p.2.succ)) := by
         ext ⟨j, k | g | t⟩ <;> rfl
       simp only [Sum.map_inl, Sum.map_inr, id, Sum.elim_inl, Sum.elim_inr, e]
       refine Iff.trans ?_ (and_congr_right fun h => by rw [h])
       simp only [funext_iff, Prod.forall, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ, forall_and, and_comm]
     obtain ⟨c1, c2⟩ := hcol c hc
-    obtain ⟨b1, b2⟩ := hProbLower (splitPowerCoordinates c (col c)) hc
-    refine ⟨fun i j h => Fin.forall_fin_succ.2 ⟨b1 i j h, c1 i j h⟩, fun γ m ρ => ?_⟩
+    obtain ⟨bitChoice, hBitChoice⟩ := hProbLower (appendPayload c (col c)) hc
+    refine ⟨fun i j h => Fin.forall_fin_succ.2 ⟨bitChoice i j h, c1 i j h⟩, fun γ m ρ => ?_⟩
     have a := c2 γ (fun t => m t.succ) ρ
-    have b := b2 (Sum.elim γ fun t => m t.succ) ρ (m 0)
-    simp only [splitPowerCoordinates, Sum.forall, Sum.elim_inl, Sum.elim_inr, and_assoc, Fin.forall_fin_succ, Fin.cons_zero,
+    have b := hBitChoice (Sum.elim γ fun t => m t.succ) ρ (m 0)
+    simp only [appendPayload, Sum.forall, Sum.elim_inl, Sum.elim_inr, and_assoc, Fin.forall_fin_succ, Fin.cons_zero,
       Fin.cons_succ, and_comm (a := bit _ _ = m 0)] at a b ⊢
     have := Nat.mul_le_mul_left (2 ^ η) b
     rw [pow_succ, mul_assoc]

@@ -31,9 +31,9 @@ def IndepApproxExists (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [Decidab
     Indep (fun ω α => rename2 g⁻¹ (E α) ω) (PrimeCoordinates.restrictTo I)
 
 structure AlmostSuperadditive (S : PrimeFrameData d n) (I : Finset CoordSlot) (Φ : A.M.F → ℝ) (a a' μ : ℝ) : Prop where
-  box : ∀ y z : A.M.F, S.IsFiniteInf y → S.IsFiniteInf z → Φ y + Φ z - μ ≤ Φ (y ⊞₂ z)
-  inv : ∀ (g : finiteRenamingGroup) (y : A.M.F), IsFreshRenaming I g → S.IsFiniteInf y → Φ y - a' * norm2 y.center2 ≤ Φ (g • y)
-  le : ∀ y : A.M.F, S.IsFiniteInf y → Φ y ≤ a * norm2 y.center2
+  box : ∀ y z : A.M.F, S.IsBoundedFiniteIntegerStep y → S.IsBoundedFiniteIntegerStep z → Φ y + Φ z - μ ≤ Φ (y ⊞₂ z)
+  inv : ∀ (g : finiteRenamingGroup) (y : A.M.F), IsFreshRenaming I g → S.IsBoundedFiniteIntegerStep y → Φ y - a' * norm2 y.center2 ≤ Φ (g • y)
+  le : ∀ y : A.M.F, S.IsBoundedFiniteIntegerStep y → Φ y ≤ a * norm2 y.center2
 
 def SwapIndepLaw : Prop :=
   ∀ {Γ : Type} (E : SampleDomain → Γ) (I K K' : Finset CoordSlot) (g : finiteRenamingGroup), Disjoint I (K ∪ K') → Disjoint K' K →
@@ -53,7 +53,7 @@ def ExistsOrthogonalRenaming : Prop :=
 
 def DoublingStep : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (I : Finset CoordSlot) (y : A.M.F) (e m : ℝ),
-    S.IsFiniteInf y → NearIndepFixed S I y e m → 0 ≤ e → m + 2 * S.degreeErrorBudget < S.primeDivisors.card →
+    S.IsBoundedFiniteIntegerStep y → NearIndepFixed S I y e m → 0 ≤ e → m + 2 * S.degreeErrorBudget < S.primeDivisors.card →
     ∃ g : finiteRenamingGroup, IsFreshRenaming I g ∧ norm2 (y ⊞₂ g • y).center2 ≤ Real.sqrt 2 * norm2 y.center2 + (4 * e +
         S.stepApproximationError) ∧
       NearIndepFixed S I (y ⊞₂ g • y) (2 * e + S.stepApproximationError) (m + S.degreeErrorBudget)
@@ -102,7 +102,7 @@ def NearFixedAdd : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
     (F : σ → IntRandomVariable) (y y' : A.M.F) (e e' p m m' : ℝ), NearFixedOfApprox S F y e p m → NearFixedOfApprox S F y' e' p
         m' →
-    S.IsFiniteInf y → S.IsFiniteInf y' → NearFixedOfApprox S F (y ⊞₂ y') (e + e' + S.stepApproximationError) p (m + m' +
+    S.IsBoundedFiniteIntegerStep y → S.IsBoundedFiniteIntegerStep y' → NearFixedOfApprox S F (y ⊞₂ y') (e + e' + S.stepApproximationError) p (m + m' +
         S.degreeErrorBudget)
 
 def NearFixedSmul : Prop :=

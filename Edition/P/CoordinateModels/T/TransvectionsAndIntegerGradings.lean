@@ -54,25 +54,25 @@ variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure
 namespace TorusOrbits
 def a : LinearGroup p m →* ValPreservingAut (Ω.Sub Unit) := groupAut X.act
 theorem action_smul_zeta (g : LinearGroup p m) {N : Condition p m} (h : isTame N) : X.a g • X.ζ N = X.ζ (modularAction g N) := X.hEquivariant g N h
-def limitSmul (g : LinearGroup p m) (N : GradingRep Ω) : GradingRep Ω := N.map (X.act.hom_preserves_rank g)
+def actGrading (g : LinearGroup p m) (N : GradingRep Ω) : GradingRep Ω := N.map (X.act.hom_preserves_rank g)
 theorem action_mul_torus (g : LinearGroup p m) (N : GradingRep Ω) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
-    X.a g * unitAction2 (N.tor p D t) = unitAction2 ((X.limitSmul g N).tor p D t) * X.a g := by
+    X.a g * unitAction2 (N.tor p D t) = unitAction2 ((X.actGrading g N).tor p D t) * X.a g := by
   rw [a, groupAut_mul_unitAction, N.map_tor (X.act.hom_preserves_rank g)]; rfl
 theorem stable_limitSmul {g : LinearGroup p m} {N : GradingRep Ω} {y : ℕ → ι → Ω.F} (h : PrimeEventualFamily N p y) :
-    PrimeEventualFamily (X.limitSmul g N) p fun D i => X.a g • y D i :=
+    PrimeEventualFamily (X.actGrading g N) p fun D i => X.a g • y D i :=
   h.imp fun _ hc => hc.mono fun _ hD i => (GradingRep.PrimeFiltrationFamily.map_iff2 (X.act.hom_preserves_rank g)).2 (hD i)
 
 theorem zeta_opposite_of_compl {A A' : Condition p m} (hA : A.FG) (hA' : isCofinite A') (h : IsCompl A A') : Filtration2.IsOpposite (X.ζ A) (X.ζ A') :=
   X.additionLawsExistIff.toIsModularEmbedding.of_equiv2 (.inl hA) (.inr hA') h
-def exists_iterated_contraction {A A' : Condition p m} (hA : A.FG) (hA' : isCofinite A') (h : IsCompl A A') : GradingRep Ω := ⟨_, _, X.zeta_opposite_of_compl hA hA' h⟩
+def gradingOfIsCompl {A A' : Condition p m} (hA : A.FG) (hA' : isCofinite A') (h : IsCompl A A') : GradingRep Ω := ⟨_, _, X.zeta_opposite_of_compl hA hA' h⟩
 theorem complGrading_cancels {A A' N : Condition p m} (hA : A.FG) (hA' : isCofinite A') (h : IsCompl A A') (hN : isTame N)
-    (e : N = N ⊓ A ⊔ N ⊓ A') : (X.exists_iterated_contraction hA hA' h).CancelsOnSteps (X.ζ N) := X.additionLawsExistIff.toIsModularEmbedding.eval_pairing_cancels hA hA' h hN e
+    (e : N = N ⊓ A ⊔ N ⊓ A') : (X.gradingOfIsCompl hA hA' h).CancelsOnSteps (X.ζ N) := X.additionLawsExistIff.toIsModularEmbedding.eval_pairing_cancels hA hA' h hN e
 theorem zeta_sup_disjoint {N N' : Condition p m} (h : isTame N) (h' : isTame N') (d : Disjoint N N') :
     X.ζ (N ⊔ N') = X.ζ N ⊞₂ X.ζ N' := (X.additionLawsExistIff.toIsModularEmbedding.zeta_sup_of_disjoint h h' d).symm
 private theorem law_eq_of_coord_one {a : ℕ} {v w : LevelVector p m} (hWitness : v a = 1) (hw : w a = 1) :
     (X.ζ (toFamily2 v)).extendedGroupLaw = (X.ζ (toFamily2 w)).extendedGroupLaw := by
   have of_equiv2 := fun {v : LevelVector p m} (h : v a = 1) =>
-    X.zeta_opposite_of_compl (Submodule.fg_span_singleton v) (SupportedCoordinates.hyp_of_cofinite a) (SupportedCoordinates.isCompl_slopeLine_hyp_zero h)
+    X.zeta_opposite_of_compl (Submodule.fg_span_singleton v) (SupportedCoordinates.hyp_of_cofinite a) (SupportedCoordinates.is_compl_span_hyp_of_apply_eq_one h)
   rw [(of_equiv2 hWitness).symm.extendedGroupLaw, (of_equiv2 hw).symm.extendedGroupLaw]
 theorem law_eq_basis_zero {a : ℕ} {v : LevelVector p m} (h : v a = 1) : (X.ζ (toFamily2 v)).extendedGroupLaw = (X.ζ (toFamily2 (basisVector 0))).extendedGroupLaw := by
   rcases eq_or_ne a 0 with rfl | ne
@@ -97,7 +97,7 @@ private theorem cell_ge_coord (l : ℕ) (c : ℝ) : X.C.cell {x | c ≤ x l} = (
   (X.exists_cellDecomposition.choose_spec l c).1
 private theorem cell_ge_neg_coord (l : ℕ) (c : ℝ) : X.C.cell {x | c ≤ -x l} = (X.ζ (hyp 1 l)).step c :=
   (X.exists_cellDecomposition.choose_spec l c).2
-private theorem stepIntegral_eq_zero : ratio_scalar_descends 0 = 0 := funext fun _ => Finsupp.sum_zero_index
+private theorem sum_zero3 : ratio_scalar_descends 0 = 0 := funext fun _ => Finsupp.sum_zero_index
 private theorem ratio_single (a : ℕ) : ratio_scalar_descends (Finsupp.single a 1) = fun x => x a := by
   funext x
   simp [ratio_scalar_descends]
@@ -119,7 +119,7 @@ private theorem gradingOf_eq {k : ℕ →₀ ℤ} {f : (ℕ → ℝ) → ℝ} (e
   subst e
   rfl
 private theorem coordGrading_eq_compl (a : ℕ) :
-    X.coordGrading a = X.exists_iterated_contraction (Submodule.fg_span_singleton (basisVector a)) (SupportedCoordinates.hyp_of_cofinite a) (SupportedCoordinates.isCompl_slopeLine_hyp_zero (by simp)) :=
+    X.coordGrading a = X.gradingOfIsCompl (Submodule.fg_span_singleton (basisVector a)) (SupportedCoordinates.hyp_of_cofinite a) (SupportedCoordinates.is_compl_span_hyp_of_apply_eq_one (by simp)) :=
   (X.gradingOf_eq (ratio_single a) (ratio_single a ▸ X.ratio_admissible _)).trans (ofL2_eq _ (X.cell_ge_coord a) (X.cell_ge_neg_coord a))
 private theorem gradingOf_add (k k' : ℕ →₀ ℤ) :
     (X.gradingOf (k + k')).up = (X.gradingOf k).up ⊞₂ (X.gradingOf k').up ∧ (X.gradingOf (k + k')).down2 = (X.gradingOf k).down2 ⊞₂ (X.gradingOf k').down2 := by
@@ -128,7 +128,7 @@ private theorem gradingOf_add (k k' : ℕ →₀ ℤ) :
   exact ⟨(congrArg X.C.level2 e).trans (X.C.filtration_add _ _),
     (congrArg (fun f => X.C.level2 (-f)) e).trans ((congrArg X.C.level2 (neg_add _ _)).trans (X.C.filtration_add _ _))⟩
 private theorem gradingOf_zero : (X.gradingOf 0).up = 0 ∧ (X.gradingOf 0).down2 = 0 := by
-  rw [X.gradingOf_eq stepIntegral_eq_zero ⟨measurable_zero, .zero⟩]
+  rw [X.gradingOf_eq sum_zero3 ⟨measurable_zero, .zero⟩]
   exact ⟨X.C.filtration_zero, (congrArg X.C.level2 neg_zero).trans X.C.filtration_zero⟩
 theorem coordGrading_up (a : ℕ) : (X.coordGrading a).up = X.ζ (toFamily2 (basisVector a)) := congrArg GradingRep.up (X.coordGrading_eq_compl a)
 theorem coordGrading_down (a : ℕ) : (X.coordGrading a).down2 = X.ζ (hyp 1 a) := congrArg GradingRep.down2 (X.coordGrading_eq_compl a)
@@ -203,23 +203,23 @@ theorem gradingOf_cancels_zeta {k : ℕ →₀ ℤ} {N : Condition p m} (h : isT
     change Filtration2.CancelsOnSteps _ _ _
     rw [up, down2]
     exact X.complGrading_cancels fg cof (SupportedCoordinates.is_compl_supported _) h (SupportedCoordinates.eq_level_sup_compl e c)) c
-  rwa [SupportedCoordinates.sum_indicator_eq_mul k subset_rfl] at mem
+  rwa [SupportedCoordinates.sum_smul_indicator_eq_self k subset_rfl] at mem
 theorem gradingOf_compatible (k k' : ℕ →₀ ℤ) (f : ℝ → PrimeFieldClosure p) : (X.gradingOf k).commutesWithCalc ((X.gradingOf k').subst_computed_inputs f) :=
   GradingRep.commutesWithCalc_of_cancels (X.gradingOf_cancels k k').1 (X.gradingOf_cancels k k').2 f
 private def equivariantPairs (g : LinearGroup p m) : AddSubgroup ((ℕ →₀ ℤ) × (ℕ →₀ ℤ)) where
-  carrier := {q | X.limitSmul g (X.gradingOf q.1) = X.gradingOf q.2}
+  carrier := {q | X.actGrading g (X.gradingOf q.1) = X.gradingOf q.2}
   zero_mem' := GradingRep.ext ((congrArg (X.act.toFiltration3 g) X.gradingOf_zero.1).trans ((X.act.transfer_zero g).trans X.gradingOf_zero.1.symm))
     ((congrArg (X.act.toFiltration3 g) X.gradingOf_zero.2).trans ((X.act.transfer_zero g).trans X.gradingOf_zero.2.symm))
   add_mem' {q q'} h h' := by
-    have up : ∀ {N N'}, X.limitSmul g N = N' → X.act.toFiltration3 g N.up = N'.up := congrArg GradingRep.up
-    have down2 : ∀ {N N'}, X.limitSmul g N = N' → X.act.toFiltration3 g N.down2 = N'.down2 := congrArg GradingRep.down2
+    have up : ∀ {N N'}, X.actGrading g N = N' → X.act.toFiltration3 g N.up = N'.up := congrArg GradingRep.up
+    have down2 : ∀ {N N'}, X.actGrading g N = N' → X.act.toFiltration3 g N.down2 = N'.down2 := congrArg GradingRep.down2
     refine GradingRep.ext ?_ ?_
     · change X.act.toFiltration3 g (X.gradingOf (q.1 + q'.1)).up = (X.gradingOf (q.2 + q'.2)).up
       rw [(X.gradingOf_add _ _).1, (X.gradingOf_add _ _).1, X.act.transfer_add_of_inner_eq, up h, up h']
     · change X.act.toFiltration3 g (X.gradingOf (q.1 + q'.1)).down2 = (X.gradingOf (q.2 + q'.2)).down2
       rw [(X.gradingOf_add _ _).2, (X.gradingOf_add _ _).2, X.act.transfer_add_of_inner_eq, down2 h, down2 h']
   neg_mem' {q} h := by
-    change X.limitSmul g (X.gradingOf (-q.1)) = X.gradingOf (-q.2)
+    change X.actGrading g (X.gradingOf (-q.1)) = X.gradingOf (-q.2)
     rw [gradingOf_neg, gradingOf_neg]
     exact congrArg GradingRep.neg2 h
 private theorem boolIndicator_mem_equivariant {g : LinearGroup p m} {k k' : ℕ →₀ ℤ} (h : mapsLevels g k k') (c : ℤ) :
@@ -238,15 +238,15 @@ private theorem boolIndicator_mem_equivariant {g : LinearGroup p m} {k k' : ℕ 
     exact congrArg X.ζ (h c)
   · change X.act.toFiltration3 g (X.gradingOf (SupportedCoordinates.indicator2 k c)).down2 = (X.gradingOf (SupportedCoordinates.indicator2 k' c)).down2
     rw [down2, hCastLe, X.hEquivariant g _ (.inr cof), off]
-theorem limitSmul_gradingOf {g : LinearGroup p m} {k k' : ℕ →₀ ℤ} (h : mapsLevels g k k') : X.limitSmul g (X.gradingOf k) = X.gradingOf k' := by
+theorem limitSmul_gradingOf {g : LinearGroup p m} {k k' : ℕ →₀ ℤ} (h : mapsLevels g k k') : X.actGrading g (X.gradingOf k) = X.gradingOf k' := by
   have mem : ∑ c ∈ k.frange ∪ k'.frange, c • (SupportedCoordinates.indicator2 k c, SupportedCoordinates.indicator2 k' c) ∈ X.equivariantPairs g :=
     sum_mem fun c _ => zsmul_mem (X.boolIndicator_mem_equivariant h c) c
   have e : ∑ c ∈ k.frange ∪ k'.frange, c • (SupportedCoordinates.indicator2 k c, SupportedCoordinates.indicator2 k' c) = (k, k') :=
-    Prod.ext (Prod.fst_sum.trans (SupportedCoordinates.sum_indicator_eq_mul k Finset.subset_union_left))
-      (Prod.snd_sum.trans (SupportedCoordinates.sum_indicator_eq_mul k' Finset.subset_union_right))
+    Prod.ext (Prod.fst_sum.trans (SupportedCoordinates.sum_smul_indicator_eq_self k Finset.subset_union_left))
+      (Prod.snd_sum.trans (SupportedCoordinates.sum_smul_indicator_eq_self k' Finset.subset_union_right))
   rwa [e] at mem
 theorem limitSmul_baseGrading {g : LinearGroup p m} (h : modularAction g (hyp 1 0) = hyp 1 0) {u : LevelVector p m} (hu : g.1 (basisVector 0) = basisVector 0 + u.erase 0)
-    (v : LevelVector p m) : X.limitSmul g (X.affineLineGrading v) = X.affineLineGrading (u + g.1 (v.erase 0)) := by
+    (v : LevelVector p m) : X.actGrading g (X.affineLineGrading v) = X.affineLineGrading (u + g.1 (v.erase 0)) := by
   have off : g.1 (v.erase 0) 0 = 0 :=
     mem_hyp_one_iff.1 (h.le (Submodule.mem_map_of_mem (mem_hyp_one_iff.2 Finsupp.erase_same)))
   have e : g.1 (basisVector 0 + v.erase 0) = basisVector 0 + (u + g.1 (v.erase 0)).erase 0 := by
@@ -257,7 +257,7 @@ theorem limitSmul_baseGrading {g : LinearGroup p m} (h : modularAction g (hyp 1 
     exact congrArg toFamily2 e
   · exact (X.hEquivariant g _ (.inr (SupportedCoordinates.hyp_of_cofinite 0))).trans (congrArg X.ζ h)
 theorem baseGrading_cancels (v : LevelVector p m) {N : Condition p m} (h : isTame N) (hN : N ≤ hyp 1 0) : (X.affineLineGrading v).CancelsOnSteps (X.ζ N) :=
-  X.additionLawsExistIff.toIsModularEmbedding.cancels_of_le_either (Submodule.fg_span_singleton _) (SupportedCoordinates.hyp_of_cofinite 0) (SupportedCoordinates.isCompl_slopeLine_hyp_zero (by simp)) h (.inr hN)
+  X.additionLawsExistIff.toIsModularEmbedding.cancels_of_le_either (Submodule.fg_span_singleton _) (SupportedCoordinates.hyp_of_cofinite 0) (SupportedCoordinates.is_compl_span_hyp_of_apply_eq_one (by simp)) h (.inr hN)
 
 variable {X} {k k' : ℕ →₀ ℤ} {y : ℕ → ι → Ω.F}
 theorem bounded_add (h : PrimeEventualFamily (X.gradingOf k) p y) (h' : PrimeEventualFamily (X.gradingOf k') p y) : PrimeEventualFamily (X.gradingOf (k + k')) p y := by
@@ -267,7 +267,7 @@ theorem bounded_add (h : PrimeEventualFamily (X.gradingOf k) p y) (h' : PrimeEve
   exact ⟨c + c', (h.and h').mono fun D hD i => add_of_families _ _ (hD.1 i) (hD.2 i)⟩
 theorem bounded_neg (h : PrimeEventualFamily (X.gradingOf k) p y) : PrimeEventualFamily (X.gradingOf (-k)) p y := X.gradingOf_neg k ▸ h.neg2
 theorem stable_torus_add (h : PrimeEventualFamily (X.gradingOf k) p y) (h' : PrimeEventualFamily (X.gradingOf k') p y) (t : ι → (PrimeFieldClosure p)ˣ) :
-    PackedStages p (fun D i => unitAction2 ((X.gradingOf (k + k')).tor p D (t i)) • y D i)
+    UniformGeometricApprox p (fun D i => unitAction2 ((X.gradingOf (k + k')).tor p D (t i)) • y D i)
       fun D i => unitAction2 ((X.gradingOf k).tor p D (t i) * (X.gradingOf k').tor p D (t i)) • y D i := by
   obtain ⟨c, h⟩ := h
   obtain ⟨c', h'⟩ := h'

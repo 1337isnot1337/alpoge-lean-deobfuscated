@@ -35,7 +35,7 @@ theorem exists_invariant_center_of_bounded {S : Set X} (ne : S.Nonempty) {x : X}
     simp only [hle, Set.ofPred_forall]
     exact isClosed_iInter fun s => isClosed_iInter fun _ => isClosed_le (by fun_prop) continuous_const
   obtain ⟨s₀, hs₀⟩ := ne
-  obtain ⟨c, -, hc⟩ := hconv.exists_constrained_minimizer ClosedConvexSet.univ2 hl fun y => (sq_nonneg _).trans (hControl4 y s₀ hs₀)
+  obtain ⟨c, -, hc⟩ := hconv.exists_strict_minimizer ClosedConvexSet.univ2 hl fun y => (sq_nonneg _).trans (hControl4 y s₀ hs₀)
   have huniq : ∀ y, f y ≤ f c → y = c := fun y hy =>
     (eq_of_dist_sq_nonpos (by linarith [hc y trivial])).symm
   refine ⟨c, fun s hs => ?_, fun e he => huniq _ ((hle _ _).2 fun s hs => ?_), fun K hK hSK => ?_⟩

@@ -48,7 +48,7 @@ theorem gram_mix_window_lifts (hG' : O.Lift 1 (windowIndicator η l) G') {α α'
   rw [integral_const_mul, h.window_indicator_moments.1]
   push_cast
   ring
-theorem norm_tower_q_le (hq : O.Lift (upperThreshold η l) (energy η l) q) {n : ℕ} (hn : j ≤ n) {E} (hE : Uniform2 E) :
+theorem norm_lift_le (hq : O.Lift (upperThreshold η l) (energy η l) q) {n : ℕ} (hn : j ≤ n) {E} (hE : Uniform2 E) :
     norm2 (q E) ≤ 2 * l * √(n + 1) := by
   have hl : 0 < l := by linarith [h.routing_lower_bound]
   have hn' : (j : ℝ) ≤ n := Nat.cast_le.2 hn

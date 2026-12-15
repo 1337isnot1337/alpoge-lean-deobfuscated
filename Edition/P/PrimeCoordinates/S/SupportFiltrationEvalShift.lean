@@ -28,22 +28,22 @@ theorem SL2GradedModel.supportFiltration_eval_shift (S : SL2GradedModel M) {m : 
     D'.supportFiltration.eval2 (s, 1) = ((pairScore (fun v => 2 * n v) Finset.univ (fun v => (b v : OnePoint K)) l f g).toNat : ℝ≥0) •
       S.pointFiltration (projectivePairEval f g s) ⊞₂ D.supportFiltration.eval2 (s, 1) := by
   have hb : Set.InjOn (fun v => (b v : OnePoint K)) (Finset.univ : Finset (Fin k)) := fun _ _ _ _ h =>
-    RationalSections.injective_of_chartMatrix_row_smul hg (OnePoint.coe_injective h)
+    RationalSections.injective_chart_parameter hg (OnePoint.coe_injective h)
   obtain ⟨G, x, y, x', y', hG, h, h', hd⟩ := exists_jet_pair_det n Finset.univ (fun v => (b v : OnePoint K)) l hb
   have split := @RationalSections.genericFiber_eq_pointFiltration_box _ _ _ _ _ _ S hS D D' b l n hg hg' hy hz G x y x' y' hG h h' hd
-  have importedHeightGapProof := pairScore_dichotomy hb hG h h' hd hfg
+  have hPairSpec := pairScore_dichotomy hb hG h h' hd hfg
   by_cases growthLabelVertex : f * y = g * x
-  · rw [importedHeightGapProof.1 growthLabelVertex, split hfg growthLabelVertex s]
+  · rw [hPairSpec.1 growthLabelVertex, split hfg growthLabelVertex s]
     congr 3
   ·
-    obtain ⟨f', g', hc, hOrth2⟩ := RationalSections.exists_model_for_weighted_support (x := x) (y := y) <| by
+    obtain ⟨f', g', hc, hPairPrimeSpec⟩ := RationalSections.exists_model_for_weighted_support (x := x) (y := y) <| by
       by_contra! h₀
       rw [h₀.1, h₀.2, RationalSections.finiteVanishingProduct_eq_nodePoly_sq, zero_mul, zero_mul, sub_zero] at hd
       exact mul_ne_zero (RationalSections.nodePoly_ne_zero b n) (RationalSections.nodePoly_ne_zero b n) hd.symm
-    have hWeighted3 := hLocal3 f' g' hc
-    rw [(pairScore_dichotomy hb hG h h' hd hc).1 hOrth2] at hWeighted3
-    have low := importedHeightGapProof.2 growthLabelVertex
+    have hPrimePairEstimate := hLocal3 f' g' hc
+    rw [(pairScore_dichotomy hb hG h h' hd hc).1 hPairPrimeSpec] at hPrimePairEstimate
+    have low := hPairSpec.2 growthLabelVertex
     obtain rfl : G = 0 := by omega
-    rw [split hc hOrth2 s, Int.toNat_eq_zero.2 (by omega)]
+    rw [split hc hPairPrimeSpec s, Int.toNat_eq_zero.2 (by omega)]
     simp
 end AuxiliaryTheory.PrimeCoordinates

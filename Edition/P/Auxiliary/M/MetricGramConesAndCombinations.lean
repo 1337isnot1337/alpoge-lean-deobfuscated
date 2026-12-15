@@ -127,7 +127,7 @@ theorem dist_box_le_add (x x' y y' : X) : dist (x ⊞ y) (x' ⊞ y') ≤ dist x 
   exact distBoxLe y x x'
 theorem dist_self_box_le_norm (x y : X) : dist x (x ⊞ y) ≤ norm2 y := by
   simpa only [box_zero, dist_comm (0 : X) y] using distBoxLe x 0 y
-theorem dist_sq_le_of_segment (z x y : X) : dist z ((1 / 2 : ℝ≥0) • (x ⊞ y)) ^ 2 ≤
+theorem dist_sq_midpoint_le (z x y : X) : dist z ((1 / 2 : ℝ≥0) • (x ⊞ y)) ^ 2 ≤
     (dist z x ^ 2 + dist z y ^ 2) / 2 - dist x y ^ 2 / 4 := by
   have h := gramBoxLe z x y
   simp only [dist_sq_eq_integral_shiftOverlap, inner_smul_smul, gram_smul_right, gramBoxSelf]

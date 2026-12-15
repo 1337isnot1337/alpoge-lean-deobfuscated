@@ -43,8 +43,8 @@ theorem exists_nonvanishing_stage_of_null (p : ℕ) [Fact p.Prime] (r : Coordina
     by_cases hNonneg6 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w b = 0
     · have ha0 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w a ≠ 0 := by
         intro h; exact hNonzero (by rw [map_add, h, hNonneg6, add_zero])
-      obtain ⟨i, hi, G, hG, hGNonneg⟩ := exists_nonvanishing_stage_of_null p r τ γ U w j a ha ha0
-      exact ⟨i, Nat.lt_succ_of_lt hi, G, hG, hGNonneg⟩
+      obtain ⟨i, hi, G, hG, hGSpec⟩ := exists_nonvanishing_stage_of_null p r τ γ U w j a ha ha0
+      exact ⟨i, Nat.lt_succ_of_lt hi, G, hG, hGSpec⟩
     · exact ⟨j, Nat.lt_succ_self j, b, hb, hNonneg6⟩
 
 theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ) (z : ι → ℤ)
@@ -65,7 +65,7 @@ theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.Pri
 end chain
 
 section constants
-private theorem stageCoefficient_nonneg (k s j : ℕ) : 0 ≤ PrimeDefectBounds.stageScale k s j := by
+private theorem stage_scale_nonneg (k s j : ℕ) : 0 ≤ PrimeDefectBounds.stageScale k s j := by
   unfold PrimeDefectBounds.stageScale PrimeDefectBounds.degreeFactor PrimeDefectBounds.errorScale
   split_ifs
   · exact le_rfl
@@ -79,7 +79,7 @@ theorem theta_le_stageMargin {k s : ℕ} (hθ : 0 < PrimeDefectBounds.baseMargin
 
 theorem theta_le_tailThreshold (k s j : ℕ) : PrimeDefectBounds.baseMargin k s ≤ PrimeDefectBounds.tailBudget k s j := by
   unfold PrimeDefectBounds.tailBudget
-  refine le_add_of_nonneg_right (mul_nonneg ?_ (Finset.sum_nonneg fun i _ => stageCoefficient_nonneg k s i))
+  refine le_add_of_nonneg_right (mul_nonneg ?_ (Finset.sum_nonneg fun i _ => stage_scale_nonneg k s i))
   unfold PrimeDefectBounds.degreeFactor; positivity
 
 end constants
@@ -92,7 +92,7 @@ theorem weightBelow_to_indicator_and_unit {ι : Type} [DecidableEq ι] (p : ℕ)
     {θ N μ : ℝ} (T : Finset ι) (hN : 0 ≤ N) (hμ : θ ≤ μ) {R : CoordPolynomial K dep} (hR : R ∈ weightBelow p dep K 1
         (θ * N)) :
     R ∈ weightAtMost p dep K (indicatorWeight2 T) (μ * N) ∧ R ∈ weightAtMost p dep K 1 (μ * N) := by
-  have hMulLeMul : θ * N ≤ μ * N := mul_le_mul_of_nonneg_right hμ hN
+  have hThetaMulLe : θ * N ≤ μ * N := mul_le_mul_of_nonneg_right hμ hN
   constructor
   · rw [mem_weightAtMost_iff]
     intro a ha

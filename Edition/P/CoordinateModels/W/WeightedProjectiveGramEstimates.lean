@@ -41,12 +41,12 @@ theorem weightPairing_window_self (h : PrimeCoordinates.Orthogonal2 p η l) : lo
   rw [← h.window_indicator_moments.1, ← MeasureTheory.integral_const_mul, logInner]
   refine congrArg _ (funext fun μ => ?_)
   by_cases hμ : μ ∈ joinShiftedUnit η l <;> simp [windowIndicator, hμ, hLoNonneg, pow_two]
-theorem weightPairing_separated_windows {l' : ℝ} (h : hi2 η l ≤ lo η l') : logInner p (schemeTensor η l) (schemeTensor η l') = 0 := by
+theorem weightPairing_separated_windows {l' : ℝ} (h : upperWindow η l ≤ lo η l') : logInner p (schemeTensor η l) (schemeTensor η l') = 0 := by
   refine MeasureTheory.integral_eq_zero_of_ae (.of_forall fun μ => ?_)
   by_cases hμ : μ ∈ joinShiftedUnit η l
   · simp [windowIndicator, show μ ∉ joinShiftedUnit η l' from fun h' => (h'.1.trans hμ.2).not_ge h]
   · simp [windowIndicator, hμ]
-theorem weightPairing_window_sum_self {Λ : Finset ℝ} (h : DigitCombination.DyadicPortRouting p η Λ) (hI : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) :
+theorem weightPairing_window_sum_self {Λ : Finset ℝ} (h : DigitCombination.SeparatedWindows p η Λ) (hI : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) :
     logInner p (∑ l ∈ Λ, schemeTensor η l) (∑ l ∈ Λ, schemeTensor η l) = ∑ l ∈ Λ, logInner p (schemeTensor η l) (schemeTensor η l) := by
   have pf : ∀ l ∈ Λ, isWindowWeight p (schemeTensor η l) := fun l hl => (isWindowWeight_windowIndicator (hI l hl)).smul _
   rw [weightPairing_sum_right (isWindowWeight.sum2 pf) pf]
@@ -210,7 +210,7 @@ theorem weightedSlopeSum_add (hγ : isWindowWeight p γ) (hγ' : isWindowWeight 
     rw [normOf_box_sq, norm_weightedSlopeSum_sq S hE hγ, norm_weightedSlopeSum_sq S hE hγ', gram_weightedSlopeSum S hE hγ hγ', logInner_add_right hγ.1 hγ'.1 sum.1,
       weightPairing_comm (γ + γ') γ, weightPairing_comm (γ + γ') γ', logInner_add_right hγ.1 hγ'.1 hγ.1, logInner_add_right hγ.1 hγ'.1 hγ'.1, weightPairing_comm γ' γ]
     ring
-  refine box_of_box ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 ?_) ?_
+  refine eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 ?_) ?_
   · rw [norm, norm_weightedSlopeSum_sq S hE sum]
   · rw [norm, gram_weightedSlopeSum S hE sum hγ, gram_weightedSlopeSum S hE sum hγ', logInner_add_right hγ.1 hγ'.1 sum.1, mul_add]
 theorem sum_gram_le_gram_weightedSlopeSum {ι : Type} {t : Finset ι} {f : ι → ℝ → ℝ≥0} (hf : ∀ i ∈ t, isWindowWeight p (f i)) (s : ZMod p) (u : W.M.F) :

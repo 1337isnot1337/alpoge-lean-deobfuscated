@@ -52,19 +52,19 @@ def IsPairingExtension (s : OnePoint K) (z : M.F) (c : ApproximableFamily Λ M �
 
 theorem exists_pairing_extension (s : OnePoint K) (z : M.F) : ∃ c : ApproximableFamily Λ M → ℝ, IsPairingExtension s z c := by
   have : Nonempty (ℕ × {𝔟 : SaturatedFamily M // 𝔟.HasFiniteDegree}) := ⟨0, _, (SaturatedFamily.const_finiteDegree_and_degree_zero ⊥).1⟩
-  obtain ⟨c, ext, profile_le_add_abs⟩ := exists_extension_of_sub_le_dist (ρ := fun x y : ApproximableFamily Λ M => norm2 z * √(dist2 x y))
+  obtain ⟨c, ext, distBound2⟩ := exists_extension_of_sub_le_dist (ρ := fun x y : ApproximableFamily Λ M => norm2 z * √(dist2 x y))
     (fun x => by rw [valDist_self, Real.sqrt_zero, mul_zero])
     (fun x y w => (mul_le_mul_of_nonneg_left (sqrt_dist_triangle x y w) (normOf_nonneg z)).trans_eq (mul_add ..))
     (g := fun i : ℕ × {𝔟 : SaturatedFamily M // 𝔟.HasFiniteDegree} => gen Λ i.1 i.2.1 i.2.2) (v := fun i => i.2.1.normalizedEvalAt Λ i.1 s z)
     fun i j => pairing_sub_le_norm_mul_sqrt_dist i.2.2 j.2.2 s z
-  exact ⟨c, fun f 𝔟 h => ext (f, ⟨𝔟, h⟩), profile_le_add_abs⟩
+  exact ⟨c, fun f 𝔟 h => ext (f, ⟨𝔟, h⟩), distBound2⟩
 
 theorem tendsto_of_sub_le_mul_sqrt_dist {L : Type*} [Lattice L] [ValuedLattice L] {c : L → ℝ} {C : ℝ}
-    (profile_le_add_abs : ∀ x y, c x - c y ≤ C * √(dist2 x y)) {u : ℕ → L} {x : L} (h : Tendsto (fun n => dist2 x (u n)) atTop (𝓝 0)) :
+    (distBound2 : ∀ x y, c x - c y ≤ C * √(dist2 x y)) {u : ℕ → L} {x : L} (h : Tendsto (fun n => dist2 x (u n)) atTop (𝓝 0)) :
     Tendsto (fun n => c (u n)) atTop (𝓝 (c x)) := by
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_)
     (by simpa using h.sqrt.const_mul C))
-  exact abs_sub_le_iff.2 ⟨valDist_comm x (u n) ▸ profile_le_add_abs _ _, profile_le_add_abs _ _⟩
+  exact abs_sub_le_iff.2 ⟨valDist_comm x (u n) ▸ distBound2 _ _, distBound2 _ _⟩
 
 theorem tendsto_val_of_dist_tendsto_zero {L : Type*} [Lattice L] [ValuedLattice L] {u : ℕ → L} {x : L}
     (h : Tendsto (fun n => dist2 x (u n)) atTop (𝓝 0)) : Tendsto (fun n => val (u n)) atTop (𝓝 (val x)) :=
@@ -132,7 +132,7 @@ theorem tendsto_pairing (h : IsPairingExtension s z c) {x : ApproximableFamily �
   simpa only [h.1] using tendsto_of_sub_le_mul_sqrt_dist h.2 lim
 
 theorem constantLift (h : IsPairingExtension s z c) (S : M.Sub Unit) : c (constantLift Λ S) = pairing2 (Filtration2.indicator2 S) z := by
-  rw [const_eq_gen, h.1, pairing_level_zero, SaturatedFamily.localPairing_const (chartMatrix_det_ne_zero _)]
+  rw [eq_gen_const, h.1, pairing_level_zero, SaturatedFamily.localPairing_const (chartMatrix_det_ne_zero _)]
 
 theorem topPath (h : IsPairingExtension s 0 c) (x : ApproximableFamily Λ M) : c x = 0 := by
   obtain ⟨f, 𝔞, ha, lim⟩ := exists_gen_approx x
@@ -153,13 +153,13 @@ theorem sub_le_sub_of_step_le (h : IsPairingExtension s z c) (h' : IsPairingExte
 theorem eq_inner_of_bounded {c : ApproximableFamily (FrobeniusData.one2 K) M → ℝ} (h : IsPairingExtension s z c) {a : ℝ} (h₀ : z.step a = ⊤)
     (h₁ : ∀ b > a + 1, z.step b = ⊥) (x : ApproximableFamily (FrobeniusData.one2 K) M) : c x = pairing2 (Filtration2.indicator2 (x.1 s)) z := by
   obtain ⟨f, 𝔞, ha, lim⟩ := exists_gen_approx x
-  have profile_le_add_abs : ∀ S T : M.Sub Unit, pairing2 (Filtration2.indicator2 S) z - pairing2 (Filtration2.indicator2 T) z ≤ norm2 z * √(dist2 S T) := fun S T => by
+  have distBound2 : ∀ S T : M.Sub Unit, pairing2 (Filtration2.indicator2 S) z - pairing2 (Filtration2.indicator2 T) z ≤ norm2 z * √(dist2 S T) := fun S T => by
     rw [inner_comm _ z, inner_comm _ z, ← Filtration2.dist_indicator_sq, Real.sqrt_sq dist_nonneg]
     exact inner_sub_le_norm_mul_dist ..
   have fib : Tendsto (fun n => dist2 (x.1 s) ((𝔞 n).at (FrobeniusData.one2 K) (f n) s)) atTop (𝓝 0) :=
     squeeze_zero (fun _ => valDist_nonneg _ _) (fun n => (dist_le_iff_forall x (gen _ (f n) (𝔞 n) (ha n)) _).1 le_rfl s) lim
   refine tendsto_nhds_unique (h.tendsto_pairing lim) ?_
-  simpa only [pairing_eq_inner_of_bounded _ _ _ h₀ h₁] using tendsto_of_sub_le_mul_sqrt_dist (c := fun S => pairing2 (Filtration2.indicator2 S) z) profile_le_add_abs fib
+  simpa only [pairing_eq_inner_of_bounded _ _ _ h₀ h₁] using tendsto_of_sub_le_mul_sqrt_dist (c := fun S => pairing2 (Filtration2.indicator2 S) z) distBound2 fib
 end IsPairingExtension
 
 end LipschitzPairing

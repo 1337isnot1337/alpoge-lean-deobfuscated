@@ -23,9 +23,9 @@ variable {g : Matrix (Fin 2) (Fin 2) K}
 section Hom
 variable {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
 
-private theorem hom_app_sigmaTensor {J : Type} [Fintype J] (A : J → M.Sub Unit) :
-    φ.app J (sigmaTensor A) = sigmaTensor (M := N) fun j => φ.app Unit (A j) := by
-  rw [sigmaTensor, sigmaTensor, ← Finset.inf_univ_eq_iInf, ← Finset.inf_univ_eq_iInf]
+private theorem app_productSub {J : Type} [Fintype J] (A : J → M.Sub Unit) :
+    φ.app J (productSub A) = productSub (M := N) fun j => φ.app Unit (A j) := by
+  rw [productSub, productSub, ← Finset.inf_univ_eq_iInf, ← Finset.inf_univ_eq_iInf]
   exact (φ.app_finset_inf _ _).trans (congrArg _ (funext fun _ => φ.comapComm _ _))
 
 private theorem app_iSup {J : Type} [Fintype J] (A : J → M.Sub Unit) :
@@ -42,7 +42,7 @@ theorem gradedJetSpace_map (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) (c : Ce
   have int : IsIntegerStep c'.z c.R :=
     ⟨c'.int.1, by rw [step, c.int.2.1, φ.app_top], by rw [step, c.int.2.2, φ.app_bot]⟩
   rw [← gradedJetSpace_congr hg _ (c := c') (c' := ⟨c'.z, c'.z', c.R, c'.of_equiv2, int⟩) rfl rfl, SaturatedFamily.gradedJetSpace, SaturatedFamily.gradedJetSpace, app_iSup]
-  simp only [SaturatedFamily.leadingCoefficientSpace, step, hStepMap, φ.app_inf, φ.app_sup, φ.mapCompat, hom_app_sigmaTensor, 𝔟.jets_hom φ hφ]
+  simp only [SaturatedFamily.leadingCoefficientSpace, step, hStepMap, φ.app_inf, φ.app_sup, φ.mapCompat, app_productSub, 𝔟.jets_hom φ hφ]
 end Hom
 
 private theorem intStep_smul_le {z : M.F} {R : ℕ} (hz : IsIntegerStep z R) {q : ℕ} (hq : 0 < q) {k a : ℤ}

@@ -18,7 +18,7 @@ section rank
 variable {C R : Type} [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι μ : Type} [Fintype ι] [Fintype μ]
 
 theorem rank_le_inl_add_inr (b : R) (a : μ ⊕ ι → C) :
-    r.sumRow (fun _ : Unit => b) a ≤ r.sumRow (fun _ : Unit => b) (a ∘ .inl) + r.sumRow (fun _ : Unit => b) (a ∘ .inr) := by
+    r.onesRank (fun _ : Unit => b) a ≤ r.onesRank (fun _ : Unit => b) (a ∘ .inl) + r.onesRank (fun _ : Unit => b) (a ∘ .inr) := by
   have diag := (r.block (fun _ : Unit => b) (fun _ : Unit => b) (a ∘ .inl) (a ∘ .inr) (fun _ _ => 1)
     (fun _ _ => 1) 0).1
   have row := r.row (Sum.elim (fun _ : Unit => b) fun _ : Unit => b) (fun _ : Unit => b) a
@@ -33,12 +33,12 @@ theorem rank_le_inl_add_inr (b : R) (a : μ ⊕ ι → C) :
   exact_mod_cast row
 
 theorem rank_add_sum_le_comp_injective (b : R) (a : ι → C) {e : μ → ι} (he : Function.Injective e) :
-    r.sumRow (fun _ : Unit => b) a + ∑ m, r.one2 b (a (e m)) ≤
-      r.sumRow (fun _ : Unit => b) (a ∘ e) + ∑ i, r.one2 b (a i) := by
+    r.onesRank (fun _ : Unit => b) a + ∑ m, r.one2 b (a (e m)) ≤
+      r.onesRank (fun _ : Unit => b) (a ∘ e) + ∑ i, r.one2 b (a i) := by
   classical
   let E : μ ⊕ ↥(Set.range e)ᶜ ≃ ι :=
     ((Equiv.ofInjective e he).sumCongr (Equiv.refl _)).trans (Equiv.Set.sumCompl (Set.range e))
-  have h1 : r.sumRow (fun _ : Unit => b) (a ∘ E) = r.sumRow (fun _ : Unit => b) a :=
+  have h1 : r.onesRank (fun _ : Unit => b) (a ∘ E) = r.onesRank (fun _ : Unit => b) a :=
     congrArg NNReal.toReal (r.reindex3 (fun _ : Unit => b) a (fun _ _ => 1) E (Equiv.refl _))
   have h2 := rank_le_inl_add_inr r b (a ∘ E)
   have h3 := r.rank_le_sum_one (fun _ : Unit => b) ((a ∘ E) ∘ .inr) fun _ _ => 1
@@ -48,7 +48,7 @@ theorem rank_add_sum_le_comp_injective (b : R) (a : ι → C) {e : μ → ι} (h
   have h5 : (a ∘ E) ∘ .inl = a ∘ e := rfl
   rw [Fintype.sum_unique] at h3
   rw [h1, h5] at h2
-  unfold OrderedMatrixRank.sumRow at h2 ⊢
+  unfold OrderedMatrixRank.onesRank at h2 ⊢
   linarith
 end rank
 
@@ -81,7 +81,7 @@ theorem selective_stack_radius_le {A P : Type} [Fintype A] [Fintype P] (c : Comp
   rw [← nsmul_eq_mul, ← card_univ]
   refine sum_le_card_nsmul _ _ _ fun p _ => ?_
   cases f p
-  · simpa [trivial_radius_eq_zero] using c.radius_nonneg
+  · simpa [basis_radius] using c.radius_nonneg
   · simp
 
 variable (F : Flat) {S : Type} (𝒰 : Ultrafilter S) {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)] {l P : ℝ}
@@ -107,7 +107,7 @@ theorem exists_stack_limit_inequality (hA : ∀ᶠ σ in (𝒰 : Filter S), None
   obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F 𝒰 hl (fun (f : Fin (n + 1) → Bool) σ => selectiveStack (c σ) f)
     (fun (_ : Unit) σ => Compatibility.stack fun _ : Fin (n + 1) => Compatibility.basis2 (𝒜 σ))
     (fun f => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => selective_stack_radius_le _ f) (by simpa using hc.const_mul _))
-    (fun _ => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => Compatibility.radius_stack_le_sum _) (by simp [trivial_radius_eq_zero]))
+    (fun _ => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => Compatibility.radius_stack_le_sum _) (by simp [basis_radius]))
     fun f _ => ⟨_, (hFamilyAux f).eventually_le_const (lt_add_one _)⟩
   let a : (Fin (n + 1) → Bool) → Tag (Fin (n + 1) → Bool) := fun f => ⟨f, ∑ p, if f p then β else 0⟩
   let e : Fin (n + 1) → Fin (n + 1) → Bool := fun i p => !decide (p = i)
@@ -124,12 +124,12 @@ theorem exists_stack_limit_inequality (hA : ∀ᶠ σ in (𝒰 : Filter S), None
       rw [hOneEqProd, Fin.prod_univ_succAbove _ i]
       simp [e]
     simp [h]
-  have hTPowLower : T ^ (n + 1) ≤ r.sumRow (fun _ : Unit => ⟨(), 0⟩) a := by
+  have hTPowLower : T ^ (n + 1) ≤ r.onesRank (fun _ : Unit => ⟨(), 0⟩) a := by
     refine le_of_tendsto_of_tendsto' (hT.pow _) (hr (fun _ : Unit => ⟨(), 0⟩) a fun _ _ => 1) fun σ => ?_
     have h := matrix_pair_ex_pow_le_stack F (P := Fin (n + 1)) l hl (Compatibility.basis2 (𝒜 σ))
       fun o : Bool => if o then (c σ).up (l * β) else Compatibility.basis2 _
     simpa only [Fintype.card_fin, mul_zero, neg_zero, up_zero, a, selective_stack_up_eq, boolShiftSystem] using h
-  refine ⟨r.sumRow (fun _ : Unit => ⟨(), 0⟩) fun i => ⟨e i, 0⟩, ?_, ?_⟩
+  refine ⟨r.onesRank (fun _ : Unit => ⟨(), 0⟩) fun i => ⟨e i, 0⟩, ?_, ?_⟩
   · refine (hr (fun _ : Unit => ⟨(), 0⟩) (fun i => ⟨e i, 0⟩) fun _ _ => 1).congr fun σ => ?_
     simp [up_zero, stackedSystem, selectiveStack, e]
   · have hCompTagUp : a ∘ e = Tag.up (n * β) ∘ fun i => ⟨e i, 0⟩ := by
@@ -140,7 +140,7 @@ theorem exists_stack_limit_inequality (hA : ∀ᶠ σ in (𝒰 : Filter S), None
     have split := rank_add_sum_le_comp_injective r ⟨(), 0⟩ a he
     rw [hSumOneEqPow, hsome, hCompTagUp] at split
     rw [Real.exp_nat_mul] at hcol
-    unfold OrderedMatrixRank.sumRow at split hTPowLower ⊢
+    unfold OrderedMatrixRank.onesRank at split hTPowLower ⊢
     linarith
 
 theorem stack_limit_lower_bound_of_ineq {T N E P : ℝ} {n : ℕ} (hT : 0 ≤ T) (hE : 0 < E) (hP : 0 < P) (hn : n + 1 ≤ E * P)

@@ -24,8 +24,8 @@ variable {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 abbrev low (T : Closed2) (ι : Type) [Fintype ι] : T.Sub ι := T.scale2 1 (T.o.pow ι)
 
-theorem lower_left_block_mem_hom : low T ι ∈ T.C ι := T.tensorPow_mem 1 _ Closed2.base_pow_mem_closed
-theorem low_le : low T ι ≤ T.o.pow ι := T.tensorPow_le 1 zero_le_one _ Closed2.base_pow_mem_closed
+theorem low_mem : low T ι ∈ T.C ι := T.tensorPow_mem 1 _ Closed2.base_pow_mem_closed
+theorem low_le : low T ι ≤ T.o.pow ι := T.pow_le_pow_of_le 1 zero_le_one _ Closed2.base_pow_mem_closed
 theorem base_mem_closed : T.o ∈ T.C Unit := pow_unit T.o ▸ Closed2.base_pow_mem_closed
 theorem low_eq_pow : low T ι = (T.scale2 1 T.o).pow ι := Closed2.shift_pow 1 base_mem_closed
 theorem map_low_le (t : Matrix κ ι ℤ) : (low T ι).map t ≤ low T κ := by
@@ -39,7 +39,7 @@ theorem map_le_pow_of_le (t : Matrix κ ι ℤ) {S : T.Sub ι} (ho : S ≤ T.o.p
   (map_mono2 t ho).trans (map_pow_le t _)
 theorem sum_le_pow {S : T.Sub ι} {B : T.Sub κ} (ho : S ≤ T.o.pow ι) (ho' : B ≤ T.o.pow κ) :
     S.blockSum B ≤ T.o.pow (ι ⊕ κ) := (prod_mono2 ho ho').trans (pow_sum_eq_block_sum _).ge
-theorem lowSup_mem {S : T.Sub ι} (hS : S ∈ T.C ι) : T.joinShiftedUnit 1 S ∈ T.C ι := (T.C ι).sup_mem hS lower_left_block_mem_hom
+theorem lowSup_mem {S : T.Sub ι} (hS : S ∈ T.C ι) : T.joinShiftedUnit 1 S ∈ T.C ι := (T.C ι).sup_mem hS low_mem
 theorem lowSup_le_pow {S : T.Sub ι} (ho : S ≤ T.o.pow ι) : T.joinShiftedUnit 1 S ≤ T.o.pow ι := sup_le ho low_le
 theorem lowSup_eq_of_le {S : T.Sub ι} (h : low T ι ≤ S) : T.joinShiftedUnit 1 S = S := sup_eq_left.2 h
 
@@ -58,22 +58,22 @@ variable {R : Type} [CommRing R] (l : Lift T R)
 
 theorem mem_hom_iff_intertwines (X : l.M.Sub ι) : l.above X ∈ T.C ι := ((l.range _).1 ⟨X, rfl⟩).1
 theorem low_le (X : l.M.Sub ι) : low T ι ≤ l.above X := ((l.range _).1 ⟨X, rfl⟩).2.1
-theorem embed_le_power (X : l.M.Sub ι) : l.above X ≤ T.o.pow ι := ((l.range _).1 ⟨X, rfl⟩).2.2
+theorem above_le_pow (X : l.M.Sub ι) : l.above X ≤ T.o.pow ι := ((l.range _).1 ⟨X, rfl⟩).2.2
 theorem above_top : l.above (⊤ : l.M.Sub ι) = T.o.pow ι := by
   obtain ⟨X, hX⟩ := (l.range (T.o.pow ι)).2 ⟨Closed2.base_pow_mem_closed, LowerLift.low_le, le_rfl⟩
-  exact le_antisymm (l.embed_le_power ⊤) (hX ▸ l.above.monotone le_top)
+  exact le_antisymm (l.above_le_pow ⊤) (hX ▸ l.above.monotone le_top)
 theorem above_bot : l.above (⊥ : l.M.Sub ι) = low T ι := by
-  obtain ⟨X, hX⟩ := (l.range (low T ι)).2 ⟨lower_left_block_mem_hom, le_rfl, LowerLift.low_le⟩
+  obtain ⟨X, hX⟩ := (l.range (low T ι)).2 ⟨low_mem, le_rfl, LowerLift.low_le⟩
   exact le_antisymm (hX ▸ l.above.monotone bot_le) (l.low_le ⊥)
 theorem above_sup (X Y : l.M.Sub ι) : l.above (X ⊔ Y) = l.above X ⊔ l.above Y := by
   obtain ⟨Z, hDataZ⟩ := (l.range (l.above X ⊔ l.above Y)).2
-    ⟨(T.C ι).sup_mem (l.mem_hom_iff_intertwines X) (l.mem_hom_iff_intertwines Y), le_sup_of_le_left (l.low_le X), sup_le (l.embed_le_power X) (l.embed_le_power Y)⟩
+    ⟨(T.C ι).sup_mem (l.mem_hom_iff_intertwines X) (l.mem_hom_iff_intertwines Y), le_sup_of_le_left (l.low_le X), sup_le (l.above_le_pow X) (l.above_le_pow Y)⟩
   refine le_antisymm (hDataZ ▸ l.above.monotone (sup_le ?_ ?_))
     (sup_le (l.above.monotone le_sup_left) (l.above.monotone le_sup_right))
   exacts [l.above.le_iff_le.1 (hDataZ ▸ le_sup_left), l.above.le_iff_le.1 (hDataZ ▸ le_sup_right)]
 theorem above_inf (X Y : l.M.Sub ι) : l.above (X ⊓ Y) = l.above X ⊓ l.above Y := by
   obtain ⟨Z, hDataZ⟩ := (l.range (l.above X ⊓ l.above Y)).2
-    ⟨(T.C ι).inf_mem (l.mem_hom_iff_intertwines X) (l.mem_hom_iff_intertwines Y), le_inf (l.low_le X) (l.low_le Y), inf_le_of_left_le (l.embed_le_power X)⟩
+    ⟨(T.C ι).inf_mem (l.mem_hom_iff_intertwines X) (l.mem_hom_iff_intertwines Y), le_inf (l.low_le X) (l.low_le Y), inf_le_of_left_le (l.above_le_pow X)⟩
   refine le_antisymm (le_inf (l.above.monotone inf_le_left) (l.above.monotone inf_le_right))
     (hDataZ ▸ l.above.monotone (le_inf ?_ ?_))
   exacts [l.above.le_iff_le.1 (hDataZ ▸ inf_le_left), l.above.le_iff_le.1 (hDataZ ▸ inf_le_right)]
@@ -82,7 +82,7 @@ theorem above_sum (X : l.M.Sub ι) (Y : l.M.Sub κ) :
   have cast : ∀ {α β : Type} (f : α → β), selectionMatrix R f = intMatrixCast R (selectionMatrix ℤ f) := fun f =>
     (selection_map (Int.castRingHom R) f).symm
   rw [prod_eq_inf_comap, above_inf, cast, cast, l.comap, l.comap, ← inf_inf_distrib_right, ← prod_eq_inf_comap,
-    inf_eq_left.2 (sum_le_pow (l.embed_le_power X) (l.embed_le_power Y))]
+    inf_eq_left.2 (sum_le_pow (l.above_le_pow X) (l.above_le_pow Y))]
 theorem mass2 : l.M.mass2 = 1 := by
   rw [FiniteRankModel.mass2, l.size2, above_top, Closed2.saturated_origin_pow_growth_rate.2, Fintype.card_unit, Nat.cast_one]
 
@@ -105,7 +105,7 @@ def absorb_shift (l : Lift T ℤ) {N : FiniteRankModel.{0} R} (B : FiniteRankMod
     exact l.comap t A
 end Lift
 
-theorem lowOne_le_base : T.scale2 1 T.o ≤ T.o := T.tensorPow_le 1 zero_le_one _ base_mem_closed
+theorem lowOne_le_base : T.scale2 1 T.o ≤ T.o := T.pow_le_pow_of_le 1 zero_le_one _ base_mem_closed
 theorem rel_lowOne_ne_top : T.rel T.o (T.scale2 1 T.o) ≠ ∞ := by
   simpa only [low, pow_unit] using rel_low_ne_top (le_refl (T.o.pow Unit))
 
@@ -142,10 +142,10 @@ theorem exists_embedInterval_eq {S : T.Sub ι} (h : low T ι ≤ S) (ho : S ≤ 
 private theorem mem_of_eq {S S' : T.Sub ι} (e : S = S') (h : S' ∈ T.C ι) : S ∈ T.C ι := e ▸ h
 
 theorem closedFamily_admissible : IsClosedFamily (M := (intervalModel T).toSubmoduleModel) fun ι _ => {X | embedInterval X ∈ T.C ι} where
-  bot _ _ := mem_of_eq embedInterval_bot lower_left_block_mem_hom
+  bot _ _ := mem_of_eq embedInterval_bot low_mem
   inf {ι} _ X Y hX hY := mem_of_eq (embedInterval_inf X Y) ((T.C ι).inf_mem hX hY)
   sup {ι} _ X Y hX hY := mem_of_eq (embedInterval_sup X Y) ((T.C ι).sup_mem hX hY)
-  map {_ κ} _ _ t X hX := mem_of_eq (embedInterval_map t X) ((T.C κ).sup_mem (T.mapMem t _ hX) lower_left_block_mem_hom)
+  map {_ κ} _ _ t X hX := mem_of_eq (embedInterval_map t X) ((T.C κ).sup_mem (T.mapMem t _ hX) low_mem)
   comap t X hX :=
     mem_of_eq ((embedInterval_comap t X).trans (inf_comm _ _)) (T.inf_comap t _ Closed2.base_pow_mem_closed _ hX)
 
@@ -185,10 +185,10 @@ theorem Lift.above_scalar_map (l : Lift T ℤ) (q : ℤ) : l.above (Sub.map (Mat
 theorem nonempty_lift_rat (h : T.isTrivialScaling) : Nonempty (Lift T ℚ) := by
   obtain ⟨l⟩ := nonempty_lift_int T
   obtain ⟨N, ⟨B⟩⟩ := FiniteRankModel.exists_scalarExtension_rat l.M fun q hq => by
-    have jet_block_map_eq_top : Sub.map (Matrix.of fun _ _ : Unit => q) (⊤ : l.M.Sub Unit) = ⊤ := l.above.injective <| by
+    have hMapTopEqTop : Sub.map (Matrix.of fun _ _ : Unit => q) (⊤ : l.M.Sub Unit) = ⊤ := l.above.injective <| by
       rw [l.above_scalar_map, h _ Closed2.base_pow_mem_closed q hq, l.above_top, sup_eq_left.2 low_le]
     have e := FiniteRankModel.dim_eq_map_add_ker (Matrix.of fun _ _ : Unit => q) (⊤ : l.M.Sub Unit)
-    rw [jet_block_map_eq_top, top_inf_eq, left_eq_add] at e
+    rw [hMapTopEqTop, top_inf_eq, left_eq_add] at e
     exact (FiniteRankModel.eq_of_le_of_dim_le bot_le (e.trans FiniteRankModel.dim_bot.symm).le).symm
   exact ⟨l.absorb_shift B⟩
 

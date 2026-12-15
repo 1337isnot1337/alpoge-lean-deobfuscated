@@ -28,7 +28,7 @@ def pairSignatureVanishingSpace (v : Fin 3) (θ : ℝ) : Submodule K (CoordPolyn
 variable {p K m}
 
 omit [Fact p.Prime] in
-private theorem copy_index_eq_ev : copyIndex p K m = ev K _ fun k => wittVariables p (sevenSlotDepth (m + 1)) K (SevenSlotEmbedding.exists_fourth_roots k) := by
+private theorem copy_index_eq_ev : copyIndex p K m = ev K _ fun k => wittVariables p (sevenSlotDepth (m + 1)) K (SevenSlotEmbedding.selectedCoordinates k) := by
   rw [copyIndex]
   congr 1
   funext k
@@ -36,7 +36,7 @@ private theorem copy_index_eq_ev : copyIndex p K m = ev K _ fun k => wittVariabl
 
 theorem copy_index_mem_weight_le {ω : Fin 7 → ℝ} {γ : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))} (h : P ∈ weightAtMost p _ K ![ω 0, ω 1] γ) :
     copyIndex p K m P ∈ weightAtMost p _ K ω γ := by
-  have hω : ![ω 0, ω 1] = fun k => ω (SevenSlotEmbedding.exists_fourth_roots k) := by funext k; fin_cases k <;> rfl
+  have hω : ![ω 0, ω 1] = fun k => ω (SevenSlotEmbedding.selectedCoordinates k) := by funext k; fin_cases k <;> rfl
   rw [copy_index_eq_ev, SevenSlotEmbedding.ev_genericWitt_eq_rename (SevenSlotEmbedding.constantDepth_eq_rootSlot (m + 1))]
   exact SevenSlotEmbedding.rename_mem_weightedSubmodule _ (hω ▸ h)
 

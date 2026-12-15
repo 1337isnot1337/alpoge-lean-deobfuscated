@@ -76,7 +76,7 @@ lemma exists_overflow_capacity {N B q : ℕ} (hq : 0 < q) (hB : 0 < B) (hN : q �
   · nlinarith [Nat.mul_le_mul_left q (min_le_right N (B * (2 * N) / q + 1))]
   · exact ((Nat.le_div_iff_mul_le hq).2 (by rwa [mul_comm])).trans (Nat.le_succ _)
 
-structure HasLabelSymmetry {J' : Type} (k c : J → Option (Fin b) → F) (φ : J → Option (J ⊕ J')) : Prop where
+structure IsKeyedRouting {J' : Type} (k c : J → Option (Fin b) → F) (φ : J → Option (J ⊕ J')) : Prop where
   inj : IsPartialInjection φ
   total : ∀ a, c a none = 1 → φ a ≠ none
   key : ∀ a s, φ a = some (.inl s) → c a = k s ∧ c a none = 1
@@ -88,22 +88,22 @@ def HasKeyedPlacementSize {J' : Type} (Kv : Type) (s : ℕ) (Good : (J → Optio
     (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J')) : Prop :=
   hasSizeBound s fun x : (J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b) → F =>
     indicator2 (Good (fun a t => x (.inr (a, t))) (fun a t => x (.inl (.inl a, .inl t))) ∧ ∀ p r, x (.inl (.inr p, r)) =
-      modularAction (φ (fun a t => x (.inr (a, t))) fun a t => x (.inl (.inl a, .inl t))) (fun a => x (.inl (.inl a, r))) p)
+      routedValue2 (φ (fun a t => x (.inr (a, t))) fun a t => x (.inl (.inl a, .inl t))) (fun a => x (.inl (.inl a, r))) p)
 
-def product_step {J' : Type} (μ : J → Option J) (l : J → F) (ν : J → J') (a : J) : Option (J ⊕ J') :=
+def routingFromMatching {J' : Type} (μ : J → Option J) (l : J → F) (ν : J → J') (a : J) : Option (J ⊕ J') :=
   (μ a).elim (if l a = 1 then some (.inr (ν a)) else none) fun s => some (.inl s)
 
 section
 variable {J' : Type} {μ : J → Option J} {l : J → F} {ν : J → J'} {a : J}
-lemma overflow_placement_inl_iff {s : J} : product_step μ l ν a = some (.inl s) ↔ μ a = some s := by
-  unfold product_step
+lemma overflow_placement_inl_iff {s : J} : routingFromMatching μ l ν a = some (.inl s) ↔ μ a = some s := by
+  unfold routingFromMatching
   cases μ a <;> simp
-lemma overflow_placement_inr_iff (h : l a = 1 → μ a = none) {j : J'} : product_step μ l ν a = some (.inr j) ↔ l a = 1 ∧ ν a = j := by
-  unfold product_step
+lemma overflow_placement_inr_iff (h : l a = 1 → μ a = none) {j : J'} : routingFromMatching μ l ν a = some (.inr j) ↔ l a = 1 ∧ ν a = j := by
+  unfold routingFromMatching
   cases e : μ a <;> simp_all
-lemma overflow_action_inl (v : J → F) (s : J) : modularAction (product_step μ l ν) v (.inl s) = modularAction μ v s := action_congr_fiber fun _ => overflow_placement_inl_iff
+lemma overflow_action_inl (v : J → F) (s : J) : routedValue2 (routingFromMatching μ l ν) v (.inl s) = routedValue2 μ v s := action_congr_fiber fun _ => overflow_placement_inl_iff
 lemma overflow_action_inr (h : ∀ a, l a = 1 → μ a = none) (v : J → F) (j : J') :
-    modularAction (product_step μ l ν) v (.inr j) = ∑ a, indicator2 (l a = 1 ∧ ν a = j) * v a := by
+    routedValue2 (routingFromMatching μ l ν) v (.inr j) = ∑ a, indicator2 (l a = 1 ∧ ν a = j) * v a := by
   simp only [action_eq_sum, overflow_placement_inr_iff (h _)]
 end
 
@@ -112,36 +112,36 @@ theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) :
     ∃ (J' : Type) (_ : Fintype J') (Good : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → Prop)
       (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J')),
       q * card J' ≤ c * (Nat.log 2 q + 1) * B * card J ∧ card J' ≤ c * q * card J ∧
-      (∀ k c, KeyMultiplicityBounds B q k c → Good k c) ∧ (∀ k c, Good k c → HasLabelSymmetry k c (φ k c)) ∧
+      (∀ k c, KeyMultiplicityBounds B q k c → Good k c) ∧ (∀ k c, Good k c → IsKeyedRouting k c (φ k c)) ∧
       HasKeyedPlacementSize Kv (c * q ^ 2 * card J * w) Good φ := by
   obtain ⟨c₂, hC⟩ := localPairing
-  refine ⟨2 * c₁ + 20 * c₂ + 4, fun J Kv _ _ b B q T w hq hB hQBound4 hIndexJ hw => ?_⟩
-  obtain ⟨μ, μ1, μ2, hSplitAux, hBaseMap⟩ := hM J (Fin b) (Option (Fin b) ⊕ Kv) q hq
-  obtain ⟨a, a1, a2, a3, hMulLeftLe⟩ := exists_overflow_capacity hq hB hQBound4
-  obtain ⟨J', _, ν, hLowerBound2, hRLe, hNuSq2⟩ := hC J (Option (Fin b) ⊕ Kv) _ a T a2 (a1.trans hIndexJ)
+  refine ⟨2 * c₁ + 20 * c₂ + 4, fun J Kv _ _ b B q T w hq hB hQBound hBound hw => ?_⟩
+  obtain ⟨μ, μ1, μ2, hMuBound, hBaseMap⟩ := hM J (Fin b) (Option (Fin b) ⊕ Kv) q hq
+  obtain ⟨a, a1, a2, a3, hABound⟩ := exists_overflow_capacity hq hB hQBound
+  obtain ⟨J', _, ν, hLowerBound, hRLe, hNuSq⟩ := hC J (Option (Fin b) ⊕ Kv) _ a T a2 (a1.trans hBound)
   have hl : Nat.log 2 q < q := Nat.log_lt_self 2 hq.ne'
   let μ' := fun (k c : J → Option (Fin b) → F) => μ fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)
   let l := fun (k c : J → Option (Fin b) → F) (a : J) => (indicator2 (c a none = 1 ∧ μ' k c a = none) : F)
-  have hAux : ∀ k c a s, μ' k c a = some s → c a = k s ∧ c a none = 1 := fun k c a s e =>
+  have hMuSomeSpec : ∀ k c a s, μ' k c a = some s → c a = k s ∧ c a none = 1 := fun k c a s e =>
     have := μ2 _ _ _ e
     ⟨funext fun t => t.rec (this.1.trans this.2.1.symm) this.2.2, this.1⟩
-  have hLamBound2 : ∀ k c a, l k c a = 1 → μ' k c a = none := fun k c a e => (indicator_eq_one_iff.1 e).2
-  refine ⟨J', inferInstance, fun k c => wt (l k c) ≤ a, fun k c => product_step (μ' k c) (l k c) (ν (l k c)), ?_, ?_,
-    fun k c ⟨h1, h2⟩ => ?_, fun k c h => ⟨?_, fun a e => ?_, fun a s e => hAux _ _ _ _ (overflow_placement_inl_iff.1 e)⟩, ?_⟩
+  have hMuNoneOfLOne : ∀ k c a, l k c a = 1 → μ' k c a = none := fun k c a e => (indicator_eq_one_iff.1 e).2
+  refine ⟨J', inferInstance, fun k c => wt (l k c) ≤ a, fun k c => routingFromMatching (μ' k c) (l k c) (ν (l k c)), ?_, ?_,
+    fun k c ⟨h1, h2⟩ => ?_, fun k c h => ⟨?_, fun a e => ?_, fun a s e => hMuSomeSpec _ _ _ _ (overflow_placement_inl_iff.1 e)⟩, ?_⟩
   · calc q * card J' ≤ q * (c₂ * (Nat.log 2 q + 1 + 1) * a) := by gcongr
       _ = c₂ * (Nat.log 2 q + 1 + 1) * (q * a) := by ring
       _ ≤ c₂ * (2 * (Nat.log 2 q + 1)) * (3 * (B * card J)) := by gcongr; omega
       _ = 6 * c₂ * (Nat.log 2 q + 1) * B * card J := by ring
       _ ≤ _ := by gcongr; omega
-  · calc card J' ≤ c₂ * (2 * q) * card J := hLowerBound2.trans (by gcongr; omega)
+  · calc card J' ≤ c₂ * (2 * q) * card J := hLowerBound.trans (by gcongr; omega)
       _ = 2 * c₂ * q * card J := by ring
       _ ≤ _ := by gcongr; omega
-  · refine hMulLeftLe _ (card_le_univ _) ?_
+  · refine hABound _ (card_le_univ _) ?_
     rw [wt, card_filter_eq_pred_count]
     refine count_le_of_binary_fiber_bounds _ (fun a t => c a (some t)) (fun a e => h1 a (indicator_eq_one_iff.1 e).1) fun γ hγ => ?_
-    have e1 := Nat.mul_le_mul_left q (unmatched_key_count_le c k (μ' k c) (fun a s e => (hAux _ _ _ _ e).1) (act2 γ))
+    have e1 := Nat.mul_le_mul_left q (unmatched_key_count_le c k (μ' k c) (fun a s e => (hMuSomeSpec _ _ _ _ e).1) (act2 γ))
     have e2 := h2 γ hγ
-    have e3 := hSplitAux (fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)) γ
+    have e3 := hMuBound (fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)) γ
     simp only [card_filter_eq_pred_count, Bool.cond_true, Bool.cond_false, ← and_assoc, ← eq_active_key_iff] at e3
     have hEstimate12 : (fun a => l k c a = 1 ∧ (fun t => c a (some t)) = γ) = fun a => c a = act2 γ ∧ μ' k c a = none := by
       ext a; simp only [l, indicator_eq_one_iff, eq_active_key_iff, funext_iff (g := γ)]; tauto
@@ -150,44 +150,44 @@ theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) :
     omega
   · rintro a a' (s | j) e e'
     · exact μ1 _ _ _ _ (overflow_placement_inl_iff.1 e) (overflow_placement_inl_iff.1 e')
-    · obtain ⟨e1, e2⟩ := (overflow_placement_inr_iff (hLamBound2 k c a)).1 e
-      obtain ⟨e3, hEstimate12⟩ := (overflow_placement_inr_iff (hLamBound2 k c a')).1 e'
+    · obtain ⟨e1, e2⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a)).1 e
+      obtain ⟨e3, hEstimate12⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a')).1 e'
       exact hRLe _ h e1 e3 (e2.trans hEstimate12.symm)
-  · unfold product_step
+  · unfold routingFromMatching
     cases e' : μ' k c a <;> simp [l, e, e']
   have n1 := hBaseMap.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
     y (i.elim (fun p => .inl (cond p.1 (.inr p.2) (.inl (.inl p.2.1, .inl p.2.2)))) (Sum.elim (fun a => .inr (false, a))
       fun p => .inl (.inl (cond p.1 (.inr (.inl p.2.1)) (.inl p.2.1), p.2.2))))) fun _ => DependsOnOneCoord.coord3 _
-  have hFirstBound4 := hNuSq2.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
+  have hNuSqComp := hNuSq.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
     y (i.elim (fun a => .inr (true, a)) fun p => .inl (.inl (p.1.map id .inr, p.2)))) fun _ => DependsOnOneCoord.coord3 _
-  have sampleDegrees := indicator_forall (ι := ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J) fun a : J =>
+  have hCoordinateFamily := indicator_forall (ι := ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J) fun a : J =>
     atom_relation (DependsOnOneCoord.coord3 (.inr (true, a))) (DependsOnOneCoord.coord3 (.inl (.inl (.inl a, .inl none)))) (DependsOnOneCoord.coord3 (.inr (false, a)))
       fun u v m => u = indicator2 (v = 1 ∧ m ≠ 1)
-  refine of_size_le (elim_unique_witness (indicator_and n1 (indicator_and sampleDegrees hFirstBound4)) (fun x i => cond i.1
+  refine of_size_le (elim_unique_witness (indicator_and n1 (indicator_and hCoordinateFamily hNuSqComp)) (fun x i => cond i.1
     (l (fun a t => x (.inr (a, t))) (fun a t => x (.inl (.inl a, .inl t))) i.2)
     (indicator2 (μ' (fun a t => x (.inr (a, t))) (fun a t => x (.inl (.inl a, .inl t))) i.2 ≠ none))) fun x u => ?_) ?_
   · have e : (fun p : Bool × J × Option (Fin b) => x (cond p.1 (.inr p.2) (.inl (.inl p.2.1, .inl p.2.2)))) =
         fun p => cond p.1 (x (.inr (p.2.1, p.2.2))) (x (.inl (.inl p.2.1, .inl p.2.2))) :=
       funext fun ⟨s, _⟩ => by cases s <;> rfl
     simp only [Sum.elim_inl, Sum.elim_inr, Bool.cond_true, Bool.cond_false, Sum.map_inl, Sum.map_inr, id, e,
-      Sum.forall (α := J) (β := J'), overflow_action_inl, overflow_action_inr (hLamBound2 _ _)]
+      Sum.forall (α := J) (β := J'), overflow_action_inl, overflow_action_inr (hMuNoneOfLOne _ _)]
     set k := fun a t => x (.inr (a, t))
     set c := fun a t => x (.inl (.inl a, .inl t))
-    change ((∀ a, u (false, a) = indicator2 (μ' k c a ≠ none)) ∧ ∀ s v, _ = modularAction (μ' k c) _ s) ∧
+    change ((∀ a, u (false, a) = indicator2 (μ' k c a ≠ none)) ∧ ∀ s v, _ = routedValue2 (μ' k c) _ s) ∧
       (∀ a, u (true, a) = indicator2 (c a none = 1 ∧ _)) ∧ _ ↔ _
     constructor
     · rintro ⟨⟨e1, e2⟩, e3, hEstimate12⟩
-      have hRelBound : (fun a => u (true, a)) = l k c := funext fun a => by
+      have hTrueSliceEqL : (fun a => u (true, a)) = l k c := funext fun a => by
         rw [e3, e1]; simp only [l, ne_eq, indicator_eq_one_iff, not_not]
-      simp only [congrFun hRelBound] at hEstimate12
-      exact ⟨funext fun ⟨s, a⟩ => s.rec (e1 a) (congrFun hRelBound a), hEstimate12.1, e2, hEstimate12.2⟩
+      simp only [congrFun hTrueSliceEqL] at hEstimate12
+      exact ⟨funext fun ⟨s, a⟩ => s.rec (e1 a) (congrFun hTrueSliceEqL a), hEstimate12.1, e2, hEstimate12.2⟩
     · rintro ⟨rfl, e1, e2, e3⟩
       exact ⟨⟨fun _ => rfl, e2⟩, fun a => by simp only [l, Bool.cond_true, Bool.cond_false, ne_eq, indicator_eq_one_iff, not_not],
         e1, e3⟩
   · simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_sum, Fintype.card_option, Fintype.card_fin]
     have h1 : 2 ^ (Nat.log 2 q + 1) ≤ 2 * q := by
       rw [pow_succ, mul_comm]; exact Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 hq.ne')
-    have h2 : Nat.log 2 q ≤ T := (Nat.log_mono_right (hQBound4.trans hIndexJ)).trans_eq (Nat.log_pow one_lt_two T)
+    have h2 : Nat.log 2 q ≤ T := (Nat.log_mono_right (hQBound.trans hBound)).trans_eq (Nat.log_pow one_lt_two T)
     have h3 : card J * 1 ≤ card J * (q ^ 2 * w) := Nat.mul_le_mul_left _ (Nat.mul_pos (by positivity) (by omega))
     have h4 : c₁ * q ^ 2 * card J * (b + (b + 1 + card Kv) + 1) ≤ c₁ * q ^ 2 * card J * (2 * w) := by gcongr; omega
     have h5 : c₂ * (Nat.log 2 q + 1 + 1) * (2 ^ (Nat.log 2 q + 1) * a) * (b + 1 + card Kv + T + (Nat.log 2 q + 1) + 1) ≤

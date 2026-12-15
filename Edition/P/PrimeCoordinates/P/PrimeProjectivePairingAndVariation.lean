@@ -40,7 +40,7 @@ theorem exists_two_distinct_other_points (s : OnePoint (ZMod p)) : ∃ t u, s �
   obtain ⟨u, hu, hu'⟩ := exists_point_ne_both s t
   exact ⟨t, u, ht, hu, hu'⟩
 
-theorem sum_image_univ_of_injective (x : ℝ) : ∑ _s : OnePoint (ZMod p), x = (p + 1) * x := by
+theorem sum_projective_points (x : ℝ) : ∑ _s : OnePoint (ZMod p), x = (p + 1) * x := by
   rw [Finset.sum_const, Finset.card_univ, card_prime_projective_line, nsmul_eq_mul]
   push_cast
   rfl
@@ -65,19 +65,19 @@ theorem gram_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : 
   classical
   rw [h.gram_projective_midpoints, ite_eq_right hst]
 
-theorem coordinate_norm_sq_of_orthogonal (X : EquivariantFiltrationPair a) (s) : norm2 (X.coordinateSetoid s) ^ 2 = pairing4 X X / 2 := by
+theorem norm_coordinate_sq_eq_half (X : EquivariantFiltrationPair a) (s) : norm2 (X.coordinateSetoid s) ^ 2 = pairing4 X X / 2 := by
   rw [← inner_self, gram_same_coordinate X.compatible_refl]
 
 theorem orthogonal_of_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : Orthogonal2 (Y.coordinateSetoid s) (Y.coordinateSetoid t) (X.coordinateSetoid s) :=
   ((Y.opposite_projective_midpoints hst).compatible_iff_inner_add_eq_zero _).1 (h.cancels_projective_midpoints hst).1
 
-theorem dist_coordinate_sq_eq_half (h : Compatible3 X Y) (s) :
+theorem dist_coordinate_sq_eq_pairing (h : Compatible3 X Y) (s) :
     dist (X.coordinateSetoid s) (Y.coordinateSetoid s) ^ 2 = (pairing4 X X + pairing4 Y Y - 2 * pairing4 X Y) / 2 := by
-  rw [dist_sq_eq_norm_sq_sub_inner, coordinate_norm_sq_of_orthogonal, coordinate_norm_sq_of_orthogonal, gram_same_coordinate h]
+  rw [dist_sq_eq_norm_sq_sub_inner, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half, gram_same_coordinate h]
   ring
 
 theorem dist_coordinate_eq (h : Compatible3 X Y) (s t) : dist (X.coordinateSetoid s) (Y.coordinateSetoid s) = dist (X.coordinateSetoid t) (Y.coordinateSetoid t) := by
-  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_coordinate_sq_eq_half h, dist_coordinate_sq_eq_half h]
+  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_coordinate_sq_eq_pairing h, dist_coordinate_sq_eq_pairing h]
 
 variable [Algebra (ZMod p) K]
 
@@ -115,7 +115,7 @@ theorem norm_sq_variation_bounds {R : EquivariantFiltrationPair a} (h : Compatib
   have h₂ : ∑ v ∈ Finset.univ.map (embed2 p), dist (component2 R v) (component2 X v) =
       (p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty) := by
     simp only [Finset.sum_map, shifted_step_prime_embedding]
-    rw [← sum_image_univ_of_injective]
+    rw [← sum_projective_points]
     exact Finset.sum_congr rfl fun s _ => by rw [dist_comm, dist_coordinate_eq h]
   rwa [h₂, interpolated_shift_norm_sq, interpolated_shift_norm_sq] at h₁
 

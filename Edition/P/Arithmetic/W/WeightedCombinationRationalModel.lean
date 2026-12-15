@@ -17,12 +17,12 @@ open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow
 
 namespace weightedModelOfEstimates
 
-theorem coe_total_weight (t : ℝ) : (total_layout_size_le t : ℝ) = 2 + (exists_balanced_address_split t : ℝ) / 2 := by
+theorem coe_total_weight (t : ℝ) : (total_layout_size_le t : ℝ) = 2 + (ceilSeventhPower t : ℝ) / 2 := by
   simp [total_layout_size_le]
 
-theorem card_le_pow_two_of_fixed_squares {t l : ℝ} (ht : 10 ^ 6 ≤ t) (hl : t ^ 20 ≤ l) : ((exists_balanced_address_split t + 2 : ℕ) : ℝ) ≤ l := by
+theorem card_le_pow_two_of_fixed_squares {t l : ℝ} (ht : 10 ^ 6 ≤ t) (hl : t ^ 20 ≤ l) : ((ceilSeventhPower t + 2 : ℕ) : ℝ) ≤ l := by
   have h1 : (1 : ℝ) ≤ t := by linarith
-  have hc : (exists_balanced_address_split t : ℝ) < t ^ 7 + 1 := Nat.ceil_lt_add_one (by positivity)
+  have hc : (ceilSeventhPower t : ℝ) < t ^ 7 + 1 := Nat.ceil_lt_add_one (by positivity)
   have a : t ≤ t ^ 13 := le_self_pow₀ h1 (by norm_num)
   have b : 1 ≤ t ^ 7 := one_le_pow₀ h1
   have e : t ^ 20 = t ^ 7 * t ^ 13 := by ring
@@ -31,7 +31,7 @@ theorem card_le_pow_two_of_fixed_squares {t l : ℝ} (ht : 10 ^ 6 ≤ t) (hl : t
 
 theorem sum_two_add_weight_mul (H : ℕ) (c : ℝ) :
     ∑ v : Fin (H + 2), (2 + (exists_rounded_average v : ℝ) * c) = 2 * ((H : ℝ) + 2) + (2 + (H : ℝ) / 2) * c := by
-  rw [Finset.sum_add_distrib, ← Finset.sum_mul, levelWitnessLift.sum_capped_binary_div_eq]
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, levelWitnessLift.sum_eq_two_add_half]
   simp
   ring
 
@@ -47,7 +47,7 @@ theorem weighted_sum_le_total_mul_add {H r ν : ℝ} (hH : 0 ≤ H) (hr : r ≤ 
     2 * (H + 2) + (2 + H / 2) * r ≤ (2 + H / 2) * (ν + 14) := by
   nlinarith [mul_le_mul_of_nonneg_left hr (show 0 ≤ 2 + H / 2 by positivity)]
 
-theorem hundred_card_eps_add_le_one {H R l : ℝ} (hk : H + 2 ≤ l) (hR : R ≤ l ^ 2) (hRBound : 0 ≤ R) (hl : 3 ≤ l) :
+theorem add_two_mul_add_le_fourth_pow {H R l : ℝ} (hk : H + 2 ≤ l) (hR : R ≤ l ^ 2) (hRBound : 0 ≤ R) (hl : 3 ≤ l) :
     (H + 2) * R + 2 * (H + 2) ≤ l ^ 4 := by
   have a1 : (H + 2) * R ≤ l * l ^ 2 := mul_le_mul hk hR hRBound (by positivity)
   have a2 : l ≤ l ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
@@ -92,10 +92,10 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     (pow_le_pow_right₀ (by linarith) (by have := K.hBeGe; omega)).trans hbe
   have hSevenBound : s.lam ≤ s.lam ^ 7 := le_self_pow₀ (by linarith) (by norm_num)
   have hIndexJ : 10 ^ 6 ≤ s.J := by linarith
-  have hk : ((exists_balanced_address_split (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam := card_le_pow_two_of_fixed_squares ht hl
-  have hk' : (exists_balanced_address_split (encoding_of_combined_input s) : ℝ) + 2 ≤ s.lam := by exact_mod_cast hk
-  have hT0 : (total_layout_size_le (encoding_of_combined_input s) : ℝ) = 2 + (exists_balanced_address_split (encoding_of_combined_input s) : ℝ) / 2 := coe_total_weight _
-  have hSplitNonneg : (0 : ℝ) ≤ exists_balanced_address_split (encoding_of_combined_input s) := Nat.cast_nonneg _
+  have hk : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam := card_le_pow_two_of_fixed_squares ht hl
+  have hk' : (ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2 ≤ s.lam := by exact_mod_cast hk
+  have hT0 : (total_layout_size_le (encoding_of_combined_input s) : ℝ) = 2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2 := coe_total_weight _
+  have hSplitNonneg : (0 : ℝ) ≤ ceilSeventhPower (encoding_of_combined_input s) := Nat.cast_nonneg _
   have hlo : s.lam / 2 ≤ lo (etaOfScale s) s.lam := hw.lower_scale_ge_fifteen_sixteenths
   have hLoLeLam : lo (etaOfScale s) s.lam ≤ s.lam := hw.lo_le
   have hOneLeLayoutMulLo : 1 ≤ (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam := by rw [hT0]; nlinarith
@@ -106,20 +106,20 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hReductionBound := red z R Q hf hz hA hW.ok hQ hk hR hLogLt hSumDLeJFourth
   obtain ⟨hFiberEstimate, hFiberAux⟩ := LevelStepLifting.integer_step_fiber_estimate hA hf hz hQ hIntegralZero
   obtain ⟨_, rfl, hApproxTwo⟩ := ArithmeticCore.Scales.eventually_generic_fiber_degree_le hA 2
-  have hSplitAddTwoLeLamSq : ((exists_balanced_address_split (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam ^ 2 := hk.trans (le_self_pow₀ (by linarith) two_ne_zero)
+  have hSplitAddTwoLeLamSq : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam ^ 2 := hk.trans (le_self_pow₀ (by linarith) two_ne_zero)
   have hhf := ArithmeticCore.Scales.eventually_scale_iff.1 hApproxTwo s hW.ok (nodeIntegralSupportData z R hf hz) R Q hQ (fun _ => rfl) (fun _ => rfl) rfl hSplitAddTwoLeLamSq hR
-  generalize (nodeIntegralSupportData z R hf hz).eval2 (discriminantSecondFactor (Q, 1)) = h₀ at hFiberEstimate hFiberAux hhf hReductionBound
+  generalize (nodeIntegralSupportData z R hf hz).eval2 (intPairToRat (Q, 1)) = h₀ at hFiberEstimate hFiberAux hhf hReductionBound
   change d.D h₀ ≤ ∑ v, d.D (z v) + Real.log Q * (norm2 h₀.center2 * (∑ v, norm2 (z v).center2 - norm2 h₀.center2)) + s.lam ^ 15
     at hhf
   push_cast at hFiberEstimate
-  have hε0 : 0 ≤ ε₁ + ε₂ := add_nonneg (LevelStepLifting.badDensity_nonneg U.hTransport2 hApproxAtScale) (LevelStepLifting.badDensity_nonneg U.lift₂ hApproxAtScale)
+  have hε0 : 0 ≤ ε₁ + ε₂ := add_nonneg (LevelStepLifting.error_nonneg U.hTransport2 hApproxAtScale) (LevelStepLifting.error_nonneg U.lift₂ hApproxAtScale)
   have hInvLogPowLeTenth : invLogPow s 5 ≤ 10⁻¹ := by
     have h1 : (encoding_of_combined_input s)⁻¹ ≤ 10⁻¹ := inv_anti₀ (by norm_num) (by linarith)
     exact (pow_le_of_le_one (by positivity) (h1.trans (by norm_num)) (by norm_num)).trans h1
   have hti : s.invLambdaPow 1 ≤ 10⁻¹ := by
     rw [Sc.invLambdaPow, pow_one]
     exact inv_anti₀ (by norm_num) (by linarith)
-  obtain ⟨p, hGrowthData, hGrowthAux⟩ := (hControlledApprox.conj2 hReductionBound).exists_growth_data_of_samples (by linarith) hApproxAtScale
+  obtain ⟨p, hGrowthData, hGrowthAux⟩ := (hControlledApprox.conj2 hReductionBound).exists_of_lt_one (by linarith) hApproxAtScale
   have hWidthParams := hWidthParamsExist hW p
   have hEpsSmall : ε₁ + ε₂ ≤ 2 * (encoding_of_combined_input s)⁻¹ ^ 5 := by
     have hInvLogPowEq : invLogPow s 5 = (encoding_of_combined_input s)⁻¹ ^ 5 := rfl
@@ -136,13 +136,13 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     have h2 : norm2 ((𝒮 p).shiftIncrement (U.x p 0)) = lineNorm (etaOfScale s) s.lam j := (hLineEstimate _).1
     rw [(degree_reduce p.1 (y 0)).2, hy 0] at h1
     linarith [hGrowthData 0]
-  have hS : ∑ v, norm2 (z v).center2 ≤ 2 * ((exists_balanced_address_split (encoding_of_combined_input s) : ℝ) + 2) + (2 + (exists_balanced_address_split (encoding_of_combined_input s) : ℝ) / 2) * r := by
+  have hS : ∑ v, norm2 (z v).center2 ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) + (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) * r := by
     rw [← sum_two_add_weight_mul]
     refine Finset.sum_le_sum fun v _ => ?_
     have h1 : norm2 (z v).center2 ≤ dist (z v).center2 (exists_rounded_average v • y v) + norm2 (exists_rounded_average v • y v) := dist_triangle _ _ _
     rw [normOf_smul, hy v] at h1
     linarith [hCoeff3 v]
-  have hza : ∑ v, dist (A.restrictValue p.1 (z v)) (A.restrictValue p.1 (z v).center2) ≤ 2 * ((exists_balanced_address_split (encoding_of_combined_input s) : ℝ) + 2) := by
+  have hza : ∑ v, dist (A.restrictValue p.1 (z v)) (A.restrictValue p.1 (z v).center2) ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) := by
     refine (Finset.sum_le_sum (g := fun _ => (2 : ℝ)) fun v _ => ?_).trans_eq (by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring)
     rw [dist_comm]
@@ -160,7 +160,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     Finset.sum_congr rfl fun v _ => (degree_reduce p.1 _).2
   rw [hsa] at hSectionMassDefect
   have hLineSumEstimate : normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j) (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) (2 * 2) +
-      5 * ((exists_balanced_address_split (encoding_of_combined_input s) : ℝ) + 2) =
+      5 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) =
       normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j) (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) 9 := by
     unfold normDefectBound
     ring
@@ -184,16 +184,16 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hLogScaledFactor := mul_le_mul_of_nonneg_left hfac (Real.log_natCast_nonneg Q)
   refine ⟨h₀.center2, hFiberAux.mono ?_ (hhf.trans ?_), ?_⟩
   · push_cast
-    exact hundred_card_eps_add_le_one hk' hR (Nat.cast_nonneg _) (by linarith)
+    exact add_two_mul_add_le_fourth_pow hk' hR (Nat.cast_nonneg _) (by linarith)
   · exact degree_le_weighted_budget le_rfl hDz hLogScaledFactor hOneLeLayoutMulLo (by linarith)
   · refine (hControlledApprox.conj2 hReductionBound).mono (by linarith) fun q ⟨h₁, h₂⟩ => ?_
-    have hkp : exists_balanced_address_split (encoding_of_combined_input s) + 2 ≤ (q.1 : ℕ) := by
+    have hkp : ceilSeventhPower (encoding_of_combined_input s) + 2 ≤ (q.1 : ℕ) := by
       have : s.J ≤ s.J ^ 10 := le_self_pow₀ (by linarith) (by norm_num)
       exact_mod_cast hk.trans ((hSevenBound.trans hSeven2).trans (this.trans q.2.1))
     have hc := LevelStepLifting.nodeIndex_cast_injective (AlgebraicClosure (ZMod q.1)) q.1 hkp
     rw [ImportedHeightTransferSite.pushforward_integer_family_operation _ hc]
     have h4 : ∑ v, dist (A.restrictValue q.1 (z v)) ((𝒮 q).shiftIncrement (exists_rounded_average v • U.x q v)) ≤
-        2 * ((exists_balanced_address_split (encoding_of_combined_input s) : ℝ) + 2) + (2 + (exists_balanced_address_split (encoding_of_combined_input s) : ℝ) / 2) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5) := by
+        2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) + (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5) := by
       rw [← sum_two_add_weight_mul]
       refine Finset.sum_le_sum fun v _ => ?_
       rw [ImportedHeightTransferSite.pushforward_smul]

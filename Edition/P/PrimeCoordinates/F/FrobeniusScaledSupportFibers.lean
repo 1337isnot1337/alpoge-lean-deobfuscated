@@ -19,7 +19,7 @@ variable {K : Type} [Field K] (M : FiniteRankModel.{0} K)
 abbrev UnitSubobject := M.Sub Unit
 abbrev TriBits := Filtration2 (UnitSubobject M)
 variable {M}
-theorem chartMatrix_row_indep (N : Finset (OnePoint K)) : Pairwise fun v w : Fin N.card =>
+theorem chart_first_row_cross_products_ne2 (N : Finset (OnePoint K)) : Pairwise fun v w : Fin N.card =>
     chartMatrix (N.equivFin.symm v).1 0 0 * chartMatrix (N.equivFin.symm w).1 0 1 ≠
       chartMatrix (N.equivFin.symm v).1 0 1 * chartMatrix (N.equivFin.symm w).1 0 0 := by
   have key : ∀ a b : OnePoint K, a ≠ b → chartMatrix a 0 0 * chartMatrix b 0 1 ≠ chartMatrix a 0 1 * chartMatrix b 0 0 := by
@@ -29,7 +29,7 @@ theorem chartMatrix_row_indep (N : Finset (OnePoint K)) : Pairwise fun v w : Fin
 def chartSupportData (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (R : ℕ) : Data2 M N.card where
   g v := chartMatrix (N.equivFin.symm v).1
   det v := by rw [det_chartMatrix]; exact one_ne_zero
-  pairwise_first_rows_independent := chartMatrix_row_indep N
+  pairwise_first_rows_independent := chart_first_row_cross_products_ne2 N
   z v := normalizeTrunc R (z (N.equivFin.symm v).1)
   R _ := R
   int _ := boundedBy_rounded_truncation R _

@@ -47,7 +47,7 @@ theorem PrimeEventualFamily.smul_of_grading_equivariant {N : GradingRep M} {p : 
   exact ⟨c, hc.mono fun D hD i f hf hp => (he D i).stackedShiftMatrix (hD i f hf hp)⟩
 end commutesWithCalc
 
-section Estimates5
+section PointDifferenceCriterion
 variable {p m : ℕ}
 theorem shear_preserves_weight_of_support {k : ℕ →₀ ℤ} {a : ℕ} {u : LevelVector p m} (h : ∀ l, l ≠ a → u l ≠ 0 → k l = k a) :
     mapsLevels (transvectionElem a u) k k := shear_preserves_grading (mem_grade_iff.2 fun l hl => by
@@ -68,12 +68,12 @@ theorem shear_mul_zero_shear {a : ℕ} (ha : a ≠ 0) {w : LevelVector p m} (hw 
 theorem admissible_line (v : LevelVector p m) : isTame (toFamily2 v) := Or.inl (Submodule.fg_span_singleton v)
 theorem homogeneous_basis_line (k : ℕ →₀ ℤ) (a : ℕ) : PositivelyHomogeneous k (toFamily2 (basisVector a : LevelVector p m)) :=
   homogeneous_of_le_grade (c := k a) ((Submodule.span_singleton_le_iff_mem _ _).2 (Finsupp.single_mem_supported _ _ rfl))
-end Estimates5
+end PointDifferenceCriterion
 
 variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) {ι : Type}
 
 namespace TorusOrbits
-theorem grading_equivariant_of_fixed {g : LinearGroup p m} {N : GradingRep Ω} (h : X.limitSmul g N = N) : GradingEquivariant N (X.a g) := fun f S => by
+theorem grading_equivariant_of_fixed {g : LinearGroup p m} {N : GradingRep Ω} (h : X.actGrading g N = N) : GradingEquivariant N (X.a g) := fun f S => by
   change (X.act.hom g).app Unit _ = ((X.act.hom g).app Unit S).mapEnd _
   rw [app_endoMap, N.map_calc (X.act.hom_preserves_rank g)]
   exact congrArg (fun N' : GradingRep Ω => SubmoduleModel.Sub.mapEnd (N'.subst_computed_inputs f) _) h
@@ -85,7 +85,7 @@ theorem weighted_shear_grading_equivariant {k : ℕ →₀ ℤ} {a : ℕ} {u : L
   · have hc : (X.gradingOf k).commutesWithCalc ((X.coordGrading a).tor p D (Units.mk0 t ht)).1 := X.gradingOf_compatible _ _ _
     exact ((GradingEquivariant.scaleParameter hc.inv2).mul (X.grading_equivariant_of_fixed (X.limitSmul_gradingOf (shear_preserves_weight_of_support h)))).mul (GradingEquivariant.scaleParameter hc)
 theorem shear_product_grading_equivariant {k : ℕ →₀ ℤ} {𝔴 : IndexedLevelList p m ι} (h : ∀ x ∈ 𝔴, ∀ l, l ≠ 0 → x.1 l ≠ 0 → k l = k 0) (D : ℕ) (i : ι) :
-    GradingEquivariant (X.gradingOf k) (X.restrictToGenericFiber 𝔴 D i) := by
+    GradingEquivariant (X.gradingOf k) (X.orbitAt 𝔴 D i) := by
   refine GradingEquivariant.abelianProd fun e he => ?_
   simp only [IndexedLevelList.at, List.map_map, List.mem_map] at he
   obtain ⟨x, hx, rfl⟩ := he
@@ -95,14 +95,14 @@ theorem tor_fixes_basis_line (k : ℕ →₀ ℤ) (a D : ℕ) (t : (PrimeFieldCl
   smul_eq_self_of_stab fun c => GradingRep.stab_diagonal (X.gradingOf_cancels_zeta (admissible_line _) (homogeneous_basis_line k a) c) _
 
 theorem shear_product_cons (x : LevelVector p m × (ι → PrimeFieldClosure p)) (𝔴 : IndexedLevelList p m ι) (D : ℕ) (i : ι) :
-    X.restrictToGenericFiber (x :: 𝔴) D i = X.indicatorWeight 0 x.1 D (x.2 i) * X.restrictToGenericFiber 𝔴 D i := by simp [restrictToGenericFiber, levelProduct, IndexedLevelList.at]
-theorem shear_product_nil (D : ℕ) (i : ι) : X.restrictToGenericFiber ([] : IndexedLevelList p m ι) D i = 1 := rfl
-theorem word_point_eq_shear_product_smul (𝔴 : IndexedLevelList p m ι) (D : ℕ) (i : ι) : X.orbitPoint 𝔴 D i = X.restrictToGenericFiber 𝔴 D i • X.ζ (toFamily2 (basisVector 0)) := rfl
+    X.orbitAt (x :: 𝔴) D i = X.indicatorWeight 0 x.1 D (x.2 i) * X.orbitAt 𝔴 D i := by simp [orbitAt, levelProduct, IndexedLevelList.at]
+theorem shear_product_nil (D : ℕ) (i : ι) : X.orbitAt ([] : IndexedLevelList p m ι) D i = 1 := rfl
+theorem word_point_eq_shear_product_smul (𝔴 : IndexedLevelList p m ι) (D : ℕ) (i : ι) : X.orbitPoint 𝔴 D i = X.orbitAt 𝔴 D i • X.ζ (toFamily2 (basisVector 0)) := rfl
 theorem word_point_cons (x : LevelVector p m × (ι → PrimeFieldClosure p)) (𝔴 : IndexedLevelList p m ι) (D : ℕ) (i : ι) :
     X.orbitPoint (x :: 𝔴) D i = X.indicatorWeight 0 x.1 D (x.2 i) • X.orbitPoint 𝔴 D i := by rw [word_point_eq_shear_product_smul, shear_product_cons, mul_smul, word_point_eq_shear_product_smul]
 theorem tor_conjugate_shear_product (𝔴 : IndexedLevelList p m ι) (r : ι → (PrimeFieldClosure p)ˣ) (D : ℕ) (i : ι) :
-    unitAction2 ((X.coordGrading 0).tor p D (r i))⁻¹ * X.restrictToGenericFiber 𝔴 D i * unitAction2 ((X.coordGrading 0).tor p D (r i)) =
-      X.restrictToGenericFiber (𝔴.map fun x => (x.1, (fun i => (r i : PrimeFieldClosure p)) * x.2)) D i := by
+    unitAction2 ((X.coordGrading 0).tor p D (r i))⁻¹ * X.orbitAt 𝔴 D i * unitAction2 ((X.coordGrading 0).tor p D (r i)) =
+      X.orbitAt (𝔴.map fun x => (x.1, (fun i => (r i : PrimeFieldClosure p)) * x.2)) D i := by
   induction 𝔴 with
   | nil => simp [shear_product_nil]
   | cons x 𝔴 ih =>

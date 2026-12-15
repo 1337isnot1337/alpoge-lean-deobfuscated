@@ -24,7 +24,7 @@ variable {𝓛 : LayeredLayout} {x c s α sc scale4 : ℕ}
 
 def stepIndex (γ : 𝓛.ControlAssignment) (g : BinaryVector 𝓛.T) (k : Fin 𝓛.k₀) : F := γ g (.inl k)
 
-def term (P : WiringFamily 𝓛 x) (BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.ApproximableFamily ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly)
+def term (P : WiringFamily 𝓛 x) (BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.LayerInputIndex ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly)
     (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) (γ : 𝓛.ControlAssignment) (u : BinaryVector 𝓛.T → StateSequenceIndex 𝓛 → F) : LaurentPoly :=
   indicator2 (P.good (stepIndex γ)) * ((P.exists_routing (stepIndex γ)).outputConstraint γ (auxiliaryLatticeValues w) * (P.exists_routing (stepIndex γ)).routingConstraint 0 γ (endpointSlice 0 w) (stateAt u 0)) *
     (P.exists_routing (stepIndex γ)).routingConstraint 1 γ (endpointSlice 1 w) (stateAt u (.last _)) *
@@ -36,7 +36,7 @@ def stateSequenceEquiv (𝓛 : LayeredLayout) : (BinaryVector 𝓛.T → StateSe
   left_inv _ := rfl
   right_inv _ := rfl
 
-lemma sum_term_eq_triple_form (P : WiringFamily 𝓛 x) (BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.ApproximableFamily ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly)
+lemma sum_term_eq_triple_form (P : WiringFamily 𝓛 x) (BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.LayerInputIndex ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly)
     (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) :
     ∑ b : BinaryVector 𝓛.T → ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛 → F, term P BoundedWittIndex w (fun g k => b g (.inl k)) (fun g k => b g (.inr k)) =
       P.tripleForm (auxiliaryLatticeValues w) (fun c z a b => BoundedWittIndex c (join2 z a b)) (endpointSlice 0 w) (endpointSlice 1 w) := by
@@ -47,9 +47,9 @@ lemma sum_term_eq_triple_form (P : WiringFamily 𝓛 x) (BoundedWittIndex : Fin 
 
 def RoutingDataFamilyBound (𝓛 : LayeredLayout) (x sc scale4 : ℕ) : Prop :=
   @hasFamilySizeWithAdvice Val.empty2 _ _ _ sc scale4 fun (P : WiringFamily 𝓛 x) (y : BinaryVector 𝓛.T → Fin 𝓛.k₀ ⊕ RoutingDataIndex 𝓛 → F) =>
-    indicator2 (P.good (fun g k => y g (.inl k)) ∧ (fun g k => y g (.inr k)) = bitIndices (P.exists_routing fun g k => y g (.inl k)))
+    indicator2 (P.good (fun g k => y g (.inl k)) ∧ (fun g k => y g (.inr k)) = assembleBits (P.exists_routing fun g k => y g (.inl k)))
 
-lemma routing_data_eq_iff {p : Wiring 𝓛} {y : BinaryVector 𝓛.T → RoutingDataIndex 𝓛 → F} : y = bitIndices p ↔ ∀ g,
+lemma routing_data_eq_iff {p : Wiring 𝓛} {y : BinaryVector 𝓛.T → RoutingDataIndex 𝓛 → F} : y = assembleBits p ↔ ∀ g,
     (∀ c k, y g (.inl (c, k)) = p.layerGateVars c g k) ∧ (∀ q t, y g (.inr (.inl (q, t))) = p.change_support_weight_bound (g, q) t) ∧
     ∀ r, y g (.inr (.inr r)) = indicator2 (p.layerOf (g, .inr (.inl (r, false))) ≠ none) := by
   refine ⟨fun h g => by subst h; exact ⟨fun _ _ => rfl, fun _ _ => rfl, fun _ => rfl⟩, fun h => ?_⟩
@@ -59,7 +59,7 @@ lemma routing_data_eq_iff {p : Wiring 𝓛} {y : BinaryVector 𝓛.T → Routing
 
 lemma empty_le (V : Val) : Val.empty2.Le V := fun t => Empty.elim t
 
-variable [V : Val] {BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.ApproximableFamily ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly}
+variable [V : Val] {BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.LayerInputIndex ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly}
 
 lemma term_family_bound (hc : RoutingDataFamilyBound 𝓛 x sc scale4) (hn : 𝓛.HasRoutingCircuit c) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (hB : ∀ c, hasSizeWithAdvice s α (BoundedWittIndex c)) :
     hasFamilySizeWithAdvice (card (RoutingDataIndex 𝓛) + (sc + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.auxWidth) + 2 * (c * card 𝓛.Cell2 * (2 ^ 𝓛.l + (𝓛.T + 1) ^ 4)) +
@@ -73,31 +73,31 @@ lemma term_family_bound (hc : RoutingDataFamilyBound 𝓛 x sc scale4) (hn : �
     (κ := PackedInputIndex 𝓛) (Sum.elim (fun k => .inl (.inr (.inl (.inl k)))) .inr)
   have cells := hasFamilySizeWithAdvice.abelianProd fun c => ((hB c).weightedColumnBlocks fun _ : WiringFamily 𝓛 x => ()).reindex2 (stageInputIndex c)
   have hGateProductSize := layerGateVars.mul ((hasFamilySizeWithAdvice.of_dist_le2 (local_rules.mul (local_rules.mul hAuxRule l1) r1)).mul cells)
-  refine (hasFamilySizeWithAdvice.elim hGateProductSize (fun P y => bitIndices (P.exists_routing fun g k => y g (.inr (.inl (.inl k))))) fun P y b => ?_).mono
+  refine (hasFamilySizeWithAdvice.elim hGateProductSize (fun P y => assembleBits (P.exists_routing fun g k => y g (.inr (.inl (.inl k))))) fun P y b => ?_).mono
     (by simp only [Fintype.card_fin]; omega) (by simp) fun _ _ => rfl
   simp only [Sum.elim_inl, Sum.elim_inr]
-  by_cases hg : P.good (fun g k => y g (.inr (.inl (.inl k)))) ∧ b = bitIndices (P.exists_routing fun g k => y g (.inr (.inl (.inl k))))
+  by_cases hg : P.good (fun g k => y g (.inr (.inl (.inl k)))) ∧ b = assembleBits (P.exists_routing fun g k => y g (.inr (.inl (.inl k))))
   · obtain ⟨hg, rfl⟩ := hg
-    have e : (fun g => Sum.elim (y g) (bitIndices (P.exists_routing fun g k => y g (.inr (.inl (.inl k)))) g)) =
+    have e : (fun g => Sum.elim (y g) (assembleBits (P.exists_routing fun g k => y g (.inr (.inl (.inl k)))) g)) =
         packInputs (P.exists_routing (stepIndex fun g k => y g (.inr (.inl k)))) (fun g k => y g (.inl k))
           (fun g k => y g (.inr (.inl k))) fun g k => y g (.inr (.inr k)) := by
       funext g i
       rcases i with (i | i | i) | i <;> rfl
     have hg' : P.good (stepIndex fun g k => y g (.inr (.inl k))) := hg
-    rw [boolIndicator_of_true ⟨hg, rfl⟩, boolIndicator_of_true rfl, term, boolIndicator_of_true hg', e, hAuxValue, hLeftEndpoint _ (P.ok _ hg'), r2 _ (P.ok _ hg')]
+    rw [bool_indicator_of_true ⟨hg, rfl⟩, bool_indicator_of_true rfl, term, bool_indicator_of_true hg', e, hAuxValue, hLeftEndpoint _ (P.ok _ hg'), r2 _ (P.ok _ hg')]
     simp only [congrFun e, one_mul]
-  · rw [boolIndicator_of_false hg, zero_mul]
-    by_cases h : b = bitIndices (P.exists_routing fun g k => y g (.inr (.inl (.inl k))))
+  · rw [bool_indicator_of_false hg, zero_mul]
+    by_cases h : b = assembleBits (P.exists_routing fun g k => y g (.inr (.inl (.inl k))))
     · have hg' : ¬ P.good (stepIndex fun g k => y g (.inr (.inl k))) := fun h' => hg ⟨h', h⟩
-      rw [term, boolIndicator_of_false hg']
+      rw [term, bool_indicator_of_false hg']
       simp only [zero_mul, mul_zero]
-    · rw [boolIndicator_of_false h, zero_mul]
+    · rw [bool_indicator_of_false h, zero_mul]
 
 lemma lattice_input_check_bound (𝓛 : LayeredLayout) : hasSizeWithAdvice (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.auxWidth)) 𝓛.T
     fun y : BinaryVector 𝓛.T → 𝓛.Place2 ⊕ LatticeInputIndex 𝓛 → F =>
       indicator2 ((fun g k => y g (.inr k)) = fun g (k : LatticeInputIndex 𝓛) => 𝓛.wireValue (fun g i => y g (.inl i)) (g, k.1) k.2) := by
   refine ((hasFamilySizeWithAdvice.lift' (empty_le V) (transpose_check_size_with_advice 𝓛.ε (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) fun _ => True)).reindex2
-    (Sum.map id fun k => (k.1, k.2.1))).mono (by simp) le_rfl fun _ y => boolIndicator_congr ⟨fun h => ?_, fun h g a q j => ?_⟩
+    (Sum.map id fun k => (k.1, k.2.1))).mono (by simp) le_rfl fun _ y => bool_indicator_congr ⟨fun h => ?_, fun h g a q j => ?_⟩
   · funext g k
     simpa [LayeredLayout.wireValue] using h (𝓛.ε.symm g).1 (𝓛.ε.symm g).2 k.1 ⟨k.2, trivial⟩
   · simpa [LayeredLayout.wireValue] using congrFun₂ h (𝓛.ε (g, a)) (q, j.1)
@@ -115,7 +115,7 @@ lemma triple_form_family_bound (hc : RoutingDataFamilyBound 𝓛 x sc scale4) (h
   simp only [Sum.elim_inl, Sum.elim_inr]
   by_cases h : w = fun g k => 𝓛.wireValue y (g, k.1) k.2
   · subst h; rfl
-  · rw [boolIndicator_of_false h, zero_mul, zero_mul]
+  · rw [bool_indicator_of_false h, zero_mul, zero_mul]
 
 omit V in
 lemma routing_overhead_le {k₀ A W b c T x : ℕ} (h5 : 10 ^ 8 ≤ T) (h6 : b ≤ T) {A' : ℕ} (hA : A ≤ A')

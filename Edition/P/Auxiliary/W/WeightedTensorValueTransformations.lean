@@ -26,13 +26,13 @@ theorem weightedValue_min_degree_le {S T : (∀ v, X v) → ℚ} (d : ∀ v, X v
   classical
   refine φ.weighted_le_of_poly_map (A := fun v a b => if a = b then Polynomial.X ^ d v a else 0) (e := e)
     (degeneration_iff_factorization.2 fun x => ?_) h0 fun x z _ h => ?_
-  · have hCompat : polynomialLocalApply (fun v a b => if a = b then Polynomial.X ^ d v a else 0) T x =
+  · have hDiagEq : polynomialLocalApply (fun v a b => if a = b then Polynomial.X ^ d v a else 0) T x =
         Polynomial.X ^ (∑ v, d v (x v)) * Polynomial.C (T x) := by
       rw [polynomialLocalApply, sum_eq_single x (fun z _ hz => ?_) (by simp)]
       · simp [prod_pow_eq_pow_sum]
-      · obtain ⟨v, hWitness⟩ := Function.ne_iff.1 hz
-        rw [prod_eq_zero (mem_univ v) (by simp [hWitness.symm]), zero_mul]
-    rw [hCompat, hS]
+      · obtain ⟨v, hvNe⟩ := Function.ne_iff.1 hz
+        rw [prod_eq_zero (mem_univ v) (by simp [hvNe.symm]), zero_mul]
+    rw [hDiagEq, hS]
     rcases eq_or_ne (T x) 0 with hx | hx
     · exact ⟨0, by simp [hx], by simp [hx]⟩
     obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le (hT x hx)
@@ -99,7 +99,7 @@ theorem val_le_of_integer_transform (A : V → N'.X → N.X → ℤ) (k : N'.U �
     (hA : ∀ u x, ∏ v, A v (x v) (N.l u v) = ∑ u', if x = N'.l u' then k u' u else 0)
     (hc : ∀ u', N'.c u' = ∑ u, k u' u * N.c u) (h0 : ∃ u, N'.c u ≠ 0) {w' : N'.X → ℝ} {w : N.X → ℝ}
     (hw : ∀ u' u, k u' u ≠ 0 → w' (N'.l u' o) ≤ w (N.l u o)) : N'.val φ o w' ≤ N.val φ o w := by
-  refine φ.weighted_le_of_int_map A (fun x => ?_) (LabeledTensor2.diagonal_product_ne_zero h0) fun x z hz hx => ?_
+  refine φ.weighted_le_of_int_map A (fun x => ?_) (LabeledTensor2.to_tensor_ne_zero_of_coeff_ne_zero h0) fun x z hz hx => ?_
   · have h1 : localApply (fun v a b => (A v a b : ℚ)) N.toTensor2 x = ∑ u, (∏ v, (A v (x v) (N.l u v) : ℚ)) * N.c u := by
       simp only [localApply, LabeledTensor2.toTensor2, mul_sum, mul_ite, mul_zero]
       rw [sum_comm]

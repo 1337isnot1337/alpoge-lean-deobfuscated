@@ -83,7 +83,7 @@ private def DescendingFlag.gradedRepresentative (C : M.DescendingFlag) {ι : Typ
   DimensionConstructions.matrixBlock fun j => S ⊓ (C.c j.castSucc).pow ι ⊔ (C.c j.succ).pow ι
 private theorem DescendingFlag.lift_project_graded_representative (C : M.DescendingFlag) {ι : Type} [Fintype ι] (S : M.Sub ι) :
     StrictMeasuredSystem.lift (StrictMeasuredSystem.upper_companion C.product_succ_le_product_castSucc (rel_ne_top _ _) (C.gradedRepresentative S)) = C.gradedRepresentative S := by
-  refine DimensionConstructions.quotientEmbed_quotientOf_of_between ?_ ?_ <;> rw [← DimensionConstructions.matrixBlock_pow_eq_replicate_stack] <;> refine DimensionConstructions.matrix_block_mono fun j => ?_
+  refine DimensionConstructions.quotient_embed_of_interval ?_ ?_ <;> rw [← DimensionConstructions.matrixBlock_pow_eq_replicate_stack] <;> refine DimensionConstructions.matrix_block_mono fun j => ?_
   · exact le_sup_right
   · exact sup_le inf_le_right (SubmoduleModel.Sub.pow_mono (C.anti j.castSucc_le_succ))
 private theorem DescendingFlag.rel_graded_representative_eq_dim (C : M.DescendingFlag) {ι : Type} [Fintype ι] (S : M.Sub ι) :
@@ -118,7 +118,7 @@ private theorem DescendingFlag.lift_graded_map (C : M.DescendingFlag) {ι : Type
     StrictMeasuredSystem.lift (C.gradedMap ι S) = C.gradedRepresentative S := SubmoduleModel.Sub.ext fun x => (C.mem_lift_graded_map_iff S x).trans DimensionConstructions.mem_matrix_block_iff.symm
 theorem DescendingFlag.map_graded_map_le (C : M.DescendingFlag) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : M.Sub ι) :
     (C.gradedMap ι A).map t ≤ C.gradedMap κ (A.map t) := by
-  refine StrictMeasuredSystem.lift_le_lift_iff.1 ((StrictMeasuredSystem.lift_map2 t _).trans_le (sup_le ?_ (DimensionConstructions.replicate_le_quotientEmbed _)))
+  refine StrictMeasuredSystem.lift_le_lift_iff.1 ((StrictMeasuredSystem.lift_map2 t _).trans_le (sup_le ?_ (DimensionConstructions.lower_le_quotient_embed _)))
   rw [C.lift_graded_map, C.lift_graded_map]
   exact (DimensionConstructions.map_matrixBlock_le t _).trans (DimensionConstructions.matrix_block_mono fun j => DimensionConstructions.map_gradedPiece_le t A _ _)
 theorem DescendingFlag.graded_map_comap_le (C : M.DescendingFlag) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (B : M.Sub κ) :

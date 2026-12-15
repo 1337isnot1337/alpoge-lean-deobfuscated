@@ -21,7 +21,7 @@ variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {σ 
 theorem finsetBoxSum_empty (u : σ → X) : coneSum ∅ u = 0 := by simp [coneSum]
 theorem finsetBoxSum_congr {s : Finset σ} {u v : σ → X} (h : ∀ i ∈ s, u i = v i) : coneSum s u = coneSum s v := by
   rw [coneSum, coneSum, List.map_congr_left fun i hi => h i (Finset.mem_toList.1 hi)]
-theorem subcone_of_flatSubcone {𝒦 : Set X} (h : FlatSubcone 𝒦) : TangentRealization 𝒦 := ⟨h.zero, h.smul, h.box⟩
+theorem subcone_of_flatSubcone {𝒦 : Set X} (h : FlatSubcone 𝒦) : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
 theorem box_box_comm2 {𝒦 : Set X} (h : FlatSubcone 𝒦) {a b c d : X} (ha : a ∈ 𝒦) (hb : b ∈ 𝒦) (hc : c ∈ 𝒦)
     (hd : d ∈ 𝒦) : (a ⊞₂ b) ⊞₂ (c ⊞₂ d) = (a ⊞₂ c) ⊞₂ (b ⊞₂ d) := by
   rw [h.box_assoc2 ha hb (h.box _ hc _ hd), h.box_assoc2 ha hc (h.box _ hb _ hd), ← h.box_assoc2 hb hc hd, ← h.box_assoc2 hc hb hd,
@@ -42,7 +42,7 @@ theorem uniformBarycenter_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u 
   refine dist_le_zero.1 (((uniform_barycenter_properties u N).2.2.1 v).trans_eq ?_)
   rw [Finset.sum_eq_zero fun i hi => by rw [h i (Finset.mem_range_succ_iff.1 hi), dist_self], zero_div]
 theorem eq_of_norm_le_and_sq_le_gram {x y : X} (h : norm2 x ≤ norm2 y) (h' : norm2 y ^ 2 ≤ pairing2 x y) : x = y := by
-  simpa using box_of_box (w := x) (x := y) (y := 0) (by simpa using h) (by simpa using h')
+  simpa using eq_add_of_norm_le (w := x) (x := y) (y := 0) (by simpa using h) (by simpa using h')
 end Cone
 
 section Filtration2
@@ -57,7 +57,7 @@ theorem finsetBoxSum_pair {σ : Type} [DecidableEq σ] {a b : σ} (h : a ≠ b) 
   simp [coneSum]
 theorem finsetBoxSum_split_pair (u : Fin 2 → M.F) : coneSum Finset.univ u = u 0 ⊞₂ u 1 :=
   finsetBoxSum_pair (a := 0) (b := 1) (by decide) u
-theorem inner_smul_box_self (x y : M.F) (c : ℝ≥0) : pairing2 x (c • x ⊞₂ y) = c * norm2 x ^ 2 + pairing2 x y := by
+theorem gram_smul_self_box_add (x y : M.F) (c : ℝ≥0) : pairing2 x (c • x ⊞₂ y) = c * norm2 x ^ 2 + pairing2 x y := by
   rw [(flat_subcone_two_generators x y).add _ ⟨c, 0, by simp⟩ _ ⟨0, 1, by simp⟩ _ ⟨1, 0, by simp⟩, inner_smul_right2, inner_self]
 
 theorem norm_sq_add_asymptoticDist_sq_le {Ξ : M.F} {x y : ℕ → M.F} {x₀ y₀ : M.F} (hx : Tendsto (transferMap x) atTop (𝓝 x₀))
@@ -111,7 +111,7 @@ variable {K : Type} [Field K] {W : EquivariantModel K}
 theorem asymptoticDist_rename (g : RenamingGroup) (Ξ x y : W.M.F) : asymptoticDist (g • Ξ) (g • x) (g • y) = asymptoticDist Ξ x y := by
   simp only [asymptoticDist, ← smul_comm g, ← smul_box2, _root_.dist_smul]
 variable [W.IsDense] {Γ Δ : Type}
-theorem gram_box_eq_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') {x y u : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x)
+theorem gram_box_add_left_eq_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') {x y u : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x)
     (hy : Invariant2 Z' y) (hu : Invariant2 Z' u) : pairing2 (x ⊞₂ y) u = pairing2 y u := by
   simpa using (indep_product_formulas h hN (x' := 0) (fun p _ => (inner_zero_left2 p).le) (by simpa using hN) hx
     (stabilizer_fixed_closed_subcone Z).1.zero hy hu).2.1

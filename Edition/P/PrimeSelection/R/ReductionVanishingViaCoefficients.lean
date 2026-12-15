@@ -17,7 +17,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex
 section Degrees
 variable {p : ℕ} {ι : Type} {dep : ι → ℕ}
 
-private theorem weighted_degree_eq_sum [Fintype ι] [DecidableEq ι] (ω : ι → ℝ) (a : WittMultiIndex dep) :
+private theorem dual_index_weight_eq_sum_indicator [Fintype ι] [DecidableEq ι] (ω : ι → ℝ) (a : WittMultiIndex dep) :
     dualIndexWeight p ω a = ∑ l, ω l * dualIndexWeight p (indicatorWeight2 {l}) a := by
   simp only [dualIndexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -53,12 +53,12 @@ private theorem mem_of_unit_mul_mem [Fact p.Prime] {K : Type} [CommRing K] {N : 
   rw [dualWeightGE, mem_restrictSupport_iff] at h ⊢
   by_contra hNonzero
   obtain ⟨a, ha, haN⟩ := Set.not_subset.1 hNonzero
-  obtain ⟨c, hc, hMin2⟩ := (g.support.filter fun a => dualIndexWeight p 1 a < N).exists_min_image (dualIndexWeight p 1)
+  obtain ⟨c, hc, hcMinWeight⟩ := (g.support.filter fun a => dualIndexWeight p 1 a < N).exists_min_image (dualIndexWeight p 1)
     ⟨a, Finset.mem_filter.2 ⟨ha, lt_of_not_ge haN⟩⟩
-  obtain ⟨hcg, hLeading⟩ := Finset.mem_filter.1 hc
+  obtain ⟨hcg, hcWeightLt⟩ := Finset.mem_filter.1 hc
   have h0 : (u * g).coeff c = 0 := by
     by_contra h1
-    exact absurd (h (mem_support_iff.2 h1)) (not_le.2 hLeading)
+    exact absurd (h (mem_support_iff.2 h1)) (not_le.2 hcWeightLt)
   rw [coeff_mul, Finset.sum_eq_single (0, c)] at h0
   · rw [← constantCoeff_eq, hu, one_mul] at h0
     exact mem_support_iff.1 hcg h0
@@ -69,12 +69,12 @@ private theorem mem_of_unit_mul_mem [Fact p.Prime] {K : Type} [CommRing K] {N : 
       exact hne' (by simp_all)
     by_cases hy : g.coeff y = 0
     · rw [hy, mul_zero]
-    · have hAdd2 : dualIndexWeight p 1 (x + y) = dualIndexWeight p 1 x + dualIndexWeight p 1 y := map_add (Finsupp.weight _) x y
+    · have hWeightAdd : dualIndexWeight p 1 (x + y) = dualIndexWeight p 1 x + dualIndexWeight p 1 y := map_add (Finsupp.weight _) x y
       have hlt : dualIndexWeight p 1 y < dualIndexWeight p 1 c := by
         rw [← hxy]
         change dualIndexWeight p 1 y < dualIndexWeight p 1 (x + y)
         linarith [dualWeight_pos (p := p) hx]
-      exact absurd (hMin2 y (Finset.mem_filter.2 ⟨mem_support_iff.2 hy, hlt.trans hLeading⟩))
+      exact absurd (hcMinWeight y (Finset.mem_filter.2 ⟨mem_support_iff.2 hy, hlt.trans hcWeightLt⟩))
         (not_le.2 hlt)
   · intro h'
     exact absurd (Finset.HasAntidiagonal.mem_antidiagonal.2 (zero_add c)) h'
@@ -91,7 +91,7 @@ private theorem weightedCoordSum_eq_sum (ω : ι → ℝ) (t : CoordIndex dep �
 private theorem dualWeight_eq_of_level_sums {a : WittMultiIndex dep} {t : CoordIndex dep → ℕ}
     (h : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β) (ω : ι → ℝ) :
     dualIndexWeight p ω a = weightedCoordSum p ω t := by
-  rw [weighted_degree_eq_sum, weightedCoordSum_eq_sum]
+  rw [dual_index_weight_eq_sum_indicator, weightedCoordSum_eq_sum]
   exact Finset.sum_congr rfl fun l _ => by rw [h l]
 
 private theorem weightedCoordSum_indicator (T : Finset ι) (t : CoordIndex dep → ℕ) :
@@ -245,7 +245,7 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
         (1 - e) * P.N ≤ weightedCoordSum p 1 t})
     (hT : ∀ T : Finset ι, ((four_point_height_bound dep T).card : ℝ) * (P.Δ - 6) ≤ e * P.N)
     (K : LatticeExpression (Constraint ι (ι → ℤ))) :
-    K.everyAtom IsBounded2 → ∀ x ∈ (K.eval transport2.transportModel).1, ∀ F (hF : F ∈ truncatedSpace p dep (PrimeFieldClosure2 p) ((1 - e) * P.N)),
+    K.everyAtom Admissible3 → ∀ x ∈ (K.eval transport2.transportModel).1, ∀ F (hF : F ∈ truncatedSpace p dep (PrimeFieldClosure2 p) ((1 - e) * P.N)),
       F ∈ exprSubmodule p dep P.N ((1 - e) * P.N) (K.map (of_radius_le e)) →
         π _ (coeffPolynomial ρ f (x ())) ⟨F, hF⟩ = 0 := by
   induction K with
@@ -270,8 +270,8 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, Finset.sum_const,
         nsmul_eq_mul, nsmul_eq_mul] at ht'
       rw [hat, weightedCoordSum_indicator]
-      have hETBound := hT T
-      rw [mul_sub] at hETBound
+      have hTAtT := hT T
+      rw [mul_sub] at hTAtT
       rw [add_mul]
       linarith
     | c ω γ =>
@@ -286,10 +286,10 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
       rw [restrictSupport_eq_span, Set.image_union, Submodule.span_union, ← restrictSupport_eq_span,
         ← restrictSupport_eq_span] at hg
       obtain ⟨g, hg, g', hg', hgg⟩ := Submodule.mem_sup.1 hg
-      have hgZero : π ((1 - e) * P.N) g' = 0 := by
+      have hPiEqZero : π ((1 - e) * P.N) g' = 0 := by
         rw [← LinearMap.mem_ker, hd.ker _ hpBound]
         exact hg'
-      rw [← hgg, map_add, hgZero, add_zero]
+      rw [← hgg, map_add, hPiEqZero, add_zero]
       exact proj_dualWeight_vanishes hd hpBound _ (fun l => (ω l).2) _ hg hF hMemLeft
   | sup x y ihx ihy =>
     intro hK v hWitness F hF hFMem
@@ -315,26 +315,26 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
 end CMFieldProperties2
 
 theorem lowWeightProjectionVanishes : vanishingReduction := by
-  intro scale eventually_low_gap_top p _ ι _ _ dep n a e σ S ρ z K U hK hSumZero2 hU hUK c hc
-  obtain ⟨h80, hAuxBound, h2, hTwentyFour, -, -, hThousand, -⟩ := scale _ n a e σ _ S.sizes rfl
-  obtain ⟨-, -, -, hO, hEstimate⟩ := eventually_low_gap_top p ι dep n a e σ S
+  intro scale eventually_low_gap_top p _ ι _ _ dep n a e σ S ρ z K U hK hKProp hU hUK c hc
+  obtain ⟨h80, hScaleBound, h2, hScaleSq, -, -, hScaleSize, -⟩ := scale _ n a e σ _ S.sizes rfl
+  obtain ⟨-, -, -, hO, hAuxEstimate⟩ := eventually_low_gap_top p ι dep n a e σ S
   obtain ⟨π, hd⟩ := S.dist
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ
   have hb : (1 : ℝ) ≤ Fintype.card (CoordIndex dep) := by exact_mod_cast S.sizes.blocks
   have hn : (1 : ℝ) ≤ n := by exact_mod_cast S.sizes.order
   have he := S.sizes.importedHeightGapProof
-  have hOneLe12 : (1 : ℝ) ≤ Fintype.card (CoordIndex dep) * n := one_le_mul_of_one_le_of_one_le hb hn
+  have hOneLeCardMulN : (1 : ℝ) ≤ Fintype.card (CoordIndex dep) * n := one_le_mul_of_one_le_of_one_le hb hn
   have hσ : 1 ≤ σ := by linarith
-  have hNBound : 0 ≤ P.N := by linarith
-  have heN : 0 ≤ e * P.N := mul_nonneg he.1.le hNBound
+  have hNNonneg : 0 ≤ P.N := by linarith
+  have heN : 0 ≤ e * P.N := mul_nonneg he.1.le hNNonneg
   have hN1 : (1 - e) * P.N ≤ P.N := by linarith [sub_mul 1 e P.N]
   have hpBound : (1 - e) * P.N ≤ p := by linarith [S.prime, le_self_pow₀ hσ (by norm_num : (3 : ℕ) ≠ 0)]
   have hNh : (1 - e) * P.N ≤ (⌈P.N⌉₊ : ℕ) := hN1.trans (Nat.le_ceil _)
   have hT : ∀ T : Finset ι, ((four_point_height_bound dep T).card : ℝ) * (P.Δ - 6) ≤ e * P.N := fun T => by
     have hcard : ((four_point_height_bound dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
       exact_mod_cast Finset.card_le_univ _
-    have hDiscNeZero : 0 ≤ P.Δ := by linarith
-    nlinarith [mul_le_mul_of_nonneg_right hcard hDiscNeZero, (four_point_height_bound dep T).card.cast_nonneg (α := ℝ)]
+    have hDeltaNonneg : 0 ≤ P.Δ := by linarith
+    nlinarith [mul_le_mul_of_nonneg_right hcard hDeltaNonneg, (four_point_height_bound dep T).card.cast_nonneg (α := ℝ)]
   rw [eq_bot_iff, Sub.le_iff_mem]
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.1 hy
@@ -344,12 +344,12 @@ theorem lowWeightProjectionVanishes : vanishingReduction := by
   rw [← Module.forall_dual_apply_eq_zero_iff (PrimeFieldClosure2 p)]
   intro f
   have key : coeffPolynomial ρ f (x ()) ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 ((1 - e) * P.N) := by
-    refine mem_of_unit_mul_mem (hd.constantCoeff_eq_one z) ?_
+    refine mem_of_unit_mul_mem (hd.aeval_sum_eq_zero_iff_coeffs_eq_zero z) ?_
     rw [← hd.ker _ hpBound, LinearMap.mem_ker]
     ext ⟨F, hF⟩
     have hF' : F ∈ exprSubmodule p dep P.N ((1 - e) * P.N) (K.map (of_radius_le e)) ⊔
       (translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) z) (indicatorWeight2 Finset.univ) (2 * e * P.N) ⊓
-        weightBelow p dep (PrimeFieldClosure2 p) 1 ((1 - e) * P.N)) := hSumZero2 hF
+        weightBelow p dep (PrimeFieldClosure2 p) 1 ((1 - e) * P.N)) := hKProp hF
     obtain ⟨F₁, hF₁, F₂, hF₂, rfl⟩ := Submodule.mem_sup.1 hF'
     have h₁ := exprSubmodule_le_weightBelow _ _ _ hF₁
     rw [show (⟨F₁ + F₂, hF⟩ : truncatedSpace p dep (PrimeFieldClosure2 p) ((1 - e) * P.N)) = ⟨F₁, h₁⟩ + ⟨F₂, hF₂.2⟩ from rfl,
@@ -362,7 +362,7 @@ theorem lowWeightProjectionVanishes : vanishingReduction := by
         exact ht
     rw [proj_eval_mul_vanishes hd hpBound z Finset.univ _ hg hF₂.2 hF₂.1, add_zero,
       ← proj_coeffPolynomial_action hd ρ f hNh hpBound]
-    exact proj_coeffPolynomial_expr_zero hd ρ f hNh hpBound hO hEstimate hT K hK _
+    exact proj_coeffPolynomial_expr_zero hd ρ f hNh hpBound hO hAuxEstimate hT K hK _
       (hUK (Submodule.mem_map_of_mem hx)) F₁ h₁ hF₁
   by_contra hNonzero
   exact not_le.2 hc (((mem_restrictSupport_iff (PrimeFieldClosure2 p)).1 key)

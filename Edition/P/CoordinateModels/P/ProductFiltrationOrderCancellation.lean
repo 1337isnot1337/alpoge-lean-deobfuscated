@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ : Type} [Fintype �
 def eq_zero_of_zsmul_eq_zero (x : (SampleDomain → Γ) → W.M.F) (y : (SampleDomain → Δ) → W.M.F) (E : SampleDomain → Γ × Δ) : W.M.F :=
   x (fun ω => (E ω).1) ⊞₂ y fun ω => (E ω).2
 
-theorem nondegenerate_double_shear {Γ' Δ' : Type} [Fintype Γ'] [Fintype Δ'] {A : SampleDomain → Γ} {B : SampleDomain → Δ} {A' : SampleDomain → Γ'} {B' : SampleDomain → Δ'}
+theorem nondegenerate_pair_interchange {Γ' Δ' : Type} [Fintype Γ'] [Fintype Δ'] {A : SampleDomain → Γ} {B : SampleDomain → Δ} {A' : SampleDomain → Γ'} {B' : SampleDomain → Δ'}
     (h : Uniform2 (pair2 (pair2 A B) (pair2 A' B'))) :
     Uniform2 (pair2 (pair2 A A') (pair2 B B')) := h.comp (uniform_fibers_equiv (Equiv.prodProdProdComm _ _ _ _))
 
@@ -32,7 +32,7 @@ theorem eqv_product (hx : Eqv x) (hy : Eqv y) : Eqv (eq_zero_of_zsmul_eq_zero x 
 
 section Limits
 variable [AddCommGroup Γ]
-theorem normalized_volume_limit_le {xs : ℕ → (SampleDomain → Γ) → W.M.F} (h : ∀ n, Le (xs n) x')
+theorem le_of_tendsto2 {xs : ℕ → (SampleDomain → Γ) → W.M.F} (h : ∀ n, Le (xs n) x')
     (lim : ∀ E, Uniform2 E → Tendsto (fun n => xs n E) atTop (𝓝 (x E))) : Le x x' := fun E E' hE => by
   have box : ∀ L, Uniform2 L → Tendsto (fun n => xs n L ⊞₂ x' E') atTop (𝓝 (x L ⊞₂ x' E')) := fun L hL => by
     simpa only [Function.comp_def] using
@@ -67,7 +67,7 @@ theorem box_interchange_of_nondegenerate (hx : EquivariantPolarFamily x) (hy : E
 variable [AddCommGroup Γ] [AddCommGroup Δ]
 theorem product_mono (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') (h₁ : Le x x') (h₂ : Le y y') :
     Le (eq_zero_of_zsmul_eq_zero x y) (eq_zero_of_zsmul_eq_zero x' y') := fun E E' hE => by
-  have cross := nondegenerate_double_shear (A := fun ω => (E ω).1) (B := fun ω => (E ω).2) hE
+  have cross := nondegenerate_pair_interchange (A := fun ω => (E ω).1) (B := fun ω => (E ω).2) hE
   refine (box_interchange_of_nondegenerate hx hy hx' hy' (hE.pair_add_function_of_snd id)).trans (.trans ?_ (box_interchange_of_nondegenerate hx hy hx' hy' hE).symm)
   exact congrArg₂ (· ⊞₂ ·) (h₁ _ _ cross.toPaired) (h₂ _ _ cross.snd)
 
@@ -75,7 +75,7 @@ omit [AddCommGroup Γ] [AddCommGroup Δ] in
 theorem stabilizerProj_product_box (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : EquivariantPolarFamily y') {A A' : SampleDomain → Γ} {B B' : SampleDomain → Δ}
     (h : Uniform2 (pair2 (pair2 A B) (pair2 A' B'))) :
     stabilizerProj (pair2 A A') ((x A ⊞₂ y B) ⊞₂ (x' A' ⊞₂ y' B')) = x A ⊞₂ x' A' := by
-  have cross := nondegenerate_double_shear h
+  have cross := nondegenerate_pair_interchange h
   have fix : Invariant2 (pair2 A A') (x A ⊞₂ x' A') := (eqv_product hx.eqv hx').perm_apply_eq_of_fixes_torsion cross.toPaired
   have fix' : Invariant2 (pair2 B B') (y B ⊞₂ y' B') := (eqv_product hy.eqv hy'.eqv).perm_apply_eq_of_fixes_torsion cross.snd
   rw [box_interchange_of_nondegenerate hx hy hx' hy'.eqv h, box_comm,
@@ -92,7 +92,7 @@ theorem le_left_of_product_le (hx : EquivariantPolarFamily x) (hy : EquivariantP
     Le x x' := fun A A' hA => by
   obtain ⟨B, hB, ind⟩ := exists_nondegenerate_indep (Δ × Δ) hA.1
   have all : Uniform2 (pair2 (pair2 A fun ω => (B ω).1) (pair2 A' fun ω => (B ω).2)) :=
-    nondegenerate_double_shear (nondegenerate_pair_iff.2 ⟨hA, (hB :), ind.symm⟩ : Uniform2 (pair2 (pair2 A A') B))
+    nondegenerate_pair_interchange (nondegenerate_pair_iff.2 ⟨hA, (hB :), ind.symm⟩ : Uniform2 (pair2 (pair2 A A') B))
   have hPairSumProp : Uniform2 (pair2 (pair2 (fun ω => A ω + A' ω) fun ω => (B ω).1 + (B ω).2) (pair2 A' fun ω => (B ω).2)) :=
     all.pair_add_function_of_snd id
   rw [← stabilizerProj_product_box hx hy hx' hy' all, ← stabilizerProj_product_box hx hy hx' hy' hPairSumProp, stabilizerProj_add_left]

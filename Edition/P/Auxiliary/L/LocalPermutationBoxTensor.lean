@@ -31,10 +31,10 @@ abbrev BoxAuxIndex (R : Type) (k w : ℕ) (L : Type) := Bool × Fin 3 × Fin k �
 variable {R L : Type} [Fintype R] [Fintype L] {k τ w s : ℕ} (e₁ : Bool × Fin k ↪ Fin τ) (e₂ : Fin 3 × Fin k ↪ Fin w)
   (e₃ : R ↪ Fin w) (A : Bool → (MaskPayloadIndex R w ⊕ Bool × L → F) → LaurentPoly)
 
-def offsetFiberIndex (u : Bool × Fin 3 × Fin k → F) (b i) := binaryEncode fun j => u (b, i, j)
+def cycleLabel (u : Bool × Fin 3 × Fin k → F) (b i) := binaryEncode fun j => u (b, i, j)
 def finalCost (e : ℕ) (u : Bool × Fin 3 × Fin k → F) : Option (Bool × Bool) → F :=
-  (·.elim (indicator2 (offsetFiberIndex u false 0 < e)) fun p => indicator2 (cond p.2 (offsetFiberIndex u false 1 < offsetFiberIndex u p.1 2) (offsetFiberIndex u p.1 2 < offsetFiberIndex u false 1)))
-def pathIndex (u : Bool × Fin 3 × Fin k → F) (s : Bool) (g : F) (i : Fin τ) : F :=
+  (·.elim (indicator2 (cycleLabel u false 0 < e)) fun p => indicator2 (cond p.2 (cycleLabel u false 1 < cycleLabel u p.1 2) (cycleLabel u p.1 2 < cycleLabel u false 1)))
+def selectedLabelBits (u : Bool × Fin 3 × Fin k → F) (s : Bool) (g : F) (i : Fin τ) : F :=
   if g = 1 then Function.extend e₁ (fun q => u (false, cond q.1 1 0, q.2)) 0 i
   else Function.extend e₁ (fun q => u (cond q.1 (s, 2, q.2) (false, 0, q.2))) 0 i
 def boxCoord (c : Option (Bool × Fin τ) → F) (u : Bool × Fin 3 × Fin k → F) (m : Bool × MaskPayloadIndex R w → F)
@@ -43,14 +43,14 @@ def boxCoord (c : Option (Bool × Fin τ) → F) (u : Bool × Fin 3 × Fin k →
     (Function.extend e₂ (fun p => u (b, p)) 0))
   fun p => Sum.elim
     (Sum.elim (cond · ((g (p.1, true) + g (p.1, false)) * p.2.elim 1 fun j => m (p.1, .inl j)) (g (p.1, true)))
-      (Sum.elim (indicator2 <| some p = ·) (pathIndex e₁ u p.1 (g (p.1, true)))))
+      (Sum.elim (indicator2 <| some p = ·) (selectedLabelBits e₁ u p.1 (g (p.1, true)))))
     (p.2.elim (Function.extend e₃ (fun j => m (p.1, .inl j)) 0) fun j i => m (p.1, .inr (j, i)))
 def orientedFactor (g g' : F) (m : MaskPayloadIndex R w → F) (x : Bool × L → F) : LaurentPoly :=
   if g = 1 then A true (Sum.elim m x) else if g' = 1 then A false (Sum.elim m x)
   else indicator2 (m = 0 ∧ (fun i => x (false, i)) = fun i => x (true, i))
 def ValidBox (e : ℕ) (c : Option (Bool × Fin τ) → F) (y : BoxRow R × BoxColumn R τ w → F) (u : Bool × Fin 3 × Fin k → F)
     (m : Bool × MaskPayloadIndex R w → F) : Prop :=
-  (∀ p, y p = boxCoord e₁ e₂ e₃ c u m (finalCost e u) p.1 p.2) ∧ CycleLabelStep e (offsetFiberIndex u true) (offsetFiberIndex u false) ∧
+  (∀ p, y p = boxCoord e₁ e₂ e₃ c u m (finalCost e u) p.1 p.2) ∧ CycleLabelStep e (cycleLabel u true) (cycleLabel u false) ∧
     (c none ≠ 1 → ∀ p, u (true, p) = u (false, p))
 def branchSpace (e : ℕ) (x : BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w → F) (u : Bool × Fin 3 × Fin k → F) (v : L → F)
     (m : Bool × MaskPayloadIndex R w → F) : LaurentPoly :=
@@ -74,7 +74,7 @@ lemma comparison_graph_size_bound {ι : Type} {e : ℕ} (he : e < 2 ^ k) (r : Bo
       hasSizeBound (5 * k + 1) fun x => indicator2 (x o = indicator2 (binaryEncode (a x) < binaryEncode (b x))) := fun o a b =>
     congr_fun2 (Carry2.binary_lt_with_carry k a b (.const 0) (.coord3 o)) fun x => by simp [eq_indicator_iff_one_iff]
   have hLabelCoord : ∀ b i j, DependsOnOneCoord fun x : ι ⊕ Option (Bool × Bool) → F => x (.inl (r (b, i, j))) := fun _ _ _ => .coord3 _
-  refine congr_fun2 (indicator_forall ?_) fun x => boolIndicator_congr funext_iff
+  refine congr_fun2 (indicator_forall ?_) fun x => bool_indicator_congr funext_iff
   rintro (_ | ⟨s, _ | _⟩)
   exacts [congr_fun2 (lt (b := fun _ => binaryDecode k e) _ (hLabelCoord false 0) fun _ => .const _) fun x => by rw [binaryEncode_binaryDecode he]; rfl,
     lt _ (hLabelCoord s 2) (hLabelCoord false 1), lt _ (hLabelCoord false 1) (hLabelCoord s 2)]
@@ -99,9 +99,9 @@ lemma box_coord_check_size_bound {ι : Type} (rc : Option (Bool × Fin τ) → �
       (dependsOnOneCoord_extend e₁ (fun q => labelIndex (cond q.1 (s, 2, q.2) (false, 0, q.2))) i) fun a b c e => a = if b = 1 then c else e
   · exact v (by cases t; exacts [dependsOnOneCoord_extend e₃ (fun j => slotIndex (s, .inl j)) i, .coord3 _])
 
-lemma label_step_plain_size_bound {ι : Type} {e : ℕ} (he : e < 2 ^ k) (labelIndex : Bool × Fin 3 × Fin k → ι) (g : ι) :
-    ∃ Φ : (ι → F) → LaurentPoly, hasSizeBound (200 * k + 100) Φ ∧ ∀ x, x g = indicator2 (offsetFiberIndex (fun i => x (labelIndex i)) false 0 < e) →
-      Φ x = indicator2 (CycleLabelStep e (offsetFiberIndex (fun i => x (labelIndex i)) true) (offsetFiberIndex (fun i => x (labelIndex i)) false)) := by
+lemma exists_cycle_label_step_indicator {ι : Type} {e : ℕ} (he : e < 2 ^ k) (labelIndex : Bool × Fin 3 × Fin k → ι) (g : ι) :
+    ∃ Φ : (ι → F) → LaurentPoly, hasSizeBound (200 * k + 100) Φ ∧ ∀ x, x g = indicator2 (cycleLabel (fun i => x (labelIndex i)) false 0 < e) →
+      Φ x = indicator2 (CycleLabelStep e (cycleLabel (fun i => x (labelIndex i)) true) (cycleLabel (fun i => x (labelIndex i)) false)) := by
   have : Nonempty ι := ⟨g⟩
   have c0 : DependsOnOneCoord fun _ : ι → F => (0 : F) := .const _
   have hLabelCoord : ∀ b i j, DependsOnOneCoord fun x : ι → F => x (labelIndex (b, i, j)) := fun _ _ _ => .coord3 _
@@ -112,8 +112,8 @@ lemma label_step_plain_size_bound {ι : Type} {e : ℕ} (he : e < 2 ^ k) (labelI
       (indicator_and (circuit_indicator_eq (hLabelCoord false 1) fun _ => c0) (circuit_indicator_eq (hLabelCoord true 2) fun _ => c0))))) (by simp; omega), fun x hx => ?_⟩
   have z : binaryEncode (fun _ : Fin k => (0 : F)) = 0 := by simp [Comp.binaryEncode_eq_sum]
   rw [ite_indicator_eq, indicator_mul, hx]
-  refine boolIndicator_congr ?_
-  simp only [← binaryEncode_injective.eq_iff, z, binaryEncode_binaryDecode he, CycleLabelStep, offsetFiberIndex, indicator_eq_one_iff, ZMod.val_one]
+  refine bool_indicator_congr ?_
+  simp only [← binaryEncode_injective.eq_iff, z, binaryEncode_binaryDecode he, CycleLabelStep, cycleLabel, indicator_eq_one_iff, ZMod.val_one]
   omega
 
 lemma boxTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) {e : ℕ} (he : e < 2 ^ k) :
@@ -121,7 +121,7 @@ lemma boxTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) {e : ℕ} (he : e 
   let ι := (BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w) ⊕ BoxAuxIndex R k w L
   let κ := ι ⊕ Option (Bool × Bool)
   let labelIndex : Bool × Fin 3 × Fin k → κ := fun p => .inl (.inr (.inl p))
-  obtain ⟨Φ, h1, h2⟩ := label_step_plain_size_bound he labelIndex (.inr none)
+  obtain ⟨Φ, h1, h2⟩ := exists_cycle_label_step_indicator he labelIndex (.inr none)
   have slots := indicator_forall fun p => box_coord_check_size_bound e₁ e₂ e₃ (ι := κ) (fun i => .inl (.inl (.inl (.inl i)))) labelIndex
     (fun p => .inl (.inr (.inr (.inr p)))) .inr (.inl (.inl (.inr p))) p
   have idle := indicator_forall fun p : Fin 3 × Fin k => atom_relation (ι := κ) (.coord3 (.inl (.inl (.inl (.inl none)))))
@@ -132,7 +132,7 @@ lemma boxTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) {e : ℕ} (he : e 
     fun p => by split_ifs <;> exact .coord3 _
   refine of_size_le (congr_fun2 (sum_aux_vars ((comparison_graph_size_bound he fun p => (.inr (.inl p) : ι)).use
     (((slots.mul h1).mul idle).mul hBoolApply))) fun x => ?_) (by simp; omega)
-  simp only [sum_mul_sum_index_functions, boxTensor, branchSpace]
+  simp only [sum_sum_type_fun, boxTensor, branchSpace]
   refine sum_congr rfl fun u _ => sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
   rw [h2 _ rfl]
   simp only [Sum.elim_inl, Sum.elim_inr, labelIndex, indicator_mul, ValidBox, and_assoc, forall_comm (β := _ ≠ _)]

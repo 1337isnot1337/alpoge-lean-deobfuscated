@@ -96,7 +96,7 @@ private theorem sup_lower_filtration_pow_le (T : Submodule R A) (F : ℕ → Sub
   | zero => simp
   | succ n ih =>
     have hn : (n + 1 + 1) * g = (n + 1) * g + g := by rw [add_mul, one_mul]
-    have hDegreeEstimate : T ≤ F g := by simpa using hT 1
+    have hTLeFg : T ≤ F g := by simpa using hT 1
     have hgn : g ≤ (n + 1) * g := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
     rw [pow_succ]
     refine (mul_le_mul' ih le_rfl).trans (Submodule.mul_le.2 fun x hx y hy => ?_)
@@ -105,13 +105,13 @@ private theorem sup_lower_filtration_pow_le (T : Submodule R A) (F : ℕ → Sub
     have e1 : p * t ∈ T ^ (n + 1 + 1) := by rw [pow_succ]; exact Submodule.mul_mem_mul hp ht
     have e2 : p * c ∈ F ((n + 1 + 1) * g - 1) :=
       hmono (by rw [hn]; omega) (hmul _ _ (Submodule.mul_mem_mul (hT _ hp) hc))
-    have e3 : q * t ∈ F ((n + 1 + 1) * g - 1) :=
-      hmono (by rw [hn]; omega) (hmul _ _ (Submodule.mul_mem_mul hq (hDegreeEstimate ht)))
-    have hEstimate12 : q * c ∈ F ((n + 1 + 1) * g - 1) :=
+    have hqtMem : q * t ∈ F ((n + 1 + 1) * g - 1) :=
+      hmono (by rw [hn]; omega) (hmul _ _ (Submodule.mul_mem_mul hq (hTLeFg ht)))
+    have hqcMem : q * c ∈ F ((n + 1 + 1) * g - 1) :=
       hmono (by rw [hn]; omega) (hmul _ _ (Submodule.mul_mem_mul hq hc))
     rw [mul_add (p + q) t c, add_mul p q t, add_mul p q c]
-    exact add_mem (add_mem (Submodule.mem_sup_left e1) (Submodule.mem_sup_right e3))
-      (add_mem (Submodule.mem_sup_right e2) (Submodule.mem_sup_right hEstimate12))
+    exact add_mem (add_mem (Submodule.mem_sup_left e1) (Submodule.mem_sup_right hqtMem))
+      (add_mem (Submodule.mem_sup_right e2) (Submodule.mem_sup_right hqcMem))
 
 end Abstract
 
@@ -180,10 +180,10 @@ private theorem parameter_mem_filtration_of_span_top {U : Submodule K (MvPolynom
           rw [smul_eq_mul, map_mul]; ring
         rw [e]
         exact weighted_filtration_mul_le _ _ _ _ _ (Submodule.mul_mem_mul (map_C_mem_weighted_filtration _ _ _ hy') hy) }
-  have hSpanLe2 : Ideal.span (U : Set (MvPolynomial φ L)) ≤ J := by
+  have hSpanULeJ : Ideal.span (U : Set (MvPolynomial φ L)) ≤ J := by
     refine Ideal.span_le.2 fun q hq => ?_
     exact ⟨g, submodule_le_weighted_filtration _ _ _ (parameter_shear_mem_span tauMap hq)⟩
-  obtain ⟨y, hy⟩ : (1 : MvPolynomial φ L) ∈ J := hSpanLe2 (hU ▸ Submodule.mem_top)
+  obtain ⟨y, hy⟩ : (1 : MvPolynomial φ L) ∈ J := hSpanULeJ (hU ▸ Submodule.mem_top)
   exact ⟨y, by simpa using hy⟩
 
 end Ring
@@ -289,8 +289,8 @@ private theorem normalized_pow_le_ideal_filtration (hg : 0 < g) (hProduct3 : ∀
     have hy' := normalization_pow_le_comap tauMap w g a hProduct3 hlead s hy
     simp only [Submodule.mem_comap, Submodule.restrictScalars_mem, AlgHom.toLinearMap_apply] at hx' hy' ⊢
     rw [map_mul]
-    obtain ⟨i, hi, e, he, hIntegrableExp⟩ := Submodule.mem_sup.1 hx'
-    rw [← hIntegrableExp, add_mul i e]
+    obtain ⟨i, hi, e, he, hAddEq⟩ := Submodule.mem_sup.1 hx'
+    rw [← hAddEq, add_mul i e]
     refine Submodule.add_mem_sup (I.mul_mem_right _ hi) ?_
     refine weighted_filtration_mono _ _ _ ?_ (weighted_filtration_mul_le _ _ _ _ _ (Submodule.mul_mem_mul he hy'))
     rw [add_mul s 1 g, one_mul]
@@ -316,15 +316,15 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hProduct3 : ∀ v, a v * 
       I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan tauMap U) ((s + 1) * g - 1) := by
   let T : Submodule (MvPolynomial φ L) (MvPolynomial φ (Polynomial (MvPolynomial φ L))) := Submodule.span _
     ((Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L)))).map (extendShearToParameter tauMap).toLinearMap : Set _)
-  have hMemT : ∀ y ∈ Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))), extendShearToParameter tauMap y ∈ T :=
+  have hSpanMapMemT : ∀ y ∈ Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))), extendShearToParameter tauMap y ∈ T :=
     fun y hy => Submodule.subset_span (Submodule.mem_map_of_mem hy)
-  have hTPowBound : ∀ n, T ^ n ≤ weightedFiltration w g (parameterShearSpan tauMap U) (n * g) := by
+  have hTPowLeFiltration : ∀ n, T ^ n ≤ weightedFiltration w g (parameterShearSpan tauMap U) (n * g) := by
     intro n
     refine (Submodule.span_pow _ _).le.trans ((Submodule.span_mono (Submodule.pow_subset_pow _)).trans ?_)
     rw [← Submodule.map_pow, Submodule.span_le]
     rintro _ ⟨y, hy, rfl⟩
     exact normalization_pow_le_comap tauMap w g a hProduct3 hlead n hy
-  have hT1 : Submodule.span (MvPolynomial φ L) (Set.range fun v => (X v ^ a v : MvPolynomial φ (Polynomial (MvPolynomial φ L)))) ⊔ parameterShearSpan tauMap U ≤
+  have hSupLe : Submodule.span (MvPolynomial φ L) (Set.range fun v => (X v ^ a v : MvPolynomial φ (Polynomial (MvPolynomial φ L)))) ⊔ parameterShearSpan tauMap U ≤
       T ⊔ weightedFiltration w g (parameterShearSpan tauMap U) (g - 1) := by
     refine sup_le (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
     · rintro _ ⟨v, rfl⟩
@@ -333,7 +333,7 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hProduct3 : ∀ v, a v * 
         rw [extend_shear_C_X_pow]; ring
       simp only [SetLike.mem_coe]
       rw [hY]
-      exact Submodule.sub_mem_sup (hMemT _ (Submodule.subset_span (Submodule.mem_sup_left
+      exact Submodule.sub_mem_sup (hSpanMapMemT _ (Submodule.subset_span (Submodule.mem_sup_left
         (Submodule.subset_span ⟨v, rfl⟩))))
         (map_C_mem_weighted_filtration _ _ _ (shear_power_error_weight_bound tauMap w g a hg hProduct3 hlead v))
     · rintro _ ⟨q, hq, rfl⟩
@@ -341,25 +341,25 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hProduct3 : ∀ v, a v * 
       have e : parameterShearLinearMap (K := K) tauMap q = extendShearToParameter tauMap (Polynomial.monomial 1 q) := by
         rw [extend_shear_monomial_one]; rfl
       rw [e]
-      exact hMemT _ (Submodule.subset_span (Submodule.mem_sup_right (Submodule.mem_map_of_mem hq)))
-  have hTCube : T ^ (s + 1) ≤ I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan tauMap U) ((s + 1) * g - 1) := by
+      exact hSpanMapMemT _ (Submodule.subset_span (Submodule.mem_sup_right (Submodule.mem_map_of_mem hq)))
+  have hTPowSuccLeSup : T ^ (s + 1) ≤ I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan tauMap U) ((s + 1) * g - 1) := by
     refine (Submodule.span_pow _ _).le.trans ((Submodule.span_mono (Submodule.pow_subset_pow _)).trans ?_)
     rw [← Submodule.map_pow, Submodule.span_le]
     rintro _ ⟨y, hy, rfl⟩
     exact normalized_pow_le_ideal_filtration tauMap w g a hg hProduct3 hlead f₀ h s hs I hI0 hIndicator hy
-  calc _ ≤ (T ⊔ weightedFiltration w g (parameterShearSpan tauMap U) (g - 1)) ^ (s + 1) := pow_le_pow_left' hT1 _
+  calc _ ≤ (T ⊔ weightedFiltration w g (parameterShearSpan tauMap U) (g - 1)) ^ (s + 1) := pow_le_pow_left' hSupLe _
     _ ≤ T ^ (s + 1) ⊔ weightedFiltration w g (parameterShearSpan tauMap U) ((s + 1) * g - 1) :=
-      sup_lower_filtration_pow_le T _ g hg (weighted_filtration_mul_le _ _ _) (weighted_filtration_mono _ _ _) hTPowBound s
-    _ ≤ _ := sup_le hTCube le_sup_right
+      sup_lower_filtration_pow_le T _ g hg (weighted_filtration_mul_le _ _ _) (weighted_filtration_mono _ _ _) hTPowLeFiltration s
+    _ ≤ _ := sup_le hTPowSuccLeSup le_sup_right
 
 end Power
 
 theorem constructLeadingCoefficientRelation : NormalizationToElimination := by
-  intro hOneLe hnorm σ φ K _ _ _ _ w f τ U a γ g hRefinement
+  intro normData hnorm σ φ K _ _ _ _ w f τ U a γ g hRefinement
   classical
   have hg : 0 < g := lt_of_le_of_lt (Nat.zero_le _) hRefinement.lt
   have ha : ∀ v, a v ≠ 0 := fun v h => by have := hRefinement.box v; rw [h, zero_mul] at this; omega
-  obtain ⟨f₁, hf₁, h₁, s, hh₁, hs⟩ := exists_pure_power_normalization (K := K) (L := ComplementFractionField f K) hOneLe hnorm
+  obtain ⟨f₁, hf₁, h₁, s, hh₁, hs⟩ := exists_pure_power_normalization (K := K) (L := ComplementFractionField f K) normData hnorm
     (U.map (localizeComplement f).toLinearMap) (hRefinement.fg.map _) a ha
   obtain ⟨f₀, hf₀, rfl⟩ := Submodule.mem_map.1 hf₁
   choose h hh hHE using fun v => Submodule.mem_map.1 (hh₁ v)
@@ -379,10 +379,10 @@ theorem constructLeadingCoefficientRelation : NormalizationToElimination := by
     have := hRefinement.shift.lead v β (MvPolynomial.support_map_subset _ _ hβ)
     simp only [Function.comp_apply]
     omega
-  have hSpan : Ideal.span ((U.map (localizeComplement f).toLinearMap : Submodule K (MvPolynomial φ (ComplementFractionField f K))) :
+  have hMappedSpan : Ideal.span ((U.map (localizeComplement f).toLinearMap : Submodule K (MvPolynomial φ (ComplementFractionField f K))) :
       Set (MvPolynomial φ (ComplementFractionField f K))) = ⊤ := by
-    obtain ⟨R, hR, hRBound, hRs⟩ := hRefinement.rowSupportSize
-    refine Ideal.eq_top_of_isUnit_mem _ ?_ (isUnit_localize_of_supported f hRBound hRs)
+    obtain ⟨R, hR, hRProp, hRs⟩ := hRefinement.rowSupportSize
+    refine Ideal.eq_top_of_isUnit_mem _ ?_ (isUnit_localize_of_supported f hRProp hRs)
     rw [Submodule.map_coe, AlgHom.coe_toLinearMap, ← Ideal.map_span]
     exact Ideal.mem_map_of_mem _ hR
   let G : Set (MvPolynomial φ (Polynomial (MvPolynomial σ K))) :=
@@ -400,8 +400,8 @@ theorem constructLeadingCoefficientRelation : NormalizationToElimination := by
   obtain ⟨p, hp, hpI⟩ := exists_monic_of_filtration_reduction (w ∘ f) g _ a s _ hg hRefinement.box
     (parameter_shear_span_fg (localizedSubstitution f τ) (hRefinement.fg.map _))
     (shear_span_pow_reduction (localizedSubstitution f τ) (w ∘ f) g a hg hRefinement.box hlead _ h₁ s hs _ hI0 hIndicator)
-    (parameter_mem_filtration_of_span_top (localizedSubstitution f τ) (w ∘ f) g hSpan)
-  obtain ⟨M, hMBound, hMs, hMI⟩ := descend_monic_ideal_relation f G p hp hpI
-  exact ⟨f₀, hf₀, h, M, hh, hMBound, hMs, hMI⟩
+    (parameter_mem_filtration_of_span_top (localizedSubstitution f τ) (w ∘ f) g hMappedSpan)
+  obtain ⟨M, hMProp, hMs, hMI⟩ := descend_monic_ideal_relation f G p hp hpI
+  exact ⟨f₀, hf₀, h, M, hh, hMProp, hMs, hMI⟩
 
 end ArithmeticCore.PolynomialElimination

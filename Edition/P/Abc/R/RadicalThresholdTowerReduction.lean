@@ -24,14 +24,14 @@ private lemma four_pow_le_tower (B x : ℕ) (hB : B ≤ StatementData.expTower 2
     _ ≤ 2 ^ 2 ^ 2 ^ (x + 1) := Nat.pow_le_pow_right (by norm_num) hT
 
 theorem abc_of_log_radical_bound : ThresholdReduction := by
-  intro n B x hB hMemRadical a b c ha hb hab hc
+  intro n B x hB hx a b c ha hb hab hc
   set R : ℕ := StatementData.abcRadical (a * b * c) with hR
   set K : ℕ := StatementData.expTower 3 (x + 1) with hKDef
   have hc0 : (0 : ℝ) < c := by exact_mod_cast (show 0 < c by omega)
-  have hRBound : 0 < R := Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
-  have hR1 : (1 : ℝ) ≤ R := by exact_mod_cast hRBound
+  have hRPos : 0 < R := Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
+  have hR1 : (1 : ℝ) ≤ R := by exact_mod_cast hRPos
   have hε : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
-  have hPowBound8 : (1 : ℝ) ≤ (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) :=
+  have hOneLeRPow : (1 : ℝ) ≤ (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) :=
     Real.one_le_rpow hR1 (by linarith)
   have hK : (4 : ℝ) ^ B ≤ (K : ℝ) := by exact_mod_cast four_pow_le_tower B x hB
   have hK1 : (1 : ℝ) ≤ (K : ℝ) := (one_le_pow₀ (by norm_num)).trans hK
@@ -41,17 +41,17 @@ theorem abc_of_log_radical_bound : ThresholdReduction := by
       have h1 : (c : ℝ) < Real.exp B := (Real.log_lt_iff_lt_exp hc0).1 hlt
       linarith [exp_le_four_pow B]
     · left
-      have h := hMemRadical a b c ha hb hab hc hControl4
+      have h := hx a b c ha hb hab hc hControl4
       push_cast at h
-      have auxiliaryBlockCompatibility : (1 + 1 / ((n : ℝ) + 1)) * (1 - 1 / ((n : ℝ) + 2)) = 1 := by
+      have hExponentProduct : (1 + 1 / ((n : ℝ) + 1)) * (1 - 1 / ((n : ℝ) + 2)) = 1 := by
         field_simp
         ring
-      have hlog : Real.log c ≤ (1 + 1 / ((n : ℝ) + 1)) * Real.log R :=
+      have hLogCLe : Real.log c ≤ (1 + 1 / ((n : ℝ) + 1)) * Real.log R :=
         calc Real.log c = (1 + 1 / ((n : ℝ) + 1)) * ((1 - 1 / ((n : ℝ) + 2)) * Real.log c) := by
-              rw [← mul_assoc, auxiliaryBlockCompatibility, one_mul]
+              rw [← mul_assoc, hExponentProduct, one_mul]
           _ ≤ _ := mul_le_mul_of_nonneg_left h.le (by linarith)
       rw [← Real.log_le_log_iff hc0 (by positivity), Real.log_rpow (by positivity)]
-      exact hlog
+      exact hLogCLe
   rcases hc with hc | hc
   · calc (c : ℝ) ≤ 1 * (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) := by rw [one_mul]; exact hc
       _ ≤ _ := by gcongr

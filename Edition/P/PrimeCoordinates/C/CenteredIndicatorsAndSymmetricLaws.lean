@@ -19,17 +19,17 @@ namespace AuxiliaryTheory.PrimeCoordinates.ProjectiveTripleExtensions
 open MetricCone Filtration2
 variable {L : Type*} [CompleteValuedLattice L]
 
-def roundedChoice (c : ℝ) : Measure ℝ := (1 / 2 : ℝ≥0∞) • (Measure.dirac c + Measure.dirac (-c))
+def symmetricTwoPointMeasure (c : ℝ) : Measure ℝ := (1 / 2 : ℝ≥0∞) • (Measure.dirac c + Measure.dirac (-c))
 
-theorem symmetricLaw_apply (c : ℝ) (s : Set ℝ) : roundedChoice c s = (s.indicator 1 c + s.indicator 1 (-c)) / 2 := by
-  simp [roundedChoice, ENNReal.div_eq_inv_mul, mul_add]
+theorem symmetricLaw_apply (c : ℝ) (s : Set ℝ) : symmetricTwoPointMeasure c s = (s.indicator 1 c + s.indicator 1 (-c)) / 2 := by
+  simp [symmetricTwoPointMeasure, ENNReal.div_eq_inv_mul, mul_add]
 
-instance (c : ℝ) : IsProbabilityMeasure (roundedChoice c) :=
+instance (c : ℝ) : IsProbabilityMeasure (symmetricTwoPointMeasure c) :=
   ⟨by rw [symmetricLaw_apply, indicator_univ, Pi.one_apply, Pi.one_apply, one_add_one_eq_two,
     ENNReal.div_self (by simp) (by simp)]⟩
 
 theorem symmetricLaw_real_Ici (c a : ℝ) :
-    (roundedChoice c).real (Ici a) = ((if a ≤ c then 1 else 0) + if a ≤ -c then 1 else 0) / 2 := by
+    (symmetricTwoPointMeasure c).real (Ici a) = ((if a ≤ c then 1 else 0) + if a ≤ -c then 1 else 0) / 2 := by
   rw [Measure.real, symmetricLaw_apply]
   by_cases h : a ≤ c <;> by_cases h' : a ≤ -c <;> simp [h, h', one_add_one_eq_two, ENNReal.div_self]
 
@@ -69,8 +69,8 @@ theorem opposite_centeredIndicators (hT : val T = 1 / 2) (h : S ⊓ T = ⊥) : I
   box_eq_zero_of_norm_eq_inner_le (by rw [norm_centeredIndicator hm hS, norm_centeredIndicator hm hT])
     (by rw [gram_centeredIndicators hm hS hT, h, CompleteValuedLattice.val_bot, norm_centeredIndicator hm hS]; norm_num)
 
-theorem half_integer_mass_zero_and_step_eq : (cellsFromWires S).extendedGroupLaw = roundedChoice (1 / 2) :=
-  compatible_group_law_unique _ fun a => by
+theorem half_integer_mass_zero_and_step_eq : (cellsFromWires S).extendedGroupLaw = symmetricTwoPointMeasure (1 / 2) :=
+  extendedGroupLaw_eq_of_tail _ fun a => by
     rw [symmetricLaw_real_Ici, step_centeredIndicator]
     by_cases h : a ≤ -(1 / 2)
     · rw [ite_eq_left h, ite_eq_left h, ite_eq_left (by linarith), ← mass2, hm]; norm_num
@@ -78,9 +78,9 @@ theorem half_integer_mass_zero_and_step_eq : (cellsFromWires S).extendedGroupLaw
 
 omit hm hS
 
-theorem law_smul_of_symmetricLaw {x : Filtration2 L} {r : ℝ} (hx : x.extendedGroupLaw = roundedChoice r) {c : ℝ≥0} (hc : c ≠ 0) :
-    (c • x).extendedGroupLaw = roundedChoice (c * r) :=
-  compatible_group_law_unique _ fun a => by
+theorem law_smul_of_symmetricLaw {x : Filtration2 L} {r : ℝ} (hx : x.extendedGroupLaw = symmetricTwoPointMeasure r) {c : ℝ≥0} (hc : c ≠ 0) :
+    (c • x).extendedGroupLaw = symmetricTwoPointMeasure (c * r) :=
+  extendedGroupLaw_eq_of_tail _ fun a => by
     have pos : (0 : ℝ) < c := by positivity
     simp only [smul_step_of_ne_zero hc, ← distribution_Ici, hx, symmetricLaw_real_Ici, div_le_iff₀' pos, mul_neg]
 

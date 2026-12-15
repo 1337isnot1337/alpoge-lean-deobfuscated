@@ -30,13 +30,13 @@ theorem endo_ext_on_common_cells {E F : Set Ω} (hE : MeasurableSet E) (hF : Mea
       ∀ x ∈ (C.cell G).1, f.1 (x ()) = g.1 (x ())) : f = g := by
   have part : ∀ G, MeasurableSet G → (G ⊆ E ∨ G ⊆ Eᶜ) → (G ⊆ F ∨ G ⊆ Fᶜ) → C.cell G ≤ comapEnd (f - g) ⊥ :=
     fun G hG s t x hx => mem_comapEnd.2 (mem_bot2.2 (funext fun _ => sub_eq_zero.2 (h G hG s t x hx)))
-  have cellsFromWires : ∀ G, MeasurableSet G → (G ⊆ E ∨ G ⊆ Eᶜ) → C.cell G ≤ comapEnd (f - g) ⊥ := fun G hG s => by
+  have hCellLe : ∀ G, MeasurableSet G → (G ⊆ E ∨ G ⊆ Eᶜ) → C.cell G ≤ comapEnd (f - g) ⊥ := fun G hG s => by
     rw [← Set.inter_union_compl G F, C.cellUnion _ _ (hG.inter hF) (hG.inter hF.compl)]
     exact sup_le (part _ (hG.inter hF) (s.imp Set.inter_subset_left.trans Set.inter_subset_left.trans)
       (.inl Set.inter_subset_right)) (part _ (hG.inter hF.compl)
       (s.imp Set.inter_subset_left.trans Set.inter_subset_left.trans) (.inr Set.inter_subset_right))
   rw [← sub_eq_zero, ← endoMap_top_eq_bot_iff, ← le_bot_iff, gc_mapEnd_comapEnd, ← (C.cell_isCompl hE).sup_eq_top]
-  exact sup_le (cellsFromWires E hE (.inl subset_rfl)) (cellsFromWires _ hE.compl (.inr subset_rfl))
+  exact sup_le (hCellLe E hE (.inl subset_rfl)) (hCellLe _ hE.compl (.inr subset_rfl))
 
 section Fibers
 variable {C} {e : Set Ω → M.toSubmoduleModel.endomorphismAlgebra} (he : ∀ E, MeasurableSet E →

@@ -117,7 +117,7 @@ private theorem grid_family_rat_restriction (T : (∀ v, Wi2 v × Wo v) → ℚ)
     | .inl s => x.1 s.1.1 s.1.2
     | .inr a => ((fun v => (x.1 (gridEmbedding (node a) v) v).1, x.2 (node a)), fun v => (x.1 (gridEmbedding (node a) v) v).2))
     fun z => ?_
-  simp only [evaluate_of_fiber_section _ a₀, tensor2, bigTensor, scheme_base_of_smooth_curve_inputs, replicate_eq_of_basepoint T a₀, diagonalIndicator, Fintype.prod_ite_zero, prod_const_one,
+  simp only [evaluate_of_fiber_section _ a₀, tensor2, bigTensor, scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T a₀, diagonalIndicator, Fintype.prod_ite_zero, prod_const_one,
     ite_zero_mul_ite_zero, mul_one, fun q => (a₀ q).2, forall_mem_map, mem_filter, mem_univ, true_and,
     Function.Embedding.inr_apply]
   refine if_congr ⟨fun h q a ha => ?_, fun h => ⟨fun t v a => ?_, fun q a ha a' ha' => ?_⟩⟩

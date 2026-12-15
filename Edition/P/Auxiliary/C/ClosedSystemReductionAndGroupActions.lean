@@ -40,22 +40,22 @@ structure Reduction2 (T : Closed2) (K : Type) [Field K] where
 section LatticeRep
 variable {T : Closed2} {K : Type} [Field K] {ι : Type} [Fintype ι]
 
-private def weightLevelSet (l : Lift T K) : T.Sub ι →o l.M.Sub ι where
+private def liftOrderHom (l : Lift T K) : T.Sub ι →o l.M.Sub ι where
   toFun S := sSup {X | l.above X ≤ T.joinShiftedUnit 1 S}
   monotone' _ _ h := sSup_le_sSup fun _ hX => hX.trans (sup_le_sup_right h _)
 
 private theorem above_reduction_eq_join_low (l : Lift T K) {S : T.Sub ι} (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) :
-    l.above (weightLevelSet l S) = T.joinShiftedUnit 1 S := by
+    l.above (liftOrderHom l S) = T.joinShiftedUnit 1 S := by
   obtain ⟨X, hX⟩ := (l.range (T.joinShiftedUnit 1 S)).2 ⟨lowSup_mem hS, le_sup_right, lowSup_le_pow ho⟩
-  have e : weightLevelSet l S = X := le_antisymm (sSup_le fun Y hY => l.above.le_iff_le.1 (hX ▸ hY)) (le_sSup hX.le)
+  have e : liftOrderHom l S = X := le_antisymm (sSup_le fun Y hY => l.above.le_iff_le.1 (hX ▸ hY)) (le_sSup hX.le)
   rw [e, hX]
 
 private def reductionOfLift (l : Lift T K) : T.Reduction2 K where
   M := l.M
   mass := l.mass2
-  ρ := weightLevelSet l
-  surj B := ⟨l.above B, l.mem_hom_iff_intertwines B, l.embed_le_power B,
-    l.above.injective ((above_reduction_eq_join_low l (l.mem_hom_iff_intertwines B) (l.embed_le_power B)).trans (lowSup_eq_of_le (l.low_le B)))⟩
+  ρ := liftOrderHom l
+  surj B := ⟨l.above B, l.mem_hom_iff_intertwines B, l.above_le_pow B,
+    l.above.injective ((above_reduction_eq_join_low l (l.mem_hom_iff_intertwines B) (l.above_le_pow B)).trans (lowSup_eq_of_le (l.low_le B)))⟩
   hDimEq S hS ho := by rw [l.size2, above_reduction_eq_join_low l hS ho, growthRate, joinShiftedUnit, T.rel_sup_left, growthRate]
   hShiftInv S hS ho := l.above.injective <| by
     rw [above_reduction_eq_join_low l (lowSup_mem hS) (lowSup_le_pow ho), above_reduction_eq_join_low l hS ho]
@@ -126,9 +126,9 @@ private theorem action_le_origin_pow (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι)
   ((a.app_le_app_iff g hS base_pow_mem_closed).2 ho).trans (a.o g ι).le
 private theorem action_low : a.app g (low T ι) = low T ι := by rw [a.scale2 g 1 _ base_pow_mem_closed, a.o]
 private theorem action_join_low (hS : S ∈ T.C ι) : a.app g (T.joinShiftedUnit 1 S) = T.joinShiftedUnit 1 (a.app g S) := by
-  rw [joinShiftedUnit, a.sup g S hS _ lower_left_block_mem_hom, action_low, joinShiftedUnit]
+  rw [joinShiftedUnit, a.sup g S hS _ low_mem, action_low, joinShiftedUnit]
 private theorem rank_action (hS : S ∈ T.C ι) : T.growthRate (a.app g S) = T.growthRate S := by
-  rw [growthRate, growthRate, ← a.rel g S hS _ lower_left_block_mem_hom, action_low]
+  rw [growthRate, growthRate, ← a.rel g S hS _ low_mem, action_low]
 
 private theorem reduce_action_le_of_reduce_le (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) (hS' : S' ∈ T.C ι) (ho' : S' ≤ T.o.pow ι)
     (h : r.ρ S ≤ r.ρ S') : r.ρ (a.app g S) ≤ r.ρ (a.app g S') := by
@@ -136,40 +136,40 @@ private theorem reduce_action_le_of_reduce_le (hS : S ∈ T.C ι) (ho : S ≤ T.
     a.app_le_app_iff g hS (lowSup_mem hS')]
   exact (r.reduce_le_iff_le_join_low hS ho hS' ho').1 h
 
-private def dropUnit (B : r.M.Sub ι) : r.M.Sub ι := r.ρ (a.app g (r.surj B).choose)
+private def inducedAction (B : r.M.Sub ι) : r.M.Sub ι := r.ρ (a.app g (r.surj B).choose)
 
-private theorem induced_action_reduce (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : r.dropUnit a g (r.ρ S) = r.ρ (a.app g S) :=
+private theorem induced_action_reduce (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) : r.inducedAction a g (r.ρ S) = r.ρ (a.app g S) :=
   let ⟨hS', ho', e⟩ := (r.surj (r.ρ S)).choose_spec
   le_antisymm (r.reduce_action_le_of_reduce_le a g hS' ho' hS ho e.le) (r.reduce_action_le_of_reduce_le a g hS ho hS' ho' e.ge)
 
-private theorem induced_action_top : r.dropUnit a g (⊤ : r.M.Sub ι) = ⊤ := by
+private theorem induced_action_top : r.inducedAction a g (⊤ : r.M.Sub ι) = ⊤ := by
   rw [← r.reduce_origin_pow_eq_top, r.induced_action_reduce a g base_pow_mem_closed le_rfl, a.o]
-private theorem induced_action_bot : r.dropUnit a g (⊥ : r.M.Sub ι) = ⊥ := by
+private theorem induced_action_bot : r.inducedAction a g (⊥ : r.M.Sub ι) = ⊥ := by
   rw [← r.reduce_bot, r.induced_action_reduce a g (T.bot_mem' ι) bot_le, a.map_const_bot]
-private theorem drop_unit_sup (X Y : r.M.Sub ι) : r.dropUnit a g (X ⊔ Y) = r.dropUnit a g X ⊔ r.dropUnit a g Y := by
+private theorem induced_action_sup (X Y : r.M.Sub ι) : r.inducedAction a g (X ⊔ Y) = r.inducedAction a g X ⊔ r.inducedAction a g Y := by
   obtain ⟨S, hS, ho, rfl⟩ := r.surj X
   obtain ⟨S', hS', ho', rfl⟩ := r.surj Y
   rw [← r.hMapJoin S hS ho S' hS' ho', r.induced_action_reduce a g ((T.C ι).sup_mem hS hS') (sup_le ho ho'), r.induced_action_reduce a g hS ho,
     r.induced_action_reduce a g hS' ho', a.sup g S hS S' hS',
     r.hMapJoin _ (a.mem g S hS) (action_le_origin_pow a g hS ho) _ (a.mem g S' hS') (action_le_origin_pow a g hS' ho')]
-private theorem drop_unit_map (t : Matrix κ ι ℤ) (X : r.M.Sub ι) :
-    r.dropUnit a g (X.map (intMatrixCast K t)) = (r.dropUnit a g X).map (intMatrixCast K t) := by
+private theorem induced_action_map_int_matrix (t : Matrix κ ι ℤ) (X : r.M.Sub ι) :
+    r.inducedAction a g (X.map (intMatrixCast K t)) = (r.inducedAction a g X).map (intMatrixCast K t) := by
   obtain ⟨S, hS, ho, rfl⟩ := r.surj X
   rw [← r.hMapMatrix t S hS ho, r.induced_action_reduce a g (T.mapMem t S hS) (map_le_pow_of_le t ho), r.induced_action_reduce a g hS ho, a.map g t S hS,
     r.hMapMatrix t _ (a.mem g S hS) (action_le_origin_pow a g hS ho)]
 private theorem induced_action_inf_comap (t : Matrix κ ι ℤ) (X : r.M.Sub ι) (Y : r.M.Sub κ) :
-    r.dropUnit a g (X ⊓ Y.comap2 (intMatrixCast K t)) = r.dropUnit a g X ⊓ (r.dropUnit a g Y).comap2 (intMatrixCast K t) := by
+    r.inducedAction a g (X ⊓ Y.comap2 (intMatrixCast K t)) = r.inducedAction a g X ⊓ (r.inducedAction a g Y).comap2 (intMatrixCast K t) := by
   obtain ⟨S, hS, ho, rfl⟩ := r.surj X
   obtain ⟨B, hB, ho', rfl⟩ := r.surj Y
   rw [← r.hComapMatrix t S hS ho B hB ho',
     r.induced_action_reduce a g (T.inf_comap t _ (lowSup_mem hS) _ (lowSup_mem hB)) (inf_le_of_left_le (lowSup_le_pow ho)), r.induced_action_reduce a g hS ho,
     r.induced_action_reduce a g hB ho', a.inf_comap g t _ (lowSup_mem hS) _ (lowSup_mem hB), action_join_low a g hS, action_join_low a g hB,
     r.hComapMatrix t _ (a.mem g S hS) (action_le_origin_pow a g hS ho) _ (a.mem g B hB) (action_le_origin_pow a g hB ho')]
-private theorem drop_unit_inf (X Y : r.M.Sub ι) : r.dropUnit a g (X ⊓ Y) = r.dropUnit a g X ⊓ r.dropUnit a g Y := by
+private theorem induced_action_inf (X Y : r.M.Sub ι) : r.inducedAction a g (X ⊓ Y) = r.inducedAction a g X ⊓ r.inducedAction a g Y := by
   classical
   simpa using r.induced_action_inf_comap a g (1 : Matrix ι ι ℤ) X Y
-private theorem drop_unit_comap (t : Matrix κ ι ℤ) (Y : r.M.Sub κ) :
-    r.dropUnit a g (Y.comap2 (intMatrixCast K t)) = (r.dropUnit a g Y).comap2 (intMatrixCast K t) := by
+private theorem induced_action_comap_int_matrix (t : Matrix κ ι ℤ) (Y : r.M.Sub κ) :
+    r.inducedAction a g (Y.comap2 (intMatrixCast K t)) = (r.inducedAction a g Y).comap2 (intMatrixCast K t) := by
   simpa only [top_inf_eq, induced_action_top] using r.induced_action_inf_comap a g t ⊤ Y
 end GroupAction2
 
@@ -179,18 +179,18 @@ theorem exists_lifted_group_action (hK : Function.Surjective (Int.cast : ℤ →
       ∀ g ι [Fintype ι], ∀ S ∈ T.C ι, S ≤ T.o.pow ι → (b.hom g).app ι (r.ρ S) = r.ρ (a.app g S) := by
   have lift : ∀ {α β : Type} (t : Matrix α β K), ∃ t', intMatrixCast K t' = t := fun t =>
     ⟨t.map (Function.surjInv hK), Matrix.ext fun _ _ => Function.surjInv_eq hK _⟩
-  refine ⟨⟨fun g => ⟨fun ι _ => ⟨⟨⟨r.dropUnit a g, r.drop_unit_sup a g⟩, r.drop_unit_inf a g⟩, r.induced_action_top a g, r.induced_action_bot a g⟩,
+  refine ⟨⟨fun g => ⟨fun ι _ => ⟨⟨⟨r.inducedAction a g, r.induced_action_sup a g⟩, r.induced_action_inf a g⟩, r.induced_action_top a g, r.induced_action_bot a g⟩,
     fun t X => ?_, fun t X => ?_⟩, fun ι _ X => ?_, fun g h ι _ X => ?_⟩, fun g ι _ X => ?_,
     fun g ι _ S hS ho => r.induced_action_reduce a g hS ho⟩
   · obtain ⟨t, rfl⟩ := lift t
-    exact r.drop_unit_map a g t X
+    exact r.induced_action_map_int_matrix a g t X
   · obtain ⟨t, rfl⟩ := lift t
-    exact r.drop_unit_comap a g t X
+    exact r.induced_action_comap_int_matrix a g t X
   all_goals obtain ⟨S, hS, ho, rfl⟩ := r.surj X
   · exact (r.induced_action_reduce a 1 hS ho).trans (congrArg r.ρ (a.one S hS))
-  · change r.dropUnit a (g * h) _ = r.dropUnit a g (r.dropUnit a h _)
+  · change r.inducedAction a (g * h) _ = r.inducedAction a g (r.inducedAction a h _)
     rw [r.induced_action_reduce a _ hS ho, r.induced_action_reduce a h hS ho, r.induced_action_reduce a g (a.mem h S hS) (action_le_origin_pow a h hS ho), a.mul g h S hS]
-  · change FiniteRankModel.size2 (r.dropUnit a g _) = _
+  · change FiniteRankModel.size2 (r.inducedAction a g _) = _
     rw [r.induced_action_reduce a g hS ho, r.hDimEq _ (a.mem g S hS) (action_le_origin_pow a g hS ho), r.hDimEq S hS ho, rank_action a g hS]
 end Reduction2
 end Closed2

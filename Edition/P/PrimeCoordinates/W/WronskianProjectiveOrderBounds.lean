@@ -28,16 +28,16 @@ theorem natDegree_wronskian_add_two_le {f g : k[X]} (hW : wronskian f g ≠ 0) :
   by_cases hfg : f.natDegree = g.natDegree
   swap
   · omega
-  have hfNeZero2 : f ≠ 0 := fun e => hW (by simp [e])
+  have hfNe : f ≠ 0 := fun e => hW (by simp [e])
   have hg0 : g ≠ 0 := fun e => hW (by simp [e])
-  have hl : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hfNeZero2
+  have hl : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hfNe
   set c := g.leadingCoeff / f.leadingCoeff with hc
   have hc0 : c ≠ 0 := div_ne_zero (leadingCoeff_ne_zero.2 hg0) hl
   rw [← wronskian_sub_const_mul f g c] at hW ⊢
   have hNonzero : g - C c * f ≠ 0 := fun e => hW (by simp [e])
   have hdeg : (g - C c * f).degree < g.degree := by
     refine degree_sub_lt_left ?_ hg0 ?_
-    · rw [degree_C_mul hc0, degree_eq_natDegree hfNeZero2, degree_eq_natDegree hg0, hfg]
+    · rw [degree_C_mul hc0, degree_eq_natDegree hfNe, degree_eq_natDegree hg0, hfg]
     · rw [leadingCoeff_mul, leadingCoeff_C, hc, div_mul_cancel₀ _ hl]
   have h₁ := natDegree_lt_natDegree hNonzero hdeg
   have h₂ := natDegree_wronskian_lt_add hW
@@ -83,19 +83,19 @@ theorem eq_mul_X_of_three_fixed_targets {f g : k[X]} (hD : pairDegree f g = 1) {
     (natDegree_sub_le _ _).trans (max_le_max le_rfl (natDegree_mul_le.trans (by simp)))
   have h₁ := sum_projectiveVanishingOrder_le hq (D := 2) (by omega) N
   have h₂ : ∀ v ∈ N, 1 ≤ projectiveVanishingOrder v 2 (g - f * X) := by
-    intro v hWitness
-    have hv' := hfix v hWitness
+    intro v hv2
+    have hv' := hfix v hv2
     induction v using OnePoint.rec with
     | infty =>
       simp only [projectiveVanishingOrder_infty, targetPolynomial_infty] at hv' ⊢
       omega
     | coe v =>
       simp only [projectiveVanishingOrder_coe, targetPolynomial_coe] at hv' ⊢
-      have hRoot5 : (g - C v * f).IsRoot v := by
+      have hRoot : (g - C v * f).IsRoot v := by
         by_contra hr
         exact hv' (rootMultiplicity_eq_zero hr)
       refine (rootMultiplicity_pos hq).2 ?_
-      simpa [mul_comm] using hRoot5
+      simpa [mul_comm] using hRoot
   have h₃ := Finset.sum_le_sum h₂
   rw [Finset.sum_const, h3] at h₃
   simp only [smul_eq_mul] at h₃

@@ -37,11 +37,11 @@ namespace Local2
 variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ)
 include hℓ
 
-private theorem placeEmbedding_isEnvelope {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : D.placeEmbedding.IsEnvelope (Z.F x) (D.R.U x) := by
-  simpa only [PlaceEmbedding.IsEnvelope, D.hFrobStep x _ hx] using
+private theorem placeEmbedding_isEnvelope {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : D.placeEmbedding.IsFiltrationLift (Z.F x) (D.R.U x) := by
+  simpa only [PlaceEmbedding.IsFiltrationLift, D.hFrobStep x _ hx] using
     D.R.isClosedLUB_shifted_upper_rays finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) hx
 
-private theorem volume_sup_shift_U {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (β β' : ℝ) :
+private theorem measure_sup_shift_eq {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (β β' : ℝ) :
     D.R.T.toMeasuredLattice.volume3 (D.R.T.scale2 (-β) (D.R.U x) ⊔ D.R.T.scale2 (-β') (D.R.U x')) =
       ((Z.F x).translate2 β ⊔ (Z.F x').translate2 β').mean2 := by
   rw [← Z.J_scheme_eq_firstMoment_sup hx hx', Z.model.additionLawsExistIff.weighted_pair_eq_tower_add hx hx', ← Z.tower_value_eq_hinge hℓ D.R hx hx',
@@ -59,10 +59,10 @@ private theorem frobeniusLift_sup_le {x x' : PartitionPath CoordSlot} (hx : x.Is
     rw [Filtration2.step_translate, scale, Filtration2.smul_step_of_ne_zero ne, zero_sub, neg_neg]
     exact congrArg _ (mul_div_cancel_left₀ a pos.ne')
   have le := ((D.placeEmbedding_isEnvelope hℓ (plus hx)).translate2 (-(Real.exp t * b))).lift_sup_steps_zero_le_sup_inf_origin Z.rep.mass
-    ((D.placeEmbedding_isEnvelope hℓ (plus hx')).translate2 (-(Real.exp t * b'))) (D.volume_sup_shift_U hℓ (plus hx) (plus hx') _ _).ge
+    ((D.placeEmbedding_isEnvelope hℓ (plus hx')).translate2 (-(Real.exp t * b'))) (D.measure_sup_shift_eq hℓ (plus hx) (plus hx') _ _).ge
   rwa [step hx, step hx', neg_neg, neg_neg, inf_comm _ D.R.T.o, inf_comm _ D.R.T.o] at le
 
-private theorem controlled_approx_upper_ray_join {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) (b φ : ℝ) :
+private theorem adapted_path_eventual_comparison {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) (b φ : ℝ) :
     D.R.T.toMeasuredSystem.ControlledApprox atTop (D.R.truncatedScaledSub x b) fun _ => D.R.T.joinShiftedUnit φ (D.R.upperRay x b) := by
   refine (Closed2.closedInf_antitone_tendsto (fun t => (D.R.T.C Unit).inf_mem ?_ (D.R.T.tensorPow_mem _ _ (D.R.mem _ ?_)))
     (D.R.antitone_ray_approx finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) hx b)).2 φ
@@ -76,7 +76,7 @@ theorem frobeniusLift_sup_eq {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2
   refine le_antisymm (Closed2.le_of_le_joinShiftedUnit (mem _) ((D.R.T.C _).sup_mem (mem _) (mem _)) fun φ => ?_)
     (D.placeEmbedding.transferMap.mono.le_map_sup _ _)
   rw [D.hFrobStep x b hx, D.hFrobStep x' b' hx', Closed2.joinShiftedUnit, sup_sup_distrib_right]
-  exact D.R.T.toStrictMeasuredSystem.le_of_asymptotic_const (((D.controlled_approx_upper_ray_join hℓ hx b φ).sup2 (D.controlled_approx_upper_ray_join hℓ hx' b' φ)).mono
+  exact D.R.T.toStrictMeasuredSystem.le_of_asymptotic_const (((D.adapted_path_eventual_comparison hℓ hx b φ).sup2 (D.adapted_path_eventual_comparison hℓ hx' b' φ)).mono
     (.of_forall (D.frobeniusLift_sup_le hℓ hx hx' b b')) (.of_forall fun _ => le_rfl))
 
 theorem growthRate_span_pow_eq_listSum {m : ℕ} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ)

@@ -66,7 +66,7 @@ def stagePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolynomial ι �
   | .inr (.inr (.inr (.inl (j, m)))) => if j ≤ i then X (e m) else 0
   | .inr (.inr (.inr (.inr _))) => 0
 
-private def family_residue_sum_mem (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (i : Fin s) (w : ι → ℤ) :
+private def primeDefectEvaluation (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (i : Fin s) (w : ι → ℤ) :
     PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ
   | .inl m => w m
   | .inr (.inl c) => eval w (ρ c)
@@ -76,29 +76,29 @@ private def family_residue_sum_mem (ρ : κ → MvPolynomial ι ℤ) (u : ℕ �
 
 theorem eval_stagePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (i : Fin s) (w : ι → ℤ) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
-    eval (fun a => w (e.symm a)) (stagePolynomial e ρ u i l) = family_residue_sum_mem ρ u i w l := by
-  rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u' <;> simp only [stagePolynomial, family_residue_sum_mem] <;> (try split_ifs) <;>
+    eval (fun a => w (e.symm a)) (stagePolynomial e ρ u i l) = primeDefectEvaluation ρ u i w l := by
+  rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u' <;> simp only [stagePolynomial, primeDefectEvaluation] <;> (try split_ifs) <;>
     simp [eval_rename, Function.comp_def]
 
 theorem gridPoint_coordinate_eq (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (i : Fin s)
     (g : ι → Fin (PrimeDefectBounds.tupleGridBound ι n s k + 1)) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
-    PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) l = family_residue_sum_mem ρ u i
+    PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) l = primeDefectEvaluation ρ u i
         (fun m => (g m : ℤ)) l := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u'
   all_goals first
     | rfl
-    | (simp only [conicParam, family_residue_sum_mem]; split_ifs <;> rfl)
+    | (simp only [conicParam, primeDefectEvaluation]; split_ifs <;> rfl)
 
 theorem stageEval_modEq_pointData (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (i : Fin s)
     (hρ : ∀ c, (p : ℤ) ^ n ∣ eval z (ρ c)) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
-    family_residue_sum_mem ρ u i z l ≡ PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inl i)) l [ZMOD (p : ℤ) ^
+    primeDefectEvaluation ρ u i z l ≡ PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inl i)) l [ZMOD (p : ℤ) ^
             n] := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u'
   · exact Int.ModEq.refl _
   · exact Int.modEq_zero_iff_dvd.2 (hρ c)
   · exact Int.ModEq.refl _
-  · simp only [family_residue_sum_mem, PrimeDefectBounds.evaluationTuple]
+  · simp only [primeDefectEvaluation, PrimeDefectBounds.evaluationTuple]
     split_ifs <;> exact Int.ModEq.refl _
   · exact Int.ModEq.refl _
 
@@ -133,7 +133,7 @@ end spec
 
 section size_and_rounding_margin_bounds
 
-private theorem epsilon_pos {k : ℕ} (hk : 1 ≤ k) : 0 < PrimeDefectBounds.errorScale k := by
+private theorem error_scale_pos {k : ℕ} (hk : 1 ≤ k) : 0 < PrimeDefectBounds.errorScale k := by
   have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
   unfold PrimeDefectBounds.errorScale
   exact div_pos one_pos (mul_pos (by norm_num) (pow_pos hkReal 2))
@@ -152,7 +152,7 @@ theorem first_stageCoefficient_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : 
   unfold PrimeDefectBounds.stageScale
   rw [if_neg one_ne_zero, if_neg (by omega)]
   apply mul_le_mul_of_nonneg_left _ (by unfold PrimeDefectBounds.degreeFactor; positivity)
-  exact pow_le_pow_of_le_one (div_nonneg (epsilon_pos hk).le (sq_nonneg _)) (epsilon_div_sq_le_one hk) (by omega)
+  exact pow_le_pow_of_le_one (div_nonneg (error_scale_pos hk).le (sq_nonneg _)) (epsilon_div_sq_le_one hk) (by omega)
 
 end size_and_rounding_margin_bounds
 

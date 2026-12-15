@@ -55,7 +55,7 @@ theorem nondegenerate_neg_second_line_zero {E₁ E₂ : SampleDomain → ZMod (p
 
 theorem nondegenerate_line_neg_one_pairs {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 E₁ E₂)) :
     Uniform2 (pair2 E₂ (linearCombo E₁ E₂ (-1))) ∧ Uniform2 (pair2 (linearCombo E₁ E₂ 0) (linearCombo E₁ E₂ (-1))) := by
-  obtain ⟨hB6, secondVolume, ind⟩ := nondegenerate_pair_iff.1 (SharedIntervalData.nondegenerate_line_point_pair h (-1))
+  obtain ⟨hB6, secondVolume, ind⟩ := nondegenerate_pair_iff.1 (WeightedStepFiberCompatibility.nondegenerate_line_point_pair h (-1))
   obtain ⟨hFixed8, indA⟩ := EquivariantIndependence.shift secondVolume ind.symm fun c => c
   have e : (fun ω => E₂ ω + linearCombo E₁ E₂ (-1) ω) = linearCombo E₁ E₂ 0 := funext fun ω => by simp [linearCombo]
   rw [e] at hFixed8 indA
@@ -97,7 +97,7 @@ theorem two_node_sum_eq_scaled_level_sum (hj : j < n) (hle : Le (T.G j) (T.G (j 
     funext ω
     simp [A, linearCombo]
   have step : ∀ t : ℤ, U (linearCombo E₁ E₂ (t + 1)) ⊞₂ U E₂ = U (linearCombo E₁ E₂ t) ⊞₂ U E₂ := fun t => by
-    rw [← hUNondegenerate _ _ (SharedIntervalData.nondegenerate_line_point_pair hE t)]
+    rw [← hUNondegenerate _ _ (WeightedStepFiberCompatibility.nondegenerate_line_point_pair hE t)]
     congr 2
     funext ω
     simp [linearCombo]; ring
@@ -120,7 +120,7 @@ theorem two_point_identities : twoNodeIdentitiesOfConsistency := by
   unfold twoNodeIdentitiesOfConsistency twoNodeIdentities
   intro cons p _ _ ambient n j η l S E₁ E₂ σ growthLabelVertex hLeftInv hj hE
   obtain ⟨hle, hU, hUNondegenerate⟩ := cons S growthLabelVertex hLeftInv hj
-  obtain ⟨hLAux, secondVolume, iL⟩ := nondegenerate_pair_iff.1 (SharedIntervalData.nondegenerate_line_point_pair hE σ)
+  obtain ⟨hLAux, secondVolume, iL⟩ := nondegenerate_pair_iff.1 (WeightedStepFiberCompatibility.nondegenerate_line_point_pair hE σ)
   rw [twoNodeIdentitiesOfConsistency.two_node_sum_eq_scaled_level_sum S.T hj hle hU hUNondegenerate hE σ]
   simp only [joinedRays, LevelStepLifting.component2, LevelStepLifting.levelStep_one]
   have hlo : 0 ≤ lo η l := by

@@ -92,36 +92,36 @@ theorem null_vanishing_of_length_certificate (span : FiltrationTransfer) (hι : 
         wittVanishingCondition n s k p z ρ u g τ γ := by
   intro F hF
   by_contra hNonzero
-  obtain ⟨i, hi, G, hG, hGNonneg⟩ := exists_nonvanishing_stage_of_null p _ τ γ _ _ s F hF hNonzero
+  obtain ⟨i, hi, G, hG, hGSpec⟩ := exists_nonvanishing_stage_of_null p _ τ γ _ _ s F hF hNonzero
   have hk : 1 ≤ k := hn.trans_le hnk
-  have hNBound : 0 < N :=
+  have hNPos : 0 < N :=
       lt_of_lt_of_le (by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)) hN
   have three : 3 * e ≤ baseMargin k s :=
     le_trans (mul_le_mul_of_nonneg_right (by linarith [Nat.cast_nonneg (α := ℝ) s]) he) importedHeightGapProof
   let i' : Fin s := ⟨i, hi⟩
-  have derivation_triangular_induction := stage_product_satisfaction_reduction translated_weight_congruence renamed_product_weight_bound embedded_weight_bounds
+  have hCombined := stage_product_satisfaction_reduction translated_weight_congruence renamed_product_weight_bound embedded_weight_bounds
       relation_monomial_constraint
       lift_power_constraint taylor_remainder_constraint ι κ φ n s k hι hκ hφ hn hnk hL z ρ u g τ γ x p N y' hMemAll
     (fun c => (hρ c).1) hu hp hN hNCubeLe hy i' (fun _ => G) (fun _ => hG)
-  have hRealization : ev (PrimeFieldClosure p) (defectDepth ι κ φ n s) (integerWittPoint p (PrimeFieldClosure p) (y' (.inr (.inl i'))))
+  have hEvalResidue : ev (PrimeFieldClosure p) (defectDepth ι κ φ n s) (integerWittPoint p (PrimeFieldClosure p) (y' (.inr (.inl i'))))
       (∏ _a : Fin (stageExponent2 k s (i' + 1) N), embedBase (κ := κ) (φ := φ) (s := s) p n G)
           ≠ 0 := by
     rw [map_prod]
     simp only [eval_rename_of_modEq p (y' (.inr (.inl i'))) z (fun m => hy (.inr (.inl i')) (.inl m)) G]
     rw [Finset.prod_const]
-    exact pow_ne_zero _ hGNonneg
+    exact pow_ne_zero _ hGSpec
   obtain ⟨-, ok, short, -⟩ := LatticeRealization.rule_bounds_of_valid _
       ((discrete_rule_system_validity ι κ φ n s k hι hκ hφ hn hnk hL).2 x) _ le_rfl _
     (List.mem_map.2 ⟨i', List.mem_finRange i', rfl⟩)
   have low := additionLawsExistIff.lower (.inr (.inl i')) (stageSlots κ i') _ (stageExpression κ n x i') _
       ⟨_, Validity.unit_mem_stageSet i'⟩
-    (vertexWeight_stage_bounds (ι := ι) (B := PrimeDefectBounds.tupleGridBound ι n s k) he i').1 ok short hRealization fun R
-        hR => derivation_triangular_induction R
-      (weightBelow_to_indicator_and_unit p _ (stageSlots (ι := ι) (φ := φ) κ i') hNBound.le
+    (vertexWeight_stage_bounds (ι := ι) (B := PrimeDefectBounds.tupleGridBound ι n s k) he i').1 ok short hEvalResidue fun R
+        hR => hCombined R
+      (weightBelow_to_indicator_and_unit p _ (stageSlots (ι := ι) (φ := φ) κ i') hNPos.le
           (three.trans (theta_le_stageMargin hL.pos _)) hR).1
-      (weightBelow_to_indicator_and_unit p _ (stageSlots (ι := ι) (φ := φ) κ i') hNBound.le
+      (weightBelow_to_indicator_and_unit p _ (stageSlots (ι := ι) (φ := φ) κ i') hNPos.le
           (three.trans (theta_le_tailThreshold k s _)) hR).2
-  exact low.not_gt (grid_extension_length_estimate span hL hk hn hρ hu hp hNBound hy he importedHeightGapProof attachUnit additionLawsExistIff hDeg5 hGapLe hR i')
+  exact low.not_gt (grid_extension_length_estimate span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDeg5 hGapLe hR i')
 
 theorem null_vanishing_of_tuple_witnesses (span : FiltrationTransfer) {J₀ J₁ Q : ℕ} (h₀ : J₀ ≤ J₁)
     (h₁ : (Q + 1) * Size2.sz k ≤ J₁) (hι : Fintype.card ι ≤ k)
@@ -134,39 +134,39 @@ theorem null_vanishing_of_tuple_witnesses (span : FiltrationTransfer) {J₀ J₁
       rulesWeightAdmissible (tupleRuleSystem ι κ φ n s k x) (vertexWeight e) e →
           goodPrimeLength (tupleRuleSystem ι κ φ n s k x) (vertexWeight e) e J₀ Q) :
     coordinateVanishingCriterion ι κ φ n s k J₁ ((Q + 1) * Size2.sz k) := by
-  intro J pl w g τ γ M hJ₁ hτ hLabelBound hM hLeJ
-  have hJNonneg : (J₀ : ℝ) ≤ J := (Nat.cast_le.2 h₀).trans hJ₁
-  have hIndexJ : (((Q + 1) * Size2.sz k : ℕ) : ℝ) ≤ J := (Nat.cast_le.2 h₁).trans hJ₁
+  intro J pl w g τ γ M hJ₁ hτ hGamma hM hSystem
+  have hJZeroLe : (J₀ : ℝ) ≤ J := (Nat.cast_le.2 h₀).trans hJ₁
+  have hSuccQMulSizeLeJ : (((Q + 1) * Size2.sz k : ℕ) : ℝ) ≤ J := (Nat.cast_le.2 h₁).trans hJ₁
   have hs := hL.le
-  have hkBound5 : 1 ≤ k := le_trans hn hnk
+  have hOneLeK : 1 ≤ k := le_trans hn hnk
   obtain ⟨hk, hwf⟩ := discrete_rule_system_validity ι κ φ n s k hι hκ hφ hn hnk hL
-  have hSizeOne : 1 ≤ Size2.sz k := le_trans hkBound5 hk.le
+  have hOneLeSize : 1 ≤ Size2.sz k := le_trans hOneLeK hk.le
   have hJPos : (0 : ℝ) < J :=
-    lt_of_lt_of_le (by exact_mod_cast Nat.mul_pos (Nat.succ_pos _) hSizeOne) hIndexJ
-  obtain ⟨x, hA, hG, -⟩ := parameter_tuple_existence ι φ s k hι hφ hkBound5 hs g τ γ
+    lt_of_lt_of_le (by exact_mod_cast Nat.mul_pos (Nat.succ_pos _) hOneLeSize) hSuccQMulSizeLeJ
+  obtain ⟨x, hA, hG, -⟩ := parameter_tuple_existence ι φ s k hι hφ hOneLeK hs g τ γ
       (fun j f => integerLogHeight (w j f) / J) hτ
-    (fun j hj => ⟨fun f => ⟨((hLabelBound j hj).1 f).1,
+    (fun j hj => ⟨fun f => ⟨((hGamma j hj).1 f).1,
         div_nonneg (Real.log_nonneg (le_max_left _ _)) hJPos.le, by
-      rw [div_le_iff₀ hJPos]; linarith [((hLabelBound j hj).1 f).2.2.2]⟩, (hLabelBound j hj).2.2.1,
-          (hLabelBound j hj).2.2.2⟩)
+      rw [div_le_iff₀ hJPos]; linarith [((hGamma j hj).1 f).2.2.2]⟩, (hGamma j hj).2.2.1,
+          (hGamma j hj).2.2.2⟩)
   have hM' : integerLogHeight M ≤ ((tupleRuleSystem ι κ φ n s k x).k : ℝ) * J :=
-    hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
-  obtain ⟨q, hq, hMBound3, hTwoLe7, imported_bound_spec⟩ := hF x (hwf x) (tuple_system_weight_bound ι κ φ n s k x hkBound5)
-      (stage_weights_admissible hkBound5 he importedHeightGapProof x) J hJNonneg M hM hM'
-  refine ⟨q, hq, hMBound3, hTwoLe7, ?_⟩
-  intro y ex ρ hyEq2 hρ hRepCondition
-  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNCubeLe, hPrimeSpec⟩ := imported_bound_spec _ _
+    hSystem.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
+  obtain ⟨q, hq, hMBound, hTwoLe, hBoundSpec⟩ := hF x (hwf x) (tuple_system_weight_bound ι κ φ n s k x hOneLeK)
+      (stage_weights_admissible hOneLeK he importedHeightGapProof x) J hJZeroLe M hM hM'
+  refine ⟨q, hq, hMBound, hTwoLe, ?_⟩
+  intro y ex ρ hy2 hρ hRhoSpec
+  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNCubeLe, hPrimeSpec⟩ := hBoundSpec _ _
     (tuple_data_admissibility polynomial_evaluation_height_bound ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex
-        ρ x hIndexJ hτ
-      (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.1⟩) hMBound3 hyEq2 (fun i => (hρ i).1) hRepCondition hA)
+        ρ x hSuccQMulSizeLeJ hτ
+      (fun j hj => ⟨(hGamma j hj).1, (hGamma j hj).2.1⟩) hMBound hy2 (fun i => (hρ i).1) hRhoSpec hA)
   refine ⟨p, hp, hNotDvdProduct, lt_trans hk hkp, ?_⟩
   intro z hz
   have hpq : ¬ (p : ℤ) ∣ q := fun h => hNotDvdProduct (Dvd.dvd.mul_right h M)
-  obtain ⟨hrep, hDivEq2⟩ := PointLifting.liftCongr_lifted_point_data ι κ φ n s k pl w y ex ρ q p z
-    hp.out hpq (fun i => (hρ i).2) hRepCondition hz
+  obtain ⟨hrep, hRepSpec⟩ := PointLifting.liftCongr_lifted_point_data ι κ φ n s k pl w y ex ρ q p z
+    hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
   obtain ⟨len, additionLawsExistIff, rules⟩ := hPrimeSpec _ hrep
-  exact null_vanishing_of_length_certificate span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hDivEq2 c⟩)
-    (fun j _ f => by rw [totalDegree_X]; exact hkBound5) hkp hkLe hNCubeLe
+  exact null_vanishing_of_length_certificate span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hRepSpec c⟩)
+    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNCubeLe
         (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
     (dq := fun i f => integerLogHeight (w i f) / J) (fun _ _ => rfl) hG rules hA
 
@@ -235,14 +235,14 @@ theorem null_vanishing_of_length_witnesses (hS : PolynomialElimination.GridExten
         k) := by
   letI := amplifiedSize a s n
   have hk : 1 ≤ k := hn.trans_le hnk
-  have exists_cubic_dominant : SizeConditions ι κ φ n s k :=
+  have hSystemSpec : SizeConditions ι κ φ n s k :=
     sizeConditions_of_power hι hκ hφ ha hak hn hnk hs
         (E := (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2)) rfl
       le_rfl (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (gridMultiplier k s))
           (dimensionDepthBound (Fintype.card ι) n (gridMultiplier k s)))
   have four : 4 ≤ inputScale s k := le_trans (by omega) (Nat.le_self_pow (by omega) (2 * k + 2))
   refine null_vanishing_of_tuple_witnesses (amplified_polynomial_evaluation a s n hS) h₀ h₁ (hι.trans hak) (hκ.trans hak)
-      (hφ.trans hak) hn hnk exists_cubic_dominant
+      (hφ.trans hak) hn hnk hSystemSpec
     (by positivity) (scaled_input_error_le_theta hk hs) (combined_error_le_geometric hk a s n)
     fun x wf hτ sp => hF _ _ rfl rfl wf hτ ?_ four sp
   show Fintype.card (PrimeDefects ι κ φ s) ≤ _
@@ -251,6 +251,6 @@ theorem null_vanishing_of_length_witnesses (hS : PolynomialElimination.GridExten
 theorem local_polynomial_bound : lengthToSelectionReduction := fun hS _ hF ι κ φ _ _ _ _ _ _ _ hι hκ hφ ha hak hn hnk hs =>
   null_vanishing_of_length_witnesses hS ι κ φ hι hκ hφ ha hak hn hnk hs
     ((Nat.le_succ _).trans (Nat.le_mul_of_pos_right _ (pow_pos (Nat.succ_pos _) _))) le_rfl
-    fun T grading_rep hTPow2 hT2 wf hτ hc hE sp => by simpa only [hTPow2, hT2] using hF T grading_rep _ _ wf hτ hc hE sp
+    fun T grading_rep hTPow hT wf hτ hc hE sp => by simpa only [hTPow, hT] using hF T grading_rep _ _ wf hτ hc hE sp
 
 end ArithBounds.DiscreteRules

@@ -41,11 +41,11 @@ private theorem heightError_dominates_terms {r : ℕ} (hr : 2 ≤ r) :
       (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.lD2 F ≤ heightError F r ∧
       bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.lD2 F ≤ heightError F r := by
   have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast (by omega : 1 ≤ r)
-  have hrFourth : (r : ℝ) ≤ (r : ℝ) ^ 4 := le_self_pow₀ hr1 (by norm_num)
+  have hRLeFourthPow : (r : ℝ) ≤ (r : ℝ) ^ 4 := le_self_pow₀ hr1 (by norm_num)
   have h1 : (r : ℝ) * finrank ℚ F ≤ (r : ℝ) ^ 4 * finrank ℚ F :=
-    mul_le_mul_of_nonneg_right hrFourth (by linarith)
+    mul_le_mul_of_nonneg_right hRLeFourthPow (by linarith)
   have h2 : (finrank ℚ F : ℝ) ≤ (r : ℝ) ^ 4 * finrank ℚ F :=
-    le_mul_of_one_le_left (by linarith) (hr1.trans hrFourth)
+    le_mul_of_one_le_left (by linarith) (hr1.trans hRLeFourthPow)
   have key : ∀ c : ℝ, c ≤ (bezoutConstant (finrank ℚ F) : ℝ) + (finrank ℚ F + 1) * (r : ℝ) ^ 4 →
       c * ArithmeticCore.HeightElimination.lD2 F ≤ heightError F r :=
     fun c hc => mul_le_mul_of_nonneg_right hc (by linarith [one_le_lD F])
@@ -105,9 +105,9 @@ private theorem integer_factor_height_bounds (hr : 2 ≤ r) (hR : R.AdmissibleBo
     ArithmeticCore.integerLogHeight (R.haStep ^ r) ≤ heightError F r ∧ ArithmeticCore.integerLogHeight (R.hbStep ^ r) ≤ heightError F r ∧
       ArithmeticCore.integerLogHeight R.hAtom ≤ heightError F r ∧ ArithmeticCore.integerLogHeight R.nb ≤ heightError F r ∧
       ArithmeticCore.integerLogHeight R.hNormHeight2 ≤ heightError F r ∧ ArithmeticCore.integerLogHeight R.M₀ ≤ 2 * heightError F r := by
-  obtain ⟨-, hDegLe, -, hRankDegLe, hRankPowDegLe, -, hLast7⟩ := heightError_dominates_terms (F := F) hr
-  obtain ⟨hna, hnb, hnc, hsa, hsb, hM5⟩ := R.hn
-  have hPowBound8 (s : ℤ) (hs : s ≠ 0) (h : Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :
+  obtain ⟨-, hDegLe, -, hScaleEstimate, hScaleComparison, -, hLast7⟩ := heightError_dominates_terms (F := F) hr
+  obtain ⟨hna, hnb, hnc, hsa, hSizeB, hSizeC⟩ := R.hn
+  have hIntLogBound (s : ℤ) (hs : s ≠ 0) (h : Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :
       ArithmeticCore.integerLogHeight (s ^ r) ≤ heightError F r := by
     have := integerLogHeight_pow_le s r
     rw [integerLogHeight_eq_log_abs _ hs] at this
@@ -117,9 +117,9 @@ private theorem integer_factor_height_bounds (hr : 2 ≤ r) (hR : R.AdmissibleBo
       ArithmeticCore.integerLogHeight s ≤ heightError F r := by
     rw [integerLogHeight_eq_log_abs _ hs]
     linarith
-  refine ⟨hPowBound8 _ hsa hR.approxA.1, hPowBound8 _ hsb hR.hApprox5.1, hint _ hna hR.haStep.1, hint _ hnb hR.hbStep.1,
+  refine ⟨hIntLogBound _ hsa hR.approxA.1, hIntLogBound _ hSizeB hR.hApprox5.1, hint _ hna hR.haStep.1, hint _ hnb hR.hbStep.1,
     hint _ hnc hR.sc.1, ?_⟩
-  rw [integerLogHeight_eq_log_abs _ hM5]
+  rw [integerLogHeight_eq_log_abs _ hSizeC]
   linarith [hR.logMZeroLe, hR.gcd]
 
 private theorem multiplier_height_bounds (hr : 2 ≤ r) (hR : R.AdmissibleBounds X) :
@@ -139,30 +139,30 @@ private theorem alpha_beta_logHouse_bounds (hr : 2 ≤ r) (hR : R.AdmissibleBoun
       ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.unitB) ≤ StatementData.ht X / r + 4 * heightError F r := by
   obtain ⟨hla, hlb, -⟩ := abc_logHouse_bounds hr hR
   obtain ⟨hAtomTight, hDegLe, -⟩ := heightError_dominates_terms (F := F) hr
-  have hR5 : (2 : ℝ) ≤ r := by exact_mod_cast hr
+  have hTwoLeR : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have hT : 0 ≤ heightError F r := by linarith [one_le_lD F]
-  have hDivEq2 (y : 𝓞 F) (hy : ArithmeticCore.HeightElimination.logHouse y ≤ StatementData.ht X + 6 * heightError F r) :
+  have hHeightEstimate (y : 𝓞 F) (hy : ArithmeticCore.HeightElimination.logHouse y ≤ StatementData.ht X + 6 * heightError F r) :
       ArithmeticCore.HeightElimination.logHouse y / r ≤ StatementData.ht X / r + 3 * heightError F r := by
     have h2 : 6 * heightError F r / r ≤ 3 * heightError F r := by
       rw [div_le_iff₀ (by linarith)]
-      linarith [mul_le_mul_of_nonneg_left hR5 hT]
+      linarith [mul_le_mul_of_nonneg_left hTwoLeR hT]
     calc ArithmeticCore.HeightElimination.logHouse y / r ≤ (StatementData.ht X + 6 * heightError F r) / r :=
           div_le_div_of_nonneg_right hy (by linarith)
       _ = StatementData.ht X / r + 6 * heightError F r / r := add_div _ _ _
       _ ≤ StatementData.ht X / r + 3 * heightError F r := add_le_add_right h2 _
   constructor
   · calc ArithmeticCore.HeightElimination.logHouse R.α ≤ ArithmeticCore.HeightElimination.logHouse R.a / r + finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F := hR.approxA.2.2
-      _ ≤ StatementData.ht X / r + 3 * heightError F r + heightError F r := add_le_add (hDivEq2 _ hla) hDegLe
+      _ ≤ StatementData.ht X / r + 3 * heightError F r + heightError F r := add_le_add (hHeightEstimate _ hla) hDegLe
       _ = StatementData.ht X / r + 4 * heightError F r := by ring
   · calc ArithmeticCore.HeightElimination.logHouse R.β ≤ ArithmeticCore.HeightElimination.logHouse (R.c - R.a) / r + finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F := hR.hApprox5.2.2
-      _ ≤ StatementData.ht X / r + 3 * heightError F r + heightError F r := add_le_add (hDivEq2 _ hlb) hDegLe
+      _ ≤ StatementData.ht X / r + 3 * heightError F r + heightError F r := add_le_add (hHeightEstimate _ hlb) hDegLe
       _ = StatementData.ht X / r + 4 * heightError F r := by ring
 
 private theorem balanced_ab_logHouse_bounds (hr : 2 ≤ r) (hR : R.AdmissibleBounds X) :
     ArithmeticCore.HeightElimination.logHouse (R.a * R.ζ ^ r) ≤ StatementData.ht X + 7 * heightError F r ∧
       ArithmeticCore.HeightElimination.logHouse ((R.c - R.a) * R.ξ ^ r) ≤ StatementData.ht X + 7 * heightError F r := by
   obtain ⟨hla, hlb, -⟩ := abc_logHouse_bounds hr hR
-  obtain ⟨-, -, hRange5, -⟩ := heightError_dominates_terms (F := F) hr
+  obtain ⟨-, -, hScaleBound, -⟩ := heightError_dominates_terms (F := F) hr
   exact ⟨by linarith [balanced_product_logHouse_le hR.approxA hR.ha],
     by linarith [balanced_product_logHouse_le hR.hApprox5 hR.hb]⟩
 
@@ -202,7 +202,7 @@ private theorem assigned_abcm_logHouse_bounds (hr : 2 ≤ r) (hR : R.AdmissibleB
       ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.c) ≤ StatementData.ht X + 18 * heightError F r ∧
       ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.m) ≤ 14 * heightError F r := by
   obtain ⟨hla, hlb, hlc⟩ := abc_logHouse_bounds hr hR
-  obtain ⟨hNotDvd4, hMuBound2⟩ := multiplier_height_bounds hr hR
+  obtain ⟨hFirstHeightBound, hMuBound2⟩ := multiplier_height_bounds hr hR
   have h (y : 𝓞 F) (hy : ArithmeticCore.HeightElimination.logHouse y ≤ StatementData.ht X + 6 * heightError F r) :
       ArithmeticCore.HeightElimination.logHouse ((R.scale_transfer_props : 𝓞 F) * (R.commonMultiplier : 𝓞 F) * y) ≤
         StatementData.ht X + 18 * heightError F r := by
@@ -228,34 +228,34 @@ private theorem scaled_cofactor_logHouse_bounds (hr : 2 ≤ r) (hR : R.Admissibl
   obtain ⟨hW, -⟩ := factorization_logHouse_bounds hr hR.sc
   obtain ⟨hna, hnb, hnc, -⟩ := R.hn
   have hd := one_le_field_degree (F := F)
-  have hBasicBound : (0 : ℝ) ≤ finrank ℚ F - 1 := by linarith
+  have hFinrankSubOneNonneg : (0 : ℝ) ≤ finrank ℚ F - 1 := by linarith
   have hCardLe : heightError F r ≤ finrank ℚ F * heightError F r :=
     le_mul_of_one_le_left (by linarith [one_le_lD F]) hd
-  have hU3 : ∏ j, R.ua j ^ ex r j ≠ 0 :=
+  have hProdANeZero : ∏ j, R.ua j ^ ex r j ≠ 0 :=
     left_ne_zero_of_mul (R.hFactorEq2 ▸ mul_ne_zero (Int.cast_ne_zero.mpr hna) hR.ha)
   have hV0 : ∏ j, R.ub j ^ ex r j ≠ 0 :=
     left_ne_zero_of_mul (R.hIdentity5 ▸ mul_ne_zero (Int.cast_ne_zero.mpr hnb) hR.hb)
-  have hWNeZero : ∏ j, R.hHeight5 j ^ ex r j ≠ 0 :=
+  have hProdCNeZero : ∏ j, R.hHeight5 j ^ ex r j ≠ 0 :=
     left_ne_zero_of_mul (R.hCoeffEq7 ▸ mul_ne_zero (Int.cast_ne_zero.mpr hnc) R.hc)
   have la₂ : ArithmeticCore.HeightElimination.logHouse (R.ζ ^ r * R.a₂) ≤
       finrank ℚ F * StatementData.ht X + 8 * (finrank ℚ F * heightError F r) := by
-    have := logHouse_le_of_mul (R.ζ ^ r * R.a₂) _ hU3
+    have := logHouse_le_of_mul (R.ζ ^ r * R.a₂) _ hProdANeZero
     rw [show R.ζ ^ r * R.a₂ * ∏ j, R.ua j ^ ex r j = (R.hAtom : 𝓞 F) * (R.a * R.ζ ^ r) by
       linear_combination (-(R.ζ ^ r)) * R.hFactorEq2] at this
     linarith [logHouse_intCast_mul_le R.hAtom (R.a * R.ζ ^ r),
-      mul_le_mul_of_nonneg_left (hU.trans (by linarith : _ ≤ StatementData.ht X + 7 * heightError F r)) hBasicBound]
+      mul_le_mul_of_nonneg_left (hU.trans (by linarith : _ ≤ StatementData.ht X + 7 * heightError F r)) hFinrankSubOneNonneg]
   have lb₂ : ArithmeticCore.HeightElimination.logHouse (R.ξ ^ r * R.b₂) ≤
       finrank ℚ F * StatementData.ht X + 8 * (finrank ℚ F * heightError F r) := by
     have := logHouse_le_of_mul (R.ξ ^ r * R.b₂) _ hV0
     rw [show R.ξ ^ r * R.b₂ * ∏ j, R.ub j ^ ex r j = (R.nb : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) by
       linear_combination (-(R.ξ ^ r)) * R.hIdentity5] at this
     linarith [logHouse_intCast_mul_le R.nb ((R.c - R.a) * R.ξ ^ r),
-      mul_le_mul_of_nonneg_left (hV.trans (by linarith : _ ≤ StatementData.ht X + 7 * heightError F r)) hBasicBound]
+      mul_le_mul_of_nonneg_left (hV.trans (by linarith : _ ≤ StatementData.ht X + 7 * heightError F r)) hFinrankSubOneNonneg]
   have hHeightLe5 : ArithmeticCore.HeightElimination.logHouse R.c₂ ≤ finrank ℚ F * StatementData.ht X + 8 * (finrank ℚ F * heightError F r) := by
-    have := logHouse_le_of_mul R.c₂ _ hWNeZero
+    have := logHouse_le_of_mul R.c₂ _ hProdCNeZero
     rw [show R.c₂ * ∏ j, R.hHeight5 j ^ ex r j = (R.hNormHeight2 : 𝓞 F) * R.c by rw [R.hCoeffEq7, mul_comm]] at this
     linarith [logHouse_intCast_mul_le R.hNormHeight2 R.c, one_le_lD F,
-      mul_le_mul_of_nonneg_left (hW.trans (by linarith : _ ≤ StatementData.ht X + 7 * heightError F r)) hBasicBound]
+      mul_le_mul_of_nonneg_left (hW.trans (by linarith : _ ≤ StatementData.ht X + 7 * heightError F r)) hFinrankSubOneNonneg]
   refine ⟨?_, ?_, ?_⟩
   · rw [show R.scaledCofactorA = ((R.hbStep ^ r * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * (R.ζ ^ r * R.a₂) by
       unfold IntegralRelationData.scaledCofactorA; push_cast; ring]
@@ -307,7 +307,7 @@ private theorem assignment_logHouse_le (hr : 2 ≤ r) (hR : R.AdmissibleBounds X
   obtain ⟨idxMap, hSecondR⟩ := scaled_ab_product_logHouse_bounds hr hR
   obtain ⟨la, lb, lc, lm⟩ := assigned_abcm_logHouse_bounds hr hR
   obtain ⟨la₁, lb₁, hThirdR⟩ := scaled_cofactor_logHouse_bounds hr hR
-  obtain ⟨hUpperBound4, hUpperEstimate2⟩ := bezout_coefficient_logHouse_bounds hr hR
+  obtain ⟨hUpperBound4, hSecondHeightBound⟩ := bezout_coefficient_logHouse_bounds hr hR
   obtain ⟨-, ga, ua⟩ := factorization_logHouse_bounds hr hR.haStep
   obtain ⟨-, gb, ub⟩ := factorization_logHouse_bounds hr hR.hbStep
   obtain ⟨-, gc, hHeight5⟩ := factorization_logHouse_bounds hr hR.sc
@@ -316,15 +316,15 @@ private theorem assignment_logHouse_le (hr : 2 ≤ r) (hR : R.AdmissibleBounds X
   have hT : 0 ≤ heightError F r := by linarith
   have hH : 0 ≤ StatementData.ht X := by linarith
   have hCardLe : heightError F r ≤ finrank ℚ F * heightError F r := le_mul_of_one_le_left hT hd
-  have hHLe : StatementData.ht X ≤ finrank ℚ F * StatementData.ht X := le_mul_of_one_le_left hH hd
+  have hHeightLeRankMul : StatementData.ht X ≤ finrank ℚ F * StatementData.ht X := le_mul_of_one_le_left hH hd
   have hRankLe : 100 * (finrank ℚ F * heightError F r) ≤ finrank ℚ F * StatementData.ht X := by
     linarith [mul_le_mul_of_nonneg_left hPowLe (by linarith : (0 : ℝ) ≤ finrank ℚ F)]
   obtain ⟨lα, hBetaCard⟩ : ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.unitA) ≤ StatementData.ht X + 4 * heightError F r ∧
       ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.unitB) ≤ StatementData.ht X + 4 * heightError F r := by
-    have hHBound : StatementData.ht X / r ≤ StatementData.ht X :=
+    have hHeightDivLe : StatementData.ht X / r ≤ StatementData.ht X :=
       div_le_self hH (by exact_mod_cast (by omega : 1 ≤ r))
     obtain ⟨lα, hBetaCard⟩ := alpha_beta_logHouse_bounds hr hR
-    exact ⟨lα.trans (add_le_add_left hHBound _), hBetaCard.trans (add_le_add_left hHBound _)⟩
+    exact ⟨lα.trans (add_le_add_left hHeightDivLe _), hBetaCard.trans (add_le_add_left hHeightDivLe _)⟩
   rcases x with i | i | ⟨v, j⟩
   · fin_cases i
     · exact lα.trans (by linarith)
@@ -336,7 +336,7 @@ private theorem assignment_logHouse_le (hr : 2 ≤ r) (hR : R.AdmissibleBounds X
     · exact lc.trans (by linarith)
     · exact lm.trans (by linarith)
     · exact hUpperBound4.trans (by linarith)
-    · exact hUpperEstimate2.trans (by linarith)
+    · exact hSecondHeightBound.trans (by linarith)
     · change ArithmeticCore.HeightElimination.logHouse R.reducedFactorProduct ≤ _
       unfold IntegralRelationData.reducedFactorProduct
       linarith [logHouse_mul_le ((∏ j, R.ua j ^ (ex r j - 1)) * ∏ j, R.ub j ^ (ex r j - 1))

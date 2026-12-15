@@ -45,6 +45,6 @@ theorem two_le_deg_param (d t : ℕ) : 2 ≤ exponentR d t := by
 theorem logarithmic_radical_nonneg {F : Type} [Field F] [NumberField F] (x : F) : 0 ≤ StatementData.logarithmicRadical2 x :=
   div_nonneg (finsum_nonneg fun _ => finsum_nonneg fun _ => Real.log_natCast_nonneg _) (Nat.cast_nonneg _)
 
-theorem homogeneous_vanish_degenerate (ε A : ℝ) : StatementData.FieldInequalityAt 0 ε A := fun F _ _ h => absurd h Module.finrank_pos.ne'
+theorem bound_of_zero (ε A : ℝ) : StatementData.FieldInequalityAt 0 ε A := fun F _ _ h => absurd h Module.finrank_pos.ne'
 
 end ArithmeticCore

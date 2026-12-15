@@ -85,7 +85,7 @@ theorem scheme_value_le_of_matrix_transform {s : Scheme2 BinaryIndex ρ κ} {s' 
     obtain ⟨h3, h4⟩ := hq _ _ (right_ne_zero_of_mul h2)
     exact sub_le_sub h4 (congrArg (scaledPathLogCount · I j) h3).le
 
-private theorem card_image_eq_of_same_fibers {A B : Type} [Fintype A] [DecidableEq B] (e : A ≃ A) {f g : A → B}
+private theorem card_image_eq_of_equiv_fibers {A B : Type} [Fintype A] [DecidableEq B] (e : A ≃ A) {f g : A → B}
     (h : ∀ a b, f (e a) = f (e b) ↔ g a = g b) : #(univ.image f) = #(univ.image g) := by
   refine card_bij (fun b hb => g (e.symm (mem_image.1 hb).choose)) (fun _ _ => mem_image_of_mem _ (mem_univ _))
     (fun b hb b' hb' hg => ?_) fun c hc => ?_
@@ -95,10 +95,10 @@ private theorem card_image_eq_of_same_fibers {A B : Type} [Fintype A] [Decidable
     have hm : f (e a) ∈ univ.image f := mem_image_of_mem _ (mem_univ _)
     exact ⟨_, hm, (h _ _).1 (by rw [e.apply_symm_apply, (mem_image.1 hm).choose_spec.2])⟩
 
-theorem path_integral_move {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) (x : PartitionPath BinaryIndex) :
+theorem scaled_path_log_count_move {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) (x : PartitionPath BinaryIndex) :
     scaledPathLogCount (x.move g) I j = scaledPathLogCount x I j := by
   obtain ⟨e, he⟩ := exists_word_equiv_of_renaming hg j
-  simp only [scaledPathLogCount, logClassWordCount, PartitionPath.move, card_image_eq_of_same_fibers e (he _)]
+  simp only [scaledPathLogCount, logClassWordCount, PartitionPath.move, card_image_eq_of_equiv_fibers e (he _)]
 
 theorem scheme_value_sum_rename_left (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I)
     (hs : s.v ≠ 0 ∨ s'.v ≠ 0) (hj : #I ≤ j) :
@@ -108,7 +108,7 @@ theorem scheme_value_sum_rename_left (s : Scheme2 BinaryIndex ρ κ) (s' : Schem
   have hNonzero : (∃ r i, s.v r i ≠ 0) ∨ ∃ u, (schemeLabeledTensor s' I E j).c u ≠ 0 :=
     hs.imp (fun h => (Function.ne_iff.1 h).imp fun _ => Function.ne_iff.1) fun h => exists_nonzero_scheme_coefficient h hj
   rw [weightedSchemeValue, weightedSchemeValue, scheme_sum_value_eq_relation_value φ s s' hj hNonzero, scheme_sum_value_eq_relation_value φ (s.mapPaths _) s' hj hNonzero]
-  simp only [Scheme2.mapPaths, path_integral_move hg]
+  simp only [Scheme2.mapPaths, scaled_path_log_count_move hg]
   refine (ValueContext.relation_value_eq_of_equiv _ e ?_ _).symm
   rintro (_ | q) a b
   · exact e.injective.eq_iff
@@ -152,7 +152,7 @@ theorem scheme_value_scale_column (ha : a ≠ 0)
   have ha' : (a : ℚ) ≠ 0 := Int.cast_ne_zero.2 ha
   have hNonzero (n τ) : typeModel (s.scaleColumn i a 1) I E j n τ ≠ 0 ↔ typeModel s I E j n τ ≠ 0 := by
     rw [scheme_slice_scale_column, smul_ne_zero_iff, and_iff_right (pow_ne_zero _ ha')]
-  have hVal2 (n τ) (hτ : typeModel s I E j n τ ≠ 0) :
+  have hShiftEq (n τ) (hτ : typeModel s I E j n τ ≠ 0) :
       φ.val (typeModel (s.scaleColumn i a 1) I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights (s.scaleColumn i a 1) I E j) τ =
         φ.val (typeModel s I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights s I E j) τ := by
     rw [scheme_slice_scale_column, frequency_weight_scale_column, val_pow_smul_eq_sub φ ha' h hτ]
@@ -160,8 +160,8 @@ theorem scheme_value_scale_column (ha : a ≠ 0)
   rw [weightedSchemeValue, weightedSchemeValue, typeWeights_eq_fst, typeWeights_eq_fst]
   exact le_antisymm
     (weighted_val_le_of_slice_bounds φ _ _ _ _ (schemeTensor_ne_zero hs' hj) fun n τ hτ =>
-      ⟨(hNonzero n τ).1 hτ, (hVal2 n τ ((hNonzero n τ).1 hτ)).le⟩)
-    (weighted_val_le_of_slice_bounds φ _ _ _ _ (schemeTensor_ne_zero hs hj) fun n τ hτ => ⟨(hNonzero n τ).2 hτ, (hVal2 n τ hτ).ge⟩)
+      ⟨(hNonzero n τ).1 hτ, (hShiftEq n τ ((hNonzero n τ).1 hτ)).le⟩)
+    (weighted_val_le_of_slice_bounds φ _ _ _ _ (schemeTensor_ne_zero hs hj) fun n τ hτ => ⟨(hNonzero n τ).2 hτ, (hShiftEq n τ hτ).ge⟩)
 
 end scaleColumn
 end AuxiliaryTheory.PlanarValuation.SchemeValueInequalities

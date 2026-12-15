@@ -67,11 +67,11 @@ theorem nodeCost_le_add_sum_dist (hG : 0 < G) {F : TensorValuation P} (hF : ψ.E
     ψ.I b pos' ≤ ψ.I b pos + ∑ a, F.d (pos a) (pos' a) :=
   GradedValuationTheory.nodeCost_le_add_sum_dist ψ hF b pos pos'
 
-theorem exists_limit_of_cauchy {ι : Type} (hG : 0 < G) (𝒰 : Ultrafilter ι) (Ψ : ι → GradedValuation P B G) : ∃ ψ : GradedValuation P B G,
+theorem exists_ultralimit2 {ι : Type} (hG : 0 < G) (𝒰 : Ultrafilter ι) (Ψ : ι → GradedValuation P B G) : ∃ ψ : GradedValuation P B G,
     ∀ {Z W V : Type} {X : V → Type} [Fintype Z] [Fintype W] [Fintype V] [DecidableEq V]
     [∀ v, Fintype (X v)] (T : StructuralData B Z W V X)
       (y : V → P), Tendsto (fun i => (Ψ i).val T y) 𝒰 (𝓝 (ψ.val T y)) :=
-  GradedValuationTheory.exists_limit_of_cauchy hG 𝒰 Ψ
+  GradedValuationTheory.exists_ultralimit2 hG 𝒰 Ψ
 end GradedValuation
 
 section ext

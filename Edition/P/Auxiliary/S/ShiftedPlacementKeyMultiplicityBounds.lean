@@ -52,22 +52,22 @@ variable {Good : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) �
   {φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J')}
   {σ : (J → Option (Fin b) → F) → J ≃ J} {e : J ≃ Fin n}
 
-def discretize (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J'))
+def liftedRouting (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J'))
     (σ : (J → Option (Fin b) → F) → J ≃ J) (d : J ⊕ J' → BinaryVector T) (c : BinaryVector T × J → Option (Fin b) → F) :
     BinaryVector T × J → Option (BinaryVector T × (J ⊕ J')) :=
   shiftPlacement d fun g => φ (fun s => c (g, σ (fun a => c (g, a)) s)) fun a => c (g, a)
 
 lemma shift_placement_ne_none_of_active {k : BinaryVector T → J → Option (Fin b) → F} {c : BinaryVector T × J → Option (Fin b) → F}
-    {φ : BinaryVector T → J → Option (J ⊕ J')} (h : ∀ g, HasLabelSymmetry (k g) (fun a => c (g, a)) (φ g)) (d : J ⊕ J' → BinaryVector T)
+    {φ : BinaryVector T → J → Option (J ⊕ J')} (h : ∀ g, IsKeyedRouting (k g) (fun a => c (g, a)) (φ g)) (d : J ⊕ J' → BinaryVector T)
     (o : BinaryVector T × J) (e : c o none = 1) : shiftPlacement d φ o ≠ none := by
   simpa [shiftPlacement] using (h o.1).total o.2 e
 
-lemma shifted_sorted_placement_bounds (h1 : ∀ k c, KeyMultiplicityBounds B q k c → Good k c) (h2 : ∀ k c, Good k c → HasLabelSymmetry k c (φ k c))
+lemma shifted_sorted_placement_bounds (h1 : ∀ k c, KeyMultiplicityBounds B q k c → Good k c) (h2 : ∀ k c, Good k c → IsKeyedRouting k c (φ k c))
     (hσ : ∀ c : J → Option (Fin b) → F, HasContiguousFibers e fun s => c (σ c s)) {m : ℕ} (hm : 0 < m) (ι : ℕ → BinaryVector T)
     {c : BinaryVector T × J → Option (Fin b) → F} (hc : ActiveKeysBounded B c) :
-    (∀ g, Good (fun s => c (g, σ (fun a => c (g, a)) s)) fun a => c (g, a)) ∧ IsPartialInjection (discretize φ σ (shift e m ι) c) ∧
-    (∀ o, c o none = 1 → discretize φ σ (shift e m ι) c o ≠ none) ∧
-    ∀ γ g, m * dist_sq_le_of_segment (fun s => leftOutputKeys (discretize φ σ (shift e m ι) c) c (g, s) = act2 γ) ≤
+    (∀ g, Good (fun s => c (g, σ (fun a => c (g, a)) s)) fun a => c (g, a)) ∧ IsPartialInjection (liftedRouting φ σ (shift e m ι) c) ∧
+    (∀ o, c o none = 1 → liftedRouting φ σ (shift e m ι) c o ≠ none) ∧
+    ∀ γ g, m * dist_sq_le_of_segment (fun s => leftOutputKeys (liftedRouting φ σ (shift e m ι) c) c (g, s) = act2 γ) ≤
       ∑ j ∈ range m, dist_sq_le_of_segment (fun a => c (g - ι j, a) = act2 γ) + m * m := by
   have g1 : ∀ g, Good (fun s => c (g, σ (fun a => c (g, a)) s)) fun a => c (g, a) := fun g =>
     h1 _ _ ⟨fun a => hc (g, a), fun γ _ => by rw [pred_count_equiv _ fun a => c (g, a) = act2 γ]; exact Nat.le_add_right ..⟩
@@ -77,13 +77,13 @@ lemma shifted_sorted_placement_bounds (h1 : ∀ k c, KeyMultiplicityBounds B q k
     (congrArg (· + m * m) (sum_congr rfl fun j _ => pred_count_equiv _ fun a => c (g - ι j, a) = act2 γ))
 end
 
-abbrev SegmentOutputs (J J' : Type) := ((J ⊕ J') ⊕ J') ⊕ J'
+abbrev TripleExtendedIndex (J J' : Type) := ((J ⊕ J') ⊕ J') ⊕ J'
 
-theorem residue_zero_iff_exists_nsmul {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) : ∃ c, ∀ (T B π q b : ℕ), 0 < q → 0 < B → B ≤ 2 ^ b → b ≤ T →
+theorem exists_wiring_construction {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) : ∃ c, ∀ (T B π q b : ℕ), 0 < q → 0 < B → B ≤ 2 ^ b → b ≤ T →
     q * B * 2 ^ (T / 2 + 3) ≤ B * π → B * π ≤ 2 ^ T →
     ∃ (J' : Type) (_ : Fintype J') (Good : (BinaryVector T × Fin B × Fin π → Option (Fin b) → F) → Prop)
       (Ψ : (BinaryVector T × Fin B × Fin π → Option (Fin b) → F) → BinaryVector T × Fin B × Fin π →
-        Option (BinaryVector T × SegmentOutputs (Fin B × Fin π) J')),
+        Option (BinaryVector T × TripleExtendedIndex (Fin B × Fin π) J')),
       q * card J' ≤ c * (Nat.log 2 q + 1) * B * (B * π) ∧
       (∀ k : BinaryVector T × Fin B × Fin π → Fin b → F, (∀ γ : Fin B, #{o | binaryEncode (k o) = γ} ≤ (π + 1) * 2 ^ T) →
         (∀ o, binaryEncode (k o) < B) → Good (fun o => act2 (k o)) ∧ IsPartialInjection (Ψ fun o => act2 (k o)) ∧
@@ -120,9 +120,9 @@ theorem residue_zero_iff_exists_nsmul {c₁ : ℕ} (hM : HasApproximateKeyMatchi
   have l1 := hArithmeticAction.leftOutputKeys hFirstPlacement
   obtain ⟨g2, hSecondPlacement, t2, hSecondSize⟩ := shifted_sorted_placement_bounds hGrowthTransfer hGrowthInj hσ (Nat.two_pow_pos (T - T / 2)) ι₂ l1
   have hCombinedPlacement := l1.leftOutputKeys hSecondPlacement
-  set Ψ₁ := discretize φ σ (shift e (2 ^ (T / 2)) ι₁) fun o => act2 (k o)
+  set Ψ₁ := liftedRouting φ σ (shift e (2 ^ (T / 2)) ι₁) fun o => act2 (k o)
   set x₁ := leftOutputKeys Ψ₁ fun o => act2 (k o)
-  set Ψ₂ := discretize φ σ (shift e (2 ^ (T - T / 2)) ι₂) x₁
+  set Ψ₂ := liftedRouting φ σ (shift e (2 ^ (T - T / 2)) ι₂) x₁
   set x₂ := leftOutputKeys Ψ₂ x₁
   have hSliceGrowth : ∀ g, Good (replicatedKey b) fun a => x₂ (g, a) := fun g => hGrowthTransfer _ _ ⟨fun a => hCombinedPlacement (g, a), fun γ hγ => by
     have e0 : ∑ g, dist_sq_le_of_segment (fun a => act2 (k (g, a)) = act2 γ) ≤ (π + 1) * (2 ^ (T / 2) * 2 ^ (T - T / 2)) := by

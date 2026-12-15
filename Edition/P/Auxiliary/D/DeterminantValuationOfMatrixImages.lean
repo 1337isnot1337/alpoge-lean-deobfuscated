@@ -81,11 +81,11 @@ theorem rel_base_map_eq_padicValInt_det {p : Matrix ι ι ℤ} (hp : p.det ≠ 0
   · simp [Sub.map_one2, MeasuredSystem.rel_self]
   · have hsplit : coordinateMatrix ℤ (fun _ : Unit => i) * (coordinateMatrix ℤ fun _ : Unit => i).transpose = 1 :=
       coordinateMatrix_mul_transpose (Function.injective_of_subsingleton _)
-    rw [map_pow_diagonal_update, MeasuredSystem.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, monoidal_map_id_pow hsplit, rel_base_smul_one_eq_padicValInt A ℓ hq]
+    rw [map_pow_diagonal_update, MeasuredSystem.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, map_pow2 hsplit, rel_base_smul_one_eq_padicValInt A ℓ hq]
     simp [Finset.prod_update_of_mem]
   · have hinv : Matrix.transvection i j c * Matrix.transvection i j (-c) = 1 := by
       rw [Matrix.transvection_mul_transvection_same i j hij, add_neg_cancel, Matrix.transvection_zero]
-    simp [monoidal_map_id_pow hinv, MeasuredSystem.rel_self, Matrix.det_transvection_of_ne i j hij]
+    simp [map_pow2 hinv, MeasuredSystem.rel_self, Matrix.det_transvection_of_ne i j hij]
   · rw [hmul a b ha, h, h', Matrix.det_mul, padicValInt.mul ha hb, Nat.cast_add]
   · have hc' : (c • (1 : Matrix ι ι ℤ)).det ≠ 0 := by
       rw [Matrix.det_smul, Matrix.det_one, mul_one]

@@ -20,10 +20,10 @@ theorem wittVector_charZero : CharZero (WittVector p K) := by
   refine charZero_of_inj_zero fun n hn => ?_
   by_contra h0
   obtain ⟨k, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd h0 p (Fact.out : p.Prime).ne_one
-  have hmAux : IsUnit (m : WittVector p K) :=
+  have hMUnit : IsUnit (m : WittVector p K) :=
     mod_cast isUnit_intCast_of_not_dvd p K m (mod_cast hm)
   push_cast at hn
-  rw [hmAux.mul_left_eq_zero] at hn
+  rw [hMUnit.mul_left_eq_zero] at hn
   exact WittVector.p_nonzero p K (pow_eq_zero_iff'.1 hn).1
 
 end ArithBounds.WittRootLifting

@@ -81,16 +81,16 @@ abbrev linearBudget (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoor
 
 structure ScaleHypotheses (b C : ℕ) (J : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) : Prop where
   exists_cubic_dominant : 3 ≤ Real.log J
-  mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.hi2 (etaOfScale J) l ≤ Real.log J ^ b
+  mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale J) l ≤ Real.log J ^ b
   card : (Λ.card : ℝ) ≤ 2 * Real.log J ^ 2
-  towerCombinationSystem : ∃ 𝒥 : PrimeSchemeFamily A n J Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
+  spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
     ∀ (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → ℤ), C * Real.log J ≤ z → z ≤ 2 * J → PrimeCoordinates.BoxLaw J z L →
       ∃ y badLocus, GoodApprox d 𝒥 C l j z L y badLocus
 
 structure ApproxCertificate (c : ℝ) (b C : ℕ) (J κ : ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) (j : Fin n) (z : ℝ)
     (L : SampleDomain → ℤ) (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ) : Prop where
   mean : |y.mean2| ≤ 4 * Real.log J ^ 2
-  errNonneg : ∀ P, 0 ≤ err P
+  low_digit_sum_nonneg : ∀ P, 0 ≤ err P
   height : ∀ T : Finset Nat.Primes, d.D y + ∑ P ∈ T, err P * Real.log P ≤
     (1 + 3 / √(Real.log J)) * (j + 1) * κ * z +
       2 * Real.log J ^ 2 * (Real.log J ^ b * Real.log J ^ C + 2 * c * (Real.log J ^ (b + 5)) ^ 2)
@@ -128,11 +128,11 @@ theorem single_patch_eq_sum (η : ℝ) (j : Fin n) :
   rw [Finset.sum_apply, Finset.sum_eq_single l (fun l' _ ne => by simp [ne.symm]) (by simp)]
   by_cases e : j' = j <;> simp [e]
 
-theorem eventually_le_of_isBigO_rpow {t : ℝ} (ht : 3 ≤ t) (b : ℕ) {N : ℕ} (hN : (N : ℝ) ≤ 2 * t ^ 2) :
+theorem mul_ceil_le_floor_pow {t : ℝ} (ht : 3 ≤ t) (b : ℕ) {N : ℕ} (hN : (N : ℝ) ≤ 2 * t ^ 2) :
     N * (⌈t ^ b * (t + 2)⌉₊ + 1) ≤ ⌊t ^ (b + 5)⌋₊ := by
   have u : 1 ≤ t ^ b := one_le_pow₀ (by linarith)
   have ceil := (Nat.ceil_lt_add_one (show 0 ≤ t ^ b * (t + 2) by positivity)).le
-  have ResidueVector : 2 * (t + 4) ≤ t ^ 3 := by nlinarith [mul_le_mul ht ht (by norm_num) (by linarith)]
+  have hCubeLe : 2 * (t + 4) ≤ t ^ 3 := by nlinarith [mul_le_mul ht ht (by norm_num) (by linarith)]
   refine Nat.le_floor ?_
   push_cast
   calc (N : ℝ) * (⌈t ^ b * (t + 2)⌉₊ + 1) ≤ 2 * t ^ 2 * (t ^ b * (t + 4)) := by
@@ -147,7 +147,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊Real.log J ^ (b + 5)⌋₊) ∧ ApproxCertificate d c b C J (ackermannBound2 J Λ) ζ j z L y badLocus err := by
   classical
   obtain ⟨ht, mem, card, 𝒥, hζ, h⟩ := h
-  obtain ⟨hη, hHalf⟩ := eta_of_scale_bounds ht
+  obtain ⟨hη, hBound⟩ := eta_of_scale_bounds ht
   have hΛ : ∀ l ∈ Λ, 0 ≤ PrimeCoordinates.lo (etaOfScale J) l ∧ PrimeCoordinates.lo (etaOfScale J) l ≤ Real.log J ^ b := fun l hl =>
     ⟨mul_nonneg (mem l hl).1.le (by linarith),
       le_trans (mul_le_mul_of_nonneg_left (by linarith) (mem l hl).1.le) (mem l hl).2⟩
@@ -163,12 +163,12 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
   have hSumLeCardBound : ∀ {f : Λ → ℝ} {m : ℝ}, 0 ≤ m → (∀ l, f l ≤ m) → ∑ l, f l ≤ 2 * t ^ 2 * m := fun hm hf =>
     (Finset.sum_le_card_nsmul _ _ _ fun l _ => hf l).trans
       ((nsmul_eq_mul _ _).trans_le (mul_le_mul_of_nonneg_right hCardLambdaLe hm))
-  have range := eventually_le_of_isBigO_rpow ht b hCardLambdaLe
+  have range := mul_ceil_le_floor_pow ht b hCardLambdaLe
   have floor : (⌊t ^ (b + 5)⌋₊ : ℝ) ≤ t ^ (b + 5) := Nat.floor_le (by positivity)
   obtain ⟨y, err, hErrSpec, sum⟩ := exists_sum_certificate d y₁ hA (r := ⌈t ^ b * (t + 2)⌉₊ + 1)
     (Nat.le_floor (by exact_mod_cast one_le_pow₀ (by linarith : 1 ≤ t))) fin
     (fun l => (component2 l).of_le2 (by gcongr; exact (hΛ l l.2).2)) Finset.univ range
-  refine ⟨y, Finset.univ.biUnion badFamily, err, ⟨sum.fin, hErrSpec.of_le2 range⟩, ?_, sum.errNonneg, fun T => ?_, ?_,
+  refine ⟨y, Finset.univ.biUnion badFamily, err, ⟨sum.fin, hErrSpec.of_le2 range⟩, ?_, sum.low_digit_sum_nonneg, fun T => ?_, ?_,
     fun P h₁ h₂ hP E hE hat => ?_⟩
   ·
     have one : ∀ l, |(y₁ l).mean2| ≤ 2 := fun l => by
@@ -212,7 +212,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       exact mul_le_mul (hΛ l l.2).2 red dist_nonneg (by positivity)
     have hCardMulSqrtLe : (Finset.univ : Finset Λ).card * √(8 * (⌊t ^ (b + 5)⌋₊ : ℝ) * err P) ≤
         2 * t ^ 2 * √(8 * t ^ (b + 5) * err P) := by
-      have := sum.errNonneg P
+      have := sum.low_digit_sum_nonneg P
       gcongr
     rw [(hζ P h₁ h₂).2, schemeTensor, single_patch_eq_sum]
     linarith [hSumLeCardBound (by positivity) one]

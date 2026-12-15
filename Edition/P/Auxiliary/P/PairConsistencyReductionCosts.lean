@@ -39,7 +39,7 @@ private lemma layer_reduction_cost_bounds {G β L n d b τ₁ τ₂ : ℕ} (hG7 
     1 + L * (2 * (G * n * β * b) + (G * (n * β * τ₁) + G * n * τ₂)) ≤ 10 * L * (G * n * β) * (b + τ₁ + τ₂) := by
   have L1 : 0 < L := Nat.pos_of_mul_pos_right hNonneg2
   have d1 : d ≤ b := (Nat.le_mul_of_pos_left d L1).trans hb
-  have b1 : 0 < b := by omega
+  have hBPos : 0 < b := by omega
   have v1 : G * n ≤ G * n * β := Nat.le_mul_of_pos_right _ hBetaPos
   have v0 : 0 < G * n * β := by positivity
   have e : ∀ t, G * (n * β * t) = G * n * β * t := fun t => by ring
@@ -47,15 +47,15 @@ private lemma layer_reduction_cost_bounds {G β L n d b τ₁ τ₂ : ℕ} (hG7 
   generalize G * n * β = V at *
   generalize G * n = U at *
   obtain ⟨w, hw⟩ : ∃ w, w = b + τ₁ + τ₂ := ⟨_, rfl⟩
-  have hK6 : 1 ≤ V * w := Nat.mul_pos v0 (by omega)
-  have k1_2 : V * b ≤ V * w := by gcongr; omega
-  have k2 : V * (5 * (d + τ₁) + 3) ≤ V * (8 * w) := by gcongr; omega
-  have hLower8 : U * (5 * (d + τ₂) + 3) ≤ V * (8 * w) := by gcongr; omega
-  have hFirstTerm : V * τ₁ ≤ V * w := by gcongr; omega
-  have hMulLe18 : U * τ₂ ≤ V * w := by gcongr; omega
-  have hLeMulL : V * w ≤ L * (V * w) := Nat.le_mul_of_pos_left _ L1
-  have hMulLe19 := Nat.mul_le_mul_left L (show V * (5 * (d + τ₁) + 3) + U * (5 * (d + τ₂) + 3) ≤ 16 * (V * w) by linarith)
-  have hMulBound7 := Nat.mul_le_mul_left L (show 2 * (V * b) + (V * τ₁ + U * τ₂) ≤ 4 * (V * w) by linarith)
+  have hOneLeVW : 1 ≤ V * w := Nat.mul_pos v0 (by omega)
+  have hVBLeVW : V * b ≤ V * w := by gcongr; omega
+  have hVTauTermLe : V * (5 * (d + τ₁) + 3) ≤ V * (8 * w) := by gcongr; omega
+  have hUTauTermLe : U * (5 * (d + τ₂) + 3) ≤ V * (8 * w) := by gcongr; omega
+  have hVTauLeVW : V * τ₁ ≤ V * w := by gcongr; omega
+  have hUTauLeVW : U * τ₂ ≤ V * w := by gcongr; omega
+  have hVWLeLMulVW : V * w ≤ L * (V * w) := Nat.le_mul_of_pos_left _ L1
+  have hLScaledSumLe := Nat.mul_le_mul_left L (show V * (5 * (d + τ₁) + 3) + U * (5 * (d + τ₂) + 3) ≤ 16 * (V * w) by linarith)
+  have hLScaledTauSumLe := Nat.mul_le_mul_left L (show 2 * (V * b) + (V * τ₁ + U * τ₂) ≤ 4 * (V * w) by linarith)
   rw [← hw]
   exact ⟨by linarith, by linarith⟩
 
@@ -71,12 +71,12 @@ theorem layered_reduction_bounds {T G β L B n d b τ₁ τ₂ : ℕ} (Q J CodeB
   obtain ⟨B, rfl⟩ := Nat.exists_eq_add_one.2 importedConstantZero
   have H := (deduction_reduction (J := J) (CodeBit := CodeBit) (Kv := Kv) (sortingAvailable_of_le b d h1) (sortingAvailable_of_le ((β + 1) * b) d h2) hIndexJ (by omega)
     (by omega) hn).abelianProd Q
-  have H' := H.target (g' := pair2 (pair_consistency_forward_step Q (pair_consistency_forward_step (Fin L) (pair_consistency_forward_step (Fin (G + 1)) pairConsistencyIndicator))) (pair_consistency_forward_step Q (pair_consistency_forward_step (Fin L) pairConsistencyIndicator)))
+  have H' := H.target (g' := pair2 (productCopies Q (productCopies (Fin L) (productCopies (Fin (G + 1)) pairConsistencyIndicator))) (productCopies Q (productCopies (Fin L) pairConsistencyIndicator)))
     (fun y k => y (k.elim (fun k => (k.1, k.2.1, .inl k.2.2)) fun k => (k.1, k.2.1, .inr k.2.2))) (fun _ => .coord3 _)
-    fun y => by simp only [pair2, pair_consistency_forward_step, prod_mul_distrib, Sum.elim_inl, Sum.elim_inr]
-  have H'' := H'.target (g' := pair2 (pair_consistency_forward_step (Q × Fin L × Fin (G + 1)) pairConsistencyIndicator) (pair_consistency_forward_step (Q × Fin L) pairConsistencyIndicator))
+    fun y => by simp only [pair2, productCopies, prod_mul_distrib, Sum.elim_inl, Sum.elim_inr]
+  have H'' := H'.target (g' := pair2 (productCopies (Q × Fin L × Fin (G + 1)) pairConsistencyIndicator) (productCopies (Q × Fin L) pairConsistencyIndicator))
     (fun y k => y (k.map (fun k => (k.1.1, k.1.2.1, k.1.2.2, k.2)) fun k => (k.1.1, k.1.2, k.2))) (fun _ => .coord3 _)
-    fun y => by simp only [pair2, pair_consistency_forward_step, Fintype.prod_prod_type, Sum.map_inl, Sum.map_inr]
+    fun y => by simp only [pair2, productCopies, Fintype.prod_prod_type, Sum.map_inl, Sum.map_inr]
   obtain ⟨c1, c2⟩ := layer_reduction_cost_bounds (τ₁ := τ₁) (τ₂ := τ₂) hG7 hBetaPos (show 0 < n by omega)
     (show 0 < L * d by omega) (show L * d ≤ b by omega)
   have C := (H''.mono (Nat.mul_le_mul_left _ c1) (Nat.mul_le_mul_left _ c2)).lift_translation T

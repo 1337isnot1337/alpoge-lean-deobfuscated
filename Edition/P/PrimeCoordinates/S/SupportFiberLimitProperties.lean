@@ -20,7 +20,7 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K}
 theorem truncatedSupportFiber_eq_filtration {k : ℕ} (D : Data2 M k) (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) (R : ℕ)
     (nd : Fin k → OnePoint K) (hN : ∀ v, v ∈ N ↔ v ∈ Set.range nd) (hg : ∀ v, D.ratio_scalar_descends v (point2 (nd v)) = 0)
     (hz : ∀ v, D.z v = z (nd v)) (hR : ∀ v, D.R v ≤ R) (s : OnePoint K) : truncatedSupportFiber N z R s = D.supportFiltration.eval2 (point2 s) := by
-  rw [Enumerates.truncatedSupportFiber_eq_filtration (nd := ⟨nd, nodes_injective_of_vanishing D hg⟩) hN]
+  rw [Enumerates.truncatedSupportFiber_eq_filtration (nd := ⟨nd, injective_nodes_of_vanishing D hg⟩) hN]
   exact (genericFiber_eq_chartInterp _ _ _ _ D hg fun v =>
     ((D.int v).mono (hR v)).normalizeTrunc.symm.trans (congrArg (normalizeTrunc R) (hz v))).symm
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
@@ -51,7 +51,7 @@ theorem supportFiberLimit_congr (h : ∀ v ∈ N, z v = z' v) : supportFiberLimi
   exact congrArg (fibreLimit p _ · s) (funext fun v => h _ ((enumerates_finsetEnum N).mem_hom_iff_intertwines v))
 theorem supportFiberLimit_subset_zero {N N' : Finset (OnePoint K)} (h : N ⊆ N') (h0 : ∀ v ∈ N', v ∉ N → z v = 0) :
     supportFiberLimit p N' z s = supportFiberLimit p N z s := by
-  obtain ⟨e, he, off⟩ := (enumerates_finsetEnum N).exists_copy_index_of_tensor_ne_zero (enumerates_finsetEnum N') h
+  obtain ⟨e, he, off⟩ := (enumerates_finsetEnum N).exists_embedding_of_subset (enumerates_finsetEnum N') h
   rw [(enumerates_finsetEnum N).supportFiberLimit_add_weighted, (enumerates_finsetEnum N').supportFiberLimit_add_weighted]
   exact fibreLimit_extend_zero _ _ _ _ e he (fun v => by rw [he]) fun w hw => h0 _ ((enumerates_finsetEnum N').mem_hom_iff_intertwines w) (off w hw)
 theorem dist_supportFiberLimit_le : dist (supportFiberLimit p N z s) (supportFiberLimit p N z' s) ≤ ∑ v ∈ N, dist (z v) (z' v) := by

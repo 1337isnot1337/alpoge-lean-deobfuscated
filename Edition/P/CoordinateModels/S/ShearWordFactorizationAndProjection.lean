@@ -116,16 +116,16 @@ private theorem word_filtration_projection_limit (hπ : IsCentredProj π) (D : �
   rw [word_filtration_eq_energy_smul, word_filtration_eq_energy_smul, active_sum_map]
   exact .scaleParameter h.1 h.2 (X.up_proj hπ _)
 
-private def copySupport (z : List ((LevelVector p m × (ι → PrimeFieldClosure p)) × ℕ)) : List (ℕ × (ι → PrimeFieldClosure p)) := z.map fun q => (q.2, q.1.2)
+private def indexWeightPairs (z : List ((LevelVector p m × (ι → PrimeFieldClosure p)) × ℕ)) : List (ℕ × (ι → PrimeFieldClosure p)) := z.map fun q => (q.2, q.1.2)
 
 private theorem copied_word_projection_limit (hπ : IsCentredProj π) {z : List ((LevelVector p m × (ι → PrimeFieldClosure p)) × ℕ)}
     (hz : ∀ q ∈ z, π (basisVector q.2) = q.1.1.erase 0) (D : ℕ) (i : ι) :
-    (X.projGrading hπ).HasGradedFiltrationLimit (X.orbitPoint (ofNatLevels p m (copySupport z)) D i) (X.orbitPoint (z.map Prod.fst) D i) := by
-  have e : ((ofNatLevels p m (copySupport z)).at i).map (fun l => (π l.1, l.2)) =
+    (X.projGrading hπ).HasGradedFiltrationLimit (X.orbitPoint (ofNatLevels p m (indexWeightPairs z)) D i) (X.orbitPoint (z.map Prod.fst) D i) := by
+  have e : ((ofNatLevels p m (indexWeightPairs z)).at i).map (fun l => (π l.1, l.2)) =
       (IndexedLevelList.at (z.map Prod.fst) i).map fun l => (l.1.erase 0, l.2) := by
-    simp only [IndexedLevelList.at, ofNatLevels, copySupport, List.map_map]
+    simp only [IndexedLevelList.at, ofNatLevels, indexWeightPairs, List.map_map]
     exact List.map_congr_left fun q hq => Prod.ext (hz q hq) rfl
-  have h := word_filtration_projection_limit X hπ D ((ofNatLevels p m (copySupport z)).at i)
+  have h := word_filtration_projection_limit X hπ D ((ofNatLevels p m (indexWeightPairs z)).at i)
   rwa [e, tensorPow_erase] at h
 end Support2
 
@@ -134,22 +134,22 @@ private theorem map_copy_indices {β : Type} (z : List ((LevelVector p m × β) 
     (z.map fun q => (q.2, q.1.2)).map Prod.fst = z.map Prod.snd := by
   rw [List.map_map]; rfl
 
-private theorem copy_support_indices_ne_zero {z : List ((LevelVector p m × (ι → PrimeFieldClosure p)) × ℕ)} (h : ∀ q ∈ z, q.2 ≠ 0) : ∀ l ∈ copySupport z, l.1 ≠ 0 := by
+private theorem copy_support_indices_ne_zero {z : List ((LevelVector p m × (ι → PrimeFieldClosure p)) × ℕ)} (h : ∀ q ∈ z, q.2 ≠ 0) : ∀ l ∈ indexWeightPairs z, l.1 ≠ 0 := by
   intro l hl
   obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hl
   exact h q hq
 
-theorem packed_stages_of_word_perm {𝔴 wOther : IndexedLevelList p m ι} (h : 𝔴.Perm wOther) : PackedStages p (X.orbitPoint 𝔴) (X.orbitPoint wOther) := by
+theorem packed_stages_of_word_perm {𝔴 wOther : IndexedLevelList p m ι} (h : 𝔴.Perm wOther) : UniformGeometricApprox p (X.orbitPoint 𝔴) (X.orbitPoint wOther) := by
   obtain ⟨π, hπ, z, rfl, nd, hz⟩ := exists_proj_list 𝔴
   obtain ⟨z', e, rfl⟩ := exists_perm_lift Prod.fst h z rfl
-  obtain ⟨c, hc⟩ := X.packed_of_perm (𝔞 := copySupport z) (labelsB := copySupport z') (map_copy_indices z ▸ nd) (copy_support_indices_ne_zero fun q hq => (hz q hq).1)
+  obtain ⟨c, hc⟩ := X.packed_of_perm (𝔞 := indexWeightPairs z) (labelsB := indexWeightPairs z') (map_copy_indices z ▸ nd) (copy_support_indices_ne_zero fun q hq => (hz q hq).1)
     (e.map _)
   exact ⟨c, hc.mono fun D hD i => GradingRep.controlled_approx_of_graded_limits (copied_word_projection_limit X hπ (fun q hq => (hz q hq).2) D i)
     (copied_word_projection_limit X hπ (fun q hq => (hz q (e.mem_iff.2 hq)).2) D i) (hD i)⟩
 
 theorem word_point_eventual_grading_bound (𝔴 : IndexedLevelList p m ι) : PrimeEventualFamily (X.coordGrading 0) p (X.orbitPoint 𝔴) := by
   obtain ⟨π, hπ, z, rfl, nd, hz⟩ := exists_proj_list 𝔴
-  obtain ⟨c, hc⟩ := X.orbitPoint_controlled (𝔞 := copySupport z) (map_copy_indices z ▸ nd) (copy_support_indices_ne_zero fun q hq => (hz q hq).1)
+  obtain ⟨c, hc⟩ := X.orbitPoint_controlled (𝔞 := indexWeightPairs z) (map_copy_indices z ▸ nd) (copy_support_indices_ne_zero fun q hq => (hz q hq).1)
   refine ⟨c, hc.mono fun D hD i f hf hp => ?_⟩
   have hφ := X.app_proj hπ 0 f
   rw [map_zero, X.base_grading_zero] at hφ

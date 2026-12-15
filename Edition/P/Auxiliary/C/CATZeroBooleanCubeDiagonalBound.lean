@@ -67,8 +67,8 @@ theorem cubeDiagonalSum_succ_le (x : (Fin (q + 1) → Bool) → X) : cubeDiagona
 theorem cubeDiagonalSum_le_cubeEdgeSum (x : (Fin q → Bool) → X) : cubeDiagonalSum x ≤ cubeEdgeSum x := by
   induction q with
   | zero =>
-    have target_matches (s : Fin 0 → Bool) : (fun i => !s i) = s := Subsingleton.elim _ _
-    simp [cubeDiagonalSum, cubeEdgeSum, target_matches]
+    have hBoolComplEq (s : Fin 0 → Bool) : (fun i => !s i) = s := Subsingleton.elim _ _
+    simp [cubeDiagonalSum, cubeEdgeSum, hBoolComplEq]
   | succ q ih =>
     have step := cubeDiagonalSum_succ_le x
     rw [cubeEdgeSum_succ]

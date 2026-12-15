@@ -36,12 +36,12 @@ theorem tendsto_laurentVolumeCorrection (hl : AdmissibleScale σ lam) {r' r : �
   simp only [hb J _ ((h J).1.2 _), DegreeTheory.laurentVolumeCorrection]
 
 theorem restrictedVolume_sum_superadditive {ι : Type} [Fintype ι] {S₀ : A.M.Sub ι} {t : Matrix Unit ι ℚ} (h₀ : A.Generated S₀)
-    (ht : (S₀.map t : A.M.Sub Unit) = ⊤) {y z : A.M.F} {r : ℕ} (hr : 1 ≤ r) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z)
+    (ht : (S₀.map t : A.M.Sub Unit) = ⊤) {y z : A.M.F} {r : ℕ} (hr : 1 ≤ r) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z)
     (hy : LocalModels.IsIntegerStep y r) (hz : LocalModels.IsIntegerStep z r) :
     ∑ i ∈ Finset.Ioc (-(r : ℤ)) r, d.restrictedVolume S₀ t (y.step i) + ∑ i ∈ Finset.Ioc (-(r : ℤ)) r, d.restrictedVolume S₀ t (z.step i) -
         d.boxDegreeDefect y z - 24 * sizeLogCost r * (4 * Fintype.card ι) ≤
       ∑ i ∈ Finset.Ioc (-((r + r : ℕ) : ℤ)) (r + r : ℕ), d.restrictedVolume S₀ t ((y ⊞₂ z).step i) := by
-  have merge := d.grid_box_weighted_degree_le one_pos (Nat.one_le_cast.2 hr) hFixE hFixedPair (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hz)
+  have merge := d.grid_box_weighted_degree_le one_pos (Nat.one_le_cast.2 hr) compatibility_of_successive_data hFixedPair (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hz)
     (fun U => d.restrictedVolume S₀ t U + d.deg U) (by rw [d.restrictedHeight_bot h₀, d.deg_bot, add_zero]) (fun ℓ => Real.log ℓ) 1
     (fun ℓ => by rw [one_mul, abs_of_nonneg (Real.log_natCast_nonneg _)]) (4 * Fintype.card ι) (by positivity)
     fun _ _ => d.restrictedHeight_deg_sup_inf_bound h₀ ht

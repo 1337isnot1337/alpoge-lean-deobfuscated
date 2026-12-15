@@ -13,7 +13,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section
 variable {ι κ φ : Type} {s : ℕ} (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
 
-def tupleExpWeight (n k : ℕ) (τ : ι → ℝ) : LiftedVar ι φ s → ℝ
+def liftedWeight (n k : ℕ) (τ : ι → ℝ) : LiftedVar ι φ s → ℝ
   | Sum.inl l => scaledWeight n k τ l
   | Sum.inr (Sum.inl _) => 1
   | Sum.inr (Sum.inr _) => 0
@@ -45,7 +45,7 @@ def truncatedInversePower (n m : ℕ) : WittVector p (CoordPolynomial K (fun _ :
   ∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((m + i - 1).choose i : ℤ) : ℤ) : WittVector p _) *
     homogenizingTail (ι := ι) (φ := φ) (s := s) p K n ^ i
 
-def witt_filtration_criterion (n k : ℕ) (τ : ι → ℝ) :
+def weightedHomogenization (n k : ℕ) (τ : ι → ℝ) :
     CoordPolynomial K (fun _ : ι => n) →ₐ[K] CoordPolynomial K (fun _ : LiftedVar ι φ s => n) :=
   ev K (fun _ : ι => n) (fun l =>
     wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l) *

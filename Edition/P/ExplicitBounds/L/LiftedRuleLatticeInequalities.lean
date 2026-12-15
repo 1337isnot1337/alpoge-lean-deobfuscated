@@ -31,7 +31,7 @@ theorem eval_M_le_single_t (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthSca
     (val : FieldInequalityAt T → 𝔏) (β : G.SignedDigitExpansion T.dep) :
     (G.InfiniteDepthScaling.M T.dep s : LatticeExpression (FieldInequalityAt T)).eval val ≤ val ⟨0, 0, Pi.single β 1, 0⟩ := by
   have hβ := Finset.mem_toList.2 (Finset.mem_univ β)
-  have hBetaMem (β : G.SignedDigitExpansion T.dep) :
+  have hEvalLeVal (β : G.SignedDigitExpansion T.dep) :
       (G.InfiniteDepthScaling.slotCell T.dep s β : LatticeExpression (FieldInequalityAt T)).eval val ≤ val ⟨0, 0, Pi.single β 1, 0⟩ := by
     rw [G.InfiniteDepthScaling.slotCell, LatticeExpression.eval_inf, LatticeExpression.eval_atom, LatticeExpression.eval_atom]
     exact inf_le_right
@@ -40,7 +40,7 @@ theorem eval_M_le_single_t (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthSca
   · next h => simp [h] at hβ
   · next β₀ l h =>
     rw [h] at hβ
-    refine le_trans ?_ (hBetaMem β)
+    refine le_trans ?_ (hEvalLeVal β)
     rcases List.mem_cons.1 hβ with rfl | hm
     · exact ((LatticeExpression.le_infList_eval_iff val).1 le_rfl).1
     · exact ((LatticeExpression.le_infList_eval_iff val).1 le_rfl).2 _ (List.mem_map_of_mem hm)

@@ -53,7 +53,7 @@ lemma CoordPolynomial.comp (h : CoordPolynomial M S ν) (r : R → R') : CoordPo
 lemma CoordPolynomial.const (n : N) : CoordPolynomial 1 0 fun _ : R → F => n :=
   ⟨Empty, inferInstance, fun _ => 0, fun _ => n, by simp, fun _ => rfl,
     congr_fun2 representable_one fun _ => by simp [funext_iff]⟩
-lemma CoordPolynomial.stack [Fintype ι] {ν : ι → (R → F) → N} (h : ∀ i, CoordPolynomial M S (ν i)) :
+lemma CoordPolynomial.pi_family [Fintype ι] {ν : ι → (R → F) → N} (h : ∀ i, CoordPolynomial M S (ν i)) :
     CoordPolynomial (M ^ card ι) (card ι * S) fun ω i => ν i ω := by
   choose I _ μ dec h1 h2 h3 using h
   refine ⟨Σ i, I i, inferInstance, fun ω k => μ k.1 ω k.2, fun u i => dec i fun k => u ⟨i, k⟩, ?_,
@@ -88,7 +88,7 @@ lemma CoordPolynomial.sum2 [Fintype ι] (h : CoordPolynomial M S ν) (r : ι →
           · exact DependsOnOneCoord.coord3 _)
         fun u => indicator2 (binaryEncode (fun i => u (some (.inr i))) = f j (d fun i => u (some (.inl i))) (u none)))
       (circuit_sum_encodings (fun _ _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _))
-  refine congr_fun2 (of_size_le k ?_) fun x => boolIndicator_congr ?_
+  refine congr_fun2 (of_size_le k ?_) fun x => bool_indicator_congr ?_
   · have h1 : card I < 2 ^ card I := Nat.lt_two_pow_self
     have h2 : w + 1 < 2 ^ (w + 1) := Nat.lt_two_pow_self
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_fin, pow_succ _ (_ + (w + 1)), pow_add 2 (card I)]
@@ -111,16 +111,16 @@ def IsCheapDecodable (Γ : ValueContext (Fin z) z) (c : ℕ) (ν : (R → F) →
 def IsBudgetDecodable (Γ : ValueContext (Fin z) z) (c : ℕ) (ν : (R → F) → N) : Prop := CoordPolynomial (Γ.budget c) (Γ.budget c) ν
 lemma IsCheapDecodable.mono (h : IsCheapDecodable Γ c ν) (hc : c ≤ c') : IsCheapDecodable Γ c' ν := CoordPolynomial.mono h (pow_mono_exponent (by omega)) (budget_mono hc)
 lemma IsBudgetDecodable.mono (h : IsBudgetDecodable Γ c ν) (hc : c ≤ c') : IsBudgetDecodable Γ c' ν := CoordPolynomial.mono h (budget_mono hc) (budget_mono hc)
-lemma IsCheapDecodable.planeOcticPoly (h : IsCheapDecodable Γ c ν) : IsBudgetDecodable Γ (c + 2) ν := CoordPolynomial.mono h pow_le_budget (budget_mono (by omega))
+lemma IsCheapDecodable.of_cheap_decodable (h : IsCheapDecodable Γ c ν) : IsBudgetDecodable Γ (c + 2) ν := CoordPolynomial.mono h pow_le_budget (budget_mono (by omega))
 lemma IsBudgetDecodable.up (h : IsBudgetDecodable Γ c ν) : IsBudgetDecodable (Γ.up c) 0 ν :=
   CoordPolynomial.mono h (by simp [ValueContext.up, ValueContext.budget]) (by simp [ValueContext.up, ValueContext.budget])
 lemma IsCheapDecodable.map (h : IsCheapDecodable Γ c ν) (g : N → α) : IsCheapDecodable Γ c fun ω => g (ν ω) := CoordPolynomial.map h g
 lemma IsCheapDecodable.congr (h : IsCheapDecodable Γ c ν) {ν'} (e : ∀ ω, ν' ω = ν ω) : IsCheapDecodable Γ c ν' := by rwa [funext e]
 lemma IsCheapDecodable.comp (h : IsCheapDecodable Γ c ν) (r : R → R') : IsCheapDecodable Γ c fun ω => ν fun i => ω (r i) := CoordPolynomial.comp h r
 lemma IsCheapDecodable.const (n : N) : IsCheapDecodable Γ c fun _ : R → F => n := (CoordPolynomial.const n).mono (pow_mono_exponent (c := 0) zero_le) zero_le
-lemma IsCheapDecodable.stack [Fintype ι] {ν : ι → (R → F) → N} (h : ∀ i, IsCheapDecodable Γ c (ν i)) :
+lemma IsCheapDecodable.pi_family [Fintype ι] {ν : ι → (R → F) → N} (h : ∀ i, IsCheapDecodable Γ c (ν i)) :
     IsCheapDecodable Γ (card ι * (c + 2) + c) fun ω i => ν i ω :=
-  (CoordPolynomial.stack h).mono (by rw [← pow_mul]; exact pow_mono_exponent (by nlinarith)) ((mul_budget_le _).trans (budget_mono (by nlinarith)))
+  (CoordPolynomial.pi_family h).mono (by rw [← pow_mul]; exact pow_mono_exponent (by nlinarith)) ((mul_budget_le _).trans (budget_mono (by nlinarith)))
 lemma IsCheapDecodable.pair2 {ν' : (R → F) → α} (h : IsCheapDecodable Γ c ν) (h' : IsCheapDecodable Γ c' ν') :
     IsCheapDecodable Γ (2 + (c + c')) fun ω => (ν ω, ν' ω) :=
   (CoordPolynomial.pair2 h h').mono ((mul_le_pow_add le_rfl le_rfl).trans (pow_mono_exponent (by omega))) (add_le_budget le_rfl le_rfl)
@@ -137,7 +137,7 @@ lemma IsCheapDecodable.left_independent_input_proof [Fintype ι] (h : IsCheapDec
   exact (h.sum' (fun j => some (r j)) (fun j n t => if p j n t then 1 else 0) hι le_rfl (fun n b => by
     rw [← card_filter]; exact (card_le_univ _).trans hι) (pow_mono_exponent (c := 0) zero_le)).mono
     ((mul_le_pow_add (self_le_pow_self 2) le_rfl).trans (pow_mono_exponent (by omega))) le_rfl
-lemma IsCheapDecodable.joinAt (r : R) : IsCheapDecodable Γ 412 fun ω => ω r :=
+lemma IsCheapDecodable.eval_coord (r : R) : IsCheapDecodable Γ 412 fun ω => ω r :=
   (((IsCheapDecodable.const (c := 0) ()).left_independent_input_proof (fun _ : Unit => r) (fun _ _ t => t = 1) (Condition.constantLift _)).map
     fun n => (n : F)).congr fun ω => by
       have : ∀ a : F, a = ((if a = 1 then 1 else 0 : ℕ) : F) := by decide

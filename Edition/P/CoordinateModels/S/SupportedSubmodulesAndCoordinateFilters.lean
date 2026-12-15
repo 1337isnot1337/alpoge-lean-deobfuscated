@@ -41,7 +41,7 @@ theorem exists_finset_supportedOn_of_fg {B : Condition p m} (h : B.FG) : ∃ s :
   refine ⟨t.biUnion Finsupp.support, Submodule.span_le.2 fun v hWitness => ?_⟩
   exact (Finsupp.mem_supported _ _).2 (Finset.coe_subset.2 (Finset.subset_biUnion_of_mem Finsupp.support hWitness))
 
-theorem exists_uniform_excess_penalty (s : Finset ℕ) (w : ℕ → ℤ) : ∃ k : ℕ →₀ ℤ, ∀ l ∈ s, k l = w l :=
+theorem exists_finsupp_eq_on_finset (s : Finset ℕ) (w : ℕ → ℤ) : ∃ k : ℕ →₀ ℤ, ∀ l ∈ s, k l = w l :=
   ⟨Finsupp.indicator s fun l _ => w l, fun _ hl => Finsupp.indicator_of_mem hl _⟩
 
 def restrictedStabilizer (S : Set ℕ) [DecidablePred (· ∈ S)] : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m where

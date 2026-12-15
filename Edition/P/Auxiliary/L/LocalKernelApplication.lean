@@ -100,14 +100,14 @@ theorem localApply_functional [∀ v, DecidableEq (Y v)] (a : ∀ v, X v → ℚ
 theorem abs_localApply_le {A : ∀ v, X v → Y v → ℚ} {T : (∀ v, Y v) → ℚ} {a : V → ℝ} {t : ℝ}
     (hA : ∀ v x y, |(A v x y : ℝ)| ≤ a v) (hT : ∀ y, |(T y : ℝ)| ≤ t) (x) :
     |(localApply A T x : ℝ)| ≤ (∏ v, a v * Fintype.card (Y v)) * t := by
-  have hPointwise : ∀ y : ∀ v, Y v, |(∏ v, (A v (x v) (y v) : ℝ)) * T y| ≤ (∏ v, a v) * t := fun y => by
-    have hProdBound : ∏ v, |(A v (x v) (y v) : ℝ)| ≤ ∏ v, a v :=
+  have hTermBound : ∀ y : ∀ v, Y v, |(∏ v, (A v (x v) (y v) : ℝ)) * T y| ≤ (∏ v, a v) * t := fun y => by
+    have hProdAbsLe : ∏ v, |(A v (x v) (y v) : ℝ)| ≤ ∏ v, a v :=
       prod_le_prod₀ (fun _ _ => abs_nonneg _) fun v _ => hA v _ _
     rw [abs_mul, abs_prod]
-    exact mul_le_mul hProdBound (hT y) (abs_nonneg _) ((prod_nonneg fun _ _ => abs_nonneg _).trans hProdBound)
+    exact mul_le_mul hProdAbsLe (hT y) (abs_nonneg _) ((prod_nonneg fun _ _ => abs_nonneg _).trans hProdAbsLe)
   calc |(localApply A T x : ℝ)| = |∑ y : ∀ v, Y v, (∏ v, (A v (x v) (y v) : ℝ)) * T y| := by
         simp only [localApply, Rat.cast_sum, Rat.cast_mul, Rat.cast_prod]
-    _ ≤ ∑ _y : ∀ v, Y v, (∏ v, a v) * t := (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun y _ => hPointwise y)
+    _ ≤ ∑ _y : ∀ v, Y v, (∏ v, a v) * t := (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun y _ => hTermBound y)
     _ = (∏ v, a v * Fintype.card (Y v)) * t := by
         rw [sum_const, card_univ, Fintype.card_pi, nsmul_eq_mul, Nat.cast_prod, prod_mul_distrib]
         ring

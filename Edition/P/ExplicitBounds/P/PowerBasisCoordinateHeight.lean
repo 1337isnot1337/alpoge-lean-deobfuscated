@@ -51,31 +51,31 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
   have hb : ⇑b = fun j : Fin d => (θ : F) ^ (j : ℕ) :=
     coe_basisOfLinearIndependentOfCardEqFinrank _ _
   have hdisc := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b e
-  have htBound : Algebra.embeddingsMatrixReindex ℚ ℂ b e = M.transpose := by
+  have hMatrixEq : Algebra.embeddingsMatrixReindex ℚ ℂ b e = M.transpose := by
     ext i j
     simp [Algebra.embeddingsMatrixReindex, Algebra.embeddingsMatrix, M, hb]
-  rw [htBound, Matrix.det_transpose] at hdisc
+  rw [hMatrixEq, Matrix.det_transpose] at hdisc
   have hint : IsIntegral ℤ (Algebra.discr ℚ b) := Algebra.discr_isIntegral ℚ fun j => by
     rw [hb]
     exact (RingOfIntegers.isIntegral_coe θ).pow _
   obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
-  have hnNonneg : n ≠ 0 := by
+  have hnNeZero : n ≠ 0 := by
     rintro rfl
     exact Algebra.discr_not_zero_of_basis ℚ b (by rw [← hn]; simp)
-  have hDetAux4 : 1 ≤ ‖M.det‖ := by
+  have hDetNormGe : 1 ≤ ‖M.det‖ := by
     have h2 : ‖M.det‖ ^ 2 = |(n : ℝ)| := by
       rw [← norm_pow, ← hdisc, ← hn]
       simp
-    have h1 : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hnNonneg
+    have h1 : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hnNeZero
     nlinarith [norm_nonneg M.det]
-  have hComponents : M.mulVec (fun j => (v j : ℂ)) = fun i => (Δ : ℂ) * e i (x : F) := by
+  have hMulVecEq : M.mulVec (fun j => (v j : ℂ)) = fun i => (Δ : ℂ) * e i (x : F) := by
     funext i
     have h := congrArg (fun y : 𝓞 F => e i (algebraMap (𝓞 F) F y)) hWitness
     simp only [map_mul, map_intCast, map_sum, zsmul_eq_mul, map_pow] at h
     change (Δ : ℂ) * e i (algebraMap (𝓞 F) F x) = _ at h
     simp [Matrix.mulVec, dotProduct, M, h, mul_comm]
   have hca : M.det * (v a : ℂ) = ∑ i, M.adjugate a i * ((Δ : ℂ) * e i (x : F)) := by
-    have h := congrFun (congrArg M.adjugate.mulVec hComponents) a
+    have h := congrFun (congrArg M.adjugate.mulVec hMulVecEq) a
     rw [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec] at h
     simpa [Matrix.mulVec, dotProduct] using h
   have hEntryBound : ∀ i j, ‖M i j‖ ≤ H ^ d := fun i j => by
@@ -96,12 +96,12 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
     rw [norm_mul, Complex.norm_intCast]
     exact mul_le_mul (le_max_right _ _) ((norm_embedding_le_house _ _).trans (le_max_right _ _))
       (norm_nonneg _) (by positivity)
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast a.pos
+  have hdOneLe : (1 : ℝ) ≤ d := by exact_mod_cast a.pos
   have hbound : max 1 |(v a : ℝ)| ≤ d * ((d : ℝ) ^ d * (H ^ d) ^ d) * (C * X) := by
-    refine max_le (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hBasicBound
-      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hBasicBound) (one_le_pow₀ (one_le_pow₀ hH))))
+    refine max_le (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hdOneLe
+      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hdOneLe) (one_le_pow₀ (one_le_pow₀ hH))))
       (one_le_mul_of_one_le_of_one_le hC hX)) ?_
-    calc |(v a : ℝ)| ≤ ‖M.det‖ * |(v a : ℝ)| := le_mul_of_one_le_left (abs_nonneg _) hDetAux4
+    calc |(v a : ℝ)| ≤ ‖M.det‖ * |(v a : ℝ)| := le_mul_of_one_le_left (abs_nonneg _) hDetNormGe
       _ = ‖∑ i, M.adjugate a i * ((Δ : ℂ) * e i (x : F))‖ := by
         rw [← hca, norm_mul, Complex.norm_intCast]
       _ ≤ ∑ _i : Fin d, (d : ℝ) ^ d * (H ^ d) ^ d * (C * X) :=
@@ -113,24 +113,24 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
     have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     simp only [ArithmeticCore.HeightElimination.lD2]
     linarith [Real.log_nonneg h]
-  have hdNonneg : (0 : ℝ) < d := by linarith
+  have hdPos : (0 : ℝ) < d := by linarith
   have hP : 0 < (d : ℝ) ^ d * (H ^ d) ^ d := by
     have : 0 < H := by linarith
     positivity
-  have hlog : Real.log (d * ((d : ℝ) ^ d * (H ^ d) ^ d) * (C * X)) =
+  have hLogEq : Real.log (d * ((d : ℝ) ^ d * (H ^ d) ^ d) * (C * X)) =
       Real.log d + (d * Real.log d + d * (d * Real.log H)) + (Real.log C + Real.log X) := by
-    rw [Real.log_mul (by positivity) (by nlinarith), Real.log_mul hdNonneg.ne' hP.ne',
+    rw [Real.log_mul (by positivity) (by nlinarith), Real.log_mul hdPos.ne' hP.ne',
       Real.log_mul (by positivity) (by positivity), Real.log_mul (by linarith) (by linarith),
       Real.log_pow, Real.log_pow, Real.log_pow]
-  have hLogCard2 := (Real.log_le_log (by positivity) hbound).trans_eq hlog
-  have hLogDegree : Real.log d ≤ d := (Real.log_le_sub_one_of_pos hdNonneg).trans (by linarith)
-  have t1 : (d : ℝ) * Real.log d ≤ d * d := mul_le_mul_of_nonneg_left hLogDegree hdNonneg.le
+  have hLogBound := (Real.log_le_log (by positivity) hbound).trans_eq hLogEq
+  have hLogDLe : Real.log d ≤ d := (Real.log_le_sub_one_of_pos hdPos).trans (by linarith)
+  have t1 : (d : ℝ) * Real.log d ≤ d * d := mul_le_mul_of_nonneg_left hLogDLe hdPos.le
   have t2 : (d : ℝ) * (d * Real.log H) ≤ d * (d * (2 * (d + 1) * ArithmeticCore.HeightElimination.lD2 F)) := by gcongr
-  have hLogCBound : Real.log C ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.lD2 F := hDeltaHeight
+  have hLogCLe : Real.log C ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.lD2 F := hDeltaHeight
   change Real.log (max 1 |(v a : ℝ)|) ≤ _
   simp only [coordinateHeightFactor]
   push_cast
   nlinarith [mul_nonneg (pow_nonneg (by positivity : (0 : ℝ) ≤ d + 1) 3) (sub_nonneg.2 hL),
-    mul_nonneg (mul_nonneg hdNonneg.le hdNonneg.le) (sub_nonneg.2 hL)]
+    mul_nonneg (mul_nonneg hdPos.le hdPos.le) (sub_nonneg.2 hL)]
 
 end ArithBounds.IntegralCoordinateTransfer
