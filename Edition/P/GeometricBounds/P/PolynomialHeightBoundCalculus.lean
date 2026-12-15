@@ -153,7 +153,7 @@ private lemma HasPolynomialGrowthAfterScaling.regularFunction_of_bound {W : Bran
 private lemma regular_eval_polynomial (additionLawsExistIff : BoxEstimates) {W : BranchedDomain X n} (hW : W.IsFiniteCover) {m : ℕ}
     (t : Fin m → X → ℂ) (ht : ∀ i, W.IsRegularFunction (t i)) (Q : MvPolynomial (Fin m) ℂ) :
     W.IsRegularFunction fun x => MvPolynomial.eval (fun i => t i x) Q := by
-  have L := additionLawsExistIff.regularFunction_of_bound n X W hW
+  have L := additionLawsExistIff.hData27 n X W hW
   induction Q using MvPolynomial.induction_on with
   | C c => exact L.2.2.1 _ _ (L.1 (MvPolynomial.C c)) fun x _ => by simp
   | add p q hp hq => exact L.2.2.1 _ _ (L.2.1 _ _ hp hq).1 fun x _ => by simp
@@ -172,8 +172,8 @@ private lemma leadingScaledAuto_inverse (additionLawsExistIff : BoxEstimates) {U
   have hUT : ∀ f, U.IsRegularFunction f → T.IsRegularFunction f := hT.2.2.2.1
   have hOmegaSub : ∀ x ∈ V.Ω, x ∈ U.Ω ∧ h x ≠ 0 := fun x hx => by rw [hDenom12] at hx; exact hx
   have hTU : ∀ x ∈ T.Ω, x ∈ U.Ω := fun x hx => (hOmegaSub x (hSubset63 hx)).1
-  have LU := additionLawsExistIff.regularFunction_of_bound n X U hU
-  have LT := additionLawsExistIff.regularFunction_of_bound n X T hTs
+  have LU := additionLawsExistIff.hData27 n X U hU
+  have LT := additionLawsExistIff.hData27 n X T hTs
   have uFacts := additionLawsExistIff.hAddition3 n X U hU
   have weightedDigitVector := additionLawsExistIff.hAddition3 n X V hVs
   have hpU : ∀ i, U.IsRegularFunction fun x => U.p x i := fun i =>
@@ -292,7 +292,7 @@ theorem common_refinement_step : CommonRefinementStep := by
   intro additionLawsExistIff n X _ U V V' J J' hU hV hV'
   obtain ⟨h, hh, hDenom12, -⟩ := hV.2.2.1
   obtain ⟨h', hh', hHProp, -⟩ := hV'.2.2.1
-  have LU := additionLawsExistIff.regularFunction_of_bound n X U hU.1
+  have LU := additionLawsExistIff.hData27 n X U hU.1
   have uFacts := additionLawsExistIff.hAddition3 n X U hU.1
   have hNonzero : ∃ x ∈ U.Ω, (h * h') x ≠ 0 := by
     obtain ⟨x₀, hx₀⟩ := hV.2.1
