@@ -40,6 +40,7 @@ run_cmd do
       ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.finite_weight_sublevel,
+      ``Elimination.derivative_pow_mem_slot_span,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
