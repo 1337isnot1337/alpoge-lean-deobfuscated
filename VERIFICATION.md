@@ -1739,6 +1739,14 @@ The scale estimates shared with P.M54024 appear in both ledgers.
 | P.M90542 | [Frobenius exception](RationalAbc/ThreeNodeScore.lean#L126). Remove p-th powers until the Wronskian is nonzero. If the score exceeds 3a/5 the remaining degree must be one. All three target orders are positive, forcing the identity map before restoring the Frobenius powers. |
 | P.M21198 | [Boundary estimate](RationalAbc/ThreeNodeResponse.lean#L57-L81). When the real weight lies outside every strict exceptional window, rounding down can still move the integer weight into one. The upper endpoint can then exceed three times the integer weight by at most six. The normalized error tends to zero. |
 
+## From residue labels to constraint words
+
+The [ledger](data/abc-residue-evaluation.tsv) covers all 19 declarations of P.M38138. Both evaluations use only the underlying valued space of the prime model. [ResidueFamily](RationalAbc/LocalEstimate/ResidueFamily.lean) exposes that projection and the weighted family explicitly. The [comparison](scripts/check_residue_evaluation.py) elaborates the archive over this common interface, then compares the types, bodies and the constructor of the weighted step. It gives no credit for the separate existence or regularity properties of the full prime model.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M38138 | [Residue evaluation](RationalAbc/LocalEstimate/ResidueEvaluation.lean#L103). For each slot, reduce the input modulo the common prime power. Shear the first residue of each digit pair by the second, put both weights at that digit’s level and take the resulting filtration step. A constraint cuts this step down to the envelope and adds back the common boundary. Substitution extends this prescription to every expression. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1883,6 +1891,7 @@ python3 scripts/verification.py abc-witt-descent ARCHIVE_DIR
 python3 scripts/verification.py abc-score-basis ARCHIVE_DIR
 python3 scripts/verification.py abc-score-limit ARCHIVE_DIR
 python3 scripts/verification.py abc-three-node ARCHIVE_DIR
+python3 scripts/verification.py abc-residue-evaluation ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

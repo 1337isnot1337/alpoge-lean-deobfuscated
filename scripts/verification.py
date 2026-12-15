@@ -54,6 +54,7 @@ import check_strip_grid
 import check_uniform_grid
 import check_weight_supports
 import check_witt_descent
+import check_residue_evaluation
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -122,6 +123,7 @@ ABC_SUITES = (
     | check_uniform_grid.SUITES
     | check_weight_supports.SUITES
     | check_witt_descent.SUITES
+    | check_residue_evaluation.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
