@@ -33,11 +33,11 @@ class ExamplePlanTests(unittest.TestCase):
             check = folder / "Check.lean"
             check.write_text("import Bounds\n")
             root = folder.with_suffix(".lean")
-            root.write_text("import RationalAbc.Reduction\nimport Bounds.Helper\n")
+            root.write_text("import RationalAbc.Reduction\nimport EffectiveRoth\nimport Bounds.Helper\n")
             helper = folder / "Helper.lean"
             helper.write_text("import Lean\n")
             targets, files = plan(folder)
-            self.assertEqual(targets, ["RationalAbc.Reduction"])
+            self.assertEqual(targets, ["EffectiveRoth", "RationalAbc.Reduction"])
             self.assertEqual(files, [(file, folder.parent) for file in [helper, root, check]])
 
     def test_notes_use_full_directory_for_imports_and_object_paths(self):

@@ -39,7 +39,7 @@ def plan(directory):
         for _, raw in IMPORT.findall(file.read_bytes()):
             name = raw.decode()
             head = name.split(".")[0]
-            if head in {"P", "Q", "R", "Statements", "RationalAbc", "Mathlib"}:
+            if head in {"P", "Q", "R", "Statements", "RationalAbc", "EffectiveRoth", "Mathlib"}:
                 targets.add(name)
             elif head not in {"Lean", "Init", "Std"}:
                 path = Path(*name.split(".")).with_suffix(".lean")

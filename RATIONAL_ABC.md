@@ -12,6 +12,8 @@ apply to the original project.
 
 **The renamed proof passed Lean.** All 2,511 modules compiled. The [entry check](EntryPoints/README.md#checking-an-entry) compared both the renamed theorem and the reader’s entry to the published statement and found only the three standard axioms. This check leaves the interpretation of the statement open.
 
+**[A second route through the teaching proof](Notes/SharedSelection/README.md)** uses prime selection from the renamed library. Lean checked [the published abc statement and its logarithmic companion](Notes/SharedSelection/Check.lean#L57-L66) and [Effective Roth](Notes/SharedSelection/Check.lean#L69-L71) with only the three standard axioms.
+
 **The standalone teaching proof is in progress.** It now [reduces both conclusions to the sampled rule estimate](RationalAbc/RuleRescaling.md#two-estimates-must-use-the-same-lengths). Its local length theorem assumes a witness. Constructing witnesses that meet the arithmetic rules remains open. The full renamed project and the optional integration draft are tracked separately.
 
 **Why does a sequence of exponents suffice?** The [positive ε example](WorkedExamples/README.md) derives the ordinary abc inequality from the published bound. It chooses the constant before the triple and checks the equality of the two radical definitions in Lean.

@@ -26,7 +26,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 [Run a short proof](EXAMPLES.md) · [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
-**[Effective Roth](EffectiveRoth.lean#L180-L185)** · The teaching proof uses the [same elimination theorem](RationalAbc/Elimination/Assembly.lean#L83) as rational abc. Uniform prime selection remains open. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
+**[Effective Roth](EffectiveRoth.lean#L180-L185)** · The teaching proof uses the [same elimination theorem](RationalAbc/Elimination/Assembly.lean#L83) as rational abc. [The complete argument](Notes/SharedSelection/README.md) supplies prime selection from the renamed library. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
 **[Effective Subspace](EffectiveSubspace.lean)** · The [reduction](EffectiveSubspace/Reduction.lean#L121) constructs an auxiliary polynomial and proves a Witt vector estimate. The implication from those two inputs to the core bound remains a hypothesis. The [verification notes](VERIFICATION.md#effective-subspace) trace the checked parts to the archive.
 
@@ -39,6 +39,8 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 ## Rational abc progress
 
 **Lean has checked the complete renamed proof.** Start at [the published theorem](Edition/Statements/AbcInequalityRationalsProved.lean), follow [the pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean), then [the prime selection argument](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean) and [the cutoff calculation](Edition/P/PrimeSelection/T/TowerBoundAssembly.lean). All 2,511 modules in this import tree compile and recover their original source bytes. Both the renamed theorem and the [reader’s entry](EntryPoints/project-11/AbcInequalityRationals.lean) have the published type and use only `propext`, `Classical.choice` and `Quot.sound`.
+
+**[One selection proof for abc and Roth](Notes/SharedSelection/README.md)** · Lean checked both published statements using the teaching arguments and the renamed library’s prime-selection bound. [See the four equalities connecting them](Notes/SharedSelection/Check.lean#L31-L43).
 
 ### Standalone teaching draft
 
