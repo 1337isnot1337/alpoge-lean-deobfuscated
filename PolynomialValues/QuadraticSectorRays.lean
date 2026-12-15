@@ -42,15 +42,15 @@ theorem firstDegreeLeOneWithSecondSquare (a b e g : ℚ) :
     (degreeOf_add_le _ _ _).trans (max_le first second)
   have squareInSecond : (C a * X 1 ^ 2 : BinaryPolynomial2).degreeOf 0 ≤ 1 := by
     refine (degreeOf_C_mul_le _ _ _).trans ?_
-    rw [degreeOf_X_pow_of_ne _ (by decide)] <;> decide
+    (rw [degreeOf_X_pow_of_ne _ (by decide)]; decide)
   have linearInFirst : (C b * X 0 : BinaryPolynomial2).degreeOf 0 ≤ 1 := by
     refine (degreeOf_C_mul_le _ _ _).trans ?_
     simp
   have linearInSecond : (C e * X 1 : BinaryPolynomial2).degreeOf 0 ≤ 1 := by
     refine (degreeOf_C_mul_le _ _ _).trans ?_
-    rw [degreeOf_X_of_ne (by decide)] <;> decide
+    (rw [degreeOf_X_of_ne (by decide)]; decide)
   have constant : (C g : BinaryPolynomial2).degreeOf 0 ≤ 1 := by
-    rw [degreeOf_C] <;> decide
+    (rw [degreeOf_C]; decide)
   exact addPreservesBound
     (addPreservesBound (addPreservesBound squareInSecond linearInFirst) linearInSecond) constant
 
@@ -92,17 +92,17 @@ private theorem invertibleRayCoordinates (p q : ℚ) (pNonzero : p ≠ 0) :
     intro i
     fin_cases i
     · simp only [forward, backward]
-      simp <;> linear_combination X 0 * inverseScalar
+      (simp; linear_combination X 0 * inverseScalar)
     · simp only [forward, backward]
-      simp <;> linear_combination C q * X 0 * inverseScalar
+      (simp; linear_combination C q * X 0 * inverseScalar)
   have backwardAfterForward : backward.comp forward = AlgHom.id ℚ BinaryPolynomial2 := by
     apply MvPolynomial.algHom_ext
     intro i
     fin_cases i
     · simp only [forward, backward]
-      simp <;> ring
+      (simp; ring)
     · simp only [forward, backward]
-      simp <;> linear_combination X 1 * inverseScalar
+      (simp; linear_combination X 1 * inverseScalar)
   let σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 :=
     AlgEquiv.ofAlgHom forward backward forwardAfterBackward backwardAfterForward
   exact ⟨σ, by simp [σ, forward], by simp [σ, forward]⟩
@@ -138,7 +138,8 @@ theorem linearRaysOfNegativeUpperEdge {α : ℝ} {c p q d e g : ℚ}
     simp [automorphismPointMap, ev, shearFirst, shearSecond]
 
   refine ⟨shear, 0, ?_, ?_, ?_⟩
-  · simpa using pointMap 0 0
+  · change automorphismPointMap shear ((0 : ℚ), (0 : ℚ)) = ((0 : ℚ), (0 : ℚ))
+    simpa using pointMap 0 0
   · rw [normalForm]
     exact firstDegreeLeOneWithSecondSquare _ _ _ _
   · intro height heightPositive
