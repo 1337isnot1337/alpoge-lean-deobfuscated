@@ -1,6 +1,33 @@
 /- Reading edition
-Derives a computable bound on the number of period lattice representatives in each
-dimension from effective period lattice data.
+P.M14342 · How do bounded theta heights lead to a finite list of period lattices?
+
+The theorem (source lines 12–59) derives EffectivePeriodLatticeFiniteness from
+EffectivePeriodLatticeData (P.M11919). Fix b. The hypothesis gives a computable H such that each
+lattice Λ of ForBoundedPeriodLattices b n has Ω, symmetric with positive definite imaginary part,
+and an invertible complex matrix N, with N⁻¹Λ between k L(Ω) and L(Ω), where k = (H n)! and L(Ω)
+is the lattice of all Ω m + m' with m, m' integral. The level-8 theta vector of Ω is proportional to a vector
+over a number field. Both the degree of the field and the projective multiplicative height of
+that vector are at most H n. The conclusion is a computable function B, and for each n finite
+sets S g of at most B n lattices in ℂ^g, such that some invertible complex linear map sends Λ
+onto a member of S g, g = dim A.
+
+1. One level for all sizes (lines 16–18). M is 8 times the product of twiceFactorialPeriodBound g
+   over all g ≤ b. It depends only on b.
+2. Heights at level M (lines 41–52). The theta constants of Ω of level M are given, up to one
+   common factor, in a number field L of degree at most Y n. The main theorem of P.M86088, with
+   both matrices equal to Ω and the identity as the only map (lines 9–10), passes from level 8 to
+   level M. It bounds logHeight by Q (Y n), where Q is the function of that theorem.
+3. Finitely many Ω (lines 28 and 50–52). By P.M60084 there is a finite set of matrices Ω' such
+   that every L(Ω) is mapped onto one L(Ω') by a complex linear map φ. The count is the one of
+   P.M42683: quotients of theta constants are roots of polynomials from a finite list, and equal
+   quotients give equivalent lattices.
+4. Finitely many lattices for each Ω' (lines 29 and 53–59). The map φ N⁻¹ sends Λ to a subgroup
+   between k L(Ω') and L(Ω'). Such a subgroup is determined by its image in L(Ω')/k L(Ω'), which
+   has k^(2g) elements. So there are at most 2^(k^(2g)) of them. For g = 1 and k = 2 this bound
+   is 16, and the group with 4 elements has 5 subgroups.
+
+B n in line 25 is the product of the bounds in steps 3 and 4, enlarged so that it holds for all
+g ≤ b. For g > b the set S g is empty.
 -/
 
 import P.Periods.T.ThetaHeightBoundsFromFieldExtensions
