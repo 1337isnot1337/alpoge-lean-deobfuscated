@@ -42,6 +42,7 @@ import RationalAbc.Elimination.UnivariateCoordinate
 import RationalAbc.Elimination.SaturatedIterateDeterminant
 import RationalAbc.Elimination.ComplementTranslation
 import RationalAbc.Elimination.WittRepresentationConvolution
+import RationalAbc.Elimination.ConjugatedCoordinateOperator
 import RationalAbc.UniformTransfer
 
 /-!
