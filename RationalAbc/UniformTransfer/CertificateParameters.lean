@@ -3,7 +3,8 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Parameter bounds for the stage lift
 
-Under the selection input, each τ_l lies in [0, 1/4]. Its rounded weight
+Assume 0 < J, 0 < n ≤ k, |φ| ≤ k and the selection input. Then each τ_l
+lies in [0, 1/4]. Its rounded weight
 is at most D τ_l + 1 and at most (n + 1) k², where D = 4 (n + 1) k². For
 i < s, γ_i lies in [0, k²/4] and the stage degree bound E_i satisfies
 

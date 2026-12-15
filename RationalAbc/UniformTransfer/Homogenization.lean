@@ -4,8 +4,9 @@ import RationalAbc.UniformTransfer.WeightSpaces
 # Homogenizing in the extended coordinates
 
 Homogenization to weighted degree N is additive and K-linear. It sends
-1 to the N-th power of the homogenizing coordinate. It is multiplicative
-on polynomials of weighted degree at most N and N'. It sends a polynomial
+1 to the N-th power of the homogenizing coordinate. For F of weighted
+degree at most N and G at most N', the homogenization of F G to degree
+N + N' is the product of the homogenizations of F to N and G to N'. It sends a polynomial
 of weighted degree at most N to one of weighted degree exactly N. It
 raises the unit weight by at most N / p^(n-1) and does not raise the
 factor-coordinate weight. A polynomial has weight at most E for the

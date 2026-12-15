@@ -9,9 +9,10 @@ division relation. For all a and G,
 
   1 = H^a α + V^G β + R γ,
 
-where the multipliers α, β and γ have unit weight at most 2 (a + G). The file also shows
-that the p^(n-1)-th power of the head of each lifted extended relation
-is the lift of that relation. It lies in the extended relation space.
+where the multipliers α, β and γ have unit weight at most 2 (a + G). For
+0 < n, the file also shows that the p^(n-1)-th power of the head of each
+lifted extended relation is the lift of that relation; for 1 ≤ k, it lies
+in the extended relation space.
 -/
 
 open MvPolynomial

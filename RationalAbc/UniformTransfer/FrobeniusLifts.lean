@@ -5,8 +5,8 @@ import RationalAbc.UniformTransfer.BezoutIdentities
 /-!
 # Substituted factor powers
 
-Assume each τ_l lies in [0, 1/4], n ≤ k, the factor has degree at most
-k and its exponent is at most k. Let A have unit weight at most k. The
+Assume each τ_l lies in [0, 1/4], 0 < n ≤ k, j < s, the factor has degree
+at most k and its exponent is at most k. Let A have unit weight at most k. The
 substitution of the lifted factor power times A has weight at most the
 extended degree bound for the coordinate weights. Its homogenization to
 that bound lies in the product of two spaces. The first is spanned by

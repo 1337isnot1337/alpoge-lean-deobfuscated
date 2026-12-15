@@ -7,9 +7,10 @@ Let z' be a compatible representative of the extended point. Its
 homogenizing coordinate c satisfies q^E c ≡ 1 modulo p^n with n ≥ 1, so
 c is nonzero modulo p. Multiply coordinate v of the Witt point of z' by the
 Teichmüller representative of c^(-d_v), where d_v is its coordinate
-degree. The homogenizing coordinate then has head one. A polynomial
-homogenized at weighted degree N takes c^(-N) times its value at the
-Witt point of z'. Its value at the rescaled point is therefore zero.
+degree. The homogenizing coordinate then has head one. For a polynomial
+of weighted degree at most N, the value of its homogenization to degree
+N at the rescaled point is c^(-N) times the value of that homogenization
+at the Witt point of z'. Its value at the rescaled point is therefore zero.
 Since the head is one, the homogenization can be dropped there.
 
 At the rescaled point, the truncations to length n of the substituted

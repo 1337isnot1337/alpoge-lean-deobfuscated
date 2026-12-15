@@ -12,18 +12,21 @@ at every z with q^(e_l) z_l ≡ y_l modulo p^n.
 
 To reach the original problem, each factor polynomial u j f gets four new
 coordinates and two new relations. The first coordinate stores its value
-v at z. For prime q, the second stores q^d with d = ⌊log_q v⌋, the
+v at z. For prime q and positive v, the second stores q^d with d = ⌊log_q v⌋, the
 largest power of q at most v. The remaining two store the remainder r
 and quotient t of q^(E + d + 1) divided by v. The homogenizing coordinate
-is 1. With exponents d, d + 1, E + 1 and E, the rational point has
-coordinates v / q^d, r / q^(d+1), t / q^(E+1) and 1 / q^E. The second new
+is 1. The exponents are d for v, E·W for q^d (W the maximal rounded
+weight of the factor), d + 1 for r, E + 1 for t and E for the
+homogenizing coordinate. The rational point is v / q^d, q^d / q^(EW),
+r / q^(d+1), t / q^(E+1) and 1 / q^E. The second new
 relation evaluates there to (r + t v) / q^(E+d+1) - 1 = 0. This identity
 does not make v a unit modulo the selected prime p. Instead p avoids v
 because p does not divide q times the extended modulus, which contains
 the product of all factor values. The homogenizing coordinate
 homogenizes the polynomials for the rounded weights.
 
-This file only states the data, P.M44798 lines 8–85. The index types
+This file only states the data: the selection input of P.M35199 lines
+18–24 and the extended system of P.M44798 lines 8–85. The index types
 and size bound are in the uniform transfer module.
 -/
 

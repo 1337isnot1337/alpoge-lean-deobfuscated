@@ -41,7 +41,7 @@ theorem extendedPoint_factorSlot {ι φ : Type} {n s k q : ℕ} {J : ℝ} (z : �
 
 -- Project 11 · P.M14996 · lines 100–114
 -- The extended weights lie in [0, 1/4], and the factor values satisfy the
--- hypotheses of the extended bound at height 4kJ with modulus M ∏ u j f.
+-- hypotheses of the extended bound at height 4kJ with modulus M times the product of the factor values.
 def ExtendedInputBounds : Prop :=
   ∀ {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ},
     Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
@@ -59,7 +59,9 @@ def ExtendedInputBounds : Prop :=
       integerLogHeight (extendedModulus s z u M) ≤ (extendedSize k : ℝ) * (heightScale k * J)
 
 -- Project 11 · P.M65297 · lines 307–315
--- Let J ≥ (10⁴ k⁸ (Q + 1))², Q + 1 ≤ Q₀ and q a prime with q ≤ 2 (4kJ)^10.
+-- Assume the selection input with coefficient bound Q₀ at height J, the
+-- cardinalities at most k, 0 < n ≤ k and s ≤ k. Let J ≥ (10⁴ k⁸ (Q + 1))²,
+-- Q + 1 ≤ Q₀ and q a prime with q ≤ 2 (4kJ)^10.
 -- For each extended coordinate l, e_l log q ≤ w_l · 4kJ and
 -- Q (h(y_l) - e_l log q) ≤ 4kJ, where h is the logarithmic height.
 def ExtendedPointAdmissible : Prop :=
@@ -75,8 +77,8 @@ def ExtendedPointAdmissible : Prop :=
         heightScale k * J
 
 -- Project 11 · P.M21381 · lines 272–280
--- The extended relations obey the extended polynomial bounds and vanish
--- at the rational point y / q^e.
+-- Under the same hypotheses, the extended relations obey the extended
+-- polynomial bounds and vanish at the rational point y / q^e.
 def ExtendedRelationsVanish : Prop :=
   ∀ {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ},
     Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
