@@ -105,6 +105,45 @@ module, run `python3 scripts/edition.py --restore project-02 P.M65864`.
 
 **GlobalModel** (`Statements.BogomolovMiyaokaYau 300–301`) asks for **one** stable example over $\mathcal O_{\mathbb Q}$ of genus at least two. Follow `P.M16073 27` to `P.M68606 13–24, 90–112`. Put $H=X^4+X^3+X^2+X+1$. The proof uses the squarefree degree-eight polynomial $H^2+4X^4$. `P.M02207 254–274` constructs the quadratic function field with $y^2=H(x)^2+4x^4$ and uses the reciprocal coordinates $1/x,y/x^4$. The three independent regular forms $x^i\,dx/y$ for $i=0,1,2$ give genus at least three by `P.M14316 28–43`. The last step weakens this to the requested lower bound.
 
+### Why the three forms are also regular where $x$ has a pole
+
+Regularity at a valuation ring $W$ where $x\in W$ is the comparatively
+easy case: separability of the squarefree polynomial gives a Bézout
+relation, and `w241426` rewrites the form using only elements of $W$
+(`P.M02207 59–91`). The case $x\notin W$ is dispatched separately,
+in `w027388` (`P.M02207 104–107`), and the two cases are joined by
+cases on $x\in W$ at `P.M02207 218–225`. The bound $i\le2$ comes from
+$i$ ranging over `Fin 3` (`P.M02207 225`).
+
+Put $t=x^{-1}\in W$ and $w=y/x^4$ (`P.M02207 109–111`). The reciprocal
+chart relation is $w^2=a(t)$ for the reversed polynomial
+$a^{\mathrm{rev}}$, proved in `P.M02207 27–33` and used at
+`P.M02207 112`; the exponent $4$ is half of $\deg a=8$. Hence
+$w\in W$, because $w^2\in W$ and a valuation ring is closed under
+taking square roots in this sense (`P.M02207 18–25` and
+`P.M02207 114`). Also $t$ has valuation strictly below $1$:
+valuation $1$ would put $x=t^{-1}$ back in $W$ (`P.M02207 115–118`).
+
+The decisive point is that $(w^2)^{-1}\in W$, which membership alone
+does not give. Write $a^{\mathrm{rev}}=\operatorname{lc}(a)+Xq$
+(`P.M02207 119–124`). The constant term lies in $\mathbb Q^\times$,
+so it and its inverse lie in $W$ and its valuation is exactly $1$
+(`P.M02207 93–102` and `P.M02207 125–129`). The remainder $t\,q(t)$
+has valuation below $1$ (`P.M02207 130–133`), so the ultrametric
+equality case gives valuation $1$ for $w^2$ itself, and inverting
+preserves membership (`P.M02207 134–137`).
+
+Now differentiate the reciprocal coordinate: $dx=-x^2\,dt$
+(`P.M02207 140–143`). The form becomes
+$-(t^{2-i}\,(w\,(w^2)^{-1}))\,dt$, because $w\,(w^2)^{-1}=x^4/y$
+(`P.M02207 144–148`). Every factor is in $W$: $t^{2-i}$ uses
+$i\le2$, and the other two are the facts just proved
+(`P.M02207 138–139`). So the coefficient of $dt$ lies in $W$, which
+is exactly membership in the local forms space
+(`P.M02207 149–150`). Feeding all valuation rings into
+`P.M14316 28–36` bounds the genus below by the finrank of the
+regular forms, identified with the genus at `P.M14316 41–43`.
+
 Use parts 2 through 4 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
