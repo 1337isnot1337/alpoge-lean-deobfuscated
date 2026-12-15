@@ -4,7 +4,7 @@ This first passage adapts the final theorem of project 03, P.M48845.
 Original mathematics: Alpöge, Anonymous and Claude.
 
 The input is an effective dichotomy for a given class predicate. For a valid
-list satisfying that predicate in every nonempty residue class, a bad class
+list satisfying that predicate for every nonempty class form in each residue, a bad class
 has a negative term with class index between `K` and `K'`, and negative
 terms arbitrarily far out. Writing an original index as `m = L*q + r`
 puts the bounded witness in `[L*K, L*(K'+1)]`. The two tests use that
