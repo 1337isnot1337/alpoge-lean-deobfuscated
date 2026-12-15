@@ -511,6 +511,7 @@ w307933	SzpiroNumberFieldProof
 w307974	hLambdaLift
 w307977	dyadic_product_zero_eq_one
 w307979	reduction_stage_of_type
+w307991	RothAuxiliaryNonvanishingAtGraphPoint
 w308025	LargeHeightStep
 w308026	hAlgNe
 w308027	preserve_range_of_deep_congruence
@@ -1066,6 +1067,7 @@ w316087	importedTypeI
 w316092	continuous_comp_torusMap
 w316103	hProdRoots
 w316104	reduce_key_inequality_of_aux
+w316110	cubicApproximationExponent
 w316146	reverse_lowerTail
 w316152	nonzeroAnnihilatorOfDegreeBound
 w316189	coordGrading_eq_compl
@@ -1492,6 +1494,7 @@ w322887	hPhiEq
 w322897	ModApproxRestrict
 w322921	norm_qParam_le_of_im_ge
 w322930	hWMem3
+w322954	CoprimeFormValueBoundWithConstantChernoff
 w322977	hRenameMomentZero
 w322989	scaledShiftMod_eq_unit_mul_shear
 w322999	polynomial_algebraMap_eq_aeval
@@ -2271,6 +2274,7 @@ w334968	hLeadingCoeff2
 w334998	image_scale_eq_divisible
 w335005	second_reduction_input_of_certificate
 w335024	hFixed14
+w335041	binaryFormDehomogenize_ne_zero
 w335076	exists_normalized_max_score_limit
 w335080	xS
 w335092	hLocalAux
@@ -3751,6 +3755,7 @@ w356587	exists_admissible_constant
 w356590	hA1LeM
 w356591	valuation_integrality_criterion
 w356603	integratedDegree_eq_sum_of_breakpoints
+w356611	rothDegreeCorrection
 w356625	hSContains
 w356638	hSqrtXLe
 w356648	hScaleLe3
@@ -4023,6 +4028,7 @@ w360808	hAOneAddLe
 w360830	hApply4
 w360847	copies_ratRestrict_empty
 w360849	scaled_y_two_le_two_pow_T_two
+w360850	homogeneousConstantC0FromWeighted
 w360855	WeightBounds
 w360877	canonical_naive_height_diff_bound
 w360882	exists_common_fiber_multiplier
@@ -5012,11 +5018,13 @@ w375809	exists_renaming_of_digit_expansion
 w375817	finite_range_discretize
 w375901	eventually_admissible
 w375927	reconstruct_from_shear
+w375935	auxiliaryOrderParameter
 w375942	heightAt_blockSum
 w375980	PolarFormsLe2
 w375986	bound_of_point_count_and_radical
 w376017	abs_eval_le
 w376035	genericX
+w376043	EffectiveHomogeneousFormValueBound
 w376050	map_integralLaw
 w376058	gradedPiece_le_endoRange
 w376072	hExponentBound2
@@ -5287,6 +5295,7 @@ w379920	empty_scheme_standard
 w379929	count_active_le
 w379937	filtrationDist_comm
 w379963	hPremiseBounds
+w379987	MordellDifferenceBound
 w380013	LatticeModel
 w380021	homogeneousOfCoeffsLinear
 w380042	hHeightNonneg4
@@ -6145,6 +6154,7 @@ w393383	ht0Def
 w393389	distribution_gradedJetSpace
 w393407	nonsquare_diagonal_modular_polynomial
 w393421	hTauInv
+w393427	binaryCubicComplexPoly
 w393528	zetaEq
 w393560	supportFiberLimit_add_weighted_of_bounded
 w393565	EffectiveAtlasAndHeightBounds
@@ -6501,6 +6511,7 @@ w399197	hDist8
 w399198	eliminate_remaining_higher_coords
 w399204	coeff_abs_sum_pderiv_le
 w399216	aeval_smul_homogeneous
+w399230	six_sub_two_mul_cubicApproximationExponent
 w399242	hVReindex
 w399243	hPrimeUpper
 w399252	isIntegral_of_monic_integral_coeffs
