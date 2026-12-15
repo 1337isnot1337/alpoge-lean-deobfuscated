@@ -9,9 +9,12 @@ For a larger translation, look for an existing claim and comment on the issue be
 [Run a teaching example](EXAMPLES.md) before starting your own. For instance,
 `lake env python3 scripts/check_examples.py Doubling` builds the dependencies
 and checks the local proof. Use `--plan` to see which modules it needs.
-To contribute a similar example, add a short guide, a proof, and a separate
-`Check*.lean` file that compares it with the source. List the question your
-example answers in [the index](EXAMPLES.md#pick-a-question).
+Put new standalone examples in `Notes/<Topic>/`. Include a short guide, a proof,
+and a separate `Check.lean` that compares the result with the source. For a proof
+in `Notes/Slope/Estimate.lean`, use `import Notes.Slope.Estimate` in the check.
+Run `lake env python3 scripts/check_examples.py Notes/Slope` with your topic
+in place of `Slope`. List the question your example answers in
+[the index](EXAMPLES.md#pick-a-question).
 
 ## Trace the mathematics
 

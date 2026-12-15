@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_examples import plan
+from check_examples import examples, plan
 
 
 class ExamplePlanTests(unittest.TestCase):
@@ -36,6 +36,23 @@ class ExamplePlanTests(unittest.TestCase):
             targets, files = plan(folder)
             self.assertEqual(targets, ["RationalAbc.Reduction"])
             self.assertEqual(files, [(file, folder.parent) for file in [helper, root, check]])
+
+    def test_notes_use_full_directory_for_imports_and_object_paths(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "Notes" / "Slope"
+            folder.mkdir(parents=True)
+            proof = folder / "Estimate.lean"
+            proof.write_text("import Mathlib.Data.Real.Basic\n")
+            check = folder / "Check.lean"
+            check.write_text("import Notes.Slope.Estimate\nimport all P.X.Y\n")
+            legacy = root / "Flat"
+            legacy.mkdir()
+            (legacy / "Check.lean").touch()
+            self.assertEqual(examples(root), ["Flat", "Notes/Slope"])
+            targets, files = plan(folder)
+            self.assertEqual(targets, ["Mathlib.Data.Real.Basic", "P.X.Y"])
+            self.assertEqual(files, [(proof, root), (check, root)])
 
     def test_sibling_import_and_missing_source(self):
         with TemporaryDirectory() as tmp:

@@ -11,12 +11,23 @@ from inventory import IMPORT
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def examples(root):
+    return sorted({f.parent.relative_to(root).as_posix()
+                   for pattern in ("*/Check*.lean", "Notes/*/Check*.lean")
+                   for f in root.glob(pattern)})
+
+
 def plan(directory):
     """Follow the local imports of every check, including private import-all tests."""
     waiting = sorted(directory.glob("Check*.lean"))
     if not waiting:
         raise ValueError(f"No Check*.lean files in {directory.name}")
-    roots = {f: directory.parent for f in waiting}
+    # The object path must match the full module name in each Lean import.
+    base = directory.parent
+    if base.name == "Notes":
+        base = base.parent
+    prefix = directory.relative_to(base).parts[0]
+    roots = {f: base for f in waiting}
     graph = {}
     targets = set()
     while waiting:
@@ -31,7 +42,7 @@ def plan(directory):
                 targets.add(name)
             elif head not in {"Lean", "Init", "Std"}:
                 path = Path(*name.split(".")).with_suffix(".lean")
-                root = directory.parent if head == directory.name else directory
+                root = base if head == prefix else directory
                 source = root / path
                 roots[source] = root
                 if not source.is_file():
@@ -57,9 +68,8 @@ def replay(files):
 
 
 def main():
-    folders = sorted({f.parent.name for f in ROOT.glob("*/Check*.lean")})
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("example", choices=folders)
+    parser.add_argument("example", choices=examples(ROOT))
     parser.add_argument("--plan", action="store_true", help="list the build inputs without running Lean")
     args = parser.parse_args()
     targets, files = plan(ROOT / args.example)
