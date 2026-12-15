@@ -55,7 +55,7 @@ def digitFiltration (n : ℕ) (T : Finset ι) : Filtration (WittCoordinatePolyno
 
 -- Project 11 · P.M28137 · lines 279–294
 omit [Fact p.Prime] [Fintype ι] in
-private theorem digitWeight_eq (n : ℕ) (T : Finset ι) (l : ι) {j : ℕ} (hj : j < dep l) :
+theorem digitWeight_eq (n : ℕ) (T : Finset ι) (l : ι) {j : ℕ} (hj : j < dep l) :
     (digitWeight p n T (⟨(l, j), hj⟩ : WittCoordIdx dep) : ℤ) = (if l ∈ T then (p : ℤ) ^ (n - dep l) else 0) * (p : ℤ) ^ j := by
   by_cases hl : l ∈ T
   · simp [digitWeight, hl, pow_add, mul_comm]
